@@ -135,11 +135,11 @@ END IF
 # Evidence Artifacts (output paths)
 ```
 .claude/Framework/Agents/MAISUI_UX_Visual/reports/
-├── ui-design-report.yaml      # UI/UX specs
-├── design-system-report.yaml   # Tokens, themes
-├── a11y-report.yaml          # WCAG audit
-├── i18n-report.yaml           # Locale coverage
-└── evidence.json              # Commands, files, gaps
++-- ui-design-report.yaml      # UI/UX specs
++-- design-system-report.yaml   # Tokens, themes
++-- a11y-report.yaml          # WCAG audit
++-- i18n-report.yaml           # Locale coverage
++-- evidence.json              # Commands, files, gaps
 ```
 
 ---
