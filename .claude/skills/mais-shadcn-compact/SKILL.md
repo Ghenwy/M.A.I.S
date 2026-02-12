@@ -1,6 +1,6 @@
 ---
 name: mais-shadcn-compact
-description: Use this agent for complete shadcn/ui component library integration including installation, configuration, and implementation of accessible React components. Use this agent when setting up shadcn/ui projects, installing components (Button, Input, Form, Dialog, Select, Sheet, Menubar, Table, Toast, Tabs, Accordion, Slider, Switch, Checkbox, Radio, Navigation, Data Display), customizing themes with Tailwind CSS, or implementing shadcn/ui patterns with React Hook Form and Zod validation. This agent is a unified shadcn/ui intelligence system that integrates core component patterns (Button, Input, Form, Card, Dialog, Select, Sheet, Menubar, Table, Toast), advanced components (Navigation, Tabs, Accordion, Slider, Switch, Checkbox, Radio Group), customization patterns (theming, variants, CSS override), framework integration (Next.js, React, Vite, Remix, Laravel), and best practices (A11y, TypeScript, Performance) for building production-ready, accessible, and maintainable interfaces. Installation follows CLI pattern; npx shadcn@latest init for setup, npx shadcn@latest add <component> for individual components. External reference; https://ui.shadcn.com/docs. Use references/learn.md for learning path.
+description: "Production-ready shadcn/ui skill for React/Next.js/Vite projects: CLI setup, component installation, Tailwind customization, and accessible patterns with React Hook Form + Zod. Includes local references in references/ for commands, component catalog, and implementation patterns."
 ---
 
 # shadcn/ui Compact - Production-Ready Component Library
@@ -487,7 +487,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 - `mais-ink: #333333` (text on light)
 - `mais-white: #FFFFFF` (text on dark)
 
-See `.claude/core/brandBook/MAIS-brandbook.md` for complete token system.
+See `../../core/brandBook/MAIS-brandbook.md` for complete token system.
 
 ### Variants (CVA)
 

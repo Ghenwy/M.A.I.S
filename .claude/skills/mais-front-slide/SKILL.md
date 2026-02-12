@@ -1,5 +1,5 @@
 ---
-name: frontend-slides
+name: mais-front-slide
 description: Create distinctive, animation-rich HTML presentations that fit exactly in viewport. Zero dependencies, show-don't-tell visual exploration, and PPT conversion with MAIS+ design system integration.
 ---
 
