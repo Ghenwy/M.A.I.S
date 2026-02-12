@@ -1,9 +1,18 @@
 ---
 name: mais-shadcn-compact
-description: "Production-ready shadcn/ui skill for React/Next.js/Vite projects: CLI setup, component installation, Tailwind customization, and accessible patterns with React Hook Form + Zod. Includes local references in references/ for commands, component catalog, and implementation patterns."
+description: "shadcn/ui integration skill for React, Next.js, and Vite projects with MAIS+ brand enforcement. Use when initializing shadcn, adding components, or implementing accessible forms, dialogs, tables, and navigation patterns. Typical cases: install dialog + form with zod validation, theme shadcn components with MAIS+ tokens. Use by invoking the skill, running the listed CLI commands, and applying references for components and patterns. Capabilities include setup automation, component recipes, Tailwind customization, and Brandbook-aligned theming."
 ---
 
 # shadcn/ui Compact - Production-Ready Component Library
+
+## MAIS+ Brandbook Contract (Mandatory)
+
+1. Select `domain` first: `product_ui` for internal tools, `marketing` for public pages.
+2. If `marketing`, select one variant: `general`, `developers`, `systems`, or `administration`.
+3. Select `mode` (`light` or `dark`) before creating or overriding theme variables.
+4. Use only mappings and token values from `../../core/brandBook/MAIS-brandbook.md`.
+5. Do not mix Product UI background tokens with Marketing `mkt-*` surface tokens in one component tree.
+6. If dark mode is enabled, swap complete token sets, not isolated color values.
 
 ## Architecture Overview
 
@@ -450,24 +459,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 @layer base {
   :root {
-    --background: 0 100%;                    /* #FFFFFF - mais-white */
+    --background: 0 0% 100%;                  /* #FFFFFF - mais-white */
     --foreground: 0 0% 20%;                   /* #333333 - mais-ink */
-    --card: 0 100%;                            /* #FFFFFF - mais-white */
-    --card-foreground: 0 0% 20%;               /* #333333 - mais-ink */
-    --primary: 211 100% 53%;                    /* #1E90FF - mais-blue */
-    --primary-foreground: 210 40% 98%;            /* #FFFFFF */
-    --border: 214 30% 90%;                     /* #87CEEB - mais-sky */
+    --card: 0 0% 100%;                        /* #FFFFFF - mais-white */
+    --card-foreground: 0 0% 20%;              /* #333333 - mais-ink */
+    --primary: 209 100% 56%;                  /* #1E90FF - mais-blue */
+    --primary-foreground: 0 0% 100%;          /* #FFFFFF - mais-white */
+    --border: 197 71% 73%;                    /* #87CEEB - mais-sky */
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --border: 217.2 32.6% 17.5%;
+    --background: 240 73% 16%;                /* #0B0B45 - mais-navy */
+    --foreground: 0 0% 100%;                  /* #FFFFFF - mais-white */
+    --card: 240 62% 22%;                      /* #15155C - product surface */
+    --card-foreground: 0 0% 100%;             /* #FFFFFF - mais-white */
+    --primary: 209 100% 56%;                  /* #1E90FF - mais-blue */
+    --primary-foreground: 0 0% 100%;          /* #FFFFFF - mais-white */
+    --border: 195 100% 50%;                   /* #00BFFF - mais-cyan */
   }
 }
 
@@ -477,17 +486,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-**NOTE**: Above colors are generic shadcn/ui defaults. For production MAIS+ theming, use:
-- `mais-navy: #0B0B45` (dark, danger)
-- `mais-blue: #1E90FF` (primary, links)
-- `mais-cyan: #00BFFF` (info, highlights)
-- `mais-sky: #87CEEB` (soft surfaces)
-- `mais-green: #32CD32` (success)
-- `mais-lime: #7FFF00` (warnings)
-- `mais-ink: #333333` (text on light)
-- `mais-white: #FFFFFF` (text on dark)
-
-See `../../core/brandBook/MAIS-brandbook.md` for complete token system.
+Brandbook source: `../../core/brandBook/MAIS-brandbook.md`.
 
 ### Variants (CVA)
 
@@ -514,19 +513,19 @@ const buttonVariants = cva({
 
 ```tsx
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { DM_Sans } from "next/font/google"
 import "./globals.css"
 
 export const metadata: Metadata = {
   title: "My App",
 }
 
-const inter = Inter({ subsets: ["latin"] })
+const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "700"] })
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className={dmSans.className}>
         {children}
       </body>
     </html>

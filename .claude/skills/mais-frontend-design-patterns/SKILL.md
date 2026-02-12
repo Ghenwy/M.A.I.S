@@ -1,9 +1,18 @@
 ---
 name: mais-frontend-design-patterns
-description: Frontend components and patterns with MAIS+ design system. Component composition, custom hooks, state management, and production-grade architecture for React/Next.js with distinctive aesthetics.
+description: "Frontend implementation skill for React/Next.js under MAIS+ identity. Use when building or refactoring components, custom hooks, state management, and performance-sensitive interfaces. Typical cases: build a reusable card and tabs system, refactor dashboard state with context + reducer. Use by invoking the skill and applying sections for design tokens, component patterns, hooks, state, performance, and accessibility. Capabilities include composition/compound patterns, memoization guidance, keyboard/focus behavior, and token-based styling."
 ---
 
 # Frontend Design & Patterns
+
+## MAIS+ Brandbook Contract (Mandatory)
+
+1. Select `domain` first: `product_ui` for internal modules, `marketing` for public pages.
+2. If `marketing`, pick one variant: `general`, `developers`, `systems`, or `administration`.
+3. Choose `mode` (`light` or `dark`) before writing styles.
+4. Use only tokens and semantic mappings from `../../core/brandBook/MAIS-brandbook.md`.
+5. Do not mix Product UI background tokens (`bg`, `page-bg`, `page-bg-image`) with Marketing tokens (`mkt-*`) in the same surface.
+6. If theme toggle exists, switch complete token sets, not partial overrides.
 
 ## Table of Contents
 

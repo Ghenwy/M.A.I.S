@@ -1,10 +1,19 @@
 ---
 name: mais-tailwind-complete
-description: "Use this agent for complete Tailwind CSS v4 mastery including setup configuration, component patterns, animations, dark mode, and production troubleshooting. Use this agent by invoking the skill and selecting the relevant section: Quick Start for 4-step v4+shadcn setup, v4 Configuration for CSS-first patterns, Component Patterns for flex/grid/forms/layouts, Animations for transitions and keyframes, Dark Mode for automatic theme switching, Migration Guide for v3 to v4 with 8 error preventions, or Reference for quick commands. This agent is a unified Tailwind v4 intelligence system that integrates production-tested setup patterns, comprehensive component architecture, animation utilities, dark mode automation, and documented error prevention for building professional, accessible, and maintainable interfaces with zero friction across WSL/Windows/Linux environments."
+description: "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity. Use when upgrading from v3, enforcing utility conventions, or diagnosing style/performance regressions. Typical cases: migrate tailwind config to v4 @theme, find dark-mode and JIT bloat issues. Use by invoking the skill and following phases: detect, migrate/generate, analyze, optimize. Capabilities include AST-based checks, container-query suggestions, token mapping, class organization, and CI-quality gates."
 ---
 # Tailwind CSS Toolkit v2.0
 
 Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, generation de @theme, linting AST-based, optimizacion de bundle y compliance de dark mode.
+
+## MAIS+ Brandbook Contract (Mandatory)
+
+1. Select `domain` first: `product_ui` for internal modules, `marketing` for public pages.
+2. If `marketing`, select one variant: `general`, `developers`, `systems`, or `administration`.
+3. Select `mode` (`light` or `dark`) before generating `@theme`.
+4. Source tokens and semantic mapping from `../../core/brandBook/MAIS-brandbook.md`.
+5. Never mix Product UI background tokens with Marketing `mkt-*` tokens in one surface.
+6. If theme toggle exists, switch full token sets (no mixed-mode surfaces).
 
 ## ACTIVACION
 - **Keywords**: tailwind, utility-first, clases CSS, estilos utilitarios, css v4, utility classes, tailwind css, atomic css, utility-first css, css classes, estilo atomico, diseno utility

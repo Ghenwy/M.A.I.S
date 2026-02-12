@@ -1,6 +1,6 @@
 ---
 name: mais-frontend-slides
-description: Create distinctive, animation-rich HTML presentations that fit exactly in viewport. Zero dependencies, show-don't-tell visual exploration, and PPT conversion with MAIS+ design system integration.
+description: "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding. Use when creating new slide decks, converting PPTX, or enhancing existing presentations without external dependencies. Typical cases: create a 10-slide product pitch, convert this PowerPoint into responsive HTML. Use by invoking the skill, selecting mode (new, conversion, enhancement), then applying preset and density rules from REFERENCES.md. Capabilities include domain-aware token usage (product_ui/marketing), keyboard-touch navigation, motion timing guidance, and overflow-safe slide splitting."
 ---
 
 # Frontend Slides - MAIS+ Edition
@@ -16,6 +16,17 @@ Single HTML presentation with viewport-exact slides, inline CSS/JS, 12 MAIS+ sty
 
 ## CALIDAD
 Viewport fitting CRITICAL, content density limits, responsive clamp() typography, keyboard/touch navigation, accessibility.
+
+---
+
+## MAIS+ Brandbook Contract (Mandatory)
+
+1. Select `domain` first: `product_ui` for internal decks, `marketing` for external/public decks.
+2. If domain is `marketing`, select one variant: `general`, `developers`, `systems`, or `administration`.
+3. Select `mode` (`light` or `dark`) before choosing preset colors.
+4. Apply only token values and semantic mappings from `../../core/brandBook/MAIS-brandbook.md`.
+5. Never mix Product UI background tokens with Marketing surface tokens in one slide.
+6. Keep one domain/variant per deck unless the user explicitly requests a sectioned split.
 
 ---
 

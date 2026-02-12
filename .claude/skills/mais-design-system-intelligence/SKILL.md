@@ -1,7 +1,16 @@
 ---
 name: mais-design-system-intelligence
-description: Use this agent for comprehensive UI/UX design work including component design, system architecture, accessibility compliance, visual review, and pre-delivery validation. Use this agent by invoking the skill and selecting the relevant section; Design Guidelines Database for style/color/typography decisions, CSS Architecture Patterns for BEM/SMACSS/CSS-in-JS implementation, UX Rules for anti-patterns and best practices, Compliance Review Workflow for automated checking, Implementation by Stack for framework-specific patterns, or Pre-Delivery Checklist for final validation. This agent is a unified design system intelligence tool that integrates 50+ UI styles, 97 color palettes, 57 font pairings, BEM/SMACSS/CSS-in-JS architecture patterns, automated compliance review workflows, and production-grade pre-delivery checklists for building professional, accessible, and maintainable user interfaces across web and mobile platforms.
+description: "Design-system strategy and UI/UX QA skill for web/mobile interfaces. Use when a team needs component standards, accessibility review, visual consistency checks, or pre-release design validation. Typical cases: review this dashboard before launch, define typography and color rules for a new module. Use by invoking the skill and selecting one section (Guidelines, CSS Architecture, UX Rules, Compliance, Stack, Checklist). Capabilities include MAIS+ token alignment, BEM/SMACSS/CSS-in-JS patterns, anti-pattern detection, and release-ready validation checklists."
 ---
+
+## MAIS+ Brandbook Contract (Mandatory)
+
+1. Select `domain` first: `product_ui` for internal tools, `marketing` for public pages.
+2. If domain is `marketing`, select one `variant`: `general`, `developers`, `systems`, or `administration`.
+3. Select `mode`: `light` or `dark`.
+4. Apply only tokens and mappings from `../../core/brandBook/MAIS-brandbook.md`.
+5. Never mix Product UI background tokens with Marketing surface tokens.
+6. If a theme toggle exists, switch the full token set per mode (no mixed-mode surfaces).
 
 # Architecture Flow
 
@@ -156,9 +165,9 @@ lg: 0 10px 15px rgba(0,0,0,0.15)
 **Example:**
 ```css
 .card { display: flex; flex-direction: column; }
-.card__header { padding: 16px; border-bottom: 1px solid #e5e7eb; }
+.card__header { padding: 16px; border-bottom: 1px solid #e8e8e8; }
 .card__body { padding: 16px; flex: 1; }
-.card__footer { padding: 16px; border-top: 1px solid #e5e7eb; }
+.card__footer { padding: 16px; border-top: 1px solid #e8e8e8; }
 .card--elevated { box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
 ```
 
@@ -374,7 +383,7 @@ X Avoid: watch overuse (use computed)
 
 ### Light/Dark Mode
 
-- [ ] Light mode text sufficient contrast (#0F172A minimum)
+- [ ] Light mode text sufficient contrast (#333333 minimum)
 - [ ] Glass/transparent visible in light (opacity >= 0.8)
 - [ ] Borders visible in both modes
 - [ ] Both modes tested before delivery
