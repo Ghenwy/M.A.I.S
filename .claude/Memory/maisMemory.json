@@ -1,0 +1,30 @@
+{
+    "behaviors": {
+        "version": "1.0",
+        "positive": [],
+        "negative": []
+    },
+    "positive_pattern": {
+        "id": "P-INIT-001",
+        "details": "MAIS+ behavior memory initialized - Ready to capture positive patterns",
+        "trigger": "system_initialization",
+        "decision_rule": "init_entry",
+        "evidence": {
+            "user_quote": "System init",
+            "session_id": "INIT",
+            "timestamp": "2025-02-12T00:00:00.000Z",
+            "learning": "Memory initialized"
+        }
+    },
+    "negative_pattern": {
+        "id": "N-INIT-001",
+        "details": "MAIS+ behavior memory initialized - Ready to capture negative patterns",
+        "trigger": "system_initialization",
+        "decision_rule": "init_entry",
+        "evidence": {
+            "user_quote": "System init",
+            "session_id": "INIT",
+            "timestamp": "2025-02-12T00:00:00.000Z"
+        }
+    }
+}

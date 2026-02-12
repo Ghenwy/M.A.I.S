@@ -1,0 +1,17 @@
+{
+    "knowledge_base": {
+        "version": "1.0",
+        "entries": []
+    },
+    "id": "K-XXXXXX",
+    "details": "",
+    "trigger": "",
+    "decision_rule": "",
+    "evidence": {
+        "user_quote": "",
+        "session_id": "",
+        "timestamp": "",
+        "script": "",
+        "additional": []
+    }
+}
