@@ -1,0 +1,18 @@
+# Local settings with credentials
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+tmp_*
+debug_*
+*.tmp
+*.log

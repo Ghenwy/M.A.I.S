@@ -1,0 +1,40 @@
+{
+    "env": {
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.6",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
+        "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
+        "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+        "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
+        "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",
+        "USE_BUILTIN_RIPGREP": "1",
+        "BASH_DEFAULT_TIMEOUT_MS": "60000",
+        "BASH_MAX_TIMEOUT_MS": "600000",
+        "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
+        "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
+    },
+    "model": "glm-4.7",
+    "permissions": {
+        "allow": [],
+        "defaultMode": "default"
+    },
+    "hooks": {
+        "SessionStart": [],
+        "PreToolUse": [],
+        "PostToolUse": [],
+        "PreCompact": [],
+        "Stop": [],
+        "SubagentStop": [],
+        "SessionEnd": []
+    },
+    "statusLine": {
+        "type": "command",
+        "command": ""
+    },
+    "enabledPlugins": {},
+    "outputStyle": "mais-montse",
+    "spinnerTipsEnabled": true,
+    "alwaysThinkingEnabled": true,
+    "autoUpdatesChannel": "stable",
+    "minimumVersion": "2.1.0"
+}
