@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+# Main CLAUDE.md Rules (MANDATORY)
+@/claude/CLAUDE.md primary 
+Source of truth for MAIS+ Framework operations and usage.
+
 ## MAIS+ Framework Architecture
 
 MAIS+ Framework is an AI-first development system for Claude Code that provides structured operations through **Skills**, **Agents**, **Memory**, and **Quality Gates**.
