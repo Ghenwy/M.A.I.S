@@ -1,416 +1,604 @@
 ---
-name: mais-design-system-intelligence
-description: Use this agent for comprehensive UI/UX design work including component design, system architecture, accessibility compliance, visual review, and pre-delivery validation. Use this agent by invoking the skill and selecting the relevant section; Design Guidelines Database for style/color/typography decisions, CSS Architecture Patterns for BEM/SMACSS/CSS-in-JS implementation, UX Rules for anti-patterns and best practices, Compliance Review Workflow for automated checking, Implementation by Stack for framework-specific patterns, or Pre-Delivery Checklist for final validation. This agent is a unified design system intelligence tool that integrates 50+ UI styles, 97 color palettes, 57 font pairings, BEM/SMACSS/CSS-in-JS architecture patterns, automated compliance review workflows, and production-grade pre-delivery checklists for building professional, accessible, and maintainable user interfaces across web and mobile platforms.
+name: mais-shadcn-compact
+description: Use this agent for complete shadcn/ui component library integration including installation, configuration, and implementation of accessible React components. Use this agent when setting up shadcn/ui projects, installing components (Button, Input, Form, Dialog, Select, Sheet, Menubar, Table, Toast, Tabs, Accordion, Slider, Switch, Checkbox, Radio, Navigation, Data Display), customizing themes with Tailwind CSS, or implementing shadcn/ui patterns with React Hook Form and Zod validation. This agent is a unified shadcn/ui intelligence system that integrates core component patterns (Button, Input, Form, Card, Dialog, Select, Sheet, Menubar, Table, Toast), advanced components (Navigation, Tabs, Accordion, Slider, Switch, Checkbox, Radio Group), customization patterns (theming, variants, CSS override), framework integration (Next.js, React, Vite, Remix, Laravel), and best practices (A11y, TypeScript, Performance) for building production-ready, accessible, and maintainable interfaces. Installation follows CLI pattern; npx shadcn@latest init for setup, npx shadcn@latest add <component> for individual components. External reference; https://ui.shadcn.com/docs. Use references/learn.md for learning path.
 ---
 
-# Architecture Flow
+# shadcn/ui Compact - Production-Ready Component Library
+
+## Architecture Overview
 
 ```
-              +-------------------------+
-              | DESIGN SYSTEM           |
-              | INTELLIGENCE            |
-              +-------------------------+
-                           |
-         +--------+--------+----------------+
-         |        |            |           |   
-     +--+--+   +--+--+      +--+--+     +--+--+
-     |GUIDES|   |ARCH   |   |CHECK |   |UX    |
-     |      |   |       |   |      |   |RULES |
-     |Styles|   |BEM    |   |A11y  |   |      |
-     |Colors|   |SMACSS |   |Visual|   |Layout|
-     |Fonts |   |CSS-J  |   |Perf  |   |Icon  |
-     +--+--+     +--+--+     +--+--+    +--+--+
-        |           |           |          |
-        +-----------+-----------+----------+
-                        |
-                  +-----------+
-                  | IMPLE-    |
-                  | MENTATION |
-                  +-----------+
+              +--------------------------+
+              |   SHADCN/UI COMPACT     |
+              +--------------------------+
+                         |
+                +-----------+-----------+
+                |                       |
+            +--+--+              +--+--+
+            |INSTALL|              |COMPONENTS|
+            |       |              |          |
+            | npx   |              | Button   |
+            | init   |              | Form     |
+            | add    |              | Dialog   |
+            +--+--+              | Select   |
+               |               | Sheet    |
+               |               | Menubar  |
+               |               +--+--+
+               |                  |
+               +---------+---------+
+                         |
+                   +-----------+
+                   | IMPLEMENTATION |
+                   +---------------+
 ```
 
-## Priority Matrix
+## Installation Quick Start
 
-```
-CRITICAL -+
-  <<<<--+ Accessibility (A11y)
-           | Touch & Interaction
-HIGH ------+ Performance (100ms rule)
-           | Responsive Design
-MEDIUM ----+ Typography & Color
-           | Animation Timing
-LOW -------+ Style Selection
-```
+```bash
+# 1. Initialize new project (recommended)
+npx shadcn@latest init
 
----
+# 2. Install components (individual)
+npx shadcn@latest add button input form card dialog select sheet menubar table toast
 
-## Table of Contents
+# 3. Install multiple components
+npx shadcn@latest add --all
 
-```
-design-system-intelligence/
-+-- Style Match Matrix
-+-- Color System (7-step scale, semantic map)
-+-- Font Pairing Rules (4 combinations)
-+-- Component Style Tokens (radius, spacing, shadows)
-
-CSS Architecture Patterns
-+-- BEM (Block Element Modifier)
-+-- SMACSS Categories (Base/Layout/Module/State/Theme)
-+-- CSS-in-JS Pattern
-+-- Utility-First (Tailwind)
-
-UX Rules & Anti-Patterns
-+-- Critical Rules (A11y + Interaction)
-+-- Layout Anti-Patterns
-+-- Icon & Typography Rules
-+-- Animation Guidelines (150-400ms timing)
-
-Compliance Review Workflow
-+-- Automated Check Process
-+-- Review Categories (A11y, Visual, Responsive, Performance)
-
-Implementation by Stack
-+-- Supported Frameworks (React, Next.js, Vue 3, Svelte)
-+-- Stack-Specific Patterns
-
-Pre-Delivery Checklist
-+-- Visual Quality
-+-- Accessibility (Non-negotiable)
-+-- Light/Dark Mode
-+-- Responsive
-+-- Performance
-```
-
-**Sections:**
-1. Design Guidelines Database - Styles, Colors, Typography, Tokens
-2. CSS Architecture Patterns - BEM, SMACSS, CSS-in-JS, Utility-First
-3. UX Rules & Anti-Patterns - Critical rules, layout, icons, animations
-4. Compliance Review Workflow - Automated checks, review categories
-5. Implementation by Stack - Framework patterns, best practices
-6. Pre-Delivery Checklist - Visual, A11y, responsive, performance
-
----
-
-## Design Guidelines Database {#design-guidelines-database}
-
-### Style Match Matrix
-
-| Product Type | Recommended Style | Keywords |
-|--------------|-------------------|------------|
-| SaaS Dashboard | Minimalism, Bento Grid | clean, data-dense |
-| E-commerce | Flat Design, Card-based | product-focused, conversion |
-| Portfolio | Glassmorphism, Large Type | showcase, creative |
-| Fintech | Brutalism, High Contrast | trust, professional |
-| Healthcare | Clean, Soft Shadows | calming, accessible |
-| Beauty/Spa | Neumorphism, Gradient | elegant, soft |
-
-### Color System (MAIS+ Brandbook - Product UI)
-
-```
-MAIS+ FIXED TOKENS (exact hex)
-| Token | Hex | Role |
-|---|---|---|
-| `mais-navy` | `#0B0B45` | dark background, danger base |
-| `mais-blue` | `#1E90FF` | primary actions, links |
-| `mais-cyan` | `#00BFFF` | info, highlights |
-| `mais-sky` | `#87CEEB` | soft surfaces, subtle borders |
-| `mais-green` | `#32CD32` | success, positive |
-| `mais-lime` | `#7FFF00` | warnings, sparse accents |
-| `mais-ink` | `#333333` | text on light |
-| `mais-white` | `#FFFFFF` | text on dark |
-
-SEMANTIC MAP (MAIS+)
-success  -- #32CD32 (mais-green)
-warning  -- #7FFF00 (mais-lime)
-error    -- #0B0B45 (mais-navy - danger)
-info      -- #00BFFF (mais-cyan)
-primary   -- #1E90FF (mais-blue)
-secondary -- #0E76BC (marketing secondary)
-
-SPACING SCALE (MAIS+)
-xs: 4px   | sm: 8px   | md: 16px  | lg: 24px
-xl: 32px  | 2xl: 48px  | 3xl: 64px
-
-BORDER RADIUS (MAIS+)
-sm: 4px  | md: 8px  | lg: 12px  | xl: 16px
-
-SHADOWS (MAIS+)
-sm: 0 1px 2px rgba(0,0,0,0.05)
-md: 0 4px 6px rgba(0,0,0,0.1)
-lg: 0 10px 15px rgba(0,0,0,0.15)
+# 4. Setup configuration (if using v4)
+# Configure components.json: "tailwind": {"config": ""}
 ```
 
 ---
 
-## CSS Architecture Patterns {#css-architecture-patterns}
-
-### 1. BEM (Block Element Modifier)
+## Dynamic Index (Win/Linux/WSL Compatible)
 
 ```
-.block                    /* Standalone component */
-.block__element           /* Part of component (descendant) */
-.block--modifier           /* Variant or state */
-.block__element--modifier  /* Combination */
+shadcn-compact/
++-- Architecture Overview
++-- Installation Quick Start
++-- Core Components
+|   +-- Button (variants: default, destructive, outline, ghost, link)
+|   +-- Input & Label
+|   +-- Form (with React Hook Form + Zod)
+|   +-- Card & Dialog
+|   +-- Select, Sheet, Menubar
++-- Advanced Components
+|   +-- Navigation (Tabs, Accordion, Breadcrumb)
+|   +-- Data Display (Table, Badge, Separator)
+|   +-- Feedback (Toast, Alert, Progress)
+|   +-- Input Controls (Slider, Switch, Checkbox, Radio)
++-- Customization & Theming
+|   +-- CVA (Class Variance Authority)
+|   +-- cn utility
+|   +-- Dark mode (ThemeProvider)
++-- Framework Integration
+|   +-- Next.js, React, Vite, Remix, Laravel
+|   +-- TanStack Start preset
++-- Best Practices & A11y
+|   +-- TypeScript patterns
+|   +-- Semantic HTML
+|   +-- Accessibility (A11y)
++-- Troubleshooting
+|   +-- Common errors
+|   +-- Platform-specific fixes
++-- Learning Path
+    +-- Basics -> Forms -> Modals -> Advanced -> Customization
+    +-- Progressive mastery guide
 ```
 
-**Example:**
+**references/** (Quick Reference):
+- `references/quick-reference.md` - CLI commands, installation, troubleshooting
+- `references/components.md` - Full component catalog with variants
+- `references/patterns.md` - Form, Dialog, Toast, Table, Dark Mode patterns
+
+---
+
+## Core Components
+
+### Button {button}
+
+```bash
+npx shadcn@latest add button
+```
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+export function ButtonDemo() {
+  return (
+    <div className="flex gap-4">
+      <Button variant="default">Default</Button>
+      <Button variant="destructive">Destructive</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button size="sm">Small</Button>
+      <Button size="lg">Large</Button>
+    </div>
+  )
+}
+```
+
+**Variants:** default, destructive, outline, secondary, ghost, link
+**Sizes:** default, sm, lg, icon
+
+### Input & Label {input label}
+
+```bash
+npx shadcn@latest add input label
+```
+
+```tsx
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+
+export function InputDemo() {
+  return (
+    <div className="grid w-full items-center gap-1.5">
+      <Label htmlFor="email">Email</Label>
+      <Input id="email" type="email" placeholder="mail@example.com" />
+    </div>
+  )
+}
+```
+
+### Form with Validation {form}
+
+```bash
+npx shadcn@latest add form
+```
+
+```tsx
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import * as z from "zod"
+import { Button } from "@/components/ui/button"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { toast } from "@/components/ui/use-toast"
+
+const formSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+})
+
+export function LoginForm() {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+  })
+  
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(console.log)} className="space-y-4">
+        <FormField name="email" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Email</FormLabel>
+            <FormControl><Input {...field} /></FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <Button type="submit">Submit</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+### Card {card}
+
+```bash
+npx shadcn@latest add card
+```
+
+```tsx
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+
+export function CardDemo() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Card Title</CardTitle>
+        <CardDescription>Card Description</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p>Card Content</p>
+      </CardContent>
+      <CardFooter>
+        <p>Card Footer</p>
+      </CardFooter>
+    </Card>
+  )
+}
+```
+
+### Dialog (Modal) {dialog}
+
+```bash
+npx shadcn@latest add dialog
+```
+
+```tsx
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+
+export function DialogDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Edit Profile</DialogTitle>
+          <DialogDescription>Make changes to your profile here.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="name" className="text-right">Name</Label>
+            <Input id="name" defaultValue="Pedro Duarte" className="col-span-3" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button type="submit">Save Changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+### Select (Dropdown) {select}
+
+```bash
+npx shadcn@latest add select
+```
+
+```tsx
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+export function SelectDemo() {
+  return (
+    <Select>
+      <SelectTrigger className="w-[180px]">
+        <SelectValue placeholder="Select a fruit" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="apple">Apple</SelectItem>
+        <SelectItem value="banana">Banana</SelectItem>
+        <SelectItem value="orange">Orange</SelectItem>
+      </SelectContent>
+    </Select>
+  )
+}
+```
+
+### Sheet (Side-drawer) {sheet}
+
+```bash
+npx shadcn@latest add sheet
+```
+
+```tsx
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+
+export function SheetDemo() {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="outline">Open Sheet</Button>
+      </SheetTrigger>
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle>Edit Profile</SheetTitle>
+          <SheetDescription>Make changes to your profile here.</SheetDescription>
+        </SheetHeader>
+        <div className="grid gap-4 py-4">
+          <Label htmlFor="username" className="text-right">Username</Label>
+          <Input id="username" defaultValue="@peduarte" />
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+```
+
+### Menubar & Navigation {menubar}
+
+```bash
+npx shadcn@latest add menubar
+```
+
+```tsx
+import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarSub, MenubarSubContent, MenubarSubTrigger, MenubarTrigger } from "@/components/ui/menubar"
+
+export function MenubarDemo() {
+  return (
+    <Menubar>
+      <MenubarMenu>
+        <MenubarTrigger>File</MenubarTrigger>
+        <MenubarContent>
+          <MenubarItem>New Tab <MenubarShortcut>Cmd+T</MenubarShortcut></MenubarItem>
+          <MenubarItem>New Window <MenubarShortcut>Cmd+N</MenubarShortcut></MenubarItem>
+          <MenubarSeparator />
+          <MenubarItem>Share</MenubarItem>
+          <MenubarSeparator />
+          <MenubarSub>
+            <MenubarSubTrigger>Find</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarItem>Search Web</MenubarItem>
+              <MenubarItem>Search...</MenubarItem>
+            </MenubarSubContent>
+          </MenubarSub>
+        </MenubarMenu>
+      </MenubarContent>
+    </Menubar>
+  </Menubar>
+)
+```
+
+### Table {table}
+
+```bash
+npx shadcn@latest add table
+```
+
+```tsx
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+export function TableDemo() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Email</TableHead>
+          <TableHead>Status</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Pedro Duarte</TableCell>
+          <TableCell>pedro@example.com</TableCell>
+          <TableCell>Active</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  )
+}
+```
+
+### Toast Notifications {toast}
+
+```bash
+npx shadcn@latest add toast
+```
+
+```tsx
+"use client"
+import { useToast } from "@/components/ui/use-toast"
+import { Button } from "@/components/ui/button"
+
+export function ToastDemo() {
+  const { toast } = useToast()
+
+  return (
+    <Button onClick={() => toast({ title: "Scheduled: Catch up" })}>
+      Show Toast
+    </Button>
+  )
+}
+```
+
+---
+
+## Advanced Components
+
+### Tabs {tabs}
+
+```bash
+npx shadcn@latest add tabs
+```
+
+### Accordion {accordion}
+
+```bash
+npx shadcn@latest add accordion
+```
+
+### Slider {slider}
+
+```bash
+npx shadcn@latest add slider
+```
+
+### Switch {switch}
+
+```bash
+npx shadcn@latest add switch
+```
+
+### Checkbox & Radio Group {checkbox radio-group}
+
+```bash
+npx shadcn@latest add checkbox radio-group
+```
+
+---
+
+## Customization
+
+### Theme Provider
+
+```tsx
+import { ThemeProvider } from "@/components/theme-provider"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+      {children}
+    </ThemeProvider>
+  )
+}
+```
+
+### CSS Variables (globals.css)
+
 ```css
-.card { display: flex; flex-direction: column; }
-.card__header { padding: 16px; border-bottom: 1px solid #e5e7eb; }
-.card__body { padding: 16px; flex: 1; }
-.card__footer { padding: 16px; border-top: 1px solid #e5e7eb; }
-.card--elevated { box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 100%;                    /* #FFFFFF - mais-white */
+    --foreground: 0 0% 20%;                   /* #333333 - mais-ink */
+    --card: 0 100%;                            /* #FFFFFF - mais-white */
+    --card-foreground: 0 0% 20%;               /* #333333 - mais-ink */
+    --primary: 211 100% 53%;                    /* #1E90FF - mais-blue */
+    --primary-foreground: 210 40% 98%;            /* #FFFFFF */
+    --border: 214 30% 90%;                     /* #87CEEB - mais-sky */
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --border: 217.2 32.6% 17.5%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+}
 ```
 
-### 2. SMACSS Categories
+**NOTE**: Above colors are generic shadcn/ui defaults. For production MAIS+ theming, use:
+- `mais-navy: #0B0B45` (dark, danger)
+- `mais-blue: #1E90FF` (primary, links)
+- `mais-cyan: #00BFFF` (info, highlights)
+- `mais-sky: #87CEEB` (soft surfaces)
+- `mais-green: #32CD32` (success)
+- `mais-lime: #7FFF00` (warnings)
+- `mais-ink: #333333` (text on light)
+- `mais-white: #FFFFFF` (text on dark)
 
-```
-BASE     -- Reset, typography, element defaults
-LAYOUT   -- Grid, header, sidebar, footer (major regions)
-MODULE   -- Cards, forms, widgets (reusable components)
-STATE     -- .is-hidden, .is-active, .is-disabled
-THEME     -- .theme-dark, .theme-light (cosmetic variations)
-```
+See `.claude/core/brandBook/MAIS-brandbook.md` for complete token system.
 
-**File Structure:**
-```
-styles/
-+-- base/
-|   +-- _reset.css
-|   +-- _typography.css
-+-- layout/
-|   +-- _grid.css
-|   +-- _header.css
-+-- module/
-|   +-- _card.css
-|   +-- _button.css
-+-- state/
-|   +-- _states.css
-+-- theme/
-    +-- _dark.css
-```
+### Variants (CVA)
 
-### 3. CSS-in-JS Pattern
+```tsx
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/lib/utils"
 
-```typescript
-// Props-based theming
-const variants = {
-  primary: 'bg-blue-500 hover:bg-blue-600 text-white',
-  secondary: 'bg-gray-200 hover:bg-gray-300 text-gray-800',
-  danger: 'bg-red-500 hover:bg-red-600 text-white'
-};
-
-// Compound variant
-<NavLink href="/" variant="primary" size="lg">
-- className={`${baseClasses} ${variants[variant]} ${sizes[size]}`}
-```
-
-### 4. Utility-First (Tailwind)
-
-```html
-<!-- Prefer composition over @apply -->
-<div class="flex flex-col gap-4 p-6 bg-white rounded-lg shadow-md">
-  <h3 class="text-xl font-bold">Title</h3>
-  <p class="text-gray-600">Description</p>
-</div>
-```
-
-**Rules:**
-- Mobile-first: Base styles, then `sm:`, `md:`, `lg:`
-- No @apply for complex patterns
-- Extract components when repeating 3+ times
-
----
-
-## UX Rules & Anti-Patterns {#ux-rules-and-anti-patterns}
-
-### Critical Rules (A11y + Interaction)
-
-| Rule | Do | Don't |
-|-------|-----|--------|
-| **Touch Targets** | Min 44x44px | Small buttons (<40px) |
-| **Focus Visible** | `ring-2 ring-offset-2` | No focus indicator |
-| **Color Contrast** | 4.5:1 min ratio | Light gray on white |
-| **Alt Text** | Descriptive for images | "image123" or empty |
-| **Cursor Pointer** | Add to clickable cards | Default cursor on hoverables |
-| **Loading Feedback** | Disable button during async | No loading indication |
-| **Error Messages** | Near error source, clear text | Generic "Error occurred" |
-| **Motion Respect** | Check `prefers-reduced-motion` | Always animate |
-
-### Layout Anti-Patterns
-
-```
-X Don't:  glass-morphism with bg-white/10 (invisible in light)
-OK Do:     bg-white/80 or bg-gray-50/95
-
-X Don't:  navbar stuck to top-0 without content padding
-OK Do:     add pt-16 to body or main container
-
-X Don't:  horizontal scroll on mobile
-OK Do:     overflow-x-hidden on problematic containers
-
-X Don't:  z-index values scattered (999, 1001, 53)
-OK Do:     defined scale: 10, 20, 30, 50, 100
-```
-
-### Icon & Typography Rules
-
-```
-ICONS
-OK Use: SVG icons (Heroicons, Lucide, Phosphor)
-OK Consistent: w-6 h-6 or w-5 h-5
-OK Stroke: 2px for consistency
-OK ViewBox: proper 24x24 or match design
-X Never: emojis as UI icons
-
-TYPOGRAPHY
-OK Line-height: 1.5-1.75 for body text
-OK Line-length: 65-75 chars max (readability)
-OK Font-size: 16px minimum on mobile
-OK Hierarchy: Clear size contrast between heading/body
-X Avoid: tracking-wide for long text (reduces readability)
-```
-
-### Animation Guidelines
-
-```
-MICRO-INTERACTIONS: 150-200ms
-PAGE TRANSITIONS:  300-400ms
-LOADING STATES:   Infinite or 2s max loop
-
-Properties to animate:
-| transform (translate, scale, rotate)
-| opacity
-| filter (blur, brightness)
-
-Properties to AVOID (causes reflow):
-X width, height
-X top, left, right, bottom
-X padding, margin (use transform instead)
+const buttonVariants = cva({
+  base: "inline-flex items-center justify-center rounded-md font-medium transition-colors",
+  variants: {
+    variant: {
+      default: "bg-primary text-primary hover:bg-primary/90",
+      destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+    },
+  },
+})
 ```
 
 ---
 
-## Compliance Review Workflow {#compliance-review-workflow}
+## Framework Integration
 
-### Automated Check Process
+### Next.js
 
+```tsx
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
+import "./globals.css"
+
+export const metadata: Metadata = {
+  title: "My App",
+}
+
+const inter = Inter({ subsets: ["latin"] })
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={inter.className}>
+        {children}
+      </body>
+    </html>
+  )
+}
 ```
-1. FETCH latest guidelines
-   |
-2. PARSE target files/patterns
-   |
-3. APPLY rule set (A11y, Contrast, Layout, Motion)
-   |
-4. OUTPUT findings in file:line format
+
+### Vite
+
+```ts
+import tailwindcss from "@tailwindcss/vite"
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+})
 ```
 
-### Review Categories
+### Remix
 
-| Category | Checks | Output Format |
-|-----------|----------|---------------|
-| Accessibility | Alt text, ARIA, focus, contrast | `[file:line] A11y: Missing alt` |
-| Visual Quality | Icons, hover states, transitions | `[file:line] VISUAL: No hover feedback` |
-| Responsive | Breakpoints, touch targets, scroll | `[file:42] RESPONSIVE: Horizontal scroll` |
-| Performance | Large images, no lazy loading | `[file:15] PERF: Add loading=lazy` |
-
----
-
-## Implementation by Stack {#implementation-by-stack}
-
-### Supported Frameworks
-
-| Stack | Key Patterns | Tooling |
-|--------|---------------|-----------|
-| React | hooks, suspense, memo, composition | React DevTools |
-| Next.js | SSR, streaming, parallel routes | next/image, @next/font |
-| Vue 3 | Composition API, script setup, <script setup> | Vue DevTools |
-| Svelte | Runes, stores, transitions | Svelte DevTools |
-| Tailwind v4 | @theme inline, CSS variables, no config.js | Vite plugin |
-
-### Stack-Specific Patterns
-
-```
-REACT
-| useMemo for expensive calculations
-| useCallback for event handlers passed to children
-| Suspense boundaries for async components
-X Avoid: useEffect for everything (use server state)
-
-NEXT.JS
-| next/image for optimization
-| next/font for custom fonts
-| Parallel routes for data fetching
-X Avoid: client-side fetching when server possible
-
-VUE 3
-| <script setup> syntax (cleaner)
-| defineProps for type safety
-| computed for derived state
-X Avoid: watch overuse (use computed)
+```bash
+npx shadcn@latest init --remix
 ```
 
 ---
 
-## Pre-Delivery Checklist {#pre-delivery-checklist}
+## Best Practices
 
-### Visual Quality
+### Accessibility (A11y)
 
-- [ ] No emoji icons (use SVG from consistent set)
-- [ ] All icons same size (w-6 h-6 or w-5 h-5)
-- [ ] Brand logos correct (verified from source)
-- [ ] Hover states don't cause layout shift
-- [ ] Transitions smooth (150-300ms)
+```tsx
+// Always include ARIA
+<button aria-label="Close dialog">X</button>
+<div role="region" aria-labelledby="heading">Content</div>
+```
 
-### Accessibility (Non-negotiable)
+### TypeScript
 
-- [ ] All images have descriptive alt text
-- [ ] Form inputs have associated labels
-- [ ] Focus visible (ring or outline)
-- [ ] Color contrast 4.5:1 minimum
-- [ ] Keyboard navigation works (Tab order)
-- [ ] ARIA labels on icon-only buttons
-- [ ] `prefers-reduced-motion` respected
+```tsx
+// Proper typing
+import type { ButtonProps } from "@/components/ui/button"
 
-### Light/Dark Mode
-
-- [ ] Light mode text sufficient contrast (#0F172A minimum)
-- [ ] Glass/transparent visible in light (opacity >= 0.8)
-- [ ] Borders visible in both modes
-- [ ] Both modes tested before delivery
-
-### Responsive
-
-- [ ] No horizontal scroll on mobile (375px)
-- [ ] Touch targets minimum 44x44px
-- [ ] Content not hidden behind fixed navbars
-- [ ] Tested at 375px, 768px, 1024px, 1440px
+export function Button({ variant, ...props }: ButtonProps) {
+  return <button className={cn(variant, props.className)} {...props} />
+}
+```
 
 ### Performance
 
-- [ ] Images optimized (WebP, srcset, lazy loading)
-- [ ] No content jumping (reserve space for async)
-- [ ] Animations use transform/opacity only
-- [ ] No large bundles (>100kb gzipped preferred)
-
----
-
-## Quick Reference Commands
-
-```
-Check A11y compliance:
-  rg "aria-label|alt=|role=" src:/
-
-Find large images:
-  rg "width=\"[2-9][0-9]{2}\" src:/
-
-Check for emoji icons:
-  rg "[\p{Emoji}] src:app/
-
-Find touch targets:
-  rg "(h|w)-(10|20|30|32|36)" src:components/
+```tsx
+"use client" // For interactive components
+import { useState } from "react"
 ```
 
 ---
 
-*Design System Intelligence v1.0 | Unified from ui-ux-pro-max, css-architecture, web-design-guidelines*
+## Troubleshooting
+
+| Issue | Solution |
+|--------|----------|
+| Component not found | Run `npx shadcn@latest add <component>` |
+| Styles not applying | Check @layer base comes after @import |
+| Dark mode not working | Wrap app in ThemeProvider |
+| TypeScript errors | Run `npx shadcn@latest add --types` |
+
+---
+
+---
+
+## External Reference
+
+Official docs: https://ui.shadcn.com/docs
+
+---
+
+*shadcn-compact v1.0 | Optimized from 1678 lines | Maintains critical components + references*
