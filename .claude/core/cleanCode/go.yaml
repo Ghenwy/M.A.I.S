@@ -1,0 +1,87 @@
+# .claude/CORE/cleanCodeRules/cleanCode/go.yaml
+version: "2025.12-Go-v1"
+stack: { domain: "backend_go", language: "Go 1.22+", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","go"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:
+    max_params_per_fn: 5
+    max_results_per_fn: 3
+    max_struct_fields: 20
+    max_interface_methods: 8
+    forbid_global_mutation: true
+    context_required_for_io: true
+    error_checks_required: true
+
+scan:
+  include: ["**/*.go"]
+  exclude: ["**/vendor/**","**/bin/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/coverage/**","**/tmp/**"]
+
+core_principles:
+  - small_interfaces: true
+  - explicit_context_propagation: true
+  - errors_wrapped_with_cause: true
+  - no_global_state: true
+  - goroutines_are_managed: true
+
+anti_patterns:
+  - { id: GO-ERR-001, name: "Errores ignorados", severity: high, detect: { patterns: ["_\\s*=\\s*[^\\n]*error","_\\s*:=\\s*[^\\n]*error"] }, remediation: "Siempre manejar error; usar wrap y return temprano." }
+  - { id: GO-PANIC-001, name: "panic en path de request", severity: high, detect: { heuristics: ["panic_in_http_handler"] }, remediation: "Retornar error; usar recover solo en middleware." }
+  - { id: GO-CTX-001, name: "I/O sin context", severity: high, detect: { heuristics: ["io_call_without_context"] }, remediation: "Propagar context; usar timeouts/cancelacion." }
+  - { id: GO-GO-001, name: "Goroutine sin lifecycle", severity: high, detect: { heuristics: ["goroutine_without_cancel_or_waitgroup"] }, remediation: "Usar context, WaitGroup o errgroup." }
+  - { id: GO-TIME-001, name: "time.Sleep como control de flujo", severity: medium, detect: { patterns: ["time\\.Sleep\\("] }, remediation: "Usar canales, timers o backoff controlado." }
+
+clean_patterns:
+  - id: GO-CLEAN-ERR-001
+    name: Errores tipados y wrap
+    implementation: ["Usar errors.Is/As; wrap con %w.", "Errores de dominio en paquetes dedicados."]
+  - id: GO-CLEAN-CTX-001
+    name: Context en todo I/O
+    implementation:
+      - "context.Context primer param en handlers/clients."
+      - "Timeouts en llamadas remotas."
+  - id: GO-CLEAN-IFACE-001
+    name: Interfaces pequenas
+    implementation:
+      - "<=8 metodos por interface; segun necesidad real."
+
+checks:
+  - { id: GO-FMT-001, desc: "gofmt aplicado", validate: ["gofmt_ok==true"], severity: medium }
+  - { id: GO-LINT-001, desc: "golangci-lint sin errores", validate: ["golangci_errors==0"], severity: high }
+  - { id: GO-VET-001, desc: "go vet limpio", validate: ["govet_errors==0"], severity: high }
+  - { id: GO-ERR-001, desc: "Errores gestionados", validate: ["ignored_errors==0"], severity: high }
+  - { id: GO-CTX-001, desc: "Context obligatorio en I/O", validate: ["io_calls_with_context_ratio>=0.9"], severity: high }
+
+metric_detectors:
+  gofmt:
+    gofmt_ok: "gofmt -w && git diff --exit-code"
+  golangci:
+    golangci_errors: "golangci-lint run && parse"
+  govet:
+    govet_errors: "go vet ./... && parse"
+  errors:
+    ignored_errors: "scan_for_ignored_errors()"
+  context:
+    io_calls_with_context_ratio: "count_io_calls_with_context/total_io_calls"
+
+decision_policy:
+  gates_eval:
+    quality: "FAIL si golangci_errors>0 o govet_errors>0"
+    errors: "FAIL si ignored_errors>0"
+    context: "FAIL si io_calls_with_context_ratio<0.9"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples:
+      - "handlers/user.go: http call sin context (GO-CTX-001)"
+      - "repo/store.go: err ignored (GO-ERR-001)"
+  autofix_guidance:
+    - "Propagar context y usar timeouts."
+    - "Manejar errores en cada retorno."

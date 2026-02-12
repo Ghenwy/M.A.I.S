@@ -1,0 +1,93 @@
+# .claude/CORE/cleanCodeRules/cleanCode/dotnet.yaml
+version: "2025.12-DotNet-v1"
+stack: { domain: "backend_dotnet", language: "C# (.NET 8+)", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","dotnet"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:
+    max_params_per_method: 6
+    max_methods_per_class: 30
+    nullable_enabled: true
+    forbid_async_void: true
+    forbid_task_result_wait: true
+    require_cancellation_token: true
+    sql_params_required: true
+    require_structured_logging: true
+
+scan:
+  include: ["**/*.cs","**/*.csproj","**/*.sln"]
+  exclude: ["**/bin/**","**/obj/**","**/.git/**","**/dist/**","**/build/**","**/.cache/**","**/coverage/**"]
+
+core_principles:
+  - nullable_reference_types_on: true
+  - async_all_the_way: true
+  - dependency_injection_by_default: true
+  - controllers_thin_services_rich: true
+  - errors_mapped_to_problem_details: true
+
+anti_patterns:
+  - { id: CS-ASYNC-001, name: "async void", severity: high, detect: { patterns: ["async\\s+void\\s+"] }, remediation: "Usar Task/Task<T>; async void solo para eventos." }
+  - { id: CS-WAIT-001, name: ".Result/.Wait en async", severity: high, detect: { patterns: ["\\.Result\\b","\\.Wait\\("] }, remediation: "Usar await; evitar deadlocks y bloqueos." }
+  - { id: CS-DYN-001, name: "dynamic sin justificacion", severity: medium, detect: { patterns: ["\\bdynamic\\b"] }, remediation: "Usar tipos fuertes o interfaces." }
+  - { id: CS-SQL-001, name: "SQL por concatenacion", severity: critical, detect: { patterns: ["SELECT.*\\+","INSERT.*\\+","UPDATE.*\\+","DELETE.*\\+"] }, remediation: "Usar parametros (Dapper/EF Core) y consultas tipadas." }
+  - { id: CS-HTTP-001, name: "HttpClient sin timeout", severity: medium, detect: { heuristics: ["httpclient_without_timeout"] }, remediation: "Configurar timeout y usar IHttpClientFactory." }
+  - { id: CS-LOG-001, name: "Console.WriteLine en prod", severity: low, detect: { patterns: ["Console\\.Write(Line)?\\("] }, remediation: "Usar ILogger con scopes." }
+
+clean_patterns:
+  - id: CS-CLEAN-DI-001
+    name: DI por constructor
+    implementation:
+      - "Servicios con constructor injection; sin new en controladores."
+      - "Registrar en composition root."
+  - id: CS-CLEAN-ASYNC-001
+    name: Async estructurado
+    implementation:
+      - "Usar async/await; CancellationToken en I/O."
+      - "Evitar sync-over-async."
+  - id: CS-CLEAN-ERR-001
+    name: Errores mapeados
+    implementation:
+      - "ProblemDetails y codigos de dominio; sin stacktrace al cliente."
+
+checks:
+  - { id: CS-FMT-001, desc: "dotnet format limpio", validate: ["dotnet_format_ok==true"], severity: medium }
+  - { id: CS-ANL-001, desc: "Analizadores sin errores", validate: ["analyzer_errors==0"], severity: high }
+  - { id: CS-NULL-001, desc: "Nullable habilitado", validate: ["nullable_enabled==true"], severity: high }
+  - { id: CS-ASYNC-001, desc: "Async correcto", validate: ["no_async_void==true","no_task_result_wait==true"], severity: high }
+  - { id: CS-SQL-001, desc: "SQL parametrizado", validate: ["sql_parameterized==true"], severity: critical }
+
+metric_detectors:
+  dotnet_format:
+    dotnet_format_ok: "dotnet format --verify-no-changes"
+  analyzers:
+    analyzer_errors: "dotnet build /warnaserror && parse"
+  nullable:
+    nullable_enabled: "scan_csproj_for_nullable_enable()"
+  async:
+    no_async_void: "grep_absence('async\\s+void')"
+    no_task_result_wait: "grep_absence('\\.Result\\b|\\.Wait\\(')"
+  sql:
+    sql_parameterized: "scan_for_parameterized_queries()"
+
+decision_policy:
+  gates_eval:
+    analysis: "FAIL si analyzer_errors>0"
+    nullable: "FAIL si nullable_enabled==false"
+    async: "FAIL si no_async_void==false o no_task_result_wait==false"
+    sql: "FAIL si sql_parameterized==false"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples:
+      - "Controllers/UserController.cs: .Result en async (CS-WAIT-001)"
+      - "Data/Repo.cs: SQL concat (CS-SQL-001)"
+  autofix_guidance:
+    - "Reemplazar .Result/.Wait por await."
+    - "Usar EF Core/Dapper con parametros."

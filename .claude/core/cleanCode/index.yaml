@@ -1,0 +1,48 @@
+version: "2025.12-Index-Industry-Standards"
+base_dir: ".claude/CORE/cleanCodeRules/cleanCode"  # todas las rutas son relativas a este dir
+stacks: {
+  angular: { file: "angular.yaml", version: "2025.12-Angular-v4-Industry-Standards" }, fastapi: { file: "fastapi.yaml", version: "2025.12-FastAPI-v4" },
+  general: { file: "general.yaml", version: "2025.12-General-v5.0" },
+  html5: { file: "html5.yaml", version: "2025.11-HTML5-v3" }, astro: { file: "astro.yaml", version: "2025.12-Astro-v1" },
+  java: { file: "java.yaml", version: "2025.12-Java-v4" },
+  javascript: { file: "javascript.yaml", version: "2025.12-JS-v4" },
+  mcp: { file: "mcp.yaml", version: "2025.11-MCP-v3" },
+  nodejs: { file: "nodejs.yaml", version: "2025.12-NodeJS-v4" },
+  python: { file: "python.yaml", version: "2025.12-Python-v4" },
+  react: { file: "react.yaml", version: "2025.12-React-v4" },
+  springboot: { file: "springboot.yaml", version: "2025.12-SpringBoot-v3.1" },
+  styles: { file: "styles.yaml", version: "2025.12-Styles-v3" },
+  testing: { file: "testing.yaml", version: "2025.12-Testing-v2" },
+  typescript: { file: "typescript.yaml", version: "2025.12-TypeScript-v5" },
+  vue: { file: "vue.yaml", version: "2025.12-Vue-v4" },
+  dart: { file: "dart.yaml", version: "2025.12-Dart-v1" }, django: { file: "django.yaml", version: "2025.12-Django-v1" },
+  dotnet: { file: "dotnet.yaml", version: "2025.12-DotNet-v1" },
+  express: { file: "express.yaml", version: "2025.12-Express-v1" },
+  flask: { file: "flask.yaml", version: "2025.12-Flask-v1" },
+  flutter: { file: "flutter.yaml", version: "2025.12-Flutter-v1" },
+  go: { file: "go.yaml", version: "2025.12-Go-v1" },
+  php: { file: "php.yaml", version: "2025.12-PHP-v1" },
+  rust: { file: "rust.yaml", version: "2025.12-Rust-v1" }
+}
+aliases:
+  js: javascript
+  ts: typescript
+  jsx: javascript
+  tsx: typescript
+  node: nodejs
+  nodejs: nodejs
+  reactjs: react
+  vuejs: vue
+  angularjs: angular
+  csharp: dotnet
+  dotnet: dotnet
+  golang: go
+  py: python
+  python3: python
+  html: html5
+  css: styles
+  tailwind: styles
+  tailwindcss: styles
+  sass: styles
+  scss: styles
+  less: styles

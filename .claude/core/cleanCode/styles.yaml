@@ -1,0 +1,128 @@
+version: "2025.12-Styles-v3"
+stack: { domain: "frontend_styles", language: "css+scss", philosophy: "deterministic_ui" }
+relation_to_general: { load_order: ["general","html5","styles"], gates_inherit: true }
+
+policy:
+  severity_actions: { critical:["warn","block","show_metrics"], high:["warn","require_review","show_metrics"], medium:["warn","show_metrics","autofix"], low:["info","show_metrics"] }
+
+tech:
+  metrics: ["max_nesting_depth","specificity_triplet","important_count","each_file_kb","project_css_kb"]
+  tools: ["stylelint_strict","cssstats"]
+  entrypoint_required: ["src/styles/main.scss","src/styles/main.css"]
+  forbid_mixed_frameworks: ["bootstrap","tailwind","argon"]
+  prefer_tokens_ratio_min: 0.3   # objetivo tokens, no bloqueante
+
+layout:
+  content_width: { max_container_px:[1100,1440], no_full_width_text_desktop:true, side_margins_required:true }
+  spacing: { scale_px:[4,8,12,16,24,32,48], section_gap_desktop_min_px:48 }
+  forbid_floats_for_layout: true
+  hierarchy: { page_flow:["header","hero","content_blocks","closing_cta","footer"], block_structure:["title_h2_h3","subtitle_optional","content_body"] }
+  readability: { max_chars_per_line:90, max_paragraphs_without_break:5, allowed_breaks:["cards","columns","lists","visuals"] }
+  responsive: { breakpoints_px:{ mobile:[360,767], tablet:[768,1023], desktop:[1024,9999] }, must_not_break_mobile:true }
+  structure_safety: { allowed_position_for_layout:["static","relative","flex","grid"], absolute_usage_allowed_for:["badge","chip","tooltip","dropdown","modal","toast"], forbid_fixed_on_mobile_except:["header","bottom_nav"], forbid_zindex_over:999, forbid_overflow_hidden_on:["html","body","main",".page-shell",".layout-root"], allow_overflow_hidden_for:["chips_row","carousel_mask","avatar_group"], require_scroll_for_long_content:true, forbid_hard_height_on:["body","main",".page-section"], prefer_min_height_for_sections:true, max_negative_margin_px:16 }
+
+typography:
+  families:
+    max_families: 2
+    third_family_allowed_for: ["numeric_accent"]
+  sizes_px_desktop:
+    h1: [36,56]
+    h2: [28,36]
+    h3: [22,28]
+    body: [16,18]
+    caption: [12,14]
+  line_height:
+    body: [1.4,1.7]
+    headings: [1.1,1.3]
+  hard_rules:
+    min_body_px: 14
+    max_font_sizes_per_paragraph: 3
+    all_caps_require_tracking_adjust: true
+    require_contrast_wcag_like: true
+
+color:
+  palette:
+    primary_colors: 2  # primary = familia de tono; tints/shades no cuentan; complementarios deben ser acentos
+    accent_colors_max: 2
+    gray_steps_max: 6
+  background:
+    allowed_modes: ["light","dark"]
+    forbid_random_mix_light_dark: true
+  forbidden:
+    too_many_saturated_colors_max: 6
+    no_text_on_crazy_gradient_without_overlay: true
+
+visual:
+  density_levels: { low:"much_air", medium:"balanced", high:"only_for_gaming_or_media" }
+  allow_high_density_for: ["gaming_community","media_netflix_like"]
+  images:
+    hero_required: true
+    min_resolution_px: [1200,800]
+    avoid_generic_stock: true
+  cta:
+    primary_style_unique: true
+    min_contrast: "high"
+    sizes: ["md","lg"]
+    consistent_shape_radius: true
+  icons_illustrations:
+    style_consistency_required: true
+    max_styles_mixed: 2
+
+components:
+  header:
+    logo_click_home: true
+    nav_links_range: [3,7]
+    cta_button_if_conversion: true
+    mobile_menu_collapsed: true
+  hero:
+    must_answer: ["what","for_who","main_action"]
+    require_elements: ["title","subtitle","primary_cta"]
+    max_ctas: 2
+  section_patterns:
+    allowed:
+      - { id: cards_grid,  pattern:["image_or_icon","title","short_desc","cta_optional"] }
+      - { id: list_feed,   pattern:["item_row","meta","excerpt"] }
+      - { id: metrics,     pattern:["3-4_numbers","labels"] }
+      - { id: testimonials,pattern:["avatar","name","role","rating_optional","text"] }
+      - { id: pricing,     pattern:["2-3_plans","one_highlighted"] }
+
+animations:
+  general:
+    duration_ms_range: [150,400]
+    preferred_props: ["transform","opacity"]
+    easing: ["ease","ease-out","ease-in-out"]
+  levels:
+    low: ["button_hover","card_hover","nav_transitions"]
+    medium: ["scroll_reveal","tabs_transition"]
+    high_controlled: ["subtle_particles","loop_icon"]
+  forbidden:
+    always: ["text_bounce", "infinite_marquee_without_purpose", "aggressive_blink_or_neon", "autoplay_video_with_sound", "animations_blocking_click_or_reading"]
+
+site_types:
+  corporate_b2b:         { priorities:["clarity","trust","low_animation"], layout:["hero_sober","product_sections","cases","team","contact"] }
+  media_netflix_like:    { home:["featured_hero","horizontal_carousels"], rules:["soft_carousel_scroll","hover_quick_info","dark_bg_light_text"] }
+  gaming_community:      { allowances:["more_saturation","more_glow"], hard_rules:["cta_readable","nav_clear","not_everything_moves"] }
+  product_landing_leads: { flow:["hero","benefits","social_proof","features","final_cta"], rules:["repeat_cta","short_forms_max_fields_5"] }
+
+checks:
+  - { id: STY-TECH-001,   type:"tech",       desc:"nesting/specificity/!important/css_size", severity: high }
+  - { id: STY-LAYOUT-001, type:"layout",     desc:"width/spacing/hierarchy/responsive",     severity: high }
+  - { id: STY-TYPO-001,   type:"typography", desc:"families/sizes/line-height/contrast",    severity: high }
+  - { id: STY-COLOR-001,  type:"color",      desc:"palette disciplined, no rainbow",        severity: medium }
+  - { id: STY-COMP-001,   type:"components", desc:"header/hero/sections use patterns",      severity: high }
+  - { id: STY-ANIM-001,   type:"animations", desc:"levels respected, no forbidden",         severity: medium }
+  - { id: STY-SITE-001,   type:"site_type",  desc:"matches selected site_type",             severity: medium }
+  - { id: STY-VIS-001,    type:"visual",     desc:"density/images/cta/icons sanity",        severity: medium }
+decision_policy:
+  tech_fail:
+    nesting:     "FAIL si max_nesting_depth > 3"
+    specificity: "FAIL si specificity_triplet > 0-3-0"
+    important:   "FAIL si important_count > 3"
+    sizes:       "FAIL si each_file_kb>200 o project_css_kb>400"
+  layout_fail:   "FAIL si content_width rompe, texto full_screen, mobile roto o hay elementos superpuestos/ocultos por z-index/overflow."
+  typo_fail:     "FAIL si body<14px, contraste pobre o jerarquia ilegible"
+  overall_status: "FAIL si existe >=1 FAIL high/critical; WARN si solo hay medium/low."
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence,advice}"

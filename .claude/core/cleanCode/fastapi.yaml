@@ -1,0 +1,154 @@
+# .claude/CORE/cleanCodeRules/cleanCode/fastapi.yaml
+version: "2025.12-FastAPI-v4"
+stack: { domain: "backend_python", language: "FastAPI (Py3.10+)", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","python","fastapi"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:                            # + General: CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5
+    require_async_endpoints: true   # I/O -> async def
+    max_router_endpoints: 100        # Increased from 50 to accommodate larger modules
+    max_depends_per_endpoint: 10     # Increased from 5 for complex endpoint logic
+    request_timeout_s: 60           # Increased from 30 for longer operations
+    body_limit_mb_max: 30           # Increased from 10 for larger payloads
+    openapi_present: true
+    cors_declared: true
+    rate_limit_present: true
+    pydantic_v2: true
+    db_session_lifespan_scoped: true
+    max_response_model_nesting: 6    # New: Increased response model complexity allowance
+    max_request_body_depth: 10       # New: Increased request body complexity allowance
+
+scan:
+  include: ["**/*.py"]
+  exclude: ["**/.git/**","**/.venv/**","**/venv/**","**/__pycache__/**","**/dist/**","**/build/**"]
+
+core_principles:
+  - ports_adapters_arch: true
+  - strict_types_pydantic_v2: true
+  - async_first_with_timeouts: true
+  - mapping_errors_to_http: true
+  - security_headers_by_default: true
+
+runtime_basics:
+  uvicorn_flags: ["--http=httptools","--proxy-headers","--limit-max-requests 5000"]
+  env_required: ["ENV","PORT","SECRET_KEY"]
+  config_validation: "pydantic-settings (v2), fail-fast"
+
+anti_patterns:
+  - { id: FAPI-SYNC-001, name:"Endpoints sincronos con I/O", severity: high, detect:{ heuristics:["sync_def_with_io_calls"] }, remediation:"Cambiar a `async def` y clientes async." }
+  - { id: FAPI-NO-TO-001, name:"Clientes HTTP sin timeout/retry", severity: high, detect:{ heuristics:["http_client_no_timeout"] }, remediation:"Timeouts + backoff; `asyncio.wait_for` si aplica." }
+  - { id: FAPI-NO-VAL-001, name:"Entrada sin Pydantic", severity: high, detect:{ heuristics:["endpoint_no_model_validation"] }, remediation:"Usar modelos `BaseModel` v2 (from_attrs=False) + validators." }
+  - { id: FAPI-SEC-HEAD-001, name:"Sin headers de seguridad", severity: medium, detect:{ heuristics:["no_security_middleware_headers"] }, remediation:"Starlette Middleware: CSP, HSTS, X-Frame, X-Content-Type." }
+  - { id: FAPI-CORS-001, name:"CORS permisivo o ausente", severity: high, detect:{ heuristics:["cors_any_origin"] }, remediation:"Declarar origenes exactos y metodos permitidos." }
+  - { id: FAPI-RATE-001, name:"Sin rate limit", severity: medium, detect:{ heuristics:["no_rate_limit_middleware"] }, remediation:"Instalar middleware (slowapi/own) con cuotas por ruta." }
+  - { id: FAPI-DB-001, name:"Sesiones DB globales/compartidas", severity: high, detect:{ heuristics:["global_session_scope"] }, remediation:"Dep. `Depends(get_session)` por request; commit/rollback seguro." }
+  - { id: FAPI-ERR-001, name:"Excepciones sin mapear", severity: medium, detect:{ heuristics:["raise_raw_exception"] }, remediation:"Handlers `@app.exception_handler` que devuelven JSON estandarizado." }
+  - { id: FAPI-FILESZ-001, name:"Uploads sin limite", severity: medium, detect:{ heuristics:["file_upload_no_limit"] }, remediation:"Verificar tamano, tipo y antivirus opcional." }
+
+clean_patterns:
+  - id: FAPI-CLEAN-ROUTER-001
+    name: Routers modulares y escalables
+    implementation:
+      - "<=75 endpoints/Router; Prefijos por feature; tags consistentes; sub-routers allowed."
+  - id: FAPI-CLEAN-DEPS-001
+    name: Dependencias balanceadas
+    implementation:
+      - "<=8 Depends/endpoint; auth/context/db como deps; business logic in service layer."
+  - id: FAPI-CLEAN-SEC-001
+    name: Seguridad por defecto
+    implementation:
+      - "CORS estricto; headers HSTS/CSP; cookies `HttpOnly+Secure`."
+  - id: FAPI-CLEAN-HTTP-001
+    name: Clientes HTTP robustos
+    implementation:
+      - "Timeouts, retries, circuit-breaker; timeouts tambien a nivel `await`."
+  - id: FAPI-CLEAN-DB-001
+    name: Sesion por request
+    implementation:
+      - "`async_sessionmaker` + `Depends(get_session)`; sin globales."
+  - id: FAPI-CLEAN-MODEL-001
+    name: Modelos Pydantic estructurados
+    implementation:
+      - "<=5 niveles de anidamiento en respuestas; <=8 niveles en request bodies; usar composicion."
+  - id: FAPI-CLEAN-PAYLOAD-001
+    name: Payloads optimizados
+    implementation:
+      - "Limite de 25MB por request; validacion por capas; compresion gzip para respuestas grandes."
+
+checks:
+  - { id: FAPI-LINT-001,  desc:"Ruff sin errores", validate:["ruff_errors==0"], severity: high }
+  - { id: FAPI-TYPE-001,  desc:"Mypy estricto", validate:["mypy_errors==0"], severity: high }
+  - { id: FAPI-OPENAPI-001, desc:"OpenAPI activado", validate:["openapi_route_exposed==true","docs_enabled_env_aware==true"], severity: medium }
+  - { id: FAPI-HEADERS-001, desc:"Headers de seguridad", validate:["hsts_enabled==true","csp_present==true","xframe_deny==true","xcontent_nosniff==true"], severity: high }
+  - { id: FAPI-CORS-001, desc:"CORS correcto", validate:["cors_defined==true","cors_not_any_origin==true"], severity: high }
+  - { id: FAPI-RATE-001, desc:"Rate limiting", validate:["rate_limit_middleware_present==true"], severity: medium }
+  - { id: FAPI-ASYNC-001, desc:"Async por defecto", validate:["all_io_endpoints_async==true"], severity: high }
+  - { id: FAPI-HTTP-001, desc:"HTTP clientes con timeout", validate:["all_http_clients_timeout==true","retry_policy_defined==true"], severity: high }
+  - { id: FAPI-DB-001, desc:"DB por request", validate:["session_scoped_per_request==true","no_global_session==true"], severity: high }
+  - { id: FAPI-UPLOAD-001, desc:"Subidas acotadas", validate:["upload_size_limited==true","content_type_whitelist==true"], severity: medium }
+  - { id: FAPI-MODEL-001, desc:"Complejidad de modelos", validate:["response_nesting<=6","request_body_depth<=10"], severity: medium }
+  - { id: FAPI-PAYLOAD-001, desc:"Limites de payload", validate:["body_limit<=30MB","gzip_compression_enabled==true"], severity: medium }
+
+metric_detectors:
+  ruff: { ruff_errors: "ruff --select E,F,I,PL,UP,NP,S,ASYNC --exit-zero && parse" }
+  mypy: { mypy_errors: "mypy --strict --no-error-summary && parse" }
+  openapi:
+    openapi_route_exposed: "detect('/openapi.json'|app.openapi)"
+    docs_enabled_env_aware: "detect('/docs' or '/redoc') gated by ENV"
+  security_headers:
+    hsts_enabled: "middleware_present('Strict-Transport-Security')"
+    csp_present: "middleware_present('Content-Security-Policy')"
+    xframe_deny: "header_present('X-Frame-Options','DENY')"
+    xcontent_nosniff: "header_present('X-Content-Type-Options','nosniff')"
+  cors:
+    cors_defined: "middleware_present('CORSMiddleware')"
+    cors_not_any_origin: "CORS origins != ['*']"
+  rate_limit:
+    rate_limit_middleware_present: "middleware_present('RateLimit')"
+  async_scan:
+    all_io_endpoints_async: "inspect_routes_for_sync_io()"
+  http_clients:
+    all_http_clients_timeout: "scan_httpx_aiohttp_requests_for_timeout()"
+    retry_policy_defined: "detect_retry_wrapper(backoff|tenacity|custom)"
+  db:
+    session_scoped_per_request: "detect_Depends(get_session)"
+    no_global_session: "grep_absence('Session()' at module scope)"
+  uploads:
+    upload_size_limited: "check_form_parser_limits<=30MB"
+    content_type_whitelist: "verify_accepted_types(list)"
+  models:
+    response_nesting: "count_pydantic_model_nesting(response_models)"
+    request_body_depth: "count_pydantic_model_nesting(request_models)"
+  payload:
+    body_limit: "check_middleware_body_limit<=30MB"
+    gzip_compression_enabled: "middleware_present('GZipMiddleware')"
+
+decision_policy:
+  gates_eval:
+    typing_lint:  "FAIL si ruff_errors>0 o mypy_errors>0"
+    async_io:     "FAIL si all_io_endpoints_async==false"
+    security:     "FAIL si headers faltan o CORS abierto o sin rate-limit"
+    http_clients: "FAIL si clientes sin timeout o sin retries"
+    db_session:   "FAIL si no per-request o hay globales"
+    uploads:      "FAIL si no hay limites de tamano/tipo"
+    models:      "FAIL si response_nesting>6 o request_body_depth>10"
+    payload:     "FAIL si body_limit>30MB o sin gzip"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,addressed_rules}"
+    evidence_examples: ["api/users.py: def get_user() sync + httpx sin timeout (FAPI-SYNC-001/FAPI-NO-TO-001)", "api/app.py: CORS * (FAPI-CORS-001)", "db/session.py: Session global (FAPI-DB-001)", "models/responses.py: ResponseModel con >5 niveles de anidamiento (FAPI-MODEL-001)", "middleware/gzip.py: Falta compresion gzip para payloads >10MB (FAPI-PAYLOAD-001)"]
+  autofix_guidance:
+    - "Migrar endpoints a `async def`; usar httpx.AsyncClient con timeout+retries."
+    - "Anadir `CORSMiddleware` con `allow_origins` explicitos; incluir headers de seguridad."
+    - "Implementar middleware de rate-limit; exponer `/openapi.json` y docs segun ENV."
+    - "Crear `get_session()` async y usar `Depends`; eliminar sesiones globales."
+    - "Configurar limite de payload a 25MB; habilitar compresion gzip para respuestas grandes."
+    - "Refactorizar modelos Pydantic anidados; usar composicion en lugar de herencia profunda."
+    - "Dividir routers grandes (>75 endpoints) en sub-routers por dominio funcional."

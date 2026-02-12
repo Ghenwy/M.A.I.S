@@ -1,0 +1,75 @@
+# .claude/CORE/cleanCodeRules/cleanCode/express.yaml
+version: "2025.12-Express-v1"
+stack: { domain: "backend_node", language: "Express 4/5 + Node 18+", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","javascript","nodejs","express"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:
+    body_limit_mb_max: 10
+    require_helmet: true
+    require_cors_explicit: true
+    request_timeout_ms_min: 5000
+    rate_limit_required: true
+    error_handler_required: true
+    max_middleware_chain_depth: 10
+
+scan:
+  include: ["**/*.js","**/*.mjs","**/*.cjs","**/*.ts"]
+  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/coverage/**","**/*.test.*","**/*.spec.*"]
+
+core_principles:
+  - middleware_chain_is_small: true
+  - errors_mapped_in_one_place: true
+  - security_middlewares_on: true
+  - input_validation_required: true
+
+anti_patterns:
+  - { id: EXP-SEC-001, name: "Sin helmet/cors/ratelimit", severity: high, detect: { heuristics: ["helmet_missing","cors_wildcard","rate_limit_missing"] }, remediation: "Activar helmet, CORS explicito y rate limiting." }
+  - { id: EXP-ERR-001, name: "Sin error handler central", severity: high, detect: { heuristics: ["error_middleware_missing"] }, remediation: "Agregar middleware de errores con next(err)." }
+  - { id: EXP-BDY-001, name: "Body parser sin limite", severity: medium, detect: { heuristics: ["body_limit_not_set"] }, remediation: "Configurar limit en json/urlencoded." }
+  - { id: EXP-ASY-001, name: "Async sin manejo de errores", severity: high, detect: { heuristics: ["async_handler_without_trycatch_or_wrapper"] }, remediation: "Usar wrapper async o next(err) en catch." }
+
+clean_patterns:
+  - id: EXP-CLEAN-MW-001
+    name: Middlewares pequenos
+    implementation:
+      - "Chain <=10; separar auth, validation y handlers."
+  - id: EXP-CLEAN-ERR-001
+    name: Error handler unico
+    implementation:
+      - "Un middleware al final; mapear errores a codigo/JSON."
+
+checks:
+  - { id: EXP-LINT-001, desc: "ESLint sin errores", validate: ["eslint_errors==0"], severity: high }
+  - { id: EXP-SEC-001, desc: "Seguridad basica", validate: ["helmet_enabled==true","cors_explicit==true","rate_limit_present==true"], severity: high }
+  - { id: EXP-ERR-001, desc: "Error handler presente", validate: ["error_middleware_present==true"], severity: high }
+
+metric_detectors:
+  eslint:
+    eslint_errors: "eslint . --max-warnings=0 && parse"
+  security:
+    helmet_enabled: "middleware_detected('helmet')"
+    cors_explicit: "cors_not_wildcard()"
+    rate_limit_present: "middleware_detected('rate-limit')"
+  errors:
+    error_middleware_present: "detect_error_handler_middleware()"
+  body:
+    body_limit_not_set: "detect_body_parser_without_limit()"
+
+decision_policy:
+  gates_eval:
+    lint: "FAIL si eslint_errors>0"
+    security: "FAIL si helmet_enabled==false o cors_explicit==false o rate_limit_present==false"
+    errors: "FAIL si error_middleware_present==false"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples: ["app.js: cors '*' (EXP-SEC-001)", "server.js: sin error handler (EXP-ERR-001)"]
+  autofix_guidance: ["Configurar helmet/cors/rate limit.", "Agregar middleware de errores centralizado."]

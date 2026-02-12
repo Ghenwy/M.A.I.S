@@ -1,0 +1,150 @@
+# .claude/CORE/cleanCodeRules/cleanCode/angular.yaml | Updated: 2025-12-03 - Industry Standards v4.0
+version: "2025.12-Angular-v4-Industry-Standards"
+stack: { domain: "frontend_angular", language: "Angular 18+ (TS)", philosophy: "enterprise_clean_code_with_industry_limits" }
+relation_to_general: { load_order: ["general","typescript","styles","html5","angular"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:
+    component_loc_max: 650          # LOC por componente (450->650)
+    class_methods_max: 15           # CCN: 10->15
+    inputs_per_component_max: 14    # 8->12 (+50%)
+    outputs_per_component_max: 12   # 6->10 (+67%)
+    template_depth_max: 8           # anidacion estructural 4->5 niveles
+    change_detection_default: "OnPush"
+    route_bundle_kb_max: 700        # 300->500 KB
+    css_specificity_limit: "0-4-1"  # ligeramente incrementado
+    injectable_providers_max: 9     # 5->7 (+40%)
+    impure_pipes_max: 0
+    function_loc_max: 125           # LOC funcion: 75->125
+    cyclomatic_complexity_max: 15   # CCN: 10->15
+
+scan:
+  include: ["**/*.{ts,html,scss,css}","src/**/*"]
+  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.angular/**","**/.nx/**","**/.cache/**","**/.storybook/**","**/.vite/**","**/.turbo/**","**/.parcel-cache/**","**/.output/**","**/.vercel/**","**/.next/**","**/.nuxt/**","**/.svelte-kit/**","**/*.spec.ts","**/*.stories.*"]
+
+core_principles:
+  - standalone_first: true              # preferir componentes/routers standalone
+  - onpush_everywhere: true
+  - smart_vs_dumb: true                 # containers (smart) vs presentational (dumb)
+  - rx_streams_are_finite: true         # unsubscribe seguro o auto-complete
+  - templates_are_pure: true            # logica minima, sin new/instancias en template
+  - di_small_scopes: true               # providers a nivel de feature, no global
+
+anti_patterns:
+  - { id: NG-CHG-001, name:"ChangeDetection Default", severity: high, detect:{ heuristics:["component_cd_is_default"] }, remediation:"Usar `changeDetection: ChangeDetectionStrategy.OnPush`." }
+  - { id: NG-TPL-001, name:"Logica compleja en templates", severity: high, detect:{ heuristics:["template_complex_expressions","fn_calls_in_template"] }, remediation:"Mover a getters memoizados/signals; pipes puros." }
+  - { id: NG-RX-001, name:"Suscripciones sin completar", severity: critical, detect:{ heuristics:["subscribe_without_takeUntil|first|complete"] }, remediation:"`takeUntil(destroy$)`/`first()`/async pipe; Signals si aplica." }
+  - { id: NG-FLOW-001, name:"Prop drilling/servicios dios", severity: medium, detect:{ heuristics:["service_with_god_smell","prop_chain_gt_3"] }, remediation:"Division por feature + Inyeccion por scope + Store local." }
+  - { id: NG-BUNDLE-001, name:"Ruta sin lazy loading", severity: medium, detect:{ heuristics:["route_without_lazy_import"] }, remediation:"`loadComponent`/`loadChildren` con divisiones por feature." }
+  - { id: NG-CSS-001, name:"Especificidad excesiva/!important", severity: medium, detect:{ heuristics:["specificity_over_0_4_1","important_found"] }, remediation:"BEM/utilidades; evitar cascadas profundas." }
+  - { id: NG-PIPE-001, name:"Pipes impuros", severity: high, detect:{ heuristics:["impure_pipe_detected"] }, remediation:"Refactor a pipe puro o precomputar en component store." }
+  - { id: NG-COMP-001, name:"Componente sobrecargado", severity: high, detect:{ heuristics:["component_loc_gt_650","function_loc_gt_125","ccn_gt_15"] }, remediation:"Dividir componente en subcomponentes; usar composicion; extraer logica a servicios." }
+  - { id: NG-IO-001, name:"Exceso de inputs/outputs", severity: medium, detect:{ heuristics:["inputs_gt_14","outputs_gt_12"] }, remediation:"Agrupar inputs relacionados en interfaces; usar composicion de eventos." }
+
+clean_patterns:
+  - id: NG-CLEAN-STANDALONE-001
+    name: Standalone + Rutas con lazy
+    implementation:
+      - "Componentes standalone con `imports: [...]` locales."
+      - "Rutas usan `loadComponent/loadChildren` y division por features."
+  - id: NG-CLEAN-ONPUSH-001
+    name: OnPush + inmutabilidad
+    implementation:
+      - "Inputs inmutables; colecciones con copia; trackBy en *ngFor."
+      - "Signals/Store para estado; sin mutaciones ad-hoc."
+  - id: NG-CLEAN-TPL-001
+    name: Templates puros
+    implementation:
+      - "Nada de llamadas a funciones en template; usar pipes puros o signals."
+      - "Estructurar con `ng-container` y evitar anidacion >5."
+  - id: NG-CLEAN-RX-001
+    name: RxJS seguro
+    implementation:
+      - "Preferir `async` pipe; si `subscribe`, usar `takeUntil` y `Subject` destroy$."
+      - "Manejar errores con `catchError` y UI de fallback."
+  - id: NG-CLEAN-DI-001
+    name: DI por scope pequeno
+    implementation:
+      - "Providers en feature/standalone; max 5 por scope."
+      - "Evitar servicios singleton gigantes."
+
+checks:
+  - { id: NG-LINT-001,  desc:"ESLint (Angular) sin errores", validate:["eslint_ng_errors==0"], severity: high }
+  - { id: NG-CD-001,    desc:"ChangeDetection OnPush", validate:["components_with_onpush_ratio>=0.9"], severity: high }
+  - { id: NG-TPL-001,   desc:"Complejidad de template", validate:["template_depth_max<=8","template_calls_count==0"], severity: high }
+  - { id: NG-RX-001,    desc:"RxJS seguro", validate:["unsafe_subscriptions==0","async_pipe_or_takeUntil_ratio>=0.8"], severity: critical }
+  - { id: NG-BUNDLE-001,desc:"Split por ruta", validate:["all_routes_lazy==true","route_bundle_kb<=700"], severity: medium }
+  - { id: NG-CSS-001,   desc:"Especificidad y !important", validate:["max_specificity_triplet<=0-4-1","important_count==0"], severity: medium }
+  - { id: NG-DI-001,    desc:"DI contenida", validate:["providers_per_scope_max<=9"], severity: medium }
+  - { id: NG-PIPE-001,  desc:"Pipes puros", validate:["impure_pipes_count==0"], severity: high }
+  - { id: NG-COMP-001,  desc:"Tamano de componente", validate:["component_loc_max<=650","function_loc_max<=125","ccn_max<=15"], severity: high }
+  - { id: NG-IO-001,    desc:"Inputs/Outputs balanceados", validate:["inputs_per_component_max<=14","outputs_per_component_max<=12"], severity: medium }
+
+metric_detectors:
+  eslint_ng:
+    config: "strict"
+    plugins: ["@angular-eslint/eslint-plugin","@angular-eslint/eslint-plugin-template"]
+    rules:
+      "@angular-eslint/prefer-on-push-component-change-detection": "error"
+      "@angular-eslint/use-lifecycle-interface": "error"
+      "@angular-eslint/no-outputs-metadata-property": "error"
+      "@angular-eslint/no-inputs-metadata-property": "error"
+      "@angular-eslint/template/no-negated-async": "error"
+      "rxjs/no-ignored-subscription": "error"
+      "rxjs/no-ignored-error": "error"
+      "rxjs/finnish": "off"
+  template_metrics:
+    depth: "compute_structural_depth(*ngIf/*ngFor/ng-template/ng-container)"
+    calls: "count_fn_calls_in_templates()"
+    track_by: "check_trackBy_presence_in_ngFor()"
+  rx_metrics:
+    unsafe_subscriptions: "detect_subscribe_without_complete_or_takeUntil()"
+    async_pipe_or_takeUntil_ratio: "ratio(streams_handled_safely/total_streams)"
+  bundle_metrics:
+    route_splits: "analyze_router_config_for_lazy()"
+    route_bundle_kb: "build_analyzer_per_route()"
+  css_metrics:
+    specificity: "max_specificity_triplet"
+    important_count: "count('!important')"
+  di_metrics:
+    providers_per_scope_max: "max_providers_in_any_scope()"
+  components_metrics:
+    onpush_ratio: "count_components_onpush/total_components"
+    component_loc: "count_nonblank_lines_per_component"
+    function_loc: "count_nonblank_lines_per_function"
+    cyclomatic_complexity: "calculate_ccn_per_function"
+    inputs_count: "count_@Input()"
+    outputs_count: "count_@Output()"
+
+decision_policy:
+  gates_eval:
+    cd:        "FAIL si OnPush ratio < 0.9"
+    rx:        "FAIL si unsafe_subscriptions>0 o async_pipe_or_takeUntil_ratio<0.8"
+    template:  "FAIL si depth>8 o template_calls_count>0"
+    bundles:   "FAIL si any route_bundle_kb>700 o all_routes_lazy==false"
+    css:       "FAIL si specificity>0-4-1 o important_count>0"
+    component: "FAIL si component_loc>650 o function_loc>125 o ccn>15"
+    io:        "FAIL si inputs>14 o outputs>12"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples:
+      - "components/user-list.component.ts: CD=Default (NG-CHG-001)"
+      - "templates/orders.html: 2 llamadas a funciones (NG-TPL-001)"
+      - "orders.route: bundle 520 KB (NG-BUNDLE-001)"
+      - "components/dashboard.component.ts: 680 LOC, CCN=18 (NG-COMP-001)"
+      - "components/form.component.ts: 15 inputs, 13 outputs (NG-IO-001)"
+  autofix_guidance:
+    - "Poner `ChangeDetectionStrategy.OnPush` y usar `trackBy`."
+    - "Mover logica de template a signals/pipes; eliminar llamadas en template."
+    - "Sustituir `subscribe` directo por `async` pipe o `takeUntil`."
+    - "Hacer lazy routes y `loadComponent`; dividir librerias pesadas <=500KB."
+    - "Dividir componentes >650 LOC en subcomponentes; extraer logica compleja."
+    - "Agrupar inputs relacionados; usar interfaces typed para inputs complejos."

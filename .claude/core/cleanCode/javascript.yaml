@@ -1,0 +1,176 @@
+# .claude/CORE/cleanCodeRules/cleanCode/javascript.yaml
+version: "2025.12-JS-v4"
+stack: { domain: "backend_frontend_js", language: "javascript (ES2022+)", philosophy: "clean_code_with_industry_limits" }
+relation_to_general: { load_order: ["general","javascript"], gates_inherit: true }
+
+policy:
+
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high: ["warn","require_review","show_metrics"]
+    medium: ["warn","show_metrics","autofix"]
+    low: ["info","show_metrics","autofix"]
+  gates: # complementa limites de General (CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5)
+    max_params_per_fn: 5
+    max_statements_per_fn: 50
+    max_exports_per_module: 15
+    max_functions_per_module: 30
+    max_callbacks_depth: 5
+    max_event_listeners_per_component: 10
+    max_async_complexity: 4
+    forbid_top_level_mutation: true
+    require_es_modules: true
+    complex_async_handling: true
+
+scan:
+
+  include: ["**/*.js","**/*.mjs","**/*.cjs"]
+  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/.next/**","**/.nuxt/**","**/.svelte-kit/**","**/.vite/**","**/.storybook/**","**/.turbo/**","**/.parcel-cache/**","**/.output/**","**/.vercel/**","**/*.min.js","**/vendor/**","**/coverage/**","**/*.test.js","**/*.spec.js"]
+
+core_principles:
+
+  - functions_are_small_and_pure: true
+  - composition_over_inheritance: true
+  - async_is_structured: true       # no promesas sueltas; siempre await o return
+  - complex_async_patterns_allowed: true  # manejo de promesas complejas con Promise.allSettled, race, etc.
+  - errors_are_mapped_not_swallowed: true
+  - side_effects_are_isolated: true # puertos/adaptadores
+  - event_driven_architecture: true  # gestion de multiples listeners de forma organizada
+  - callback_chains_managed: true   # callbacks con profundidad controlada
+
+anti_patterns:
+
+  - { id: JS-EVAL-001, name: "Uso de eval/new Function", severity: critical, detect: { patterns: ["\\beval\\(","new Function\\("] }, remediation: "Eliminar; usar tablas de funciones/estrategias/DI." }
+  - { id: JS-PROM-001, name: "Promesas no esperadas/huerfanas", severity: high, detect: { heuristics: ["floating_promises","no_return_in_then"] }, remediation: "Usar `await` o `return`; captura y mapeo de error." }
+  - { id: JS-CBHELL-001, name: "Callback hell / nesting > 5", severity: high, detect: { heuristics: ["callback_nesting_gt_5"] }, remediation: "Promisificar; extraer a funciones; `async/await`." }
+  - { id: JS-MUT-001, name: "Mutaciones globales/top-level", severity: high, detect: { heuristics: ["top_level_mutation","reassign_imports"] }, remediation: "Inmutabilidad; factorizar estado a fabricas." }
+  - { id: JS-ASYNC-001, name: "Manejo inadecuado de promesas complejas", severity: high, detect: { heuristics: ["complex_async_not_structured","missing_allSettled","unhandled_rejections"] }, remediation: "Usar Promise.allSettled, Promise.race, y manejo estructurado de errores." }
+  - { id: JS-EVENT-001, name: "Exceso de event listeners", severity: medium, detect: { heuristics: ["too_many_event_listeners","memory_leak_listeners"] }, remediation: "Centralizar listeners; usar delegacion de eventos; limpiar listeners." }
+  - { id: JS-MODULE-001, name: "Modulos con demasiadas funciones/exports", severity: medium, detect: { heuristics: ["too_many_functions_in_module","too_many_exports"] }, remediation: "Dividir en modulos especificos; agrupar por funcionalidad." }
+  - { id: JS-LOG-001, name: "console.log en produccion", severity: medium, detect: { patterns: ["console\\.log\\("] }, remediation: "Reemplazar por logger central con niveles." }
+  - { id: JS-DOMXSS-001, name: "Hundimientos DOM inseguros", severity: critical, detect: { patterns: ["innerHTML\\s*=","document\\.write\\("] }, remediation: "Usar textContent, plantillas seguras, sanitizar." }
+  - { id: JS-FETCH-001, name: "fetch sin timeout/retry", severity: medium, detect: { heuristics: ["unsafe_fetch_no_timeout"] }, remediation: "AbortController + timeout + politica de reintentos." }
+  - { id: JS-ERR-001, name: "catch vacio/silencioso", severity: high, detect: { patterns: ["catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}","catch\\s*\\([^)]*\\)\\s*\\{\\s*(//.*)?\\s*\\}"] }, remediation: "Registrar + mapear error a dominio; nunca silenciar." }
+
+clean_patterns:
+
+  - id: JS-CLEAN-PURE-001
+    name: Funciones puras y pequenas
+    implementation: ["<=125 LOC, CCN<=15, <=5 parametros; extrae helpers.", "Inputs explicitos; sin dependencias ocultas."]
+  - id: JS-CLEAN-PORTS-001
+    name: Puertos y adaptadores
+    implementation:
+      - "Interfaces finas para I/O (HTTP, FS, DB)."
+      - "Mockeables; dependencias inyectadas, no importadas duro."
+  - id: JS-CLEAN-ASYNC-001
+    name: Async estructurado avanzado
+    implementation:
+      - "Siempre `await` o `return` promesas; `Promise.allSettled` para lotes."
+      - "Evitar `await` en bucles; usar mapeo concurrente controlado."
+      - "Patrones complejos permitidos: Promise.race, Promise.any, grupos de promesas."
+  - id: JS-CLEAN-ERROR-001
+    name: Mapeo de errores
+    implementation:
+      - "throw objetos con `name/code` conocidos; nunca cadenas crudas."
+      - "Traduccion a HTTP o dominio en borde; no en core."
+  - id: JS-CLEAN-BOUNDARIES-001
+    name: Modulos cohesivos
+    implementation:
+      - "<=15 exports, <=30 funciones; 1 responsabilidad; sin efectos secundarios en import."
+  - id: JS-CLEAN-EVENT-001
+    name: Gestion de eventos organizada
+    implementation:
+      - "<=10 listeners por componente; delegacion de eventos para multiples handlers."
+      - "Cleanup en componentWillUnmount/destroy para prevenir memory leaks."
+  - id: JS-CLEAN-CALLBACKS-001
+    name: Callbacks estructurados
+    implementation:
+      - "Profundidad <=5; extraer callbacks a funciones nombradas."
+      - "Preferir async/await sobre callbacks anidados complejos."
+
+checks:
+
+  - { id: JS-LINT-001,  desc: "ESLint perfil estricto sin errores", validate: ["eslint_errors==0"], severity: high }
+  - { id: JS-COMP-001,  desc: "Complejidad/estructura por funcion", validate: ["max_ccn_per_fn<=15","max_params_per_fn<=5","max_statements_per_fn<=50","max_nesting_depth<=5"], severity: high }
+  - { id: JS-MOD-001,   desc: "Cohesion de modulo", validate: ["max_exports_per_module<=15","max_functions_per_module<=30","no_top_level_mutation==true","esm_only==true"], severity: medium }
+  - { id: JS-ASYNC-001, desc: "Manejo async avanzado", validate: ["complex_async_structured==true","promise_settled_used==true","no_unhandled_rejections==true"], severity: high }
+  - { id: JS-EVENT-001, desc: "Gestion de eventos", validate: ["max_event_listeners_per_component<=10","listener_cleanup_implemented==true"], severity: medium }
+  - { id: JS-CALLBACK-001, desc: "Profundidad de callbacks", validate: ["max_callbacks_depth<=5","callbacks_extracted_to_functions==true"], severity: medium }
+  - { id: JS-SEC-001,   desc: "Superficie de ataque", validate: ["no_eval==true","no_dangerous_dom_sinks==true"], severity: critical }
+  - { id: JS-HTTP-001,  desc: "HTTP robusto", validate: ["all_fetch_have_timeout==true","retries_policy_defined==true"], severity: medium }
+  - { id: JS-LOG-001,   desc: "Logging controlado", validate: ["no_console_log_in_prod==true","logger_used==true"], severity: low }
+
+metric_detectors:
+
+  eslint:
+    config: "strict"     # sin warnings permitidos; todo warning cuenta como error
+    rules:
+      complexity_max: 15                  # eslint-plugin-complexity - actualizado CCN 10->15
+      max_params: 5                       # max-params
+      max_statements: 50                  # max-statements
+      max_depth: 5                        # max-depth - actualizado depth 4->5
+      no_console_prod: true               # custom rule by env
+      no_eval: true                       # no-eval
+      promise_rules: true                 # promise/no-return-wrap, etc.
+      event_listener_rules: true          # detector de multiples listeners
+      callback_complexity: true           # detector de callback hell mejorado
+  code_metrics:
+    loc_per_function: "count_nonblank_lines_between_fn_boundaries" # limite 125 LOC
+    loc_per_file: "count_nonblank_lines_in_file"                   # limite 650 LOC
+    exports_counter: "count_exported_symbols_per_module"           # limite 15 exports
+    functions_counter: "count_functions_per_module"                # limite 30 funciones
+    top_level_mutation: "detect_assignment_at_module_scope"
+    esm_only: "files_end_with(.mjs|type:module in pkg) && no_require_calls"
+    callback_depth: "detect_nesting_depth_of_callbacks"            # limite profundidad 5
+    event_listeners: "count_event_listeners_per_component"        # limite 10 listeners
+  async_complexity:
+    complex_async_patterns: "detect_promise_allSettled_race_any_usage"
+    unhandled_rejections: "detect_missing_catch_or_try_catch"
+    structured_async: "verify_async_function_structure"
+  security_dom:
+    dangerous_sinks: ["element.innerHTML=","document.write("]
+    safe_alternatives: ["textContent","DOMPurify","template cloning"]
+  http_resilience:
+    has_timeout: "detect_AbortController_or_fetch_wrapper_with_timeout"
+    has_retries: "detect_retry_wrapper_or_policy"
+  event_management:
+    listener_cleanup: "detect_removeEventListener_or_cleanup_methods"
+    memory_leak_prevention: "detect_event_listener_detach_patterns"
+
+parsing_rules: { blocks: { header_regex: '^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]', ignore_code_fences:true, require_order_strict:true } }
+
+decision_policy:
+
+  gates_eval:
+    structure: "FAIL si max_params>5 o max_statements>50 o depth>5"
+    modules: "FAIL si exports>15 o functions>30 o top_level_mutation"
+    async: "FAIL si floating_promises>0 o async_complexity>4"
+    events: "FAIL si event_listeners>10 o listener_cleanup_missing"
+    callbacks: "FAIL si callback_depth>5"
+    security: "FAIL si eval/new Function o sinks DOM peligrosos"
+    loc_limits: "FAIL si loc_per_function>125 o loc_per_file>650"
+    complexity: "FAIL si ccn_per_function>15"
+  overall_status: "FAIL si existe >=1 FAIL critico o >2 FAIL no criticos"
+
+agent_binding:
+
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples:
+      - "src/api/users.js: CCN=16 (>15) (JS-COMP-001)"
+      - "src/utils/helpers.js: LOC=140 (>125) (JS-COMP-001)"
+      - "src/components/Button.js: event_listeners=11 (>10) (JS-EVENT-001)"
+      - "src/async/processor.js: callback_depth=6 (>5) (JS-CALLBACK-001)"
+      - "src/modules/auth.js: exports=18 (>15) (JS-MOD-001)"
+      - "src/dom/render.js: innerHTML=... (JS-DOMXSS-001)"
+      - "src/http/fetcher.js: sin timeout (JS-HTTP-001)"
+  autofix_guidance:
+    - "Extraer ramas a funciones puras; reducir parametros con objetos 'options'."
+    - "Dividir funciones >125 LOC en funciones mas pequenas con responsabilidad unica."
+    - "Centralizar event listeners; usar delegacion de eventos; implementar cleanup."
+    - "Extraer callbacks anidados a funciones nombradas; preferir async/await."
+    - "Dividir modulos grandes; agrupar funciones por responsabilidades especificas."
+    - "Sustituir `innerHTML` por `textContent` o sanitizar."
+    - "Envolver fetch con AbortController + timeout + reintentos."
+    - "Eliminar `console.log`; usar logger central."
+    - "Convertir a ESM; mover side-effects a `bootstrap()`."

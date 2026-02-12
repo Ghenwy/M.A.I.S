@@ -1,0 +1,73 @@
+# .claude/CORE/cleanCodeRules/cleanCode/flutter.yaml
+version: "2025.12-Flutter-v1"
+stack: { domain: "mobile_flutter", language: "Flutter + Dart", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","dart","flutter"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:
+    max_widget_build_loc: 120
+    max_widget_tree_depth: 10
+    prefer_const_widgets: true
+    require_dispose_for_controllers: true
+    forbid_setstate_in_async_without_mounted: true
+
+scan:
+  include: ["**/*.dart"]
+  exclude: ["**/.dart_tool/**","**/build/**","**/.git/**","**/.cache/**","**/coverage/**","**/*.g.dart"]
+
+core_principles:
+  - widgets_small_and_pure: true
+  - const_widgets_preferred: true
+  - state_isolated: true
+  - async_safe_with_mounted: true
+
+anti_patterns:
+  - { id: FLT-BUILD-001, name: "build demasiado grande", severity: medium, detect: { heuristics: ["widget_build_loc_gt_120"] }, remediation: "Extraer widgets y helpers; mantener build compacto." }
+  - { id: FLT-TREE-001, name: "Arbol de widgets profundo", severity: medium, detect: { heuristics: ["widget_tree_depth_gt_10"] }, remediation: "Componer widgets; dividir pantallas por secciones." }
+  - { id: FLT-STATE-001, name: "setState sin mounted", severity: high, detect: { heuristics: ["setstate_async_without_mounted"] }, remediation: "Comprobar mounted antes de setState en async." }
+  - { id: FLT-DSP-001, name: "Controller sin dispose", severity: high, detect: { heuristics: ["controller_without_dispose"] }, remediation: "Liberar controllers/streams en dispose." }
+
+clean_patterns:
+  - id: FLT-CLEAN-WGT-001
+    name: Widgets pequenos
+    implementation: ["Widgets puros y reutilizables; build <=120 LOC.", "Usar const constructors cuando sea posible."]
+  - id: FLT-CLEAN-STATE-001
+    name: Estado controlado
+    implementation: ["State management coherente (Provider/Riverpod/BLoC).", "No mezclar setState con multiples stores sin razon."]
+
+checks:
+  - { id: FLT-ANL-001, desc: "flutter analyze sin errores", validate: ["flutter_analyze_errors==0"], severity: high }
+  - { id: FLT-TST-001, desc: "flutter test pasa", validate: ["flutter_tests_ok==true"], severity: medium }
+  - { id: FLT-BUILD-001, desc: "build compacto", validate: ["max_widget_build_loc<=120"], severity: medium }
+
+metric_detectors:
+  analyze:
+    flutter_analyze_errors: "flutter analyze && parse"
+  tests:
+    flutter_tests_ok: "flutter test && parse"
+  widgets:
+    max_widget_build_loc: "measure_build_method_loc_max()"
+    widget_tree_depth: "measure_widget_tree_depth_max()"
+  lifecycle:
+    controller_without_dispose: "detect_controllers_without_dispose()"
+    setstate_async_without_mounted: "detect_setstate_without_mounted_check()"
+
+decision_policy:
+  gates_eval:
+    analysis: "FAIL si flutter_analyze_errors>0"
+    lifecycle: "FAIL si controller_without_dispose==true"
+    state: "FAIL si setstate_async_without_mounted==true"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples: ["lib/screens/home.dart: build 180 LOC (FLT-BUILD-001)", "lib/widgets/search.dart: controller sin dispose (FLT-DSP-001)"]
+  autofix_guidance:
+    - "Extraer widgets y usar const."
+    - "Anadir dispose y mounted checks."

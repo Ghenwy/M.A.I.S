@@ -1,0 +1,129 @@
+# .claude/CORE/cleanCodeRules/cleanCode/html5.yaml
+version: "2025.11-HTML5-v3"
+stack: { domain: frontend_core, language: "html+css+js", philosophy: "semantic_accessible_performant" }
+relation_to_general: { load_order: ["general","html5"], gates_inherit: true }
+
+policy:
+
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high: ["warn","require_review","show_metrics"]
+    medium: ["warn","show_metrics","autofix"]
+    low: ["info","show_metrics","autofix"]
+  gates:
+    dom_depth_limit: 30
+    css_specificity_limit: "0-4-0"
+    page_js_kb_max: 400
+    page_css_kb_max: 250
+    lcp_ms_p95_max: 3000
+    cls_p95_max: 0.15
+    tbt_ms_p95_max: 300
+    axe_violations_max: 0
+
+scan:
+
+  include: ["**/*.html","**/*.css","**/*.js","public/**/*.{html,css,js}","assets/**/*"]
+  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/*.min.*","**/vendor/**"]
+
+core_principles:
+
+  - semantic_landmarks: [header,nav,main,section,article,aside,footer]
+  - accessibility_wcag_aa_min: true
+  - progressive_enhancement: true
+  - performance_budgets_enforced: true
+  - security_headers_recommended: ["Content-Security-Policy","Strict-Transport-Security","X-Content-Type-Options","Referrer-Policy","Permissions-Policy"]
+
+anti_patterns:
+
+  - { id: H5-SEM-001, name: "Div soup / landmarks ausentes", severity: high, detect: { heuristics: ["missing_landmarks","too_many_divs_no_roles"] }, remediation: "Usar etiquetas semanticas + roles ARIA cuando proceda." }
+  - { id: H5-A11Y-001, name: "Imagenes/controles sin a11y", severity: critical, detect: { heuristics: ["img_missing_alt","control_no_label","low_contrast_text"] }, remediation: "alt/aria-label/aria-labelledby; contraste >= WCAG AA." }
+  - { id: H5-CSS-001, name: "!important y especificidad excesiva", severity: medium, detect: { patterns: ["!important","\\.[\\w-]+\\s+\\.[\\w-]+\\s+\\.[\\w-]+"] }, remediation: "Refactor a utilidades o BEM; reducir cascadas." }
+  - { id: H5-PERF-001, name: "Assets no optimizados", severity: high, detect: { heuristics: ["uncompressed_images","no_preload_above_the_fold","no_http_caching"] }, remediation: "Imagenes responsive/modernas, `<link rel=preload>`, cache headers." }
+  - { id: H5-SEC-001, name: "Recursos externos sin SRI/CSP", severity: critical, detect: { heuristics: ["external_script_without_sri","missing_csp_meta_or_header"] }, remediation: "Anadir `integrity` + `crossorigin` y CSP restrictiva por defecto." }
+  - { id: H5-SEO-001, name: "SEO basico ausente", severity: low, detect: { heuristics: ["missing_lang_attr","missing_meta_description","no_canonical"] }, remediation: "`<html lang>`, `<meta name=description>`, `<link rel=canonical>`." }
+  - { id: H5-FORM-001, name: "Forms inseguros/sin validacion", severity: high, detect: { heuristics: ["form_without_csrf_hint","inputs_without_type_or_validation"] }, remediation: "Validacion HTML5, `autocomplete` correcto; CSRF/nonce en server." }
+
+clean_patterns:
+
+  - id: H5-CLEAN-SEMANTIC-001
+    name: Estructura semantica minima
+    benefits: ["a11y","seo","mantenibilidad"]
+    implementation: ["Siempre 1 `<main>`; usar `<header>`, `<nav>`, `<section>`, `<article>`, `<aside>`, `<footer>`.", "Atributo `<html lang>` obligatorio y `dir` si aplica."]
+  - id: H5-CLEAN-A11Y-001
+    name: Controles accesibles
+    benefits: ["inclusion","calidad UX"]
+    implementation: ["Todo control con `label`/`aria-label`/`aria-labelledby`.", "Contraste >= AA; foco visible; navegacion por teclado."]
+  - id: H5-CLEAN-CSS-001
+    name: CSS con especificidad controlada
+    benefits: ["predecible","evita overrides fragiles"]
+    implementation: ["Utility-first o BEM; evitar cascadas profundas; cero `!important`.", "Critical CSS inline solo para above-the-fold; resto diferido."]
+  - id: H5-CLEAN-PERF-001
+    name: Performance por defecto
+    benefits: ["LCP bajo","TBT bajo"]
+    implementation:
+      - "`<link rel=preload>` para fuentes/hero; `fetchpriority=high` en hero."
+      - "`defer`/`async` para scripts no criticos; code-splitting."
+  - id: H5-CLEAN-IMG-001
+    name: Imagenes modernas/lazy
+    benefits: ["peso menor","render mas rapido"]
+    implementation:
+      - "Usar AVIF/WebP cuando sea posible; `width/height` siempre."
+      - "`loading=lazy` en no criticas; `decoding=async`."
+  - id: H5-CLEAN-SEC-001
+    name: Seguridad front
+    benefits: ["mitiga inyeccion","supply-chain"]
+    implementation:
+      - "CSP estricta (`script-src 'self' 'sha256-...' cdn...`); `object-src 'none'`."
+      - "SRI + `crossorigin=anonymous` en recursos externos."
+  - id: H5-CLEAN-SEO-001
+    name: SEO esencial
+    benefits: ["descubribilidad"]
+    implementation:
+      - "`meta description` y `rel=canonical`; titulos unicos por pagina."
+
+checks:
+
+  - { id: H5-LH-001,  desc: "Lighthouse P/A/BP >= 90", validate: ["lh_performance>=85","lh_accessibility>=85","lh_best_practices>=85"], severity: medium }
+  - { id: H5-CWV-001, desc: "Core Web Vitals p95 en rango", validate: ["lcp_ms_p95<=3000","cls_p95<=0.15","tbt_ms_p95<=300"], severity: high }
+  - { id: H5-AXE-001, desc: "Violaciones AXE = 0", validate: ["axe_violations==0"], severity: critical }
+  - { id: H5-BUDGET-001, desc: "Presupuestos JS/CSS por vista", validate: ["page_js_kb<=400","page_css_kb<=250"], severity: high }
+  - { id: H5-SEM-002, desc: "Landmarks y atributos esenciales", validate: ["has_landmarks==true","html_lang_present==true","meta_viewport_present==true"], severity: medium }
+  - { id: H5-SEC-002, desc: "CSP y SRI en externos", validate: ["csp_present==true","external_scripts_with_sri==true"], severity: critical }
+  - { id: H5-IMG-001, desc: "Imagenes optimizadas y lazy", validate: ["all_img_have_width_height==true","lazy_loading_non_critical==true","modern_formats_used>=0.5"], severity: medium }
+
+metric_detectors:
+
+  lighthouse: { tool: "lighthouse", mode: "CI", outputs: ["performance","accessibility","best_practices","seo"] }
+  axe_core: { tool: "axe-core", mode: "CI", outputs: ["violations_count"] }
+  html_audit: { tools: ["html-validate|htmlhint"], outputs: ["missing_lang","meta_description","canonical","landmarks"] }
+  css_specificity: { algo: "max_specificity_triplet", enforce: "a<=0 && b<=4 && c<=0" }
+  resource_budgets: { js_total_kb: "sum(all_scripts.executable_kb)", css_total_kb: "sum(all_styles.kb)" }
+  images: { modern_ratio: "count(ext in [webp,avif])/count(images)", lazy_non_critical: "all(img.outside_above_the_fold => loading=lazy)" }
+  security: { csp_present: "detect_header_or_meta_csp", sri_all_external: "all(script[src^http] => has_integrity_and_crossorigin)" }
+
+parsing_rules: { blocks: { header_regex: '^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]', ignore_code_fences:true, require_order_strict:true } }
+
+decision_policy:
+
+  gates_eval:
+    dom_depth: "FAIL si max_dom_depth > 30"
+    css_specificity: "FAIL si max_specificity_triplet > 0-4-0"
+    js_css_budget: "FAIL si page_js_kb>400 o page_css_kb>250"
+    web_vitals: "FAIL si LCP/CLS/TBT exceden umbral"
+    axe: "FAIL si axe_violations > 0"
+  overall_status: "FAIL si existe >=1 FAIL critico o >2 FAIL no criticos"
+
+agent_binding:
+
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples:
+      - "index.html: <img> sin alt (H5-A11Y-001)"
+      - "home.css: selector con especificidad 0-4-1 (H5-CSS-001)"
+      - "Lighthouse: LCP p95=3100ms (H5-CWV-001)"
+  autofix_guidance:
+    - "Anadir `alt`/`aria-*` donde falten."
+    - "Reducir especificidad; eliminar `!important`."
+    - "Preload hero/fuentes; diferir scripts no criticos."
+    - "CSP por defecto y SRI en externos."
+    - "Imagenes AVIF/WebP; `loading=lazy`, `decoding=async`."

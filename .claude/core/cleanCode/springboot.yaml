@@ -1,0 +1,186 @@
+# .claude/CORE/cleanCodeRules/cleanCode/springboot.yaml
+version: "2025.12-SpringBoot-v3.1"
+stack: { domain: "backend_java", language: "Java 21 + Spring Boot 3.3+", philosophy: "clean_code_with_industry_limits" }
+relation_to_general: { load_order: ["general","java","springboot"], gates_inherit: true }
+
+policy:
+
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high: ["warn","require_review","show_metrics"]
+    medium: ["warn","show_metrics","autofix"]
+    low: ["info","show_metrics","autofix"]
+  gates: # + General: CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5
+    max_ccn: 15
+    max_loc_per_function: 125
+    max_loc_per_file: 650
+    max_nesting_depth: 5
+    max_public_methods_per_class: 40
+    max_controller_endpoints: 40
+    max_beans_per_configuration: 70
+    max_methods_per_controller: 50
+    max_layers_per_application: 10
+    max_component_scan_depth: 8
+    forbid_field_injection: true
+    require_constructor_injection: true
+    require_request_timeouts: true
+    require_validation_on_inputs: true
+    pageable_limit_max: 100
+    transaction_boundary_enforced: true
+    actuator_secured: true
+    sql_params_required: true
+
+scan:
+
+  include: ["**/*.java","**/resources/**.yml","**/resources/**.yaml","**/resources/**.properties"]
+  exclude: ["**/target/**","**/.git/**","**/build/**","**/out/**","**/test/**","**/*.generated.java"]
+
+core_principles:
+
+  - hex_arch_ports_adapters: true
+  - constructor_injection_only: true
+  - config_by_properties_profiles: true
+  - immutable_dto_records: true
+  - exceptions_mapped_globally: true
+  - observability_by_default: true   # logs JSON + metrics + tracing
+
+anti_patterns:
+
+  - { id: SB-FIELD-DI-001, name: "Field Injection", severity: high, detect: { patterns: ["@Autowired\\s+private","@Inject\\s+private"] }, remediation: "Usa inyeccion por constructor (final fields)." }
+  - { id: SB-TRAN-001, name: "@Transactional en controlador", severity: high, detect: { heuristics: ["transaction_on_controller_layer"] }, remediation: "Mover a service; solo en capa de aplicacion/dominio." }
+  - { id: SB-VAL-001, name: "Falta validacion (@Validated/@Valid)", severity: high, detect: { heuristics: ["public_endpoint_without_validation"] }, remediation: "Anotar controller/service y DTOs con constraints." }
+  - { id: SB-LOG-001, name: "System.out/err o logger no estructurado", severity: medium, detect: { patterns: ["System\\.out\\.|System\\.err\\."], heuristics: ["no_slf4j_in_class"] }, remediation: "SLF4J + JSON encoder, MDC (traceId/spanId)." }
+  - { id: SB-HTTP-001, name: "RestTemplate sin timeout/retry", severity: high, detect: { heuristics: ["resttemplate_without_timeouts","no_retry_template"] }, remediation: "Usar `WebClient` con timeouts, backoff/circuit-breaker." }
+  - { id: SB-JPA-001, name: "N+1 / Fetch sin limites", severity: high, detect: { heuristics: ["eager_collections","missing_fetch_join_on_collections"] }, remediation: "`fetch join`, batch size, proyecciones; paginar." }
+  - { id: SB-SQL-001, name: "SQL con concat/string format", severity: critical, detect: { patterns: ["createNativeQuery\\(.*\\+","PreparedStatement.*String.format"] }, remediation: "PreparedStatement parametros; Spring Data params nombrados." }
+  - { id: SB-EXC-001, name: "Captura generica/capa equivocada", severity: medium, detect: { heuristics: ["catch_Exception_generic","controller_try_catch_leaks"] }, remediation: "`@ControllerAdvice` + mapeo centralizado de errores." }
+  - { id: SB-ACT-001, name: "Actuator abierto o sin seguridad", severity: high, detect: { heuristics: ["actuator_exposed_without_auth"] }, remediation: "Restringir endpoints, roles; no exponer `env`,`beans` en prod." }
+
+clean_patterns:
+
+  - id: SB-CLEAN-DI-001
+    name: DI por constructor + final
+    implementation:
+      - "Clases de servicio/controlador con campos `private final` e inyeccion por constructor."
+  - id: SB-CLEAN-CONF-001
+    name: Config tipada y validada
+    implementation:
+      - "`@ConfigurationProperties` + `@Validated`; perfiles `application-*.yml`."
+  - id: SB-CLEAN-HTTP-001
+    name: HTTP resiliente
+    implementation:
+      - "`WebClient` con timeouts, retry/backoff y circuit breaker (resilience4j)."
+  - id: SB-CLEAN-JPA-001
+    name: JPA segura y eficiente
+    implementation:
+      - "Consultas parametrizadas; `EntityGraph`/`fetch join`; `Pageable` acotado."
+  - id: SB-CLEAN-OBS-001
+    name: Observabilidad integral
+    implementation:
+      - "Micrometer/OTel; trazas propagadas; logs JSON con MDC; health liveness/readiness."
+  - id: SB-CLEAN-ERR-001
+    name: Errores mapeados
+    implementation:
+      - "`@ControllerAdvice` + RFC7807 opcional; codigos/razones consistentes."
+
+checks:
+
+  - { id: SB-CCN-001,   desc: "Ciclomatica Complejidad", validate: ["max_ccn<=15"], severity: high }
+  - { id: SB-LOC-FN-001, desc: "Lineas por funcion", validate: ["max_loc_per_function<=125"], severity: medium }
+  - { id: SB-LOC-FILE-001, desc: "Lineas por archivo", validate: ["max_loc_per_file<=650"], severity: medium }
+  - { id: SB-DEPTH-001, desc: "Profundidad de anidamiento", validate: ["max_nesting_depth<=5"], severity: high }
+  - { id: SB-BEANS-001, desc: "Beans por configuracion", validate: ["max_beans_per_configuration<=70"], severity: medium }
+  - { id: SB-METHODS-CTRL-001, desc: "Metodos por controlador", validate: ["max_methods_per_controller<=50"], severity: medium }
+  - { id: SB-LAYERS-001, desc: "Layers por aplicacion", validate: ["max_layers_per_application<=10"], severity: low }
+  - { id: SB-SCAN-001, desc: "Component scan depth", validate: ["max_component_scan_depth<=8"], severity: low }
+  - { id: SB-DI-001,   desc: "Sin field injection", validate: ["no_field_injection==true","constructor_injection_ratio==1.0"], severity: high }
+  - { id: SB-VAL-001,  desc: "Validacion activa", validate: ["controllers_validated==true","dtos_have_constraints==true"], severity: high }
+  - { id: SB-HTTP-001, desc: "Clientes HTTP con politicas", validate: ["webclient_timeouts_set==true","retry_or_cb_present==true"], severity: high }
+  - { id: SB-TXN-001,  desc: "Transacciones en capa correcta", validate: ["no_transaction_on_controller==true","transactional_in_service_only==true"], severity: high }
+  - { id: SB-JPA-001,  desc: "Sin N+1/`eager` indebido", validate: ["no_eager_collections==true","n_plus_one_finder==0","pageable_limit<=100"], severity: high }
+  - { id: SB-SQL-001,  desc: "SQL parametrizado", validate: ["no_string_concat_sql==true"], severity: critical }
+  - { id: SB-OBS-001,  desc: "Observabilidad", validate: ["micrometer_enabled==true","otel_propagation_ok==true","logs_json_mdc==true"], severity: medium }
+  - { id: SB-ACT-001,  desc: "Actuator seguro", validate: ["actuator_secured==true","no_sensitive_endpoints_exposed==true"], severity: high }
+  - { id: SB-SEC-DEP-001, desc: "Deps sanas", validate: ["dependency_check_high==0","semgrep_high==0"], severity: high }
+
+metric_detectors:
+
+  complexity:
+    max_ccn: "calculate_cyclomatic_complexity_per_method()"
+    max_nesting_depth: "calculate_maximum_nesting_depth()"
+  size:
+    max_loc_per_function: "count_lines_of_code_per_method()"
+    max_loc_per_file: "count_lines_of_code_per_file()"
+  architecture:
+    max_beans_per_configuration: "count_beans_in_configuration_classes()"
+    max_methods_per_controller: "count_methods_in_controllers()"
+    max_layers_per_application: "detect_architectural_layers()"
+    max_component_scan_depth: "calculate_component_scan_depth()"
+  di:
+    no_field_injection: "grep_absence('@Autowired\\s+private|@Inject\\s+private')"
+    constructor_injection_ratio: "count_classes_with_ctor_di/total_components"
+  validation:
+    controllers_validated: "detect_annot(@Validated on controllers or method level)"
+    dtos_have_constraints: "scan_dtos_for_bean_validation_annotations()"
+  http_clients:
+    webclient_timeouts_set: "inspect_WebClient_builder_for_timeouts()"
+    retry_or_cb_present: "detect_resilience4j_retry_or_circuitbreaker()"
+  transactions:
+    no_transaction_on_controller: "grep_absence('@Transactional' in controller package)"
+    transactional_in_service_only: "verify_transactional_in_service_packages()"
+  jpa:
+    no_eager_collections: "detect_one_to_many_eager()==0"
+    n_plus_one_finder: "runtime_probe_or_static_semgrep_for_join_fetch()"
+    pageable_limit: "check_Pageable_default_limit<=100"
+  sql:
+    no_string_concat_sql: "semgrep_rule(java-sqli-string-concat)==0"
+  observability:
+    micrometer_enabled: "detect_micrometer_registry()"
+    otel_propagation_ok: "detect_tracing_propagation(Web/Messaging)"
+    logs_json_mdc: "verify_logback_json_encoder_and_mdc_keys(traceId,spanId)"
+  actuator:
+    actuator_secured: "read_application_yml_for_management_security()"
+    no_sensitive_endpoints_exposed: "ensure_actuator_endpoints_whitelist_only()"
+  deps:
+    dependency_check_high: "owasp_dependency_check_high_count()"
+    semgrep_high: "semgrep_java_security_high()"
+
+decision_policy:
+
+  gates_eval:
+    complexity: "FAIL si max_ccn>15 o max_nesting_depth>5"
+    size: "FAIL si max_loc_per_function>125 o max_loc_per_file>650"
+    architecture: "WARN si max_beans_per_configuration>70 o max_methods_per_controller>50"
+    di: "FAIL si no_field_injection==false o constructor_injection_ratio<1.0"
+    validation: "FAIL si controllers_validated==false o dtos_have_constraints==false"
+    http: "FAIL si webclient_timeouts_set==false o retry_or_cb_present==false"
+    tx: "FAIL si no_transaction_on_controller==false o transactional_in_service_only==false"
+    jpa: "FAIL si n_plus_one_finder>0 o no_eager_collections==false"
+    sql: "FAIL si no_string_concat_sql==false"
+    actuator: "FAIL si actuator_secured==false o no_sensitive_endpoints_exposed==false"
+    deps: "FAIL si dependency_check_high>0 o semgrep_high>0"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples:
+      - "UserService.java: CCN=18 en metodo processOrder() (SB-CCN-001)"
+      - "PaymentController.java: 150 LOC en validatePayment() (SB-LOC-FN-001)"
+      - "ApplicationConfig.java: 65 beans declarados (SB-BEANS-001)"
+      - "UserController.java: 45 metodos publicos (SB-METHODS-CTRL-001)"
+      - "UserController.java: @Autowired private Repo (SB-FIELD-DI-001)"
+      - "OrderController.java: @Transactional en controller (SB-TRAN-001)"
+      - "WebClientConfig.java: sin timeouts/retry (SB-HTTP-001)"
+      - "UserRepo.java: createNativeQuery con concatenacion (SB-SQL-001)"
+  autofix_guidance:
+    - "Refactorizar metodo complejo: extraer metodos mas pequenos con responsabilidad unica."
+    - "Dividir archivo grande: separar responsabilidades en clases especializadas."
+    - "Dividir @Configuration con muchos beans: agrupar por dominio o crear clases separadas."
+    - "Split controller grande: separar por recurso o usar command/queryseparation."
+    - "Cambiar a inyeccion por constructor y marcar campos `final`."
+    - "Mover limites transaccionales a servicios; control fino con propagacion."
+    - "Configurar `WebClient` con `responseTimeout/connectTimeout` + resilience4j."
+    - "Eliminar SQL por concatenacion; usar parametros nombrados."
+    - "Asegurar Actuator con auth/roles y ocultar endpoints sensibles."

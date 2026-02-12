@@ -1,0 +1,70 @@
+# .claude/CORE/cleanCodeRules/cleanCode/flask.yaml
+version: "2025.12-Flask-v1"
+stack: { domain: "backend_python", language: "Flask 2.3+", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","python","flask"], gates_inherit: true }
+
+policy:
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high:     ["warn","require_review","show_metrics"]
+    medium:   ["warn","show_metrics","autofix"]
+    low:      ["info","show_metrics","autofix"]
+  gates:
+    debug_false_in_prod: true
+    secret_key_required: true
+    csrf_protection_required: true
+    blueprints_required_for_large_apps: true
+    use_parameterized_sql: true
+
+scan:
+  include: ["**/*.py"]
+  exclude: ["**/.git/**","**/.venv/**","**/venv/**","**/__pycache__/**","**/dist/**","**/build/**","**/.mypy_cache/**","**/.ruff_cache/**","**/static/**","**/media/**"]
+
+core_principles:
+  - app_factory_pattern: true
+  - config_from_env: true
+  - blueprints_for_domains: true
+  - security_headers_enabled: true
+
+anti_patterns:
+  - { id: FLK-DBG-001, name: "DEBUG true en prod", severity: critical, detect: { heuristics: ["debug_true_in_prod"] }, remediation: "DEBUG=False en prod; usar config por entorno." }
+  - { id: FLK-CSRF-001, name: "CSRF deshabilitado", severity: high, detect: { heuristics: ["csrf_protection_missing"] }, remediation: "Activar CSRF (Flask-WTF o middleware equivalente)." }
+  - { id: FLK-SQL-001, name: "SQL sin parametros", severity: high, detect: { heuristics: ["raw_sql_without_params"] }, remediation: "Usar ORM o queries parametrizadas." }
+  - { id: FLK-TPL-001, name: "Template string inseguro", severity: high, detect: { patterns: ["render_template_string\\("] }, remediation: "Evitar; usar templates con autoescape." }
+  - { id: FLK-SEC-001, name: "SECRET_KEY insegura", severity: critical, detect: { heuristics: ["default_or_hardcoded_secret_key"] }, remediation: "Cargar desde entorno/secret manager." }
+
+clean_patterns:
+  - id: FLK-CLEAN-APP-001
+    name: App factory
+    implementation:
+      - "create_app() como punto de entrada; config por entorno."
+  - id: FLK-CLEAN-BP-001
+    name: Blueprints por dominio
+    implementation:
+      - "Separar rutas por blueprint; registrar en app factory."
+
+checks:
+  - { id: FLK-LINT-001, desc: "Ruff sin errores", validate: ["ruff_errors==0"], severity: high }
+  - { id: FLK-SEC-001, desc: "Seguridad basica", validate: ["debug_false==true","csrf_enabled==true","secret_key_safe==true"], severity: critical }
+
+metric_detectors:
+  ruff:
+    ruff_errors: "ruff --select E,F,I,PL,UP,NP,S,ASYNC --exit-zero && parse"
+  security:
+    debug_false: "config.DEBUG == false in prod profile"
+    csrf_enabled: "csrf_extension_enabled()==true"
+    secret_key_safe: "secret_key_from_env_or_secret_manager()"
+
+decision_policy:
+  gates_eval:
+    lint: "FAIL si ruff_errors>0"
+    security: "FAIL si debug_false==false o csrf_enabled==false o secret_key_safe==false"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples: ["app.py: DEBUG=True (FLK-DBG-001)", "views.py: render_template_string(user_input) (FLK-TPL-001)"]
+  autofix_guidance:
+    - "Mover config a entorno y desactivar DEBUG."
+    - "Reemplazar render_template_string por templates seguros."

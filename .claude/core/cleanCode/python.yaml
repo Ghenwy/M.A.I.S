@@ -1,0 +1,152 @@
+# .claude/CORE/cleanCodeRules/cleanCode/python.yaml
+version: "2025.12-Python-v4"
+stack: { domain: "backend_python", language: "Python 3.10+", philosophy: "clean_code_with_limits" }
+relation_to_general: { load_order: ["general","python"], gates_inherit: true }
+
+policy:
+
+  severity_actions:
+    critical: ["warn","block","show_metrics"]
+    high: ["warn","require_review","show_metrics"]
+    medium: ["warn","show_metrics","autofix"]
+    low: ["info","show_metrics","autofix"]
+  gates: # ademas de CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5 (General)
+    require_strict_typing: true
+    max_params_per_fn: 7
+    max_public_methods_per_class: 20
+    max_classes_per_module: 8
+    max_methods_per_class: 25
+    max_class_complexity: 75
+    forbid_global_mutation: true
+    forbid_runtime_eval: true
+    requests_timeout_required: true
+
+scan:
+
+  include: ["**/*.py"]
+  exclude: ["**/.git/**","**/.venv/**","**/venv/**","**/__pycache__/**","**/dist/**","**/build/**","**/.mypy_cache/**","**/.ruff_cache/**","**/*.generated.py"]
+
+core_principles:
+
+  - pure_functions_first: true
+  - explicit_types_strict: true
+  - boundaries_ports_adapters: true
+  - errors_are_mapped_not_swallowed: true
+  - io_isolated_and_config_validated: true
+
+tooling_required:
+
+  formatter: "black (line-length 100)"
+  import_sorter: "isort (profile black)"
+  linter: "ruff (E,F,I,PL,UP,NP,S,ASYNC)"
+  type_checker: "mypy --strict"
+  sec_scanner: "bandit -r (severity>=HIGH, confidence>=HIGH)"
+
+anti_patterns:
+
+  - { id: PY-MUT-001, name: "Mutables por defecto", severity: high, detect: { patterns: ["def .*\\(.*=\\s*\\{\\}|\\[\\]|set\\(\\)"] }, remediation: "Usar None + inicializacion interna." }
+  - { id: PY-BARE-EXC-001, name: "`except:` desnudo", severity: high, detect: { patterns: ["except\\s*:\\s*"] }, remediation: "Capturar excepciones concretas; log + map a dominio." }
+  - { id: PY-PRINT-001, name: "`print()` en produccion", severity: medium, detect: { patterns: ["\\bprint\\("] }, remediation: "Usar logger estructurado." }
+  - { id: PY-EVAL-001, name: "`eval`/`exec`/`ast.literal_eval` incorrecto", severity: critical, detect: { patterns: ["\\beval\\(","\\bexec\\("] }, remediation: "Eliminar; usar tablas de funciones/parseos seguros." }
+  - { id: PY-REQ-001, name: "requests sin timeout/retry", severity: high, detect: { heuristics: ["requests_no_timeout"] }, remediation: "Usar `timeout=(connect,read)` + politica de reintentos/backoff." }
+  - { id: PY-SUBPROC-001, name: "`subprocess.*` inseguro", severity: critical, detect: { heuristics: ["subprocess_shell_true","user_input_in_args"] }, remediation: "`shell=False` + lista blanca de binarios/args." }
+  - { id: PY-PICKLE-001, name: "`pickle.loads` fuente no confiable", severity: critical, detect: { patterns: ["pickle\\.loads\\("] }, remediation: "Prohibido con datos externos; usar JSON/msgpack seguros." }
+  - { id: PY-SQL-001, name: "SQL con formateo de cadenas", severity: high, detect: { patterns: ["(SELECT|INSERT|UPDATE|DELETE).*%\\(|\\.format\\(|f\\\""] }, remediation: "Consultas parametrizadas (drivers/ORM)." }
+  - { id: PY-DYN-IMP-001, name: "`__import__`/`importlib` dinamico no validado", severity: medium, detect: { patterns: ["__import__\\(","importlib/.import_module/("] }, remediation: "Lista blanca y espacios de nombres confinados." }
+  - { id: PY-ASYNC-001, name: "`asyncio` mal usado (tareas huerfanas)", severity: high, detect: { heuristics: ["asyncio_create_task_without_await_or_shield"] }, remediation: "Gestionar ciclo de vida; `gather`/`wait_for` con timeout." }
+
+clean_patterns:
+
+  - id: PY-CLEAN-PURE-001
+    name: Funciones pequenas y puras
+    implementation:
+      - "<=125 LOC, CCN<=15, <=7 params; sin efectos laterales; inputs/outputs tipados."
+  - id: PY-CLEAN-PORTS-001
+    name: Puertos/Adaptadores explicitos
+    implementation:
+      - "I/O (DB/HTTP/FS) aislado en adaptadores; inyeccion de dependencias."
+  - id: PY-CLEAN-ERRORS-001
+    name: Errores mapeados
+    implementation:
+      - "Excepciones de dominio (`class DomainError(Exception): code`) + mapeo en borde."
+  - id: PY-CLEAN-CONFIG-001
+    name: Config validada
+    implementation:
+      - "Cargar `.env`/vars -> validar (pydantic/zod-py) -> objeto inmutable de config."
+
+checks:
+
+  - { id: PY-FMT-001,  desc: "Formato y imports", validate: ["black_ok==true","isort_ok==true"], severity: medium }
+  - { id: PY-LINT-001, desc: "Ruff sin errores", validate: ["ruff_errors==0"], severity: high }
+  - { id: PY-TYPE-001, desc: "Mypy estricto", validate: ["mypy_errors==0","typing_coverage_ratio>=0.85"], severity: high }
+  - { id: PY-STRUCT-001, desc: "Estructura y complejidad", validate: ["max_ccn_per_fn<=15","max_params_per_fn<=7","max_public_methods_per_class<=20","max_classes_per_module<=8","max_methods_per_class<=25","max_class_complexity<=75","max_nesting_depth<=5"], severity: high }
+  - { id: PY-SEC-001,  desc: "Seguridad en codigo", validate: ["bandit_high==0","no_eval==true","subprocess_shell_false==true","no_pickle_untrusted==true"], severity: critical }
+  - { id: PY-HTTP-001, desc: "HTTP robusto", validate: ["all_requests_have_timeout==true","retry_policy_defined==true"], severity: medium }
+  - { id: PY-ASYNC-001, desc: "Async seguro", validate: ["no_orphan_tasks==true","timeouts_present_for_awaitables==true"], severity: high }
+  - { id: PY-SQL-001,  desc: "SQL parametrizado", validate: ["no_string_formatted_sql==true"], severity: high }
+  - { id: PY-GLOBAL-001, desc: "Estado global controlado", validate: ["no_module_level_mutations==true"], severity: medium }
+
+metric_detectors:
+
+  formatter:
+    black_ok: "run_black_check(line_length=100)"
+    isort_ok: "run_isort_check(profile='black')"
+  ruff:
+    ruff_errors: "ruff --select E,F,I,PL,UP,NP,S,ASYNC --exit-zero && parse"
+  mypy:
+    mypy_errors: "mypy --strict --no-error-summary && parse"
+    typing_coverage_ratio: "count_typed_defs/total_defs"
+  complexity:
+    max_ccn_per_fn: "radon_ccn_max()"
+    max_nesting_depth: "ast_max_nesting_depth()"
+    max_public_methods_per_class: "count_public_methods_max()"
+    max_classes_per_module: "count_classes_per_module_max()"
+    max_methods_per_class: "count_methods_per_class_max()"
+    max_class_complexity: "calculate_class_weighted_complexity()"
+  security:
+    bandit_high: "bandit -r . -iii -ll && parse_high_findings()"
+    no_eval: "grep_absence('\\beval\\(|\\bexec\\(')"
+    subprocess_shell_false: "scan_subprocess_calls(shell=False)"
+    no_pickle_untrusted: "grep_absence('pickle.loads(')"
+  http:
+    all_requests_have_timeout: "scan_requests_calls_for_timeout()"
+    retry_policy_defined: "detect_retry_wrapper(backoff|tenacity|custom)"
+  asyncio:
+    no_orphan_tasks: "detect_asyncio_create_task_without_lifecycle()"
+    timeouts_present_for_awaitables: "detect_asyncio_wait_for_or_client_timeouts()"
+  sql:
+    no_string_formatted_sql: "detect_sql_string_concat_or_format()"
+  globals:
+    no_module_level_mutations: "detect_assignments_at_module_scope()"
+
+parsing_rules: { blocks: { header_regex: '^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]', ignore_code_fences:true, require_order_strict:true } }
+
+decision_policy:
+
+  gates_eval:
+    typing: "FAIL si mypy_errors>0 o typing_coverage_ratio<0.85"
+    format: "FAIL si black_ok==false o isort_ok==false"
+    lint: "FAIL si ruff_errors>0"
+    security: "FAIL si bandit_high>0 o no_eval==false o subprocess_shell_false==false o no_pickle_untrusted==false"
+    http: "FAIL si all_requests_have_timeout==false"
+    async: "FAIL si no_orphan_tasks==false"
+    sql: "FAIL si no_string_formatted_sql==false"
+    complexity: "FAIL si max_ccn_per_fn>15 o max_params_per_fn>7 o max_public_methods_per_class>20 o max_classes_per_module>8 o max_methods_per_class>25 o max_class_complexity>75 o max_nesting_depth>5"
+  overall_status: "FAIL si >=1 critico o >2 no criticos"
+
+agent_binding:
+
+  expected_outputs:
+    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    evidence_examples: ["src/http/client.py: requests.get(url) sin timeout (PY-REQ-001)", "src/core/repo.py: f'SELECT ... {user}' (PY-SQL-001)", "src/main.py: eval(user_code) (PY-EVAL-001)"]
+  autofix_guidance:
+    - "Anadir `timeout=(3,10)` y backoff exponencial en clientes HTTP."
+    - "Parametrizar SQL; sustituir formateo por placeholders del driver."
+    - "Eliminar `eval/exec`; usar dispatch seguro (dict de funciones)."
+    - "Arreglar defaults mutables; refactor a `None` + inicializacion."
+    - "Centralizar config validada y congelada; evitar mutaciones globales."
+    - "Reducir complejidad ciclomatica: extraer funciones pequenas si CCN>15."
+    - "Dividir clases grandes (>25 metodos) en clases cohesivas con responsabilidades unicas."
+    - "Limitar parametros por funcion a <=7; usar objetos de configuracion si se necesitan mas."
+    - "Reducir anidamiento a <=5 niveles; usar early returns/guard clauses."
+    - "Mantener <=8 clases por modulo; crear modulos especificos por dominio."
