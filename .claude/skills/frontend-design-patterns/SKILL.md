@@ -1,7 +1,6 @@
 ---
 name: frontend-design-patterns
 description: Frontend components and patterns with MAIS+ design system. Component composition, custom hooks, state management, and production-grade architecture for React/Next.js with distinctive aesthetics.
-license: MIT
 ---
 
 # Frontend Design & Patterns

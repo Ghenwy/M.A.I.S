@@ -1,8 +1,6 @@
 ---
 name: frontend-slides
 description: Create distinctive, animation-rich HTML presentations that fit exactly in viewport. Zero dependencies, show-don't-tell visual exploration, and PPT conversion with MAIS+ design system integration.
-version: 2.0
-license: MIT
 ---
 
 # Frontend Slides - MAIS+ Edition
