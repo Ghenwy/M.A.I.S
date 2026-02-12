@@ -1,12 +1,22 @@
 ---
 name: mais-js
-description: Node.js + modern JavaScript patterns with decision-making principles, framework selection, async patterns, security, and ES6+ features. Use when building Node.js applications, selecting frameworks, implementing async patterns, or applying modern JS patterns.
+description: "Node.js + modern JavaScript patterns with decision-making principles, framework selection, async patterns, security, and ES6+ features. Use when building Node.js applications, selecting frameworks, implementing async patterns, or applying modern JS patterns with MAIS+ quality standards."
 ---
 
-# MAIS+ JavaScript & Node.js
+# MAIS+ JavaScript & Node.js v2.0
 
 > Principles and decision-making for Node.js + Modern JS development.
-> **Learn THINKING, not memorizing patterns.**
+> **Learn THINKING, not memorizing patterns. MAIS+ quality.**
+
+## MAIS+ Brandbook Contract (Mandatory)
+
+1. Select `domain`: `backend` for APIs, `script` for utilities, `fullstack` for SSR apps.
+2. Apply MAIS+ code quality: no `any`, strict mode, typed exports.
+3. Use MAIS+ security standards: input validation, parameterized queries, secrets in env.
+4. Performance target: < 100ms response time for API endpoints.
+5. Apply MAIS+ error handling: centralized, structured, logged with context.
+
+---
 
 ## IA-First Contract
 
@@ -19,20 +29,26 @@ description: Node.js + modern JavaScript patterns with decision-making principle
 - ASK user for preferences when unclear
 - Choose framework/pattern based on CONTEXT
 - Max compatibility across Node.js versions
+- No blocking operations in production
 
 **Outputs**:
-- Decision rationale
-- Implementation pattern
-- Code examples (minimal)
+- Decision rationale with MAIS+ justification
+- Implementation pattern with type safety
+- Code examples (minimal, production-ready)
 
 **Quality Gates**:
 - Framework choice justified
-- Security considered
+- Security considered (OWASP)
 - Error handling defined
+- Async patterns correct
 
 **Error Codes**:
-- `JS-NO-CONTEXT`: Task/context unclear
-- `JS-INVALID-FRAMEWORK`: Framework doesn't match requirements
+| Code | Description | Action |
+|------|-------------|--------|
+| `JS-NO-CONTEXT` | Task/context unclear | Ask user for specifics |
+| `JS-INVALID-FRAMEWORK` | Framework doesn't match requirements | Re-evaluate selection |
+| `JS-SYNC-BLOCKING` | Synchronous operation in hot path | Convert to async |
+| `JS-UNVALIDATED-INPUT` | Missing input validation | Add validation layer |
 
 ---
 
@@ -43,18 +59,23 @@ What are you building?
 │
 ├── Edge/Serverless (Cloudflare, Vercel)
 │   └── Hono (zero-deps, ultra-fast cold starts)
+│       MAIS+ Rating: ★★★★★ (Performance)
 │
 ├── High Performance API
 │   └── Fastify (2-3x faster than Express)
+│       MAIS+ Rating: ★★★★★ (Speed)
 │
 ├── Enterprise/Structured
 │   └── NestJS (DI, decorators, TypeScript-first)
+│       MAIS+ Rating: ★★★★☆ (Structure)
 │
 ├── Legacy/Max Ecosystem
 │   └── Express (mature, most middleware)
+│       MAIS+ Rating: ★★★☆☆ (Ecosystem)
 │
 └── Full-stack with frontend
     └── Next.js API Routes or tRPC
+        MAIS+ Rating: ★★★★★ (Integration)
 ```
 
 ### Selection Questions
@@ -67,11 +88,11 @@ What are you building?
 
 ## 2. Runtime Decision Matrix
 
-| Runtime | Best For | Trade-off |
-|----------|-----------|------------|
-| **Node.js** | General purpose, largest ecosystem | Baseline performance |
-| **Bun** | Performance, built-in bundler | Newer, smaller ecosystem |
-| **Deno** | Security-first, native TypeScript | Smallest ecosystem |
+| Runtime | Best For | Trade-off | MAIS+ Rating |
+|----------|-----------|------------|--------------|
+| **Node.js** | General purpose, largest ecosystem | Baseline performance | ★★★★★ |
+| **Bun** | Performance, built-in bundler | Newer, smaller ecosystem | ★★★★☆ |
+| **Deno** | Security-first, native TypeScript | Smallest ecosystem | ★★★☆☆ |
 
 ### Module System
 ```
@@ -82,7 +103,7 @@ Native TypeScript     → Node 22+ scripts, --experimental-strip-types
 
 ---
 
-## 3. Layered Architecture
+## 3. Layered Architecture (MAIS+ Pattern)
 
 ```
 Request Flow:
@@ -97,31 +118,32 @@ Request Flow:
     └── ORM interactions
 ```
 
-**When to simplify**: Scripts, prototypes (ask: "Will this grow?")
+**MAIS+ Rule**: When to simplify - Scripts, prototypes (ask: "Will this grow?")
 
 ---
 
 ## 4. Async Patterns Decision
 
-| Pattern | Use When | Example |
-|----------|-----------|----------|
-| `async/await` | Sequential operations | `await user; await posts()` |
-| `Promise.all` | Parallel independent | `await Promise.all([a, b, c])` |
-| `Promise.allSettled` | Parallel, some may fail | `await Promise.allSettled([...])` |
-| `Promise.race` | Timeout/first wins | `Promise.race([fetch, timeout])` |
-| `Promise.any` | First success | `await Promise.any([source1, source2])` |
+| Pattern | Use When | MAIS+ Recommendation |
+|----------|-----------|---------------------|
+| `async/await` | Sequential operations | Default choice |
+| `Promise.all` | Parallel independent | Use for independent I/O |
+| `Promise.allSettled` | Parallel, some may fail | Use for non-critical parallel |
+| `Promise.race` | Timeout/first wins | Use for fallback sources |
+| `Promise.any` | First success | Use for redundant sources |
 
-### Event Loop Rules
+### Event Loop Rules (MAIS+ Critical)
 ```
 I/O-bound (async helps): DB, HTTP, FS, network
 CPU-bound (use workers): Crypto, image processing, calculations
 
 NEVER: fs.readFileSync, crypto.pbkdf2Sync in production
+MAIS+ Rule: If it blocks > 1ms, move to worker
 ```
 
 ---
 
-## 5. Error Handling Strategy
+## 5. Error Handling Strategy (MAIS+ Standard)
 
 ### Centralized Pattern
 ```
@@ -129,25 +151,35 @@ NEVER: fs.readFileSync, crypto.pbkdf2Sync in production
 2. Throw from any layer
 3. Catch at top level (middleware)
 4. Format consistent response
+5. Log with correlation ID
+```
+
+### MAIS+ Error Response Format
+```javascript
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "User-friendly message",
+    "correlationId": "abc-123",
+    "timestamp": "2026-02-12T10:00:00Z"
+  }
+}
 ```
 
 ### Status Codes
-| Situation | Status |
-|-----------|--------|
-| Bad input | 400 |
-| No auth | 401 |
-| No permission | 403 |
-| Not found | 404 |
-| Conflict | 409 |
-| Validation fail | 422 |
-| Server error | 500 |
-
-**Client gets**: User-friendly message, error code, NO internal details
-**Logs get**: Stack trace, request context, user ID, timestamp
+| Situation | Status | MAIS+ Color |
+|-----------|--------|-------------|
+| Bad input | 400 | mais-lime |
+| No auth | 401 | mais-navy |
+| No permission | 403 | mais-navy |
+| Not found | 404 | mais-sky |
+| Conflict | 409 | mais-lime |
+| Validation fail | 422 | mais-lime |
+| Server error | 500 | mais-navy |
 
 ---
 
-## 6. Security Checklist
+## 6. Security Checklist (MAIS+ Mandatory)
 
 - [ ] Input validation (all boundaries)
 - [ ] Parameterized queries (no SQL concatenation)
@@ -160,7 +192,7 @@ NEVER: fs.readFileSync, crypto.pbkdf2Sync in production
 - [ ] Secrets in env vars only
 - [ ] Dependency audits
 
-**Mindset**: Trust nothing (query params, body, headers, cookies, uploads, external APIs)
+**MAIS+ Mindset**: Trust nothing (query params, body, headers, cookies, uploads, external APIs)
 
 ---
 
@@ -174,15 +206,15 @@ External data   → API responses, files
 Startup         → Environment variables
 ```
 
-### Library Selection
-| Library | Best For |
-|----------|-----------|
-| **Zod** | TypeScript, type inference |
-| **Valibot** | Smaller bundles |
-| **ArkType** | Performance critical |
-| **Yup** | React Forms legacy |
+### Library Selection (MAIS+ Recommendations)
+| Library | Best For | MAIS+ Rating |
+|----------|-----------|--------------|
+| **Zod** | TypeScript, type inference | ★★★★★ |
+| **Valibot** | Smaller bundles | ★★★★☆ |
+| **ArkType** | Performance critical | ★★★★☆ |
+| **Yup** | React Forms legacy | ★★★☆☆ |
 
-**Fail fast**, be specific, never trust.
+**MAIS+ Rule**: Fail fast, be specific, never trust.
 
 ---
 
@@ -235,65 +267,43 @@ async function sequential() {
   return [a, b];
 }
 
-// Parallel
+// Parallel (MAIS+ preferred for independent ops)
 async function parallel() {
   const [a, b] = await Promise.all([fetchA(), fetchB()]);
   return [a, b];
 }
 
-// Retry
-async function retry(fn, times = 3) {
+// Retry (MAIS+ pattern)
+async function retry(fn, times = 3, delay = 1000) {
   for (let i = 0; i < times; i++) {
     try { return await fn(); }
-    catch { if (i === times - 1) throw; }
+    catch { 
+      if (i === times - 1) throw;
+      await new Promise(r => setTimeout(r, delay * (i + 1)));
+    }
   }
 }
 ```
 
-### Functional Patterns
-```javascript
-// Pure functions (no side effects)
-const addItem = (cart, item) => ({
-  ...cart,
-  items: [...cart.items, item],
-  total: cart.total + item.price
-});
-
-// Immutability
-const updated = { ...user, age: 31 };
-const withItem = [...items, newItem];
-const filtered = items.filter(x => x.id !== target);
-
-// Composition
-const pipe = (...fns) => (x) => fns.reduce((acc, fn) => fn(acc), x);
-const process = pipe(validate, transform, save);
-```
-
 ---
 
-## 9. Testing Strategy
+## 9. Testing Strategy (MAIS+)
 
-| Type | Purpose | Tools |
-|------|---------|--------|
-| Unit | Business logic | node:test, Vitest |
-| Integration | API endpoints | Supertest |
-| E2E | Full flows | Playwright |
+| Type | Purpose | Tools | Coverage Target |
+|------|---------|-------|-----------------|
+| Unit | Business logic | node:test, Vitest | 80% |
+| Integration | API endpoints | Supertest | 70% |
+| E2E | Full flows | Playwright | Critical paths |
 
-### What to Test (Priorities)
+### What to Test (MAIS+ Priorities)
 1. Critical paths (auth, payments, core business)
 2. Edge cases (empty inputs, boundaries)
 3. Error handling
 4. Skip: Framework code, trivial getters
 
-### Node.js 22+ Built-in
-```bash
-node --test src/**/*.test.ts
-# No external dependency, watch mode available
-```
-
 ---
 
-## 10. Anti-Patterns
+## 10. Anti-Patterns (MAIS+ Prohibited)
 
 ### ❌ DON'T
 - Use Express for edge projects (use Hono)
@@ -335,28 +345,33 @@ const reduced = arr.reduce((sum, x) => sum + x.value, 0);
 const value = obj?.nested?.property ?? 'default';
 ```
 
-### Node.js Best Practices
+### Node.js Best Practices (MAIS+)
 ```javascript
 // Error handling middleware
 app.use((err, req, res, next) => {
   const status = err.status || 500;
   res.status(status).json({
-    error: err.code,
-    message: err.message
+    error: {
+      code: err.code || 'INTERNAL_ERROR',
+      message: err.message,
+      correlationId: req.id
+    }
   });
-  console.error(err); // Log full error
+  console.error({ err, correlationId: req.id }); // Structured logging
 });
 
-// Validation example
+// Validation example (Zod)
 const schema = z.object({
   email: z.string().email(),
   age: z.number().min(18)
 });
 
-// Secure env var access
+// Secure env var access (MAIS+ pattern)
 const config = {
   port: process.env.PORT ?? 3000,
-  jwtSecret: process.env.JWT_SECRET ?? throw new Error('JWT_SECRET required')
+  jwtSecret: process.env.JWT_SECRET ?? (() => {
+    throw new Error('JWT_SECRET required');
+  })()
 };
 ```
 
@@ -371,10 +386,11 @@ Before implementing:
 - [ ] Error handling strategy defined?
 - [ ] Validation points identified?
 - [ ] Security requirements addressed?
+- [ ] Async patterns correct?
 
 ---
 
-## Quality Rules
+## Quality Rules (MAIS+)
 
 1. **THINK FIRST**: Every project deserves fresh consideration
 2. **CONTEXT > DEFAULTS**: Choose based on requirements
@@ -386,4 +402,4 @@ Before implementing:
 
 ---
 
-*mais-js v1.0 | Node.js + Modern JavaScript Patterns | Decision-first, IA-first*
+*mais-js v2.0 | MAIS+ Framework | Node.js + Modern JavaScript Patterns*
