@@ -5,15 +5,6 @@ description: "HTML presentation skill for viewport-perfect, animation-rich decks
 
 # Frontend Slides - MAIS+ Edition
 
-## QUE
-Presentations that captivate audiences with distinctive design, smooth animations, and pixel-perfect viewport fitting. Zero dependencies—single HTML files with inline CSS/JS.
-
-## USAR
-When user asks to build presentations, convert PowerPoint, or create slides for talks/pitches.
-
-## OUTPUT
-Single HTML presentation with viewport-exact slides, inline CSS/JS, 12 MAIS+ style presets, optional PPT extraction.
-
 ## CALIDAD
 Viewport fitting CRITICAL, content density limits, responsive clamp() typography, keyboard/touch navigation, accessibility.
 
