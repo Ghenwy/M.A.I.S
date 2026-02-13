@@ -5,12 +5,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ghenwy/M.A.I.S">
-    <img src=".claude/core/assetsGraficos/imagenes/svg/graficos/banner-horizontal.svg" alt="MAIS+ Framework" width="500">
-  </a>
-</p>
-
-<p align="center">
   <strong>Transform Claude Code into Your Autonomous Development Team</strong>
 </p>
 
@@ -44,7 +38,7 @@
 
 ### Writing Boilerplate
 
-<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/clock.svg" width="48">
+<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg" width="48">
 
 **60%** of dev time wasted on repetitive code
 
@@ -397,12 +391,6 @@ Yes! Contributions are welcome but subject to license terms. Follow Conventional
 ---
 
 <br>
-
-<p align="center">
-  <a href="https://github.com/Ghenwy/M.A.I.S">
-    <img src=".claude/core/assetsGraficos/imagenes/svg/graficos/social-media-square.svg" alt="MAIS+" width="120">
-  </a>
-</p>
 
 <p align="center">
   <strong>Ready to ship faster?</strong>
