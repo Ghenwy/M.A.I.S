@@ -1,1 +1,0 @@
-feat: add velocity metrics and compact mode generator

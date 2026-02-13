@@ -2,7 +2,7 @@
 name: changelog
 description: Use when/Usar cuando you need to generate or update a changelog from git history with quality gates.
 ---
-# Changelog Generator v2.0 - MAIS+ Framework
+# Changelog Generator v3.0 - MAIS+ Framework
 
 Skill que genera y mantiene el changelog del framework automaticamente desde git log con capacidades avanzadas.
 
@@ -15,7 +15,7 @@ Skill que genera y mantiene el changelog del framework automaticamente desde git
 ## IA-First Contract
 Inputs
 - Rango (desde/hasta, tags, fecha)
-- Formato (md, json, compacto)
+- Formato (md, compacto)
 - Alcance (scope, autor, componente)
 
 Constraints
@@ -32,76 +32,72 @@ Constraints
 - `CHANGELOG-FORMAT-FAIL`: Formato de salida invalido
 - `CHANGELOG-HOOK-MISSING`: Hook no instalado
 
-## ?Que hace?
+## Que hace?
 
 Genera changelog acumulativo desde git log con tres zonas de detalle:
 1. **Ultimos 7 dias** - Detalle completo (commit por commit)
 2. **Ultimo mes** - Resumen medio (agrupado por dia)
 3. **Historial** - Resumen minimo (agrupado por mes)
 
-## Caracteristicas v2.0
+## Caracteristicas v3.0 (JavaScript)
 
 ### Core
-- **FIFO automatico**: Maximo 1000 lineas. Si excede, elimina entradas mas viejas
-- **Checkpoint**: Guarda el ultimo commit procesado para no reprocesar
+- **FIFO automatico**: Maximo 1000 lineas
 - **Categorizacion**: Detecta tipos (feat, fix, refactor, docs, style, test, chore)
 - **Multi-formato**: Markdown estandar, compacto, JSON
+- **Velocity Metrics**: Commits por periodo, promedios diarios
 
-### Novedades v2.0
-- **[Chart] Velocity Metrics**: Commits por periodo, promedios diarios, tendencias (^v->), streak
-- **[Warning][?] Breaking Changes Box**: Alerta prominente con breaking changes detectados
-- **[Search] Filter Views**: Filtrado por componente, autor, scope, fecha, limite
-- **[Edit] Compact Mode**: Salida densa para power users
-- **[Target] Quality Gate**: Validacion de formato de commits (pre-commit hook)
-- **[EMOJI] Release Notes**: Generacion automatica de release notes
+### Scripts
+- **Zero dependencies**: Node.js puro sin dependencias externas
+- **Windows compatible**: Funciona en PowerShell/CMD
+- **Modular**: common.js con funciones compartidas
 
 ## Uso
 
 ### Generar changelog estandar:
 ```bash
-python .claude/skills/changelog/generate.py
+node .claude/core/scripts/changelog/generate.js
 ```
 
 ### Modo compacto (power users):
 ```bash
-python .claude/skills/changelog/generate.py --compact
-# Salida: CHANGELOG-COMPACT.md
+node .claude/core/scripts/changelog/generate.js --compact
 ```
 
 ### Filtros avanzados:
 ```bash
-# Solo features del dashboard
-python .claude/skills/changelog/generate.py --scope=feat --component=dashboard
+# Solo features
+node .claude/core/scripts/changelog/generate.js --scope=feat
 
-# Ultimos 10 commits de Chema
-python .claude/skills/changelog/generate.py --author=Chema --limit=10
+# Ultimos 10 commits
+node .claude/core/scripts/changelog/generate.js --limit=10
 
-# Commits desde fecha especifica
-python .claude/skills/changelog/generate.py --since=2025-01-01 --until=2025-01-31
+# Filtrar por autor
+node .claude/core/scripts/changelog/generate.js --author=Chema
 ```
 
 ### Quality Gate (validacion de commits):
 ```bash
 # Instalar hook
-python .claude/skills/changelog/install_hook.py
+node .claude/core/scripts/changelog/install-hook.js
 
 # Desinstalar hook
-python .claude/skills/changelog/install_hook.py --uninstall
+node .claude/core/scripts/changelog/install-hook.js -u
 
-# Validar manualmente un commit
-python .claude/skills/changelog/commit_quality_gate.py .git/COMMIT_EDITMSG
+# Validar manualmente
+node .claude/core/scripts/changelog/commit-quality-gate.js .git/COMMIT_EDITMSG
 ```
 
 ### Release Notes:
 ```bash
 # Desde ultimo tag
-python .claude/skills/changelog/release_notes.py --last-tag --version=2.0.0
+node .claude/core/scripts/changelog/release-notes.js --last-tag --version=3.0.0
 
 # Entre refs especificas
-python .claude/skills/changelog/release_notes.py --from=v1.0.0 --to=HEAD
+node .claude/core/scripts/changelog/release-notes.js --from=v1.0.0 --to=HEAD
 
 # Formato JSON
-python .claude/skills/changelog/release_notes.py --last-tag --format=json
+node .claude/core/scripts/changelog/release-notes.js --last-tag --format=json
 ```
 
 ## Formato de salida estandar
@@ -109,89 +105,70 @@ python .claude/skills/changelog/release_notes.py --last-tag --format=json
 ```markdown
 +----------------------------------------------------------------------------
 |                        CHANGELOG - MAIS+ FRAMEWORK
-|    Generated: 2026-02-03 17:05 UTC                   Total Commits: 343
+|    Generated: 2026-02-13 10:15 UTC                   Total Commits: 22
 +----------------------------------------------------------------------------
 
-[Rocket] 343 commits | 144 features | 11 fixes | Last: Feb 03, 2026
-[Package] v9.9.1 | Released: Feb 03, 2026 | Since: Oct 2025
+[R] 22 commits | 9 features | 0 fixes | Last: Feb 13, 2026
 
 +============================================================================
-|                    [Lightning] VELOCITY & ACTIVITY METRICS
+|                    [LIGHTNING] VELOCITY & ACTIVITY METRICS
 +============================================================================
-|  [Chart] COMMITS BY PERIOD
-|     Last 7d:    26 commits  ( 3.7/day)  ^
-|     Last 30d:  115 commits  ( 3.8/day)  v
-|     Last 90d:  286 commits  ( 3.2/day)  ->
-|  [Target] ACTIVITY INSIGHTS
-|     Current streak:  2 day(s)
-|     Most active day: 2025-11-11 (26 commits)
-|     Activity density: [++++++++++] 100%
+|  [CHART] COMMITS BY PERIOD
+|     Last 7d:    22 commits  (3.1/day)
+|     Last 30d:   22 commits  (0.7/day)
+|     Last 90d:   22 commits  (0.2/day)
 +============================================================================
 
 +----------------------------------------------------------------------------
-|   [Calendar] LATEST CHANGES - Last 7 Days
+|   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------
-|   [*] NEW (7)
-|   [c42b1731] 01/27 - feat(git): implement unified git workflow...
-|   ...
+|   [*] NEW (9)
+|   [d47b8526] 02/12 - feat(skills): upgrade to MAIS+ v2.0...
 ```
 
 ## Validaciones del Quality Gate
 
 El quality gate valida:
-- [Check] **Formato**: Conventional Commits (type: subject o type(scope): subject)
-- [Check] **Longitud subject**: 10-72 caracteres
-- [Check] **Longitud body**: Max 72 caracteres por linea
-- [Check] **Sin patrones prohibidos**: wip, tmp, xxxxx, fix fix, etc.
+- Formato: Conventional Commits (type: subject o type(scope): subject)
+- Longitud subject: 10-72 caracteres
+- Longitud body: Max 72 caracteres por linea
+- Sin patrones prohibidos: wip, tmp, xxxxx, fix fix, etc.
 
 ## Categorias detectadas
 
-| Prefijo | Categoria | Emoji |
-|---------|-----------|------|
-| feat | New Features | [*] |
-| fix | Bug Fixes | [Bug] |
-| refactor | Refactor | [*][?] |
-| docs | Documentation | [EMOJI] |
-| style | Style | [EMOJI] |
-| test | Tests | [Check] |
-| chore | Maintenance | [Tool] |
-| perf | Performance | [Lightning] |
-
-## Configuracion
-
-Los limites y rutas se configuran en `generate.py`:
-```python
-MAX_LINES = 1000          # FIFO maximo
-MAX_DETAIL_DAYS = 7       # Zona detalle
-MAX_MEDIUM_DAYS = 30      # Zona media
-OUTPUT_FILE = ".claude/CHANGELOG.md"
-CHECKPOINT_FILE = ".claude/skills/changelog/.checkpoint"
-```
+| Prefijo | Categoria | Simbolo |
+|---------|-----------|---------|
+| feat | New Features | * |
+| fix | Bug Fixes | ! |
+| refactor | Refactor | ? |
+| docs | Documentation | # |
+| style | Style | $ |
+| test | Tests | + |
+| chore | Maintenance | ~ |
+| perf | Performance | ^ |
 
 ## Scripts incluidos
 
-| Script | Proposito |
-|--------|-----------|
-| `generate.py` | Generador principal de changelog |
-| `filters.py` | Modulo de filtrado de commits |
-| `commit_quality_gate.py` | Validador de mensajes de commit |
-| `install_hook.py` | Instalador/desinstalador de hook |
-| `release_notes.py` | Generador de release notes |
+| Script | Proposito | Lineas |
+|--------|-----------|--------|
+| `common.js` | Modulo comun (git, parsing, validation) | ~300 |
+| `generate.js` | Generador principal de changelog | ~450 |
+| `commit-quality-gate.js` | Validador de mensajes de commit | ~60 |
+| `install-hook.js` | Instalador/desinstalador de hook | ~80 |
+| `release-notes.js` | Generador de release notes | ~180 |
 
-## Implementacion
+**Total: ~1070 lineas** (vs ~2350 lineas Python original)
 
-El script `generate.py`:
-1. Lee checkpoint (o inicia desde primer commit)
-2. Obtiene commits nuevos con `git log`
-3. Aplica filtros si estan configurados
-4. Categoriza y agrupa por zonas
-5. Calcula estadisticas y metricas de velocidad
-6. Aplica template con ASCII boxes
-7. Si > max_lines: aplica FIFO (elimina entradas viejas)
-8. Guarda changelog y checkpoint
+## Ruta de scripts
 
----
-*Changelog Skill v2.0 | Multi-format | Velocity Metrics | Quality Gate*
+```
+.claude/core/scripts/changelog/
+├── common.js              # Funciones compartidas
+├── generate.js            # Generador principal
+├── commit-quality-gate.js # Validador
+├── install-hook.js        # Instalador de hooks
+└── release-notes.js       # Generador de release notes
+```
 
 ## Workflow
 1. Collect git history for the target range.
@@ -200,11 +177,5 @@ El script `generate.py`:
 4. Update changelog file in place.
 5. Validate line limits and quality gates.
 
-## Examples
-**Example 1**
-- Input: Update changelog since last tag.
-- Output: FIFO entries with quality gate summary.
-
-**Example 2**
-- Input: Generate compact changelog for release notes.
-- Output: Short summary with metrics and top changes.
+---
+*Changelog Skill v3.0 | JavaScript | Zero Dependencies | Windows Compatible*
