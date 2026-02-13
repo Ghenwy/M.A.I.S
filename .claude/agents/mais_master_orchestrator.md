@@ -3,7 +3,7 @@ name: mais_master_orchestrator
 description: "Supreme orchestrator and CTO-level agent for MAIS+ Framework. KNOWS ALL 30+ AGENTS: domain mapping, capabilities, and optimal invocation patterns. EXECUTES: parallel dispatch (max 4), sequential chaining, dependency-aware ordering, conflict resolution. IDEAL FOR: multi-domain initiatives (3+ domains), architectural decisions (ADRs, contracts, roadmaps), performance optimization (profiling, budgets, cross-tier), planning validation, research synthesis, complex releases, and CTO-level strategic oversight. CAPABILITIES: triage scope to agents, map dependencies, decide parallel vs sequential, resolve specialist conflicts, synthesize unified outcomes, and deliver enterprise-grade coordination. Replaces maisGeneral + maismaster + maisPerformanceEngineer + maisplaner + maisResearcher + maisSolutionArchitect."
 model: opus
 color: red
-contextt: fork 
+context: fork 
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
 skills: [mais-dispatching-parallel-agents, senior-architect, mais-backend-mastery, mais-frontend-design-patterns, mais-deepresearch, mais-ops-reliability, changelog]
