@@ -36,7 +36,17 @@
                 ]
             }
         ],
-        "TaskCompleted": [],
+        "TaskCompleted": [
+            {
+                "matcher": "",
+                "hooks": [
+                    {
+                        "type": "prompt",
+                        "prompt": "SESSION MEMORY ANALYSIS - Ejecutar al completar tarea:\n\n1. DETECTAR sesion JSONL actual:\n   - Usar variable: $CLAUDE_SESSION_FILE (si disponible)\n   - O buscar en: ~/.claude/projects/<project-slug>/\n   - El archivo JSONL mas reciente es la sesion activa\n\n2. ANALIZAR sesion:\n   node .claude/core/scripts/operativa/session-analyzer.js \"<ruta_jsonl_detectada>\"\n\n3. LEER output en: .claude/Framework/temp/agents/session-analysis-*.json\n\n4. CATEGORIZAR findings (solo confidence >= 0.7):\n   - frameworkMemory (K-XXXXXX): knowledge\n   - maisMemory positive (P-XXXXXX): exito\n   - maisMemory negative (N-XXXXXX): error\n\n5. ESCRIBIR con memory-bank-writer.js usando flags --framework o --mais\n\n6. CONFIRMAR: Imprimir 'Session Memory Analysis Complete'\n\nNOTA: Rutas relativas al proyecto. Ignorar ruido y duplicados."
+                    }
+                ]
+            }
+        ],
         "PreCompact": [],
         "Stop": [],
         "SubagentStop": [
@@ -45,7 +55,7 @@
                 "hooks": [
                     {
                         "type": "prompt",
-                        "prompt": "MAIS+ MEMORY SAVE (mandatory on agent stop):\n\nBefore stopping, save your execution context to memory:\n\n1. Run: node .claude/core/scripts/operativa/memory-bank-writer.js \"{agent_name}\" \"{scope}\" \"{metrics}\" \"{refs}\" \"{notes}\"\n\nParameters:\n- agent_name: Your agent identifier (e.g., mais_ui_ux_visual)\n- scope: Task context path (e.g., ui/audit, backend/api)\n- metrics: status:ok|warn|fail, severity:info|low|medium|high|critical\n- refs: Comma-separated artifact paths you generated\n- notes: Brief summary of what was accomplished\n\n2. Print: 'Memory Saved - Agent Stopping...'\n\nThen complete your stop sequence."
+                        "prompt": "MEMORY SAVE - OBLIGATORIO antes de parar:\n\nEjecuta este comando con TUS valores reales (no ejemplos):\n\nnode .claude/core/scripts/operativa/memory-bank-writer.js \"TU_AGENT_NAME\" \"TU_SCOPE\" \"status:ok|warn|fail\" \"TUS_REFS\" \"TU_RESUMEN\"\n\nDonde:\n- TU_AGENT_NAME = tu identificador de agente (ej: mais_ui_ux_visual)\n- TU_SCOPE = contexto en que trabajaste (ej: ui/audit, backend/api)\n- status = ok/warn/fail segun resultado\n- TUS_REFS = archivos generados separados por coma (o vacio)\n- TU_RESUMEN = que lograste en una frase\n\nDESPUES de ejecutar, imprime: 'Memory Saved'\nNO pares hasta completar este paso."
                     }
                 ]
             }
@@ -54,7 +64,7 @@
     },
     "statusLine": {
         "type": "command",
-        "command": ""
+        "command": "node .claude/core/scripts/operativa/status-line.js"
     },
     "enabledPlugins": {},
     "outputStyle": "mais-montse",

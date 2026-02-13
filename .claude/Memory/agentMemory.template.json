@@ -1,0 +1,20 @@
+{
+    "memory_bank": {
+        "version": "1.0",
+        "entries": [
+            {
+                "id": "MB-INIT-001",
+                "timestamp": "INIT",
+                "agent": "system",
+                "scope": "initialization",
+                "metrics": {},
+                "refs": [],
+                "refs_missing": false,
+                "notes": "Memory initialized - Copy this file to agentMemory.json to start",
+                "entry_hash": "init",
+                "content_hash": "init"
+            }
+        ],
+        "compact_count": 0
+    }
+}

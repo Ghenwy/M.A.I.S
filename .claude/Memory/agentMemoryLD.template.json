@@ -1,0 +1,8 @@
+{
+    "memory_bank": {
+        "version": "1.0",
+        "description": "Long-term memory archive (no FIFO limit)",
+        "total_compactions": 0,
+        "entries": []
+    }
+}

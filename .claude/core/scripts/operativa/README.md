@@ -10,12 +10,19 @@ Writes entries to the three-tier memory system using templates.
 
 **Status:**
 - `agentMemory`: **OPERATIONAL** (with FIFO compaction)
-- `frameworkMemory`: Prepared (not operational)
-- `maisMemory`: Prepared (not operational)
+- `frameworkMemory`: **OPERATIONAL** (knowledge base)
+- `maisMemory`: **OPERATIONAL** (behavior patterns)
 
 **Usage:**
 ```bash
+# Agent Memory (default)
 node .claude/core/scripts/operativa/memory-bank-writer.js <agent> <scope> <metrics> <refs> <notes>
+
+# Framework Memory (knowledge)
+node .claude/core/scripts/operativa/memory-bank-writer.js --framework "" "<trigger>" "<decision_rule>" "<refs>" "<details>"
+
+# MAIS Memory (behavior patterns)
+node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive|negative "" "<trigger>" "<pattern>" "<refs>" "<details>"
 ```
 
 **Parameters:**
@@ -33,7 +40,39 @@ node .claude/core/scripts/operativa/memory-bank-writer.js <agent> <scope> <metri
 - `FRAMEWORK_ROOT` - Override framework root
 
 **Hook Integration:**
-Called automatically via `SubagentStop` hook in `settings.local.json`.
+- `SubagentStop`: Auto-save agentMemory when agent stops
+- `TaskCompleted`: Session analysis and categorization
+
+---
+
+### session-analyzer.js
+
+Parses session JSONL files with BRUTAL heuristics to extract memory patterns.
+
+**Usage:**
+```bash
+node .claude/core/scripts/operativa/session-analyzer.js <session_jsonl_path> [output_path]
+```
+
+**Output:**
+JSON file with categorized findings:
+- `knowledge`: Architectural decisions, patterns, solutions
+- `positive`: Successful approaches, user approvals
+- `negative`: Errors, corrections, failed approaches
+
+**Heuristic Categories:**
+
+| Type | Category | Patterns Detected |
+|------|----------|-------------------|
+| Knowledge | architectural_decision | "we will use", "approach is", architecture decisions |
+| Knowledge | solution_discovered | "fixed", "solved", "root cause" |
+| Knowledge | pattern_discovered | "pattern:", "best practice", "always/never" |
+| Positive | user_approval | "perfect", "good", "thanks", "proceed" |
+| Positive | successful_implementation | "success", "completed", "tests passed" |
+| Positive | elegant_solution | "elegant", "clean", "optimized" |
+| Negative | error_occurred | "error", "failed", "cannot", "invalid" |
+| Negative | user_correction | "no", "wrong", "actually", "not quite" |
+| Negative | retry_attempt | "retry", "trying again", "still failing" |
 
 ---
 
@@ -100,8 +139,9 @@ agentMemory.json (ST)              agentMemoryLD.json (LT)
 ### Configuration
 ```javascript
 // In memory-bank-writer.js
-maxEntries: 200,      // Trigger threshold
-compactRatio: 0.75    // Compact 75% of oldest
+maxEntries: 200,              // Trigger threshold
+compactRatio: 0.75,           // Compact 75% of oldest
+minAnalysisConfidence: 0.7    // Min confidence for batch writes
 ```
 
 ---
@@ -113,15 +153,48 @@ Execution logs with metrics, refs, and notes.
 - **Operational**: Yes
 - **FIFO**: Yes (200 max)
 - **ST file**: Only MB-XXXXXX
+- **Hook**: SubagentStop
 
 ### frameworkMemory (K-XXXXXX)
 Knowledge base entries with triggers and decision rules.
-- **Operational**: No (prepared)
+- **Operational**: Yes
+- **FIFO**: No (unlimited)
+- **Source**: Session analysis + manual
+- **Hook**: TaskCompleted
 
 ### maisMemory (P-XXXXXX / N-XXXXXX)
 Behavioral patterns (positive/negative) for learning.
-- **Operational**: No (prepared)
+- **Operational**: Yes
+- **FIFO**: No (unlimited)
+- **Source**: Session analysis
+- **Hook**: TaskCompleted
 
 ---
 
-*MAIS+ Framework v9.9.1 - Memory Bank Writer v2.1.0*
+## Hook Integration Flow
+
+```
+SubagentStop
+     |
+     +--> memory-bank-writer.js (agentMemory)
+     |    writes execution log
+     |
+     v
+agentMemory.json
+
+TaskCompleted
+     |
+     +--> session-analyzer.js
+     |    parses JSONL with heuristics
+     |    outputs categorized findings
+     |
+     +--> Model reviews findings
+     |    decides categorization
+     |
+     +--> memory-bank-writer.js
+          writes frameworkMemory / maisMemory
+```
+
+---
+
+*MAIS+ Framework v9.9.1 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*

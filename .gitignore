@@ -1,6 +1,12 @@
 # Local settings with credentials
 .claude/settings.local.json
 
+# Memory files (user-specific data, not shared)
+.claude/Memory/agentMemory.json
+.claude/Memory/agentMemoryLD.json
+.claude/Memory/frameworkMemory.json
+.claude/Memory/maisMemory.json
+
 # OS
 .DS_Store
 Thumbs.db

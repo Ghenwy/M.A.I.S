@@ -1,0 +1,20 @@
+{
+    "knowledge_base": {
+        "version": "1.0",
+        "entries": [
+            {
+                "id": "K-INIT-001",
+                "details": "Framework memory initialized - Copy this file to frameworkMemory.json to start",
+                "trigger": "system_initialization",
+                "decision_rule": "init_entry",
+                "evidence": {
+                    "user_quote": "System init",
+                    "session_id": "INIT",
+                    "timestamp": "INIT",
+                    "script": "",
+                    "additional": []
+                }
+            }
+        ]
+    }
+}

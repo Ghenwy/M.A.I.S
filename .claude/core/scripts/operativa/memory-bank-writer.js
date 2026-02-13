@@ -50,7 +50,9 @@ const CONFIG = {
     maxEntries: 200,           // Sweet spot: entries before compaction triggers
     compactRatio: 0.75,        // Compact 75% of oldest entries
     defaultLastN: 200,
-    version: '2.1.0'
+    // Analysis Settings
+    minAnalysisConfidence: 0.7, // Minimum confidence for batch writes
+    version: '2.2.0'
 };
 
 // ============================================================================
@@ -494,78 +496,112 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
 }
 
 // ============================================================================
-// Framework Memory Operations (PREPARED - NOT OPERATIONAL)
+// Framework Memory Operations (OPERATIONAL)
 // ============================================================================
 
 /**
  * Write entry to frameworkMemory (knowledge base)
- * @future Implementation for knowledge storage
+ * Stores architectural decisions, discovered patterns, solutions
+ *
+ * @param {string} root - Framework root path
+ * @param {string} details - Knowledge details/description
+ * @param {string} trigger - What triggers this knowledge
+ * @param {string} decisionRule - Decision rule to apply
+ * @param {object} evidence - Evidence object with user_quote, session_id, etc.
  */
 function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
     const config = CONFIG.memoryTypes.framework;
-
-    if (!config.operational) {
-        console.log('INFO: frameworkMemory writing is prepared but not operational');
-        return { success: false, reason: 'not_operational' };
-    }
-
-    // Future implementation
     const template = loadTemplate(root, config.templatePath);
-    let memory = loadMemory(root, config.memoryPath);
 
+    // Load or initialize memory
+    let memory = loadMemory(root, config.memoryPath);
     if (!memory) {
         memory = template ? JSON.parse(JSON.stringify(template)) : {
             knowledge_base: { version: '1.0', entries: [] }
         };
     }
 
-    // Ensure entries array exists
+    // Ensure structure exists
     if (!memory.knowledge_base) memory.knowledge_base = { version: '1.0', entries: [] };
     if (!memory.knowledge_base.entries) memory.knowledge_base.entries = [];
 
     const timestamp = generateTimestamp();
     const entryId = generateEntryId(config.idPrefix, memory.knowledge_base.entries.length + 1);
 
+    // Build evidence object
+    const evidenceObj = {
+        user_quote: sanitizeField(evidence?.user_quote || ''),
+        session_id: evidence?.session_id || '',
+        timestamp,
+        script: evidence?.script || '',
+        source_file: evidence?.source_file || '',
+        line: evidence?.line || null,
+        column: evidence?.column || null,
+        additional: evidence?.additional || []
+    };
+
     const entry = {
         id: entryId,
+        timestamp,
         details: sanitizeField(details),
         trigger: sanitizeField(trigger),
         decision_rule: sanitizeField(decisionRule),
-        evidence: {
-            user_quote: evidence?.user_quote || '',
-            session_id: evidence?.session_id || '',
-            timestamp,
-            script: evidence?.script || '',
-            additional: evidence?.additional || []
-        }
+        evidence: evidenceObj
     };
 
+    // Check for duplicates (by details hash)
+    const detailsHash = sha256(sanitizeField(details));
+    const isDuplicate = memory.knowledge_base.entries.some(e =>
+        sha256(e.details) === detailsHash
+    );
+
+    if (isDuplicate) {
+        console.log('WARN: Duplicate frameworkMemory entry detected. Skipping.');
+        return { success: true, duplicate: true };
+    }
+
     memory.knowledge_base.entries.push(entry);
+
+    // Update top-level fields
+    memory.id = entryId;
+    memory.details = sanitizeField(details);
+    memory.trigger = sanitizeField(trigger);
+    memory.decision_rule = sanitizeField(decisionRule);
+    memory.evidence = evidenceObj;
+
     saveMemory(root, config.memoryPath, memory);
 
+    console.log(`INFO: frameworkMemory entry written: ${entryId}`);
     return { success: true, entry_id: entryId };
 }
 
 // ============================================================================
-// MAIS Memory Operations (PREPARED - NOT OPERATIONAL)
+// MAIS Memory Operations (OPERATIONAL)
 // ============================================================================
 
 /**
  * Write pattern to maisMemory (behavior patterns)
- * @future Implementation for behavioral learning
+ * Stores positive and negative behavioral patterns for learning
+ *
+ * @param {string} root - Framework root path
+ * @param {string} patternType - 'positive' or 'negative'
+ * @param {string} details - Pattern details/description
+ * @param {string} trigger - What triggers this pattern
+ * @param {string} decisionRule - Decision rule to apply
+ * @param {object} evidence - Evidence object with user_quote, session_id, etc.
  */
 function writeMaisMemory(root, patternType, details, trigger, decisionRule, evidence) {
     const config = CONFIG.memoryTypes.mais;
+    const template = loadTemplate(root, config.templatePath);
 
-    if (!config.operational) {
-        console.log('INFO: maisMemory writing is prepared but not operational');
-        return { success: false, reason: 'not_operational' };
+    // Validate pattern type
+    if (patternType !== 'positive' && patternType !== 'negative') {
+        console.error('ERROR: patternType must be "positive" or "negative"');
+        return { success: false, reason: 'invalid_pattern_type' };
     }
 
-    // Future implementation
-    const template = loadTemplate(root, config.templatePath);
+    // Load or initialize memory
     let memory = loadMemory(root, config.memoryPath);
-
     if (!memory) {
         memory = template ? JSON.parse(JSON.stringify(template)) : {
             behaviors: { version: '1.0', positive: [], negative: [] }
@@ -582,23 +618,145 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const targetArray = patternType === 'positive' ? memory.behaviors.positive : memory.behaviors.negative;
     const entryId = generateEntryId(prefix, targetArray.length + 1);
 
+    // Build evidence object
+    const evidenceObj = {
+        user_quote: sanitizeField(evidence?.user_quote || ''),
+        session_id: evidence?.session_id || '',
+        timestamp,
+        learning: sanitizeField(evidence?.learning || ''),
+        source_file: evidence?.source_file || '',
+        line: evidence?.line || null,
+        column: evidence?.column || null,
+        heuristic: evidence?.heuristic || '',
+        confidence: evidence?.confidence || 0
+    };
+
     const pattern = {
         id: entryId,
+        timestamp,
         details: sanitizeField(details),
         trigger: sanitizeField(trigger),
         decision_rule: sanitizeField(decisionRule),
-        evidence: {
-            user_quote: evidence?.user_quote || '',
-            session_id: evidence?.session_id || '',
-            timestamp,
-            learning: evidence?.learning || ''
-        }
+        evidence: evidenceObj
     };
 
+    // Check for duplicates (by details hash)
+    const detailsHash = sha256(sanitizeField(details));
+    const isDuplicate = targetArray.some(p =>
+        sha256(p.details) === detailsHash
+    );
+
+    if (isDuplicate) {
+        console.log(`WARN: Duplicate maisMemory ${patternType} pattern detected. Skipping.`);
+        return { success: true, duplicate: true };
+    }
+
     targetArray.push(pattern);
+
+    // Update top-level pattern template
+    if (patternType === 'positive') {
+        memory.positive_pattern = pattern;
+    } else {
+        memory.negative_pattern = pattern;
+    }
+
     saveMemory(root, config.memoryPath, memory);
 
-    return { success: true, pattern_id: entryId };
+    console.log(`INFO: maisMemory ${patternType} pattern written: ${entryId}`);
+    return { success: true, pattern_id: entryId, pattern_type: patternType };
+}
+
+/**
+ * Batch write multiple findings from session analysis
+ * Processes categorized findings and writes to appropriate memory types
+ *
+ * @param {string} root - Framework root path
+ * @param {object} categorizedFindings - { knowledge: [], positive: [], negative: [] }
+ * @param {object} meta - Session metadata
+ */
+function writeBatchFromAnalysis(root, categorizedFindings, meta = {}) {
+    const results = {
+        frameworkMemory: [],
+        maisMemory_positive: [],
+        maisMemory_negative: [],
+        errors: []
+    };
+
+    // Write knowledge findings to frameworkMemory
+    for (const finding of categorizedFindings.knowledge || []) {
+        if (finding.confidence >= CONFIG.minAnalysisConfidence) {
+            const result = writeFrameworkMemory(
+                root,
+                finding.content_preview,
+                finding.heuristic,
+                `When ${finding.category} detected, consider this pattern`,
+                {
+                    source_file: meta.source_file,
+                    line: finding.line,
+                    column: finding.column_start,
+                    session_id: meta.session_id
+                }
+            );
+            if (result.success) {
+                results.frameworkMemory.push(result.entry_id);
+            }
+        }
+    }
+
+    // Write positive patterns to maisMemory
+    for (const finding of categorizedFindings.positive || []) {
+        if (finding.confidence >= CONFIG.minAnalysisConfidence) {
+            const result = writeMaisMemory(
+                root,
+                'positive',
+                finding.content_preview,
+                finding.heuristic,
+                `${finding.category} indicates successful approach`,
+                {
+                    source_file: meta.source_file,
+                    line: finding.line,
+                    column: finding.column_start,
+                    session_id: meta.session_id,
+                    heuristic: finding.heuristic,
+                    confidence: finding.confidence
+                }
+            );
+            if (result.success) {
+                results.maisMemory_positive.push(result.pattern_id);
+            }
+        }
+    }
+
+    // Write negative patterns to maisMemory
+    for (const finding of categorizedFindings.negative || []) {
+        if (finding.confidence >= CONFIG.minAnalysisConfidence) {
+            const result = writeMaisMemory(
+                root,
+                'negative',
+                finding.content_preview,
+                finding.heuristic,
+                `Avoid ${finding.category} - indicates problematic approach`,
+                {
+                    source_file: meta.source_file,
+                    line: finding.line,
+                    column: finding.column_start,
+                    session_id: meta.session_id,
+                    heuristic: finding.heuristic,
+                    confidence: finding.confidence
+                }
+            );
+            if (result.success) {
+                results.maisMemory_negative.push(result.pattern_id);
+            }
+        }
+    }
+
+    console.log('INFO: Batch write completed');
+    console.log(`  frameworkMemory: ${results.frameworkMemory.length} entries`);
+    console.log(`  maisMemory positive: ${results.maisMemory_positive.length} entries`);
+    console.log(`  maisMemory negative: ${results.maisMemory_negative.length} entries`);
+
+    return results;
 }
 
 // ============================================================================
@@ -623,8 +781,15 @@ Environment Variables:
   MEMORY_BANK_LAST_N    Number of entries to check for duplicates (default: 200)
   FRAMEWORK_ROOT        Override framework root detection
 
-Example:
+Modes:
+  --agent       Write to agentMemory (default, operational)
+  --framework   Write to frameworkMemory (knowledge base)
+  --mais        Write to maisMemory (behavior patterns, requires --type positive|negative)
+
+Examples:
   node memory-bank-writer.js "mais_ui_ux_visual" "ui/audit" "status:ok,a11y:95" "ui-report.yaml" "Accessibility audit passed"
+  node memory-bank-writer.js --framework "" "decision" "use react hooks" "" "Decided to use React hooks for state"
+  node memory-bank-writer.js --mais --type positive "" "user approval" "user said perfect" "" "User approved the solution"
 `);
 }
 
@@ -677,12 +842,16 @@ module.exports = {
     writeAgentMemory,
     writeFrameworkMemory,
     writeMaisMemory,
+    writeBatchFromAnalysis,
     compactMemory,
     generateTimestamp,
     generateEntryId,
     generateCompactId,
     normalizeScope,
     sanitizeField,
+    loadMemory,
+    saveMemory,
+    getFrameworkRoot,
     CONFIG
 };
 
