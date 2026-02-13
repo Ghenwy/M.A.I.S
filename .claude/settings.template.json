@@ -39,7 +39,17 @@
         "TaskCompleted": [],
         "PreCompact": [],
         "Stop": [],
-        "SubagentStop": [],
+        "SubagentStop": [
+            {
+                "matcher": "",
+                "hooks": [
+                    {
+                        "type": "prompt",
+                        "prompt": "MAIS+ MEMORY SAVE (mandatory on agent stop):\n\nBefore stopping, save your execution context to memory:\n\n1. Run: node .claude/core/scripts/operativa/memory-bank-writer.js \"{agent_name}\" \"{scope}\" \"{metrics}\" \"{refs}\" \"{notes}\"\n\nParameters:\n- agent_name: Your agent identifier (e.g., mais_ui_ux_visual)\n- scope: Task context path (e.g., ui/audit, backend/api)\n- metrics: status:ok|warn|fail, severity:info|low|medium|high|critical\n- refs: Comma-separated artifact paths you generated\n- notes: Brief summary of what was accomplished\n\n2. Print: 'Memory Saved - Agent Stopping...'\n\nThen complete your stop sequence."
+                    }
+                ]
+            }
+        ],
         "SessionEnd": []
     },
     "statusLine": {

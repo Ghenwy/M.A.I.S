@@ -1,0 +1,228 @@
+{
+    "memory_bank": {
+        "version": "1.0",
+        "description": "Long-term memory archive (no FIFO limit)",
+        "total_compactions": 3,
+        "entries": [
+            {
+                "batch_id": "CMPCT-MB-000001",
+                "compacted_at": "2026-02-13T12:44:18.585Z",
+                "entries_count": 5,
+                "batch_summary": "Compacted 5 entries (2025-02-12 to 2026-02-13) | system: 1 ops | scopes: initialization... | status: unknown:1 | mais_test_agent: 1 ops | scopes: test/integration... | status: ok:1 | test_agent_1: 1 ops | scopes: test/scope_1... | status: ok:1 | test_agent_2: 1 ops | scopes: test/scope_2... | status: ok:1 | test_agent_3: 1 ops | scopes: test/scope_3... | status: ok:1",
+                "original_entries": [
+                    {
+                        "id": "MB-INIT-001",
+                        "timestamp": "2025-02-12T00:00:00.000Z",
+                        "agent": "system",
+                        "scope": "initialization",
+                        "metrics": {},
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Memory initialized - MAIS+ Framework agent memory bank created",
+                        "entry_hash": "init",
+                        "content_hash": "init"
+                    },
+                    {
+                        "id": "MB-000002",
+                        "timestamp": "2026-02-13T12:26:40.058Z",
+                        "agent": "mais_test_agent",
+                        "scope": "test/integration",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info",
+                            "tests": "12"
+                        },
+                        "refs": [
+                            "test-report.json"
+                        ],
+                        "refs_missing": true,
+                        "notes": "Integration test completed successfully",
+                        "entry_hash": "40e342c84c3cb90bf797f42893207560084220c36a2c2e121b962d8ec5020487",
+                        "content_hash": "f8dad3f824b579c7"
+                    },
+                    {
+                        "id": "MB-000003",
+                        "timestamp": "2026-02-13T12:44:01.083Z",
+                        "agent": "test_agent_1",
+                        "scope": "test/scope_1",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 1",
+                        "entry_hash": "1157511b60cf1e4d64b9dc157137c80fe98236412f3854c40656d4737b437ae6",
+                        "content_hash": "e88cd5a482efe8cd"
+                    },
+                    {
+                        "id": "MB-000004",
+                        "timestamp": "2026-02-13T12:44:01.226Z",
+                        "agent": "test_agent_2",
+                        "scope": "test/scope_2",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 2",
+                        "entry_hash": "d081202116eec9958da612a98534fc98f9189463c6e06168484d56aacf4adf82",
+                        "content_hash": "031d7175bc61e2b2"
+                    },
+                    {
+                        "id": "MB-000005",
+                        "timestamp": "2026-02-13T12:44:01.322Z",
+                        "agent": "test_agent_3",
+                        "scope": "test/scope_3",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 3",
+                        "entry_hash": "3c33cc663dbb3945b4a5589c6181b3309c5fa32d67f8e9bf48581f59436aa380",
+                        "content_hash": "d49a5c9680d8caeb"
+                    }
+                ]
+            },
+            {
+                "batch_id": "CMPCT-MB-000001",
+                "compacted_at": "2026-02-13T12:44:53.621Z",
+                "entries_count": 5,
+                "batch_summary": "Compacted 5 entries (2025-02-12 to 2026-02-13) | system: 1 ops | scopes: initialization... | status: unknown:1 | mais_test_agent: 1 ops | scopes: test/integration... | status: ok:1 | test_agent_1: 1 ops | scopes: test/scope_1... | status: ok:1 | test_agent_2: 1 ops | scopes: test/scope_2... | status: ok:1 | test_agent_3: 1 ops | scopes: test/scope_3... | status: ok:1",
+                "original_entries": [
+                    {
+                        "id": "MB-INIT-001",
+                        "timestamp": "2025-02-12T00:00:00.000Z",
+                        "agent": "system",
+                        "scope": "initialization",
+                        "metrics": {},
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Memory initialized - MAIS+ Framework agent memory bank created",
+                        "entry_hash": "init",
+                        "content_hash": "init"
+                    },
+                    {
+                        "id": "MB-000002",
+                        "timestamp": "2026-02-13T12:26:40.058Z",
+                        "agent": "mais_test_agent",
+                        "scope": "test/integration",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info",
+                            "tests": "12"
+                        },
+                        "refs": [
+                            "test-report.json"
+                        ],
+                        "refs_missing": true,
+                        "notes": "Integration test completed successfully",
+                        "entry_hash": "40e342c84c3cb90bf797f42893207560084220c36a2c2e121b962d8ec5020487",
+                        "content_hash": "f8dad3f824b579c7"
+                    },
+                    {
+                        "id": "MB-000003",
+                        "timestamp": "2026-02-13T12:44:01.083Z",
+                        "agent": "test_agent_1",
+                        "scope": "test/scope_1",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 1",
+                        "entry_hash": "1157511b60cf1e4d64b9dc157137c80fe98236412f3854c40656d4737b437ae6",
+                        "content_hash": "e88cd5a482efe8cd"
+                    },
+                    {
+                        "id": "MB-000004",
+                        "timestamp": "2026-02-13T12:44:01.226Z",
+                        "agent": "test_agent_2",
+                        "scope": "test/scope_2",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 2",
+                        "entry_hash": "d081202116eec9958da612a98534fc98f9189463c6e06168484d56aacf4adf82",
+                        "content_hash": "031d7175bc61e2b2"
+                    },
+                    {
+                        "id": "MB-000005",
+                        "timestamp": "2026-02-13T12:44:01.322Z",
+                        "agent": "test_agent_3",
+                        "scope": "test/scope_3",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 3",
+                        "entry_hash": "3c33cc663dbb3945b4a5589c6181b3309c5fa32d67f8e9bf48581f59436aa380",
+                        "content_hash": "d49a5c9680d8caeb"
+                    }
+                ]
+            },
+            {
+                "id": "CMPCT-MB-000002",
+                "timestamp": "2026-02-13T12:49:17.647Z",
+                "agent": "system",
+                "scope": "memory/compaction",
+                "metrics": {
+                    "entries_compacted": 2,
+                    "date_range_start": "2026-02-13T12:44:53.621Z",
+                    "date_range_end": "2026-02-13T12:44:01.434Z"
+                },
+                "refs": [],
+                "refs_missing": false,
+                "notes": "Compacted 2 entries (2026-02-13 to 2026-02-13) | system: 1 ops | scopes: memory/compaction... | status: unknown:1 | test_agent_4: 1 ops | scopes: test/scope_4... | status: ok:1",
+                "entry_hash": "294426311660f7b503cfca368c38548507ae3963aa1d14d2c65454636d36baae",
+                "content_hash": "294426311660f7b5",
+                "is_compacted": true,
+                "original_entries": [
+                    {
+                        "id": "CMPCT-MB-000001",
+                        "timestamp": "2026-02-13T12:44:53.621Z",
+                        "agent": "system",
+                        "scope": "memory/compaction",
+                        "metrics": {
+                            "entries_compacted": 5,
+                            "date_range_start": "2025-02-12T00:00:00.000Z",
+                            "date_range_end": "2026-02-13T12:44:01.322Z"
+                        },
+                        "refs": [
+                            ".claude/Memory/agentMemoryLD.json"
+                        ],
+                        "refs_missing": false,
+                        "notes": "Compacted 5 entries (2025-02-12 to 2026-02-13) | system: 1 ops | scopes: initialization... | status: unknown:1 | mais_test_agent: 1 ops | scopes: test/integration... | status: ok:1 | test_agent_1: 1 ops | scopes: test/scope_1... | status: ok:1 | test_agent_2: 1 ops | scopes: test/scope_2... | status: ok:1 | test_agent_3: 1 ops | scopes: test/scope_3... | status: ok:1",
+                        "entry_hash": "e939380c6f3035295f02e6d4f4cb7da88e88f78eb6b4621274058eaf52abd484",
+                        "content_hash": "e939380c6f303529",
+                        "is_compacted": true
+                    },
+                    {
+                        "id": "MB-000006",
+                        "timestamp": "2026-02-13T12:44:01.434Z",
+                        "agent": "test_agent_4",
+                        "scope": "test/scope_4",
+                        "metrics": {
+                            "status": "ok",
+                            "severity": "info"
+                        },
+                        "refs": [],
+                        "refs_missing": false,
+                        "notes": "Test entry 4",
+                        "entry_hash": "ca5b4d6b9d2e5ac4132cedf2eff89787ae783e21178be16be9e3a907b6a51bb4",
+                        "content_hash": "c122e4263a0f8d5d"
+                    }
+                ]
+            }
+        ]
+    }
+}

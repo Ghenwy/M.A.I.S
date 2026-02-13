@@ -3,27 +3,34 @@
         "version": "1.0",
         "entries": [
             {
-                "id": "MB-INIT-001",
-                "timestamp": "2025-02-12T00:00:00.000Z",
-                "agent": "system",
-                "scope": "initialization",
-                "metrics": {},
+                "id": "MB-000007",
+                "timestamp": "2026-02-13T12:44:01.526Z",
+                "agent": "test_agent_5",
+                "scope": "test/scope_5",
+                "metrics": {
+                    "status": "ok",
+                    "severity": "info"
+                },
                 "refs": [],
                 "refs_missing": false,
-                "notes": "Memory initialized - MAIS+ Framework agent memory bank created",
-                "entry_hash": "init",
-                "content_hash": "init"
+                "notes": "Test entry 5",
+                "entry_hash": "184a411f8916e9ea4d6851c55265a1fd7ba31a3d225dfa4846095ecd477ee876",
+                "content_hash": "1784a2feb629f1b8"
             }
-        ]
+        ],
+        "compact_count": 2
     },
-    "id": "MB-INIT-001",
-    "timestamp": "2025-02-12T00:00:00.000Z",
-    "agent": "system",
-    "scope": "initialization",
-    "metrics": {},
+    "id": "MB-000007",
+    "timestamp": "2026-02-13T12:44:01.526Z",
+    "agent": "test_agent_5",
+    "scope": "test/scope_5",
+    "metrics": {
+        "status": "ok",
+        "severity": "info"
+    },
     "refs": [],
     "refs_missing": false,
-    "notes": "Memory initialized - MAIS+ Framework agent memory bank created",
-    "entry_hash": "init",
-    "content_hash": "init"
+    "notes": "Test entry 5",
+    "entry_hash": "184a411f8916e9ea4d6851c55265a1fd7ba31a3d225dfa4846095ecd477ee876",
+    "content_hash": "1784a2feb629f1b8"
 }
