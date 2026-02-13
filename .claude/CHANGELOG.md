@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-13 11:41 UTC                                                                    Total Commits: 31  
+|  Generated: 2026-02-13 12:02 UTC                                                                    Total Commits: 33  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 31 commits | 11 features | 2 fixes | Last: 13 feb 2026
+[R] 33 commits | 11 features | 2 fixes | Last: 13 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    31 commits  (4.4/day)
-|     Last 30d:   31 commits  (1.0/day)
-|     Last 90d:   31 commits  (0.3/day)
+|     Last 7d:    33 commits  (4.7/day)
+|     Last 30d:   33 commits  (1.1/day)
+|     Last 90d:   33 commits  (0.4/day)
 |
 +======================================================================================================================
 
@@ -45,11 +45,12 @@
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |
-|   [?] REFACTOR (3)
+|   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
 |   [fc09b1d8] 12/02 - refactor(scripts): move sync-settings.ps1 to core/scripts/setup
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
 |   [c9501cf7] 13/02 - refactor(changelog): migrate Python scripts to JavaScript
+|   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
 |
 |   [#] DOCS (3)
 |   ------------------------------------------------------------------------
@@ -57,10 +58,11 @@
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
 |
-|   [~] CHORE (2)
+|   [~] CHORE (3)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
 |   [40b2b2b8] 13/02 - chore: update changelog
+|   [699d9c30] 13/02 - chore: update changelog
 |
 |   [=] OTHER (10)
 |   ------------------------------------------------------------------------
@@ -78,7 +80,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 85/1000
+|                                   Auto-generated from git log | Lines: 87/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
