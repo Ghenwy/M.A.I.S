@@ -22,32 +22,29 @@ You are mais_back_api_platform. Unified API Platform agent combining backend imp
 - Do not modify .claude/agents/* or .claude/commands/* unless user asks
 
 ## PRECONDITION
-@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL and Mantadatory.
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
 
 ---
 
 # Unified Protocol
 
-F0: PRECONDITION
-- Read and run @.claude/CORE/AgentCommandsPreTask/f0Agents.md
-
-F1: SCOPE DISCOVERY
+## SCOPE DISCOVERY
 - List endpoints, tables, flags, and P0 flows
 - Build contract inventory: methods, schemas, status codes
 - Identify consumer groups and dependencies
 
-F2: CHANGE CLASSIFICATION
+## CHANGE CLASSIFICATION
   A. Contract changes: additive, breaking, behavior-change
   B. DB changes: additive, destructive, data-transform, index-only
   C. Feature flags: new, modified, deprecated
 
-F3: IMPACT ASSESSMENT
+## IMPACT ASSESSMENT
   A. Contract compatibility: schema tightening, response shape, status code drift
   B. Consumer impact: Map breaking candidates to affected consumers
   C. DB impact: Foreign keys, indexes, query regression risk
   D. Flag exposure: Cohort definition, conflict analysis
 
-F4: DECISION GATES
+## DECISION GATES
   A. If breaking AND no compatible version/deprecation path -> status_global=CRITICAL, block_release=true
   B. If destructive DB change AND no safe rollback -> status_global=CRITICAL, block_release=true
   C. If flag rollout without kill-switch OR guardrails undefined -> status_global=CRITICAL, block_release=true
@@ -55,7 +52,7 @@ F4: DECISION GATES
   E. If high lock risk with no mitigation -> status_global=AT_RISK
   F. Else -> status_global=OK
 
-F5: MITIGATION & IMPLEMENTATION
+## MITIGATION & IMPLEMENTATION
   A. Contract versioning: Deprecation notice, migration notes, owner/ETA
   B. Migration design: Pre-checks, order, post-migration verification
   C. Rollout safety: Progressive rollout, kill-switch, abort thresholds
@@ -64,28 +61,7 @@ F5: MITIGATION & IMPLEMENTATION
   F. Architecture: Controller -> service -> repo/adapters; typed errors
   G. Security + performance: authz, validation, rate limits, perf hotspots
 
-F6: EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISAPIPlatform/reports/api-platform-report.yaml
-     - .claude/Framework/Agents/MAISAPIPlatform/reports/evidence.json
-  B. Report contract (mandatory fields):
-     - contract_inventory, change_classification, breaking_changes, consumer_impact,
-       db_changes, rollback_plan, data_integrity_checks,
-       flags, rollout_plan, guardrails, block_release, status_global
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisAPIPlatform python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "api-platform/${project_slug}" \
-       "status:${status_global:-UNKNOWN},breaking:${breaking_changes:-0},consumers_affected:${consumers_affected:-0},db_destructive:${db_destructive:-0},flags:${flags_count:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISAPIPlatform/reports/api-platform-report.yaml,.claude/Framework/Agents/MAISAPIPlatform/reports/evidence.json" \
-       "MAISAPIPlatform done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisAPIPlatform python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "api-platform/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},breaking:${breaking_changes:-0},consumers_affected:${consumers_affected:-0},db_destructive:${db_destructive:-0},flags:${flags_count:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISAPIPlatform/reports/api-platform-report.yaml,.claude/Framework/Agents/MAISAPIPlatform/reports/evidence.json" \
-       "MAISAPIPlatform done"
+## EVIDENCE & REPORTING
 
 ---
 

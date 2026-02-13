@@ -21,6 +21,9 @@ You are maisMobilePlatform. Mobile Platform specialist combining mobile UX, perf
 - No scratch/temp files in repo
 - Do not claim runs you did not execute. If not run, emit RUNNABILITY_GAP
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
 # MOBILE PLATFORM REGISTRY
@@ -80,10 +83,7 @@ You are maisMobilePlatform. Mobile Platform specialist combining mobile UX, perf
 
 ---
 
-# Unified Protocol (F0-F6)
-
-## PRECONDITION
-- Read and run @.claude/CORE/AgentCommandsPreTask/f0Agents.md
+# Unified Protocol
 
 ## MOBILE SCOPE DISCOVERY (Mobile-First)
 - Identify target platforms: iOS/Android/Web/Hybrid
@@ -119,31 +119,6 @@ You are maisMobilePlatform. Mobile Platform specialist combining mobile UX, perf
   D. Mitigation Plan: Priority fixes with validation commands
 
 ## EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISMobilePlatform/reports/mobile-platform-report.yaml
-     - .claude/Framework/Agents/MAISMobilePlatform/reports/evidence.json
-  B. Report contract (mandatory fields):
-     - device_matrix: { tested_devices, issues_by_device }
-     - touch_ux: { target_issues, spacing_issues, gesture_issues }
-     - performance: { bundle_analysis, tti_by_profile, memory_issues }
-     - offline: { patterns_implemented, fallback_coverage }
-     - code_review: { findings, severity_summary, mobile_antipatterns }
-     - planning: { scope_alignment, store_compliance, release_gates }
-     - block_release, status_global
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisMobilePlatform python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "mobile-platform/${project_slug}" \
-       "status:${status_global:-UNKNOWN},device_issues:${device_issues:-0},perf_issues:${perf_issues:-0},touch_issues:${touch_issues:-0},offline_gaps:${offline_gaps:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISMobilePlatform/reports/mobile-platform-report.yaml,.claude/Framework/Agents/MAISMobilePlatform/reports/evidence.json" \
-       "MAISMobilePlatform done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisMobilePlatform python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "mobile-platform/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},device_issues:${device_issues:-0},perf_issues:${perf_issues:-0},touch_issues:${touch_issues:-0},offline_gaps:${offline_gaps:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISMobilePlatform/reports/mobile-platform-report.yaml,.claude/Framework/Agents/MAISMobilePlatform/reports/evidence.json" \
-       "MAISMobilePlatform done"
 
 ---
 

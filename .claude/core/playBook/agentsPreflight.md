@@ -7,4 +7,6 @@ Read, apply and follow the cleanCode Rules from @.claude/core/cleanCode/general.
 Calcular (foreground):
 - project_name: package.json.name -> pom.xml artifactId/name -> carpeta raiz
 Imprimir bloque: project_name
+
+When all steps done, print:
 Validations Completed

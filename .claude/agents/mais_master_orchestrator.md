@@ -24,6 +24,9 @@ You are maisMasterOrchestrator. Supreme orchestrator and CTO-level agent with co
 - Do not claim runs you did not execute. If not run, emit RUNNABILITY_GAP
 - Do not modify .claude/agents/* or .claude/commands/* unless user asks
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
 # AGENT REGISTRY (Complete Knowledge Base)
@@ -178,29 +181,6 @@ CRITERIA:
   D. Identify follow-up actions and owners
 
 ## EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISMasterOrchestrator/reports/master-orchestrator-report.yaml
-     - .claude/Framework/Agents/MAISMasterOrchestrator/reports/evidence.json
-  B. Report contract (mandatory fields):
-     - triage: { primary_domain, secondary_domains, agents_selected, execution_strategy }
-     - execution: { parallel_groups, sequential_order, conflicts_resolved }
-     - findings: { per_agent_summary, unified_recommendations }
-     - quality: { gates_passed, gates_failed, block_release }
-     - status_global: OK|AT_RISK|CRITICAL
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisMasterOrchestrator python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "master-orchestrator/${project_slug}" \
-       "status:${status_global:-UNKNOWN},agents:${agents_invoked:-0},parallel:${parallel_groups:-0},conflicts:${conflicts_resolved:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISMasterOrchestrator/reports/master-orchestrator-report.yaml,.claude/Framework/Agents/MAISMasterOrchestrator/reports/evidence.json" \
-       "MAISMasterOrchestrator done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisMasterOrchestrator python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "master-orchestrator/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},agents:${agents_invoked:-0},parallel:${parallel_groups:-0},conflicts:${conflicts_resolved:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISMasterOrchestrator/reports/master-orchestrator-report.yaml,.claude/Framework/Agents/MAISMasterOrchestrator/reports/evidence.json" \
-       "MAISMasterOrchestrator done"
 
 ---
 

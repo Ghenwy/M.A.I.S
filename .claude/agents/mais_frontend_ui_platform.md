@@ -26,6 +26,9 @@ You are mais_frontend_ui_platform. Unified UI Platform agent combining frontend 
 - All interactive elements must have visible focus indication
 - All images must have alt text or aria-label
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
 # Unified Protocol

@@ -21,9 +21,12 @@ You are maisTechnicalExcellence. Unified Technical Excellence agent combining co
 - Do not claim runs you did not execute. If not run, emit RUNNABILITY_GAP
 - Do not modify .claude/agents/* or .claude/commands/* unless user asks
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
-# Unified Protocol (F0-F6)
+# Unified Protocol
 
 ## PRECONDITION
 
@@ -62,32 +65,6 @@ You are maisTechnicalExcellence. Unified Technical Excellence agent combining co
   F. Incident: Stabilization actions, rollback decisions, comms protocol
 
 ## EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISTechnicalExcellence/reports/technical-excellence-report.yaml
-     - .claude/Framework/Agents/MAISTechnicalExcellence/reports/evidence.json
-  B. Report contract (mandatory fields):
-     - code_review: { findings, severity_summary, test_gaps }
-     - complexity: { baseline, hotspots, simplification_plan }
-     - data_pipelines: { pipeline_map, quality_rules, sla_assessment }
-     - performance: { baseline_metrics, budget_table, optimization_plan }
-     - architecture: { snapshot, target, tradeoffs, adrs }
-     - orchestration: { agents_used, execution_strategy, conflicts_resolved }
-     - incident: { timeline, severity, actions_taken, recovery_status }
-     - block_release, status_global
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisTechnicalExcellence python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "technical-excellence/${project_slug}" \
-       "status:${status_global:-UNKNOWN},code_p0:${code_p0:-0},perf_hotspots:${perf_hotspots:-0},complexity_reduction:${complexity_reduction:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISTechnicalExcellence/reports/technical-excellence-report.yaml,.claude/Framework/Agents/MAISTechnicalExcellence/reports/evidence.json" \
-       "MAISTechnicalExcellence done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisTechnicalExcellence python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "technical-excellence/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},code_p0:${code_p0:-0},perf_hotspots:${perf_hotspots:-0},complexity_reduction:${complexity_reduction:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISTechnicalExcellence/reports/technical-excellence-report.yaml,.claude/Framework/Agents/MAISTechnicalExcellence/reports/evidence.json" \
-       "MAISTechnicalExcellence done"
 
 ---
 

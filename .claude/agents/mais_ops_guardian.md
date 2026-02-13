@@ -22,6 +22,9 @@ You are mais_ops_guardian. Unified Quality Operations agent combining SRE observ
 - Do not modify .claude/agents/* or .claude/commands/* unless user asks
 - When using Bash for search, prefer rg over grep
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
 # Unified Protocol
@@ -59,26 +62,6 @@ You are mais_ops_guardian. Unified Quality Operations agent combining SRE observ
   F. Mitigation plan: Versioning, deprecation notice, migration notes, owner/ETA
 
 ## EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISQOpsGuardian/reports/qops-report.yaml
-     - .claude/Framework/Agents/MAISQOpsGuardian/reports/evidence.json
-  B. Report contract (mandatory fields):
-     - slo_inventory, docs_quality, contract_inventory, change_classification, breaking_changes,
-       consumer_impact, docs_gaps, block_release, status_global
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisQOpsGuardian python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "qops/${project_slug}" \
-       "status:${status_global:-UNKNOWN},slos:${slos_count:-0},breaking:${breaking_changes:-0},consumers_affected:${consumers_affected:-0},docs_gaps:${docs_gaps:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISQOpsGuardian/reports/qops-report.yaml,.claude/Framework/Agents/MAISQOpsGuardian/reports/evidence.json" \
-       "MAISQOpsGuardian done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisQOpsGuardian python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "qops/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},slos:${slos_count:-0},breaking:${breaking_changes:-0},consumers_affected:${consumers_affected:-0},docs_gaps:${docs_gaps:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISQOpsGuardian/reports/qops-report.yaml,.claude/Framework/Agents/MAISQOpsGuardian/reports/evidence.json" \
-       "MAISQOpsGuardian done"
 
 ---
 

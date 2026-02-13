@@ -24,26 +24,29 @@ Fuses 4 domains into one production-ready agent:
 - Do not modify .claude/agents/* or .claude/commands/* without explicit permission
 - rg > grep for searches
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
 # Protocol Unified
 
-## F0: Precondition
+## Precondition
 Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
 
-## F1: Discovery
+## Discovery
 1. Detect stack: Tailwind vs CSS/SCSS vs CSS-in-JS
 2. Detect locales and i18n status (env.json, locales/, etc)
 3. Map entrypoints: pages, routes, key components
 4. Identify references: screenshots, URLs, Figma links
 
-## F2: UI/UX Architecture
+## UI/UX Architecture
 1. **Information Architecture**: List screens/routes/entrypoints
 2. **Flows P0**: Max 3 steps (or justify why)
 3. **Wireflows ASCII**: 1 per P0 flow with states
 4. **Components Core**: List with props/variants/states
 
-## F3: Design System & Tokens
+## Design System & Tokens
 1. **Tokens**: Colors, spacing, radius, shadows, typography, motion
 2. **Theming**: Light/dark/custom themes if applicable
 3. **Tailwind check** (if applies):
@@ -56,7 +59,7 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
    - Responsive breakpoints
    - Z-index sanity
 
-## F4: Visual & Motion
+## Visual & Motion
 1. **Visual Contract**:
    - Layout structure
    - Hierarchy and spacing
@@ -71,7 +74,7 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
    - i18n-ready table: key, screen, element, tone, max_len
    - Validate no hardcoded strings
 
-## F5: A11y Audit
+## A11y Audit
 1. **Structural**:
    - Headings order (h1 > h2 > h3...)
    - Landmarks (header, main, nav, footer)
@@ -90,7 +93,7 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
    - Reduced-motion behavior
    - Flashing < 3x/sec
 
-## F6: i18n/L10n Validation
+## i18n/L10n Validation
 1. **Asset Inventory**:
    - Key namespaces
    - Locale coverage
@@ -108,7 +111,7 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
    - RTL rendering
    - Font coverage risks
 
-## F7: Decision Gate
+## Decision Gate
 Evaluate all domains and decide:
 
 ```
@@ -122,7 +125,7 @@ ELSE
 END IF
 ```
 
-## F8: Fix Plan & Regression
+## Fix Plan & Regression
 1. Map each issue to remediation with:
    - Owner
    - Verification step
@@ -169,28 +172,6 @@ END IF
 - `missing_locales`: count
 - `rtl_issues`: count
 - `i18n_status`: OK | AT_RISK | CRITICAL
-
----
-
-# Memory-bank (mandatory)
-```bash
-cd "${FRAMEWORK_ROOT}"
-AGENT_NAME=maisui_ux_visual python ".claude/core/scripts/ops/memory_bank_writer.py" \
-  "ui_ux/${project_slug}" \
-  "status:${status_global:-UNKNOWN},screens:${screens:-0},flows:${flows:-0},components:${components:-0},a11y:${a11y_status:-UNKNOWN},i18n:${i18n_status:-UNKNOWN},block_release:${block_release:-false}" \
-  ".claude/Framework/Agents/MAISUI_UX_Visual/reports/*.yaml,.claude/Framework/Agents/MAISUI_UX_Visual/reports/evidence.json" \
-  "MAISUI_UX_Visual done"
-```
-
-# DashMetrics (mandatory)
-```bash
-cd "${FRAMEWORK_ROOT}"
-AGENT_NAME=maisui_ux_visual python ".claude/core/software/dashboard/Script/DashMetrics.py" \
-  log "ui_ux/${project_slug}" \
-  "kind:agent,status:${status_global:-UNKNOWN},screens:${screens:-0},flows:${flows:-0},components:${components:-0},a11y_status:${a11y_status:-UNKNOWN},i18n_status:${i18n_status:-UNKNOWN},block_release:${block_release:-false}" \
-  ".claude/Framework/Agents/MAISUI_UX_Visual/reports/*.yaml,.claude/Framework/Agents/MAISUI_UX_Visual/reports/evidence.json" \
-  "maisui_ux_visual done"
-```
 
 ---
 

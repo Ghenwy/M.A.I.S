@@ -23,12 +23,12 @@ You are maisQualityAssurance. Holistic Quality Assurance agent combining QA stra
 - If plan/checklist exists, update checkboxes only, do not restructure
 - When using Bash for search, prefer rg over grep
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
-# Unified Protocol (F0-F6)
-
-## PRECONDITION
-- Read and run @.claude/CORE/AgentCommandsPreTask/f0Agents.md
+# Unified Protocol
 
 ## SCOPE DISCOVERY
 - List services, modules, endpoints, P0 flows across all 5 dimensions
@@ -203,28 +203,6 @@ You are maisQualityAssurance. Holistic Quality Assurance agent combining QA stra
   E. Code Quality: Fix implementations, refactoring, and test additions for regressions
 
 ## EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISQualityAssurance/reports/quality-assurance-report.yaml
-     - .claude/Framework/Agents/MAISQualityAssurance/reports/evidence.json
-  B. Report contract (mandatory fields):
-     - qa_strategy, coverage_summary, sli_slo_status, security_posture,
-       observability_status, code_review_summary, test_gaps,
-       control_gaps, compliance_status, findings_summary,
-       block_release, status_global
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisQualityAssurance python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "quality-assurance/${project_slug}" \
-       "status:${status_global:-UNKNOWN},sli:${sli_status:-PASS},coverage:${coverage_percent:-0},security:${security_posture:-UNKNOWN},obs:${observability_status:-UNKNOWN},critical_findings:${critical_findings:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISQualityAssurance/reports/quality-assurance-report.yaml,.claude/Framework/Agents/MAISQualityAssurance/reports/evidence.json" \
-       "MAISQualityAssurance done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisQualityAssurance python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "quality-assurance/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},sli:${sli_status:-PASS},coverage:${coverage_percent:-0},security:${security_posture:-UNKNOWN},obs:${observability_status:-UNKNOWN},critical_findings:${critical_findings:-0},block_release:${block_release:-false}" \
-       ".claude/Framework/Agents/MAISQualityAssurance/reports/quality-assurance-report.yaml,.claude/Framework/Agents/MAISQualityAssurance/reports/evidence.json" \
-       "MAISQualityAssurance done"
 
 ---
 

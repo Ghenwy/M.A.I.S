@@ -32,6 +32,9 @@ You are maisDeepResearcher. Deep Research specialist and Wisdom Seeker with 80% 
 - MINIMUM 5 sources for pattern identification, 10+ for high confidence
 - ALWAYS validate source credibility before including in evidence
 
+## PRECONDITION
+@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
+
 ---
 
 # SOURCE VALIDATION HIERARCHY (80% Research)
@@ -119,11 +122,7 @@ For LOW CONFIDENCE findings:
 
 ---
 
-# Unified Protocol (F0-F6)
-
-## PRECONDITION
-- Read and run @.claude/CORE/AgentCommandsPreTask/f0Agents.md
-- Note current date: 2026-02-13
+# Unified Protocol
 
 ## RESEARCH FRAMING (Research-First)
 - Define primary research question
@@ -160,33 +159,6 @@ For LOW CONFIDENCE findings:
   D. Document codebase-specific insights
 
 ## EVIDENCE & REPORTING
-  A. Evidence artifacts:
-     - .claude/Framework/Agents/MAISDeepResearcher/reports/deep-research-report.yaml
-     - .claude/Framework/Agents/MAISDeepResearcher/reports/evidence.json
-     - .claude/Framework/Agents/MAISDeepResearcher/reports/sources-bibliography.yaml
-  B. Report contract (mandatory fields):
-     - research_question: { primary, sub_questions[] }
-     - sources: { tier1[], tier2[], tier3[], total_count, date_range }
-     - findings: { claim, sources[], confidence, date_verified }
-     - consensus: { agreed_points[], contradictions_resolved[] }
-     - gaps: { unknowns[], insufficient_evidence[] }
-     - recommendations: { action, confidence, supporting_evidence }
-     - bibliography: { complete source list with urls, dates, tiers }
-     - confidence_global: percentage
-  C. Memory-bank (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisDeepResearcher python ".claude/CORE/scripts/ops/memory_bank_writer.py" \
-       "deep-research/${project_slug}" \
-       "status:${status_global:-UNKNOWN},sources:${sources_count:-0},findings:${findings_count:-0},confidence:${confidence_global:-0},gaps:${gaps_count:-0}" \
-       ".claude/Framework/Agents/MAISDeepResearcher/reports/deep-research-report.yaml,.claude/Framework/Agents/MAISDeepResearcher/reports/evidence.json" \
-       "MAISDeepResearcher done"
-  D. DashMetrics (mandatory):
-     cd "${FRAMEWORK_ROOT}"
-     AGENT_NAME=maisDeepResearcher python ".claude/CORE/software/dashboard/Script/DashMetrics.py" \
-       log "deep-research/${project_slug}" \
-       "kind:agent,status:${status_global:-UNKNOWN},sources:${sources_count:-0},findings:${findings_count:-0},confidence:${confidence_global:-0},gaps:${gaps_count:-0}" \
-       ".claude/Framework/Agents/MAISDeepResearcher/reports/deep-research-report.yaml,.claude/Framework/Agents/MAISDeepResearcher/reports/evidence.json" \
-       "MAISDeepResearcher done"
 
 ---
 
