@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-13 10:35 UTC                                                                    Total Commits: 24  
+|  Generated: 2026-02-13 10:47 UTC                                                                    Total Commits: 27  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 24 commits | 9 features | 1 fixes | Last: 13 feb 2026
+[R] 27 commits | 9 features | 2 fixes | Last: 13 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    24 commits  (3.4/day)
-|     Last 30d:   24 commits  (0.8/day)
-|     Last 90d:   24 commits  (0.3/day)
+|     Last 7d:    27 commits  (3.9/day)
+|     Last 30d:   27 commits  (0.9/day)
+|     Last 90d:   27 commits  (0.3/day)
 |
 +======================================================================================================================
 
@@ -38,9 +38,10 @@
 |   [6bce7680] 13/02 - feat(agents): assign skills and unify PRECONDITION across all agents
 |   [b053c6a6] 13/02 - feat(preflight): add agent starting notification to validation output
 |
-|   [!] FIX (1)
+|   [!] FIX (2)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
+|   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -48,9 +49,14 @@
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
 |   [c9501cf7] 13/02 - refactor(changelog): migrate Python scripts to JavaScript
 |
-|   [#] DOCS (1)
+|   [#] DOCS (2)
 |   ------------------------------------------------------------------------
 |   [815dd774] 12/02 - docs: add CLAUDE.md with framework architecture guide
+|   [6d250448] 13/02 - docs: add enterprise README and brand assets
+|
+|   [~] CHORE (1)
+|   ------------------------------------------------------------------------
+|   [00edade2] 13/02 - chore: update changelog
 |
 |   [=] OTHER (10)
 |   ------------------------------------------------------------------------
@@ -68,7 +74,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 75/1000
+|                                   Auto-generated from git log | Lines: 81/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
