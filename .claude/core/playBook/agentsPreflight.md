@@ -9,4 +9,5 @@ Calcular (foreground):
 Imprimir bloque: project_name
 
 When all steps done, print:
-Validations Completed
+"`Validations Completed`
+**Mais+ Agent Starting...**"
