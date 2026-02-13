@@ -249,28 +249,28 @@ function getFrameworkRoot() {
 }
 
 /**
- * Format date for display
+ * Format date for display (Spanish format)
  * @param {string} dateStr - ISO date string
  * @returns {string}
  */
 function formatDate(dateStr) {
   try {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   } catch {
     return dateStr;
   }
 }
 
 /**
- * Format date short (MM/DD)
+ * Format date short (DD/MM - Spanish format)
  * @param {string} dateStr - ISO date string
  * @returns {string}
  */
 function formatDateShort(dateStr) {
   try {
     const date = new Date(dateStr);
-    return `${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`;
+    return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
   } catch {
     return dateStr;
   }
