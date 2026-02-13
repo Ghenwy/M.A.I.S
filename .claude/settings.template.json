@@ -22,6 +22,21 @@
         "SessionStart": [],
         "PreToolUse": [],
         "PostToolUse": [],
+        "PostToolUseFailure": [],
+        "Notification": [],
+        "UserPromptSubmit": [],
+        "SubagentStart": [
+            {
+                "matcher": "",
+                "hooks": [
+                    {
+                        "type": "prompt",
+                        "prompt": "MAIS+ PREFLIGHT (mandatory before any action):\n\n1. Read and Apply/Run rules: .claude/core/cleanCode/general.yaml\n2. Temp files MUST go to: .claude/Framework/temp/agents/\n3. Project name: package.json.name -> root folder\n4. Print: 'Validations Completed - Mais+ Agent Starting...'\n\nThen proceed with your agent protocol."
+                    }
+                ]
+            }
+        ],
+        "TaskCompleted": [],
         "PreCompact": [],
         "Stop": [],
         "SubagentStop": [],
