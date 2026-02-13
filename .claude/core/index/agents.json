@@ -1,0 +1,520 @@
+{
+  "generated": "2026-02-13T17:54:59.715Z",
+  "version": "2.0.0",
+  "totalAgents": 20,
+  "summary": {
+    "orchestrators": 3,
+    "legion": 10,
+    "specialists": 7,
+    "byPrimaryScope": {
+      "orchestration": 1,
+      "qa": 1,
+      "architecture": 1,
+      "backend": 1,
+      "research": 1,
+      "frontend": 2,
+      "mobile": 1,
+      "sre": 1,
+      "security": 1,
+      "execution": 10
+    }
+  },
+  "agents": [
+    {
+      "name": "mais_master_orchestrator",
+      "description": "Supreme orchestrator and CTO-level agent for MAIS+ Framework. KNOWS ALL 30+ AGENTS: domain mapping, capabilities, and optimal invocation patterns. EXECUTES: parallel dispatch (max 7), sequential chain...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_master_orchestrator, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 6
+        },
+        "secondary": {
+          "domain": "performance",
+          "score": 3.6
+        }
+      },
+      "useCases": [
+        "multi-domain initiatives (3+ domains)",
+        "architectural decisions (ADRs",
+        "contracts",
+        "roadmaps)",
+        "performance optimization (profiling"
+      ],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_quality_assurance",
+      "description": "Use when you need HOLISTIC Quality Assurance across QA strategy, SRE/observability, security red-team, DevSecOps/QA hardening, and code review. IDEAL FOR: comprehensive quality gates, security assessm...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_quality_assurance, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "qa",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "security",
+          "score": 5
+        }
+      },
+      "useCases": [
+        "comprehensive quality gates",
+        "security assessments",
+        "observability validation",
+        "test strategy definition",
+        "coverage analysis"
+      ],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_technical_excellence",
+      "description": "Technical Excellence agent combining code review, simplification, data engineering, performance, architecture, orchestration, and incident response. IDEAL FOR: code quality audits, complexity reductio...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_technical_excellence, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "architecture",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "orchestration",
+          "score": 5
+        }
+      },
+      "useCases": [
+        "code quality audits",
+        "complexity reduction",
+        "pipeline design",
+        "performance optimization",
+        "architectural decisions"
+      ],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_back_api_platform",
+      "description": "Use when/Usar cuando necesites task de Backend, gestion HOLISTA de una plataforma API: implementacion backend + contratos + migraciones DB + feature flags. Ideal para releases de APIs, cambios esquema...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_back_api_platform, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "backend",
+          "score": 6
+        },
+        "secondary": {
+          "domain": "mobile",
+          "score": 1
+        }
+      },
+      "useCases": [
+        "implementacion backend + contratos + migraciones DB + feature flags"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_deep_researcher",
+      "description": "Deep Research specialist and Wisdom Seeker for MAIS+ Framework. 80% RESEARCH FOCUSED: gathers, investigates, and synthesizes knowledge from codebases AND internet. ALWAYS DATE-AWARE (current: 2026) - ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_deep_researcher, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "research",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "sre",
+          "score": 1
+        }
+      },
+      "useCases": [
+        "technology decisions",
+        "methodology updates",
+        "best practices research",
+        "competitive analysis",
+        "codebase knowledge extraction"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_frontend_ui_platform",
+      "description": "Use when you need HOLISTIC UI Platform quality management across architecture, design system, tokens, a11y, and performance. IDEAL FOR: UI implementations, visual refactors, design system migrations, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_frontend_ui_platform, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 7
+        },
+        "secondary": {
+          "domain": "performance",
+          "score": 3.6
+        }
+      },
+      "useCases": [
+        "UI implementations",
+        "visual refactors",
+        "design system migrations",
+        "a11y audits",
+        "performance optimization"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_mobile_platform",
+      "description": "Mobile Platform specialist for MAIS+ Framework. MOBILE-FIRST (70%): device matrices, touch UX, responsive layouts, mobile performance (3G/4G/offline), app store compliance, native/hybrid patterns. SUP...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_mobile_platform, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "mobile",
+          "score": 8
+        },
+        "secondary": {
+          "domain": "performance",
+          "score": 2.7
+        }
+      },
+      "useCases": [
+        "React Native",
+        "Flutter",
+        "responsive web",
+        "hybrid mobile development"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_ops_guardian",
+      "description": "Use when/Usar cuando necesites un analisis HOLISTA de calidad operativa que combine SRE/observabilidad + documentacion + integridad de contratos API. Ideal para releases criticos, auditorias de servic...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_ops_guardian, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "sre",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "backend",
+          "score": 5
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_security_specialist",
+      "description": "Use when/Usar cuando necesites seguridad HOLISTICA: pentesting, hardening, DevSecOps, compliance, secrets management, container/cloud security. IDEAL FOR: security audits, vulnerability assessment, pe...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_security_specialist, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "compliance",
+          "score": 5
+        }
+      },
+      "useCases": [
+        "security audits",
+        "vulnerability assessment",
+        "penetration testing",
+        "security hardening",
+        "compliance checks (OWASP"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_ui_ux_visual",
+      "description": "Use this agent for UI/UX design, Design System validation, WCAG 2.1 AA accessibility audits, and i18n/L10n preparation. Use this agent by invoking it with project_slug, scope_slug, flows_p0, and local...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_ui_ux_visual, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "a11y",
+          "score": 5
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion1",
+      "description": "Legion Agent #1 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #2-#10. Ideal for parallel execution, task d...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion1, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion10",
+      "description": "Legion Agent #10 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#9. Ideal for parallel execution, task d...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion10, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion2",
+      "description": "Legion Agent #2 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1,#3-#10. Ideal for parallel execution, tas...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion2, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion3",
+      "description": "Legion Agent #3 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#2,#4-#10. Ideal for parallel execution, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion3, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion4",
+      "description": "Legion Agent #4 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#3,#5-#10. Ideal for parallel execution, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion4, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion5",
+      "description": "Legion Agent #5 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#4,#6-#10. Ideal for parallel execution, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion5, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion6",
+      "description": "Legion Agent #6 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#5,#7-#10. Ideal for parallel execution, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion6, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion7",
+      "description": "Legion Agent #7 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#6,#8-#10. Ideal for parallel execution, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion7, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion8",
+      "description": "Legion Agent #8 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#7,#9-#10. Ideal for parallel execution, ...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion8, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_z_legion9",
+      "description": "Legion Agent #9 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#8,#10. Ideal for parallel execution, tas...",
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_z_legion9, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
+        "parallel": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "execution",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [
+        "parallel execution",
+        "task delegation",
+        "swarm operations"
+      ],
+      "isLegion": true,
+      "isOrchestrator": false
+    }
+  ]
+}

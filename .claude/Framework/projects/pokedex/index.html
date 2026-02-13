@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/pokeball.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Pokemon Pokedex - Generation 9 (Scarlet/Violet)" />
+    <title>MAIS+ Pokedex - Gen 9</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+      /* Critical CSS - Game Boy Style Loading */
+      .loading-screen {
+        background: linear-gradient(135deg, #9BBC0F 0%, #8BAC0F 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Press Start 2P', monospace;
+        color: #306230;
+      }
+      .loading-pokeball {
+        width: 80px;
+        height: 80px;
+        animation: bounce 1s infinite;
+      }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="loading-screen">
+        <svg class="loading-pokeball" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#fff" stroke="#333" stroke-width="4"/>
+          <path d="M5 50 H95" stroke="#333" stroke-width="6"/>
+          <circle cx="50" cy="50" r="12" fill="#fff" stroke="#333" stroke-width="4"/>
+          <path d="M5 50 A45 45 0 0 0 95 50" fill="#FF0000"/>
+        </svg>
+        <p style="margin-top: 20px; font-size: 12px;">Loading...</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
