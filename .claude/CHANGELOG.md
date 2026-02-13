@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-13 10:54 UTC                                                                    Total Commits: 28  
+|  Generated: 2026-02-13 11:41 UTC                                                                    Total Commits: 31  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 28 commits | 9 features | 2 fixes | Last: 13 feb 2026
+[R] 31 commits | 11 features | 2 fixes | Last: 13 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    28 commits  (4.0/day)
-|     Last 30d:   28 commits  (0.9/day)
-|     Last 90d:   28 commits  (0.3/day)
+|     Last 7d:    31 commits  (4.4/day)
+|     Last 30d:   31 commits  (1.0/day)
+|     Last 90d:   31 commits  (0.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (9)
+|   [*] NEW (11)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -37,6 +37,8 @@
 |   [689b7c00] 13/02 - feat(agents): add mandatory preconditions to mais_back_api_platform
 |   [6bce7680] 13/02 - feat(agents): assign skills and unify PRECONDITION across all agents
 |   [b053c6a6] 13/02 - feat(preflight): add agent starting notification to validation output
+|   [62d6606c] 13/02 - feat(core): add assetsGraficos directory
+|   [5874d102] 13/02 - feat(temp): centralize all temporary files in Framework/temp
 |
 |   [!] FIX (2)
 |   ------------------------------------------------------------------------
@@ -55,9 +57,10 @@
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
 |
-|   [~] CHORE (1)
+|   [~] CHORE (2)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
+|   [40b2b2b8] 13/02 - chore: update changelog
 |
 |   [=] OTHER (10)
 |   ------------------------------------------------------------------------
@@ -75,7 +78,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 82/1000
+|                                   Auto-generated from git log | Lines: 85/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
