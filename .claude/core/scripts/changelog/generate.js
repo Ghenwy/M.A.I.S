@@ -147,7 +147,7 @@ function groupByZone(commits) {
 function renderHeader(now, totalCommits, stats) {
   const lines = [];
   const title = 'CHANGELOG - MAIS+ FRAMEWORK';
-  const width = 78;
+  const width = 120;
 
   lines.push('+' + '-'.repeat(width - 2));
   lines.push('|' + ' '.repeat(width - 2));
@@ -177,7 +177,7 @@ function renderHeader(now, totalCommits, stats) {
 function renderVelocityBox(commits) {
   const lines = [];
   const now = new Date();
-  const width = 78;
+  const width = 120;
 
   // Count commits by period
   const counts = { d7: 0, d30: 0, d90: 0 };
@@ -216,7 +216,7 @@ function renderBreakingBox(commits) {
   if (breaking.length === 0) return [];
 
   const lines = [];
-  const width = 78;
+  const width = 120;
 
   lines.push('+' + '='.repeat(width - 2));
   lines.push('|');
@@ -244,7 +244,7 @@ function renderBreakingBox(commits) {
 
 // Render section box
 function renderSectionBox(title, icon = '') {
-  const width = 78;
+  const width = 120;
   const titleLine = icon ? `${icon} ${title}` : title;
   return [
     '+' + '-'.repeat(width - 2),
@@ -278,11 +278,11 @@ function renderDetailZone(commits) {
 
     catCommits.forEach(c => {
       const line = `|   [${c.hash}] ${formatDateShort(c.date)} - ${c.subject}`;
-      lines.push(line.length > 78 ? line.substring(0, 75) + '...' : line);
+      lines.push(line.length > 115 ? line.substring(0, 112) + '...' : line);
     });
   });
 
-  lines.push('+' + '-'.repeat(76));
+  lines.push('+' + '-'.repeat(118));
   lines.push('');
   return lines;
 }
@@ -314,7 +314,7 @@ function renderMediumZone(zones) {
     lines.push('|');
   });
 
-  lines.push('+' + '-'.repeat(76));
+  lines.push('+' + '-'.repeat(118));
   lines.push('');
   return lines;
 }
@@ -340,13 +340,13 @@ function renderHistoryZone(zones) {
     lines.push('|');
   });
 
-  lines.push('+' + '-'.repeat(76));
+  lines.push('+' + '-'.repeat(118));
   return lines;
 }
 
 // Render footer
 function renderFooter(lineCount) {
-  const width = 78;
+  const width = 120;
   const legend = '*=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF';
   const legendPad = Math.max(0, Math.floor((width - legend.length) / 2));
 
@@ -441,11 +441,11 @@ function main() {
     ? generateCompact(commits, now)
     : generateChangelog(commits);
 
-  // Write output
+  // Write output (always single file, --compact just changes format)
   const frameworkRoot = getFrameworkRoot();
   const outputFile = options.output
     ? path.resolve(options.output)
-    : path.join(frameworkRoot, '.claude', options.compact ? 'CHANGELOG-COMPACT.md' : 'CHANGELOG.md');
+    : path.join(frameworkRoot, '.claude', 'CHANGELOG.md');
 
   fs.mkdirSync(path.dirname(outputFile), { recursive: true });
   fs.writeFileSync(outputFile, content, 'utf-8');

@@ -24,7 +24,6 @@ Constraints
 
 ## Outputs
 - `.claude/CHANGELOG.md`
-- `CHANGELOG-COMPACT.md` (si --compact)
 - `release-notes.md` (si se solicita)
 
 ## Error Codes
@@ -54,12 +53,12 @@ Genera changelog acumulativo desde git log con tres zonas de detalle:
 
 ## Uso
 
-### Generar changelog estandar:
+### Generar changelog:
 ```bash
 node .claude/core/scripts/changelog/generate.js
 ```
 
-### Modo compacto (power users):
+### Modo compacto (formato simplificado):
 ```bash
 node .claude/core/scripts/changelog/generate.js --compact
 ```
