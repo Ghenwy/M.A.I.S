@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
+<title>MAIS+ shield icon</title>
+
+<style>
+:root {
+  --mais-black: #000000;
+  --mais-white: #FFFFFF;
+  --mais-blue: #0078C0;
+  --mais-green: #48B048;
+  --mais-greenLight: #90D060;
+  --mais-grey: #BFC3C7;
+}
+</style>
+
+<rect x="1" y="5" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="1" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="5" width="3" height="3" rx="0.8" fill="var(--mais-blue)"/>
+<rect x="5" y="9" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="9" y="1" width="3" height="3" rx="0.8" fill="var(--mais-greenLight)"/>
+<rect x="9" y="5" width="3" height="3" rx="0.8" fill="var(--mais-green)"/>
+<path d="M17 6l6 2v6c0 4-2.6 6.9-6 8-3.4-1.1-6-4-6-8V8l6-2z" stroke="var(--mais-black)" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M15 13l1.5 1.5L20 11" stroke="var(--mais-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>

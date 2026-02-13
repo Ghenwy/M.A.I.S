@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <style>
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    .cube1 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 0s; }
+    .cube2 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 0.2s; }
+    .cube3 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 0.4s; }
+    .cube4 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 0.6s; }
+    .cube5 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 0.8s; }
+    .cube6 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 1s; }
+    .cube7 { animation: fadeInOut 1.4s ease-in-out infinite; animation-delay: 1.2s; }
+  </style>
+  
+  <rect class="cube1" x="10" y="50" width="25" height="25" fill="#E8E8E8"/>
+  <rect class="cube2" x="35" y="30" width="25" height="25" fill="#E8E8E8"/>
+  <rect class="cube3" x="35" y="50" width="25" height="25" fill="#0E76BC"/>
+  <rect class="cube4" x="60" y="10" width="25" height="25" fill="#A8D88A"/>
+  <rect class="cube5" x="60" y="30" width="25" height="25" fill="#6DBE45"/>
+  <rect class="cube6" x="35" y="70" width="25" height="25" fill="#E8E8E8"/>
+  <rect class="cube7" x="60" y="70" width="25" height="25" fill="#E8E8E8"/>
+</svg>

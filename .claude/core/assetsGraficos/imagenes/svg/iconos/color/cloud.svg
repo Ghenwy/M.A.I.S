@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
+<title>MAIS+ cloud icon</title>
+
+<style>
+:root {
+  --mais-black: #000000;
+  --mais-white: #FFFFFF;
+  --mais-blue: #0078C0;
+  --mais-green: #48B048;
+  --mais-greenLight: #90D060;
+  --mais-grey: #BFC3C7;
+}
+</style>
+
+<rect x="1" y="5" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="1" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="5" width="3" height="3" rx="0.8" fill="var(--mais-blue)"/>
+<rect x="5" y="9" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="9" y="1" width="3" height="3" rx="0.8" fill="var(--mais-greenLight)"/>
+<rect x="9" y="5" width="3" height="3" rx="0.8" fill="var(--mais-green)"/>
+<path d="M14.2 18H20a3 3 0 0 0 .2-6 4.5 4.5 0 0 0-8.6 1.1A2.8 2.8 0 0 0 14.2 18z" stroke="var(--mais-black)" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M15 16h4" stroke="var(--mais-blue)" stroke-width="2" stroke-linecap="round"/>
+<path d="M17 14v4" stroke="var(--mais-green)" stroke-width="2" stroke-linecap="round"/>
+
+</svg>

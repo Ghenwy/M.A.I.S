@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
+<title>MAIS+ calendar icon</title>
+
+<style>
+:root {
+  --mais-black: #000000;
+  --mais-white: #FFFFFF;
+  --mais-blue: #0078C0;
+  --mais-green: #48B048;
+  --mais-greenLight: #90D060;
+  --mais-grey: #BFC3C7;
+}
+</style>
+
+<rect x="1" y="5" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="1" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="5" width="3" height="3" rx="0.8" fill="var(--mais-blue)"/>
+<rect x="5" y="9" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="9" y="1" width="3" height="3" rx="0.8" fill="var(--mais-greenLight)"/>
+<rect x="9" y="5" width="3" height="3" rx="0.8" fill="var(--mais-green)"/>
+<rect x="11" y="6" width="12" height="14" rx="2" stroke="var(--mais-black)" stroke-width="2" fill="none"/>
+<path d="M11 10h12" stroke="var(--mais-black)" stroke-width="2" stroke-linecap="round"/>
+<path d="M14 4v4" stroke="var(--mais-black)" stroke-width="2" stroke-linecap="round"/>
+<path d="M20 4v4" stroke="var(--mais-black)" stroke-width="2" stroke-linecap="round"/>
+<rect x="14" y="12" width="6" height="5" rx="1.5" fill="var(--mais-green)"/>
+
+</svg>

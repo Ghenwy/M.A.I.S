@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" width="600" height="150">
+  <!-- Isotipo -->
+  <g transform="translate(20, 15)">
+    <rect x="0" y="45" width="20" height="20" fill="#FFFFFF" stroke="#000" stroke-width="1"/>
+    <rect x="20" y="25" width="20" height="20" fill="#FFFFFF" stroke="#000" stroke-width="1"/>
+    <rect x="20" y="45" width="20" height="20" fill="#0E76BC"/>
+    <rect x="40" y="5" width="20" height="20" fill="#A8D88A"/>
+    <rect x="40" y="25" width="20" height="20" fill="#6DBE45"/>
+    <rect x="20" y="65" width="20" height="20" fill="#FFFFFF" stroke="#000" stroke-width="1"/>
+    <rect x="40" y="65" width="20" height="20" fill="#FFFFFF" stroke="#000" stroke-width="1"/>
+  </g>
+  
+  <!-- Texto MAIS+ -->
+  <text x="100" y="85" font-family="Arial, sans-serif" font-size="65" font-weight="bold" fill="#000000">MAIS+</text>
+  
+  <!-- Texto Framework -->
+  <text x="100" y="125" font-family="Arial, sans-serif" font-size="35" font-weight="500" fill="#000000">Framework</text>
+</svg>

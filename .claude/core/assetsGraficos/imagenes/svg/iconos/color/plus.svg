@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
+<title>MAIS+ plus icon</title>
+
+<style>
+:root {
+  --mais-black: #000000;
+  --mais-white: #FFFFFF;
+  --mais-blue: #0078C0;
+  --mais-green: #48B048;
+  --mais-greenLight: #90D060;
+  --mais-grey: #BFC3C7;
+}
+</style>
+
+<rect x="2" y="6" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="6" y="2" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="6" y="6" width="3" height="3" rx="0.8" fill="var(--mais-blue)"/>
+<rect x="6" y="10" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="10" y="2" width="3" height="3" rx="0.8" fill="var(--mais-greenLight)"/>
+<rect x="10" y="6" width="3" height="3" rx="0.8" fill="var(--mais-green)"/>
+<path d="M15 12h7" stroke="var(--mais-grey)" stroke-width="3" stroke-linecap="round"/>
+<path d="M18.5 8.5v7" stroke="var(--mais-grey)" stroke-width="3" stroke-linecap="round"/>
+
+</svg>

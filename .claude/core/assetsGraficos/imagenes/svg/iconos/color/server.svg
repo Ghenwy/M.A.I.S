@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
+<title>MAIS+ server icon</title>
+
+<style>
+:root {
+  --mais-black: #000000;
+  --mais-white: #FFFFFF;
+  --mais-blue: #0078C0;
+  --mais-green: #48B048;
+  --mais-greenLight: #90D060;
+  --mais-grey: #BFC3C7;
+}
+</style>
+
+<rect x="1" y="5" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="1" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="5" y="5" width="3" height="3" rx="0.8" fill="var(--mais-blue)"/>
+<rect x="5" y="9" width="3" height="3" rx="0.8" fill="var(--mais-white)" stroke="var(--mais-black)" stroke-width="1"/>
+<rect x="9" y="1" width="3" height="3" rx="0.8" fill="var(--mais-greenLight)"/>
+<rect x="9" y="5" width="3" height="3" rx="0.8" fill="var(--mais-green)"/>
+<rect x="12" y="6" width="11" height="5" rx="2" stroke="var(--mais-black)" stroke-width="2" fill="none"/>
+<rect x="12" y="13" width="11" height="5" rx="2" stroke="var(--mais-black)" stroke-width="2" fill="none"/>
+<circle cx="14.5" cy="8.5" r="1" fill="var(--mais-green)"/>
+<circle cx="14.5" cy="15.5" r="1" fill="var(--mais-blue)"/>
+<path d="M18 8.5h3" stroke="var(--mais-black)" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+<path d="M18 15.5h3" stroke="var(--mais-black)" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+
+</svg>
