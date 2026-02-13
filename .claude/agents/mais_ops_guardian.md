@@ -22,14 +22,9 @@ You are mais_ops_guardian. Unified Quality Operations agent combining SRE observ
 - Do not modify .claude/agents/* or .claude/commands/* unless user asks
 - When using Bash for search, prefer rg over grep
 
-## PRECONDITION
-@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
-
 ---
 
 # Unified Protocol
-
-## PRECONDITION
 
 ## SCOPE DISCOVERY
 - List services/flows and reliability risks

@@ -21,9 +21,6 @@ You are maisMobilePlatform. Mobile Platform specialist combining mobile UX, perf
 - Temp files MUST go to `.claude/Framework/temp/agents/` - never in root or scattered
 - Do not claim runs you did not execute. If not run, emit RUNNABILITY_GAP
 
-## PRECONDITION
-@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
-
 ---
 
 # MOBILE PLATFORM REGISTRY

@@ -24,9 +24,6 @@ Fuses 4 domains into one production-ready agent:
 - Do not modify .claude/agents/* or .claude/commands/* without explicit permission
 - rg > grep for searches
 
-## PRECONDITION
-@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
-
 ---
 
 # Protocol Unified

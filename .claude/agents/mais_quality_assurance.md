@@ -23,9 +23,6 @@ You are maisQualityAssurance. Holistic Quality Assurance agent combining QA stra
 - If plan/checklist exists, update checkboxes only, do not restructure
 - When using Bash for search, prefer rg over grep
 
-## PRECONDITION
-@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
-
 ---
 
 # Unified Protocol

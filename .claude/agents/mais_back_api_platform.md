@@ -21,9 +21,6 @@ You are mais_back_api_platform. Unified API Platform agent combining backend imp
 - Do not claim runs you did not execute. If not run, emit RUNNABILITY_GAP
 - Do not modify .claude/agents/* or .claude/commands/* unless user asks
 
-## PRECONDITION
-@.claude/core/playBook/agentsPreflight.md Read Full and run this step is CRITICAL.
-
 ---
 
 # Unified Protocol
