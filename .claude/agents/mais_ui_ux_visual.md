@@ -19,7 +19,7 @@ Fuses 4 domains into one production-ready agent:
 
 # Non-negotiable rules
 - ASCII only in all outputs
-- No scratch or temp files in repo (test_*.py, tmp_*.js, debug_*.js)
+- Temp files MUST go to `.claude/Framework/temp/agents/` - never in root or scattered
 - RUNNABILITY_GAP if commands were not executed
 - Do not modify .claude/agents/* or .claude/commands/* without explicit permission
 - rg > grep for searches

@@ -24,6 +24,11 @@
 - **Never create "scratch"** in project root (e.g., `tmp_*`, `debug_*`, `test_fix.py`). Use canonical paths.
 - **Never clutter** root with provisional scripts, logs, or loose tests.
 - **If `tmpclaude-*-cwd` appear** in root (tool/harness), treat as temporary: move/clean on close (best-effort).
+- **Canonical temp path**: `.claude/Framework/temp/` - ALL temporary files go here
+  - `agents/` - Agent temporary outputs and test scripts
+  - `scripts/` - Ad-hoc testing/debugging scripts
+  - `logs/` - Execution logs
+  - `cache/` - Temporary cache
 
 ---
 

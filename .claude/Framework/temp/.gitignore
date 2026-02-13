@@ -1,0 +1,15 @@
+# MAIS+ Framework Temp Directory
+# All files here are temporary and should NOT be committed
+
+# Ignore everything in this directory
+*
+
+# Except this file
+!.gitignore
+!README.md
+
+# Keep directory structure
+!agents/
+!scripts/
+!logs/
+!cache/
