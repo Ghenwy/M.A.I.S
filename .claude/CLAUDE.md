@@ -24,10 +24,10 @@ Skills: `.claude/skills/CLAUDE.md`
 Rules: `.claude/rules/CLAUDE.md`
 
 ## Critical Paths
-Installer: `.claude/CORE/software/mais_installer`
-Dashboard: `.claude/CORE/software/dashboard`
-HookLog: `.claude/CORE/software/HookLog`
-Scripts: `.claude/CORE/scripts/`
+Installer: 
+Dashboard: 
+HookLog: 
+Scripts: 
 Important artifacts:
 CHANGELOG:
 Version:
