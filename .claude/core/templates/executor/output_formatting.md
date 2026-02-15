@@ -24,25 +24,37 @@ LOG_WARN:    "{YELLOW}[WARN]{RESET} {message}"
 
 ---
 
-## Progress Display (Gem 2)
+## Progress Display (Gem 2) - ASCII Only
 
 ### Format
 ```
 [{status_icon}] {current}/{total} | {phase} | ETA: {eta} | {bar}
 ```
 
-### Status Icons
-| Status | Icon |
-|--------|------|
-| RUNNING | ○ |
-| SUCCESS | ● |
-| FAILED | ✗ |
-| BLOCKED | ◌ |
+### Status Icons (ASCII)
+| Status | Icon | ASCII |
+|--------|------|-------|
+| RUNNING | [RUN] | Executing |
+| SUCCESS | [OK] | Completed |
+| FAILED | [ERR] | Error |
+| BLOCKED | [WAIT] | Blocked |
+| SKIPPED | [SKIP] | Skipped |
 
-### Progress Bar
+### Progress Bar (ASCII)
 ```
 completed = 15, total = 35
-bar = [████████░░░░░░░░░░░░] 43%
+bar = [##########..........] 43%
+
+Characters:
+  # = completed
+  . = remaining
+```
+
+### Examples
+```
+[RUN] 15/35 | CORE | ETA: 12m 34s | [##########..........] 43%
+[OK]  35/35 | DONE | ETA: 0m 00s  | [####################] 100%
+[ERR] 12/35 | CORE | ETA: --      | [########............] 34%
 ```
 
 ### ETA Calculation
@@ -55,3 +67,15 @@ eta_formatted = format_duration(eta_seconds)  # "12m 34s"
 
 ### Display Interval
 After each subphase completion
+
+---
+
+## Full Progress Line Format
+```
+[========== EXECUTION PROGRESS ==========]
+[RUN] 15/35 | Phase: CORE | ETA: 12m 34s
+Progress: [##########..........] 43%
+Current: SP-CORE-03 - Implement user auth
+Agent: mais_back_api_platform
+[=========================================]
+```

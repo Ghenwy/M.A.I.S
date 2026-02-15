@@ -81,6 +81,18 @@ IF progress_executor.json EXISTS:
     COMPLETED: PROMPT re-run|view -> backup if re-run
 ELSE: INIT fresh progress_executor.json
 
+# TUI MODE SELECTION
+PRINT: "{BOLD}=== TUI Dashboard Options ==={RESET}"
+PRINT: "  --tui            : Dashboard in NEW terminal window (DEFAULT - multi-monitor)"
+PRINT: "  --tui-inline     : Dashboard in current terminal (blocks terminal)"
+PRINT: "  no flag          : Standard output with progress bars"
+IF user provides --tui:
+  LAUNCH detached TUI in new window (SEE: templates/executor/tui_dashboard.md)
+  TUI reads from progress_executor.json (shared state)
+  Main terminal stays FREE for other work
+IF user provides --tui-inline:
+  RUN TUI inline in current terminal (blocks until complete)
+
 RESOLVE plan_path | VALIDATE JSON, project_id, subphases | IF FAIL: ERROR EXEC-INVALID-PLAN
 ```
 
@@ -169,7 +181,7 @@ IF similar_failures.count > 2: PRINT known fixes
 
 # DISPATCH
 PRINT: "{MAGENTA}[AGENT]{RESET} Dispatching {assigned_agent} for {subphase_id}"
-PROMPT = "PROJECT:{project_id} SUBPHASE:{id}:{name} OBJECTIVE:{objective} TASKS:{tasks} DOD:{dod}"
+PROMPT = "PROJECT:{project_id} SUBPHASE:{id}:{name} STACK:{stack} OBJECTIVE:{objective} TASKS:{tasks} DOD:{dod} CLEANCODE:Read .claude/core/cleanCode/{stack}.yaml and APPLY ALL rules"
 TRY: result = Task({subagent_type: assigned_agent, prompt: PROMPT})
 CATCH: IF secondary_agent: RETRY with secondary ELSE RETURN FAILED
 
