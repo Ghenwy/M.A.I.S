@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-15 23:04 UTC                                                                    Total Commits: 49  
+|  Generated: 2026-02-15 23:09 UTC                                                                    Total Commits: 51  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 49 commits | 20 features | 2 fixes | Last: 15 feb 2026
+[R] 51 commits | 21 features | 3 fixes | Last: 16 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    49 commits  (7.0/day)
-|     Last 30d:   49 commits  (1.6/day)
-|     Last 90d:   49 commits  (0.5/day)
+|     Last 7d:    51 commits  (7.3/day)
+|     Last 30d:   51 commits  (1.7/day)
+|     Last 90d:   51 commits  (0.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (20)
+|   [*] NEW (21)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -48,11 +48,13 @@
 |   [c5ceddf0] 15/02 - feat(planning): enhance agent assignment with domain mapping and add ATDD templates
 |   [3570556e] 15/02 - feat(commands): add mandatory memory writes and QA gates
 |   [50f13698] 15/02 - feat(agents,executor): enforce plan execution compliance and enhance TUI capabilities
+|   [010ca87d] 16/02 - feat(changelog): add auto-commit pre-push hook with test suite
 |
-|   [!] FIX (2)
+|   [!] FIX (3)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
+|   [c8c6723d] 16/02 - fix(changelog): add Windows-compatible wrapper and diagnostics
 |
 |   [?] REFACTOR (5)
 |   ------------------------------------------------------------------------
@@ -96,7 +98,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 103/1000
+|                                   Auto-generated from git log | Lines: 105/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
