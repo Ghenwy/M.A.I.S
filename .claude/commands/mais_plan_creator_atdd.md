@@ -27,9 +27,9 @@ DERIVED (from PRD specs):
 
 ### Outputs
 ```
-PRIMARY:  .claude/Framework/plans/{project_id}/implementation_plan_atdd.json
+PRIMARY:  .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
 TEMPLATE: .claude/core/templates/plans/implementation_plan_atdd.json
-TRACKING: .claude/Framework/plans/{project_id}/.progress_atdd.json
+TRACKING: .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
 ```
 
 ### Spec Validation Contract (CRITICAL)
@@ -41,7 +41,7 @@ INPUT MUST be valid MAIS+ PRD spec:
   - architecture contains pattern object and modules array
 
 VALIDATION COMMAND:
-  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+  node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 
 IF validation FAILS:
   - ERROR PLAN-INVALID-SPEC with specific missing fields
@@ -99,14 +99,14 @@ INPUT RESOLUTION:
       SELECT: most recent file
       IF none found: ERROR PLAN-NO-SOURCE
 
-EXECUTE: node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 VALIDATE: spec_validated === true
 INIT: complexity_score from analyzer output
 ```
 
 ### F1: Complexity Analysis
 ```
-EXECUTE: node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 
 OUTPUT:
   - spec_validated: true/false
@@ -220,17 +220,18 @@ SIGN-OFF:
 USE template: .claude/core/templates/plans/implementation_plan_atdd.json
 
 POPULATE:
-  - metadata (from PRD spec)
+  - metadata (from PRD spec, methodology: "ATDD")
   - complexity_assessment (from F1)
   - acceptance_criteria (from F2)
   - phases with ATDD-specific subphases
+  - Each subphase MUST have: assigned_agent (primary), secondary_agent (fallback), agent (legacy)
   - test_inventory (all tests with initial RED state)
   - dependency_graph (test dependencies)
   - acceptance_matrix (criteria -> tests mapping)
 
 CREATE FILES:
-  - .claude/Framework/plans/{project_id}/implementation_plan_atdd.json
-  - .claude/Framework/plans/{project_id}/.progress_atdd.json
+  - .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
+  - .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
 
 OUTPUT:
     ========================================
@@ -269,6 +270,11 @@ PRE-CONDITIONS:
 [ ] spec_validated === true
 [ ] project_id matches pattern
 
+AGENT ASSIGNMENT (for executor compatibility):
+[ ] ALL subphases have assigned_agent populated
+[ ] secondary_agent populated where applicable (from Agent Assignment table)
+[ ] agent field also populated (legacy compatibility)
+
 ACCEPTANCE CRITERIA:
 [ ] ALL CORE use cases have acceptance criteria (Given-When-Then)
 [ ] ALL acceptance criteria have unique IDs (AC-{TYPE}-{NNN})
@@ -291,8 +297,8 @@ VALIDATION:
 [ ] Coverage meets qa_min
 
 VERIFICATION:
-  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path}
-  cat .claude/Framework/plans/{project_id}/implementation_plan_atdd.json | jq '.acceptance_criteria | length'
+  node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path}
+  cat .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json | jq '.acceptance_criteria | length'
   npm test 2>&1 | grep -E "passing|failing"
 ```
 

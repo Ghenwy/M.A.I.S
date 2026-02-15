@@ -112,7 +112,7 @@ VALIDATE: features vs functional_scope, stack vs cleanCode profiles, constraints
 
 ### F2.5: Learning Engine Query (GC2)
 ```
-INVOKE: .claude/core/scripts/learning-prd-engine.js --query
+INVOKE: .claude/core/scripts/planning/learning-prd-engine.js --query
 
 QUERY Memory for:
   - Similar past projects (by stack, scope, features)

@@ -1,0 +1,347 @@
+---
+name: mais_executor
+description: "Plan executor with deterministic execution, agent dispatch, checkpoint validation, hard completion rules. Mandatory subphase marking."
+agent: mais_master_orchestrator
+context: fork
+---
+
+# MAIS+ Executor v2.0
+
+Deterministic plan executor. Zero-early-exit guarantee. **Mandatory subphase marking.**
+
+## IA-First Contract
+
+### Inputs/Outputs
+```
+INPUT: implementation_plan.json | implementation_plan_atdd.json
+OUTPUT: .claude/Framework/commands/mais_executor/ (progress_executor.json | execution.log | snapshots/ | executor_memory.json)
+MANDATORY: UPDATE plan after EACH subphase (E9)
+```
+
+### Hard Rules (NON-NEGOTIABLE)
+```
+MINIMUM_SUBPHASES: 35
+LOOP: WHILE completed < total CONTINUE | BREAK: ALL done OR USER_ABORT
+NO_ESCAPE: CANNOT exit without E7 | CANNOT skip without log+approval
+MANDATORY_WRITE: AFTER each subphase -> WRITE status/completed_at/completed_by/notes
+```
+
+---
+
+## External Templates
+
+| Template | Path | Purpose |
+|----------|------|---------|
+| Output Formatting | `.claude/core/templates/executor/output_formatting.md` | ANSI colors, ETA, progress bar |
+| Memory Bank | `.claude/core/templates/executor/memory_bank.md` | E12 structure |
+| Self-Healing | `.claude/core/templates/executor/self_healing.md` | E11 system |
+| Predictive | `.claude/core/templates/executor/predictive.md` | E10 risk detection |
+| TUI Dashboard | `.claude/core/templates/executor/tui_dashboard.md` | E13 terminal UI |
+| Error Codes | `.claude/core/templates/executor/error_codes.md` | EXEC-* codes |
+
+---
+
+## Execution Protocol (E0-E9)
+
+### E0: Pre-Flight, Reentry & Agent Preview (Gem 9)
+```
+READ: rules.md, CLAUDE.md, agents.json, .claude/Framework/commands/mais_executor/executor_memory.json
+
+# PLAN RESOLUTION (auto-detect if not specified)
+INPUT RESOLUTION:
+  IF user provides {plan_path}:
+    USE specified path
+  ELSE:
+    AUTO-DETECT latest implementation plan:
+      SCAN: .claude/Framework/commands/mais_plan_creator/*/implementation_plan.json
+            .claude/Framework/commands/mais_plan_creator_atdd/*/implementation_plan_atdd.json
+      SORT: by modification time (descending)
+      SELECT: most recent file
+      IF none found: ERROR EXEC-NO-PLAN
+
+  DETECT plan_type from plan file:
+    IF filename contains "_atdd" OR plan.metadata.methodology === "ATDD": plan_type = ATDD
+    ELSE: plan_type = TRADITIONAL
+
+# AGENT ASSIGNMENT PREVIEW
+PRINT: "{BOLD}=== Agent Assignment Preview ==={RESET}"
+FOR each subphase IN plan:
+  agent = subphase.assigned_agent OR derive from domain
+  secondary = subphase.secondary_agent
+  PRINT: "  {subphase.id}: {agent}" + (IF secondary: " (fallback: {secondary})")
+
+# REENTRY DETECTION
+IF progress_executor.json EXISTS:
+  SWITCH status:
+    INITIALIZING: SHOW "Crashed during init", PROMPT restart|view
+    RUNNING: PROMPT resume|fresh -> RECORD reentry
+    BLOCKED: SHOW blocked, PROMPT retry|skip|abort -> RECORD reentry
+    PAUSED:  PROMPT resume|review -> RECORD reentry
+    FAILED:  SHOW failures, PROMPT restart|view -> RECORD reentry
+    COMPLETED: PROMPT re-run|view -> backup if re-run
+ELSE: INIT fresh progress_executor.json
+
+RESOLVE plan_path | VALIDATE JSON, project_id, subphases | IF FAIL: ERROR EXEC-INVALID-PLAN
+```
+
+### E1: Progress Init
+```
+TEMPLATE: progress_executor.json (SEE: core/templates/progress/progress_executor.json)
+
+PLAN_TYPE DETECTION:
+  IF plan.metadata.methodology === "ATDD": plan_type = ATDD
+  ELSE: plan_type = TRADITIONAL
+
+FIELDS:
+ executor_id: EXEC-{project_id}-{timestamp}
+ plan_type: TRADITIONAL | ATDD (detected from plan.metadata.methodology)
+ plan_path: path to implementation_plan*.json
+ started: now() ISO8601
+ status: RUNNING
+ hard_rules: { minimum_subphases: 35, completed_count: 0, minimum_met: false, loop_iterations: 0 }
+ execution_state: { current_phase, current_subphase, execution_order (FROM plan.dependency_graph.execution_order), completed/failed/skipped/blocked_subphases: [] }
+ timing: { started_at: now(), eta_seconds: null, avg_subphase_seconds: null }
+ checkpoints: { passed: [], failed: [], pending: [] }
+ self_healing: { auto_retries: 0, auto_patches: 0, escalated: [] }
+ reentries: [], snapshots: [], plan_writes: []
+```
+
+### E2: Execution Loop with ETA
+```
+# execution_order comes from: plan.dependency_graph.execution_order
+INIT: execution_order (FROM plan) | loop_iteration = 0 | start_time = now()
+
+MAIN_LOOP:
+  WHILE completed_count < total_subphases:
+    loop_iteration++
+    IF loop_iteration > (total * 3): ERROR EXEC-INFINITE-LOOP, PAUSE
+
+    FOR subphase_id IN execution_order:
+      IF IN completed|skipped|(failed AND NOT retry): CONTINUE
+
+      # PREDICTIVE CHECK (GC3) -> SEE: templates/executor/predictive.md
+      prediction = CALL E10: Predict(subphase_id)
+      IF prediction.risk == HIGH: PRINT warning + suggestion
+
+      # CHECKPOINT BEFORE
+      checkpoint = FIND checkpoint after previous
+      IF checkpoint EXISTS AND NOT passed: CALL E5 | IF fail: BLOCK
+
+      # EXECUTE
+      SET current_subphase = subphase_id | WRITE progress_executor.json
+      result = CALL E3(subphase_id)
+
+      SWITCH result:
+        SUCCESS:
+          completed_count++
+          CALL E4(snapshot)
+          CALL E9(mark plan)
+          CALL UpdateETA() -> SEE: templates/executor/output_formatting.md
+          PRINT ProgressBar
+        FAILED:
+          # SELF-HEALING (GC2) -> SEE: templates/executor/self_healing.md
+          healing = CALL E11: SelfHeal(subphase_id, failure_reason)
+          IF healing.resolved: RETRY E3 (max 3 times)
+          ELSE: ADD failed, LOG error, CONTINUE
+        BLOCKED: SET status=BLOCKED, CALL E6, BREAK
+
+    IF completed_count >= 35: minimum_met = true
+    IF completed_count >= total: status=COMPLETED, BREAK
+    IF user_abort: status=ABORTED, BREAK
+
+CALL E7: Final Validation
+```
+
+### E3: Execute Subphase
+```
+INPUT: SP-{PHASE}-{NN}
+# Agent field resolution: assigned_agent takes priority, agent as fallback
+READ: assigned_agent (OR agent as fallback), secondary_agent, tasks[], dod[], evidence[], dependencies[]
+subphase_type = EXTRACT phase from subphase_id (SP-SKELETON -> skeleton, SP-CORE -> core, etc.)
+
+# DEPENDENCY CHECK
+FOR dep IN dependencies: IF NOT IN completed: ERROR EXEC-DEP-NOT-MET, RETURN BLOCKED
+
+# MEMORY BANK LOOKUP (MR2) -> SEE: templates/executor/memory_bank.md
+memory = READ .claude/Framework/commands/mais_executor/executor_memory.json
+similar_failures = memory.failure_patterns WHERE subphase_type == current.type
+IF similar_failures.count > 2: PRINT known fixes
+
+# DISPATCH
+PRINT: "{MAGENTA}[AGENT]{RESET} Dispatching {assigned_agent} for {subphase_id}"
+PROMPT = "PROJECT:{project_id} SUBPHASE:{id}:{name} OBJECTIVE:{objective} TASKS:{tasks} DOD:{dod}"
+TRY: result = Task({subagent_type: assigned_agent, prompt: PROMPT})
+CATCH: IF secondary_agent: RETRY with secondary ELSE RETURN FAILED
+
+# DoD VERIFY
+FOR item IN dod: IF NOT evidence_found: LOG missing
+RETURN: IF critical_done AND dod_verified > 0: SUCCESS ELSE FAILED
+```
+
+### E4: Snapshot (MANDATORY)
+```
+PATH: .claude/Framework/commands/mais_executor/snapshots/{project_id}/{subphase_id}.json
+CREATE snapshot file:
+{ subphase_id, timestamp, phase, agent, duration_seconds, result, dod_verified, dod_missing, evidence_paths, files_modified, tests_affected, notes }
+APPEND reference to progress_executor.snapshots[]
+```
+
+### E5: Checkpoint Validation
+```
+INPUT: checkpoint_id
+FOR criterion IN criteria:
+  SWITCH type: test_count|coverage|lint|build -> RUN command, VERIFY
+IF all_criteria_met: ADD passed, PRINT "{GREEN}[CHK]{RESET} PASSED", RETURN PASS
+ELSE: ADD failed, PRINT "{RED}[CHK]{RESET} FAILED", RETURN FAIL
+```
+
+### E6: Handle Blocker
+```
+UPDATE: status=BLOCKED, ADD blocked_subphases
+PRINT: "{RED}[BLOCKED]{RESET} {subphase_id}: {reason}"
+PROMPT: WAIT|RETRY|SKIP|ABORT
+  WAIT -> status=PAUSED, EXIT
+  RETRY -> IF secondary: RETRY E3
+  SKIP -> REQUIRE reason, ADD skipped, CONTINUE
+  ABORT -> REQUIRE "ABORT", status=ABORTED, EXIT
+```
+
+### E7: Final Validation
+```
+1. SUBPHASES: IF any NOT IN [COMPLETED,SKIPPED]: ERROR EXEC-INCOMPLETE
+2. CHECKPOINTS: IF any NOT passed: ERROR EXEC-CHECKPOINT-FAILED
+3. MINIMUM: IF completed < 35 AND NOT override: ERROR EXEC-MINIMUM-NOT-MET
+4. PLAN_INTEGRITY: IF any missing fields: ERROR EXEC-PLAN-INCOMPLETE
+5. ATDD: IF tests RED: WARNING | IF acceptance NOT VALIDATED: WARNING
+
+IF ALL pass:
+  status=COMPLETED
+  PRINT: "{GREEN}=== EXECUTION COMPLETED ==={RESET}"
+  PRINT: Summary (time, subphases, agents, self_healing_stats)
+  RETURN SUCCESS
+ELSE: status=FAILED, LIST failures, RETURN FAILED
+```
+
+### E8: Reentry Recovery
+```
+ON START: IF .claude/Framework/commands/mais_executor/progress_executor.json EXISTS:
+  READ: status, completed, failed, blocked
+  VERIFY snapshots in .claude/Framework/commands/mais_executor/snapshots/{project_id}/ (REBUILD if missing)
+  SWITCH status:
+    INITIALIZING: "Crashed during init. RESTART|VIEW"
+    RUNNING: "Interrupted at {current}. RESUME|FRESH"
+    BLOCKED: "Blocked at {id}: {reason}. RETRY|SKIP|ABORT"
+    PAUSED:  "Paused. RESUME|REVIEW"
+    FAILED:  "Failed: {list}. RESTART|VIEW"
+    COMPLETED: "Previous run completed. VIEW|RE-RUN (backup first)"
+  USER selects -> RECORD reentry, GOTO E2 (or E1 if FRESH/RESTART)
+ELSE: GOTO E1
+```
+
+### E9: Mark Plan Subphase (MANDATORY)
+```
+INPUT: subphase_id, result_status
+READ: implementation_plan*.json
+FIND: phases[].subphases[] WHERE id == subphase_id
+UPDATE: status, completed_at, completed_by, notes, actual_time_minutes
+IF plan_type == ATDD: UPDATE test_inventory, acceptance_criteria
+WRITE: plan (atomic) | ADD plan_writes | WRITE progress_executor.json
+```
+
+---
+
+## Extended Operations (Templates)
+
+| Phase | Template File |
+|-------|---------------|
+| E10: Predict Failure | `templates/executor/predictive.md` |
+| E11: Self-Healing | `templates/executor/self_healing.md` |
+| E12: Memory Bank | `templates/executor/memory_bank.md` |
+| E13: TUI Dashboard | `templates/executor/tui_dashboard.md` |
+
+---
+
+## Agent Dispatch Contract
+```
+PRIMARY: Task({subagent_type: assigned_agent, prompt: CONTEXT+SUBPHASE+DOD})
+FALLBACK: IF fail AND secondary: RETRY
+VALIDATE: agent IN agents.json
+MEMORY: UPDATE agent_performance after execution
+```
+
+---
+
+## Error Codes
+SEE: `templates/executor/error_codes.md`
+
+| Code | Recovery |
+|------|----------|
+| EXEC-NO-PLAN | Run plan_creator |
+| EXEC-INVALID-PLAN | Fix structure |
+| EXEC-DEP-NOT-MET | Complete deps |
+| EXEC-MINIMUM-NOT-MET | Continue or override |
+| EXEC-CHECKPOINT-FAILED | Fix or skip |
+| EXEC-AGENT-FAIL | Retry secondary |
+| EXEC-INCOMPLETE | Continue |
+| EXEC-INFINITE-LOOP | User intervention |
+| EXEC-PLAN-INCOMPLETE | E9 write |
+| EXEC-HEAL-FAILED | Manual intervention |
+| EXEC-PREDICT-HIGH-RISK | Review suggestion |
+
+---
+
+## DoD (Hard)
+
+### Pre-Execution (E0)
+- [ ] `rules.md` leído
+- [ ] `CLAUDE.md` leído
+- [ ] `agents.json` accesible
+- [ ] `.claude/Framework/commands/mais_executor/executor_memory.json` existe (o creado)
+- [ ] Plan cargado y validado (JSON + project_id + subphases)
+- [ ] Reentry detectado O fresh init completado
+- [ ] Agent Assignment Preview mostrado
+
+### Loop Execution (E2)
+- [ ] `execution_order` seguido
+- [ ] Dependencias validadas ANTES de cada subphase
+- [ ] Checkpoints ejecutados en boundaries
+- [ ] `loop_iterations` loggeado
+- [ ] Infinite loop detection activo (`total * 3`)
+
+### Mandatory Writes
+- [ ] E9 ejecutado DESPUÉS de cada subphase
+- [ ] `implementation_plan*.json` actualizado con: status, completed_at, completed_by, notes
+- [ ] `progress_executor.json` escrito atómicamente
+- [ ] `.claude/Framework/commands/mais_executor/executor_memory.json` actualizado al final de sesión
+
+### Minimum Threshold
+- [ ] `completed_count >= 35` antes de permitir COMPLETED
+- [ ] `minimum_met = true` verificado en E7
+- [ ] Si override: `user_override = true` documentado
+
+### Self-Healing (E11)
+- [ ] `auto_retries < 3` por subphase
+- [ ] Fallos escalados registrados en `escalated[]`
+- [ ] Patches exitosos loggeados en `successful_patches[]`
+- [ ] `max_auto_patches <= 10` por sesión
+
+### Output Verification
+- [ ] `status = COMPLETED` en `progress_executor.json`
+- [ ] Todas las subphases del plan pobladas
+- [ ] `.claude/Framework/commands/mais_executor/executor_memory.json` actualizado con sesión
+- [ ] Snapshots en `.claude/Framework/commands/mais_executor/snapshots/{project_id}/`
+- [ ] Summary impreso (time, subphases, agents, self_healing_stats)
+
+### Verification Commands
+```bash
+jq '.status' .claude/Framework/commands/mais_executor/progress_executor.json                    # debe ser COMPLETED
+jq '.hard_rules.minimum_met' .claude/Framework/commands/mais_executor/progress_executor.json    # debe ser true
+jq '.execution_state.completed_subphases | length' .claude/Framework/commands/mais_executor/progress_executor.json  # >= 35
+jq '.failure_patterns | length' .claude/Framework/commands/mais_executor/executor_memory.json   # actualizado
+jq '.plan_writes | length' .claude/Framework/commands/mais_executor/progress_executor.json      # debe ser >= subphases
+ls .claude/Framework/commands/mais_executor/snapshots/*/                                       # debe tener N archivos
+```
+
+---
+
+*MAIS+ Framework - Executor v2.0*

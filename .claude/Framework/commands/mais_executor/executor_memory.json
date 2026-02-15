@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "executor_memory.json",
+  "version": "1.0",
+  "sessions_analyzed": 0,
+  "failure_patterns": [
+    {
+      "pattern_id": "FP-EXAMPLE-001",
+      "subphase_type": "skeleton|core|qa|docs|deploy",
+      "error_signature": "ERROR_TYPE:first_50_chars_of_error",
+      "occurrences": 0,
+      "known_fixes": [],
+      "auto_recoverable": true,
+      "_comment": "EXAMPLE PATTERN - Remove in production"
+    }
+  ],
+  "agent_performance": {
+    "_comment": "Agent performance tracking - populated by E12",
+    "mais_technical_excellence": {
+      "subphases_completed": 0,
+      "subphases_failed": 0,
+      "avg_duration_seconds": 0,
+      "success_rate": 0,
+      "best_for_types": []
+    }
+  },
+  "successful_patches": [
+    {
+      "patch_id": "PATCH-EXAMPLE-001",
+      "applied_to": "SP-PHASE-NN",
+      "error_type": "ERROR_TYPE",
+      "patch_description": "Description of the patch applied",
+      "success": true,
+      "_comment": "EXAMPLE PATCH - Remove in production"
+    }
+  ],
+  "predictive_stats": {
+    "predictions_made": 0,
+    "predictions_accurate": 0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "accuracy_rate": 0
+  },
+  "session_history": [
+    {
+      "session_id": "EXEC-project-timestamp",
+      "started_at": null,
+      "completed_at": null,
+      "status": "COMPLETED|FAILED|ABORTED",
+      "subphases_total": 0,
+      "subphases_completed": 0,
+      "auto_recoveries": 0,
+      "manual_interventions": 0,
+      "_comment": "EXAMPLE SESSION - Remove in production"
+    }
+  ]
+}

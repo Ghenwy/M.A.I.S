@@ -27,9 +27,9 @@ DERIVED (from PRD specs):
 
 ### Outputs
 ```
-PRIMARY:  .claude/Framework/plans/{project_id}/implementation_plan.json
+PRIMARY:  .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json
 TEMPLATE: .claude/core/templates/plans/implementation_plan.json
-TRACKING: .claude/Framework/plans/{project_id}/.progress.json
+TRACKING: .claude/Framework/commands/mais_plan_creator/{project_id}/.progress.json
 ```
 
 ### Spec Validation Contract (CRITICAL)
@@ -41,7 +41,7 @@ INPUT MUST be valid MAIS+ PRD spec:
   - architecture contains pattern object and modules array
 
 VALIDATION COMMAND:
-  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+  node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 
 IF validation FAILS:
   - ERROR PLAN-INVALID-SPEC with specific missing fields
@@ -94,7 +94,7 @@ INPUT RESOLUTION:
       SELECT: most recent file
       IF none found: ERROR PLAN-NO-SOURCE
 
-EXECUTE: node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 VALIDATE: spec_validated === true
 INIT: complexity_score from analyzer output
 ```
@@ -102,7 +102,7 @@ INIT: complexity_score from analyzer output
 ### F1: Complexity Analysis
 ```
 EXECUTE SCRIPT:
-  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+  node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 
 SCRIPT OUTPUT provides:
   - spec_validated: true/false
@@ -138,7 +138,9 @@ FOR each phase from complexity-analyzer output:
     - name: Clear, actionable name
     - objective: What this achieves (max 300 chars)
     - tasks: Specific atomic actions (min 1)
-    - agent: Recommended agent
+    - agent: Recommended agent (legacy compatibility)
+    - assigned_agent: Primary agent from agents.json (REQUIRED for executor)
+    - secondary_agent: Fallback agent if primary unavailable (from Agent Assignment table)
     - parallel: boolean + parallel_with list
     - dependencies: subphase ids that must complete first
     - dod: Definition of Done checklist (min 3 items)
@@ -205,8 +207,8 @@ VALIDATE before write:
   - Time estimates > 0
 
 CREATE FILES:
-  - .claude/Framework/plans/{project_id}/implementation_plan.json
-  - .claude/Framework/plans/{project_id}/.progress.json
+  - .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json
+  - .claude/Framework/commands/mais_plan_creator/{project_id}/.progress.json
 ```
 
 ### F7: Progress Tracking
@@ -243,7 +245,7 @@ OUTPUT:
     Phases: {phase_count}
     Subphases: {subphase_total}
 
-    Output: .claude/Framework/plans/{project_id}/
+    Output: .claude/Framework/commands/mais_plan_creator/{project_id}/
     ========================================
     MAIS+ Command finished successfully.
     ========================================
@@ -281,7 +283,8 @@ OUTPUT FILES:
 
 CONTENT INTEGRITY:
 [ ] ALL phases from complexity analysis present in output
-[ ] ALL subphases have: id, name, objective (max 300 chars), tasks (min 1), agent
+[ ] ALL subphases have: id, name, objective (max 300 chars), tasks (min 1), agent, assigned_agent
+[ ] ALL subphases have: secondary_agent (where applicable from Agent Assignment table)
 [ ] ALL subphases have: dod (min 3 items), evidence (min 2 items)
 [ ] dependencies array contains only valid SP-{PHASE}-{NN} ids
 [ ] parallel_with array contains only valid SP-{PHASE}-{NN} ids
@@ -302,9 +305,9 @@ CLEANCODE:
 [ ] complexity_limits referenced in relevant subphases
 
 VERIFICATION COMMANDS:
-  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path}
-  cat .claude/Framework/plans/{project_id}/implementation_plan.json | jq '.phases | length'
-  cat .claude/Framework/plans/{project_id}/implementation_plan.json | jq '.phases[].subphases[] | keys'
+  node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path}
+  cat .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json | jq '.phases | length'
+  cat .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json | jq '.phases[].subphases[] | keys'
 ```
 
 ---
