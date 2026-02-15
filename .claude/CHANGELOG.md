@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-14 23:28 UTC                                                                    Total Commits: 41  
+|  Generated: 2026-02-15 04:16 UTC                                                                    Total Commits: 44  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 41 commits | 16 features | 2 fixes | Last: 15 feb 2026
+[R] 44 commits | 18 features | 2 fixes | Last: 15 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    41 commits  (5.9/day)
-|     Last 30d:   41 commits  (1.4/day)
-|     Last 90d:   41 commits  (0.5/day)
+|     Last 7d:    44 commits  (6.3/day)
+|     Last 30d:   44 commits  (1.5/day)
+|     Last 90d:   44 commits  (0.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (16)
+|   [*] NEW (18)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -44,18 +44,21 @@
 |   [39ffa2e4] 13/02 - feat(agents): integrate mandatory memory bank system and add legion swarm parallel execution
 |   [4c8f8f5d] 14/02 - feat(agents): enhance master orchestrator with reporting
 |   [783dc1e0] 15/02 - feat(agents): standardize agent rules and add mandatory validation gates
+|   [9e18e6e1] 15/02 - feat(framework): standardize agent checks and add MCP support
+|   [c5ceddf0] 15/02 - feat(planning): enhance agent assignment with domain mapping and add ATDD templates
 |
 |   [!] FIX (2)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |
-|   [?] REFACTOR (4)
+|   [?] REFACTOR (5)
 |   ------------------------------------------------------------------------
 |   [fc09b1d8] 12/02 - refactor(scripts): move sync-settings.ps1 to core/scripts/setup
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
 |   [c9501cf7] 13/02 - refactor(changelog): migrate Python scripts to JavaScript
 |   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
+|   [b41d074a] 15/02 - refactor(commands): restructure command system and templates
 |
 |   [#] DOCS (3)
 |   ------------------------------------------------------------------------
@@ -88,7 +91,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 95/1000
+|                                   Auto-generated from git log | Lines: 98/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
