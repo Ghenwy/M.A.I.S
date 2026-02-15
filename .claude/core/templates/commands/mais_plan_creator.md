@@ -5,7 +5,7 @@ agent: mais_technical_excellence
 context: fork
 ---
 
-# MAIS+ Plan Creator v1.1
+# MAIS+ Plan Creator v1.2
 
 Takes PRD specs (from mais_prd_gen) as Source of Truth and creates highly detailed implementation plans structured in phases and subphases for AI agents.
 
@@ -172,18 +172,26 @@ OUTPUT: execution_order, parallel_groups, critical_path
 
 ### F5: Agent Assignment
 ```
-| Task Type | Agent |
-|-----------|-------|
-| Frontend UI | mais_frontend_ui_platform |
-| Backend API | mais_back_api_platform |
-| Database | mais_back_api_platform |
-| Testing | mais_quality_assurance |
-| Security | mais_security_specialist |
-| Documentation | mais_ops_guardian |
-| Mobile | mais_mobile_platform |
-| DevOps | mais_ops_guardian |
-| General | mais_technical_excellence |
-| Multi-domain | mais_master_orchestrator |
+REFERENCE: .claude/core/index/agents.json
+
+DOMAIN MAPPING:
+| Task Domain | Primary Agent | Secondary |
+|-------------|---------------|-----------|
+| frontend | mais_frontend_ui_platform | mais_ui_ux_visual |
+| backend | mais_back_api_platform | mais_ops_guardian |
+| mobile | mais_mobile_platform | mais_frontend_ui_platform |
+| qa | mais_quality_assurance | mais_technical_excellence |
+| security | mais_security_specialist | mais_quality_assurance |
+| sre/docs | mais_ops_guardian | - |
+| architecture | mais_technical_excellence | - |
+| research | mais_deep_researcher | - |
+| multi-domain (3+) | mais_master_orchestrator | - |
+
+RULES:
+  - Stack determines domain (React->frontend, Node->backend, RN->mobile)
+  - If subphase touches 3+ domains -> orchestrator
+  - Secondary used if primary unavailable or domain overlap
+  - ALL agents must exist in agents.json
 ```
 
 ### F6: Plan Generation
@@ -300,4 +308,4 @@ VERIFICATION COMMANDS:
 ```
 
 ---
-*MAIS+ Framework - Plan Creator v1.1*
+*MAIS+ Framework - Plan Creator v1.2*
