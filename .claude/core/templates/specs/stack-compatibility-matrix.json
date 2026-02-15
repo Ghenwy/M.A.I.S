@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MAIS+ Stack Compatibility Matrix",
+  "description": "Defines compatibility rules between technology stacks for PRD generation",
+  "version": "1.0.0",
+  "categories": {
+    "frontend": ["react", "vue", "angular", "svelte", "astro", "html5", "nextjs"],
+    "backend": ["nodejs", "python", "java", "go", "rust", "php", "dotnet", "ruby"],
+    "mobile": ["react-native", "flutter", "swift", "kotlin", "capacitor"],
+    "desktop": ["electron", "tauri", "qt"],
+    "database": ["postgresql", "mysql", "mongodb", "sqlite", "redis", "cassandra"],
+    "orm": ["prisma", "sequelize", "typeorm", "django-orm", "sqlalchemy", "gorm"],
+    "api": ["rest", "graphql", "trpc", "grpc"],
+    "hosting": ["vercel", "netlify", "aws", "gcp", "azure", "heroku", "railway"]
+  },
+  "rules": {
+    "conflicts": [
+      {
+        "type": "frontend_conflict",
+        "description": "Only one frontend framework allowed",
+        "stacks": ["react", "vue", "angular", "svelte"],
+        "max_allowed": 1,
+        "severity": "error",
+        "message": "Multiple frontend frameworks detected. Choose one: {conflicting}"
+      },
+      {
+        "type": "backend_conflict",
+        "description": "Only one backend runtime allowed",
+        "stacks": ["nodejs", "python", "java", "go", "rust", "php", "ruby"],
+        "max_allowed": 1,
+        "severity": "error",
+        "message": "Multiple backend runtimes detected. Choose one: {conflicting}"
+      },
+      {
+        "type": "mobile_conflict",
+        "description": "Only one mobile framework allowed",
+        "stacks": ["react-native", "flutter", "swift", "kotlin", "capacitor"],
+        "max_allowed": 1,
+        "severity": "error",
+        "message": "Multiple mobile frameworks detected. Choose one: {conflicting}"
+      },
+      {
+        "type": "database_conflict",
+        "description": "Primary database conflict (can have multiple with purpose)",
+        "stacks": ["postgresql", "mysql", "mongodb", "cassandra"],
+        "max_allowed": 1,
+        "severity": "warning",
+        "message": "Multiple primary databases. Ensure each has clear purpose: {conflicting}"
+      }
+    ],
+    "recommendations": [
+      {
+        "type": "fullstack_pairing",
+        "description": "Common fullstack pairings",
+        "pairs": [
+          { "frontend": "react", "backend": "nodejs", "confidence": 0.95, "notes": "Most common, excellent tooling" },
+          { "frontend": "react", "backend": "python", "confidence": 0.85, "notes": "Good for data-heavy apps" },
+          { "frontend": "vue", "backend": "nodejs", "confidence": 0.85, "notes": "Popular in enterprise" },
+          { "frontend": "vue", "backend": "python", "confidence": 0.80, "notes": "Good pairing" },
+          { "frontend": "react", "backend": "go", "confidence": 0.80, "notes": "High performance" },
+          { "frontend": "angular", "backend": "java", "confidence": 0.90, "notes": "Enterprise standard" },
+          { "frontend": "nextjs", "backend": "nodejs", "confidence": 0.95, "notes": "Full React framework" }
+        ]
+      },
+      {
+        "type": "orm_pairing",
+        "description": "ORM recommendations by backend",
+        "pairs": [
+          { "backend": "nodejs", "orm": "prisma", "confidence": 0.90 },
+          { "backend": "nodejs", "orm": "typeorm", "confidence": 0.85 },
+          { "backend": "python", "orm": "sqlalchemy", "confidence": 0.90 },
+          { "backend": "python", "orm": "django-orm", "confidence": 0.90 },
+          { "backend": "go", "orm": "gorm", "confidence": 0.85 },
+          { "backend": "java", "orm": "hibernate", "confidence": 0.90 }
+        ]
+      },
+      {
+        "type": "database_by_usecase",
+        "description": "Database recommendations by use case",
+        "recommendations": [
+          { "usecase": "relational_data", "databases": ["postgresql", "mysql"], "confidence": 0.90 },
+          { "usecase": "document_storage", "databases": ["mongodb"], "confidence": 0.90 },
+          { "usecase": "caching", "databases": ["redis"], "confidence": 0.95 },
+          { "usecase": "embedded", "databases": ["sqlite"], "confidence": 0.90 },
+          { "usecase": "time_series", "databases": ["postgresql", "cassandra"], "confidence": 0.80 }
+        ]
+      }
+    ],
+    "enhancements": [
+      {
+        "type": "api_addition",
+        "description": "API style recommendations",
+        "rules": [
+          { "with": ["react", "nodejs"], "suggest": ["trpc", "rest", "graphql"], "confidence": 0.85 },
+          { "with": ["react", "python"], "suggest": ["rest", "graphql"], "confidence": 0.85 },
+          { "with": ["mobile"], "suggest": ["rest", "graphql"], "confidence": 0.90 }
+        ]
+      },
+      {
+        "type": "hosting_addition",
+        "description": "Hosting recommendations by stack",
+        "rules": [
+          { "with": ["nextjs"], "suggest": ["vercel"], "confidence": 0.95 },
+          { "with": ["react", "nodejs"], "suggest": ["vercel", "netlify", "railway"], "confidence": 0.85 },
+          { "with": ["python"], "suggest": ["railway", "heroku", "aws"], "confidence": 0.80 },
+          { "with": ["go"], "suggest": ["railway", "aws", "gcp"], "confidence": 0.80 }
+        ]
+      }
+    ]
+  },
+  "compatibility_matrix": {
+    "react": {
+      "compatible": ["nodejs", "python", "go", "java", "rust", "php", "postgresql", "mongodb", "mysql", "rest", "graphql"],
+      "conflicts": ["vue", "angular", "svelte"],
+      "enhances": ["nextjs", "react-native"]
+    },
+    "vue": {
+      "compatible": ["nodejs", "python", "go", "java", "php", "postgresql", "mongodb", "mysql", "rest", "graphql"],
+      "conflicts": ["react", "angular", "svelte"],
+      "enhances": ["nuxt"]
+    },
+    "angular": {
+      "compatible": ["nodejs", "java", "python", "postgresql", "mysql", "rest", "graphql"],
+      "conflicts": ["react", "vue", "svelte"],
+      "enhances": []
+    },
+    "nodejs": {
+      "compatible": ["react", "vue", "angular", "postgresql", "mongodb", "mysql", "redis", "rest", "graphql", "trpc"],
+      "conflicts": ["python", "java", "go", "rust", "php", "ruby"],
+      "enhances": ["express", "fastify", "nestjs"]
+    },
+    "python": {
+      "compatible": ["react", "vue", "angular", "postgresql", "mongodb", "mysql", "redis", "rest", "graphql"],
+      "conflicts": ["nodejs", "java", "go", "rust", "php", "ruby"],
+      "enhances": ["django", "fastapi", "flask"]
+    },
+    "react-native": {
+      "compatible": ["nodejs", "python", "postgresql", "mongodb", "rest", "graphql"],
+      "conflicts": ["flutter", "swift", "kotlin", "capacitor"],
+      "enhances": []
+    },
+    "flutter": {
+      "compatible": ["nodejs", "python", "java", "go", "postgresql", "mongodb", "rest", "graphql"],
+      "conflicts": ["react-native", "swift", "kotlin", "capacitor"],
+      "enhances": []
+    },
+    "postgresql": {
+      "compatible": ["nodejs", "python", "java", "go", "rust", "php", "ruby"],
+      "conflicts": ["mysql"],
+      "enhances": ["prisma", "typeorm", "sqlalchemy"]
+    },
+    "mongodb": {
+      "compatible": ["nodejs", "python", "java", "go"],
+      "conflicts": ["postgresql", "mysql"],
+      "enhances": ["mongoose", "motor"]
+    }
+  },
+  "validation_function": {
+    "description": "How to validate a stack combination",
+    "steps": [
+      "1. Categorize each stack entry",
+      "2. Check category conflicts (max_allowed rules)",
+      "3. Check pairwise conflicts in compatibility_matrix",
+      "4. Generate recommendations based on pairings",
+      "5. Suggest enhancements",
+      "6. Return validation result with warnings/suggestions"
+    ],
+    "output_format": {
+      "valid": "boolean",
+      "errors": ["list of blocking conflicts"],
+      "warnings": ["list of non-blocking issues"],
+      "suggestions": ["list of recommended additions"],
+      "confidence": "float 0-1 based on known pairings"
+    }
+  }
+}

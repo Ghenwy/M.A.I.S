@@ -24,13 +24,22 @@ Skills: `.claude/skills/CLAUDE.md`
 Rules: `.claude/rules/CLAUDE.md`
 
 ## Critical Paths
-Installer: 
-Dashboard: 
-HookLog: 
-Scripts: 
+Installer:
+Dashboard:
+HookLog:
+Scripts:
 Important artifacts:
 CHANGELOG:
 Version:
+
+## MCP Infrastructure (Required)
+```
+desktopCommander: Terminal + File ops (preferred for terminal actions)
+playwright:        UI testing + Browser automation
+```
+**Setup**: `node .claude/core/scripts/setup/mcp-setup.js --install`
+**Docs**: `.claude/Framework/docs/MCP-SETUP.md`
+**If missing**: INFORM user + REFER to docs + WAIT for installation
 
 ## Relevant Paths
 

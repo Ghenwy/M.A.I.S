@@ -25,6 +25,22 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
 
 ## Pre-Flight
 - READ: `.claude/CLAUDE.md`
+- DISCOVER: Detect stack (package.json | requirements.txt | pom.xml | go.mod | *.csproj) → Load `.claude/core/cleanCode/{stack}.yaml`
+- SCAN: Grep existing patterns (imports, paths, naming conventions)
+- MAP: Build context (src structure, conventions, aliases)
+
+## Runtime Checks
+**BEFORE WRITE file:**
+  - Glob parent dir → must EXIST
+  - Extension → must MATCH stack (.ts|.js|.py|.java|.go|.rs)
+
+**BEFORE ADD import:**
+  - Grep module in codebase OR dependencies
+  - Match existing import style (@/ | relative | alias)
+
+**BEFORE USE identifier:**
+  - Grep similar names → match convention
+  - No invented names | Verify signature if call
 
 # Agent Registry
 

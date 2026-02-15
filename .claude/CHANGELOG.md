@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-13 12:02 UTC                                                                    Total Commits: 33  
+|  Generated: 2026-02-14 23:28 UTC                                                                    Total Commits: 41  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 33 commits | 11 features | 2 fixes | Last: 13 feb 2026
+[R] 41 commits | 16 features | 2 fixes | Last: 15 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    33 commits  (4.7/day)
-|     Last 30d:   33 commits  (1.1/day)
-|     Last 90d:   33 commits  (0.4/day)
+|     Last 7d:    41 commits  (5.9/day)
+|     Last 30d:   41 commits  (1.4/day)
+|     Last 90d:   41 commits  (0.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (11)
+|   [*] NEW (16)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -39,6 +39,11 @@
 |   [b053c6a6] 13/02 - feat(preflight): add agent starting notification to validation output
 |   [62d6606c] 13/02 - feat(core): add assetsGraficos directory
 |   [5874d102] 13/02 - feat(temp): centralize all temporary files in Framework/temp
+|   [aae3019a] 13/02 - feat(memory): enhance memory bank system with structured format and auto-save
+|   [1aa066b6] 13/02 - feat(memory): activate full memory system with session analysis
+|   [39ffa2e4] 13/02 - feat(agents): integrate mandatory memory bank system and add legion swarm parallel execution
+|   [4c8f8f5d] 14/02 - feat(agents): enhance master orchestrator with reporting
+|   [783dc1e0] 15/02 - feat(agents): standardize agent rules and add mandatory validation gates
 |
 |   [!] FIX (2)
 |   ------------------------------------------------------------------------
@@ -58,11 +63,14 @@
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
 |
-|   [~] CHORE (3)
+|   [~] CHORE (6)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
 |   [40b2b2b8] 13/02 - chore: update changelog
 |   [699d9c30] 13/02 - chore: update changelog
+|   [d6b5046b] 13/02 - chore: update changelog
+|   [4d7a59df] 13/02 - chore(settings): add SubagentStart hook to template
+|   [f1efce60] 13/02 - chore(memory): remove legacy memory files
 |
 |   [=] OTHER (10)
 |   ------------------------------------------------------------------------
@@ -80,7 +88,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 87/1000
+|                                   Auto-generated from git log | Lines: 95/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

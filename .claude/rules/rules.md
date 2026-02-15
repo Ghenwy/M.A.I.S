@@ -95,3 +95,32 @@ Agents:           `.claude/agents/`
   horizon:   NOW | SOON | LATER     (urgency/window)
   ```
 - **If a command doesn't need some**, can omit; what it cannot do is rename values or invent variants.
+
+---
+
+# MCP Infrastructure Rules
+
+## 1. Required MCPs
+```
+desktopCommander: Terminal + File ops + Process management
+playwright:        UI testing + Browser automation + Smoke tests
+```
+
+## 2. Terminal Operations Priority
+```
+1. mcp__desktopCommander__* (preferred - extended capabilities)
+2. Bash tool (fallback - basic execution)
+```
+
+## 3. MCP Availability Check
+```
+IF MCP tool NOT available:
+  1. INFORM user: "MCP {name} not connected"
+  2. REFER: `.claude/Framework/docs/MCP-SETUP.md`
+  3. INSTRUCT: "Run: node .claude/core/scripts/setup/mcp-setup.js --install"
+  4. WAIT for user confirmation before proceeding
+```
+
+## 4. Changelog Reference
+- **Changelog**: `.claude/CHANGELOG.md` - Framework change history
+- **Generate**: `node .claude/core/scripts/changelog/generate.js`

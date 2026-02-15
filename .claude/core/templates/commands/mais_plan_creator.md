@@ -1,0 +1,303 @@
+---
+name: mais_plan_creator
+description: "Creates detailed implementation plans from PRD specs. Takes mais_prd_gen output as SOT and generates actionable, phase-structured development plans for AI agents."
+agent: mais_technical_excellence
+context: fork
+---
+
+# MAIS+ Plan Creator v1.1
+
+Takes PRD specs (from mais_prd_gen) as Source of Truth and creates highly detailed implementation plans structured in phases and subphases for AI agents.
+
+## IA-First Contract
+
+### Inputs
+```
+REQUIRED: .claude/Framework/commands/mais_prd_gen/{project_id}.json (PRD specs document)
+
+DERIVED (from PRD specs):
+  - project_id: from metadata
+  - scope: from metadata
+  - stack: from metadata
+  - useCases: CORE/NICE/STRETCH
+  - architecture: pattern + modules
+  - constraints: time, qa gates
+  - cleanCode: rules per stack
+```
+
+### Outputs
+```
+PRIMARY:  .claude/Framework/plans/{project_id}/implementation_plan.json
+TEMPLATE: .claude/core/templates/plans/implementation_plan.json
+TRACKING: .claude/Framework/plans/{project_id}/.progress.json
+```
+
+### Spec Validation Contract (CRITICAL)
+```
+INPUT MUST be valid MAIS+ PRD spec:
+  - Has "metadata.project_id" matching pattern: ^[a-z]+-[a-z0-9-]+-[0-9]{4}$
+  - Has required sections: metadata, objective, useCases, architecture
+  - useCases contains at least CORE array (may be empty)
+  - architecture contains pattern object and modules array
+
+VALIDATION COMMAND:
+  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+
+IF validation FAILS:
+  - ERROR PLAN-INVALID-SPEC with specific missing fields
+  - DO NOT proceed with plan generation
+```
+
+---
+
+## Phase Structure
+
+| Phase | Purpose | Weight | Focus |
+|-------|---------|--------|-------|
+| Skeleton | Project foundation, structure, config | 20% | Setup, scaffolding, dependencies |
+| Core | Essential features, main use cases | 20% | CORE use cases implementation |
+| Nice To Have | Secondary features, enhancements | 15% | NICE use cases, improvements |
+| QA | Testing, validation, quality gates | 10% | Test coverage, gate validation |
+| Pre-release | Deployment prep, documentation | 5% | Docs, env config, staging |
+| Hardening | Edge cases, error handling, perf | 15% | Polish, optimization, robustness |
+| Final QA | End-to-end validation, sign-off | 15% | Full validation, release ready |
+
+### Complexity-Based Subphase Distribution
+
+| Level | Score | Total SP | Phases |
+|-------|-------|----------|--------|
+| trivial | 0-10 | 2-4 | Skeleton + Core+QA merged |
+| minimal | 11-20 | 7-14 | 4 phases (skip Nice, Hardening, PreRelease) |
+| low | 21-40 | 15-28 | 7 phases, 2-4 SP each |
+| medium | 41-60 | 29-56 | 7 phases, 4-8 SP each |
+| high | 61-80 | 57-84 | 7 phases, 8-12 SP each |
+| maximum | 81-100 | 85-105 | 7 phases, 12-15 SP each |
+
+---
+
+## Protocol
+
+### F0: Pre-Flight
+```
+READ (REQUIRED):
+  - .claude/rules/rules.md
+  - .claude/CLAUDE.md
+  - .claude/core/templates/plans/implementation_plan.json
+
+INPUT RESOLUTION:
+  IF user provides {prd_spec_path}:
+    USE specified path
+  ELSE:
+    AUTO-DETECT latest PRD spec:
+      SCAN: .claude/Framework/commands/mais_prd_gen/*.json
+      SORT: by modification time (descending)
+      SELECT: most recent file
+      IF none found: ERROR PLAN-NO-SOURCE
+
+EXECUTE: node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+VALIDATE: spec_validated === true
+INIT: complexity_score from analyzer output
+```
+
+### F1: Complexity Analysis
+```
+EXECUTE SCRIPT:
+  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path} --output json
+
+SCRIPT OUTPUT provides:
+  - spec_validated: true/false
+  - complexity.score (0-100)
+  - complexity.level (trivial|minimal|low|medium|high|maximum)
+  - complexity.breakdown (use_case, architecture, stack, integration, data)
+  - plan_structure.phases (with subphase counts)
+  - plan_structure.adjustments (phase removals/modifications)
+
+USE script output as SOT - NO manual calculation
+```
+
+### F2: CleanCode Rules Loading
+```
+FOR each stack in prd_spec.metadata.stack:
+  MAP -> cleanCode profile
+  READ: .claude/core/cleanCode/{profile}.yaml
+  STORE: rules for subphase task generation
+
+RULES TO APPLY:
+  - complexity_limits (CCN, LOC)
+  - naming_conventions
+  - patterns_required
+  - forbidden_patterns
+```
+
+### F3: Phase & Subphase Definition
+```
+FOR each phase from complexity-analyzer output:
+
+  GENERATE subphases with required fields:
+    - id: SP-{PHASE}-{NN}
+    - name: Clear, actionable name
+    - objective: What this achieves (max 300 chars)
+    - tasks: Specific atomic actions (min 1)
+    - agent: Recommended agent
+    - parallel: boolean + parallel_with list
+    - dependencies: subphase ids that must complete first
+    - dod: Definition of Done checklist (min 3 items)
+    - evidence: Proofs of completion (min 2 items)
+    - estimated_time_minutes: Based on scope-matrix
+
+PHASE-SPECIFIC CONTENT:
+
+SKELETON: structure, dependencies, config, env, git/hooks, CI/CD skeleton
+CORE: one SP per CORE use case, models/entities, API/components, business logic
+NICE: one SP per NICE use case (or grouped), enhancements (if complexity >= 20)
+QA: unit test setup, integration tests, E2E, coverage, lint/format
+PRERELEASE: docs, env config, staging, release notes (if complexity >= 30)
+HARDENING: error handling, edge cases, perf, security, a11y (if complexity >= 25)
+FINALQA: full E2E validation, success criteria check, sign-off prep
+```
+
+### F4: Dependency Graph
+```
+BUILD:
+  - Phase dependencies (Skeleton -> Core -> Nice -> QA -> Hardening -> FinalQA)
+  - Subphase dependencies within phases
+  - Parallel execution opportunities
+
+IDENTIFY:
+  - Critical path (longest dependency chain)
+  - Parallel groups (can execute simultaneously)
+
+OUTPUT: execution_order, parallel_groups, critical_path
+```
+
+### F5: Agent Assignment
+```
+| Task Type | Agent |
+|-----------|-------|
+| Frontend UI | mais_frontend_ui_platform |
+| Backend API | mais_back_api_platform |
+| Database | mais_back_api_platform |
+| Testing | mais_quality_assurance |
+| Security | mais_security_specialist |
+| Documentation | mais_ops_guardian |
+| Mobile | mais_mobile_platform |
+| DevOps | mais_ops_guardian |
+| General | mais_technical_excellence |
+| Multi-domain | mais_master_orchestrator |
+```
+
+### F6: Plan Generation
+```
+USE template: .claude/core/templates/plans/implementation_plan.json
+
+VALIDATE before write:
+  - ALL subphases have required fields (id, name, objective, tasks, agent, dod, evidence)
+  - Dependencies form DAG (no cycles)
+  - Agent assignments reference valid agents
+  - Time estimates > 0
+
+CREATE FILES:
+  - .claude/Framework/plans/{project_id}/implementation_plan.json
+  - .claude/Framework/plans/{project_id}/.progress.json
+```
+
+### F7: Progress Tracking
+```
+CREATE .progress.json with structure:
+{
+  "project_id": "{project_id}",
+  "started": "{timestamp}",
+  "status": "NOT_STARTED",
+  "completed_subphases": [],
+  "failed_subphases": [],
+  "total_subphases": {count},
+  "completion_percentage": 0,
+  "phase_progress": { PHASE: { "total": N, "completed": 0 } }
+}
+```
+
+### F8: Validation & Output
+```
+FINAL VALIDATE:
+  - PRD spec_validated === true
+  - implementation_plan.json exists and parses
+  - .progress.json exists and parses
+  - ALL phases from complexity analysis present
+  - NO circular dependencies (topological sort succeeds)
+  - ALL agent assignments valid
+
+OUTPUT:
+    ========================================
+    MAIS+ Plan Creator - COMPLETED
+    ========================================
+    Project ID: {project_id}
+    Complexity: {score} ({level})
+    Phases: {phase_count}
+    Subphases: {subphase_total}
+
+    Output: .claude/Framework/plans/{project_id}/
+    ========================================
+    MAIS+ Command finished successfully.
+    ========================================
+```
+
+---
+
+## Error Codes
+
+| Code | Condition | Action |
+|------|-----------|--------|
+| PLAN-NO-SOURCE | PRD spec not found | Verify path, run mais_prd_gen first |
+| PLAN-INVALID-SPEC | Spec missing required fields / invalid project_id | Fix PRD spec structure |
+| PLAN-COMPLEXITY-FAIL | complexity-analyzer.js failed | Check spec format, manual override |
+| PLAN-CLEANCODE-MISSING | Stack has no CleanCode profile | Use general.yaml |
+| PLAN-DEPENDENCY-CYCLE | Circular dependencies detected | Fix phase/subphase dependencies |
+| PLAN-AGENT-INVALID | Agent assignment references non-existent agent | Use valid MAIS+ agent |
+
+---
+
+## DoD (Hard)
+
+```
+MANDATORY (ALL must PASS):
+
+PRE-CONDITIONS:
+[ ] complexity-analyzer.js executed successfully
+[ ] spec_validated === true from analyzer output
+[ ] project_id matches pattern ^[a-z]+-[a-z0-9-]+-[0-9]{4}$
+
+OUTPUT FILES:
+[ ] implementation_plan.json EXISTS and parses as valid JSON
+[ ] .progress.json EXISTS and parses as valid JSON
+[ ] implementation_plan.json validates against template schema
+
+CONTENT INTEGRITY:
+[ ] ALL phases from complexity analysis present in output
+[ ] ALL subphases have: id, name, objective (max 300 chars), tasks (min 1), agent
+[ ] ALL subphases have: dod (min 3 items), evidence (min 2 items)
+[ ] dependencies array contains only valid SP-{PHASE}-{NN} ids
+[ ] parallel_with array contains only valid SP-{PHASE}-{NN} ids
+
+DEPENDENCY VALIDATION:
+[ ] Topological sort of execution_order SUCCEEDS (no cycles)
+[ ] ALL dependencies reference subphases that exist
+[ ] Critical path length <= total_subphases
+
+AGENT VALIDATION:
+[ ] ALL agent assignments reference valid MAIS+ agents
+[ ] mais_frontend_ui_platform for UI tasks
+[ ] mais_back_api_platform for API/DB tasks
+[ ] mais_quality_assurance for QA tasks
+
+CLEANCODE:
+[ ] CleanCode profile loaded for EACH stack technology
+[ ] complexity_limits referenced in relevant subphases
+
+VERIFICATION COMMANDS:
+  node .claude/core/scripts/complexity-analyzer.js --spec {resolved_path}
+  cat .claude/Framework/plans/{project_id}/implementation_plan.json | jq '.phases | length'
+  cat .claude/Framework/plans/{project_id}/implementation_plan.json | jq '.phases[].subphases[] | keys'
+```
+
+---
+*MAIS+ Framework - Plan Creator v1.1*
