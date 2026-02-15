@@ -110,6 +110,35 @@ TIMELINE ESTIMATION (Gem 4):
 VALIDATE: features vs functional_scope, stack vs cleanCode profiles, constraints vs qa_min
 ```
 
+### F2.3: QA Gates Mapping (MANDATORY from scope-matrix Table 2)
+```
+MAP {scope} -> qa_min gates:
+
+| Scope | REQUIRED Gates |
+|-------|----------------|
+| PoC | GATE_LINT, GATE_BUILD, GATE_TEST (smoke or unit on core) |
+| MVP | ALL PoC + GATE_UNIT (criticos) |
+| MVP+ | ALL MVP + GATE_E2E + GATE_VISUAL (if UI) |
+| produccion | ALL MVP+ + GATE_MANUAL + GATE_LOG + GATE_A11Y (if UI) |
+| enterprise | SAME as produccion (maximum) |
+
+GATE COMMANDS BY STACK:
+| Gate | Node/JS | Python | General |
+|------|---------|--------|---------|
+| GATE_LINT | `npm run lint` | `ruff check .` | linter command |
+| GATE_BUILD | `npm run build` | `pip install -e .` | build command |
+| GATE_TEST | `npm test` | `pytest` | test runner |
+| GATE_TYPES | `tsc --noEmit` | `mypy .` | type checker |
+| GATE_E2E | `npx playwright test` | `pytest tests/e2e` | e2e runner |
+| GATE_VISUAL | `npx playwright test --grep visual` | visual regression | visual tests |
+| GATE_A11Y | `axe-core` or `pa11y` | `axe-selenium-python` | a11y scanner |
+| GATE_SEC | `npm audit` | `bandit -r .` | security scanner |
+
+GENERATE for output:
+  qa.gates[] = MAP each gate from scope -> { gate, required: true, command, expected: "exit_code=0" }
+  qa.success_criteria[] = MAP each gate -> { gate, command, expected, timeout_sec: 60, retry: 1 }
+```
+
 ### F2.5: Learning Engine Query (GC2)
 ```
 INVOKE: .claude/core/scripts/planning/learning-prd-engine.js --query
@@ -280,6 +309,10 @@ FINAL VALIDATE:
   - Quality score calculated
   - Assumptions documented
 
+MEMORY WRITE (MANDATORY):
+  EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
+           "{agent_name}" "prd-gen/{project_id}" "status:ok,scope:{scope},stack:{stack}" "{output_path}" "{summary}"
+
 LEARNING UPDATE (GC2):
   - RECORD spec to Memory
   - EXTRACT patterns for future use
@@ -384,6 +417,7 @@ Score interpretation:
 [ ] Pre-Flight executed
 [ ] confidence_score >= 0.70 (with documented assumptions)
 [ ] scope-matrix values extracted
+[ ] QA gates mapped from scope-matrix (F2.3)
 [ ] CleanCode profiles READ
 [ ] Stack compatibility checked
 [ ] Learning Engine queried (GC2)
@@ -401,12 +435,15 @@ Score interpretation:
 [ ] Terminal output printed
 [ ] "MAIS+ Command finished" displayed
 [ ] Learning recorded to Memory (GC2)
+[ ] agentMemory.json updated (memory-bank-writer.js executed)
 
 VALIDATE:
   - EXIST: {project_id}.json
   - EXIST: .last_id updated
   - VALID: JSON schema
   - VALID: Quality score >= 50
+  - VALID: qa.gates[] populated from scope-matrix
+  - VALID: qa.success_criteria[] populated
   - VALID: CleanCode section present
   - VALID: Assumptions documented if any
 ```

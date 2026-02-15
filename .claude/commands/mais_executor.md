@@ -218,6 +218,11 @@ IF ALL pass:
   status=COMPLETED
   PRINT: "{GREEN}=== EXECUTION COMPLETED ==={RESET}"
   PRINT: Summary (time, subphases, agents, self_healing_stats)
+
+  # MEMORY WRITE (MANDATORY)
+  EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
+           "mais_executor" "executor/{project_id}" "status:completed,subphases:{count},agents:{agent_count},healing:{auto_patches}" "{plan_path}" "Execution completed for {project_id}"
+
   RETURN SUCCESS
 ELSE: status=FAILED, LIST failures, RETURN FAILED
 ```
@@ -331,6 +336,7 @@ SEE: `templates/executor/error_codes.md`
 - [ ] `.claude/Framework/commands/mais_executor/executor_memory.json` actualizado con sesión
 - [ ] Snapshots en `.claude/Framework/commands/mais_executor/snapshots/{project_id}/`
 - [ ] Summary impreso (time, subphases, agents, self_healing_stats)
+- [ ] agentMemory.json actualizado (memory-bank-writer.js ejecutado)
 
 ### Verification Commands
 ```bash

@@ -247,6 +247,11 @@ OUTPUT:
 
     Output: .claude/Framework/commands/mais_plan_creator/{project_id}/
     ========================================
+
+MEMORY WRITE (MANDATORY):
+  EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
+           "{agent_name}" "plan-creator/{project_id}" "status:ok,complexity:{score},phases:{count},subphases:{total}" "{output_path}/implementation_plan.json" "Plan created for {project_id}"
+
     MAIS+ Command finished successfully.
     ========================================
 ```
@@ -308,6 +313,9 @@ VERIFICATION COMMANDS:
   node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path}
   cat .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json | jq '.phases | length'
   cat .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json | jq '.phases[].subphases[] | keys'
+
+MEMORY:
+[ ] agentMemory.json updated (memory-bank-writer.js executed)
 ```
 
 ---

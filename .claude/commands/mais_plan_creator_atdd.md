@@ -243,6 +243,11 @@ OUTPUT:
     Tests Scaffolded: {test_count} (RED)
     Cycle: RED -> GREEN -> REFACTOR -> VERIFY
     ========================================
+
+MEMORY WRITE (MANDATORY):
+  EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
+           "{agent_name}" "plan-creator-atdd/{project_id}" "status:ok,complexity:{score},criteria:{count},tests:{test_count}" "{output_path}/implementation_plan_atdd.json" "ATDD plan created for {project_id}"
+
     MAIS+ Command finished successfully.
     ========================================
 ```
@@ -300,6 +305,9 @@ VERIFICATION:
   node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path}
   cat .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json | jq '.acceptance_criteria | length'
   npm test 2>&1 | grep -E "passing|failing"
+
+MEMORY:
+[ ] agentMemory.json updated (memory-bank-writer.js executed)
 ```
 
 ---
