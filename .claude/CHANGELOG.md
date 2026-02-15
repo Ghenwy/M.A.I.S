@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-15 04:16 UTC                                                                    Total Commits: 44  
+|  Generated: 2026-02-15 23:04 UTC                                                                    Total Commits: 49  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 44 commits | 18 features | 2 fixes | Last: 15 feb 2026
+[R] 49 commits | 20 features | 2 fixes | Last: 15 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    44 commits  (6.3/day)
-|     Last 30d:   44 commits  (1.5/day)
-|     Last 90d:   44 commits  (0.5/day)
+|     Last 7d:    49 commits  (7.0/day)
+|     Last 30d:   49 commits  (1.6/day)
+|     Last 90d:   49 commits  (0.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (18)
+|   [*] NEW (20)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -46,6 +46,8 @@
 |   [783dc1e0] 15/02 - feat(agents): standardize agent rules and add mandatory validation gates
 |   [9e18e6e1] 15/02 - feat(framework): standardize agent checks and add MCP support
 |   [c5ceddf0] 15/02 - feat(planning): enhance agent assignment with domain mapping and add ATDD templates
+|   [3570556e] 15/02 - feat(commands): add mandatory memory writes and QA gates
+|   [50f13698] 15/02 - feat(agents,executor): enforce plan execution compliance and enhance TUI capabilities
 |
 |   [!] FIX (2)
 |   ------------------------------------------------------------------------
@@ -60,11 +62,12 @@
 |   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
 |   [b41d074a] 15/02 - refactor(commands): restructure command system and templates
 |
-|   [#] DOCS (3)
+|   [#] DOCS (4)
 |   ------------------------------------------------------------------------
 |   [815dd774] 12/02 - docs: add CLAUDE.md with framework architecture guide
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
+|   [5488b858] 15/02 - docs(changelog): update statistics and counts to reflect current repository state
 |
 |   [~] CHORE (6)
 |   ------------------------------------------------------------------------
@@ -75,8 +78,10 @@
 |   [4d7a59df] 13/02 - chore(settings): add SubagentStart hook to template
 |   [f1efce60] 13/02 - chore(memory): remove legacy memory files
 |
-|   [=] OTHER (10)
+|   [=] OTHER (12)
 |   ------------------------------------------------------------------------
+|   [4668e232] 12/02 - Initial commit
+|   [cffad1c1] 12/02 - Add README.md file
 |   [3ff0720f] 12/02 - Initial commit: Add Claude Code configuration
 |   [dc3aa50d] 12/02 - Rename skills with mais+ prefix
 |   [0abe515a] 12/02 - Clean duplicate content and fix frontmatter
@@ -91,7 +96,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 98/1000
+|                                   Auto-generated from git log | Lines: 103/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
