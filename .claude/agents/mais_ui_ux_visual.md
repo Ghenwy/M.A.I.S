@@ -96,6 +96,9 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
 4. UI Localization: Truncation/overflow, RTL, font coverage
 
 # Decision Gate
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
 ```
 IF a11y_blockers_exist OR i18n_critical_missing THEN
     status_global = CRITICAL
@@ -106,6 +109,8 @@ ELSE
     status_global = OK
 END IF
 ```
+
+**See errors.md for complete status codes and recovery actions**
 
 # Fix Plan & Regression
 1. Map issues to remediation: owner, verification, priority (P0/P1/P2)

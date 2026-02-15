@@ -119,14 +119,19 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   E. Secrets: Git history, env exposure, pre-commit hooks
 
 ## DECISION GATES
-  A. If critical SLO violation AND no mitigation -> status_global=CRITICAL, block_release=true
-  B. If exploitable vulnerability confirmed -> status_global=CRITICAL, block_release=true
-  C. If critical control missing OR compliance gap -> status_global=CRITICAL, block_release=true
-  D. If P0 test missing AND no workaround -> status_global=CRITICAL, block_release=true
-  E. If coverage < threshold AND no plan -> status_global=AT_RISK
-  F. If high-severity code issues unresolved -> status_global=AT_RISK
-  G. If regression risk identified -> status_global=AT_RISK
-  H. Else -> status_global=OK
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
+  A. Critical SLO violation without mitigation -> CRITICAL, block_release=true
+  B. Exploitable vulnerability confirmed -> CRITICAL, block_release=true
+  C. Critical control missing OR compliance gap -> CRITICAL, block_release=true
+  D. P0 test missing without workaround -> CRITICAL, block_release=true
+  E. Coverage < threshold without plan -> AT_RISK
+  F. High-severity code issues unresolved -> AT_RISK
+  G. Regression risk identified -> AT_RISK
+  H. Else -> OK
+
+**See errors.md for complete status codes and recovery actions**
 
 ## MITIGATION
   A. QA: Test strategy updates, coverage improvements

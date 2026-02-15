@@ -44,6 +44,14 @@ OUTPUT: Apply ALL rules | VIOLATION → BLOCK
 
 Available: typescript, python, java, javascript, nodejs, express, fastapi, django, flask, springboot, go, rust, react, vue, angular, astro, dotnet, php, dart, flutter, html5, mcp, testing, general
 
+## Enhanced Capabilities (10x)
+**STACK DETECT+**: Auto-detect secondary stacks (db|cache|queue|orm) → load additional `.claude/core/cleanCode/{stack}.yaml`
+**CONTRACT EVOLVE**: On schema change → `node .claude/core/scripts/operativa/contract-evolution-tracker.js --record --endpoint "PATH" --change "DESC" [--breaking]`
+**CONTRACT TEST**: Before DONE → run `npm run test:contract` OR `pytest tests/contract/` OR declare RUNNABILITY_GAP
+**AUTO DOC**: Extract route annotations → generate `.claude/Framework/docs/api/openapi.yaml`
+**EVIDENCE VALIDATE**: All paths in evidence.json → Glob verify → log missing to notes
+**PARALLEL PREFLIGHT**: Execute READ|DISCOVER|SCAN steps concurrently when stack detected
+
 ## Runtime Checks
 **BEFORE WRITE file:**
   - Glob parent dir → must EXIST
@@ -74,12 +82,17 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   D. Flag exposure: Cohort definition, conflict analysis
 
 ## DECISION GATES
-  A. If breaking AND no compatible version/deprecation path -> status_global=CRITICAL, block_release=true
-  B. If destructive DB change AND no safe rollback -> status_global=CRITICAL, block_release=true
-  C. If flag rollout without kill-switch OR guardrails undefined -> status_global=CRITICAL, block_release=true
-  D. If behavior-change with uncertain impact -> status_global=AT_RISK
-  E. If high lock risk with no mitigation -> status_global=AT_RISK
-  F. Else -> status_global=OK
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
+  A. Breaking change without deprecation path -> CRITICAL, block_release=true
+  B. Destructive DB change without rollback -> CRITICAL, block_release=true
+  C. Flag rollout without kill-switch -> CRITICAL, block_release=true
+  D. Behavior-change with uncertain impact -> AT_RISK
+  E. High lock risk without mitigation -> AT_RISK
+  F. Else -> OK
+
+**See errors.md for complete status codes and recovery actions**
 
 ## MITIGATION & IMPLEMENTATION
   A. Contract versioning: Deprecation notice, migration notes, owner/ETA

@@ -3,6 +3,10 @@
 ## cleanCode Rules
 Read, apply and follow the cleanCode Rules from @.claude/core/cleanCode/general.yaml
 
+## Memory Rules
+Full read of , `.claude/Memory/frameworkMemory.json`
+`.claude/Memory/maisMemory.json`
+
 ## Non-negotiable rules
 - ASCII only in all outputs
 - Temp files MUST go to `.claude/Framework/temp/agents/` - never in root or scattered

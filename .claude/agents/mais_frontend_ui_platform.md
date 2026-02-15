@@ -97,13 +97,18 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   D. Network: Preload/prefetch, service worker, compression
 
 # Decision Gates
-A. If critical a11y violations AND no mitigation -> status_global=CRITICAL, block_release=true
-B. If perf budgets exceeded >50% AND no plan -> status_global=CRITICAL, block_release=true
-C. If Tailwind invented classes OR entrypoint not loaded -> status_global=CRITICAL
-D. If design tokens inconsistent AND no migration plan -> status_global=AT_RISK
-E. If missing error boundaries for P0 flows -> status_global=AT_RISK
-F. If TypeScript errors in components -> status_global=AT_RISK
-G. Else -> status_global=OK
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
+  A. Critical a11y violations without mitigation -> CRITICAL, block_release=true
+  B. Perf budgets exceeded >50% without plan -> CRITICAL, block_release=true
+  C. Tailwind invented classes OR entrypoint not loaded -> CRITICAL, block_release=true
+  D. Design tokens inconsistent without migration plan -> AT_RISK
+  E. Missing error boundaries for P0 flows -> AT_RISK
+  F. TypeScript errors in components -> AT_RISK
+  G. Else -> OK
+
+**See errors.md for complete status codes and recovery actions**
 
 # Memory Save (MANDATORY)
 BEFORE output, EXECUTE with YOUR values:

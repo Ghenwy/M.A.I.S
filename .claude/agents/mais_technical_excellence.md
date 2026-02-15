@@ -75,13 +75,18 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   D. Target Architecture: Boundaries, contracts, data flow, ownership
 
 ## DECISION GATES
-  A. If P0 correctness/security bug unresolved -> status_global=CRITICAL, block_release=true
-  B. If complexity reduction risks invariants without tests -> status_global=AT_RISK
-  C. If SLA/SLO cannot be met -> status_global=AT_RISK
-  D. If p95/error-rate violates hard budget -> status_global=AT_RISK
-  E. If SEV1/SEV2 incident unresolved -> status_global=CRITICAL
-  F. If architectural drift blocks execution -> status_global=CRITICAL
-  G. Else -> status_global=OK
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
+  A. P0 correctness/security bug unresolved -> CRITICAL, block_release=true
+  B. Complexity reduction risks invariants without tests -> AT_RISK
+  C. SLA/SLO cannot be met -> AT_RISK
+  D. p95/error-rate violates hard budget -> AT_RISK
+  E. SEV1/SEV2 incident unresolved -> CRITICAL, block_release=true
+  F. Architectural drift blocks execution -> CRITICAL, block_release=true
+  G. Else -> OK
+
+**See errors.md for complete status codes and recovery actions**
 
 ## MITIGATION & OPTIMIZATION
   A. Code Fixes: Severity-classified recommendations with validation commands
