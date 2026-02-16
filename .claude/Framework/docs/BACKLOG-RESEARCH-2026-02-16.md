@@ -111,15 +111,16 @@ Pensar implementaciones de dashboard general del framework.
 ## 5. Mini IDE Implementation (LOCAL PC)
 
 ### Question
-Pensar implementaciones de un mini IDE. **IMPORTANTE: NO queremos un web IDE, necesitamos un mini IDE que se conecte al LOCAL del PC** con acceso completo al filesystem local.
+Pensar implementaciones de un mini IDE. **Debe conectarse al LOCAL del PC** con acceso completo al filesystem local. Múltiples enfoques posibles.
 
 ### Research Required
 - [ ] Monaco Editor vs CodeMirror vs Ace
 - [ ] LSP (Language Server Protocol) integration
 - [ ] Terminal integration patterns
 - [ ] Claude Code API integration
-- [ ] **Local filesystem access** (no browser-based)
+- [ ] **Local filesystem access** strategies
 - [ ] Desktop frameworks (Electron, Tauri, etc.)
+- [ ] **WebOS approach** (web interface + local backend)
 
 ### Features to Consider
 - Code editor with syntax highlighting
@@ -130,10 +131,30 @@ Pensar implementaciones de un mini IDE. **IMPORTANTE: NO queremos un web IDE, ne
 - Command palette for MAIS+ commands
 - **Direct access to .claude/ directory**
 
+### Paths to Evaluate
+
+#### A. Desktop App Nativa
+1. **Electron**: Full Node.js, bundle grande (~150MB)
+2. **Tauri**: Rust backend, bundle pequeño (~10MB)
+3. **Neutralino**: Lightweight (~5MB), limitado
+4. **WebView2**: Windows-only, nativo
+
+#### B. WebOS + Local Backend (HYBRID)
+- **Concepto**: Escritorio web en navegador que ejecuta aplicaciones locales
+- **Arquitectura**: Frontend web + backend local (Node.js/Python) + terminal local en background
+- **Ventaja**: Accesible desde cualquier navegador pero con poder local
+- **Referencia**: Ya implementado en proyecto anterior del usuario
+- **Componentes**:
+  - WebOS UI (escritorio virtual en browser)
+  - Local server (WebSocket/HTTP para comunicación)
+  - Terminal proxy (xterm.js + pty local)
+  - Filesystem bridge (API REST a filesystem local)
+
 ### Expected Output
-- Component architecture
-- Technology selection (desktop-focused)
+- Component architecture para cada enfoque
+- Technology selection con tradeoffs
 - MVP feature list
+- **Proof of concept para WebOS approach**
 
 ---
 
@@ -149,12 +170,14 @@ Cómo distribuir el mini IDE como aplicación de escritorio multiplataforma (Win
 - [ ] Cross-platform considerations
 - [ ] Offline functionality requirements
 - [ ] Native filesystem access per platform
+- [ ] **WebOS packaging** (PWA + local server installer)
 
 ### Paths to Evaluate
 1. **Electron**: Mature, large bundle (~150MB), full Node.js access, best ecosystem
 2. **Tauri**: Rust-based, small bundle (~10MB), modern, security-focused
 3. **Neutralino**: Lightweight (~5MB), limited features, fast startup
 4. **Custom WebView2 (Windows)**: Native, Windows-only, smallest footprint
+5. **WebOS Package**: PWA + local backend installer, cross-platform, browser-based UI
 
 ### Key Decision Factors
 - Bundle size vs functionality
@@ -162,6 +185,7 @@ Cómo distribuir el mini IDE como aplicación de escritorio multiplataforma (Win
 - Native API access
 - Update mechanism
 - MAIS+ integration complexity
+- **Claude Code integration** (terminal access critical)
 
 ### Expected Output
 - Platform comparison matrix
