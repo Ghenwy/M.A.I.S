@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-15 23:09 UTC                                                                    Total Commits: 51  
+|  Generated: 2026-02-16 02:50 UTC                                                                    Total Commits: 54  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 51 commits | 21 features | 3 fixes | Last: 16 feb 2026
+[R] 54 commits | 22 features | 3 fixes | Last: 16 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    51 commits  (7.3/day)
-|     Last 30d:   51 commits  (1.7/day)
-|     Last 90d:   51 commits  (0.6/day)
+|     Last 7d:    54 commits  (7.7/day)
+|     Last 30d:   54 commits  (1.8/day)
+|     Last 90d:   54 commits  (0.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (21)
+|   [*] NEW (22)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -49,6 +49,7 @@
 |   [3570556e] 15/02 - feat(commands): add mandatory memory writes and QA gates
 |   [50f13698] 15/02 - feat(agents,executor): enforce plan execution compliance and enhance TUI capabilities
 |   [010ca87d] 16/02 - feat(changelog): add auto-commit pre-push hook with test suite
+|   [52e27eaa] 16/02 - feat(commands): add mais_analyst_debug and mais_fixer with QA validation
 |
 |   [!] FIX (3)
 |   ------------------------------------------------------------------------
@@ -56,13 +57,14 @@
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |   [c8c6723d] 16/02 - fix(changelog): add Windows-compatible wrapper and diagnostics
 |
-|   [?] REFACTOR (5)
+|   [?] REFACTOR (6)
 |   ------------------------------------------------------------------------
 |   [fc09b1d8] 12/02 - refactor(scripts): move sync-settings.ps1 to core/scripts/setup
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
 |   [c9501cf7] 13/02 - refactor(changelog): migrate Python scripts to JavaScript
 |   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
 |   [b41d074a] 15/02 - refactor(commands): restructure command system and templates
+|   [48c8ea3b] 16/02 - refactor(agents): centralize error codes in single reference doc
 |
 |   [#] DOCS (4)
 |   ------------------------------------------------------------------------
@@ -71,7 +73,7 @@
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
 |   [5488b858] 15/02 - docs(changelog): update statistics and counts to reflect current repository state
 |
-|   [~] CHORE (6)
+|   [~] CHORE (7)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
 |   [40b2b2b8] 13/02 - chore: update changelog
@@ -79,6 +81,7 @@
 |   [d6b5046b] 13/02 - chore: update changelog
 |   [4d7a59df] 13/02 - chore(settings): add SubagentStart hook to template
 |   [f1efce60] 13/02 - chore(memory): remove legacy memory files
+|   [1eb8fcd6] 16/02 - chore: update changelog [auto-generated]\n\nCo-Authored-By: MAIS+ Framework <noreply@mais...
 |
 |   [=] OTHER (12)
 |   ------------------------------------------------------------------------
@@ -98,7 +101,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 105/1000
+|                                   Auto-generated from git log | Lines: 108/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

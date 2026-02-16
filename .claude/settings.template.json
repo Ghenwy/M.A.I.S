@@ -13,13 +13,33 @@
         "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
         "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
     },
-    "model": "glm-4.7",
     "permissions": {
-        "allow": [],
+        "allow": [
+            "Bash(node:*)",
+            "Bash(npx:*)",
+            "Bash(claude:*)",
+            "Bash(git:*)",
+            "Bash(npm:*)",
+            "Bash(rg:*)",
+            "mcp__desktopCommander__*",
+            "mcp__playwright__*",
+            "WebSearch"
+        ],
         "defaultMode": "default"
     },
+    "model": "glm-4.7",
     "hooks": {
-        "SessionStart": [],
+        "SessionStart": [
+            {
+                "matcher": "",
+                "hooks": [
+                    {
+                        "type": "prompt",
+                        "prompt": "MAIS+ FRAMEWORK - MANDATORY SESSION START PREFLIGHT\n\n=== STEP 1: READ SOURCE OF TRUTH ===\nRead: .claude/CLAUDE.md (SOT - Source of Truth)\nThis is CRITICAL - all framework operations depend on this file.\n\n=== STEP 2: READ PREFLIGHT PLAYBOOK ===\nRead and EXECUTE: .claude/core/playBook/agentsPreflight.md\n\n=== STEP 3: EXECUTE PREFLIGHT SCRIPTS ===\nRun these validation scripts:\n1. node .claude/core/scripts/preflight/ucp.js --print\n2. node .claude/core/scripts/preflight/mws.js --status\n3. node .claude/core/scripts/preflight/memory-check.js\n\n=== STEP 4: GENERATE CERTIFICATE ===\nnode .claude/core/scripts/preflight/preflight-cert.js \"main_session\" --scope \"session-start\"\n\n=== STEP 5: PRINT COMPLETION ===\nAfter ALL steps completed, print:\n\"**MAIS+ Session Preflight Complete**\n**Framework v9.9.1 | SOT Loaded | Memory Validated**\n\"\nDO NOT proceed with user tasks until ALL preflight steps are done."
+                    }
+                ]
+            }
+        ],
         "PreToolUse": [],
         "PostToolUse": [],
         "PostToolUseFailure": [],
@@ -31,7 +51,7 @@
                 "hooks": [
                     {
                         "type": "prompt",
-                        "prompt": "MAIS+ PREFLIGHT (mandatory before any action):\n\n1. Read and Apply/Run rules: .claude/core/cleanCode/general.yaml\n2. Temp files MUST go to: .claude/Framework/temp/agents/\n3. Project name: package.json.name -> root folder\n4. Print: 'Validations Completed - Mais+ Agent Starting...'\n\nThen proceed with your agent protocol."
+                        "prompt": "MAIS+ SUBAGENT PREFLIGHT (mandatory before any action):\n\nCRITICAL: Read SOT first - .claude/CLAUDE.md\n\nThen read and execute: .claude/core/playBook/agentsPreflight.md\n\n1. Read cleanCode rules: .claude/core/cleanCode/general.yaml\n2. Read 3 Memory files in .claude/Memory/\n3. Run: node .claude/core/scripts/preflight/ucp.js --print\n4. Generate cert: node .claude/core/scripts/preflight/preflight-cert.js \"<YOUR_AGENT_NAME>\" --scope \"<YOUR_SCOPE>\"\n5. Temp files MUST go to: .claude/Framework/temp/agents/\n6. Print: '**Validations Completed - Mais+ Agent Starting...**'\n\nThen proceed with your agent protocol."
                     }
                 ]
             }
@@ -71,5 +91,29 @@
     "spinnerTipsEnabled": true,
     "alwaysThinkingEnabled": true,
     "autoUpdatesChannel": "stable",
-    "minimumVersion": "2.1.0"
+    "minimumVersion": "2.1.0",
+    "prefersReducedMotion": true,
+    "_mais_metadata": {
+        "framework_version": "9.9.1",
+        "preflight_scripts": [
+            ".claude/core/scripts/preflight/ucp.js",
+            ".claude/core/scripts/preflight/mws.js",
+            ".claude/core/scripts/preflight/memory-check.js",
+            ".claude/core/scripts/preflight/preflight-cert.js",
+            ".claude/core/scripts/preflight/temp-enforcer.js",
+            ".claude/core/scripts/preflight/preflight-escalate.js"
+        ],
+        "sot_path": ".claude/CLAUDE.md",
+        "preflight_playbook": ".claude/core/playBook/agentsPreflight.md",
+        "memory_dir": ".claude/Memory/",
+        "temp_dir": ".claude/Framework/temp/agents/",
+        "features": {
+            "universal_context_provider": "GC2 - Auto-detects project type and name",
+            "memory_warmup_service": "GC3 - Validates and warms up Memory system",
+            "preflight_certificate": "MR1 - Audit trail for preflight completion",
+            "temp_file_enforcer": "MR3 - Enforces temp file location",
+            "memory_health_check": "MR5 - CLI to validate Memory health",
+            "preflight_escalation": "MR6 - Escalation on preflight skip/fail"
+        }
+    }
 }

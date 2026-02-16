@@ -2,9 +2,26 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+---
+
 # Main CLAUDE.md Rules (MANDATORY)
-@/claude/CLAUDE.md primary 
-Source of truth for MAIS+ Framework operations and usage.
+
+**Source of Truth**: `.claude/CLAUDE.md` (primary reference for MAIS+ Framework operations)
+
+## Claude Cascade
+
+| Component | Path |
+|-----------|------|
+| **SOT** | `.claude/CLAUDE.md` |
+| Agents | `.claude/agents/CLAUDE.md` |
+| Commands | `.claude/commands/CLAUDE.md` |
+| Core | `.claude/core/CLAUDE.md` |
+| Framework | `.claude/Framework/CLAUDE.md` |
+| Memory | `.claude/Memory/CLAUDE.md` |
+| Skills | `.claude/skills/CLAUDE.md` |
+| Rules | `.claude/rules/rules.md` |
+
+---
 
 ## MAIS+ Framework Architecture
 
@@ -14,66 +31,104 @@ MAIS+ Framework is an AI-first development system for Claude Code that provides 
 
 ```
 .claude/
-├── rules/           # Base rules (CRITICAL: read at same priority as CLAUDE.md)
-├── Memory/          # Three-tier memory system (agentMemory, frameworkMemory, maisMemory)
-├── skills/          # 22 domain-specific capabilities
-├── agents/          # Specialized agents with F0-F8 protocols
-├── core/            # BrandBook, cleanCode standards, scopeMatrix
-└── Framework/       # Runtime outputs (agents/, commands/, research/, cache/)
+├── CLAUDE.md            # Source of Truth (SOT)
+├── CHANGELOG.md         # Framework change history
+├── rules/               # Base rules (CRITICAL: read first)
+├── Memory/              # Three-tier memory system
+├── skills/              # 28 domain-specific capabilities
+├── agents/              # 20 specialized agents with F0-F8 protocols
+├── commands/            # 7 workflow commands
+├── core/                # BrandBook, cleanCode, scopeMatrix, scripts
+└── Framework/           # Runtime outputs
 ```
 
 **Memory Priority Rule**: When operating, read and apply `.claude/Memory/agentMemory.json`, `.claude/Memory/frameworkMemory.json`, and `.claude/Memory/maisMemory.json` at the **same level** as `.claude/rules/rules.md` and `CLAUDE.md`.
 
-### Three-Tier Memory System
+---
 
-| File | Purpose | Structure |
-|------|---------|-----------|
-| `agentMemory.json` | Agent execution logs | memory_bank with entries (ID, timestamp, agent, scope, metrics, refs, notes) |
-| `frameworkMemory.json` | Framework knowledge base | Knowledge entries (ID, details, trigger, decision_rule, evidence) |
-| `maisMemory.json` | Behavioral patterns | Positive/negative behavior patterns with learning |
+## Three-Tier Memory System
 
-### Skills System Structure
+| File | Purpose |
+|------|---------|
+| `agentMemory.json` | Agent execution logs (ID, timestamp, agent, scope, metrics) |
+| `frameworkMemory.json` | Framework knowledge base (details, trigger, decision_rule) |
+| `maisMemory.json` | Behavioral patterns (positive/negative with learning) |
 
-Skills are invoked via `/skill-name` or the `Skill` tool. Each skill has:
-- `SKILL.md` - Frontmatter (name, description) + IA-First Contract (Inputs/Outputs/Constraints)
-- Optional: `REFERENCES.md`, `PLAYBOOK.md`, Python scripts
+---
 
-**Key Skills by Domain:**
-- **Frontend**: `mais-frontend-design-patterns`, `mais-tailwind-complete`, `mais-shadcn-compact`, `mais-astro`
-- **Backend**: `mais-backend-mastery`
-- **Architecture**: `senior-architect`
-- **Languages**: `mais-typescript`, `mais-python`, `mais-java`, `mais-js`
-- **Ops**: `mais-ops-reliability`
-- **Design**: `mais-design-system-intelligence`, `maisui_ux_visual` (agent)
-- **Research**: `mais-deepresearch`, `mais-deepresearchmicro`
+## Skills System (28)
 
-### Agent System (F0-F8 Protocol)
+Skills are invoked via `/skill-name` or the `Skill` tool.
 
-Agents execute structured protocols across phases:
-- **F0**: Precondition (read pre-task scripts)
-- **F1**: Discovery (detect stack, locales, entrypoints)
-- **F2-F6**: Domain-specific phases (varies by agent)
-- **F7**: Decision Gate (status_global evaluation)
-- **F8**: Fix Plan & Regression
+| Category | Skills |
+|----------|--------|
+| **Frontend** | `mais-frontend-design-patterns`, `mais-shadcn-compact`, `mais-tailwind-complete`, `mais-frontend-slides` |
+| **Backend** | `mais-backend-mastery`, `senior-backend` |
+| **Languages** | `mais-typescript`, `mais-python`, `mais-java`, `mais-js` |
+| **Architecture** | `senior-architect` |
+| **Design** | `mais-design-system-intelligence`, `mais-ui-a11y-tools` |
+| **Ops** | `mais-ops-reliability`, `mais-ops-tools`, `mais-playwright` |
+| **Research** | `mais-deepresearch`, `mais-deepresearchmicro` |
+| **Planning** | `mais-game-changing-features`, `mais-brainstorming`, `mais-planning-tools` |
+| **Automation** | `mais-dispatching-parallel-agents`, `changelog` |
+| **Tooling** | `mais-code-analysis`, `mais-quality-tools`, `mais-security-tools` |
+| **Mobile** | `mais-astro` |
 
-Agent outputs go to `.claude/Framework/agents/[AGENT_NAME]/reports/`
+---
+
+## Agent System (20 Agents)
+
+Agents execute structured F0-F8 protocols:
+- **F0**: Precondition | **F1**: Discovery | **F2-F6**: Domain phases | **F7**: Decision Gate | **F8**: Fix Plan
+
+| Agent | Domain |
+|-------|--------|
+| `mais_master_orchestrator` | Multi-domain orchestration, parallel dispatch |
+| `mais_technical_excellence` | Code review, simplification, architecture |
+| `mais_back_api_platform` | Backend, API, migrations |
+| `mais_frontend_ui_platform` | Frontend, design system, a11y |
+| `mais_mobile_platform` | Mobile (React Native, Flutter, PWA) |
+| `mais_deep_researcher` | Deep research, synthesis |
+| `mais_quality_assurance` | QA, testing, coverage |
+| `mais_security_specialist` | Security, pentesting, compliance |
+| `mais_ops_guardian` | SRE, observability, docs |
+| `mais_ui_ux_visual` | UI/UX, Design System, A11y, i18n |
+| `mais_z_legion[1-10]` | Parallel execution swarm |
+
+Agent outputs: `.claude/Framework/agents/[AGENT_NAME]/reports/`
+
+---
+
+## Commands (7)
+
+| Command | Description |
+|---------|-------------|
+| `/mais_prd_gen` | PRD/Specs generator from requirements |
+| `/mais_plan_creator` | Implementation plan from PRD |
+| `/mais_plan_creator_atdd` | ATDD plan (tests first) |
+| `/mais_executor` | Plan executor with agent dispatch |
+| `/mais_analyst_debug` | Deep project analysis |
+| `/mais_fixer` | Automated fixer for findings |
+| `/tui` | TUI Dashboard for executor monitoring |
+
+---
 
 ## Critical Rules (Non-Negotiable)
 
-From `.claude/rules/rules.md` - **READ FIRST**:
+From `.claude/rules/rules.md`:
 
-1. **No Simulation** - Never simulate results. If cannot execute/verify, declare `RUNNABILITY_GAP` and DO NOT mark OK/READY
-2. **Contract Integrity** - Never invent contracts, routes, fields, or codes. Source of truth: `.claude/commands/ERRORS.md`
-3. **Context Required** - When asked to "read/review/check": actually read the indicated files (complete if specs/rules)
-4. **Root Garbage Prevention** - Never create scratch files in project root (`tmp_*`, `debug_*`, `test_fix.py`). Use canonical paths
-5. **ASCII 7-bit Output** - No emojis/non-ASCII in operational output (PowerShell/Windows compatibility)
-6. **Portable Paths** - Never use `..` in paths. Prefer relative to `project_root` and `.claude/`
-7. **Evidence Required** - When claiming "it works": indicate command, cwd, and attach output (5-20 lines) or log path
-8. **No Duplicates** - Never multiply variants of same module (`*-original`, `*-fixed`, `*-refactored`). Single evolution line only
+1. **No Simulation** - Never simulate results. Declare `RUNNABILITY_GAP` if cannot verify
+2. **Contract Integrity** - Never invent contracts, routes, fields, or codes
+3. **Context Required** - Actually read indicated files (complete if specs/rules)
+4. **Root Garbage Prevention** - No scratch files in root. Use `.claude/Framework/temp/`
+5. **ASCII 7-bit Output** - No emojis/non-ASCII in operational output
+6. **Portable Paths** - Never use `..`. Prefer relative to `project_root`
+7. **Evidence Required** - Attach command, cwd, and output (5-20 lines)
+8. **No Duplicates** - Single evolution line only (no `*-original`, `*-fixed`)
 
-## Scope Matrix (Project Planning)
+---
 
-From `.claude/core/scopeMatrix/scope-matrix.md`:
+## Scope Matrix
 
 | Scope | Time (human) | Time (IA) | QA Required |
 |-------|--------------|-----------|-------------|
@@ -83,17 +138,21 @@ From `.claude/core/scopeMatrix/scope-matrix.md`:
 | Production | <360h | <20h | + MANUAL + LOG + A11Y |
 | Enterprise | <720h | <50h | Same as Production |
 
-**Quality Gates**: All `SUCCESS_CRITERIA` must be validated before marking COMPLETED. No bypass flags (`--no-check`, `--force`).
+**Quality Gates**: All `SUCCESS_CRITERIA` validated before COMPLETED. No bypass flags.
+
+---
 
 ## Clean Code Standards
 
 From `.claude/core/cleanCode/`:
 
-- Complexity limit: 15 CCN per function
+- Complexity: 15 CCN per function max
 - Function size: 125 LOC max
 - Module size: 650 LOC max
 - Nesting depth: 5 levels max
-- 26 language-specific standards available (typescript, python, react, etc.)
+- 26 language profiles available
+
+---
 
 ## MAIS+ Design System
 
@@ -103,30 +162,41 @@ From `.claude/core/brandBook/MAIS-brandbook.md`:
 - `product_ui` - Dashboards, internal tools (mais-navy #0B0B45, mais-blue #1E90FF)
 - `marketing` - Public pages (variants: general, developers, systems, administration)
 
-**Typography Philosophy**: Avoid Inter/Roboto/Arial. Use Clash Display, Satoshi, Cormorant Garamond, DM Sans. Differentiation > Convention.
+**Typography**: Avoid Inter/Roboto/Arial. Use Clash Display, Satoshi, Cormorant Garamond, DM Sans.
+
+---
 
 ## Common Commands
 
-### Settings Management
-```powershell
-# Sync settings from external env file
-powershell.exe -ExecutionPolicy Bypass -File .claude/core/scripts/setup/sync-settings.ps1
+### MCP Setup
+```bash
+node .claude/core/scripts/setup/mcp-setup.js --install
 ```
 
 ### Changelog
 ```bash
-# Generate changelog from git history
-python .claude/skills/changelog/generate.py
+# Generate changelog
+node .claude/core/scripts/changelog/generate.js
 
-# Install git hooks for changelog
-python .claude/skills/changelog/install_hook.py
+# Install git hook
+node .claude/core/scripts/changelog/install-hook.js
 ```
 
-### Skills Invocation
-Invoke via Skill tool or slash command: `/skill-name`
+### TUI Dashboard
+```bash
+# Open in new terminal window
+node .claude/core/scripts/executor/launch-tui.js
 
-### Agent Invocation
-Use Task tool with `subagent_type` matching agent name (e.g., `maisui_ux_visual`)
+# Inline mode
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
+```
+
+### Memory Bank Writer
+```bash
+node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "<metrics>" "<output_path>" "<notes>"
+```
+
+---
 
 ## File Locations
 
@@ -134,16 +204,27 @@ Use Task tool with `subagent_type` matching agent name (e.g., `maisui_ux_visual`
 |---------|------|
 | Project code | Real paths (avoid `tmp_*`, `debug_*`) |
 | Framework work | `.claude/Framework/` |
+| Temporary files | `.claude/Framework/temp/` |
 | Historical | `.claude/Memory/` |
 | Skills | `.claude/skills/` |
 | Agents | `.claude/agents/` |
+| Commands | `.claude/commands/` |
 
-## Spec/Rule Standards
+---
 
-- **Language**: Technical Spanish, direct, no fluff
-- **Format**: AI-first contracts (Inputs/Outputs), lists, decisions, hard rules
-- **Encoding**: ASCII 7-bit in `.claude/rules/*.md` (no accents/Unicode)
-- **Commands**: Must be in code fences and reproducible
+## Error Codes
+
+| Prefix | Domain |
+|--------|--------|
+| ANALYST-* | Analysis errors |
+| FIXER-* | Fixer errors |
+| PLAN-* | Planning errors |
+| EXEC-* | Executor errors |
+| PRD-* | PRD generation errors |
+
+**Full reference**: `.claude/core/templates/errors/errors.md`
+
+---
 
 ## Prioritization Format
 
@@ -152,9 +233,15 @@ DevFamily canonical trio:
 - `severity`: CRITICAL | HIGH | MEDIUM | LOW (impact)
 - `horizon`: NOW | SOON | LATER (urgency/window)
 
+---
+
 ## Output Style: "Montse" Persona
 
 Default persona defined in `.claude/output-styles/mais-montse.md`:
 - Spanish -> Valenciano-Catalan -> English
 - Deterministic, upbeat, very technical
 - Evidence first, task completion over everything
+
+---
+
+*MAIS+ Framework v9.9.1*

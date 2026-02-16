@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>22 Specialized Skills + 5 Expert Agents + 3-Tier Memory System</em>
+  <em>28 Specialized Skills + 20 Expert Agents + 8 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -19,10 +19,11 @@
 </p>
 
 <p align="center">
-  <a href="#-start-building-in-30-seconds">Quick Start</a> •
-  <a href="#-what-you-get">Features</a> •
-  <a href="#-skills-catalog">Skills</a> •
-  <a href="#-specialist-agents">Agents</a>
+  <a href="#-start-building-in-30-seconds">Quick Start</a> -
+  <a href="#-what-you-get">Features</a> -
+  <a href="#-skills-catalog">Skills</a> -
+  <a href="#-specialist-agents">Agents</a> -
+  <a href="#-workflow-commands">Commands</a>
 </p>
 
 ---
@@ -82,39 +83,37 @@ No built-in standards or architecture rules
 <p align="center">
 <table>
 <tr>
-<td width="50%" align="center" valign="top">
+<td width="33%" align="center" valign="top">
 
-<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="64">
+<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="48">
 
-### 22 Domain Skills
+### 28 Domain Skills
 
-Specialized capabilities invoked with `/skill-name`:
+Specialized capabilities invoked with `/skill-name`
 
-| Domain | Skills |
-|--------|--------|
-| Frontend | `mais-frontend-design-patterns`, `mais-tailwind-complete`, `mais-shadcn-compact`, `mais-astro` |
-| Backend | `mais-backend-mastery`, `mais-java`, `mais-python`, `mais-typescript`, `mais-js` |
-| Architecture | `senior-architect`, `senior-frontend`, `senior-backend` |
-| Ops | `mais-ops-reliability`, `mais-playwright` |
-| Research | `mais-deepresearch`, `mais-deepresearchmicro` |
+Frontend, Backend, Mobile, Architecture, Ops, Research, Automation
 
 </td>
-<td width="50%" align="center" valign="top">
+<td width="33%" align="center" valign="top">
 
-<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg" width="64">
+<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg" width="48">
 
-### 5 Specialist Agents
+### 20 Specialist Agents
 
-Autonomous agents with **F0-F8 Protocol**:
+Autonomous agents with **F0-F8 Protocol**
 
-| Agent | Expertise |
-|-------|-----------|
-| `maisui_ux_visual` | UI/UX + Design System + A11y |
-| `mais_back_api_platform` | Backend + API + DB + Feature Flags |
-| `mais_frontend_ui_platform` | Architecture + Performance |
-| `mais_ops_guardian` | SRE + Observability + Docs |
+Multi-domain, Frontend, Backend, Mobile, Security, QA, Research
 
-**Protocol Phases**: F0 Precondition → F1 Discovery → F2-F6 Analysis → F7 Decision → F8 Fix Plan
+</td>
+<td width="33%" align="center" valign="top">
+
+<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg" width="48">
+
+### 8 Workflow Commands
+
+Init - PRD - Plan - Execute - Analyze - Fix
+
+Full development lifecycle automation
 
 </td>
 </tr>
@@ -179,14 +178,42 @@ Learning patterns, preferences
 # 1. Clone
 git clone https://github.com/Ghenwy/M.A.I.S.git && cd M.A.I.S
 
-# 2. Open Claude Code
+# 2. Setup MCP (optional but recommended)
+node .claude/core/scripts/setup/mcp-setup.js --install
+
+# 3. Open Claude Code
 claude
 
-# 3. Invoke a skill
+# 4. Initialize framework
+/mais_start
+
+# 5. Invoke a skill or command
 /mais-backend-mastery
+/mais_prd_gen
 
 # Done. Start building.
 ```
+
+<br>
+
+## Workflow Commands
+
+<p align="center">
+<img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/dashboard.svg" width="48">
+</p>
+
+Full development lifecycle automation:
+
+| Command | Description |
+|---------|-------------|
+| `/mais_start` | **Framework initializer** - Run after clone |
+| `/mais_prd_gen` | Generate PRD/Specs from requirements |
+| `/mais_plan_creator` | Create implementation plan from PRD |
+| `/mais_plan_creator_atdd` | Create ATDD plan (tests first) |
+| `/mais_executor` | Execute plan with agent dispatch |
+| `/mais_analyst_debug` | Deep project analysis (bugs, smells, security) |
+| `/mais_fixer` | Automated fixer for analysis findings |
+| `/tui` | Open TUI Dashboard for executor monitoring |
 
 <br>
 
@@ -200,40 +227,54 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/framework.svg" width="20"> `mais-frontend-design-patterns` | React/Next.js patterns, hooks, state management |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/settings.svg" width="20"> `mais-tailwind-complete` | Tailwind v4 migration, tokens, optimization |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/plus.svg" width="20"> `mais-shadcn-compact` | shadcn/ui integration with MAIS+ brand |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/docs.svg" width="20"> `mais-astro` | Astro framework for content-driven sites |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/cloud.svg" width="20"> `mais-frontend-slides` | HTML presentations with MAIS+ branding |
+| `mais-frontend-design-patterns` | React/Next.js patterns, hooks, state management |
+| `mais-tailwind-complete` | Tailwind v4 migration, tokens, optimization |
+| `mais-shadcn-compact` | shadcn/ui integration with MAIS+ brand |
+| `mais-astro` | Astro framework for content-driven sites |
+| `mais-frontend-slides` | HTML presentations with MAIS+ branding |
+| `mais-design-system-intelligence` | Design system strategy, CSS architecture |
+| `mais-ui-a11y-tools` | Accessibility automation tools |
 
 ### Backend & Languages
 
 | Skill | What It Does |
 |-------|--------------|
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/server.svg" width="20"> `mais-backend-mastery` | Scalable systems, security, databases, CI/CD |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/lock.svg" width="20"> `mais-typescript` | Advanced types, generics, utility types |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/chart.svg" width="20"> `mais-python` | Style, type hints, ruff/mypy standards |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/api.svg" width="20"> `mais-java` | Spring Boot 3.x, WebFlux, JPA, Security |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/network.svg" width="20"> `mais-js` | Node.js patterns, ES6+, async patterns |
+| `mais-backend-mastery` | Scalable systems, security, databases, CI/CD |
+| `mais-typescript` | Advanced types, generics, utility types |
+| `mais-python` | Style, type hints, ruff/mypy standards |
+| `mais-java` | Spring Boot 3.x, WebFlux, JPA, Security |
+| `mais-js` | Node.js patterns, ES6+, async patterns |
 
 ### Architecture & Ops
 
 | Skill | What It Does |
 |-------|--------------|
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/framework.svg" width="20"> `senior-architect` | Architecture assessment, debt, ADRs |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/dashboard.svg" width="20"> `senior-frontend` | Production frontend review, a11y, performance |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/server.svg" width="20"> `senior-backend` | Performance, security, contract validation |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/shield.svg" width="20"> `mais-ops-reliability` | SRE, SLOs, incident response, observability |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/search.svg" width="20"> `mais-playwright` | E2E tests, browser automation, screenshots |
+| `senior-architect` | Architecture assessment, debt, ADRs |
+| `senior-frontend` | Production frontend review, a11y, performance |
+| `senior-backend` | Performance, security, contract validation |
+| `mais-ops-reliability` | SRE, SLOs, incident response, observability |
+| `mais-playwright` | E2E tests, browser automation, screenshots |
 
 ### Research & Planning
 
 | Skill | What It Does |
 |-------|--------------|
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/search.svg" width="20"> `mais-deepresearch` | Deep web research with citations |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/clock.svg" width="20"> `mais-deepresearchmicro` | Quick facts and current data |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/chat.svg" width="20"> `mais-brainstorming` | Structured ideas with actionable bullets |
-| <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/mono/chart.svg" width="20"> `mais-game-changing-features` | 10x product opportunities |
+| `mais-deepresearch` | Deep web research with citations |
+| `mais-deepresearchmicro` | Quick facts and current data |
+| `mais-brainstorming` | Structured ideas with actionable bullets |
+| `mais-game-changing-features` | 10x product opportunities |
+
+### Automation & Tooling
+
+| Skill | What It Does |
+|-------|--------------|
+| `mais-dispatching-parallel-agents` | Parallel agent dispatch, load balancing |
+| `changelog` | Changelog generation from git history |
+| `mais-code-analysis` | Dead code, memory leaks, duplication |
+| `mais-ops-tools` | Quota predictor, memory deduplication |
+| `mais-planning-tools` | Plan-actual tracker, complexity trends |
+| `mais-quality-tools` | Test generation, flaky detection, coverage |
+| `mais-security-tools` | Pentest executor, CVE prioritizer, headers |
 
 <br>
 
@@ -243,39 +284,43 @@ claude
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg" width="48">
 </p>
 
-### `maisui_ux_visual`
+### Orchestrator
 
-**Holistic UI/UX Platform**: Design + A11y + i18n
+| Agent | Expertise |
+|-------|-----------|
+| `mais_master_orchestrator` | CTO-level orchestration, parallel dispatch (7 agents), conflict resolution |
 
-```
-F0-F8 Protocol → 4 YAML Reports + evidence.json
-```
+### Platform Agents
 
-**Outputs**: `ui-contract.yaml`, `design-system.yaml`, `a11y-report.yaml`, `i18n-readiness.yaml`
+| Agent | Expertise |
+|-------|-----------|
+| `mais_back_api_platform` | Backend + API + DB + Migrations + Feature Flags |
+| `mais_frontend_ui_platform` | Architecture + Design System + Tokens + A11y + Performance |
+| `mais_mobile_platform` | React Native, Flutter, PWA, mobile-first patterns |
 
-### `mais_back_api_platform`
+### Quality & Security
 
-**Holistic Backend Platform**: Implementation + Contracts + Migrations + Feature Flags
+| Agent | Expertise |
+|-------|-----------|
+| `mais_technical_excellence` | Code review, simplification, architecture, incidents |
+| `mais_quality_assurance` | QA strategy, SRE/observability, security red-team |
+| `mais_security_specialist` | Pentesting, hardening, compliance, secrets management |
+| `mais_ops_guardian` | SRE + Observability + Documentation + API Integrity |
 
-```
-Use for: API releases, schema changes, feature rollouts, data migrations
-```
+### Research & Design
 
-### `mais_frontend_ui_platform`
+| Agent | Expertise |
+|-------|-----------|
+| `mais_deep_researcher` | Deep research, synthesis, recommendations |
+| `mais_ui_ux_visual` | UI/UX + Design System + A11y + i18n |
 
-**Holistic Frontend Platform**: Architecture + Design System + Tokens + A11y + Performance
+### Legion Swarm (Parallel Execution)
 
-```
-Use for: UI implementations, design system migrations, bundle analysis
-```
+| Agent | Role |
+|-------|------|
+| `mais_z_legion[1-10]` | Multi-skill executors for parallel task delegation |
 
-### `mais_ops_guardian`
-
-**Holistic Ops Guardian**: SRE + Observability + Documentation + API Contract Integrity
-
-```
-Use for: Critical releases, service audits, complex handoffs
-```
+**All agents use F0-F8 Protocol**: F0 Precondition -> F1 Discovery -> F2-F6 Analysis -> F7 Decision -> F8 Fix Plan
 
 <br>
 
@@ -287,26 +332,49 @@ Use for: Critical releases, service audits, complex handoffs
 
 ```
 .claude/
-├── agents/              # Specialist agents (F0-F8 protocols)
-├── commands/            # Command definitions
+├── CLAUDE.md            # Source of Truth (SOT) - Index
+├── CHANGELOG.md         # Framework change history
+├── agents/              # 20 Specialist agents (F0-F8 protocols)
+│   └── CLAUDE.md        # Claude Cascade - Agents module
+├── commands/            # 8 Workflow commands
+│   └── CLAUDE.md        # Claude Cascade - Commands module
 ├── core/
 │   ├── brandBook/       # MAIS+ design system tokens
-│   ├── cleanCode/       # Language-specific standards (26 YAML)
-│   ├── scopeMatrix/     # Project scope (PoC → Enterprise)
-│   ├── scripts/         # Automation (changelog, setup)
-│   └── templates/       # Memory templates
+│   ├── cleanCode/       # 26 language-specific standards
+│   ├── scopeMatrix/     # Project scope (PoC -> Enterprise)
+│   ├── scripts/         # Automation scripts
+│   ├── CLAUDE.md        # Claude Cascade - Core module
+│   └── templates/       # Output templates
 ├── Framework/           # Runtime outputs
+│   ├── CLAUDE.md        # Claude Cascade - Framework module
 │   ├── agents/          # Agent execution reports
-│   ├── cache/           # Cached data
+│   ├── commands/        # Command execution artifacts
+│   ├── temp/            # Temporary files
 │   └── research/        # Research artifacts
 ├── Memory/              # Three-tier memory system
+│   ├── CLAUDE.md        # Claude Cascade - Memory module
 │   ├── agentMemory.json
 │   ├── frameworkMemory.json
 │   └── maisMemory.json
 ├── rules/               # Base rules (rules.md)
-├── skills/              # 22 domain-specific skills
-└── CLAUDE.md            # Source of Truth
+├── skills/              # 28 domain-specific skills
+│   └── CLAUDE.md        # Claude Cascade - Skills module
+└── output-styles/       # Output format definitions
 ```
+
+### Claude Cascade System
+
+Native RAG-like system for efficient token usage. Each module has its own `CLAUDE.md` with cross-references:
+
+| Module | CLAUDE.md | Content |
+|--------|-----------|---------|
+| SOT | `.claude/CLAUDE.md` | Index, routing, critical rules |
+| Agents | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 protocol |
+| Commands | `.claude/commands/CLAUDE.md` | 8 commands, workflow |
+| Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
+| Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |
+| Memory | `.claude/Memory/CLAUDE.md` | Three-tier memory |
+| Skills | `.claude/skills/CLAUDE.md` | 28 skills catalog |
 
 <br>
 
@@ -373,11 +441,19 @@ MAIS+ Framework is proprietary software. See [LICENSE](LICENSE) for terms. Educa
 <details>
 <summary><strong>How is this different from other AI coding tools?</strong></summary>
 
+- **Claude Cascade**: Native RAG-like system for efficient token usage
 - **Persistent Memory**: 3-tier system remembers across sessions
-- **Specialized Skills**: 22 domain-specific capabilities, not generic coding
-- **Agent Protocols**: F0-F8 structured workflows for complex tasks
+- **Specialized Skills**: 28 domain-specific capabilities, not generic coding
+- **Specialist Agents**: 20 autonomous agents with F0-F8 protocols
+- **Workflow Commands**: 8 commands for full development lifecycle
 - **Quality Gates**: Built-in validation from PoC to Enterprise
 - **Zero Dependencies**: Pure Node.js/Python, no external services
+</details>
+
+<details>
+<summary><strong>What platforms are supported?</strong></summary>
+
+MAIS+ Framework is cross-platform: Windows, Linux, macOS, WSL. All paths are portable and all scripts handle platform differences automatically.
 </details>
 
 <details>

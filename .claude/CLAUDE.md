@@ -1,128 +1,132 @@
 # CLAUDE.md - MAIS+ Framework v9.9.1 - Source Of Truth
 
-Enterprise autonomous software development framework by MAIS+. IA-first, deterministic, evidence-driven development.
+Enterprise autonomous software development framework by MAIS+. IA-first, deterministic, evidence-driven.
 
 ---
 
-## Quick Start (mandatory)
+## Quick Start
 
+1. **Read**: `.claude/rules/rules.md` (base rules) + this file
+2. **Context**: Read `.claude/Memory/` files
+3. **After clone**: Run `/mais_start`
 
-### Read and apply
-
+---
 
 ## Claude Cascade Retrieval
 
-## CLAUDE.md RULES paths
-MAIN CLAUDE.MD Source of Truth: `.claude/CLAUDE.md`
-Agents: `.claude/agents/CLAUDE.md`
-Commands: `.claude/commands/CLAUDE.md`
-Core: `.claude/CORE/CLAUDE.md`
-Scripts: `.claude/CORE/scripts/CLAUDE.md`
-Software: `.claude/CORE/software/CLAUDE.md`
-Framework: `.claude/Framework/CLAUDE.md`
-Skills: `.claude/skills/CLAUDE.md`
-Rules: `.claude/rules/CLAUDE.md`
+| Component | Path | Content |
+|-----------|------|---------|
+| **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 protocol |
+| **Commands** | `.claude/commands/CLAUDE.md` | 8 commands, workflow |
+| **Core** | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix, scripts |
+| **Framework** | `.claude/Framework/CLAUDE.md` | Runtime outputs, temp dir |
+| **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier memory |
+| **Skills** | `.claude/skills/CLAUDE.md` | 28 skills |
+| **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
-## Critical Paths
-Installer:
-Dashboard:
-HookLog:
-Scripts:
-Important artifacts:
-CHANGELOG:
-Version:
+---
 
-## MCP Infrastructure (Required)
+## MCP Infrastructure
+
 ```
-desktopCommander: Terminal + File ops (preferred for terminal actions)
+desktopCommander: Terminal + File ops (preferred)
 playwright:        UI testing + Browser automation
 ```
+
 **Setup**: `node .claude/core/scripts/setup/mcp-setup.js --install`
-**Docs**: `.claude/Framework/docs/MCP-SETUP.md`
-**If missing**: INFORM user + REFER to docs + WAIT for installation
-
-## Relevant Paths
-
-### M.A.I.S+ Framework Scope-Matrix
-### M.A.I.S+ Framework Commands 
-### M.A.I.S+ Framework Memory command:
-### M.A.I.S+ Framework Specialist Agents
-### M.A.I.S+ Framework Skills
-### M.A.I.S+ Framework Error Codes (A* pattern)
-### M.A.I.S+ Framework CleanCode Rules
 
 ---
 
-## Framework Structure
-Todo el framework vive bajo la carpeta `.claude/` con la siguiente estructura:
-```
-.claude/
-|-- agents/              # UI/UX agents with F0-F8 protocols
-|   `-- maisui_ux_visual.md
-|-- commands/            # Command definitions (placeholder)
-|-- core/                # Framework core infrastructure
-|   |-- brandBook/       # MAIS+ design system tokens
-|   |-- cleanCode/       # Language-specific code standards (26 YAML)
-|   |-- playBook/        # Playbook (placeholder)
-|   |-- scopeMatrix/     # Project scope levels (PoC to Enterprise)
-|   |-- scripts/         # Automation scripts
-|   |   `-- setup/       # sync-settings.ps1
-|   |-- software/        # Software (placeholder)
-|   `-- templates/       # Memory templates (agentMemory, frameworkMemory, maisMemory)
-|-- docs/                # Documentation (placeholder)
-|-- Framework/           # Runtime framework directories
-|   |-- agents/          # Agent execution outputs
-|   |-- cache/           # Cached data
-|   |-- commands/        # Command execution artifacts
-|   |-- donwload/        # Downloads
-|   |-- hooks/           # Git/automation hooks
-|   |-- inventario/      # Asset inventory
-|   |-- projects/        # Project-specific data
-|   `-- research/        # Research artifacts
-|-- Memory/              # Three-tier memory system
-|   |-- agentMemory.json
-|   |-- frameworkMemory.json
-|   `-- maisMemory.json
-|-- output-styles/       # Output format definitions
-|   `-- mais-montse.md
-|-- rules/               # Base rules for all operations
-|   `-- rules.md
-|-- skills/              # 22 domain-specific skills
-|   |-- changangelog/
-|   |-- mais-astro/
-|   |-- mais-backend-mastery/
-|   |-- mais-brainstorming/
-|   |-- mais-deepresearch/
-|   |-- mais-deepresearchmicro/
-|   |-- mais-design-system-intelligence/
-|   |-- mais-dispatching-parallel-agents/
-|   |-- mais-frontend-design-patterns/
-|   |-- mais-frontend-slides/
-|   |-- mais-game-changing-features/
-|   |-- mais-java/
-|   |-- mais-js/
-|   |-- mais-ops-reliability/
-|   |-- mais-playwright/
-|   |-- mais-python/
-|   |-- mais-shadcn-compact/
-|   |-- mais-tailwind-complete/
-|   |-- mais-typescript/
-|   |-- senior-architect/
-|   |-- senior-backend/
-|   `-- senior-frontend/
-|-- settings.local.json      # Local settings (not in git)
-|-- settings.template.json   # Settings template
-`-- CLAUDE.md            # This file
-```
+## Critical Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `core/scripts/setup/mais-start.js` | Framework init |
+| `core/scripts/operativa/memory-bank-writer.js` | Session logging |
+| `core/scripts/executor/tui-dashboard.js` | Real-time monitoring |
+| `core/scripts/preflight/ucp.js` | Context Provider |
+| `core/scripts/preflight/mws.js` | Memory Warmup |
 
 ---
 
-## Python Dependencies
-**Core**: rich>=13.7.0, textual>=0.58.1, typer>=0.12.3, pyyaml>=6.0.2, psutil>=5.9.8, tqdm>=4.66.4
-**Dev**: pytest>=7.4.0, pytest-mock>=3.12.0, black>=24.3.0
+## Memory (Three-Tier)
+
+| File | Purpose |
+|------|---------|
+| `agentMemory.json` | Agent logs |
+| `frameworkMemory.json` | Knowledge base |
+| `maisMemory.json` | Behavioral patterns |
+
+---
+
+## Agents (20) - F0-F8 Protocol
+
+Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_platform`, `mais_frontend_ui_platform`, `mais_quality_assurance`, `mais_security_specialist`, `mais_z_legion[1-10]`
+
+**Full list**: `.claude/agents/CLAUDE.md`
+
+---
+
+## Commands (8)
+
+| Command | Purpose |
+|---------|---------|
+| /mais_start | Init framework |
+| /mais_prd_gen | PRD/Specs |
+| /mais_plan_creator | Plan |
+| /mais_executor | Execute |
+| /mais_analyst_debug | Analyze |
+| /mais_fixer | Fix |
+
+**Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
+
+---
+
+## Skills (28)
+
+Frontend: `mais-frontend-design-patterns`, `mais-shadcn-compact`, `mais-tailwind-complete`
+Backend: `mais-backend-mastery`, `senior-backend`
+Languages: `mais-typescript`, `mais-python`, `mais-java`, `mais-js`
+Ops: `mais-ops-reliability`, `mais-playwright`
+
+**Full list**: `.claude/skills/CLAUDE.md`
+
+---
+
+## Scope Matrix
+
+| Scope | Time (IA) | QA |
+|-------|-----------|-----|
+| PoC | <2.5h | LINT+BUILD+SMOKE |
+| MVP | <5h | +UNIT |
+| Production | <20h | +MANUAL+LOG+A11Y |
+
+**Full**: `.claude/core/scopeMatrix/scope-matrix.md`
+
+---
+
+## Error Codes
+
+`ANALYST-*`, `FIXER-*`, `PLAN-*`, `EXEC-*`, `PRD-*`
+
+**Full**: `.claude/core/templates/errors/errors.md`
+
+---
+
+## Critical Rules
+
+1. **No Simulation** - Declare `RUNNABILITY_GAP` if cannot verify
+2. **Contract Integrity** - Never invent contracts/routes/fields
+3. **Root Garbage Prevention** - Use `.claude/Framework/temp/`
+4. **ASCII 7-bit** - No emojis in operational output
+5. **Evidence Required** - Attach command, cwd, output
+
+---
 
 ## Canary Test
+
 "Status Check" -> "Systems Nominal"
 
 ---
-*M.A.I.S+Framework v9.9.1*
+
+*MAIS+ Framework v9.9.1*
