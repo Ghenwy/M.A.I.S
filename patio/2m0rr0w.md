@@ -174,8 +174,10 @@ Cómo hacer que NUNCA se interrumpa el workflow hasta resultado final.
 - Anthropic documentation
 - Claude Code documentation
 - StackOverflow
+- GitHub engineering blogs
 - GitLab engineering blogs
 - Reddit (r/LocalLLaMA, r/ClaudeAI)
+- Hugging face engineering blogs
 
 ### Output
 - Self-correction architecture
@@ -261,7 +263,7 @@ Cómo hacer que NUNCA se interrumpa el workflow hasta resultado final.
 #### A. Desktop Nativa
 - Claude Desktop, Cursor, Goose style
 
-#### B. Wrapper SaaS
+#### B. Wrapper SaaS (probably main option)
 - Lovable, v0.dev, Bolt.new style
 
 #### C. Híbrido WebOS
