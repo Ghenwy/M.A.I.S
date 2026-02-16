@@ -1,0 +1,287 @@
+---
+name: mais_analyst_debug
+description: "Deep project analyzer. Bugs, smells, security, performance, technical debt. Loop/reentry capable."
+agent: mais_technical_excellence
+context: fork
+---
+
+# MAIS+ Analyst Debug v1.0
+
+Deep project analysis with loop capability and reentry support.
+
+## IA-First Contract
+
+### Inputs
+```
+REQUIRED: target_path (file|dir|repo|"auto")
+OPTIONS: --deep, --quick, --targeted=FILE|DIR|BOTH, --reentry, --loops=N, --phase=P0-P9
+  --phase=P0-P9: Start from specific phase (resumes P0-P9 sequentially from there)
+  --quick: Skip multi-loop analysis, complete P0-P9 in single pass
+
+EXCLUDES: node_modules/, vendor/, .git/, dist/, build/
+LANGUAGES: .ts .js .py .java .go .rs .php .cs
+CONFIGS: .json .yaml .yml .toml .xml .props
+```
+
+### Outputs
+```
+PRIMARY: .claude/Framework/commands/mais_analyst_debug/{ANALYSIS_ID}/analysis_report.json
+LOGS:    .claude/Framework/commands/mais_analyst_debug/{ANALYSIS_ID}/analysis.log
+CACHE:   .claude/Framework/commands/mais_analyst_debug/cache/{project_hash}/
+
+NAMING: ANALYST-{PROJECT}-{NNNN}
+TEMPLATE: .claude/core/templates/mais_analyst_debug/analysis_report.json
+```
+
+### Quality Gates
+```
+MANDATORY:
+  [ ] All phases completed/skipped with reason
+  [ ] Min 1 loop completed (unless --quick)
+  [ ] Findings have location (file + line)
+  [ ] Critical findings confidence >= 0.7
+  [ ] JSON validates against schema
+  [ ] reentry_data populated
+```
+
+---
+
+## Analysis Protocol (P0-P9)
+
+### P0: Pre-Flight
+```
+READ: rules.md, CLAUDE.md, cleanCode/{stack}.yaml
+
+TARGET RESOLUTION:
+  IF "auto": detect project root (package.json | pom.xml | go.mod | cwd)
+  IF relative: resolve from project root
+  IF absolute: use as-is
+
+VALIDATE: exists? readable? not empty?
+  IF fail: ERROR ANALYST-*
+
+INITIALIZE:
+  - seq = next from .claude/Framework/commands/mais_analyst_debug/.sequence (or timestamp % 10000)
+  - project_hash = SHA256(project_path) [STABLE REFERENCE FOR REENTRY]
+  - analysis_id = ANALYST-{project}-{seq}
+  - create output dir
+  - init reentry_data checkpoint
+```
+
+### P1: Structure & Dependencies
+```
+SCAN: directory tree (max depth 10)
+IDENTIFY: entry points (src/index.ts, app.py, main.go, etc.)
+PARSE: dependencies (package.json, requirements.txt, pom.xml, go.mod, Cargo.toml)
+COUNT: total, production, development
+CHECK: outdated, vulnerable, orphaned, missing
+
+OUTPUT: project_context.{stack, structure, dependencies}
+```
+
+### P2: Bug Detection
+```
+NULL/UNDEFINED: null dereference, missing checks, undefined access
+LOGIC: assignment in condition, missing break, unreachable code, empty catch
+TYPE: mismatches, missing annotations, any overuse, unsafe casts
+ASYNC: missing await, unhandled rejection, race conditions
+RESOURCE: missing close, memory leaks, connection leaks
+
+LOOP IF --loops > 1: high-risk files first
+```
+
+### P3: Code Smells
+```
+COMPLEXITY: CCN > 15, nesting > 5, function > 125 LOC, params > 5, file > 650 LOC
+DUPLICATION: copy-paste > 5 lines, similar functions, repeated patterns
+NAMING: single-letter, misleading, inconsistent, magic numbers
+DESIGN: god objects, feature envy, long params, divergent change, shotgun surgery
+ANTI-PATTERNS: spaghetti, magic numbers, hardcoded, primitive obsession, data clumps
+
+LOOP IF --loops > 1: high-smell density files
+```
+
+### P4: Security
+```
+SECRETS: API keys, passwords, connection strings, JWT, private keys, creds in env
+INSECURE: SQL injection, XSS, command injection, path traversal, insecure deserialization
+DEPENDENCIES: known CVEs, outdated, abandoned
+AUTH: hardcoded creds, missing auth checks, authorization bypass, session issues
+
+LOOP IF --loops > 1: verify critical findings
+```
+
+### P5: Performance
+```
+ALGORITHMIC: O(n²)+ in critical paths, nested loops, repeated expensive ops, missing memoization
+DATABASE: N+1 queries, missing indexes, unoptimized, fetching all
+FRONTEND: large bundles, missing split, unoptimized images, missing lazy, excessive re-renders
+MEMORY: leaks, large objects retained, missing cleanup
+I/O: sync I/O in async, missing cache, redundant requests
+
+LOOP IF --loops > 1: critical paths, hot spots
+```
+
+### P6: Architecture
+```
+STRUCTURE: circular deps, inappropriate intimacy, parallel inheritance, blob
+BOUNDARIES: separation concerns, layer violations, missing abstraction, wrong layer logic
+PATTERNS: missing patterns, misuse, god classes, singleton abuse
+MODULARITY: high coupling, low cohesion, missing boundaries
+
+LOOP IF --loops > 1: map dependency graph, trace call chains
+```
+
+### P7: Documentation
+```
+CODE: missing JSDoc/pydoc, outdated, misleading, commented-out code
+PROJECT: missing README, outdated, missing CHANGELOG/CONTRIBUTING/LICENSE
+API: undocumented public APIs, missing parameters/returns/examples
+
+LOOP IF --loops > 1: public APIs, complex functions
+```
+
+### P8: Configuration & Infrastructure
+```
+CONFIG: hardcoded env values, missing docs, inconsistent, sensitive in files
+BUILD: missing scripts, inefficient, missing optimization, no minification
+TESTING: missing test config, no runner, missing coverage
+CI/CD: missing CI, no automated tests, no deployment automation
+GIT: missing .gitignore, sensitive not ignored, large files, missing branch protection
+
+LOOP IF --loops > 1: verify config matches templates
+```
+
+### P9: Synthesis & Recommendations
+```
+AGGREGATE: all findings from all phases
+DEDUPLICATE: similar findings
+CALCULATE: metrics (avg complexity, duplication %, maintainability index, tech debt hours)
+GENERATE: recommendations (P0-P3, category, effort, impact)
+SUMMARY: health (excellent|good|fair|poor|critical), strengths (3-5), weaknesses (3-5), next steps (5-7)
+REENTRY: deep_dive_targets, pending_loops, checkpoint
+
+OUTPUT: analysis_report.json, analysis.log, update cache
+```
+
+---
+
+## Loop & Reentry
+
+### Loops (--loops=N)
+```
+Loop 1: Broad scan all phases
+Loop 2+: Focus high-risk areas, validate findings
+
+TRACK: metadata.loops_completed
+```
+
+### Reentry (--reentry)
+```
+1. Detect latest analysis for target
+2. Load reentry_data
+3. Resume from last completed phase
+4. Complete pending loops
+5. Deep dive into targets
+
+TRACK: metadata.reentry_count++, previous_analysis_id, analysis_type="reentry"
+```
+
+### Deep Dive (--targeted=PATH)
+```
+Automatic: files with >10 findings, CCN>20, critical security findings
+Manual: user-specified paths
+
+BEHAVIOR: full analysis on targets, increased confidence, detailed sub-reports
+```
+
+---
+
+## Priority Matrix
+
+| Severity | Response | Example |
+|----------|----------|---------|
+| Critical | Immediate | SQL injection, exposed secrets |
+| High | Same day | Memory leak, missing auth |
+| Medium | This week | Code smell, minor perf |
+| Low | Backlog | Style, docs |
+| Info | Observation | Best practices |
+
+---
+
+## Error Codes
+
+| Code | Condition | Action |
+|------|-----------|--------|
+| ANALYST-NO-TARGET | No target path provided | Specify target_path or use "auto" |
+| ANALYST-INVALID-PATH | Path does not exist | Verify path exists and is accessible |
+| ANALYST-NO-ACCESS | Cannot read target (permissions) | Check file/directory permissions |
+| ANALYST-EMPTY | Target contains no analyzable files | Verify target has .ts/.js/.py/.java/.go/.rs files |
+| ANALYST-SCHEMA-FAIL | Output fails JSON schema validation | Check analysis_report.json structure |
+| ANALYST-CONFIDENCE-LOW | Critical findings below 0.7 confidence | Review findings, may need deeper analysis |
+
+---
+
+## Output Format
+
+```
+========================================
+MAIS+ Analyst Debug - COMPLETED
+========================================
+Analysis ID: {analysis_id}
+Target: {target_path}
+Loops: {loops_completed}
+Health: {health_status}
+
+Findings Summary:
+  Critical: {critical_count}
+  High: {high_count}
+  Medium: {medium_count}
+  Low: {low_count}
+
+Output: .claude/Framework/commands/mais_analyst_debug/{analysis_id}/analysis_report.json
+========================================
+MAIS+ Command finished successfully.
+========================================
+```
+
+---
+
+## DoD (Hard)
+
+```
+PRE-CONDITIONS:
+[ ] rules.md leido
+[ ] CLAUDE.md leido
+[ ] cleanCode/{stack}.yaml cargado si aplica
+[ ] target_path resuelto (auto o explicito)
+
+EXECUTION:
+[ ] P0-P9 ejecutados o saltados con razon documentada
+[ ] Min 1 loop completado (salvo --quick)
+[ ] project_hash calculado (SHA256 estable)
+[ ] analysis_id generado: ANALYST-{project}-{NNNN}
+
+OUTPUT FILES:
+[ ] analysis_report.json existe y parsea como JSON valido
+[ ] analysis.log existe con registro de ejecucion
+[ ] reentry_data poblado en report
+
+FINDINGS QUALITY:
+[ ] Todas las findings tienen location (file + line)
+[ ] Critical findings tienen confidence >= 0.7
+[ ] JSON valida contra schema template
+
+VERIFICATION COMMANDS:
+  jq '.metadata.analysis_id' .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json
+  jq '.findings | length' .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json
+  jq '.summary.health' .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json
+  ls .claude/Framework/commands/mais_analyst_debug/*/
+
+MEMORY:
+[ ] agentMemory.json actualizado (memory-bank-writer.js ejecutado)
+```
+
+---
+
+*MAIS+ Framework v9.9.1 | Analyst Debug v1.0*
