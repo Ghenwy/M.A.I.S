@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@toon-format/toon": "^2.1.0",
+    "glob": "^13.0.3"
+  }
+}
