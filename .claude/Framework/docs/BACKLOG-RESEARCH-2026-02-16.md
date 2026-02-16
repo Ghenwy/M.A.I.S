@@ -108,55 +108,65 @@ Pensar implementaciones de dashboard general del framework.
 
 ---
 
-## 5. Mini IDE Implementation
+## 5. Mini IDE Implementation (LOCAL PC)
 
 ### Question
-Pensar implementaciones de un mini IDE.
+Pensar implementaciones de un mini IDE. **IMPORTANTE: NO queremos un web IDE, necesitamos un mini IDE que se conecte al LOCAL del PC** con acceso completo al filesystem local.
 
 ### Research Required
 - [ ] Monaco Editor vs CodeMirror vs Ace
 - [ ] LSP (Language Server Protocol) integration
 - [ ] Terminal integration patterns
 - [ ] Claude Code API integration
-- [ ] File system access (browser vs desktop)
+- [ ] **Local filesystem access** (no browser-based)
+- [ ] Desktop frameworks (Electron, Tauri, etc.)
 
 ### Features to Consider
 - Code editor with syntax highlighting
-- Integrated terminal
+- Integrated terminal (local shell access)
 - Claude AI assistant panel
-- File explorer
+- File explorer (local filesystem)
 - Git integration
 - Command palette for MAIS+ commands
+- **Direct access to .claude/ directory**
 
 ### Expected Output
 - Component architecture
-- Technology selection
+- Technology selection (desktop-focused)
 - MVP feature list
 
 ---
 
-## 6. Mini IDE -> Web App + Desktop App
+## 6. Desktop App Distribution
 
 ### Question
-Cómo convertir el mini IDE en web app y aplicación de escritorio.
+Cómo distribuir el mini IDE como aplicación de escritorio multiplataforma (Windows, Linux, macOS).
 
 ### Research Required
-- [ ] Electron vs Tauri vs Neutralino
-- [ ] Progressive Web App capabilities
+- [ ] Electron vs Tauri vs Neutralino (comparativa profunda)
 - [ ] Desktop app distribution methods
+- [ ] Auto-update mechanisms
 - [ ] Cross-platform considerations
 - [ ] Offline functionality requirements
+- [ ] Native filesystem access per platform
 
 ### Paths to Evaluate
-1. **Electron**: Mature, large bundle, full Node.js access
-2. **Tauri**: Rust-based, small bundle, modern
-3. **PWA**: Browser-based, limited filesystem
-4. **Neutralino**: Lightweight, limited features
+1. **Electron**: Mature, large bundle (~150MB), full Node.js access, best ecosystem
+2. **Tauri**: Rust-based, small bundle (~10MB), modern, security-focused
+3. **Neutralino**: Lightweight (~5MB), limited features, fast startup
+4. **Custom WebView2 (Windows)**: Native, Windows-only, smallest footprint
+
+### Key Decision Factors
+- Bundle size vs functionality
+- Development speed
+- Native API access
+- Update mechanism
+- MAIS+ integration complexity
 
 ### Expected Output
 - Platform comparison matrix
-- Recommended approach
-- Migration path from mini IDE
+- Recommended approach with justification
+- Distribution strategy (installer, portable, app store)
 
 ---
 
