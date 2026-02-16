@@ -25,16 +25,30 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
 .claude/core/
 |-- brandBook/           # MAIS+ design tokens
 |-- cleanCode/           # 26 language profiles (YAML)
+|-- context/             # Cascade v2.0 context system
+|-- index/               # Machine-readable indexes (agents.json)
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
+|   |-- a11y/            # a11y-quick-checks.js
 |   |-- build/           # agent-indexer.js
-|   |-- changelog/       # generate.js
+|   |-- changelog/       # generate.js, install-hook.js
 |   |-- executor/        # tui-dashboard.js
+|   |-- legion/          # sync-legion-agents.js
 |   |-- operativa/       # memory-bank-writer.js
-|   |-- planning/        # complexity-analyzer.js
+|   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
-|   `-- setup/           # mcp-setup.js, mais-start.js
-`-- templates/           # plans, progress, specs, errors
+|   |-- research/        # parallel-aggregator.js
+|   |-- setup/           # mcp-setup.js, mais-start.js
+|   `-- toon/            # toon-manager.js, toon-sync.js
+|-- templates/           # plans, progress, specs, errors
+`-- test/                # Test framework (12 suites)
+    |-- runner.js        # Master test runner
+    |-- cascade/         # Cascade v2.0 tests
+    |-- agents/          # Agent structure tests
+    |-- skills/          # Skill structure tests
+    |-- commands/        # Command structure tests
+    |-- integration/     # End-to-end tests
+    `-- ...              # 7 more suites
 ```
 
 ---

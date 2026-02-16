@@ -25,6 +25,7 @@ APPLIES TO ALL JSON FILES IN:
   - .claude/Memory/           (agentMemory, frameworkMemory, maisMemory)
   - .claude/Framework/        (all reports, plans, evidence)
   - .claude/commands/         (all command outputs)
+  - .claude/core/index/       (agents.json)
 
 EXCLUDES (always read .json):
   - settings*.json, package*.json, tsconfig*.json
