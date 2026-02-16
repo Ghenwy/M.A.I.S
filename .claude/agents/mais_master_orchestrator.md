@@ -85,7 +85,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
 | mais_z_legion1-10 | haiku | Multi-skill executor |
 
 **Legion Capabilities:**
-- Full access to ALL 22 MAIS+ skills
+- Full access to ALL 28 MAIS+ skills
 - Auto-route to top 5 skills (SCORE >= 0.5)
 - Output: legion-report.yaml + evidence.json
 

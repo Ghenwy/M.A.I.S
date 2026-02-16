@@ -111,7 +111,7 @@ Decision logic follows standard framework patterns:
 ## Legion Swarm (Haiku Executors)
 | Agent | Model | Skills | When to Use |
 |-------|-------|--------|-------------|
-| mais_z_legion1-10 | haiku | ALL 22 skills | Parallel tasks, high-volume work |
+| mais_z_legion1-10 | haiku | ALL 28 skills | Parallel tasks, high-volume work |
 
 **Legion Capabilities:**
 - Auto-route to top 5 skills (SCORE >= 0.5)

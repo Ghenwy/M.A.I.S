@@ -49,6 +49,20 @@ EXCLUDES (always read .json):
 
 ---
 
+## Index Files (Machine-Readable)
+
+| File | Content |
+|------|---------|
+| `.claude/core/index/agents.json` | Agent selection index: scope scores, useCases, invocation syntax |
+
+**Agent Selection**: Use `.claude/core/index/agents.json` for programmatic agent selection. Contains:
+- `scope.primary.domain` + `scope.primary.score` for best match
+- `scope.secondary` for fallback domains
+- `useCases` array for quick decision
+- `invocation.syntax` for exact Task() call format
+
+---
+
 ## MCP Infrastructure
 
 ```
@@ -83,6 +97,10 @@ playwright:        UI testing + Browser automation
 ---
 
 ## Agents (20) - F0-F8 Protocol
+
+**Breakdown**: 3 orchestrators | 10 legion (parallel) | 7 specialists
+
+**Index**: `.claude/core/index/agents.json` (use for selection decisions)
 
 Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_platform`, `mais_frontend_ui_platform`, `mais_quality_assurance`, `mais_security_specialist`, `mais_z_legion[1-10]`
 
@@ -133,6 +151,29 @@ Ops: `mais-ops-reliability`, `mais-playwright`
 `ANALYST-*`, `FIXER-*`, `PLAN-*`, `EXEC-*`, `PRD-*`
 
 **Full**: `.claude/core/templates/errors/errors.md`
+
+---
+
+## Test Framework
+
+**Runner**: `node .claude/core/test/runner.js`
+
+| Suite | Critical | Coverage |
+|-------|----------|----------|
+| Cascade v2.0 | YES | Context system |
+| Changelog | YES | Generate, hooks |
+| Preflight | YES | UCP, MWS |
+| Memory | YES | Three-tier |
+| Agents | YES | Structure F0-F8 |
+| Skills | YES | SKILL.md |
+| Commands | YES | Workflow chain |
+| Integration | YES | End-to-end |
+| TOON | no | Token optimization |
+| Operativa | no | Scripts |
+| Planning | no | PRD engine |
+| Setup | no | Init scripts |
+
+**Usage**: `node .claude/core/test/runner.js [--suite=name] [--verbose]`
 
 ---
 
