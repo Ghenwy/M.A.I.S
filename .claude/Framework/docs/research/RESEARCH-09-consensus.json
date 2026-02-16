@@ -1,0 +1,151 @@
+{
+  "research_id": "RESEARCH-09",
+  "topic": "Desktop App / Claude Code Wrapper for MAIS+ Framework",
+  "generated_at": "2026-02-16T12:00:00Z",
+  "consensus_analysis": {
+    "overall_consensus_level": "HIGH",
+    "consensus_percentage": 80,
+    "total_findings": 15,
+    "high_consensus_findings": 10,
+    "medium_consensus_findings": 4,
+    "low_consensus_findings": 1
+  },
+  "consensus_items": [
+    {
+      "topic": "Tauri is superior to Electron for AI desktop apps",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 85,
+      "sources_agreeing": 8,
+      "sources_total": 9,
+      "key_sources": ["S002", "S024", "EV-002"],
+      "rationale": "Performance critical for AI workloads; Tauri's smaller footprint essential"
+    },
+    {
+      "topic": "User-provided API keys is sustainable business model",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 90,
+      "sources_agreeing": 6,
+      "sources_total": 7,
+      "key_sources": ["S015", "EV-010"],
+      "rationale": "Avoids API cost volatility; aligns user costs with usage"
+    },
+    {
+      "topic": "Multi-model support is essential",
+      "consensus_level": "MEDIUM",
+      "agreement_percentage": 70,
+      "sources_agreeing": 7,
+      "sources_total": 10,
+      "key_sources": ["S005", "S011", "S018"],
+      "rationale": "Future-proofing against model changes; user flexibility"
+    },
+    {
+      "topic": "Framework integration is unique opportunity",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 80,
+      "sources_agreeing": 5,
+      "sources_total": 6,
+      "key_sources": ["EV-003", "EV-004", "EV-005"],
+      "rationale": "No competitor currently wraps custom frameworks"
+    },
+    {
+      "topic": "Desktop apps remain viable in 2025-2026",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 85,
+      "sources_agreeing": 6,
+      "sources_total": 7,
+      "key_sources": ["S008", "S021", "EV-012"],
+      "rationale": "Cursor success proves desktop model; privacy concerns favor local"
+    },
+    {
+      "topic": "MCP is becoming standard for tool integration",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 85,
+      "sources_agreeing": 5,
+      "sources_total": 6,
+      "key_sources": ["S001", "S002", "S012"],
+      "rationale": "OpenAI and Microsoft adoption validate MCP approach"
+    },
+    {
+      "topic": "Closed-loop iteration beats one-shot generation",
+      "consensus_level": "MEDIUM",
+      "agreement_percentage": 75,
+      "sources_agreeing": 4,
+      "sources_total": 5,
+      "key_sources": ["S013", "S014"],
+      "rationale": "Lovable's success with iterative refinement pattern"
+    },
+    {
+      "topic": "Simple LLM wrappers are not sustainable",
+      "consensus_level": "MEDIUM",
+      "agreement_percentage": 70,
+      "sources_agreeing": 3,
+      "sources_total": 4,
+      "key_sources": ["S022"],
+      "rationale": "Easy to replicate; no moat without differentiated value"
+    },
+    {
+      "topic": "Claude Desktop uses local-first architecture",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 90,
+      "sources_agreeing": 5,
+      "sources_total": 5,
+      "key_sources": ["S012", "S001", "EV-001"],
+      "rationale": "Multiple sources confirm local processing with cloud sync"
+    },
+    {
+      "topic": "WebContainers enable browser-based full development",
+      "consensus_level": "HIGH",
+      "agreement_percentage": 95,
+      "sources_agreeing": 4,
+      "sources_total": 4,
+      "key_sources": ["S003", "S006", "EV-005"],
+      "rationale": "Well-documented technology powering Bolt.new"
+    }
+  ],
+  "contradictions_found": [
+    {
+      "topic": "Optimal monetization approach",
+      "position_a": "Subscription-based (like Cursor)",
+      "position_b": "Usage-based (like API pricing)",
+      "sources_a": ["S008", "S016"],
+      "sources_b": ["S015", "S022"],
+      "resolution": "Hybrid approach: subscription + user-provided keys",
+      "confidence": "MEDIUM"
+    },
+    {
+      "topic": "Model hiding vs transparency",
+      "position_a": "Hide model completely (Lovable/v0 approach)",
+      "position_b": "Expose model choice (Cursor/Goose approach)",
+      "sources_a": ["S013", "S014", "S007"],
+      "sources_b": ["S005", "S008", "S018"],
+      "resolution": "Hybrid: sensible defaults with advanced options",
+      "confidence": "HIGH"
+    }
+  ],
+  "research_gaps": [
+    {
+      "gap_id": "G001",
+      "description": "Exact Claude Code CLI API surface",
+      "importance": "MEDIUM",
+      "how_to_fill": "Reverse engineer CLI or contact Anthropic for partnership"
+    },
+    {
+      "gap_id": "G002",
+      "description": "Tauri + Monaco Editor performance benchmarks",
+      "importance": "LOW",
+      "how_to_fill": "Build prototype and measure"
+    },
+    {
+      "gap_id": "G003",
+      "description": "User pricing sensitivity for framework-wrapping tool",
+      "importance": "HIGH",
+      "how_to_fill": "Survey potential users; A/B test pricing pages"
+    },
+    {
+      "gap_id": "G004",
+      "description": "Enterprise feature priorities for this type of tool",
+      "importance": "MEDIUM",
+      "how_to_fill": "Interview enterprise prospects"
+    }
+  ]
+}

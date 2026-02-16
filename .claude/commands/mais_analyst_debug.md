@@ -9,6 +9,18 @@ context: fork
 
 Deep project analysis with loop capability and reentry support.
 
+## TOON Reading (Token Optimization)
+
+```
+TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
+  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
+  ELSE: READ {file}.json
+
+APPLIES TO:
+  - analysis_report.json -> analysis_report.toon
+  - All evidence and findings files
+```
+
 ## IA-First Contract
 
 ### Inputs

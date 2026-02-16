@@ -9,6 +9,20 @@ context: fork
 
 Takes PRD specs (from mais_prd_gen) as Source of Truth and creates highly detailed implementation plans structured in phases and subphases for AI agents.
 
+## TOON Reading (Token Optimization)
+
+```
+TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
+  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
+  ELSE: READ {file}.json
+
+APPLIES TO:
+  - spec_plan.json -> spec_plan.toon (PRD input, 50-150KB)
+  - implementation_plan.json -> implementation_plan.toon (Plan output, 100-300KB)
+  - .progress.json -> .progress.toon
+  - All evidence and analysis files
+```
+
 ## IA-First Contract
 
 ### Inputs

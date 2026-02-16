@@ -9,6 +9,20 @@ context: fork
 
 Deterministic plan executor. Zero-early-exit guarantee. **Mandatory subphase marking.**
 
+## TOON Reading (Token Optimization)
+
+```
+TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
+  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
+  ELSE: READ {file}.json
+
+APPLIES TO:
+  - implementation_plan.json -> implementation_plan.toon
+  - progress_executor.json -> progress_executor.toon
+  - executor_memory.json -> executor_memory.toon
+  - All reports and evidence files
+```
+
 ## IA-First Contract
 
 ### Inputs/Outputs

@@ -1,0 +1,333 @@
+# RESEARCH-07 Bibliography: RAG Graph Implementation
+# Generated: 2026-02-16
+# Agent: mais_deep_researcher
+
+tier_1_authoritative:
+  - id: S001
+    title: "Microsoft GraphRAG Official Documentation"
+    url: "https://microsoft.github.io/graphrag/"
+    date: "2025"
+    type: "official_documentation"
+    credibility: 10
+    notes: "Primary source for Microsoft GraphRAG implementation"
+
+  - id: S002
+    title: "Microsoft Research: GraphRAG Project"
+    url: "https://www.microsoft.com/en-us/research/project/graphrag/"
+    date: "2025"
+    type: "research_project"
+    credibility: 10
+    notes: "Official project page describing GraphRAG approach"
+
+  - id: S003
+    title: "From Local to Global: A GraphRAG Approach to Query-Focused Summarization"
+    url: "https://arxiv.org/html/2404.16130v2"
+    date: "2024-03"
+    type: "academic_paper"
+    credibility: 10
+    notes: "Original Microsoft GraphRAG paper"
+
+  - id: S004
+    title: "Benchmarking Vector, Graph and Hybrid Retrieval Augmented Generation"
+    url: "https://arxiv.org/html/2507.03608v1"
+    date: "2025-07-04"
+    type: "academic_paper"
+    credibility: 10
+    notes: "Comparative evaluation of RAG approaches"
+
+  - id: S005
+    title: "Neo4j Official Documentation"
+    url: "https://neo4j.com/docs/"
+    date: "2025"
+    type: "official_documentation"
+    credibility: 10
+    notes: "Primary source for Neo4j graph database"
+
+  - id: S006
+    title: "AnchorRAG: Open-World RAG on Knowledge Graphs"
+    url: "https://arxiv.org/html/2509.01238v2"
+    date: "2026-01"
+    type: "academic_paper"
+    credibility: 10
+    notes: "Multi-agent collaborative RAG framework"
+
+  - id: S007
+    title: "Use Graph When It Needs: Adaptive Graph Integration"
+    url: "https://arxiv.org/html/2602.03578v1"
+    date: "2026-02"
+    type: "academic_paper"
+    credibility: 10
+    notes: "Adaptive graph-augmented RAG"
+
+  - id: S008
+    title: "Efficient Knowledge Graph Construction and Retrieval"
+    url: "https://arxiv.org/html/2507.03226v2"
+    date: "2025-08"
+    type: "academic_paper"
+    credibility: 10
+    notes: "Computational cost optimization for graph construction"
+
+  - id: S009
+    title: "ArchRAG: Attributed Community-based Retrieval"
+    url: "https://arxiv.org/html/2502.09891v1"
+    date: "2025-02"
+    type: "academic_paper"
+    credibility: 10
+    notes: "Microsoft's GraphRAG approach for KG construction"
+
+  - id: S010
+    title: "REPOGRAPH: Enhancing AI Software Engineer"
+    url: "https://proceedings.iclr.cc/paper_files/2025/file/4a4a3c197deac042461c677219efd36c-Paper-Conference.pdf"
+    date: "2025"
+    type: "academic_paper"
+    credibility: 10
+    notes: "ICLR 2025 - Code graph for AI assistance"
+
+tier_2_verified:
+  - id: S011
+    title: "Memgraph Blog: How Microsoft GraphRAG Works with Graph Databases"
+    url: "https://memgraph.com/blog/how-microsoft-graphrag-works-with-graph-databases"
+    date: "2025-02-24"
+    type: "blog_post"
+    credibility: 8
+    notes: "Analysis of GraphRAG integration with graph databases"
+
+  - id: S012
+    title: "LlamaIndex Blog: Building Knowledge Graph Agents with LlamaIndex Workflows"
+    url: "https://www.llamaindex.ai/blog/building-knowledge-graph-agents-with-llamaindex-workflows"
+    date: "2025-01-15"
+    type: "blog_post"
+    credibility: 9
+    notes: "Official LlamaIndex tutorial for KG agents"
+
+  - id: S013
+    title: "Neo4j Blog: Advanced RAG Techniques"
+    url: "https://neo4j.com/blog/genai/advanced-rag-techniques/"
+    date: "2025-10-17"
+    type: "blog_post"
+    credibility: 9
+    notes: "Best practices for RAG with Neo4j"
+
+  - id: S014
+    title: "Memgraph: Why HybridRAG"
+    url: "https://memgraph.com/blog/why-hybridrag"
+    date: "2025-09-03"
+    type: "blog_post"
+    credibility: 8
+    notes: "Hybrid approach combining vectors and graphs"
+
+  - id: S015
+    title: "FalkorDB: GraphRAG Accuracy Benchmark"
+    url: "https://www.falkordb.com/blog/graphrag-accuracy-diffbot-falkordb/"
+    date: "2025-04-07"
+    type: "blog_post"
+    credibility: 8
+    notes: "Benchmark comparing GraphRAG vs vector search"
+
+  - id: S016
+    title: "Memgraph vs Neo4j in 2025"
+    url: "https://medium.com/decoded-by-datacast/memgraph-vs-neo4j-in-2025-real-time-speed-or-battle-tested-ecosystem-66b4c34b117d"
+    date: "2025"
+    type: "blog_post"
+    credibility: 7
+    notes: "Performance comparison of graph databases"
+
+  - id: S017
+    title: "PuppyGraph: Memgraph vs Neo4j Comparison"
+    url: "https://www.puppygraph.com/blog/memgraph-vs-neo4j"
+    date: "2025"
+    type: "blog_post"
+    credibility: 7
+    notes: "Comprehensive comparison of graph database options"
+
+  - id: S018
+    title: "Leanware: LangGraph vs Neo4j"
+    url: "https://www.leanware.co/insights/langgraph-vs-neo4j"
+    date: "2025"
+    type: "blog_post"
+    credibility: 7
+    notes: "Clarifies LangGraph is agent framework, not graph DB"
+
+  - id: S019
+    title: "Real Python: LangGraph Tutorial"
+    url: "https://realpython.com/langgraph-python/"
+    date: "2025-03-19"
+    type: "tutorial"
+    credibility: 8
+    notes: "Building stateful AI agents with LangGraph"
+
+  - id: S020
+    title: "Memgraph: Improved KG Creation with LangChain and LlamaIndex"
+    url: "https://memgraph.com/blog/improved-knowledge-graph-creation-langchain-llamaindex"
+    date: "2025-01-03"
+    type: "blog_post"
+    credibility: 8
+    notes: "Integration guide for KG creation"
+
+  - id: S021
+    title: "Neo4j: Multi-Hop Reasoning with Knowledge Graphs"
+    url: "https://neo4j.com/blog/genai/knowledge-graph-llm-multi-hop-reasoning/"
+    date: "2025-06"
+    type: "blog_post"
+    credibility: 9
+    notes: "Improving reasoning with knowledge graphs"
+
+  - id: S022
+    title: "Neo4j: Global GraphRAG with Neo4j and LangChain"
+    url: "https://neo4j.com/blog/developer/global-graphrag-neo4j-langchain/"
+    date: "2024-07-09"
+    type: "blog_post"
+    credibility: 9
+    notes: "Implementation of Microsoft GraphRAG with Neo4j"
+
+  - id: S023
+    title: "Docker Hub: Memgraph"
+    url: "https://hub.docker.com/r/memgraph/memgraph"
+    date: "2025"
+    type: "official_documentation"
+    credibility: 9
+    notes: "Official Memgraph Docker image"
+
+  - id: S024
+    title: "Neo4j: Docker Operations Manual"
+    url: "https://neo4j.com/docs/operations-manual/current/docker/"
+    date: "2025"
+    type: "official_documentation"
+    credibility: 9
+    notes: "Official Neo4j Docker deployment guide"
+
+  - id: S025
+    title: "SiliconFlow: Best Open Source LLMs for KG Construction"
+    url: "https://www.siliconflow.com/articles/en/best-open-source-LLM-for-Knowledge-Graph-Construction"
+    date: "2025"
+    type: "blog_post"
+    credibility: 7
+    notes: "DeepSeek-R1, Qwen3 recommendations"
+
+tier_3_community:
+  - id: S026
+    title: "Graph RAG in 2026: A Practitioner's Guide"
+    url: "https://medium.com/@shereshevsky/graph-rag-in-2026-a-practitioners-guide-to-what-actually-works-dca4962e7517"
+    date: "2026-02"
+    type: "blog_post"
+    credibility: 6
+    notes: "Practical insights on GraphRAG costs and benefits"
+
+  - id: S027
+    title: "Awesome-GraphRAG GitHub"
+    url: "https://github.com/DEEP-PolyU/Awesome-GraphRAG"
+    date: "2025"
+    type: "github_repository"
+    credibility: 7
+    notes: "Curated list of GraphRAG resources"
+
+  - id: S028
+    title: "Meilisearch: What is GraphRAG Complete Guide 2026"
+    url: "https://www.meilisearch.com/blog/graph-rag"
+    date: "2025-09"
+    type: "blog_post"
+    credibility: 7
+    notes: "Comprehensive guide to GraphRAG principles"
+
+  - id: S029
+    title: "RAGCodeGraph: Multimodal KG Framework"
+    url: "https://medium.com/@ankit34567/ragcodegraph-a-multimodal-knowledge-graph-framework-for-code-retrieval-and-reasoning-6881fedda245"
+    date: "2025-11-15"
+    type: "blog_post"
+    credibility: 6
+    notes: "Architecture for code repository knowledge graphs"
+
+  - id: S030
+    title: "ByteBell: Simple Graph RAG for Multi-Repository Code"
+    url: "https://bytebell.ai/blog/simple-graph-rag"
+    date: "2025-12-07"
+    type: "blog_post"
+    credibility: 6
+    notes: "Version-aware knowledge graphs for code changes"
+
+  - id: S031
+    title: "Agentic RAG: LangGraph Tutorial"
+    url: "https://medium.com/@mohitagr18/the-ai-that-thinks-before-it-searches-a-deep-dive-into-agentic-rag-82e5db9a0826"
+    date: "2025-06-24"
+    type: "tutorial"
+    credibility: 6
+    notes: "Step-by-step LangGraph tutorial"
+
+  - id: S032
+    title: "RAG Just Got Its Biggest Upgrade"
+    url: "https://medium.com/@DevBoostLab/rag-just-got-its-biggest-upgrade-that-will-change-ai-development-in-2026-33366891525d"
+    date: "2025-12-07"
+    type: "blog_post"
+    credibility: 6
+    notes: "Benchmark numbers for GraphRAG accuracy"
+
+  - id: S033
+    title: "Vector vs Graph RAG: Architecture Guide"
+    url: "https://optimumpartners.com/insight/vector-vs-graph-rag-how-to-actually-architect-your-ai-memory/"
+    date: "2025-12-17"
+    type: "blog_post"
+    credibility: 6
+    notes: "2026 architecture trends toward Hybrid RAG"
+
+  - id: S034
+    title: "GraphRAG: Beyond RAG with LlamaIndex"
+    url: "https://medium.com/@tuhinsharma121/beyond-rag-building-a-graphrag-pipeline-with-llamaindex-for-smarter-structured-retrieval-3e5489b0062c"
+    date: "2025-04-19"
+    type: "tutorial"
+    credibility: 6
+    notes: "Practical GraphRAG implementation with LlamaIndex"
+
+  - id: S035
+    title: "LearnOpenCV: GraphRAG Explained"
+    url: "https://learnopencv.com/graphrag-explained-knowledge-graphs-medical/"
+    date: "2025-03-13"
+    type: "tutorial"
+    credibility: 7
+    notes: "GraphRAG with knowledge graphs tutorial"
+
+academic_papers:
+  - id: S036
+    title: "Can LLMs be Good Graph Judge for KG Construction?"
+    url: "https://aclanthology.org/2025.emnlp-main.554.pdf"
+    date: "2025-11"
+    type: "academic_paper"
+    credibility: 9
+    notes: "EMNLP 2025 - Two-phase extraction paradigm"
+
+  - id: S037
+    title: "KARMA: Multi-Agent LLMs for Knowledge Graphs"
+    url: "https://openreview.net/forum?id=k0wyi4cOGy"
+    date: "2025"
+    type: "academic_paper"
+    credibility: 9
+    notes: "9 collaborative agents for KG construction"
+
+  - id: S038
+    title: "KG-Based Repository-Level Code Generation"
+    url: "https://arxiv.org/pdf/2505.14394"
+    date: "2025-05-20"
+    type: "academic_paper"
+    credibility: 9
+    notes: "Knowledge graphs for repository-level code"
+
+  - id: S039
+    title: "LLMs for KG Construction and Reasoning"
+    url: "https://arxiv.org/abs/2305.13168"
+    date: "2023-05"
+    type: "academic_paper"
+    credibility: 9
+    notes: "Comprehensive evaluation of LLMs for KG tasks"
+
+statistics:
+  total_sources: 39
+  tier_1: 10
+  tier_2: 15
+  tier_3: 10
+  academic: 4
+  date_range: "2024-03 to 2026-02"
+  primary_topics:
+    - "Graph RAG architecture"
+    - "Knowledge graph construction"
+    - "Multi-hop reasoning"
+    - "Code understanding"
+    - "Hybrid retrieval"

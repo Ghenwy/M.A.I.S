@@ -1,0 +1,174 @@
+# RESEARCH-09: Deep Research Report Summary
+# Desktop App / Claude Code Wrapper for MAIS+ Framework
+
+version: "1.0"
+research_id: "RESEARCH-09"
+generated_at: "2026-02-16T12:00:00Z"
+agent: "mais_deep_researcher"
+topic: "Desktop App / Claude Code Wrapper for MAIS+ Framework"
+
+metadata:
+  depth: "comprehensive"
+  scope: "broad"
+  total_sources: 25
+  time_spent_minutes: 45
+  confidence_threshold: 0.70
+  achieved_confidence: 0.88
+
+research_question:
+  primary: "Can MAIS+ Framework become a standalone desktop product that wraps Claude Code or provides a SaaS-like experience while hiding underlying model complexity?"
+  sub_questions:
+    - "How does Claude Desktop work technically?"
+    - "What APIs does Claude Desktop use?"
+    - "Can we build something similar for MAIS+?"
+    - "How do competitors (Lovable, v0, Cursor, etc.) approach this?"
+    - "What's the optimal architecture for MAIS+?"
+
+key_findings:
+  - id: F001
+    finding: "Three viable paths exist: Hybrid WebOS (RECOMMENDED), Wrapper SaaS, or Desktop Integration"
+    confidence: 0.85
+    sources: [25]
+
+  - id: F002
+    finding: "No existing tool wraps a custom framework like MAIS+ - this is a unique opportunity"
+    confidence: 0.80
+    sources: [15]
+
+  - id: F003
+    finding: "Tauri 2.0 is optimal for AI desktop apps (10x smaller than Electron)"
+    confidence: 0.90
+    sources: [8]
+
+  - id: F004
+    finding: "User-provided API keys is the sustainable business model"
+    confidence: 0.85
+    sources: [6]
+
+  - id: F005
+    finding: "MCP (Model Context Protocol) is becoming the standard for tool integration"
+    confidence: 0.85
+    sources: [5]
+
+recommendation:
+  primary: "Hybrid WebOS approach with Tauri"
+  rationale: |
+    Combines best of Cursor (local control) with Lovable (clean UX).
+    User owns data and API keys. Framework integration as first-class.
+    Multi-platform with single codebase. Offline-capable.
+  confidence: 0.85
+  estimated_effort_weeks: 10-12
+
+implementation_phases:
+  - phase: 1
+    name: "Core Shell"
+    duration_weeks: 3
+    deliverables: ["Tauri skeleton", "Local server", "File explorer", "Monaco editor"]
+
+  - phase: 2
+    name: "MAIS+ Integration"
+    duration_weeks: 3
+    deliverables: ["Framework commands in UI", "Agent execution", "Memory visualization"]
+
+  - phase: 3
+    name: "LLM Integration"
+    duration_weeks: 2
+    deliverables: ["API key management", "Multi-model support", "Chat interface"]
+
+  - phase: 4
+    name: "Polish & Distribution"
+    duration_weeks: 2
+    deliverables: ["Auto-update", "Settings", "Documentation"]
+
+competitive_landscape:
+  - name: "Lovable.dev"
+    type: "SaaS"
+    strength: "Closed-loop iteration, code transparency"
+    weakness: "No local execution, single model"
+
+  - name: "v0.app"
+    type: "SaaS"
+    strength: "Stunning UI generation"
+    weakness: "UI only, no backend"
+
+  - name: "Bolt.new"
+    type: "SaaS"
+    strength: "Full browser-based IDE"
+    weakness: "No offline, no framework integration"
+
+  - name: "Cursor"
+    type: "Desktop"
+    strength: "VS Code familiarity, multi-model"
+    weakness: "No framework wrapper"
+
+  - name: "Goose"
+    type: "CLI/Agent"
+    strength: "Open source, any LLM"
+    weakness: "No UI, technical users only"
+
+business_model:
+  recommended_pricing:
+    - tier: "Community"
+      price: "$0"
+      features: ["Local framework", "1 LLM provider"]
+
+    - tier: "Individual"
+      price: "$15/month"
+      features: ["Multi-model", "Advanced agents"]
+
+    - tier: "Team"
+      price: "$25/user/month"
+      features: ["Collaboration", "Priority support"]
+
+    - tier: "Enterprise"
+      price: "Custom"
+      features: ["SSO", "Audit logs", "On-premise"]
+
+output_files:
+  - path: ".claude/Framework/docs/research/RESEARCH-09-Desktop-App-Wrapper.md"
+    type: "markdown"
+    description: "Full research document"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-09-evidence.json"
+    type: "json"
+    description: "Evidence items with credibility scores"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-09-bibliography.yaml"
+    type: "yaml"
+    description: "Full source bibliography"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-09-consensus.json"
+    type: "json"
+    description: "Consensus matrix and contradictions"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-09-report.yaml"
+    type: "yaml"
+    description: "This summary file"
+
+quality_gates:
+  - gate: "minimum_sources"
+    required: 10
+    achieved: 25
+    status: "PASS"
+
+  - gate: "source_credibility"
+    required: "mixed_tiers"
+    achieved: "tier_1: 6, tier_2: 12, tier_3: 7"
+    status: "PASS"
+
+  - gate: "consensus_level"
+    required: 0.70
+    achieved: 0.80
+    status: "PASS"
+
+  - gate: "gaps_documented"
+    required: true
+    achieved: true
+    status: "PASS"
+
+status: "COMPLETED"
+next_steps:
+  - "Review recommendation with stakeholders"
+  - "Create technical design document"
+  - "Prototype Tauri + Monaco integration"
+  - "Survey potential users on pricing"

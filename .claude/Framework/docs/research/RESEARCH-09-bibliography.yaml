@@ -1,0 +1,231 @@
+# RESEARCH-09 Bibliography
+# Desktop App / Claude Code Wrapper for MAIS+ Framework
+# Generated: 2026-02-16
+
+version: "1.0"
+research_id: "RESEARCH-09"
+agent: "mais_deep_researcher"
+
+sources:
+  # Tier 1: Official Documentation (Highest Credibility)
+  tier_1_official:
+    - id: S001
+      title: "Model Context Protocol - Official Announcement"
+      url: "https://www.anthropic.com/news/model-context-protocol"
+      date: "2024-11-25"
+      type: "official_documentation"
+      credibility: 10
+      notes: "Anthropic's official MCP announcement"
+
+    - id: S002
+      title: "MCP Specification 2025-11-25"
+      url: "https://modelcontextprotocol.io/specification/2025-11-25"
+      date: "2025-11-25"
+      type: "specification"
+      credibility: 10
+      notes: "Current MCP specification"
+
+    - id: S003
+      title: "WebContainers Official"
+      url: "https://webcontainers.io/"
+      date: "2025-01-01"
+      type: "official_documentation"
+      credibility: 10
+      notes: "StackBlitz WebContainer documentation"
+
+    - id: S004
+      title: "Tauri Documentation"
+      url: "https://tauri.app/"
+      date: "2025-01-01"
+      type: "official_documentation"
+      credibility: 10
+      notes: "Tauri framework official docs"
+
+    - id: S005
+      title: "GitHub - block/goose"
+      url: "https://github.com/block/goose"
+      date: "2025-01-01"
+      type: "open_source"
+      credibility: 9
+      notes: "Goose open-source repository"
+
+    - id: S006
+      title: "GitHub - stackblitz/bolt.new"
+      url: "https://github.com/stackblitz/bolt.new"
+      date: "2025-01-01"
+      type: "open_source"
+      credibility: 9
+      notes: "Bolt.new open-source repository"
+
+  # Tier 2: Verified Sources (High Confidence)
+  tier_2_verified:
+    - id: S007
+      title: "v0.dev to v0.app - Vercel Blog"
+      url: "https://vercel.com/blog/v0-app"
+      date: "2025-08-11"
+      type: "official_blog"
+      credibility: 9
+      notes: "Vercel's official v0 rebrand announcement"
+
+    - id: S008
+      title: "Building Cursor - Pragmatic Engineer"
+      url: "https://newsletter.pragmaticengineer.com/p/cursor"
+      date: "2025-06-10"
+      type: "industry_expert"
+      credibility: 9
+      notes: "Deep dive into Cursor architecture"
+
+    - id: S009
+      title: "How Claude Code is Built - Pragmatic Engineer"
+      url: "https://newsletter.pragmaticengineer.com/p/how-claude-code-is-built"
+      date: "2025-09-23"
+      type: "industry_expert"
+      credibility: 9
+      notes: "Claude Code architecture insights"
+
+    - id: S010
+      title: "2025: Replit in Review"
+      url: "https://blog.replit.com/2025-in-review"
+      date: "2026-01-01"
+      type: "official_blog"
+      credibility: 9
+      notes: "Replit Agent evolution throughout 2025"
+
+    - id: S011
+      title: "Building AI agents with Goose and Docker"
+      url: "https://www.docker.com/blog/building-ai-agents-with-goose-and-docker/"
+      date: "2025-08-15"
+      type: "official_blog"
+      credibility: 9
+      notes: "Docker's guide to Goose integration"
+
+    - id: S012
+      title: "Claude Skills Architecture Decoded"
+      url: "https://medium.com/aimonks/claude-skills-architecture-decoded-from-prompt-engineering-to-context-engineering-a6625ddaf53c"
+      date: "2026-01-20"
+      type: "technical_article"
+      credibility: 8
+      notes: "Deep technical analysis of Claude Desktop"
+
+    - id: S013
+      title: "Lovable's Architecture Decoded"
+      url: "https://blog.devgenius.io/lovables-architecture-decoded-how-ai-transforms-intent-into-production-ready-code-ceead05003e4"
+      date: "2025-12-21"
+      type: "technical_article"
+      credibility: 8
+      notes: "How Lovable's closed-loop iteration works"
+
+    - id: S014
+      title: "What is Lovable AI - Deep Dive"
+      url: "https://uibakery.io/blog/what-is-lovable-ai"
+      date: "2025-12-02"
+      type: "analysis"
+      credibility: 8
+      notes: "Comprehensive Lovable analysis"
+
+    - id: S015
+      title: "LLM Security - Akamai Blog"
+      url: "https://www.akamai.com/blog/developers/securing-the-frontier-navigating-security-in-llm-integrated-systems"
+      date: "2025-07-09"
+      type: "industry_blog"
+      credibility: 8
+      notes: "Security patterns for LLM integration"
+
+    - id: S016
+      title: "AI Coding Assistant Pricing 2025"
+      url: "https://getdx.com/blog/ai-coding-assistant-pricing/"
+      date: "2025-06-03"
+      type: "analysis"
+      credibility: 8
+      notes: "Comprehensive pricing comparison"
+
+    - id: S017
+      title: "Computer Use API Guide"
+      url: "https://www.digitalapplied.com/blog/anthropic-computer-use-api-guide"
+      date: "2025-10-15"
+      type: "technical_tutorial"
+      credibility: 8
+      notes: "Desktop automation with Claude"
+
+    - id: S018
+      title: "InfoQ - Replit AI Integrations"
+      url: "https://www.infoq.com/news/2025/12/replit-ai-integrations/"
+      date: "2025-12-09"
+      type: "news_analysis"
+      credibility: 8
+      notes: "Replit multi-model support"
+
+  # Tier 3: Community Sources (Medium Confidence)
+  tier_3_community:
+    - id: S019
+      title: "Reddit - AI Builder Comparison"
+      url: "https://www.reddit.com/r/vibecoding/comments/1n0muaw/which_ai_builder_do_you_prefer_bolt_lovable_or_v0/"
+      date: "2025-08-26"
+      type: "forum_discussion"
+      credibility: 6
+      notes: "Community comparison of AI tools"
+
+    - id: S020
+      title: "Reddit - v0 vs Bolt vs Lovable vs Cursor"
+      url: "https://www.reddit.com/r/vibecoding/comments/1kc4t13/v0_vs_bolt_vs_lovable_vs_cursor/"
+      date: "2025-05-01"
+      type: "forum_discussion"
+      credibility: 6
+      notes: "Direct comparison discussion"
+
+    - id: S021
+      title: "Hacker News - Desktop Apps Discussion"
+      url: "https://news.ycombinator.com/item?id=30027925"
+      date: "2022-01-15"
+      type: "forum_discussion"
+      credibility: 6
+      notes: "Making a living with desktop apps"
+
+    - id: S022
+      title: "99% of AI Startups Will Be Dead by 2026"
+      url: "https://skooloflife.medium.com/99-of-ai-startups-will-be-dead-by-2026-heres-why-bfc974edd968"
+      date: "2025-05-12"
+      type: "opinion"
+      credibility: 5
+      notes: "Critical analysis of LLM wrapper businesses"
+
+    - id: S023
+      title: "Claude Code for Beginners 2026"
+      url: "https://codewithmukesh.com/blog/claude-code-for-beginners/"
+      date: "2026-01-15"
+      type: "tutorial"
+      credibility: 7
+      notes: "Claude Code CLI guide"
+
+    - id: S024
+      title: "Building Local LM Desktop Apps with Tauri"
+      url: "https://medium.com/@dillon.desilva/building-local-lm-desktop-applications-with-tauri-f54c628b13d9"
+      date: "2025-06-15"
+      type: "technical_tutorial"
+      credibility: 7
+      notes: "llama.cpp + Tauri integration"
+
+    - id: S025
+      title: "Anthropic Claude Cowork"
+      url: "https://medium.com/@jbpoley/anthropic-claude-cowork-c5597e376efd"
+      date: "2026-01-19"
+      type: "analysis"
+      credibility: 7
+      notes: "Claude Cowork autonomous agent"
+
+source_summary:
+  total_sources: 25
+  tier_1_count: 6
+  tier_2_count: 12
+  tier_3_count: 7
+  date_range:
+    earliest: "2022-01-15"
+    latest: "2026-01-20"
+  primary_domains:
+    - "anthropic.com"
+    - "modelcontextprotocol.io"
+    - "vercel.com"
+    - "replit.com"
+    - "medium.com"
+    - "github.com"
+    - "reddit.com"

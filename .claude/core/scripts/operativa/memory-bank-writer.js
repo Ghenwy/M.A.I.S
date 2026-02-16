@@ -15,6 +15,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const ToonManager = require('../toon/toon-manager.js');
 
 // ============================================================================
 // Configuration
@@ -243,7 +244,7 @@ function loadMemory(root, memoryPath) {
 }
 
 /**
- * Save memory file with formatting
+ * Save memory file with formatting and TOON cache invalidation
  */
 function saveMemory(root, memoryPath, data) {
     const fullPath = path.join(root, memoryPath);
@@ -251,7 +252,8 @@ function saveMemory(root, memoryPath, data) {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(fullPath, JSON.stringify(data, null, 4), 'utf8');
+    // Use ToonManager to write JSON and invalidate TOON cache
+    ToonManager.write(fullPath, data, { pretty: true });
 }
 
 // ============================================================================

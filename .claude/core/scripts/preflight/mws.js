@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const ToonManager = require('../toon/toon-manager.js');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -60,10 +61,18 @@ function loadMemoryFile(filename) {
   }
 
   try {
-    const content = fs.readFileSync(filePath, 'utf8');
-    const data = JSON.parse(content);
+    // Use ToonManager for TOON-preferred reading with JSON fallback
+    const data = ToonManager.read(filePath);
+    const rawInfo = ToonManager.readRaw(filePath);
 
-    return { valid: true, data, size: content.length, path: filePath };
+    return {
+      valid: true,
+      data,
+      size: rawInfo.content.length,
+      format: rawInfo.format,
+      cached: rawInfo.cached,
+      path: filePath
+    };
   } catch (error) {
     return { valid: false, error: error.message, path: filePath };
   }

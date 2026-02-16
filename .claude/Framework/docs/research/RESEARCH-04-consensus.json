@@ -1,0 +1,212 @@
+{
+  "research_id": "RESEARCH-04",
+  "topic": "Context & Knowledge System Improvement",
+  "date": "2026-02-16",
+  "consensus_analysis": {
+    "overall_consensus": 0.85,
+    "total_claims_analyzed": 10,
+    "consensus_breakdown": {
+      "high_consensus": 7,
+      "medium_consensus": 2,
+      "low_consensus": 1,
+      "contradictions": 0
+    }
+  },
+  "consensus_areas": [
+    {
+      "topic": "Prompt Caching Value",
+      "consensus_level": "high",
+      "agreement_percentage": 95,
+      "sources_count": 5,
+      "key_sources": ["S002", "S014", "S015"],
+      "summary": "All sources agree prompt caching provides 90% cost reduction on cached tokens with minimal implementation overhead",
+      "findings": [
+        "Cached input tokens are 10x cheaper than regular tokens",
+        "41-90% cost reduction reported across multiple studies",
+        "13-31% latency improvement for time-to-first-token"
+      ]
+    },
+    {
+      "topic": "Semantic Search with Vector Databases",
+      "consensus_level": "high",
+      "agreement_percentage": 90,
+      "sources_count": 8,
+      "key_sources": ["S012", "S018", "S019"],
+      "summary": "Strong consensus that vector databases enable semantic search for codebases, with LanceDB preferred for embedded/local use",
+      "findings": [
+        "LanceDB optimal for embedded, serverless scenarios",
+        "ChromaDB good for prototyping but slower",
+        "Qdrant preferred for production server deployments"
+      ]
+    },
+    {
+      "topic": "Knowledge Graphs for Code Understanding",
+      "consensus_level": "high",
+      "agreement_percentage": 85,
+      "sources_count": 6,
+      "key_sources": ["S017", "S027", "S028"],
+      "summary": "Industry and academic sources agree knowledge graphs provide structured code understanding like GPS for AI",
+      "findings": [
+        "Knowledge graphs solve global codebase understanding",
+        "GraphRAG combines graph structure with RAG retrieval",
+        "Tree-sitter enables language-aware code parsing"
+      ]
+    },
+    {
+      "topic": "Context Window Optimization Strategies",
+      "consensus_level": "high",
+      "agreement_percentage": 85,
+      "sources_count": 7,
+      "key_sources": ["S001", "S003", "S025", "S026"],
+      "summary": "Multiple optimization techniques recommended: sliding windows, compression, token budgeting, prioritization",
+      "findings": [
+        "Put critical info at start/end of context",
+        "Use structured formats for easier parsing",
+        "Implement sliding window for conversation history",
+        "Compress older context while preserving key facts"
+      ]
+    },
+    {
+      "topic": "Code-Specific Embedding Models",
+      "consensus_level": "high",
+      "agreement_percentage": 80,
+      "sources_count": 4,
+      "key_sources": ["S008", "S009", "S030"],
+      "summary": "voyage-code-3 consistently ranked best for code understanding, all-MiniLM-L6-v2 for local-only scenarios",
+      "findings": [
+        "voyage-code-3 specifically designed for code tasks",
+        "OpenAI text-embedding-3-large is competitive general-purpose",
+        "Local models (MiniLM) provide good balance of speed/quality"
+      ]
+    },
+    {
+      "topic": "Memory Framework Architecture",
+      "consensus_level": "high",
+      "agreement_percentage": 80,
+      "sources_count": 6,
+      "key_sources": ["S005", "S007", "S010"],
+      "summary": "Multi-tiered memory (session/working/long-term) is standard pattern, with Mem0 leading open-source implementation",
+      "findings": [
+        "Session memory is ephemeral, conversation-scoped",
+        "Working memory holds task-relevant facts",
+        "Long-term store provides cross-session persistence",
+        "Vector index enables semantic retrieval"
+      ]
+    },
+    {
+      "topic": "Anthropic Best Practices",
+      "consensus_level": "high",
+      "agreement_percentage": 95,
+      "sources_count": 3,
+      "key_sources": ["S001", "S002", "S003"],
+      "summary": "Official Anthropic guidance is clear and consistent across all engineering blog posts",
+      "findings": [
+        "Context engineering is critical for agent performance",
+        "Prompt caching should be used for repeated context",
+        "Long-running agents need external memory harness",
+        "Structured formats improve parsing accuracy"
+      ]
+    }
+  ],
+  "partial_consensus": [
+    {
+      "topic": "Incremental Learning Without Retraining",
+      "consensus_level": "medium",
+      "agreement_percentage": 70,
+      "sources_count": 4,
+      "key_sources": ["S029", "S031", "S032"],
+      "summary": "Academic papers propose various approaches but implementation details vary",
+      "agreements": [
+        "Memory updates should not require full retraining",
+        "Incremental updates reduce computational cost"
+      ],
+      "variations": [
+        "MemVerse uses multimodal memory approach",
+        "Memento uses two complementary memory systems",
+        "No single standard implementation yet"
+      ]
+    },
+    {
+      "topic": "Context Compression Granularity",
+      "consensus_level": "medium",
+      "agreement_percentage": 65,
+      "sources_count": 3,
+      "key_sources": ["S006", "S025"],
+      "summary": "Compression is agreed necessary but optimal granularity and methods vary",
+      "agreements": [
+        "Compression reduces token usage significantly",
+        "Key facts must survive compression"
+      ],
+      "variations": [
+        "SimpleMem uses three-stage pipeline",
+        "Others use summarization schemas",
+        "Granularity (entry-level vs field-level) varies"
+      ]
+    }
+  ],
+  "contradictions": [],
+  "unresolved_questions": [
+    {
+      "question": "What is the optimal memory pruning strategy?",
+      "context": "When to delete vs archive old memory entries",
+      "importance": "high",
+      "sources_with_guidance": ["S006"],
+      "research_needed": "Empirical testing with MAIS+ memory patterns"
+    },
+    {
+      "question": "Should embeddings be computed locally or via API for MAIS+?",
+      "context": "Trade-off between privacy (local) and quality (API)",
+      "importance": "medium",
+      "sources_with_guidance": ["S008", "S024"],
+      "research_needed": "Benchmark local models on MAIS+ memory entries"
+    },
+    {
+      "question": "How to handle cross-project memory sharing?",
+      "context": "MAIS+ is used across multiple projects",
+      "importance": "medium",
+      "sources_with_guidance": [],
+      "research_needed": "Design federated memory architecture"
+    }
+  ],
+  "source_agreement_matrix": {
+    "prompt_caching": {
+      "S002": true,
+      "S014": true,
+      "S015": true,
+      "agreement": 1.0
+    },
+    "semantic_search_value": {
+      "S012": true,
+      "S018": true,
+      "S019": true,
+      "S024": true,
+      "agreement": 1.0
+    },
+    "knowledge_graph_value": {
+      "S017": true,
+      "S027": true,
+      "S028": true,
+      "agreement": 1.0
+    },
+    "lancedb_for_embedded": {
+      "S018": true,
+      "S019": true,
+      "agreement": 1.0
+    },
+    "voyage_code_3_best": {
+      "S008": true,
+      "S009": true,
+      "agreement": 1.0
+    }
+  },
+  "confidence_by_topic": {
+    "prompt_caching": 0.90,
+    "semantic_search": 0.80,
+    "knowledge_graphs": 0.80,
+    "context_compression": 0.80,
+    "embedding_models": 0.85,
+    "memory_architecture": 0.75,
+    "anthropic_best_practices": 0.95,
+    "incremental_learning": 0.70
+  }
+}

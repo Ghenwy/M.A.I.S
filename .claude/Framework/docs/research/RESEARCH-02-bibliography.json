@@ -1,0 +1,248 @@
+{
+  "research_id": "RESEARCH-02",
+  "generated": "2026-02-16T10:30:00.000Z",
+  "sources": [
+    {
+      "id": "S-001",
+      "title": "Server-Sent Events (SSE) vs WebSockets vs Long Polling: What's Best in 2025?",
+      "url": "https://dev.to/haraf/server-sent-events-sse-vs-websockets-vs-long-polling-whats-best-in-2025-5ep8",
+      "author": "Haraf",
+      "date": "2025-04-15",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.5,
+      "topics": ["real-time", "SSE", "WebSocket", "polling"]
+    },
+    {
+      "id": "S-002",
+      "title": "Polling vs Long Polling vs SSE vs WebSockets vs Webhooks",
+      "url": "https://blog.algomaster.io/p/polling-vs-long-polling-vs-sse-vs-websockets-webhooks",
+      "author": "AlgoMaster",
+      "date": "2026-02-10",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.0,
+      "topics": ["real-time", "SSE", "WebSocket", "webhooks"]
+    },
+    {
+      "id": "S-003",
+      "title": "WebSockets vs SSE vs Long Polling",
+      "url": "https://blog.openreplay.com/websockets-sse-long-polling/",
+      "author": "OpenReplay",
+      "date": "2025-10-20",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.0,
+      "topics": ["real-time", "SSE", "WebSocket", "polling"]
+    },
+    {
+      "id": "S-004",
+      "title": "State Management in 2025: When to Use Context, Redux, Zustand or Jotai",
+      "url": "https://dev.to/hijazi313/state-management-in-2025-when-to-use-context-redux-zustand-or-jotai-2d2k",
+      "author": "hijazi313",
+      "date": "2025-03-03",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 7.5,
+      "topics": ["state-management", "Redux", "Zustand", "React"]
+    },
+    {
+      "id": "S-005",
+      "title": "Why You Should Use Zustand Over Redux in 2025",
+      "url": "https://medium.com/@prashantkhatiwada554/why-you-should-use-zustand-over-redux-in-2025-with-real-code-examples-197b670c3f54",
+      "author": "Prashant Khatiwada",
+      "date": "2025-06-15",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 7.5,
+      "topics": ["state-management", "Zustand", "Redux"]
+    },
+    {
+      "id": "S-006",
+      "title": "On Agent Frameworks and Agent Observability",
+      "url": "https://blog.langchain.com/on-agent-frameworks-and-agent-observability/",
+      "author": "LangChain",
+      "date": "2026-02-13",
+      "tier": 1,
+      "type": "official_documentation",
+      "credibility_score": 9.5,
+      "topics": ["AI-agents", "observability", "tracing"]
+    },
+    {
+      "id": "S-007",
+      "title": "AI Agent Monitoring & Observability with Langfuse",
+      "url": "https://langfuse.com/blog/2024-07-ai-agent-observability-with-langfuse",
+      "author": "Langfuse",
+      "date": "2025-03-16",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.5,
+      "topics": ["AI-agents", "observability", "monitoring"]
+    },
+    {
+      "id": "S-008",
+      "title": "Top Tools for AI Agent Monitoring in 2025",
+      "url": "https://www.getmaxim.ai/articles/top-tools-for-ai-agent-monitoring-in-2025/",
+      "author": "Maxim AI",
+      "date": "2025-10-25",
+      "tier": 2,
+      "type": "industry_report",
+      "credibility_score": 8.0,
+      "topics": ["AI-agents", "monitoring", "tools"]
+    },
+    {
+      "id": "S-009",
+      "title": "Best React Chart Libraries in 2025",
+      "url": "https://blog.logrocket.com/best-react-chart-libraries-2025/",
+      "author": "LogRocket",
+      "date": "2025-01-15",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.0,
+      "topics": ["React", "charts", "visualization", "dashboards"]
+    },
+    {
+      "id": "S-010",
+      "title": "Top 5 React Chart Libraries",
+      "url": "https://www.syncfusion.com/blogs/post/top-5-react-chart-libraries",
+      "author": "Syncfusion",
+      "date": "2026-01-20",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.0,
+      "topics": ["React", "charts", "visualization"]
+    },
+    {
+      "id": "S-011",
+      "title": "Building Terminal Interfaces with Node.js",
+      "url": "https://blog.openreplay.com/building-terminal-interfaces-nodejs/",
+      "author": "OpenReplay",
+      "date": "2025-12-10",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.0,
+      "topics": ["TUI", "Node.js", "terminal", "Ink"]
+    },
+    {
+      "id": "S-012",
+      "title": "awesome-tuis: A curated list of terminal UI applications",
+      "url": "https://github.com/rothgar/awesome-tuis",
+      "author": "rothgar",
+      "date": "2025-12-01",
+      "tier": 3,
+      "type": "community_resource",
+      "credibility_score": 7.0,
+      "topics": ["TUI", "terminal", "dashboard"]
+    },
+    {
+      "id": "S-013",
+      "title": "Blessed - A curses-like library for Node.js",
+      "url": "https://github.com/chjj/blessed",
+      "author": "chjj",
+      "date": "2025-06-15",
+      "tier": 3,
+      "type": "open_source_library",
+      "credibility_score": 8.5,
+      "topics": ["TUI", "Node.js", "terminal", "blessed"]
+    },
+    {
+      "id": "S-014",
+      "title": "AI Agent Design Patterns",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns",
+      "author": "Microsoft Azure",
+      "date": "2025-09-01",
+      "tier": 1,
+      "type": "official_documentation",
+      "credibility_score": 9.5,
+      "topics": ["AI-agents", "orchestration", "patterns"]
+    },
+    {
+      "id": "S-015",
+      "title": "Observability Survey Report 2025",
+      "url": "https://grafana.com/observability-survey/2025/",
+      "author": "Grafana Labs",
+      "date": "2025-11-01",
+      "tier": 1,
+      "type": "industry_survey",
+      "credibility_score": 9.0,
+      "topics": ["observability", "Prometheus", "Grafana", "monitoring"]
+    },
+    {
+      "id": "S-016",
+      "title": "Full Stack Observability with Grafana, Prometheus, Loki, Tempo, and OpenTelemetry",
+      "url": "https://medium.com/@venkat65534/full-stack-observability-with-grafana-prometheus-loki-tempo-and-opentelemetry-90839113d17d",
+      "author": "Venkat",
+      "date": "2025-05-28",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 8.0,
+      "topics": ["observability", "Prometheus", "Grafana", "OpenTelemetry"]
+    },
+    {
+      "id": "S-017",
+      "title": "The Quiet Comeback of the TUI",
+      "url": "https://www.linkedin.com/pulse/quiet-comeback-tui-iwan-van-der-kleijn-wulrf",
+      "author": "Iwan van der Kleijn",
+      "date": "2025-10-15",
+      "tier": 3,
+      "type": "industry_article",
+      "credibility_score": 7.0,
+      "topics": ["TUI", "hybrid", "terminal"]
+    },
+    {
+      "id": "S-018",
+      "title": "R3BL Open Core - TUI Framework",
+      "url": "https://github.com/r3bl-org/r3bl-open-core",
+      "author": "r3bl-org",
+      "date": "2025-12-01",
+      "tier": 3,
+      "type": "open_source_library",
+      "credibility_score": 7.5,
+      "topics": ["TUI", "Rust", "framework", "hybrid"]
+    },
+    {
+      "id": "S-019",
+      "title": "Redux or Zustand in 2025 - what's your take?",
+      "url": "https://www.reddit.com/r/react/comments/1n86zfw/redux_or_zustand_in_2025_whats_yur_take/",
+      "author": "Reddit Community",
+      "date": "2025-09-04",
+      "tier": 3,
+      "type": "community_discussion",
+      "credibility_score": 6.5,
+      "topics": ["state-management", "Redux", "Zustand"]
+    },
+    {
+      "id": "S-020",
+      "title": "Agent Orchestration for API Driven Workflows",
+      "url": "https://boomi.com/blog/agent-orchestration-for-ai-workflows/",
+      "author": "Boomi",
+      "date": "2025-11-17",
+      "tier": 2,
+      "type": "technical_article",
+      "credibility_score": 7.5,
+      "topics": ["AI-agents", "orchestration", "workflows"]
+    }
+  ],
+  "statistics": {
+    "total_sources": 20,
+    "by_tier": {
+      "tier_1": 3,
+      "tier_2": 10,
+      "tier_3": 7
+    },
+    "by_type": {
+      "technical_article": 10,
+      "official_documentation": 2,
+      "open_source_library": 3,
+      "industry_survey": 1,
+      "community_resource": 2,
+      "community_discussion": 1,
+      "industry_article": 1
+    },
+    "date_range": {
+      "earliest": "2025-01-15",
+      "latest": "2026-02-13"
+    },
+    "average_credibility": 7.95
+  }
+}

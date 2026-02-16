@@ -77,8 +77,14 @@ MAIS+ Framework is ready for operation.
 ## Execution
 
 ```bash
+# 1. Install TOON sync dependencies (first time only)
+npm install @toon-format/toon glob
+
+# 2. Run framework initialization
 node .claude/core/scripts/setup/mais-start.js
 ```
+
+> **Note**: The TOON sync script requires `@toon-format/toon` and `glob` packages. Install them once per project.
 
 ---
 *MAIS+ Framework v9.9.1*

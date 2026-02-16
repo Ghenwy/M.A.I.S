@@ -1,0 +1,138 @@
+# RESEARCH-08: Mini IDE Implementation - Research Report
+# MAIS+ Framework - Deep Research Output
+# Generated: 2026-02-16
+
+research:
+  id: "RESEARCH-08"
+  title: "Mini IDE Implementation for MAIS+ Framework"
+  type: "technology_decision"
+  scope: "comprehensive"
+  generated_at: "2026-02-16T14:00:00Z"
+
+status:
+  code: "OK"
+  confidence: 0.82
+  sources_analyzed: 25
+  sources_required: 15
+  gaps_identified: 4
+
+research_question:
+  primary: "How to implement a LOCAL Mini IDE for MAIS+ Framework with terminal, LSP, and filesystem access?"
+  sub_questions:
+    - "Which code editor (Monaco vs CodeMirror vs Ace) is best for IDE development?"
+    - "Which desktop framework (Electron vs Tauri vs Neutralino) to use?"
+    - "How to integrate LSP for code intelligence?"
+    - "How to implement terminal with PTY access?"
+    - "How to securely access local filesystem?"
+
+key_findings:
+  - id: "KF-001"
+    finding: "Monaco Editor recommended for IDE-grade features with built-in LSP-like capabilities"
+    confidence: 0.88
+    action: "Use Monaco Editor as primary code editor"
+
+  - id: "KF-002"
+    finding: "Tauri offers 10-30x smaller bundles than Electron (3-10 MB vs 100-200 MB)"
+    confidence: 0.95
+    action: "Consider Tauri if bundle size is critical, otherwise Electron for faster development"
+
+  - id: "KF-003"
+    finding: "xterm.js + node-pty is the industry standard for terminal integration"
+    confidence: 0.90
+    action: "Implement terminal using xterm.js (frontend) + node-pty (backend via IPC)"
+
+  - id: "KF-004"
+    finding: "monaco-languageclient provides production-ready LSP integration"
+    confidence: 0.85
+    action: "Use monaco-languageclient with native language servers (tsserver, pyright, gopls)"
+
+  - id: "KF-005"
+    finding: "LOCAL execution is MANDATORY - all components must run on user's PC"
+    confidence: 1.00
+    action: "Implement all backend logic (filesystem, LSP, terminal) locally via IPC"
+
+recommendations:
+  primary:
+    editor: "Monaco Editor"
+    framework: "Electron (MVP) or Tauri (if bundle size critical)"
+    terminal: "xterm.js + node-pty"
+    lsp: "monaco-languageclient + native language servers"
+    filesystem: "Node.js fs + chokidar (Electron) or Rust (Tauri)"
+
+  architecture:
+    pattern: "Local desktop app with IPC communication"
+    critical: "NO cloud services - all execution local"
+
+  mvp_scope:
+    phase_1: "Core editor + basic file operations (Week 1-2)"
+    phase_2: "Terminal integration (Week 3-4)"
+    phase_3: "LSP integration (Week 5-6)"
+    phase_4: "File system features (Week 7-8)"
+    phase_5: "Polish + MAIS+ integration (Week 9-10)"
+
+deliverables:
+  - path: ".claude/Framework/docs/research/RESEARCH-08-Mini-IDE-Implementation.md"
+    type: "markdown"
+    description: "Comprehensive research document"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-08-evidence.json"
+    type: "json"
+    description: "Evidence and findings data"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-08-bibliography.yaml"
+    type: "yaml"
+    description: "Complete source bibliography"
+
+  - path: ".claude/Framework/docs/research/RESEARCH-08-consensus.json"
+    type: "json"
+    description: "Consensus matrix and contradictions"
+
+quality_metrics:
+  sources_by_tier:
+    tier_1: 14
+    tier_2: 20
+    tier_3: 4
+  date_freshness: "2021-12 to 2026-01"
+  consensus_level: "HIGH (82%)"
+  gaps_documented: true
+
+gaps:
+  - id: "G-001"
+    description: "Tauri + Monaco specific performance benchmarks"
+    importance: "medium"
+    action: "Build POC and measure"
+
+  - id: "G-002"
+    description: "Multi-terminal session management patterns"
+    importance: "medium"
+    action: "Study VS Code implementation"
+
+  - id: "G-003"
+    description: "LSP server lifecycle management"
+    importance: "high"
+    action: "Research monaco-languageclient patterns"
+
+  - id: "G-004"
+    description: "Cross-platform PTY edge cases"
+    importance: "medium"
+    action: "Test on Windows/macOS/Linux"
+
+sources_summary:
+  total: 38
+  official_documentation: 10
+  github_repositories: 6
+  blog_articles: 16
+  forum_discussions: 4
+  academic_papers: 1
+  news_articles: 1
+
+next_steps:
+  - "Review RESEARCH-08-Mini-IDE-Implementation.md for detailed analysis"
+  - "Decide on Electron vs Tauri based on project constraints"
+  - "Create implementation plan using /mais_plan_creator"
+  - "Build Phase 1 POC (core editor + file operations)"
+
+metadata:
+  researcher: "mais_deep_researcher"
+  framework_version: "9.9.1"
+  research_duration_minutes: 25

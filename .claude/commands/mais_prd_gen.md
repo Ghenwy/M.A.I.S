@@ -9,6 +9,19 @@ context: fork
 
 Generates implementation specs (PRD) from user requirements with scope-matrix integration, CleanCode rules, brainstorming enhancement, and learning from historical projects.
 
+## TOON Reading (Token Optimization)
+
+```
+TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
+  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
+  ELSE: READ {file}.json
+
+APPLIES TO:
+  - spec_plan.json -> spec_plan.toon (PRD output, 50-150KB)
+  - All historical PRDs for learning
+  - Evidence and research files
+```
+
 ## IA-First Contract
 
 ### Inputs

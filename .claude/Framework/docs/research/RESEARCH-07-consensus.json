@@ -1,0 +1,104 @@
+{
+  "research_id": "RESEARCH-07",
+  "topic": "RAG Graph Implementation for MAIS+ Framework",
+  "date": "2026-02-16",
+  "consensus_analysis": {
+    "high_consensus": [
+      {
+        "topic": "Graph RAG outperforms vector-only on multi-hop reasoning",
+        "agreement_percentage": 95,
+        "sources_count": 8,
+        "key_sources": ["S004", "S015", "S026"]
+      },
+      {
+        "topic": "Microsoft GraphRAG uses Leiden algorithm for community detection",
+        "agreement_percentage": 100,
+        "sources_count": 5,
+        "key_sources": ["S001", "S003", "S011"]
+      },
+      {
+        "topic": "LangGraph is an agent framework, not a graph database",
+        "agreement_percentage": 100,
+        "sources_count": 4,
+        "key_sources": ["S018", "S019"]
+      },
+      {
+        "topic": "LlamaIndex provides KnowledgeGraphIndex for graph RAG",
+        "agreement_percentage": 100,
+        "sources_count": 4,
+        "key_sources": ["S012", "S020"]
+      },
+      {
+        "topic": "Hybrid RAG (vector + graph) is best practice for 2025-2026",
+        "agreement_percentage": 90,
+        "sources_count": 6,
+        "key_sources": ["S014", "S033"]
+      },
+      {
+        "topic": "Memgraph is faster than Neo4j for real-time queries",
+        "agreement_percentage": 85,
+        "sources_count": 4,
+        "key_sources": ["S016", "S017"]
+      },
+      {
+        "topic": "Code knowledge graphs improve repository understanding",
+        "agreement_percentage": 85,
+        "sources_count": 5,
+        "key_sources": ["S029", "S030", "S010"]
+      },
+      {
+        "topic": "Two-phase extraction improves entity/relation accuracy",
+        "agreement_percentage": 85,
+        "sources_count": 3,
+        "key_sources": ["S036", "S039"]
+      }
+    ],
+    "medium_consensus": [
+      {
+        "topic": "Local LLMs reduce GraphRAG costs significantly",
+        "agreement_percentage": 75,
+        "sources_count": 3,
+        "key_sources": ["S025", "S026"],
+        "caveat": "Exact cost reduction varies by implementation"
+      },
+      {
+        "topic": "Neo4j better for enterprise, Memgraph for speed",
+        "agreement_percentage": 80,
+        "sources_count": 5,
+        "key_sources": ["S016", "S017"],
+        "caveat": "Use case dependent"
+      }
+    ],
+    "low_consensus": [],
+    "contradictions": [
+      {
+        "topic": "Graph indexing cost estimates",
+        "position_a": "~$33K for large datasets (original MS GraphRAG)",
+        "position_b": "Costs reduced 10-20x with 2025 optimizations",
+        "resolution": "Both are correct - original was expensive, optimizations exist",
+        "sources_a": ["S026"],
+        "sources_b": ["S026", "S025"]
+      }
+    ],
+    "unresolved": []
+  },
+  "confidence_scores": {
+    "overall": 0.85,
+    "by_topic": {
+      "architecture": 0.90,
+      "performance": 0.85,
+      "implementation": 0.85,
+      "integration": 0.80,
+      "cost": 0.75
+    }
+  },
+  "source_quality": {
+    "average_tier": 1.8,
+    "tier_distribution": {
+      "tier_1": 10,
+      "tier_2": 15,
+      "tier_3": 10,
+      "academic": 4
+    }
+  }
+}

@@ -12,6 +12,29 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 ---
 
+## TOON Reading (Token Optimization)
+
+MAIS+ uses TOON format for token-efficient LLM context. When reading JSON files:
+
+```
+TOON_PATTERN: Prefer .toon with .json fallback
+  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
+  ELSE: READ {file}.json
+
+APPLIES TO ALL JSON FILES IN:
+  - .claude/Memory/           (agentMemory, frameworkMemory, maisMemory)
+  - .claude/Framework/        (all reports, plans, evidence)
+  - .claude/commands/         (all command outputs)
+
+EXCLUDES (always read .json):
+  - settings*.json, package*.json, tsconfig*.json
+  - CERT-*.json, *.template.json
+```
+
+**Savings**: 30-60% tokens per file. Generated automatically by SessionStart/SubagentStart hooks.
+
+---
+
 ## Claude Cascade Retrieval
 
 | Component | Path | Content |

@@ -9,6 +9,19 @@ context: fork
 
 Automated fixing of issues from mais_analyst_debug. Prioritizes P0/P1. Loops until acceptable coverage.
 
+## TOON Reading (Token Optimization)
+
+```
+TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
+  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
+  ELSE: READ {file}.json
+
+APPLIES TO:
+  - analysis_report.json -> analysis_report.toon (input from analyst)
+  - fix_report.json -> fix_report.toon (output)
+  - All evidence files
+```
+
 ## IA-First Contract
 
 ### Inputs

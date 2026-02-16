@@ -1,0 +1,351 @@
+{
+  "research_id": "RESEARCH-08",
+  "topic": "Mini IDE Implementation for MAIS+ Framework",
+  "generated_at": "2026-02-16T14:00:00Z",
+  "confidence_score": 0.82,
+  "sources_count": 25,
+  "findings": [
+    {
+      "id": "F-001",
+      "category": "editor_comparison",
+      "finding": "Monaco Editor provides IDE-grade features with built-in LSP-like capabilities, recommended for desktop IDE development",
+      "confidence": 0.88,
+      "evidence": [
+        {
+          "source": "TypeFox/monaco-languageclient GitHub",
+          "url": "https://github.com/TypeFox/monaco-languageclient",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Monaco Language Client v10 - TypeFox Blog",
+          "url": "https://www.typefox.io/blog/monaco-languageclient-v10/",
+          "tier": 2,
+          "date": "2025-09"
+        },
+        {
+          "source": "Medium - Integrating LSP with Monaco",
+          "url": "https://medium.com/@zsheng/integrating-lsp-with-the-monaco-code-editor-b054e9b5421f",
+          "tier": 2,
+          "date": "2024-10"
+        },
+        {
+          "source": "Replit Blog - Comparing Code Editors",
+          "url": "https://blog.replit.com/code-editors",
+          "tier": 2,
+          "date": "2021-12"
+        }
+      ]
+    },
+    {
+      "id": "F-002",
+      "category": "editor_comparison",
+      "finding": "CodeMirror 6 offers modular architecture with official LSP client package released July 2025",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "source": "CodeMirror LSP Client Announcement",
+          "url": "https://discuss.codemirror.net/t/codemirror-lsp-client/9309",
+          "tier": 1,
+          "date": "2025-07"
+        },
+        {
+          "source": "CodeMirror 6 TypeScript Demo",
+          "url": "https://discuss.codemirror.net/t/show-and-tell-codemirror-lsp-client-with-patched-ts-language-server-running-in-web-workers/9337",
+          "tier": 2,
+          "date": "2025-07"
+        },
+        {
+          "source": "AgentHicks - CodeMirror vs Monaco Comparison",
+          "url": "https://agenthicks.com/research/codemirror-vs-monaco-editor-comparison",
+          "tier": 2,
+          "date": "2025-09"
+        }
+      ]
+    },
+    {
+      "id": "F-003",
+      "category": "framework_comparison",
+      "finding": "Tauri produces 10-30x smaller bundles than Electron (3-10 MB vs 100-200 MB)",
+      "confidence": 0.95,
+      "evidence": [
+        {
+          "source": "Tauri vs Electron 2025 - Codeology",
+          "url": "https://codeology.co.nz/articles/tauri-vs-electron-2025-desktop-development.html",
+          "tier": 2,
+          "date": "2025"
+        },
+        {
+          "source": "RaftLabs - Tauri vs Electron Comparison",
+          "url": "https://www.raftlabs.com/blog/tauri-vs-electron-pros-cons/",
+          "tier": 2,
+          "date": "2025-09"
+        },
+        {
+          "source": "OpenReplay - Comparing Electron and Tauri",
+          "url": "https://blog.openreplay.com/comparing-electron-tauri-desktop-applications/",
+          "tier": 2,
+          "date": "2025-12"
+        },
+        {
+          "source": "Medium - Why I Switched from Electron to Tauri",
+          "url": "https://medium.com/@bhagyarana80/why-i-switched-from-electron-to-tauri-for-a-10x-faster-desktop-app-a796fc337292",
+          "tier": 2,
+          "date": "2025-07"
+        }
+      ]
+    },
+    {
+      "id": "F-004",
+      "category": "terminal_integration",
+      "finding": "xterm.js + node-pty is the standard combination for terminal integration in Electron apps",
+      "confidence": 0.90,
+      "evidence": [
+        {
+          "source": "xterm.js Official",
+          "url": "http://xtermjs.org/",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "node-pty GitHub - Microsoft",
+          "url": "https://github.com/microsoft/node-pty",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Reddit - Multi-terminal IDE with Electron 28",
+          "url": "https://www.reddit.com/r/electronjs/comments/1r0olak/built_a_multiterminal_ide_with_electron_28/",
+          "tier": 3,
+          "date": "2025"
+        },
+        {
+          "source": "Medium - Electron Forge + node-pty",
+          "url": "https://medium.com/@thomasdeegan/electron-forge-node-pty-9dd18d948956",
+          "tier": 2,
+          "date": "2025-10"
+        }
+      ]
+    },
+    {
+      "id": "F-005",
+      "category": "lsp_integration",
+      "finding": "LSP integration via monaco-languageclient or native language servers (typescript-language-server, pyright, gopls)",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "source": "TypeScript Language Server GitHub",
+          "url": "https://github.com/typescript-language-server/typescript-language-server",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Pyright GitHub - Microsoft",
+          "url": "https://github.com/microsoft/pyright",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "gopls Official - Go Language Server",
+          "url": "https://go.dev/gopls/",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Medium - LSP Outside the Editor",
+          "url": "https://medium.com/@selfint/lsp-outside-the-editor-431f77a9a4be",
+          "tier": 2,
+          "date": "2025-02"
+        }
+      ]
+    },
+    {
+      "id": "F-006",
+      "category": "framework_comparison",
+      "finding": "Electron provides easier ecosystem and Node.js integration, Tauri offers better performance and security",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "source": "Electron Official Documentation",
+          "url": "https://electronjs.org/",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Tauri Official Documentation",
+          "url": "https://tauri.app/",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "VS Code Sandbox Blog",
+          "url": "https://code.visualstudio.com/blogs/2022/11/28/vscode-sandbox",
+          "tier": 1,
+          "date": "2022-11"
+        },
+        {
+          "source": "Peerlist - Tauri vs Electron Deep Comparison",
+          "url": "https://peerlist.io/jagss/articles/tauri-vs-electron-a-deep-technical-comparison",
+          "tier": 2,
+          "date": "2025-03"
+        }
+      ]
+    },
+    {
+      "id": "F-007",
+      "category": "filesystem",
+      "finding": "MCP (Model Context Protocol) emerging as 2025 standard for secure AI-to-filesystem connections",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "source": "MCP Architecture Documentation",
+          "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Linnify - MCP Complete 2025 Guide",
+          "url": "https://www.linnify.com/resources/model-context-protocol-mcp-complete-2025-guide-to-connecting-ai-with-real-world-data",
+          "tier": 2,
+          "date": "2025"
+        },
+        {
+          "source": "Knostic - AI Coding Agent Security",
+          "url": "https://www.knostic.ai/blog/ai-coding-agent-security",
+          "tier": 2,
+          "date": "2025"
+        }
+      ]
+    },
+    {
+      "id": "F-008",
+      "category": "framework_comparison",
+      "finding": "Neutralinojs is lightweight but has maturity issues and limited ecosystem for production IDE development",
+      "confidence": 0.80,
+      "evidence": [
+        {
+          "source": "Neutralinojs GitHub",
+          "url": "https://github.com/neutralinojs/neutralinojs",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "Reddit - Is Neutralinojs a Real Choice?",
+          "url": "https://www.reddit.com/r/node/comments/16oa06j/is_neutralinojs_a_real_choice_for_desktop_apps/",
+          "tier": 3,
+          "date": "2025"
+        }
+      ]
+    },
+    {
+      "id": "F-009",
+      "category": "architecture",
+      "finding": "Local IDE architecture requires IPC-based communication between UI (renderer/webview) and backend (main/Rust) for filesystem, LSP, and terminal",
+      "confidence": 0.90,
+      "evidence": [
+        {
+          "source": "VS Code Architecture Overview",
+          "url": "https://skywork.ai/skypage/en/VS-Code-Architecture-Overview/1977611814760935424",
+          "tier": 2,
+          "date": "2025-10"
+        },
+        {
+          "source": "Electron IPC Documentation",
+          "url": "https://electronjs.org/docs/latest/tutorial/ipc",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "LSP Architecture Overview - EPITA",
+          "url": "https://blog.gistre.epita.fr/posts/tristan.floch-2023-02-01-overview_of_the_language_server_protocol/",
+          "tier": 2,
+          "date": "2023-02"
+        }
+      ]
+    },
+    {
+      "id": "F-010",
+      "category": "architecture",
+      "finding": "Zed editor demonstrates Rust-native IDE architecture with GPUI for maximum performance",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "source": "Zed Official Site",
+          "url": "https://zed.dev/",
+          "tier": 1,
+          "date": "2025"
+        },
+        {
+          "source": "XDA Developers - Zed Speed Demon",
+          "url": "https://www.xda-developers.com/zed-editor-speed-comparison-vs-code/",
+          "tier": 2,
+          "date": "2026-01"
+        },
+        {
+          "source": "The New Stack - Zed on Windows",
+          "url": "https://thenewstack.io/fast-rust-based-zed-code-editor-finally-arrives-on-windows/",
+          "tier": 2,
+          "date": "2025-10"
+        }
+      ]
+    }
+  ],
+  "consensus_areas": [
+    {
+      "topic": "Monaco for IDE-grade features",
+      "consensus_level": "high",
+      "agreement_percentage": 88,
+      "sources_in_agreement": 7
+    },
+    {
+      "topic": "xterm.js + node-pty for terminal",
+      "consensus_level": "high",
+      "agreement_percentage": 90,
+      "sources_in_agreement": 7
+    },
+    {
+      "topic": "Tauri smaller bundles than Electron",
+      "consensus_level": "high",
+      "agreement_percentage": 95,
+      "sources_in_agreement": 12
+    },
+    {
+      "topic": "Electron better ecosystem",
+      "consensus_level": "high",
+      "agreement_percentage": 85,
+      "sources_in_agreement": 10
+    },
+    {
+      "topic": "Local execution mandatory",
+      "consensus_level": "high",
+      "agreement_percentage": 100,
+      "sources_in_agreement": 5
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G-001",
+      "description": "Tauri + Monaco specific performance benchmarks not available",
+      "importance": "medium",
+      "suggestion": "Build POC and measure performance metrics"
+    },
+    {
+      "id": "G-002",
+      "description": "Multi-terminal session management best practices underdocumented",
+      "importance": "medium",
+      "suggestion": "Study VS Code terminal implementation"
+    },
+    {
+      "id": "G-003",
+      "description": "LSP server lifecycle management patterns vary across implementations",
+      "importance": "high",
+      "suggestion": "Research monaco-languageclient patterns"
+    },
+    {
+      "id": "G-004",
+      "description": "Cross-platform PTY edge cases need testing",
+      "importance": "medium",
+      "suggestion": "Test on Windows/macOS/Linux"
+    }
+  ]
+}
