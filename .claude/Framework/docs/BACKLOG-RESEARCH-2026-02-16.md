@@ -158,39 +158,71 @@ Pensar implementaciones de un mini IDE. **Debe conectarse al LOCAL del PC** con 
 
 ---
 
-## 6. Desktop App Distribution
+## 6. Desktop App / Claude Code Wrapper Strategy
 
 ### Question
-Cómo distribuir el mini IDE como aplicación de escritorio multiplataforma (Windows, Linux, macOS).
+Research profundo sobre dos enfoques:
+1. **App de escritorio** (tipo Claude Desktop, Goose) que integra Claude Code
+2. **Wrapper sobre Claude/LLMs** (tipo Lovable) con UX propia donde el usuario NUNCA ve el modelo subyacente
 
 ### Research Required
-- [ ] Electron vs Tauri vs Neutralino (comparativa profunda)
-- [ ] Desktop app distribution methods
-- [ ] Auto-update mechanisms
-- [ ] Cross-platform considerations
-- [ ] Offline functionality requirements
-- [ ] Native filesystem access per platform
-- [ ] **WebOS packaging** (PWA + local server installer)
+- [ ] Claude Desktop architecture (how it works)
+- [ ] Goose and similar Claude Code integrators
+- [ ] Lovable.dev architecture (wrapper model)
+- [ ] API endpoint + API key direct integration
+- [ ] System prompts, pipelines, workflows abstraction
+- [ ] White-label LLM wrapper patterns
+- [ ] Electron vs Tauri for desktop
+- [ ] WebOS packaging (PWA + local server)
 
-### Paths to Evaluate
-1. **Electron**: Mature, large bundle (~150MB), full Node.js access, best ecosystem
-2. **Tauri**: Rust-based, small bundle (~10MB), modern, security-focused
-3. **Neutralino**: Lightweight (~5MB), limited features, fast startup
-4. **Custom WebView2 (Windows)**: Native, Windows-only, smallest footprint
-5. **WebOS Package**: PWA + local backend installer, cross-platform, browser-based UI
+### Enfoques a Evaluar
 
-### Key Decision Factors
-- Bundle size vs functionality
-- Development speed
-- Native API access
-- Update mechanism
-- MAIS+ integration complexity
-- **Claude Code integration** (terminal access critical)
+#### A. Desktop App Nativa (Claude Desktop style)
+- Integración directa con Claude Code CLI
+- Terminal integrada visible
+- Acceso a filesystem local
+- Ejemplos: Claude Desktop, Cursor, Goose
+- **Ventaja**: Experiencia nativa, offline capabilities
+- **Desventaja**: Más desarrollo, distribución más compleja
+
+#### B. Wrapper SaaS/Platform (Lovable style)
+- UI propia que oculta el modelo subyacente
+- System prompts + pipelines + workflows
+- Usuario solo ve "MAIS+ IDE"
+- Endpoint + API key configuration
+- Ejemplos: Lovable.dev, v0.dev, Bolt.new
+- **Ventaja**: UX controlada, más fácil de mantener
+- **Desventaja**: Dependencia de APIs, necesita conexión
+
+#### C. Híbrido (WebOS + Local)
+- Wrapper UI en browser
+- Backend local con Claude Code
+- Terminal en background (no visible)
+- Mejor de ambos mundos
+
+### Key Questions
+1. ¿Es mejor un wrapper sobre Claude Code o una app que lo integra?
+2. ¿Cómo hace Lovable para ocultar completamente el modelo?
+3. ¿Qué es más fácil de desarrollar y mantener?
+4. ¿Qué ofrece mejor UX para usuarios MAIS+?
+5. ¿Se puede combinar wrapper UX con acceso local?
+
+### Sources to Consult (MANDATORY)
+- Claude Desktop documentation/source
+- Goose documentation
+- Lovable.dev engineering blog
+- v0.dev architecture posts
+- Bolt.new technical breakdowns
+- Cursor architecture discussions
+- Reddit (r/LocalLLaMA, r/ClaudeAI)
+- StackOverflow (LLM wrapper patterns)
 
 ### Expected Output
-- Platform comparison matrix
-- Recommended approach with justification
-- Distribution strategy (installer, portable, app store)
+- Architecture comparison (3 enfoques)
+- Recommendation with justification
+- Proof of concept design
+- "Make vs Buy" analysis
+- Distribution strategy
 
 ---
 
