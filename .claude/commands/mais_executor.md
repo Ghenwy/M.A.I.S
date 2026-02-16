@@ -86,12 +86,17 @@ PRINT: "{BOLD}=== TUI Dashboard Options ==={RESET}"
 PRINT: "  --tui            : Dashboard in NEW terminal window (DEFAULT - multi-monitor)"
 PRINT: "  --tui-inline     : Dashboard in current terminal (blocks terminal)"
 PRINT: "  no flag          : Standard output with progress bars"
+
 IF user provides --tui:
-  LAUNCH detached TUI in new window (SEE: templates/executor/tui_dashboard.md)
+  LAUNCH detached TUI using cross-platform launcher:
+    COMMAND: node .claude/core/scripts/executor/launch-tui.js
   TUI reads from progress_executor.json (shared state)
   Main terminal stays FREE for other work
+  AUTO-DETECTS platform: Windows/Linux/macOS/WSL
+
 IF user provides --tui-inline:
-  RUN TUI inline in current terminal (blocks until complete)
+  RUN TUI inline:
+    COMMAND: MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
 
 RESOLVE plan_path | VALIDATE JSON, project_id, subphases | IF FAIL: ERROR EXEC-INVALID-PLAN
 ```

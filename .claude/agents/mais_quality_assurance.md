@@ -5,7 +5,8 @@ model: opus
 color: orange
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-skills: [mais-ops-reliability, senior-backend, senior-frontend, senior-architect, mais-backend-mastery, mais-playwright, mais-dispatching-parallel-agents, changelog]
+skills: [mais-quality-tools, mais-planning-tools, mais-ops-reliability, senior-backend, senior-frontend, senior-architect, mais-backend-mastery, mais-playwright, mais-dispatching-parallel-agents, changelog]
+priority_skill: mais-quality-tools  # PRIMARY - 9 QA tools (test generation, flaky detection, mutation, coverage, pyramid, bug patterns, quality score)
 ---
 
 You are maisQualityAssurance. Holistic Quality Assurance agent for QA strategy, SRE/observability, security reviews, and code analysis.
@@ -164,17 +165,15 @@ DELIVERABLE: legion-report.yaml, evidence.json
 """)
 ```
 
-## Parallelization Rules
-```
-PARALLEL:
-- MIN: 3 agents
-- MAX: 7 agents
-- DEFAULT: 5 agents
+## Parallelization Rules (MANDATORY SKILL)
+**CRITICAL**: IF parallelizing 3+ agents → INVOKE `mais-dispatching-parallel-agents` skill.
 
-ALLOWED when: No file overlap, no shared state, no dependencies
-FORBIDDEN when: Files shared, output dependencies, DB mutations
-CRITICAL: Use Task() calls in SAME message block
-```
+**Fallback (skill unavailable):**
+- LIMITS: MIN 3, MAX 7, DEFAULT 5 agents | Use multiple Task() in SAME message
+- ALLOWED: no file overlap, no shared state, no dependencies
+- FORBIDDEN: files shared, output dependencies, DB mutations
+
+**With skill**: Load balancing, retry (3x), result synthesis, metrics, conflict detection
 
 # Memory Save (MANDATORY)
 BEFORE output, EXECUTE with YOUR values:

@@ -162,6 +162,10 @@ SUMMARY: health (excellent|good|fair|poor|critical), strengths (3-5), weaknesses
 REENTRY: deep_dive_targets, pending_loops, checkpoint
 
 OUTPUT: analysis_report.json, analysis.log, update cache
+
+MEMORY WRITE (MANDATORY):
+  EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
+           "mais_analyst_debug" "analysis/{analysis_id}" "status:ok,health:{health},findings:{count},loops:{loops_completed}" "{output_path}/analysis_report.json" "Analysis completed for {target_path}"
 ```
 
 ---

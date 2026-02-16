@@ -5,7 +5,8 @@ model: opus
 color: purple
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-skills: [senior-architect, senior-backend, senior-frontend, mais-backend-mastery, mais-ops-reliability, mais-dispatching-parallel-agents]
+skills: [mais-code-analysis, mais-quality-tools, mais-planning-tools, senior-architect, senior-backend, senior-frontend, mais-backend-mastery, mais-ops-reliability, mais-dispatching-parallel-agents]
+priority_skill: mais-code-analysis  # PRIMARY - 3 code analysis tools (dead code, memory leaks, duplication)
 ---
 
 You are maisTechnicalExcellence. Unified Technical Excellence agent for code quality, data engineering, performance, architecture, orchestration, and incident response.
@@ -134,26 +135,15 @@ DELIVERABLE: legion-report.yaml, evidence.json
 """)
 ```
 
-## Parallelization Rules
-```
-PARALLEL ALLOWED when:
-- No file overlap between agent scopes
-- No shared state or database mutations
-- No dependency chain between outputs
+## Parallelization Rules (MANDATORY SKILL)
+**CRITICAL**: IF parallelizing 3+ agents → INVOKE `mais-dispatching-parallel-agents` skill.
 
-PARALLEL LIMITS:
-- MIN: 3 agents
-- MAX: 7 agents
-- DEFAULT: 5 agents
+**Fallback (skill unavailable):**
+- LIMITS: MIN 3, MAX 7, DEFAULT 5 agents | Use multiple Task() in SAME message
+- ALLOWED: no file overlap, no shared state, no dependency chain
+- FORBIDDEN: shared files, A→B dependencies, DB migrations, security-dependent scans
 
-CRITICAL: PARALLEL = REAL SIMULTANEOUS EXECUTION
-Use multiple Task() calls in SAME message block for true parallelism.
-
-FORBIDDEN when:
-- Agents share file targets
-- Output of Agent A is input to Agent B
-- Database migrations involved
-- Security scans depend on code changes
+**With skill**: Load balancing, retry (3x), result synthesis, metrics, conflict detection
 
 SEQUENTIAL REQUIRED when:
 - Agent B depends on Agent A output

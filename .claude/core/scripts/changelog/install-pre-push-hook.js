@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Install Changelog Auto-Commit Hook - MAIS+ Framework v3.0
+ * Install Changelog Auto-Commit Hook - MAIS+ Framework v3.1
  *
  * Automatically generates and commits changelog before push.
+ * CROSS-PLATFORM: Generates appropriate hook for Windows (.bat) and Unix (bash)
  *
  * Usage:
  *   node install-pre-push-hook.js         Install the hook
@@ -12,6 +13,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+
+// Cross-platform detection
+const isWindows = process.platform === 'win32';
 
 function getHookDir() {
   let current = process.cwd();
@@ -49,9 +53,39 @@ function installHook() {
     // Create hooks dir if needed
     fs.mkdirSync(hookDir, { recursive: true });
 
-    // Create pre-push hook
-    const hookContent = `#!/bin/bash
-# MAIS+ Changelog Auto-Commit Hook v3.0
+    // CROSS-PLATFORM: Generate appropriate hook
+    if (isWindows) {
+      // Windows: Create batch wrapper that calls node script
+      const batHookContent = `@echo off
+REM MAIS+ Changelog Auto-Commit Hook v3.1 (Windows)
+REM This is a cross-platform wrapper - actual logic in node
+
+node "${generateScriptPath}" --quiet --windows-hook
+if %ERRORLEVEL% NEQ 0 exit /b 0
+
+git diff --quiet "${changelogPath}"
+if %ERRORLEVEL% EQU 0 (
+    echo [MAIS+] No changelog changes detected
+    exit /b 0
+)
+
+echo.
+echo === CHANGELOG CHANGES ===
+git diff --stat "${changelogPath}"
+echo.
+
+REM For Windows, auto-commit without prompt (Git Bash handles prompts)
+git add "${changelogPath}"
+git commit -m "chore: update changelog [auto-generated]" -m "Co-Authored-By: MAIS+ Framework ^<noreply@mais.ai^>" 2>nul
+echo [MAIS+] Changelog committed (auto)
+exit /b 0
+`;
+      fs.writeFileSync(hookPath, batHookContent);
+      console.log('[OK] Changelog auto-commit hook installed! (Windows mode)');
+    } else {
+      // Unix/Linux/macOS: Create bash hook
+      const hookContent = `#!/bin/bash
+# MAIS+ Changelog Auto-Commit Hook v3.1 (Unix)
 
 # Get the current branch
 CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
@@ -95,23 +129,20 @@ fi
 
 exit 0
 `;
-
-    fs.writeFileSync(hookPath, hookContent, { mode: 0o755 });
-
-    // Make executable on Unix
-    if (process.platform !== 'win32') {
+      fs.writeFileSync(hookPath, hookContent, { mode: 0o755 });
       fs.chmodSync(hookPath, 0o755);
+      console.log('[OK] Changelog auto-commit hook installed! (Unix mode)');
     }
 
-    console.log('[OK] Changelog auto-commit hook installed!');
     console.log(`   Hook: ${hookPath}`);
     console.log('');
     console.log('What it does:');
     console.log('   1. Runs changelog generator before push');
     console.log('   2. Shows changelog changes');
-    console.log('   3. Prompts to commit changes (30s timeout, default: Y)');
+    console.log('   3. Auto-commits (Windows) or prompts (Unix)');
     console.log('');
     console.log('[TIP] Try: git push (hook will auto-run)');
+    console.log('[TIP] Windows users: Use Git Bash for interactive prompts');
 
     return 0;
   } catch (error) {

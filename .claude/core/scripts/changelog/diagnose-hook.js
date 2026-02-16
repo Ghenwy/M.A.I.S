@@ -1,13 +1,20 @@
 #!/usr/bin/env node
 /**
  * Hook Diagnostics - Troubleshoot why pre-push hook isn't running
+ *
+ * CROSS-PLATFORM: Works on Windows, Linux, macOS, WSL
  */
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
+// Cross-platform: use 'where' on Windows, 'which' on Unix
+const isWindows = process.platform === 'win32';
+const whichCmd = isWindows ? 'where' : 'which';
+
 console.log('\n=== HOOK DIAGNOSTICS ===\n');
+console.log(`Platform: ${process.platform} (${isWindows ? 'Windows' : 'Unix'})\n`);
 
 // 1. Check hook file
 const hookPath = path.join(process.cwd(), '.git', 'hooks', 'pre-push');
@@ -39,7 +46,7 @@ try {
 // 3. Check if Git is configured to run hooks
 console.log('\n3. Git Executable:');
 try {
-  const gitPath = execSync('where git', { encoding: 'utf8' }).trim().split('\n')[0];
+  const gitPath = execSync(`${whichCmd} git`, { encoding: 'utf8' }).trim().split('\n')[0];
   console.log(`   Git location: ${gitPath}`);
 } catch (e) {
   console.log('   Could not find git');
@@ -48,7 +55,7 @@ try {
 // 4. Check shell
 console.log('\n4. Shell Check:');
 try {
-  const bashPath = execSync('where bash', { encoding: 'utf8' }).trim();
+  const bashPath = execSync(`${whichCmd} bash`, { encoding: 'utf8' }).trim();
   console.log(`   Bash location: ${bashPath}`);
 } catch (e) {
   console.log('   Bash NOT found in PATH');
@@ -81,7 +88,12 @@ try {
 // 6. Recommendation
 console.log('\n=== RECOMMENDATION ===\n');
 
-const bashExists = execSync('where bash', { encoding: 'utf8' }).trim();
+let bashExists = '';
+try {
+  bashExists = execSync(`${whichCmd} bash`, { encoding: 'utf8' }).trim();
+} catch (e) {
+  bashExists = '';
+}
 
 if (!bashExists || bashExists.includes('not found')) {
   console.log('PROBLEM: Bash is not installed or not in PATH');

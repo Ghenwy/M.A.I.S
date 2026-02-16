@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-16 03:07 UTC                                                                    Total Commits: 55  
+|  Generated: 2026-02-16 03:23 UTC                                                                    Total Commits: 59  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 55 commits | 23 features | 3 fixes | Last: 16 feb 2026
+[R] 59 commits | 23 features | 3 fixes | Last: 16 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    55 commits  (7.9/day)
-|     Last 30d:   55 commits  (1.8/day)
-|     Last 90d:   55 commits  (0.6/day)
+|     Last 7d:    59 commits  (8.4/day)
+|     Last 30d:   59 commits  (2.0/day)
+|     Last 90d:   59 commits  (0.7/day)
 |
 +======================================================================================================================
 
@@ -67,12 +67,16 @@
 |   [b41d074a] 15/02 - refactor(commands): restructure command system and templates
 |   [48c8ea3b] 16/02 - refactor(agents): centralize error codes in single reference doc
 |
-|   [#] DOCS (4)
+|   [#] DOCS (8)
 |   ------------------------------------------------------------------------
 |   [815dd774] 12/02 - docs: add CLAUDE.md with framework architecture guide
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
 |   [5488b858] 15/02 - docs(changelog): update statistics and counts to reflect current repository state
+|   [dc6fa55a] 16/02 - docs(backlog): add comprehensive research backlog for v10.x roadmap
+|   [b47a35e8] 16/02 - docs(backlog): clarify mini IDE must be LOCAL PC, not web-based
+|   [f6a8006f] 16/02 - docs(backlog): add WebOS hybrid approach for mini IDE
+|   [59f96683] 16/02 - docs(backlog): expand Task 6 to Claude Code wrapper research
 |
 |   [~] CHORE (7)
 |   ------------------------------------------------------------------------
@@ -102,7 +106,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 109/1000
+|                                   Auto-generated from git log | Lines: 113/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

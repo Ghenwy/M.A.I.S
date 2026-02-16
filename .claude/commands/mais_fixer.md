@@ -57,12 +57,6 @@ MANDATORY:
   [ ] JSON validates against schema
   [ ] Backup created before modifications
   [ ] reentry_data populated for resume
-
-ERRORS:
-  FIXER-NO-INPUT: No analysis_report.json found
-  FIXER-INVALID-INPUT: analysis_report.json fails schema validation
-  FIXER-BACKUP-FAIL: Cannot create backup directory
-  FIXER-APPLY-FAIL: Fix cannot be applied (syntax error, conflict, or test failure)
 ```
 
 ---
@@ -106,159 +100,66 @@ INITIALIZE:
 
 ### F1: Critical Fixes (severity="critical")
 ```
-TARGET: All severity="critical" findings
+TARGET: All severity="critical" findings | RATE: 100%
 
-PATTERNS TO FIX:
+PATTERNS:
+  Security: secrets→env, SQLi→parameterized, CMDi→escape, XSS→sanitize, auth→add check
+  Bugs: null→check, leak→cleanup, race→sync
 
-  SECURITY CRITICAL:
-    - Hardcoded secrets → env variables
-    - SQL injection → parameterized queries
-    - Command injection → escaped/sanitized inputs
-    - Missing auth → add authentication check
-    - XSS → sanitize user input
-
-  BUGS CRITICAL:
-    - Null dereference → add null check
-    - Resource leak → add cleanup
-    - Race condition → add synchronization
-
-APPROACH:
-  1. FOR each critical finding:
-  2.   APPLY fix pattern
-  3.   VERIFY fix compiles/lints
-  4.   MARK status: applied|failed|blocked
-  5.   IF failed: log reason, add to fixes_remaining
-
-EXIT WHEN:
-  [ ] All critical findings processed
-  [ ] OR max failures reached (10 consecutive)
-  FAILURE COUNTER resets on: success, phase change, or finding type change
-
-TARGET: 100% fix rate for P0
+APPROACH: APPLY → VERIFY (lint/compile) → MARK (applied|failed|blocked)
+EXIT: all processed OR 10 consecutive failures (resets on success/phase change)
 ```
 
 ### F2: High Priority Fixes (severity="high")
 ```
-TARGET: All severity="high" findings
+TARGET: All severity="high" findings | RATE: >=90%
 
-PATTERNS TO FIX:
-
-  SECURITY HIGH:
-    - Weak crypto → use strong algorithms
-    - Missing validation → add input validation
-    - Insecure config → secure defaults
-
-  BUGS HIGH:
-    - Missing error handling → add try/catch
-    - Type errors → fix types
-    - Async errors → add await/handling
-    - Memory leaks → add cleanup
-
-  PERFORMANCE HIGH:
-    - O(n²) in critical path → optimize to O(n log n)
-    - N+1 queries → batch operations
-    - Missing cache → add caching
+PATTERNS:
+  Security: weak-crypto→strong, validation→add, config→secure
+  Bugs: error→try/catch, type→fix, async→await, leak→cleanup
+  Perf: O(n²)→O(n log n), N+1→batch, cache→add
 
 APPROACH: Same as F1
-
-TARGET: >= 90% fix rate for P1
 ```
 
 ### F3: Medium Priority Fixes (severity="medium")
 ```
-TARGET: severity="medium" findings (if --loops allows)
+TARGET: severity="medium" findings (if --loops allows) | RATE: >=70%
 
-PATTERNS TO FIX:
-
-  CODE SMELLS:
-    - Long function > 125 LOC → extract
-    - High complexity > 15 CCN → refactor
-    - Deep nesting > 5 → flatten
-    - Long param list > 5 → object param
-    - Duplication → extract function
-
-  PERFORMANCE MEDIUM:
-    - Missing memoization → add useMemo/useCallback
-    - Large bundle → code splitting
-    - Unoptimized images → compress
+PATTERNS:
+  Smells: long-func→extract, CCN>15→refactor, nesting→flatten, params→object, dup→extract
+  Perf: memoization→add, bundle→split, images→compress
 
 APPROACH: Same as F1, skip if risky
-
-TARGET: >= 70% fix rate for P2
 ```
 
 ### F4: Low Priority Fixes (severity="low")
 ```
-TARGET: severity="low" findings (if --loops allows)
+TARGET: severity="low" findings (if --loops allows) | RATE: >=50%
 
-PATTERNS TO FIX:
-
-  STYLE:
-    - Inconsistent naming → rename
-    - Missing docs → add JSDoc/pydoc
-    - Magic numbers → named constants
-    - Commented code → remove
+PATTERNS:
+  Style: naming→rename, docs→add, magic#→const, commented-code→remove
 
 APPROACH: Same as F1, skip if subjective
-
-TARGET: >= 50% fix rate for P3
 ```
 
 ### F5: Verification & Testing
 ```
-VERIFY each applied fix:
+AUTO: syntax | lint (eslint/ruff) | types (tsc/mypy) | tests
+MANUAL (if auto fails): diff review | manual test | behavior check
 
-  AUTOMATIC CHECKS:
-    - Syntax: file compiles/parses
-    - Lint: passes linter (eslint/ruff/pylint)
-    - Type: type checker passes (tsc/mypy)
-    - Tests: run affected tests
-
-  MANUAL CHECKS (if automated fails):
-    - Review diff
-    - Test manually
-    - Verify behavior unchanged (unless bug fix)
-
-MARK verification:
-  - passed: fix verified
-  - failed: fix needs revision
-  - warning: fix with caveats
-
-FAILED FIXES:
-  - Revert if unsafe
-  - OR mark as failed with reason
-  - ADD to fixes_remaining
+MARK: passed | failed | warning
+FAILED: revert if unsafe OR mark with reason + add to fixes_remaining
 ```
 
 ### F6: Metrics & Progress
 ```
-CALCULATE metrics:
+FIX RATE: overall = (fixed + remaining == 0) ? 100 : fixed/(fixed+remaining)*100
+BY_PRIORITY: {critical:%, high:%, medium:%, low:%}
+QUALITY: complexity_before/after, coverage_before/after, files_modified
+PROGRESS: fix_success (excellent|good|fair|poor), remaining_risk (low|high|critical)
 
-  FIX RATE:
-    IF (fixed + remaining) == 0:
-      overall = 100  # No findings = 100% coverage
-    ELSE:
-      overall = fixed / (fixed + remaining) * 100
-    by_priority = { critical: X%, high: Y%, medium: Z%, low: W% }
-
-  CODE QUALITY:
-    - complexity_before vs complexity_after
-    - coverage_before vs coverage_after (if tests available)
-    - files_modified, lines_changed
-
-  TEST RESULTS:
-    - tests_run, tests_passed
-    - new_tests_added (for bug fixes)
-
-DETERMINE progress:
-  - fix_success = excellent|good|fair|poor
-  - remaining_risk = low|medium|high|critical
-  - critical_resolved, high_resolved counts
-
-CHECK exit criteria:
-  - severity="critical": 100% fixed or blocked
-  - severity="high": >= 90% fixed or blocked
-  - Overall acceptable coverage reached
+CHECK: critical=100%, high>=90%, overall OK
 ```
 
 ### F7: Synthesis & Reentry
@@ -280,6 +181,10 @@ OUTPUT:
   - Write fix.log (detailed execution log)
   - Update cache for incremental fixing
 
+MEMORY WRITE (MANDATORY):
+  EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
+           "mais_fixer" "fixer/{fix_id}" "status:ok,fixed:{fixed_count},remaining:{remaining_count},rate:{fix_rate}%" "{output_path}/fix_report.json" "Fix session completed"
+
 LOOP DECISION:
   IF --loops not exhausted AND critical_fixes_remaining:
     SUGGEST reentry with same analysis
@@ -291,102 +196,92 @@ LOOP DECISION:
 
 ## Loop & Reentry
 
-### Loops (--loops=N, default 3)
 ```
-PURPOSE: Iterative fixing with verification
+LOOPS (--loops=N, default 3):
+  Loop 1: Fix P0, P1 (mandatory) | Loop 2+: Remaining + P2 attempts
+  EXIT: max loops | coverage OK | no fixable findings
 
-Loop 1: Fix P0, P1 (mandatory)
-Loop 2: Fix remaining P0, P1, attempt P2
-Loop 3+: Fix remaining, address failed fixes
-
-EXIT WHEN:
-  - Max loops reached
-  - OR acceptable coverage achieved
-  - OR no more fixable findings
-
-TRACK: metadata.loops_completed
-```
-
-### Reentry (--reentry)
-```
-PURPOSE: Resume from previous fix session
-
-BEHAVIOR:
-  1. LOAD previous fix_report.json
-  2. LOAD reentry_data
-  3. RETRY failed_fixes with different approach
-  4. FIX pending_fixes
-  5. VERIFY previous fixes still valid
-
-USE CASES:
-  - Previous session had failures
-  - Code changed after fixes
-  - User wants deeper coverage
-
-TRACK: metadata.reentry_count++
+REENTRY (--reentry):
+  LOAD fix_report.json -> RETRY failed -> FIX pending -> VERIFY previous
+  TRACK: metadata.loops_completed, metadata.reentry_count++
 ```
 
 ---
 
-## Fix Patterns by Type
+## Error Codes
 
-### Bug Fixes
-```
-Null dereference: Add optional chaining or null checks
-Missing error: Add try/catch or error handling
-Type error: Fix type annotation
-Async error: Add await or Promise handling
-Resource leak: Add cleanup in finally/destructor
-```
+| Code | Condition | Action |
+|------|-----------|--------|
+| FIXER-NO-INPUT | No analysis_report.json found | Run mais_analyst_debug first |
+| FIXER-INVALID-INPUT | analysis_report.json fails schema validation | Re-run analysis or check JSON |
+| FIXER-BACKUP-FAIL | Cannot create backup directory | Check permissions |
+| FIXER-BACKUP-EXISTS | Backup already exists | Move/delete or use --force-backup |
+| FIXER-APPLY-FAIL | Fix cannot be applied (syntax/conflict/test failure) | Review finding, manual fix needed |
+| FIXER-NO-ANALYSIS | Auto-detect found no analysis | Specify path explicitly |
+| FIXER-VERIFICATION-FAIL | Fix applied but verification failed | Revert, try alternative approach |
 
-### Security Fixes
-```
-Hardcoded secret: Move to environment variable
-SQL injection: Use parameterized query
-XSS: Sanitize user input
-Command injection: Escape/validate input
-Missing auth: Add authentication check
-Weak crypto: Use strong algorithm (AES-256, SHA-256)
-```
+---
 
-### Performance Fixes
-```
-O(n²): Optimize algorithm, add caching
-N+1 query: Batch operations, add eager loading
-Missing memoization: Add useMemo/useCallback
-Large bundle: Code splitting, lazy loading
-Unoptimized: Compress images, minify
-```
+## Output Format
 
-### Code Smell Fixes
 ```
-Long function: Extract to smaller functions
-High complexity: Extract methods, simplify logic
-Deep nesting: Flatten with early returns
-Long params: Use object parameter
-Duplication: Extract to function/class
+========================================
+MAIS+ Fixer - COMPLETED
+========================================
+Fix ID: {fix_id} | Source: {analysis_id} | Priority: {priority}
+Critical: {crit_fixed}/{crit_total} | High: {high_fixed}/{high_total}
+Medium: {med_fixed}/{med_total} | Low: {low_fixed}/{low_total}
+Overall: {overall_rate}% | Risk: {remaining_risk} | Level: {success_level}
+Backup: .claude/Framework/commands/mais_fixer/{fix_id}/backup/
+Output: .claude/Framework/commands/mais_fixer/{fix_id}/fix_report.json
+========================================
+MAIS+ Command finished successfully.
+========================================
 ```
 
 ---
 
-## Exit Criteria
+## DoD (Hard)
 
 ```
-COMPLETED WHEN:
-  [ ] F0-F7 executed or skipped with reason
-  [ ] severity="critical": 100% fixed or blocked
-  [ ] severity="high": >= 90% fixed or blocked
-  [ ] All applied fixes verified
-  [ ] fix_report.json written
-  [ ] Backup created
+PRE-CONDITIONS:
+[ ] rules.md leido
+[ ] CLAUDE.md leido
+[ ] cleanCode/{stack}.yaml cargado
+[ ] analysis_report.json localizado y cargado
 
-ACCEPTABLE COVERAGE:
-  - Critical (severity="critical"): 100% fixed
-  - High (severity="high"): >= 90% fixed
-  - Medium (severity="medium"): >= 70% fixed (if loops allow)
-  - Low (severity="low"): >= 50% fixed (if loops allow)
+EXECUTION:
+[ ] F0-F7 ejecutados o saltados con razon documentada
+[ ] fix_id generado: FIX-{project_hash}-{NNNN}
+[ ] Backup creado ANTES de modificaciones
+
+FIX COVERAGE:
+[ ] severity="critical": 100% fixed o blocked con razon
+[ ] severity="high": >= 90% fixed o blocked
+[ ] severity="medium": >= 70% fixed (si loops permiten)
+[ ] severity="low": >= 50% fixed (si loops permiten)
+
+VERIFICATION:
+[ ] Todos los fixes aplicados verificados (lint/test/manual)
+[ ] No regresiones introducidas
+[ ] fix_report.json valido contra schema
+
+OUTPUT FILES:
+[ ] fix_report.json existe y parsea como JSON valido
+[ ] fix.log existe con registro de ejecucion
+[ ] backup/ contiene archivos modificados
+[ ] reentry_data poblado
+
+VERIFICATION COMMANDS:
+  jq '.metadata.fix_id' .claude/Framework/commands/mais_fixer/*/fix_report.json
+  jq '.metrics.overall_rate' .claude/Framework/commands/mais_fixer/*/fix_report.json
+  jq '.fixes_applied | length' .claude/Framework/commands/mais_fixer/*/fix_report.json
+  ls .claude/Framework/commands/mais_fixer/*/backup/
+
+MEMORY:
+[ ] agentMemory.json actualizado (memory-bank-writer.js ejecutado)
 ```
 
 ---
 
-*MAIS+ v9.9.1 | Fixer v1.0*
+*MAIS+ Framework v9.9.1 | Fixer v1.0*

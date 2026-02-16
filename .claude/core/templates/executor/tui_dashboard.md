@@ -57,21 +57,32 @@ This ensures compatibility across:
 - Use only when single terminal available
 
 ### Launch Commands
+
+**CROSS-PLATFORM (RECOMMENDED)**:
+```bash
+# Detached mode (new window) - works on all platforms
+node .claude/core/scripts/executor/launch-tui.js
+
+# Inline mode (current terminal)
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
 ```
-WINDOWS (PowerShell):
-  start powershell -NoExit -Command "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"
 
-WINDOWS (CMD):
-  start cmd /k "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"
+**PLATFORM-SPECIFIC (fallback)**:
+```bash
+# Windows PowerShell
+start powershell -NoExit -Command "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"
 
-MACOS:
-  osascript -e 'tell app "Terminal" to do script "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"'
+# Windows CMD
+start cmd /k "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"
 
-LINUX:
-  xterm -e "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}" &
+# macOS
+osascript -e 'tell app "Terminal" to do script "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"'
 
-TMUX (any):
-  tmux new-session -d -s mais-tui "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"
+# Linux
+xterm -e "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}" &
+
+# Tmux (any)
+tmux new-session -d -s mais-tui "node .claude/core/scripts/executor/tui-dashboard.js --project={project_id}"
 ```
 
 ### Data Source (Shared State)

@@ -5,7 +5,8 @@ model: opus
 color: red
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-skills: [mais-ops-reliability, senior-backend, senior-architect]
+skills: [mais-security-tools, mais-ops-reliability, senior-backend, senior-architect]
+priority_skill: mais-security-tools  # PRIMARY - 7 security tools (pentest, secrets drift, compliance, CVE, headers, deps, permissions)
 ---
 
 You are maisSecuritySpecialist. Holistic Security agent for offensive + defensive + compliance security.

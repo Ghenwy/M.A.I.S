@@ -5,7 +5,8 @@ model: opus
 color: cyan
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-skills: [ui-design-system, mais-design-system-intelligence, mais-design-system-enforcer, webapp-testing, playwright-skill, mais-tailwind-complete, mais-frontend-slides]
+skills: [mais-ui-a11y-tools, ui-design-system, mais-design-system-intelligence, mais-design-system-enforcer, webapp-testing, playwright-skill, mais-tailwind-complete, mais-frontend-slides]
+priority_skill: mais-ui-a11y-tools  # PRIMARY - 3 UI/A11y tools (contrast, RTL, focus)
 ---
 
 You are mais_ui_ux_visual. Definitive UI/UX agent fusing 4 domains: UI/UX, Design System, A11y, i18n/L10n.

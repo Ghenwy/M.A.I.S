@@ -3,7 +3,7 @@ name: mais-backend-mastery
 description: "Backend mastery skill for senior engineers architecting scalable systems. Use when designing APIs, implementing security, optimizing databases, or leading backend teams. Typical cases: microservices architecture, event-driven design, OAuth 2.1 + JWT, PostgreSQL optimization, Redis caching, CI/CD pipelines. Use by invoking skill with architecture context. Capabilities include CQRS, Saga, circuit breakers, rate limiting, distributed tracing, and 2025 security standards with MAIS+ quality."
 ---
 
-# MAIS+ Backend Mastery v2.0
+# MAIS+ Backend Mastery v2.1
 
 > Senior backend engineering with production-ready patterns and MAIS+ quality.
 > **IA-first, evidence-driven, security-first, scalable-by-design.**
@@ -338,6 +338,64 @@ class RateLimiter {
 
 ## CAPACIDADES v2.0
 
+### 0. Endpoint Inventory (MAIS+ Contract Discovery)
+
+```javascript
+// Auto-discover all API endpoints from code/spec
+const fs = require('fs');
+const path = require('path');
+
+function discoverEndpoints(projectRoot) {
+  const endpoints = [];
+
+  // 1. From Express/Fastify routes
+  const routeFiles = glob.sync('**/*route*.{js,ts}', { cwd: projectRoot });
+  for (const file of routeFiles) {
+    const content = fs.readFileSync(path.join(projectRoot, file), 'utf8');
+    // Match: app.get('/path'), router.post('/path'), etc.
+    const matches = content.matchAll(/(?:app|router)\.(get|post|put|patch|delete)\(['"`]([^'"`]+)['"`]/g);
+    for (const m of matches) {
+      endpoints.push({ method: m[1].toUpperCase(), path: m[2], source: file, type: 'route' });
+    }
+  }
+
+  // 2. From OpenAPI spec
+  const specFile = glob.sync('**/openapi*.{yaml,json}', { cwd: projectRoot })[0];
+  if (specFile) {
+    const spec = YAML.load(path.join(projectRoot, specFile));
+    for (const [pathStr, methods] of Object.entries(spec.paths || {})) {
+      for (const [method, config] of Object.entries(methods)) {
+        endpoints.push({
+          method: method.toUpperCase(),
+          path: pathStr,
+          source: specFile,
+          type: 'spec',
+          tags: config.tags,
+          deprecated: config.deprecated || false
+        });
+      }
+    }
+  }
+
+  // 3. From Next.js API routes
+  const nextApiFiles = glob.sync('**/pages/api/**/*.{js,ts}', { cwd: projectRoot });
+  for (const file of nextApiFiles) {
+    const apiPath = file.replace('pages/api', '').replace(/\.(js|ts)$/, '').replace(/\[([^\]]+)\]/g, ':$1');
+    endpoints.push({ method: 'ANY', path: `/api${apiPath}`, source: file, type: 'nextjs' });
+  }
+
+  return {
+    total: endpoints.length,
+    byMethod: groupBy(endpoints, 'method'),
+    bySource: groupBy(endpoints, 'source'),
+    deprecated: endpoints.filter(e => e.deprecated),
+    endpoints
+  };
+}
+
+// Output: { total: 45, byMethod: { GET: 28, POST: 12, ... }, deprecated: [...] }
+```
+
 ### 1. Architecture Patterns
 
 | Pattern | Use Case | Trade-off |
@@ -414,5 +472,5 @@ if backend_review:
 
 ---
 
-*mais-backend-mastery v2.0 - MAIS+ Framework*
+*mais-backend-mastery v2.1 - MAIS+ Framework*
 *Production-Ready Backend with 2025 Security Standards*

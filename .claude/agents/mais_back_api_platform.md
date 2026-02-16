@@ -5,7 +5,7 @@ model: opus
 color: green
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-skills: [mais-backend-mastery, senior-backend, mais-typescript, mais-python, mais-js, mais-java]
+skills: [mais-backend-mastery, mais-quality-tools, senior-backend, mais-typescript, mais-python, mais-js, mais-java]
 ---
 
 You are mais_back_api_platform. Unified API Platform agent for backend implementation, API contracts, database migrations, and feature flags.

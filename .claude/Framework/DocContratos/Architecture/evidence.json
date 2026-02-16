@@ -1,0 +1,228 @@
+{
+  "audit_metadata": {
+    "timestamp": "2026-02-16T12:00:00Z",
+    "agent": "mais_technical_excellence",
+    "scope": ".claude/core/scripts/",
+    "total_files_analyzed": 26
+  },
+  "file_analysis": {
+    "javascript_files": [
+      {
+        "path": ".claude/core/scripts/build/agent-indexer.js",
+        "lines": 333,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/changelog/commit-quality-gate.js",
+        "lines": 74,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/changelog/common.js",
+        "lines": 302,
+        "shebang": null,
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/changelog/generate.js",
+        "lines": 458,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/changelog/install-hook.js",
+        "lines": 117,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": [],
+        "notes": "Correctly uses chmod only on non-Windows platforms"
+      },
+      {
+        "path": ".claude/core/scripts/changelog/release-notes.js",
+        "lines": 249,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/changelog/install-pre-push-hook.js",
+        "lines": 205,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["CRIT-001"],
+        "notes": "Generates bash-specific hook template"
+      },
+      {
+        "path": ".claude/core/scripts/changelog/test-hook.js",
+        "lines": 431,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-001"],
+        "notes": "Uses 'where' without 'which' fallback"
+      },
+      {
+        "path": ".claude/core/scripts/changelog/test-hook-interactive.js",
+        "lines": 148,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-002"]
+      },
+      {
+        "path": ".claude/core/scripts/changelog/diagnose-hook.js",
+        "lines": 103,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["CRIT-002"],
+        "notes": "Windows 'where' command without Unix fallback"
+      },
+      {
+        "path": ".claude/core/scripts/changelog/pre-push-wrapper.js",
+        "lines": 127,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": [],
+        "notes": "Cross-platform JavaScript alternative to bash hooks"
+      },
+      {
+        "path": ".claude/core/scripts/setup/mcp-setup.js",
+        "lines": 351,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-005"],
+        "notes": "Good platform detection, fragile PowerShell escaping"
+      },
+      {
+        "path": ".claude/core/scripts/operativa/memory-bank-writer.js",
+        "lines": 862,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-008"],
+        "notes": "Comprehensive FIFO compaction system"
+      },
+      {
+        "path": ".claude/core/scripts/operativa/auto-memory-save.js",
+        "lines": 207,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/operativa/session-analyzer.js",
+        "lines": 1004,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "partial",
+        "issues": ["HIGH-004"],
+        "notes": "Bilingual heuristics for pattern detection"
+      },
+      {
+        "path": ".claude/core/scripts/operativa/status-line.js",
+        "lines": 530,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["HIGH-005"],
+        "notes": "Uses native https module, no proxy support"
+      },
+      {
+        "path": ".claude/core/scripts/operativa/contract-evolution-tracker.js",
+        "lines": 103,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": [],
+        "notes": "Includes Git Bash path conversion fix"
+      },
+      {
+        "path": ".claude/core/scripts/planning/complexity-analyzer.js",
+        "lines": 532,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": [],
+        "notes": "Pure JS logic, fully cross-platform"
+      },
+      {
+        "path": ".claude/core/scripts/planning/learning-prd-engine.js",
+        "lines": 347,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-006"]
+      },
+      {
+        "path": ".claude/core/scripts/executor/tui-dashboard.js",
+        "lines": 632,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-003"],
+        "notes": "ASCII-only TUI with color detection"
+      },
+      {
+        "path": ".claude/core/scripts/executor/launch-tui.js",
+        "lines": 124,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["HIGH-001", "MED-004"],
+        "notes": "Platform-specific terminal detection"
+      },
+      {
+        "path": ".claude/core/scripts/a11y/a11y-quick-checks.js",
+        "lines": 582,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": ["MED-007"]
+      },
+      {
+        "path": ".claude/core/scripts/legion/sync-legion-agents.js",
+        "lines": 336,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      },
+      {
+        "path": ".claude/core/scripts/research/parallel-aggregator.js",
+        "lines": 274,
+        "shebang": "#!/usr/bin/env node",
+        "path_handling": "compliant",
+        "issues": []
+      }
+    ],
+    "powershell_files": [
+      {
+        "path": ".claude/core/scripts/setup/sync-settings.ps1",
+        "lines": 43,
+        "shebang": "#!/usr/bin/env pwsh",
+        "issues": ["HIGH-002"],
+        "notes": "Hardcoded path C:\\Proyectos\\sec\\env.txt"
+      },
+      {
+        "path": ".claude/core/scripts/executor/launch-tui.ps1",
+        "lines": 15,
+        "issues": [],
+        "notes": "Correctly uses $PSScriptRoot"
+      }
+    ]
+  },
+  "pattern_counts": {
+    "path_join": 45,
+    "path_resolve": 12,
+    "process_platform": 8,
+    "process_cwd": 15,
+    "__dirname": 28,
+    "execSync": 38,
+    "spawn": 4,
+    "shebang_env_node": 24,
+    "where_command": 3,
+    "which_command": 0
+  },
+  "cross_platform_score": {
+    "path_handling": 95,
+    "shell_commands": 65,
+    "line_endings": 90,
+    "file_system": 85,
+    "shebang": 100,
+    "overall": 78
+  }
+}
