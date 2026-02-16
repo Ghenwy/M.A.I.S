@@ -341,15 +341,70 @@ function parseArgs() {
   return params;
 }
 
+/**
+ * Parsea YAML frontmatter de markdown
+ * Formato esperado:
+ * ---
+ * gates:
+ *   GATE_INIT:
+ *     command: npm install
+ *     expected: exit_code=0
+ *     timeout_sec: 120
+ * ---
+ */
+function parseYAMLFrontmatter(content) {
+  const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
+  if (!frontmatterMatch) return null;
+
+  const yaml = frontmatterMatch[1];
+  const result = {};
+
+  // Parser YAML simplificado (solo estructuras basicas)
+  const lines = yaml.split('\n');
+  let currentKey = null;
+  let currentGate = null;
+
+  for (const line of lines) {
+    const indent = line.search(/\S/);
+    const trimmed = line.trim();
+
+    if (trimmed.startsWith('gates:')) {
+      currentKey = 'gates';
+      result.gates = {};
+    } else if (currentKey === 'gates' && indent === 2 && trimmed.endsWith(':')) {
+      // Gate name (ej: "GATE_INIT:")
+      const gateName = trimmed.replace(':', '');
+      currentGate = gateName;
+      result.gates[gateName] = {};
+    } else if (currentGate && indent === 4) {
+      // Gate property (ej: "command: npm install")
+      const [key, ...valueParts] = trimmed.split(':');
+      const value = valueParts.join(':').trim();
+      result.gates[currentGate][key.trim()] = isNaN(value) ? value : parseInt(value);
+    }
+  }
+
+  return result;
+}
+
 function loadGates(planPath) {
   const content = fs.readFileSync(planPath, 'utf8');
+
+  // JSON format
   if (planPath.endsWith('.json')) {
     const plan = JSON.parse(content);
     const gates = [];
     function search(obj, prefix = '') {
       if (!obj || typeof obj !== 'object') return;
       if (obj.command && obj.expected) {
-        gates.push({ name: obj.name || prefix, command: obj.command, expected: obj.expected, timeout_sec: obj.timeout_sec || 60, retry: obj.retry || 0, artifacts: obj.artifacts || [] });
+        gates.push({
+          name: obj.name || prefix,
+          command: obj.command,
+          expected: obj.expected,
+          timeout_sec: obj.timeout_sec || 60,
+          retry: obj.retry || 0,
+          artifacts: obj.artifacts || []
+        });
         return;
       }
       for (const [k, v] of Object.entries(obj)) search(v, prefix ? `${prefix}.${k}` : k);
@@ -357,10 +412,25 @@ function loadGates(planPath) {
     search(plan);
     return gates;
   }
-  // Markdown parser (simplified)
+
+  // YAML frontmatter format (preferred)
+  const frontmatter = parseYAMLFrontmatter(content);
+  if (frontmatter?.gates) {
+    return Object.entries(frontmatter.gates).map(([name, gate]) => ({
+      name: name.replace('GATE_', ''),
+      command: gate.command,
+      expected: gate.expected || 'exit_code=0',
+      timeout_sec: gate.timeout_sec || 60,
+      retry: gate.retry || 0,
+      artifacts: gate.artifacts || []
+    }));
+  }
+
+  // Legacy Markdown parser (fallback)
   const gates = [];
   const lines = content.split('\n');
   let currentGate = null;
+
   for (const line of lines) {
     const match = line.match(/^###\s+GATE_(\w+)/);
     if (match) {
@@ -381,26 +451,148 @@ function loadGates(planPath) {
   return gates;
 }
 
+/**
+ * Parsea expresion expected y valida contra output
+ * Soporta: exit_code=0, coverage>=40, exit_code=0 AND coverage>=40
+ */
+function parseExpected(expected) {
+  if (!expected) return { type: 'simple', conditions: [] };
+
+  const conditions = [];
+  const parts = expected.split(/\s+AND\s+/i);
+
+  for (const part of parts) {
+    const trimmed = part.trim();
+    // Pattern: field operator value
+    const match = trimmed.match(/^(\w+)\s*(>=|<=|==|=|!=|>|<)\s*(.+)$/);
+    if (match) {
+      conditions.push({
+        field: match[1],
+        operator: match[2],
+        value: match[3].replace(/['"]/g, '')
+      });
+    }
+  }
+
+  return { type: conditions.length > 1 ? 'compound' : 'simple', conditions };
+}
+
+/**
+ * Evalua condiciones expected contra resultado de ejecucion
+ */
+function validateExpected(output, exitCode, expected) {
+  const parsed = parseExpected(expected);
+  if (parsed.conditions.length === 0) return true;
+
+  for (const cond of parsed.conditions) {
+    let actualValue;
+
+    // Determinar valor actual
+    if (cond.field === 'exit_code') {
+      actualValue = exitCode;
+    } else {
+      // Buscar en output (formato: "coverage: 45%" o JSON)
+      const numMatch = output.match(new RegExp(`${cond.field}[\\s:]+(\\d+(?:\\.\\d+)?)`, 'i'));
+      if (numMatch) {
+        actualValue = parseFloat(numMatch[1]);
+      } else {
+        // Intentar parsear como JSON
+        try {
+          const json = JSON.parse(output);
+          actualValue = json[cond.field];
+        } catch (e) {
+          actualValue = null;
+        }
+      }
+    }
+
+    // Evaluar condicion
+    const expectedValue = isNaN(cond.value) ? cond.value : parseFloat(cond.value);
+    let conditionMet = false;
+
+    switch (cond.operator) {
+      case '=':
+      case '==':
+        conditionMet = actualValue == expectedValue;
+        break;
+      case '!=':
+        conditionMet = actualValue != expectedValue;
+        break;
+      case '>=':
+        conditionMet = actualValue >= expectedValue;
+        break;
+      case '<=':
+        conditionMet = actualValue <= expectedValue;
+        break;
+      case '>':
+        conditionMet = actualValue > expectedValue;
+        break;
+      case '<':
+        conditionMet = actualValue < expectedValue;
+        break;
+    }
+
+    if (!conditionMet) {
+      return { valid: false, failedCondition: cond, actualValue };
+    }
+  }
+
+  return { valid: true };
+}
+
 function executeGate(gate) {
-  const result = { name: gate.name, status: 'PENDING', output: '', error: null, duration_ms: 0 };
+  const result = { name: gate.name, status: 'PENDING', output: '', error: null, duration_ms: 0, validation: null };
   if (!gate.command) { result.status = 'SKIPPED'; return result; }
-  
+
   const start = Date.now();
   const maxAttempts = gate.retry + 1;
-  
+  let lastExitCode = 0;
+  let lastOutput = '';
+
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      result.output = execSync(gate.command, { encoding: 'utf8', timeout: gate.timeout_sec * 1000 });
+      lastOutput = execSync(gate.command, { encoding: 'utf8', timeout: gate.timeout_sec * 1000 });
+      lastExitCode = 0;
+      result.output = lastOutput;
       result.duration_ms = Date.now() - start;
-      result.status = 'PASS';
+
+      // Validar expected si existe
+      if (gate.expected) {
+        const validation = validateExpected(lastOutput, lastExitCode, gate.expected);
+        result.validation = validation;
+        if (validation.valid) {
+          result.status = 'PASS';
+        } else {
+          result.status = 'FAIL';
+          result.error = `Condition failed: ${validation.failedCondition.field} ${validation.failedCondition.operator} ${validation.failedCondition.value} (got: ${validation.actualValue})`;
+          if (attempt < maxAttempts - 1) continue;
+        }
+      } else {
+        result.status = 'PASS';
+      }
       return result;
     } catch (e) {
       result.duration_ms = Date.now() - start;
+      lastExitCode = e.status || 1;
+      lastOutput = e.stdout || e.message;
+      result.output = lastOutput;
+
       if (e.status === null || e.errno === 'ENOENT') {
         result.status = 'ENV_ERROR';
         result.error = e.message;
         return result;
       }
+
+      // Incluso con exit code != 0, validar expected
+      if (gate.expected) {
+        const validation = validateExpected(lastOutput, lastExitCode, gate.expected);
+        result.validation = validation;
+        if (validation.valid) {
+          result.status = 'PASS';
+          return result;
+        }
+      }
+
       if (attempt < maxAttempts - 1) continue;
       result.status = 'FAIL';
       result.error = e.stderr || e.message;
@@ -713,6 +905,74 @@ if (newStatus === 'completed') {
   execSync('node .claude/core/scripts/learning/evidence-collector.js', { stdio: 'inherit' });
 }
 ```
+
+### Paso 5.4: Bootstrap con Datos Sinteticos (IMPORTANTE)
+
+**Problema**: El learning system no funciona hasta tener 10+ sesiones con time_actual.
+
+**Solucion**: Bootstrap con datos sinteticos de alta calidad basados en benchmarks reales.
+
+**Crear**: `patio/bootstrap-learning-data.json` (ya existe - 15 proyectos sinteticos calibrados)
+
+**Cargar bootstrap en evidence-collector**:
+
+```javascript
+// Agregar al inicio de evidence-collector.js
+const BOOTSTRAP_PATH = 'patio/bootstrap-learning-data.json';
+
+function loadBootstrapData() {
+  if (!fs.existsSync(BOOTSTRAP_PATH)) return [];
+  const bootstrap = JSON.parse(fs.readFileSync(BOOTSTRAP_PATH, 'utf8'));
+  return bootstrap.synthetic_projects.map(p => ({
+    id: p.id,
+    scope: p.scope,
+    time_estimated: p.time_estimated_hours,
+    time_actual: p.time_actual_hours,
+    variance: p.variance,
+    date: bootstrap.meta.created,
+    source: 'bootstrap',
+    tags: p.tags
+  }));
+}
+
+function main() {
+  console.log('MAIS+ Evidence Collector\n');
+
+  // Cargar datos reales
+  const memory = loadMemory();
+  const realProjects = extractProjects(memory);
+  console.log(`Found ${realProjects.length} real projects`);
+
+  // Cargar bootstrap si hay pocos datos reales
+  let projects = realProjects;
+  if (realProjects.length < 10) {
+    const bootstrap = loadBootstrapData();
+    projects = [...bootstrap, ...realProjects];
+    console.log(`+ ${bootstrap.length} bootstrap projects (total: ${projects.length})`);
+  }
+
+  if (projects.length === 0) { console.log('No data'); return; }
+
+  const adjustments = calculateAdjustments(projects);
+  saveLearning(projects, adjustments);
+  console.log('\n' + generateReport(adjustments));
+}
+```
+
+**Calibracion de Bootstrap**:
+| Scope | Base Hours | Variance Promedio | Confianza |
+|-------|------------|-------------------|-----------|
+| PoC | 2.5h | 1.18 | 85% |
+| MVP | 5.0h | 1.03 | 80% |
+| MVP+ | 8.3h -> 9.0h | 1.09 | 75% |
+| Production | 20.0h | 1.01 | 70% |
+| Enterprise | 50.0h | 1.03 | 65% |
+
+**Ajustes por Tag** (ya en bootstrap-learning-data.json):
+- `auth`: -10% (librerias maduras)
+- `integration`: +22% (APIs externas impredecibles)
+- `compliance`: +16% (requisitos adicionales)
+- `event-sourcing`: +40% (learning curve alto)
 
 ---
 

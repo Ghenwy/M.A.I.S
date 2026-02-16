@@ -170,26 +170,73 @@ function generateCascadePrompt(trigger_type, user_input = '') {
   return prompt;
 }
 
+/**
+ * Detecta escenario usando weighted pattern matching
+ * Mas robusto que keyword matching simple
+ */
 function detectScenario(trigger_type, user_input) {
+  // Exact matches por trigger (priority: HIGH)
   if (trigger_type === 'tool_call:Task') return 'agent_execution';
   if (trigger_type === 'tool_call:Skill') return 'skill_invocation';
-  if (user_input?.startsWith('/mais_')) return 'command_execution';
-  
-  const keywords = {
-    'agent': 'agent_execution',
-    'command': 'command_execution',
-    'skill': 'skill_invocation',
-    'test': 'testing',
-    'debug': 'debugging'
-  };
-  
-  for (const [keyword, scenario] of Object.entries(keywords)) {
-    if (user_input?.toLowerCase().includes(keyword)) {
-      return scenario;
+  if (user_input?.match(/^\/mais_\w+/)) return 'command_execution';
+
+  // Weighted pattern matching
+  const patterns = [
+    // Agent patterns (weight: 15)
+    { regex: /\b(launch|dispatch|spawn|execute)\s+(agent|subagent)\b/i, scenario: 'agent_execution', weight: 15 },
+    { regex: /\b(mais_\w+)\s+agent\b/i, scenario: 'agent_execution', weight: 15 },
+    { regex: /\bTask\s+tool\b/i, scenario: 'agent_execution', weight: 12 },
+
+    // Command patterns (weight: 12)
+    { regex: /\b\/mais_\w+\b/i, scenario: 'command_execution', weight: 12 },
+    { regex: /\b(execute|run)\s+(plan|prd|executor)\b/i, scenario: 'command_execution', weight: 10 },
+    { regex: /\b(workflow|pipeline)\b/i, scenario: 'command_execution', weight: 8 },
+
+    // Skill patterns (weight: 10)
+    { regex: /\buse\s+(skill|mais-\w+)\b/i, scenario: 'skill_invocation', weight: 10 },
+    { regex: /\b(invoke|call)\s+skill\b/i, scenario: 'skill_invocation', weight: 10 },
+
+    // Testing patterns (weight: 8)
+    { regex: /\b(test|testing|e2e|unit|spec)\b/i, scenario: 'testing', weight: 8 },
+    { regex: /\b(quality|qa|gate)\s*(check|validate|run)?\b/i, scenario: 'testing', weight: 7 },
+
+    // Debug patterns (weight: 6)
+    { regex: /\b(debug|fix|error|exception|traceback)\b/i, scenario: 'debugging', weight: 6 },
+    { regex: /\b(analyze|investigate)\s+(issue|bug|error)\b/i, scenario: 'debugging', weight: 7 },
+
+    // Frontend patterns (weight: 5)
+    { regex: /\b(react|vue|component|ui|ux|css|tailwind)\b/i, scenario: 'skill_invocation', weight: 5 },
+
+    // Backend patterns (weight: 5)
+    { regex: /\b(api|backend|database|server|endpoint)\b/i, scenario: 'skill_invocation', weight: 5 }
+  ];
+
+  const input = user_input?.toLowerCase() || '';
+  const scores = {};
+
+  for (const pattern of patterns) {
+    if (pattern.regex.test(input)) {
+      scores[pattern.scenario] = (scores[pattern.scenario] || 0) + pattern.weight;
     }
   }
-  
-  return 'session_start';
+
+  // Encontrar scenario con mayor score
+  let maxScore = 0;
+  let detectedScenario = 'session_start';
+
+  for (const [scenario, score] of Object.entries(scores)) {
+    if (score > maxScore) {
+      maxScore = score;
+      detectedScenario = scenario;
+    }
+  }
+
+  // Threshold: si no hay match significativo, default a session_start
+  if (maxScore < 5) {
+    return 'session_start';
+  }
+
+  return detectedScenario;
 }
 
 module.exports = { generateCascadePrompt, detectScenario };
@@ -238,11 +285,21 @@ module.exports = { generateCascadePrompt, detectScenario };
 // .claude/core/context/cascade-cache.js
 
 class PersistentCascadeCache {
-  constructor() {
+  constructor(options = {}) {
     this.cache_file = '.claude/Framework/cache/cascade-cache.json';
+    // TTL configurable por tipo de contexto (en ms)
+    this.ttl_config = {
+      default: options.defaultTTL || 24 * 60 * 60 * 1000,  // 24 horas default
+      session_start: 4 * 60 * 60 * 1000,   // 4 horas - cambia poco
+      agent_execution: 12 * 60 * 60 * 1000, // 12 horas
+      command_execution: 6 * 60 * 60 * 1000, // 6 horas
+      skill_invocation: 48 * 60 * 60 * 1000, // 48 horas - skills son estables
+      debugging: 2 * 60 * 60 * 1000,        // 2 horas - contexto cambia rapido
+      testing: 8 * 60 * 60 * 1000           // 8 horas
+    };
     this.cache = this.load();
   }
-  
+
   load() {
     const fs = require('fs');
     if (fs.existsSync(this.cache_file)) {
@@ -254,54 +311,99 @@ class PersistentCascadeCache {
     }
     return {};
   }
-  
+
   save() {
     const fs = require('fs');
     const path = require('path');
     const cache_dir = path.dirname(this.cache_file);
-    
+
     if (!fs.existsSync(cache_dir)) {
       fs.mkdirSync(cache_dir, {recursive: true});
     }
     fs.writeFileSync(this.cache_file, JSON.stringify(this.cache, null, 2));
   }
-  
-  get(key) {
+
+  get(key, scenario = 'default') {
     const entry = this.cache[key];
     if (!entry) return null;
-    
-    // TTL: 24 horas
-    if (Date.now() - entry.timestamp > 86400000) {
+
+    // Usar TTL especifico del escenario o default
+    const ttl = this.ttl_config[scenario] || this.ttl_config.default;
+
+    if (Date.now() - entry.timestamp > ttl) {
       delete this.cache[key];
       this.save();
       return null;
     }
-    
+
     entry.hits++;
     entry.last_access = Date.now();
     this.save();
-    
+
     return entry.context;
   }
-  
-  set(key, context) {
+
+  set(key, context, scenario = 'default') {
+    const ttl = this.ttl_config[scenario] || this.ttl_config.default;
     this.cache[key] = {
       context: context,
       timestamp: Date.now(),
+      ttl: ttl,
+      scenario: scenario,
       hits: 0,
       last_access: Date.now()
     };
     this.save();
   }
-  
+
+  // Invalida cache por scenario o pattern
+  invalidate(options = {}) {
+    const { scenario, pattern, olderThan } = options;
+    let invalidated = 0;
+
+    for (const [key, entry] of Object.entries(this.cache)) {
+      let shouldDelete = false;
+
+      if (scenario && entry.scenario === scenario) {
+        shouldDelete = true;
+      }
+      if (pattern && key.includes(pattern)) {
+        shouldDelete = true;
+      }
+      if (olderThan && Date.now() - entry.timestamp > olderThan) {
+        shouldDelete = true;
+      }
+
+      if (shouldDelete) {
+        delete this.cache[key];
+        invalidated++;
+      }
+    }
+
+    if (invalidated > 0) {
+      this.save();
+    }
+    return invalidated;
+  }
+
   getStats() {
     const entries = Object.values(this.cache);
+    const byScenario = {};
+
+    for (const entry of entries) {
+      const scenario = entry.scenario || 'unknown';
+      byScenario[scenario] = (byScenario[scenario] || 0) + 1;
+    }
+
     return {
       size: Object.keys(this.cache).length,
       totalHits: entries.reduce((sum, e) => sum + (e.hits || 0), 0),
+      byScenario,
       entries: entries.map(e => ({
+        scenario: e.scenario,
         hits: e.hits || 0,
-        age: Math.floor((Date.now() - e.timestamp) / 1000) + 's'
+        age: Math.floor((Date.now() - e.timestamp) / 1000) + 's',
+        ttl_remaining: Math.floor((e.ttl - (Date.now() - e.timestamp)) / 1000) + 's'
       }))
     };
   }
