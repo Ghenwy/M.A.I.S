@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias de Temas - Comunidad MAIS+</title>
+    <style>
+        :root {
+            --primary-50: #F4FBEE;
+            --primary-100: #E8F5E0;
+            --primary-200: #D3EBC3;
+            --primary-400: #8FD066;
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+            --secondary-100: #E6F3FA;
+            --secondary-200: #CCE7F6;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-600: #757575;
+            --neutral-800: #424242;
+            --neutral-900: #212121;
+            --mkt-cta: var(--primary-500);
+            --mkt-cta-hover: var(--primary-600);
+            --mkt-link: var(--secondary-500);
+            --mkt-bg: var(--neutral-0);
+            --mkt-bg-alt: var(--neutral-50);
+            --mkt-surface: var(--neutral-0);
+            --mkt-surface-soft: var(--neutral-100);
+            --mkt-border: var(--neutral-200);
+            --mkt-text-main: var(--neutral-900);
+            --mkt-text-soft: var(--neutral-800);
+            --mkt-text-mute: var(--neutral-600);
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 2rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--mkt-bg); color: var(--mkt-text-main); line-height: 1.6; }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: var(--neutral-0); padding: var(--space-sm) var(--space-md); z-index: 1000; text-decoration: none; border-radius: var(--radius-md); }
+        .skip-link:focus { top: var(--space-md); left: var(--space-md); }
+        :focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: none; border-radius: var(--radius-md); font-size: var(--text-base); font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+        .btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-secondary { background: transparent; color: var(--mkt-link); border: 2px solid var(--mkt-link); }
+        .btn-secondary:hover { background: var(--secondary-100); }
+        .card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); }
+
+        /* HEADER */
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); position: sticky; top: 0; z-index: 100; }
+        .header__container { max-width: 1280px; margin: 0 auto; padding: var(--space-md) var(--space-lg); display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); }
+        .header__logo { font-size: var(--text-xl); font-weight: 700; color: var(--mkt-text-main); text-decoration: none; }
+        .header__nav { display: flex; gap: var(--space-lg); }
+        .header__nav a { color: var(--mkt-text-soft); text-decoration: none; font-weight: 500; }
+        .header__nav a:hover, .header__nav a[aria-current="page"] { color: var(--mkt-link); }
+        .header__search { display: flex; align-items: center; gap: var(--space-sm); background: var(--mkt-surface-soft); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); flex: 1; max-width: 400px; }
+        .header__search input { border: none; background: transparent; flex: 1; font-size: var(--text-base); }
+        .header__search input:focus { outline: none; }
+        .header__search label { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+
+        /* HERO */
+        .hero { background: linear-gradient(135deg, var(--mkt-bg) 0%, var(--secondary-100) 50%, var(--primary-100) 100%); padding: var(--space-3xl) var(--space-lg); text-align: center; }
+        .hero__title { font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-md); }
+        .hero__subtitle { font-size: var(--text-lg); color: var(--mkt-text-soft); margin-bottom: var(--space-xl); max-width: 600px; margin-left: auto; margin-right: auto; }
+        .hero__stats { display: flex; justify-content: center; gap: var(--space-2xl); flex-wrap: wrap; }
+        .hero__stat { text-align: center; }
+        .hero__stat-value { font-size: var(--text-2xl); font-weight: 700; color: var(--mkt-cta); }
+        .hero__stat-label { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+        /* MAIN */
+        .main { max-width: 1280px; margin: 0 auto; padding: var(--space-xl) var(--space-lg); }
+
+        /* SEARCH BAR */
+        .search-section { margin-bottom: var(--space-2xl); }
+        .search-box { display: flex; gap: var(--space-md); max-width: 600px; margin: 0 auto; }
+        .search-box__input { flex: 1; padding: var(--space-md); border: 2px solid var(--mkt-border); border-radius: var(--radius-lg); font-size: var(--text-base); }
+        .search-box__input:focus { outline: none; border-color: var(--mkt-cta); }
+
+        /* CATEGORY GRID - SIGNATURE COMPONENT */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .category-card {
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+        .category-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+        .category-card__header { display: flex; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md); }
+        .category-card__icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .category-card__icon--frontend { background: linear-gradient(135deg, #61DAFB, #3178C6); }
+        .category-card__icon--backend { background: linear-gradient(135deg, #68A063, #3C873A); }
+        .category-card__icon--devops { background: linear-gradient(135deg, #0db7ed, #2496ED); }
+        .category-card__icon--data { background: linear-gradient(135deg, #FF6B6B, #EE5A24); }
+        .category-card__icon--mobile { background: linear-gradient(135deg, #A4C639, #7CB342); }
+        .category-card__icon--ai { background: linear-gradient(135deg, #8B5CF6, #6366F1); }
+        .category-card__icon--security { background: linear-gradient(135deg, #EF4444, #DC2626); }
+        .category-card__icon--architecture { background: linear-gradient(135deg, #F59E0B, #D97706); }
+
+        .category-card__title { font-size: var(--text-xl); font-weight: 600; color: var(--mkt-text-main); }
+        .category-card__description { font-size: var(--text-sm); color: var(--mkt-text-soft); margin-bottom: var(--space-md); flex: 1; }
+        .category-card__meta { display: flex; gap: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--mkt-border); font-size: var(--text-sm); color: var(--mkt-text-mute); }
+        .category-card__meta-item { display: flex; align-items: center; gap: var(--space-xs); }
+
+        /* SUBCATEGORY TAGS */
+        .category-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
+        .category-card__tag { padding: 2px 8px; background: var(--mkt-surface-soft); border-radius: var(--radius-sm); font-size: var(--text-xs); color: var(--mkt-text-soft); }
+
+        /* FEATURED SECTION */
+        .featured-section { margin: var(--space-2xl) 0; }
+        .featured-section__title { font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-lg); text-align: center; }
+
+        /* BREADCRUMB NAV */
+        .breadcrumb { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xl); font-size: var(--text-sm); }
+        .breadcrumb a { color: var(--mkt-link); text-decoration: none; }
+        .breadcrumb a:hover { text-decoration: underline; }
+        .breadcrumb span { color: var(--mkt-text-mute); }
+
+        /* CTA */
+        .cta { background: linear-gradient(135deg, var(--primary-100) 0%, var(--secondary-100) 100%); padding: var(--space-3xl) var(--space-lg); text-align: center; }
+        .cta__title { font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-md); }
+        .cta__text { font-size: var(--text-lg); color: var(--mkt-text-soft); margin-bottom: var(--space-xl); max-width: 600px; margin-left: auto; margin-right: auto; }
+        .cta__buttons { display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap; }
+
+        /* FOOTER */
+        .footer { background: var(--neutral-900); color: var(--neutral-50); padding: var(--space-2xl) var(--space-lg); }
+        .footer__container { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-xl); }
+        .footer__section-title { font-weight: 600; margin-bottom: var(--space-md); color: var(--neutral-0); }
+        .footer__links { list-style: none; display: flex; flex-direction: column; gap: var(--space-sm); }
+        .footer__links a { color: var(--neutral-300); text-decoration: none; font-size: var(--text-sm); }
+        .footer__links a:hover { color: var(--primary-400); }
+        .footer__bottom { max-width: 1280px; margin: 0 auto; padding-top: var(--space-xl); margin-top: var(--space-xl); border-top: 1px solid var(--neutral-700); text-align: center; font-size: var(--text-sm); color: var(--neutral-600); }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: var(--space-3xl); color: var(--mkt-text-mute); }
+        .empty-state__icon { font-size: 3rem; margin-bottom: var(--space-md); }
+        .empty-state__title { font-size: var(--text-xl); font-weight: 600; margin-bottom: var(--space-sm); color: var(--mkt-text-soft); }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <div class="header__container">
+            <a href="#" class="header__logo">Categorias MAIS+</a>
+            <div class="header__search">
+                <label for="search-input">Buscar categorias</label>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                <input type="search" id="search-input" placeholder="Buscar temas y categorias...">
+            </div>
+            <nav class="header__nav" role="navigation" aria-label="Navegacion principal">
+                <a href="#">Inicio</a>
+                <a href="#" aria-current="page">Categorias</a>
+                <a href="#">Populares</a>
+                <a href="#">Nuevos</a>
+            </nav>
+            <a href="#" class="btn btn-primary">Crear Tema</a>
+        </div>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__container">
+            <h1 id="hero-title" class="hero__title">Categorias de Temas</h1>
+            <p class="hero__subtitle">Explora contenido organizado por areas de conocimiento. Encuentra exactamente lo que buscas o descubre nuevos temas.</p>
+            <div class="hero__stats">
+                <div class="hero__stat">
+                    <div class="hero__stat-value">24</div>
+                    <div class="hero__stat-label">Categorias</div>
+                </div>
+                <div class="hero__stat">
+                    <div class="hero__stat-value">8,234</div>
+                    <div class="hero__stat-label">Temas</div>
+                </div>
+                <div class="hero__stat">
+                    <div class="hero__stat-value">45,678</div>
+                    <div class="hero__stat-label">Respuestas</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main id="main-content" class="main" role="main">
+        <nav class="breadcrumb" aria-label="Migas de pan">
+            <a href="#">Inicio</a>
+            <span>/</span>
+            <span aria-current="page">Categorias</span>
+        </nav>
+
+        <section class="search-section" aria-label="Buscar categorias">
+            <div class="search-box">
+                <label for="category-search" class="visually-hidden">Buscar categoria</label>
+                <input type="search" id="category-search" class="search-box__input" placeholder="Buscar categoria...">
+                <button class="btn btn-primary">Buscar</button>
+            </div>
+        </section>
+
+        <div class="category-grid" role="list" aria-label="Lista de categorias">
+            <!-- Frontend -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--frontend">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">Frontend Development</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Desarrollo de interfaces de usuario, frameworks JavaScript, CSS, HTML5 y experiencias web modernas.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">React</span>
+                    <span class="category-card__tag">Vue</span>
+                    <span class="category-card__tag">Angular</span>
+                    <span class="category-card__tag">CSS</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        1,234 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        5,678 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- Backend -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--backend">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">Backend Development</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Desarrollo del lado del servidor, APIs, bases de datos, microservicios y arquitecturas escalables.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">Node.js</span>
+                    <span class="category-card__tag">Python</span>
+                    <span class="category-card__tag">Java</span>
+                    <span class="category-card__tag">Go</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        987 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        4,321 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- DevOps -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--devops">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">DevOps & Infrastructure</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">CI/CD, contenedorizacion, orquestacion, cloud providers y practicas de operaciones modernas.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">Docker</span>
+                    <span class="category-card__tag">Kubernetes</span>
+                    <span class="category-card__tag">AWS</span>
+                    <span class="category-card__tag">Terraform</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        756 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        2,987 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- Data Science -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--data">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">Data Science & Analytics</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Analisis de datos, visualizacion, estadistica, machine learning y procesamiento de grandes volumenes.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">Python</span>
+                    <span class="category-card__tag">SQL</span>
+                    <span class="category-card__tag">Pandas</span>
+                    <span class="category-card__tag">Spark</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        543 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        2,456 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- Mobile -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--mobile">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">Mobile Development</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Desarrollo de aplicaciones moviles nativas e hibridas para iOS, Android y multiplataforma.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">React Native</span>
+                    <span class="category-card__tag">Flutter</span>
+                    <span class="category-card__tag">Swift</span>
+                    <span class="category-card__tag">Kotlin</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        432 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        1,987 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- AI & ML -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--ai">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">AI & Machine Learning</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Inteligencia artificial, deep learning, NLP, computer vision y aplicaciones de modelos de lenguaje.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">TensorFlow</span>
+                    <span class="category-card__tag">PyTorch</span>
+                    <span class="category-card__tag">LLMs</span>
+                    <span class="category-card__tag">NLP</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        389 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        1,654 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- Security -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--security">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">Security & Privacy</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Seguridad informatica, ethical hacking, proteccion de datos y cumplimiento normativo.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">OWASP</span>
+                    <span class="category-card__tag">Pentesting</span>
+                    <span class="category-card__tag">GDPR</span>
+                    <span class="category-card__tag">Auth</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        287 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        1,234 miembros
+                    </span>
+                </div>
+            </a>
+
+            <!-- Architecture -->
+            <a href="#" class="card category-card" role="listitem">
+                <div class="category-card__header">
+                    <div class="category-card__icon category-card__icon--architecture">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    </div>
+                    <div>
+                        <h2 class="category-card__title">Software Architecture</h2>
+                    </div>
+                </div>
+                <p class="category-card__description">Patrones de arquitectura, diseno de sistemas, DDD, event-driven y decisiones tecnicas estrategicas.</p>
+                <div class="category-card__tags">
+                    <span class="category-card__tag">DDD</span>
+                    <span class="category-card__tag">Microservicios</span>
+                    <span class="category-card__tag">Event Sourcing</span>
+                    <span class="category-card__tag">CQRS</span>
+                </div>
+                <div class="category-card__meta">
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        234 temas
+                    </span>
+                    <span class="category-card__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        987 miembros
+                    </span>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <section class="cta" aria-labelledby="cta-title">
+        <h2 id="cta-title" class="cta__title">No encuentras tu tema?</h2>
+        <p class="cta__text">Propone una nueva categoria o contribuye a las existentes. Tu conocimiento ayuda a crecer a la comunidad.</p>
+        <div class="cta__buttons">
+            <a href="#" class="btn btn-primary">Proponer categoria</a>
+            <a href="#" class="btn btn-secondary">Ver todas las categorias</a>
+        </div>
+    </section>
+
+    <footer class="footer" role="contentinfo">
+        <div class="footer__container">
+            <div>
+                <h3 class="footer__section-title">Comunidad</h3>
+                <ul class="footer__links">
+                    <li><a href="#">Categorias</a></li>
+                    <li><a href="#">Temas Populares</a></li>
+                    <li><a href="#">Etiquetas</a></li>
+                    <li><a href="#">Miembros</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="footer__section-title">Recursos</h3>
+                <ul class="footer__links">
+                    <li><a href="#">Documentacion</a></li>
+                    <li><a href="#">Tutoriales</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="footer__section-title">Legal</h3>
+                <ul class="footer__links">
+                    <li><a href="#">Terminos</a></li>
+                    <li><a href="#">Privacidad</a></li>
+                    <li><a href="#">Cookies</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <p>2026 MAIS+ Framework. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>
