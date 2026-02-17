@@ -60,45 +60,80 @@ deliverables:
     contradictions: 0
 
 improvement_proposals:
-  - id: P1
-    name: Prompt Caching Integration
+  # CORRECTED PROPOSALS (2026-02-17)
+  # Original P1 (Prompt Caching) removed - not implementable from framework side
+
+  - id: C1
+    name: Context Compression Service
     priority: P0
     effort: low
     impact: high
+    dependencies: none
     timeline: week_1
-    status: proposed
+    status: ready
+    zero_dep: true
 
-  - id: P2
-    name: Semantic Search Layer
-    priority: P1
-    effort: medium
+  - id: C2
+    name: Incremental Memory Updates
+    priority: P0
+    effort: low
     impact: high
-    timeline: week_2-3
-    status: proposed
+    dependencies: none
+    timeline: week_1
+    status: ready
+    zero_dep: true
 
-  - id: P3
-    name: Context Compression Service
+  - id: C3
+    name: TF-IDF Search Layer
     priority: P1
     effort: medium
     impact: medium
-    timeline: week_3-4
-    status: proposed
+    dependencies: none
+    timeline: week_2-3
+    status: ready
+    zero_dep: true
+    note: "Zero-dep alternative to semantic search"
 
-  - id: P4
-    name: Code Knowledge Graph
+  - id: C4
+    name: Semantic Search (LanceDB)
     priority: P2
+    effort: medium
+    impact: high
+    dependencies: lancedb_npm
+    timeline: week_3-4
+    status: optional
+    zero_dep: false
+    note: "Requires adding npm dependency - opt-in only"
+
+  - id: C5
+    name: Code Knowledge Graph
+    priority: P3
     effort: high
     impact: very_high
+    dependencies: tree_sitter_native
     timeline: month_2
-    status: proposed
+    status: deferred
+    zero_dep: false
+    note: "Requires native bindings - evaluate ROI first"
 
-  - id: P5
-    name: Incremental Memory Updates
-    priority: P2
-    effort: high
-    impact: high
-    timeline: month_2
-    status: proposed
+  # Original proposals (deprecated - kept for reference)
+  _deprecated:
+    - id: P1
+      name: Prompt Caching Integration
+      status: not_implementable
+      reason: "Claude Code controls API, not MAIS+"
+    - id: P2
+      name: Semantic Search Layer (original)
+      status: superseded_by_C3_C4
+    - id: P3
+      name: Context Compression Service
+      status: promoted_to_C1
+    - id: P4
+      name: Code Knowledge Graph
+      status: deferred_to_C5
+    - id: P5
+      name: Incremental Memory Updates
+      status: promoted_to_C2
 
 key_findings:
   - "MAIS+ current memory system is functional but lacks modern capabilities"

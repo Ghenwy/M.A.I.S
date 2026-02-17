@@ -4,11 +4,17 @@
  * Validates and warms up Memory system before agent execution
  *
  * GC3 from 10x Analysis session-1
+ * C1/C2/C3 integration from RESEARCH-04 (2026-02-17)
  *
  * Usage:
  *   node mws.js                    # Validate all memory files
- *   node mws.js --status           # Show memory status
+ *   node mws.js --status           # Show memory status (includes compression + search)
  *   node mws.js --deps             # Show dependency order
+ *   node mws.js --compress         # Compress before loading
+ *   node mws.js --compact          # Compact pending deltas
+ *   node mws.js --index            # Build TF-IDF search index
+ *   node mws.js --search=<query>   # Search memory entries
+ *   node mws.js --search=<query> --type=agent  # Search specific type
  */
 
 const fs = require('fs');
@@ -202,6 +208,33 @@ function formatOutput(results, format) {
     lines.push('');
     lines.push(`Summary: ${results.summary.valid}/${results.summary.total} valid`);
 
+    // Add compression stats if available
+    if (results.compression_stats) {
+      lines.push('');
+      lines.push('Compression Stats:');
+      for (const stat of results.compression_stats) {
+        if (stat.error) {
+          lines.push(`  ${stat.file}: ERROR - ${stat.error}`);
+        } else {
+          const compPct = stat.total > 0 ? Math.round((stat.compressed / stat.total) * 100) : 0;
+          lines.push(`  ${stat.file}: ${stat.compressed}/${stat.total} compressed (${compPct}%)`);
+          lines.push(`    Last compressed: ${stat.last_compressed}`);
+        }
+      }
+    }
+
+    // Add search index status if available
+    if (results.search_index) {
+      lines.push('');
+      lines.push('Search Index (TF-IDF):');
+      if (results.search_index.exists) {
+        lines.push(`  Status: Indexed (${results.search_index.documents} docs, ${results.search_index.terms} terms)`);
+        lines.push(`  Created: ${results.search_index.created}`);
+      } else {
+        lines.push(`  Status: ${results.search_index.message || results.search_index.error || 'Not built'}`);
+      }
+    }
+
     return lines.join('\n');
   }
 
@@ -220,12 +253,260 @@ function formatOutput(results, format) {
   return JSON.stringify(results, null, 2);
 }
 
+/**
+ * Run compression on memory files
+ * C1 from RESEARCH-04
+ */
+function runCompression() {
+  const compressorPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'context', 'compressor.js');
+
+  if (!fs.existsSync(compressorPath)) {
+    return { success: false, error: 'Compressor script not found' };
+  }
+
+  try {
+    // Import compressor module
+    const compressor = require(compressorPath);
+
+    // Run compression (using exec to avoid module issues)
+    const { execSync } = require('child_process');
+    const output = execSync(`node "${compressorPath}" --all`, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT
+    });
+
+    return {
+      success: true,
+      output: JSON.parse(output)
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
+/**
+ * Run compaction on pending deltas
+ * C2 from RESEARCH-04
+ */
+function runCompaction() {
+  const incrementalPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'memory', 'incremental-updater.js');
+
+  if (!fs.existsSync(incrementalPath)) {
+    return { success: false, error: 'Incremental updater script not found' };
+  }
+
+  try {
+    const { execSync } = require('child_process');
+    const output = execSync(`node "${incrementalPath}" compact --force`, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT
+    });
+
+    return {
+      success: true,
+      output: JSON.parse(output)
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
+/**
+ * Get compression stats
+ */
+function getCompressionStats() {
+  const stats = [];
+
+  for (const mem of MEMORY_FILES) {
+    const filePath = path.join(MEMORY_DIR, mem.name);
+
+    if (!fs.existsSync(filePath)) continue;
+
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      let entries = [];
+      let lastCompressed = null;
+
+      if (mem.name === 'agentMemory.json') {
+        entries = data.memory_bank?.entries || [];
+        lastCompressed = data.memory_bank?.last_compressed;
+      } else if (mem.name === 'frameworkMemory.json') {
+        entries = data.knowledge_base?.entries || [];
+        lastCompressed = data.knowledge_base?.last_compressed;
+      }
+
+      const compressed = entries.filter(e => e._compressed).length;
+
+      stats.push({
+        file: mem.name,
+        total: entries.length,
+        compressed,
+        full: entries.length - compressed,
+        last_compressed: lastCompressed || 'never'
+      });
+    } catch (error) {
+      stats.push({
+        file: mem.name,
+        error: error.message
+      });
+    }
+  }
+
+  return stats;
+}
+
+/**
+ * Get TF-IDF search index status
+ * C3 from RESEARCH-04
+ */
+function getSearchIndexStatus() {
+  const indexPath = path.join(PROJECT_ROOT, '.claude', 'Framework', 'cache', 'tfidf-index.json');
+
+  if (!fs.existsSync(indexPath)) {
+    return { exists: false, message: 'Index not built' };
+  }
+
+  try {
+    const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+    return {
+      exists: true,
+      version: index.version,
+      created: index.created,
+      documents: index.stats?.documents || 0,
+      terms: index.stats?.terms || 0
+    };
+  } catch (error) {
+    return { exists: false, error: error.message };
+  }
+}
+
+/**
+ * Run TF-IDF search
+ */
+function runSearch(query, type = null) {
+  const tfidfPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'context', 'tfidf-search.js');
+
+  if (!fs.existsSync(tfidfPath)) {
+    return { success: false, error: 'TF-IDF search script not found' };
+  }
+
+  try {
+    const { execSync } = require('child_process');
+    const args = type ? `${query} --type=${type}` : query;
+    const output = execSync(`node "${tfidfPath}" ${args}`, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      timeout: 10000
+    });
+
+    return {
+      success: true,
+      output
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
+/**
+ * Build TF-IDF search index
+ */
+function buildSearchIndex() {
+  const tfidfPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'context', 'tfidf-search.js');
+
+  if (!fs.existsSync(tfidfPath)) {
+    return { success: false, error: 'TF-IDF search script not found' };
+  }
+
+  try {
+    const { execSync } = require('child_process');
+    const output = execSync(`node "${tfidfPath}" --index`, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      timeout: 30000
+    });
+
+    return {
+      success: true,
+      output
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
   const format = args.includes('--status') ? 'status' :
                  args.includes('--deps') ? 'deps' : 'json';
+  const doCompress = args.includes('--compress');
+  const doCompact = args.includes('--compact');
+  const doIndex = args.includes('--index');
+
+  // Check for search query
+  const searchArg = args.find(a => a.startsWith('--search='));
+  if (searchArg) {
+    const query = searchArg.split('=')[1];
+    const typeArg = args.find(a => a.startsWith('--type='));
+    const type = typeArg ? typeArg.split('=')[1] : null;
+    const result = runSearch(query, type);
+    console.log(result.success ? result.output : `Search error: ${result.error}`);
+    process.exit(result.success ? 0 : 1);
+    return;
+  }
+
+  // Build search index if requested
+  if (doIndex) {
+    const result = buildSearchIndex();
+    console.log(result.output || `Index build error: ${result.error}`);
+    process.exit(result.success ? 0 : 1);
+    return;
+  }
+
+  // Run compaction if requested (before compression)
+  let compactionResult = null;
+  if (doCompact) {
+    compactionResult = runCompaction();
+  }
+
+  // Run compression if requested
+  let compressionResult = null;
+  if (doCompress) {
+    compressionResult = runCompression();
+  }
 
   const results = warmup();
+
+  // Add compression/compaction results if performed
+  if (compactionResult) {
+    results.compaction = compactionResult;
+  }
+  if (compressionResult) {
+    results.compression = compressionResult;
+  }
+
+  // Add compression stats to status output
+  if (format === 'status') {
+    const compStats = getCompressionStats();
+    results.compression_stats = compStats;
+
+    // Add search index status
+    const searchStatus = getSearchIndexStatus();
+    results.search_index = searchStatus;
+  }
+
   console.log(formatOutput(results, format));
 
   // Exit code based on status

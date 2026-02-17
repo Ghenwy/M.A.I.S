@@ -878,6 +878,130 @@ dependencies:
 
 The MAIS+ Framework's current three-tier memory system provides a solid foundation but lacks modern context management capabilities. Industry leaders (Cursor, Replit, Cody) have converged on **RAG + knowledge graphs + semantic search** as the standard architecture for AI coding assistants.
 
+---
+
+## 13. CORRECTED IMPLEMENTATION PLAN (2026-02-17)
+
+**Status**: VALIDATED by mais_technical_excellence
+**Date**: 2026-02-17
+**Changes**: Original proposals re-evaluated against MAIS+ constraints (zero-dep, local-first, portable)
+
+### 13.1 Original Proposals - Validity Assessment
+
+| Original Proposal | Verdict | Reason |
+|-------------------|---------|--------|
+| P1: Prompt Caching | **NOT IMPLEMENTABLE** | Claude Code controls API calls, not MAIS+. Cannot add `cache_control` from framework side. |
+| P2: Semantic Search (LanceDB) | **NEEDS ADAPTATION** | Adds npm dependency. Must provide zero-dep fallback. |
+| P3: Context Compression | **APPROVED** | Zero deps, pure JS, high impact. |
+| P4: Knowledge Graph | **DEFERRED** | Requires tree-sitter native bindings. High complexity, evaluate ROI. |
+| P5: Incremental Updates | **APPROVED** | Zero deps, JSONL delta pattern, high impact. |
+
+### 13.2 Corrected Priority Matrix
+
+| ID | Proposal | Priority | Effort | Impact | Dependencies | Status |
+|----|----------|----------|--------|--------|--------------|--------|
+| C1 | Context Compression | P0 | Low (2-3d) | High | None | READY |
+| C2 | Incremental Memory Updates | P0 | Low (2-3d) | High | None | READY |
+| C3 | TF-IDF Search Layer | P1 | Medium (1w) | Medium | None | READY |
+| C4 | Semantic Search (LanceDB) | P2 | Medium (1-2w) | High | lancedb npm | OPTIONAL |
+| C5 | Knowledge Graph | P3 | High (3-4w) | Very High | tree-sitter | DEFERRED |
+
+### 13.3 Implementation Roadmap
+
+#### Phase 1: Zero-Dependency Quick Wins (Week 1)
+
+**C1: Context Compression Service**
+- Script: `.claude/core/scripts/context/compressor.js`
+- Function: Compress old agentMemory entries using sliding window
+- Method: Keep last 7 full, summarize older entries
+- Zero deps: Pure JS implementation
+
+```javascript
+// Compression schema
+const COMPRESSION_SCHEMA = {
+  keep_full_count: 7,
+  preserve_fields: ['id', 'timestamp', 'agent', 'scope', 'metrics.status'],
+  summarize_fields: ['notes'],
+  drop_fields: ['entry_hash', 'content_hash'],
+  max_summary_length: 200
+};
+```
+
+**C2: Incremental Memory Updates**
+- Script: `.claude/core/scripts/memory/incremental-updater.js`
+- Format: JSONL deltas at `.claude/Framework/cache/memory-deltas.jsonl`
+- Compaction: Auto-compact every 50 entries or 7 days
+- Zero deps: Pure JS implementation
+
+#### Phase 2: Enhanced Search (Week 2-3)
+
+**C3: TF-IDF Search Layer (Zero-Dep)**
+- Script: `.claude/core/scripts/context/tfidf-search.js`
+- Alternative to semantic search without dependencies
+- Index path: `.claude/Framework/cache/tfidf-index.json`
+- Features: Tokenization, stop-word filtering, relevance ranking
+
+```javascript
+// TF-IDF implementation schema
+const TFIDF_CONFIG = {
+  tokenize: (text) => text.toLowerCase().split(/\W+/).filter(t => t.length > 2),
+  stop_words: ['the', 'and', 'for', 'this', 'that', 'with', 'from'],
+  max_results: 10,
+  min_score: 0.1
+};
+```
+
+**C4: Semantic Search (Optional - Requires Dependencies)**
+- Only if user opts-in to adding dependencies
+- Package: `npm install lancedb`
+- Embedding: Voyage API (requires key) OR local model
+- Path: `.claude/Framework/cache/vectors/`
+
+#### Phase 3: Advanced Features (Month 2 - Optional)
+
+**C5: Code Knowledge Graph**
+- Requires: Decision to add tree-sitter dependency
+- Effort: 3-4 weeks
+- ROI evaluation needed before proceeding
+
+### 13.4 Files to Create
+
+| File | Purpose | Phase |
+|------|---------|-------|
+| `.claude/core/scripts/context/compressor.js` | Context compression | 1 |
+| `.claude/core/scripts/memory/incremental-updater.js` | JSONL delta updates | 1 |
+| `.claude/core/scripts/context/tfidf-search.js` | Zero-dep search | 2 |
+| `.claude/Framework/cache/memory-deltas.jsonl` | Delta storage | 1 |
+| `.claude/Framework/cache/tfidf-index.json` | TF-IDF index | 2 |
+
+### 13.5 Success Metrics
+
+| Metric | Current | Target (Phase 1) | Target (Phase 2) |
+|--------|---------|------------------|------------------|
+| Memory load time | ~500ms | ~200ms (compressed) | ~100ms (indexed) |
+| Context tokens | ~15KB avg | ~8KB (50% reduction) | ~5KB (with pruning) |
+| Search time (linear) | O(n) scan | O(n) but smaller | O(log n) with TF-IDF |
+| Memory file size | Unbounded | Bounded by pruning | Optimized |
+
+### 13.6 Constraints Preserved
+
+- **Zero-dependencies**: Phase 1 and C3 do not add any npm packages
+- **Local-first**: All data remains in `.claude/Framework/`
+- **Portable**: Pure JS, no native bindings
+- **Windows-compatible**: Uses Node.js fs API only
+- **TOON-compatible**: Works with existing TOON optimization
+
+### 13.7 Removed from Original Plan
+
+1. **P1 Prompt Caching**: Not controllable from MAIS+ framework level
+2. **voyage-code-3 embedding**: Requires API key, not local-first
+3. **all-MiniLM-L6-v2**: Requires transformers.js (~50MB), too heavy
+
+---
+
+*Research validated and corrected by mais_technical_excellence on 2026-02-17*
+*Original research by mais_deep_researcher on 2026-02-16*
+
 **Immediate Actions** (P0 - This Week):
 1. Implement prompt caching for static context files (90% cost reduction)
 2. Design semantic search integration with LanceDB

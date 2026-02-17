@@ -1,0 +1,88 @@
+# EditorConfig - MAIS+ Framework
+# https://editorconfig.org
+#
+# Garantiza consistencia de encoding entre editores
+# CRITICAL: UTF-8 sin BOM para evitar errores en JSON parsing
+
+root = true
+
+# Default settings for all files
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# JSON files - MUST be UTF-8 without BOM
+[*.json]
+charset = utf-8
+
+# YAML files
+[*.yaml]
+charset = utf-8
+indent_size = 2
+
+[*.yml]
+charset = utf-8
+indent_size = 2
+
+# JavaScript/TypeScript
+[*.js]
+charset = utf-8
+indent_size = 2
+
+[*.ts]
+charset = utf-8
+indent_size = 2
+
+# Markdown
+[*.md]
+charset = utf-8
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Shell scripts
+[*.sh]
+charset = utf-8
+end_of_line = lf
+
+# PowerShell
+[*.ps1]
+charset = utf-8
+end_of_line = crlf
+
+# Python (if any)
+[*.py]
+charset = utf-8
+indent_size = 4
+
+# Makefiles (require tabs)
+[Makefile]
+indent_style = tab
+
+# TOON files
+[*.toon]
+charset = utf-8
+
+# .claude directory specific
+[.claude/**]
+charset = utf-8
+
+# Config files
+[.editorconfig]
+charset = utf-8
+
+[.gitignore]
+charset = utf-8
+
+[.gitattributes]
+charset = utf-8
+
+# Package files
+[package.json]
+charset = utf-8
+
+[package-lock.json]
+charset = utf-8

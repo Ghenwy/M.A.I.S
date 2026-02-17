@@ -49,10 +49,11 @@ function warn(msg) { log(colors.yellow, '[WARN]', msg); }
 function section(msg) { log(colors.cyan, '\n>>>', msg); }
 
 // Test suites configuration
-// v2.2: 15 suites (11 critical, 4 non-critical)
+// v2.3: 16 suites (12 critical, 4 non-critical)
 // - TOON: now critical (token optimization)
 // - CLI Scripts: new suite for real script execution
 // - Critical Scripts: tests for 5 scripts without coverage + retry/FIFO/async
+// - Context: RESEARCH-04 C1/C2 implementations (compressor, incremental updater)
 const TEST_SUITES = {
   critical: {
     name: 'Critical Scripts',
@@ -78,6 +79,11 @@ const TEST_SUITES = {
     name: 'Memory System',
     path: 'memory/memory.test.js',
     critical: true
+  },
+  context: {
+    name: 'Context Scripts',
+    path: 'context/context.test.js',
+    critical: true  // v2.3 - RESEARCH-04 C1/C2 (compressor, incremental updater)
   },
   operativa: {
     name: 'Operativa Scripts',
