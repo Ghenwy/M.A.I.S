@@ -128,6 +128,11 @@ const TEST_SUITES = {
     name: 'Scope Matrix v2.0',
     path: 'scope/scope.test.js',
     critical: true
+  },
+  dashboard: {
+    name: 'Dashboard System',
+    path: 'dashboard/dashboard.test.js',
+    critical: true  // v2.3 - RESEARCH-02 implementation (EventBus, State, Metrics)
   }
 };
 

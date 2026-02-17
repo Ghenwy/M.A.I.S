@@ -103,12 +103,26 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Skills (28)
+## Skills (29)
 
 Frontend: `mais-frontend-design-patterns`, `mais-shadcn-compact`, `mais-tailwind-complete`
 Backend: `mais-backend-mastery`, `senior-backend`
 Languages: `mais-typescript`, `mais-python`, `mais-java`, `mais-js`
 Ops: `mais-ops-reliability`, `mais-playwright`
+Tooling: `mais-dashboard`, `changelog`
+
+---
+
+## Dashboard
+
+**Skill**: `/mais_dashboard` - Dynamic mode selection (Web/TUI)
+
+| Mode | Command | Features |
+|------|---------|----------|
+| Web | `node .claude/core/scripts/executor/dashboard/dashboard-server.js` | SSE, API, MAIS+ design |
+| TUI | `node .claude/core/scripts/executor/tui-dashboard.js --inline` | ASCII, keybindings |
+
+**Web**: http://localhost:3333 | **API**: /api/metrics, /api/state, /health
 
 ---
 

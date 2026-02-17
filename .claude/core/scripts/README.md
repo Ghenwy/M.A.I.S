@@ -13,6 +13,7 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 | Changelog | 10 | Git hooks, release notes |
 | Preflight | 6 | Validation, certificates |
 | Executor | 2 | TUI monitoring |
+| Dashboard | 5 | Web/TUI dashboard, metrics, SSE |
 | Planning | 2 | PRD learning, complexity |
 | Scope | 1 | Time/QA calculations |
 | Validation | 1 | Gate runner |
@@ -409,6 +410,82 @@ node tui-dashboard.js --inline
 - `h`: Help
 
 **Output**: ASCII-only TUI with progress bars.
+
+---
+
+## Dashboard (executor/dashboard/)
+
+### dashboard-server.js
+**Purpose**: HTTP server with SSE for web-based real-time dashboard.
+
+**Usage**:
+```bash
+node dashboard-server.js                    # Default port 3333
+node dashboard-server.js --port=8080        # Custom port
+MAIS_DASHBOARD_PORT=4444 node dashboard-server.js
+```
+
+**Endpoints**:
+- `/` - Web dashboard UI
+- `/events` - SSE real-time stream
+- `/api/metrics` - JSON metrics API
+- `/api/state` - State API
+- `/health` - Health check
+
+**Output**: Web server at http://localhost:3333
+
+---
+
+### dashboard-events.js
+**Purpose**: Shared event bus with history tracking for real-time updates.
+
+**Exports**:
+- `DashboardEventBus` - Event emitter class with history
+- `eventBus` - Singleton instance
+- `EVENTS` - Event type constants
+
+**Events**: `agent:status`, `agent:progress`, `command:start`, `command:end`, `memory:update`, `quality:gate`
+
+---
+
+### dashboard-state.js
+**Purpose**: Zustand-like state manager for dashboard data.
+
+**Exports**:
+- `createStore(name, initialState)` - Create new store
+- `createDashboardStore()` - Pre-configured dashboard store
+- `store` - Default store singleton
+
+**API**: `getState()`, `setState()`, `subscribe()`, `reset()`
+
+---
+
+### dashboard-metrics.js
+**Purpose**: Metrics collector for memory, agents, commands, performance.
+
+**Exports**:
+- `MetricsCollector` - Collector class
+- `collector` - Singleton instance
+
+**Metrics**:
+- Memory: agentMemory, frameworkMemory, maisMemory (entries, sizeKB)
+- Agents: totalExecutions, byAgent, statusCounts
+- Commands: currentExecution, recentCommands
+- Performance: heapUsed, heapTotal, RSS, uptime
+
+---
+
+### dashboard-web.html
+**Purpose**: Web UI for dashboard with MAIS+ design system.
+
+**Features**:
+- SSE real-time connection
+- System Status grid (Agents, Executions, Memory, Uptime)
+- Memory System (3-tier storage)
+- Agent Status (OK, Error, Pending)
+- Performance metrics (Heap, RSS)
+- Recent Activity log
+- Tooltips for all metrics
 
 ---
 
