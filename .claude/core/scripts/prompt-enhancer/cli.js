@@ -22,7 +22,8 @@ function parseArgs(args) {
     prompt: '',
     options: {
       mode: 'suggest',
-      forceEnhance: false
+      forceEnhance: false,
+      forceMode: null  // 'linear' or 'tot' if forced
     },
     commands: {
       analyze: false,
@@ -49,6 +50,10 @@ function parseArgs(args) {
       result.options.forceEnhance = true;
     } else if (arg === '--json') {
       result.options.outputFormat = 'json';
+    } else if (arg === '--tot') {
+      result.options.forceMode = 'tot';
+    } else if (arg === '--linear') {
+      result.options.forceMode = 'linear';
     } else if (!arg.startsWith('-')) {
       result.prompt += (result.prompt ? ' ' : '') + arg;
     }
@@ -77,6 +82,8 @@ Options:
   -m, --mode      Show detected mode (linear/tot)
   --auto          Use auto mode (no confirmation)
   -f, --force     Force enhancement even if skip suggested
+  --tot           Force Tree-of-Thought mode
+  --linear        Force Linear mode
   --json          Output in JSON format
 
 Examples:
@@ -88,6 +95,9 @@ Examples:
 
   # Show detected mode
   node cli.js --mode "design microservices architecture"
+
+  # Force ToT mode
+  node cli.js --tot "diseñar arquitectura microservicios"
 
   # Force enhancement with JSON output
   node cli.js --force --json "fix login bug"
@@ -221,7 +231,10 @@ async function main() {
 
     // Full enhancement
     const enhancer = PromptEnhancer.createEnhancer(parsed.options);
-    const result = await enhancer.preProcess(parsed.prompt, parsed.options);
+    const result = await enhancer.preProcess(parsed.prompt, {
+      forceEnhance: parsed.options.forceEnhance,
+      forceMode: parsed.options.forceMode
+    });
 
     console.log(formatResult(result, parsed.options.outputFormat === 'json'));
 

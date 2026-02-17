@@ -78,8 +78,18 @@ class PromptEnhancerHook {
       // Step 1: Analyze prompt structure
       const analysis = this.analyzePrompt(userPrompt);
 
-      // Step 2: Detect mode (Linear vs ToT)
-      const modeResult = this.modeDetector.detect(userPrompt);
+      // Step 2: Detect mode (Linear vs ToT) - allow override
+      let modeResult = this.modeDetector.detect(userPrompt);
+
+      // Override mode if forced via CLI flag
+      if (context.forceMode === 'tot' || context.forceMode === 'linear') {
+        modeResult = {
+          ...modeResult,
+          mode: context.forceMode,
+          confidence: 1.0,
+          reasoning: `Mode forced to ${context.forceMode.toUpperCase()} via CLI flag`
+        };
+      }
 
       // Step 3: Classify task type
       const taskType = this.taskClassifier.classify(userPrompt, analysis);
