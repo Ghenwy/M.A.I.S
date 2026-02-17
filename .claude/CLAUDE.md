@@ -23,7 +23,7 @@ Prefer `.toon` over `.json` when fresh (mtime >= .json). Applies to: Memory/, Fr
 | Component | Path | Content |
 |-----------|------|---------|
 | **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 8 commands |
+| **Commands** | `.claude/commands/CLAUDE.md` | 9 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
@@ -45,7 +45,7 @@ Prefer `.toon` over `.json` when fresh (mtime >= .json). Applies to: Memory/, Fr
 | Module | Path | Content |
 |--------|------|---------|
 | Agents | `.claude/agents/README.md` | 20 agents, F0-F8, invocation |
-| Commands | `.claude/commands/README.md` | 8 commands, workflow |
+| Commands | `.claude/commands/README.md` | 9 commands, workflow |
 | Skills | `.claude/skills/README.md` | 28 skills, contracts |
 | Memory | `.claude/Memory/README.md` | Three-tier, FIFO, hooks |
 | Core | `.claude/core/README.md` | CleanCode, scripts, templates |
@@ -88,7 +88,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Commands (8)
+## Commands (9)
 
 | Command | Purpose |
 |---------|---------|
@@ -98,8 +98,11 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_executor | Execute |
 | /mais_analyst_debug | Analyze |
 | /mais_fixer | Fix |
+| /enhance | Prompt Enhancement |
 
 **Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
+
+**Prompt Enhancement**: `/enhance <prompt>` uses MAIS-PROMPTS framework (M-A-I-S | P-R-O-M | P-T-S)
 
 ---
 

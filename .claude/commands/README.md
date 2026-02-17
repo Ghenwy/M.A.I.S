@@ -23,12 +23,15 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 |-- mais_executor.md             # Plan executor
 |-- mais_analyst_debug.md        # Deep project analysis
 |-- mais_fixer.md                # Automated fixer
+|-- enhance/                     # Prompt enhancement
+|   |-- SKILL.md                 # /enhance command definition
+|   |-- README.md                # Usage guide
 |-- tui.md                       # TUI Dashboard
 ```
 
 ---
 
-## Commands (8)
+## Commands (9)
 
 | Command | Purpose | When to Use |
 |---------|---------|-------------|
@@ -39,6 +42,7 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 | `/mais_executor` | Execute | Implementation, runs subphases |
 | `/mais_analyst_debug` | Analysis | Bugs, smells, code review |
 | `/mais_fixer` | Fixes | From findings, automated remediation |
+| `/enhance` | Prompt Enhancement | Improve prompts with MAIS-PROMPTS |
 | `/tui` | Dashboard | Monitor execution in real-time |
 
 ---
@@ -232,6 +236,41 @@ Full reference: `.claude/core/templates/errors/errors.md`
 - Agent status
 - ETA calculation
 - Self-healing stats
+
+---
+
+### /enhance
+
+**Purpose**: Prompt enhancement using MAIS-PROMPTS framework.
+
+**Script**: `.claude/core/scripts/prompt-enhancer/`
+
+**Usage**:
+```bash
+/enhance <prompt>              # Enhance with MAIS-PROMPTS
+/enhance --analyze <prompt>    # Analysis only (no enhancement)
+/enhance --tot <prompt>        # Force Tree-of-Thought mode
+/enhance --linear <prompt>     # Force Linear mode
+```
+
+**MAIS-PROMPTS Framework**:
+```
+M - Mission     | A - Architecture | I - Instructions | S - Standards
+P - Persona     | R - Requirements | O - Output       | M - Metrics
+P - Paths (ToT) | T - Tests        | S - Selection
+```
+
+**Modes**:
+- **Linear**: Direct execution tasks (implement, fix, create)
+- **ToT**: Exploration/decision tasks (compare, design, evaluate)
+
+**Features**:
+- Automatic mode detection (Linear vs ToT)
+- Task type classification (8 types)
+- AUTO/SUGGEST/SKIP decision matrix
+- Project context integration
+
+**Output**: MAIS-PROMPTS formatted enhanced prompt
 
 ---
 
