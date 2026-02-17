@@ -187,6 +187,118 @@ async function runTests() {
 
   console.log('');
 
+  // Test 6: Force Mode Override (NEW - catches the bug we found)
+  console.log('6. Force Mode Override Tests');
+  console.log('----------------------------');
+  try {
+    const enhancer = new PromptEnhancer.PromptEnhancerHook({ mode: 'auto' });
+
+    // Test forceMode: 'tot' should override detected 'linear'
+    const forcedTot = await enhancer.preProcess('implement login', { forceEnhance: true, forceMode: 'tot' });
+    if (forcedTot.mode === 'tot') {
+      console.log(`  [PASS] forceMode='tot' overrides detected linear -> tot`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] forceMode='tot' failed. Got mode: ${forcedTot.mode}`);
+      failed++;
+    }
+
+    // Test forceMode: 'linear' should override detected 'tot'
+    const forcedLinear = await enhancer.preProcess('compare REST vs GraphQL', { forceEnhance: true, forceMode: 'linear' });
+    if (forcedLinear.mode === 'linear') {
+      console.log(`  [PASS] forceMode='linear' overrides detected tot -> linear`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] forceMode='linear' failed. Got mode: ${forcedLinear.mode}`);
+      failed++;
+    }
+
+    // Test without forceMode - should auto-detect
+    const autoDetect = await enhancer.preProcess('compare React and Vue', { forceEnhance: true });
+    if (autoDetect.mode === 'tot') {
+      console.log(`  [PASS] Auto-detection works (no forceMode) -> tot`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Auto-detection failed. Got mode: ${autoDetect.mode}`);
+      failed++;
+    }
+  } catch (error) {
+    console.log(`  [ERROR] Force mode override -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 7: Module Exports
+  console.log('7. Module Exports Tests');
+  console.log('-----------------------');
+  try {
+    const expectedExports = ['enhance', 'analyze', 'createEnhancer', 'PromptEnhancerHook'];
+    const actualExports = Object.keys(PromptEnhancer);
+
+    let allPresent = true;
+    for (const exp of expectedExports) {
+      if (!actualExports.includes(exp)) {
+        console.log(`  [FAIL] Missing export: ${exp}`);
+        allPresent = false;
+        failed++;
+      }
+    }
+
+    if (allPresent) {
+      console.log(`  [PASS] All expected exports present: ${expectedExports.join(', ')}`);
+      passed++;
+    }
+  } catch (error) {
+    console.log(`  [ERROR] Module exports -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 8: Edge Cases
+  console.log('8. Edge Cases Tests');
+  console.log('--------------------');
+  try {
+    const enhancer = new PromptEnhancer.PromptEnhancerHook({ mode: 'auto' });
+
+    // Empty prompt should return skip with error
+    const emptyResult = await enhancer.preProcess('', {});
+    if (emptyResult.action === 'skip' && emptyResult.error) {
+      console.log(`  [PASS] Empty prompt handled gracefully (skip with error)`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Empty prompt not handled correctly. Got: ${JSON.stringify(emptyResult)}`);
+      failed++;
+    }
+
+    // Very long prompt
+    const longPrompt = 'implement '.repeat(100) + 'authentication';
+    const longResult = await enhancer.preProcess(longPrompt, { forceEnhance: true });
+    if (longResult.enhanced) {
+      console.log(`  [PASS] Very long prompt handled`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Very long prompt failed`);
+      failed++;
+    }
+
+    // Unicode/non-ASCII prompt
+    const unicodeResult = await enhancer.preProcess('implementar autenticacion con caracteres especiales', { forceEnhance: true });
+    if (unicodeResult.enhanced) {
+      console.log(`  [PASS] Unicode prompt handled`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Unicode prompt failed`);
+      failed++;
+    }
+  } catch (error) {
+    console.log(`  [ERROR] Edge cases -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
   // Summary
   console.log('=== Test Summary ===');
   console.log(`Passed: ${passed}`);

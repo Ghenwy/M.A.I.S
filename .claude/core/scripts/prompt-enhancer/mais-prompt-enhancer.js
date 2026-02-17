@@ -74,6 +74,21 @@ class PromptEnhancerHook {
   async preProcess(userPrompt, context = {}) {
     const startTime = Date.now();
 
+    // Validate input
+    if (!userPrompt || userPrompt.trim().length === 0) {
+      return {
+        original: userPrompt || '',
+        enhanced: null,
+        action: 'skip',
+        mode: 'linear',
+        taskType: 'unknown',
+        confidence: 0,
+        needsConfirmation: false,
+        overhead: 0,
+        error: 'Empty prompt - nothing to enhance'
+      };
+    }
+
     try {
       // Step 1: Analyze prompt structure
       const analysis = this.analyzePrompt(userPrompt);
