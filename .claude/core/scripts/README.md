@@ -23,6 +23,7 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 | A11y | 1 | Accessibility checks |
 | Research | 1 | Result aggregation |
 | Legion | 1 | Agent sync |
+| **Prompt Enhancer** | 7 | MAIS-PROMPTS enhancement |
 
 ---
 
@@ -714,6 +715,69 @@ node sync-legion-agents.js --verify
 ```
 
 **Output**: Generates/updates `.claude/agents/mais_z_legion<N>/CLAUDE.md`.
+
+---
+
+## Prompt Enhancer (prompt-enhancer/)
+
+Automatic prompt enhancement system using the MAIS-PROMPTS framework.
+
+### Files
+
+| File | Purpose |
+|------|---------|
+| `index.js` | Entry point, exports |
+| `cli.js` | Command-line interface |
+| `mais-prompt-enhancer.js` | Main PromptEnhancerHook class |
+| `mode-detector.js` | Linear vs ToT detection |
+| `task-classifier.js` | Task type classification |
+| `component-templates.js` | MAIS-PROMPTS templates |
+| `enhancement-matrix.js` | AUTO/SUGGEST/SKIP logic |
+| `test.js` | Test suite |
+
+### CLI Usage
+
+```bash
+# Basic enhancement
+node cli.js "implement user authentication"
+
+# Analyze without enhancing
+node cli.js --analyze "compare REST vs GraphQL"
+
+# Show detected mode
+node cli.js --mode "design microservices architecture"
+
+# Force enhancement with JSON output
+node cli.js --force --json "fix login bug"
+```
+
+### API Usage
+
+```javascript
+const { enhance, analyze, createEnhancer } = require('./prompt-enhancer');
+
+// Quick enhancement
+const result = await enhance('implement login');
+console.log(result.enhanced);
+
+// Analysis only
+const analysis = analyze('compare REST vs GraphQL');
+console.log(analysis.mode); // 'tot'
+
+// Configured enhancer
+const enhancer = createEnhancer({ mode: 'auto' });
+const result = await enhancer.preProcess('fix bug');
+```
+
+### MAIS-PROMPTS Framework
+
+```
+M - Mission     | A - Architecture | I - Instructions | S - Standards
+P - Persona     | R - Requirements | O - Output       | M - Metrics
+P - Paths (ToT) | T - Tests        | S - Selection
+```
+
+**See**: `.claude/core/scripts/prompt-enhancer/README.md` | `RESEARCH-03-Prompt-Enhancer.md`
 
 ---
 
