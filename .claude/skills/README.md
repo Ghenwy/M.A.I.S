@@ -1,6 +1,6 @@
 # SKILLS - MAIS+ Framework v9.9.1
 
-Domain-specific capabilities invoked via `/skill-name` or Skill tool. 30 skills across 8 categories.
+Domain-specific capabilities invoked via `/skill-name` or Skill tool. 31 skills across 8 categories.
 
 ---
 
@@ -23,7 +23,7 @@ Skills are invoked via:
 
 ---
 
-## Skills (30) by Category
+## Skills (31) by Category
 
 ### Frontend (4)
 
@@ -76,13 +76,14 @@ Skills are invoked via:
 | `mais-brainstorming` | Ideation | Creative exploration |
 | `mais-planning-tools` | Plan tracking | 5 tools: tracker, trends, mapper, cache, validator |
 
-### Automation & Tooling (7)
+### Automation & Tooling (8)
 
 | Skill | Purpose | Key Features |
 |-------|---------|--------------|
 | `mais-dispatching-parallel-agents` | Parallel execution | Load balancing, retry, synthesis |
 | `changelog` | Git changelog | Auto-generation, quality gates |
 | `mais-git-sync` | Safe git operations | Team-safe commits, fetch-before-push, conflict prevention |
+| `mais-enhance` | MAIS-PROMPTS enhancement | Linear/ToT modes, auto-detection, force flags |
 | `mais-code-analysis` | Code analysis | Dead code, leaks, complexity |
 | `mais-quality-tools` | Test generation | Coverage, quality gates |
 | `mais-security-tools` | Security | Pentest, compliance, SAST |

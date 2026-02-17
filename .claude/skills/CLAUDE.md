@@ -19,7 +19,7 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 ---
 
-## Skills (28)
+## Skills (30)
 
 ### Frontend
 | Skill | Purpose |
@@ -71,9 +71,16 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 |-------|---------|
 | mais-dispatching-parallel-agents | Parallel execution |
 | changelog | Git changelog |
+| mais-git-sync | Safe git operations |
+| mais-enhance | MAIS-PROMPTS enhancement |
 | mais-code-analysis | Dead code, leaks |
 | mais-quality-tools | Test generation |
 | mais-security-tools | Pentest, compliance |
+
+### Mobile & Other
+| Skill | Purpose |
+|-------|---------|
+| mais-astro | Astro framework |
 
 ---
 *MAIS+ Framework v9.9.1 | Skills Module*
