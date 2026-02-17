@@ -70,7 +70,7 @@ Skills are invoked via `/skill-name` or the `Skill` tool.
 | **Ops** | `mais-ops-reliability`, `mais-ops-tools`, `mais-playwright` |
 | **Research** | `mais-deepresearch`, `mais-deepresearchmicro` |
 | **Planning** | `mais-game-changing-features`, `mais-brainstorming`, `mais-planning-tools` |
-| **Automation** | `mais-dispatching-parallel-agents`, `changelog` |
+| **Automation** | `mais-dispatching-parallel-agents`, `changelog`, `mais-git-sync`, `mais-enhance` |
 | **Tooling** | `mais-code-analysis`, `mais-quality-tools`, `mais-security-tools` |
 | **Mobile** | `mais-astro` |
 
