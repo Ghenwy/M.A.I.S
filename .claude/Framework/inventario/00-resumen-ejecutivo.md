@@ -1,6 +1,6 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
-**Fecha**: 2026-02-16
+**Fecha**: 2026-02-17
 **Version Framework**: v9.9.1
 **Agente**: mais_master_orchestrator
 
@@ -10,11 +10,11 @@
 
 | Metrica | Valor |
 |---------|-------|
-| **Total archivos** | 416 |
-| **Archivos .claude** | ~350 |
-| **Lineas documentacion (MD)** | 33,358 |
-| **Lineas codigo (JS)** | 11,980 |
-| **Lineas configuracion (YAML/JSON)** | ~5,000 |
+| **Total archivos** | 520+ |
+| **Archivos .claude** | ~450 |
+| **Archivos Markdown (MD)** | 208 |
+| **Archivos JSON** | 106 |
+| **Lineas codigo (JS)** | 15,000+ |
 | **Activos graficos (SVG/MP4/JPEG)** | 69 |
 
 ---
@@ -27,14 +27,14 @@
 - Protocolo F0-F8 implementado
 - DoD con evidencia obligatoria
 
-### Skills (28)
+### Skills (30)
 - 4 Frontend (design-patterns, shadcn, tailwind, slides)
 - 2 Backend (mastery, senior-backend)
 - 4 Languages (typescript, python, java, js)
 - 2 Architecture (senior-architect, design-system)
 - 3 Ops (reliability, tools, playwright)
 - 5 Research/Planning (deepresearch, brainstorming, planning-tools, game-changing, micro)
-- 8 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, astro)
+- 10 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, astro, git-sync, enhance, dashboard)
 
 ### Commands (8)
 - /mais_start - Init framework
@@ -46,15 +46,16 @@
 - /mais_fixer - Fixes
 - /tui - Dashboard monitoring
 
-### Core Scripts (34)
-- 5 changelog (generate, common, hooks, release-notes)
-- 5 operativa (memory-bank-writer, session-analyzer, status-line, auto-memory-save)
-- 4 preflight (ucp, mws, memory-check, temp-enforcer)
-- 3 executor (tui-dashboard, launch-tui)
+### Core Scripts (50+)
+- 5 changelog (generate, common, hooks, release-notes, install-hooks)
+- 5 operativa (memory-bank-writer, session-analyzer, status-line, auto-memory-save, contract-evolution)
+- 6 preflight (ucp, mws, memory-check, temp-enforcer, preflight-cert, preflight-escalate)
+- 3 executor (tui-dashboard, launch-tui, dashboard-server)
 - 2 setup (mais-start, mcp-setup)
 - 2 planning (complexity-analyzer, learning-prd-engine)
 - 2 toon (toon-manager, toon-sync)
-- Otros (legion-sync, a11y-checks, research-aggregator)
+- 2 scope (scope-calculator, gate-runner)
+- Otros (legion-sync, a11y-checks, research-aggregator, evidence-collector)
 
 ### CleanCode Profiles (26)
 angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, styles, testing, typescript, vue
@@ -65,9 +66,22 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Archivo | Proposito | Entradas |
 |---------|-----------|----------|
-| agentMemory.json | Logs de ejecucion | 24 |
-| frameworkMemory.json | Base de conocimiento | 4 |
-| maisMemory.json | Patrones de comportamiento | 7 |
+| agentMemory.json | Logs de ejecucion | 67 |
+| frameworkMemory.json | Base de conocimiento | 22 |
+| maisMemory.json | Patrones de comportamiento | 9 |
+
+---
+
+## Novedades v9.9.1 (2026-02-17)
+
+| Feature | Descripcion |
+|---------|-------------|
+| **mais-git-sync** | Skill para commits seguros con validacion JSON |
+| **mais-enhance** | Skill para enhancement de prompts MAIS-PROMPTS |
+| **JSON Validation** | Deteccion de JSONs corruptos y BOMs en pre-commit |
+| **TOON Sync** | Optimizacion de tokens con conversion automatica |
+| **Dashboard Dual** | Web (SSE) + TUI (ASCII) para monitoring |
+| **Cascade v2** | Context retrieval con scenario detection |
 
 ---
 
@@ -103,8 +117,8 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 | Tipo | Cantidad | Severidad |
 |------|----------|-----------|
 | Placeholders MB-XXXXXX | 41 | LOW (templates) |
-| Documentacion incompleta | 3 skills | MEDIUM |
-| Scripts sin tests | ~34 | LOW |
+| Documentacion incompleta | 0 skills | RESUELTO |
+| Scripts sin tests | ~50 | LOW |
 
 ---
 
@@ -112,17 +126,18 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Aspecto | Estado | Nota |
 |---------|--------|------|
-| Documentacion | EXCELENTE | 33K+ lineas, cobertura completa |
-| Estructura | EXCELENTE | Modular, jerarquica |
-| Scripts | BUENO | Zero dependencies, Windows compatible |
-| Memoria | OPERATIVO | Three-tier funcional |
+| Documentacion | EXCELENTE | 208 archivos MD, cobertura completa |
+| Estructura | EXCELENTE | Modular, jerarquica, Cascade v2 |
+| Scripts | EXCELENTE | Zero dependencies, Windows compatible |
+| Memoria | OPERATIVO | Three-tier activo con 98 entradas |
 | CleanCode | COMPLETO | 26 perfiles lenguaje |
+| Validacion | NUEVO | JSON/BOM check en git-sync |
 
 ---
 
 ## Stack Tecnologico
 
-- **Runtime**: Node.js
+- **Runtime**: Node.js v22+
 - **Dependencias**: glob, @toon-format/toon (2 minimas)
 - **Formatos**: Markdown, YAML, JSON, TOON
 - **Graficos**: SVG, MP4, JPEG
@@ -132,3 +147,4 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 *Generado por: mais_master_orchestrator*
 *Metodo: Paralel dispatch + analisis directo*
 *Ubicacion: .claude/Framework/inventario/*
+*Actualizado: 2026-02-17*

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disponibilidad | Hotel Marina Bay</title>
+  <style>
+    /* Design Tokens - MAIS+ Brandbook Marketing Domain */
+    :root {
+      --primary-50: #F4FBEE;
+      --primary-100: #E8F5E0;
+      --primary-500: #6DBE45;
+      --primary-600: #5DA539;
+      --primary-700: #4E9D2D;
+      --secondary-100: #E6F3FA;
+      --secondary-500: #0E76BC;
+      --secondary-700: #085A8F;
+      --neutral-0: #FFFFFF;
+      --neutral-50: #FAFAFA;
+      --neutral-100: #F5F5F5;
+      --neutral-200: #E8E8E8;
+      --neutral-400: #BDBDBD;
+      --neutral-600: #757575;
+      --neutral-800: #424242;
+      --neutral-900: #212121;
+      --mkt-cta: var(--primary-500);
+      --mkt-cta-hover: var(--primary-600);
+      --mkt-link: var(--secondary-500);
+      --mkt-bg: var(--neutral-0);
+      --mkt-bg-alt: var(--neutral-50);
+      --mkt-surface: var(--neutral-0);
+      --mkt-surface-soft: var(--neutral-100);
+      --mkt-border: var(--neutral-200);
+      --mkt-text-main: var(--neutral-900);
+      --mkt-text-soft: var(--neutral-800);
+      --mkt-text-mute: var(--neutral-600);
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.12);
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-xl: 1.25rem;
+      --text-2xl: 1.5rem;
+      --text-3xl: 2rem;
+      --text-4xl: 2.5rem;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--mkt-text-main);
+      background-color: var(--mkt-bg);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 0;
+      background: var(--mkt-cta);
+      color: var(--neutral-0);
+      padding: var(--space-sm) var(--space-md);
+      z-index: 1000;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 0; outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+
+    :focus-visible { outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .header {
+      background: var(--mkt-surface);
+      border-bottom: 1px solid var(--mkt-border);
+      padding: var(--space-md) var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--mkt-text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--mkt-cta);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neutral-0);
+      font-weight: 700;
+    }
+
+    .nav { display: flex; gap: var(--space-lg); }
+    .nav a {
+      color: var(--mkt-text-soft);
+      text-decoration: none;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav a:hover, .nav a[aria-current="page"] { color: var(--mkt-cta); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--secondary-100) 0%, var(--primary-100) 100%);
+      padding: var(--space-2xl) var(--space-xl);
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      color: var(--mkt-text-main);
+    }
+
+    .hero p {
+      color: var(--mkt-text-soft);
+      margin-top: var(--space-sm);
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--mkt-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .date-pill strong { color: var(--mkt-cta); }
+
+    .main {
+      flex: 1;
+      padding: var(--space-2xl) var(--space-xl);
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .filter-label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--mkt-text-mute);
+    }
+
+    .filter-select, .filter-input {
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--mkt-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      background: var(--mkt-surface);
+      min-width: 140px;
+    }
+
+    .filter-select:focus, .filter-input:focus {
+      border-color: var(--mkt-cta);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.15);
+    }
+
+    .toggle-btn {
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--mkt-border);
+      background: var(--mkt-surface);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: var(--mkt-cta);
+      color: var(--neutral-0);
+      border-color: var(--mkt-cta);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      padding: var(--space-md);
+      background: var(--mkt-surface-soft);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .legend-dot.available { background: var(--mkt-cta); }
+    .legend-dot.limited { background: #F59E42; }
+    .legend-dot.unavailable { background: var(--neutral-400); }
+
+    /* Availability Grid */
+    .grid-header {
+      display: grid;
+      grid-template-columns: 200px repeat(14, 1fr);
+      gap: var(--space-xs);
+      margin-bottom: var(--space-sm);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--mkt-text-mute);
+      text-align: center;
+    }
+
+    .grid-date {
+      padding: var(--space-xs);
+    }
+
+    .grid-date.today {
+      color: var(--mkt-cta);
+      background: var(--primary-50);
+      border-radius: var(--radius-sm);
+    }
+
+    .grid-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .grid-row {
+      display: grid;
+      grid-template-columns: 200px repeat(14, 1fr);
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .room-type {
+      padding: var(--space-sm);
+      background: var(--mkt-surface);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+    }
+
+    .room-type-name {
+      font-weight: 600;
+      color: var(--mkt-text-main);
+    }
+
+    .room-type-info {
+      font-size: var(--text-xs);
+      color: var(--mkt-text-mute);
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 2px solid transparent;
+    }
+
+    .cell:hover { transform: scale(1.1); z-index: 1; }
+
+    .cell.available {
+      background: var(--primary-100);
+      color: var(--primary-700);
+    }
+
+    .cell.limited {
+      background: #FFF4E8;
+      color: #B45309;
+    }
+
+    .cell.unavailable {
+      background: var(--neutral-100);
+      color: var(--neutral-400);
+      cursor: not-allowed;
+    }
+
+    .cell.unavailable:hover { transform: none; }
+
+    .cell.selected {
+      border-color: var(--mkt-cta);
+      background: var(--mkt-cta);
+      color: var(--neutral-0);
+    }
+
+    .cell-count {
+      font-weight: 700;
+    }
+
+    .cell-price {
+      font-size: 9px;
+      opacity: 0.8;
+    }
+
+    /* Room Detail Card */
+    .room-detail-card {
+      background: var(--mkt-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: var(--space-xl);
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 200;
+      max-width: 400px;
+      width: 90%;
+      display: none;
+    }
+
+    .room-detail-card.visible { display: block; }
+
+    .room-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-lg);
+    }
+
+    .room-detail-title {
+      font-size: var(--text-xl);
+      font-weight: 700;
+    }
+
+    .room-detail-close {
+      background: none;
+      border: none;
+      font-size: var(--text-xl);
+      cursor: pointer;
+      color: var(--mkt-text-mute);
+    }
+
+    .room-detail-amenities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .amenity-tag {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--mkt-surface-soft);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+    }
+
+    .room-detail-price {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--mkt-cta);
+      margin-bottom: var(--space-lg);
+    }
+
+    .room-detail-price span {
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--mkt-text-mute);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 150;
+      display: none;
+    }
+
+    .overlay.visible { display: block; }
+
+    /* Loading State */
+    .loading-grid .cell {
+      background: var(--mkt-surface-soft);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Error State */
+    .error-message {
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      padding: var(--space-lg);
+      border-radius: var(--radius-md);
+      text-align: center;
+      margin-bottom: var(--space-xl);
+    }
+
+    .error-message h3 { margin-bottom: var(--space-sm); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-3xl);
+      background: var(--mkt-surface-soft);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state-icon {
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .empty-state h3 {
+      margin-bottom: var(--space-md);
+      color: var(--mkt-text-main);
+    }
+
+    .empty-state p { color: var(--mkt-text-mute); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-xl);
+      border-radius: var(--radius-md);
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--mkt-cta);
+      color: var(--neutral-0);
+    }
+
+    .btn-primary:hover {
+      background: var(--mkt-cta-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--mkt-surface);
+      color: var(--mkt-text-main);
+      border: 1px solid var(--mkt-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--mkt-surface-soft);
+    }
+
+    /* Summary Bar */
+    .summary-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--mkt-surface);
+      border-top: 1px solid var(--mkt-border);
+      padding: var(--space-md) var(--space-xl);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(100%);
+      transition: transform 0.3s;
+      z-index: 100;
+    }
+
+    .summary-bar.visible { transform: translateY(0); }
+
+    .summary-bar-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-info {
+      display: flex;
+      gap: var(--space-xl);
+    }
+
+    .summary-item {
+      text-align: center;
+    }
+
+    .summary-item-label {
+      font-size: var(--text-xs);
+      color: var(--mkt-text-mute);
+    }
+
+    .summary-item-value {
+      font-size: var(--text-lg);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--mkt-text-main);
+      color: var(--neutral-0);
+      padding: var(--space-2xl) var(--space-xl);
+      margin-top: auto;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .footer-section h4 {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      color: var(--neutral-400);
+    }
+
+    .footer-section a {
+      display: block;
+      color: var(--neutral-0);
+      text-decoration: none;
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-sm);
+      opacity: 0.8;
+    }
+
+    .footer-section a:hover { opacity: 1; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-content { flex-direction: column; gap: var(--space-md); }
+      .filters { flex-direction: column; }
+      .legend { flex-wrap: wrap; }
+      .grid-header, .grid-row { grid-template-columns: 120px repeat(7, 1fr); }
+      .footer-content { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      border-radius: var(--radius-full);
+    }
+
+    .badge-success { background: var(--primary-100); color: var(--primary-700); }
+    .badge-warning { background: #FFF4E8; color: #B45309; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="header">
+    <a href="#" class="logo">
+      <span class="logo-icon">M</span>
+      Hotel Marina Bay
+    </a>
+    <nav class="nav" aria-label="Navegacion principal">
+      <a href="#">Reservar</a>
+      <a href="#" aria-current="page">Disponibilidad</a>
+      <a href="#">Habitaciones</a>
+      <a href="#">Contacto</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div>
+        <h1>Disponibilidad en tiempo real</h1>
+        <p>Consulta las plazas disponibles por tipo de habitacion</p>
+      </div>
+      <div class="date-pill">
+        <strong>15 Feb</strong> - <strong>22 Feb</strong>
+        <span>7 noches</span>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="main">
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <label class="filter-label" for="monthSelect">Mes:</label>
+        <select id="monthSelect" class="filter-select">
+          <option value="2026-02">Febrero 2026</option>
+          <option value="2026-03">Marzo 2026</option>
+          <option value="2026-04">Abril 2026</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="adultsInput">Adultos:</label>
+        <input type="number" id="adultsInput" class="filter-input" value="2" min="1" max="4">
+      </div>
+      <div class="filter-group">
+        <button class="toggle-btn active" data-filter="all">Todas</button>
+        <button class="toggle-btn" data-filter="available">Solo disponibles</button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend" role="legend" aria-label="Leyenda de disponibilidad">
+      <div class="legend-item">
+        <div class="legend-dot available"></div>
+        <span>Disponible (5+ habitaciones)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot limited"></div>
+        <span>Ultimas plazas (1-4)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot unavailable"></div>
+        <span>No disponible</span>
+      </div>
+    </div>
+
+    <!-- Availability Grid -->
+    <div class="availability-container">
+      <div class="grid-header" role="row">
+        <div class="room-type-header">Tipo de habitacion</div>
+        <div class="grid-date">Lun 15</div>
+        <div class="grid-date">Mar 16</div>
+        <div class="grid-date today">Mie 17</div>
+        <div class="grid-date">Jue 18</div>
+        <div class="grid-date">Vie 19</div>
+        <div class="grid-date">Sab 20</div>
+        <div class="grid-date">Dom 21</div>
+        <div class="grid-date">Lun 22</div>
+        <div class="grid-date">Mar 23</div>
+        <div class="grid-date">Mie 24</div>
+        <div class="grid-date">Jue 25</div>
+        <div class="grid-date">Vie 26</div>
+        <div class="grid-date">Sab 27</div>
+        <div class="grid-date">Dom 28</div>
+      </div>
+
+      <div class="grid-body" role="grid" id="availabilityGrid">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Room Detail Modal -->
+  <div class="overlay" id="overlay"></div>
+  <div class="room-detail-card" id="roomDetail" role="dialog" aria-modal="true" aria-labelledby="roomDetailTitle">
+    <div class="room-detail-header">
+      <h3 class="room-detail-title" id="roomDetailTitle">Suite Deluxe</h3>
+      <button class="room-detail-close" id="closeDetail" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="room-detail-amenities" id="roomAmenities">
+      <span class="amenity-tag">Vista al mar</span>
+      <span class="amenity-tag">Terraza privada</span>
+      <span class="amenity-tag">Jacuzzi</span>
+      <span class="amenity-tag">Minibar</span>
+    </div>
+    <div class="room-detail-price" id="roomPrice">
+      189 EUR <span>/ noche</span>
+    </div>
+    <p style="color: var(--mkt-text-mute); font-size: var(--text-sm); margin-bottom: var(--space-lg);">
+      <span id="roomAvailability">8 habitaciones disponibles</span> para la fecha seleccionada
+    </p>
+    <button class="btn btn-primary" style="width: 100%;">Reservar esta habitacion</button>
+  </div>
+
+  <!-- Summary Bar -->
+  <div class="summary-bar" id="summaryBar">
+    <div class="summary-bar-content">
+      <div class="summary-info">
+        <div class="summary-item">
+          <div class="summary-item-label">Seleccionado</div>
+          <div class="summary-item-value" id="selectedRoom">-</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Fecha</div>
+          <div class="summary-item-value" id="selectedDate">-</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Precio</div>
+          <div class="summary-item-value" id="selectedPrice">-</div>
+        </div>
+      </div>
+      <button class="btn btn-primary">Continuar reserva</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>Hotel</h4>
+        <a href="#">Sobre nosotros</a>
+        <a href="#">Galeria</a>
+        <a href="#">Sostenibilidad</a>
+      </div>
+      <div class="footer-section">
+        <h4>Servicios</h4>
+        <a href="#">Spa y Wellness</a>
+        <a href="#">Restaurante</a>
+        <a href="#">Eventos</a>
+      </div>
+      <div class="footer-section">
+        <h4>Ayuda</h4>
+        <a href="#">FAQ</a>
+        <a href="#">Contacto</a>
+        <a href="#">Politica de cancelacion</a>
+      </div>
+      <div class="footer-section">
+        <h4>Contacto</h4>
+        <a href="tel:+34912345678">+34 912 345 678</a>
+        <a href="mailto:info@marinabay.com">info@marinabay.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Room Data
+    const rooms = [
+      { id: 1, name: 'Suite Deluxe', capacity: 2, basePrice: 189, amenities: ['Vista al mar', 'Terraza', 'Jacuzzi'] },
+      { id: 2, name: 'Suite Familiar', capacity: 4, basePrice: 249, amenities: ['2 habitaciones', 'Cocina', 'Sala de estar'] },
+      { id: 3, name: 'Habitacion Superior', capacity: 2, basePrice: 139, amenities: ['Balcon', 'Vista jardin', 'Escritorio'] },
+      { id: 4, name: 'Suite Presidencial', capacity: 2, basePrice: 450, amenities: ['Terraza panoramic', 'Mayordomo', 'Spa privado'] },
+      { id: 5, name: 'Habitacion Estandar', capacity: 2, basePrice: 99, amenities: ['WiFi', 'TV', 'Banera'] },
+      { id: 6, name: 'Suite Nupcial', capacity: 2, basePrice: 320, amenities: ['Champagne', 'Petalos', 'Cena romantica'] }
+    ];
+
+    // Generate random availability
+    function getAvailability(roomId, dayIndex) {
+      const seed = roomId * 100 + dayIndex;
+      const rand = Math.sin(seed) * 10000;
+      const available = Math.floor((rand - Math.floor(rand)) * 12);
+      const price = rooms.find(r => r.id === roomId).basePrice + Math.floor(Math.random() * 30) - 15;
+      return { available, price };
+    }
+
+    // Render Grid
+    function renderGrid() {
+      const grid = document.getElementById('availabilityGrid');
+      grid.innerHTML = '';
+
+      rooms.forEach(room => {
+        const row = document.createElement('div');
+        row.className = 'grid-row';
+        row.setAttribute('role', 'row');
+
+        // Room type cell
+        const roomCell = document.createElement('div');
+        roomCell.className = 'room-type';
+        roomCell.innerHTML = `
+          <div class="room-type-name">${room.name}</div>
+          <div class="room-type-info">Hasta ${room.capacity} personas | ${room.basePrice} EUR/noche</div>
+        `;
+        row.appendChild(roomCell);
+
+        // Day cells
+        for (let day = 0; day < 14; day++) {
+          const { available, price } = getAvailability(room.id, day);
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.setAttribute('role', 'gridcell');
+          cell.setAttribute('tabindex', '0');
+          cell.setAttribute('aria-label', `${room.name}, ${day + 15} Feb: ${available} disponibles, ${price} EUR`);
+
+          if (available === 0) {
+            cell.classList.add('unavailable');
+            cell.innerHTML = `<span class="cell-count">-</span>`;
+          } else if (available <= 4) {
+            cell.classList.add('limited');
+            cell.innerHTML = `
+              <span class="cell-count">${available}</span>
+              <span class="cell-price">${price}EUR</span>
+            `;
+          } else {
+            cell.classList.add('available');
+            cell.innerHTML = `
+              <span class="cell-count">${available}</span>
+              <span class="cell-price">${price}EUR</span>
+            `;
+          }
+
+          cell.addEventListener('click', () => showRoomDetail(room, day, available, price));
+          cell.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              showRoomDetail(room, day, available, price);
+            }
+          });
+
+          row.appendChild(cell);
+        }
+
+        grid.appendChild(row);
+      });
+    }
+
+    // Show Room Detail
+    function showRoomDetail(room, day, available, price) {
+      if (available === 0) return;
+
+      document.getElementById('roomDetailTitle').textContent = room.name;
+      document.getElementById('roomPrice').innerHTML = `${price} EUR <span>/ noche</span>`;
+      document.getElementById('roomAvailability').textContent = `${available} habitaciones disponibles`;
+      document.getElementById('roomAmenities').innerHTML = room.amenities.map(a => `<span class="amenity-tag">${a}</span>`).join('');
+
+      document.getElementById('overlay').classList.add('visible');
+      document.getElementById('roomDetail').classList.add('visible');
+
+      // Update summary bar
+      document.getElementById('selectedRoom').textContent = room.name;
+      document.getElementById('selectedDate').textContent = `${day + 15} Feb`;
+      document.getElementById('selectedPrice').textContent = `${price} EUR`;
+      document.getElementById('summaryBar').classList.add('visible');
+    }
+
+    // Close modal
+    document.getElementById('closeDetail').addEventListener('click', closeModal);
+    document.getElementById('overlay').addEventListener('click', closeModal);
+
+    function closeModal() {
+      document.getElementById('overlay').classList.remove('visible');
+      document.getElementById('roomDetail').classList.remove('visible');
+    }
+
+    // Filter toggles
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Initialize
+    renderGrid();
+  </script>
+</body>
+</html>

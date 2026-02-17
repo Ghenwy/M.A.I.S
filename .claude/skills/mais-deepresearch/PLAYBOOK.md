@@ -1,4 +1,4 @@
-﻿# Codex Playbook - maisdeepresearch
+# Codex Playbook - maisdeepresearch
 
 Goal: Comando maisDeepResearch para investigacion web profunda con evidencia.
 

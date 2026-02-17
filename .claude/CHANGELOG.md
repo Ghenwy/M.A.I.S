@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-17 03:01 UTC                                                                    Total Commits: 71  
+|  Generated: 2026-02-17 10:39 UTC                                                                    Total Commits: 84  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 71 commits | 25 features | 3 fixes | Last: 17 feb 2026
+[R] 84 commits | 30 features | 4 fixes | Last: 17 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    71 commits  (10.1/day)
-|     Last 30d:   71 commits  (2.4/day)
-|     Last 90d:   71 commits  (0.8/day)
+|     Last 7d:    84 commits  (12.0/day)
+|     Last 30d:   84 commits  (2.8/day)
+|     Last 90d:   84 commits  (0.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (25)
+|   [*] NEW (30)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -53,14 +53,20 @@
 |   [e2be27e4] 16/02 - feat(cascade): implement Claude Cascade system with full cross-references
 |   [85835098] 16/02 - feat(toon): add TOON token optimization and research docs - Add TOON Reading to CLAUDE.md...
 |   [28480103] 17/02 - feat(framework): comprehensive enhancement with TOON optimization, scope matrix v2.0, and...
+|   [b661bad8] 17/02 - feat(dashboard): add dual Web/TUI dashboard with SSE and real-time metrics
+|   [072b799e] 17/02 - feat: add MAIS+ landing page styles and dashboard system tests
+|   [2497b674] 17/02 - feat(skills): add mais-git-sync for safe team collaboration
+|   [45f4eed8] 17/02 - feat(prompt-enhancer): implement MAIS-PROMPTS enhancement system
+|   [38a541de] 17/02 - feat(prompt-enhancer): add hook integration and /enhance command
 |
-|   [!] FIX (3)
+|   [!] FIX (4)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |   [c8c6723d] 16/02 - fix(changelog): add Windows-compatible wrapper and diagnostics
+|   [0f363691] 17/02 - fix(prompt-enhancer): add --tot and --linear CLI flags support
 |
-|   [?] REFACTOR (8)
+|   [?] REFACTOR (9)
 |   ------------------------------------------------------------------------
 |   [fc09b1d8] 12/02 - refactor(scripts): move sync-settings.ps1 to core/scripts/setup
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
@@ -70,8 +76,9 @@
 |   [48c8ea3b] 16/02 - refactor(agents): centralize error codes in single reference doc
 |   [5806e1e9] 17/02 - refactor(templates): restructure template system with frontmatter prompts
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
+|   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
 |
-|   [#] DOCS (13)
+|   [#] DOCS (16)
 |   ------------------------------------------------------------------------
 |   [815dd774] 12/02 - docs: add CLAUDE.md with framework architecture guide
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
@@ -86,8 +93,15 @@
 |   [40940eb7] 16/02 - docs(cascade): add Claude Cascade v2.0 proposal and 10x analysis
 |   [b0a96434] 16/02 - docs: add comprehensive documentation and fix hallucinations
 |   [e8fc9372] 16/02 - docs: update CHANGELOG and core structure references
+|   [efdf5d8c] 17/02 - docs(commands): add /enhance command documentation to all CLAUDE.md files
+|   [aac04391] 17/02 - docs(skills): add mais-git-sync and mais-enhance to CLAUDE.md and README.md
+|   [4a693060] 17/02 - docs(sot): add mais-git-sync and mais-enhance to main CLAUDE.md
 |
-|   [~] CHORE (7)
+|   [+] TEST (1)
+|   ------------------------------------------------------------------------
+|   [8ad5cab1] 17/02 - test(prompt-enhancer): add comprehensive tests for forceMode and edge cases
+|
+|   [~] CHORE (8)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
 |   [40b2b2b8] 13/02 - chore: update changelog
@@ -96,8 +110,9 @@
 |   [4d7a59df] 13/02 - chore(settings): add SubagentStart hook to template
 |   [f1efce60] 13/02 - chore(memory): remove legacy memory files
 |   [1eb8fcd6] 16/02 - chore: update changelog [auto-generated]\n\nCo-Authored-By: MAIS+ Framework <noreply@mais...
+|   [f8889d3e] 17/02 - chore(config): sync settings.template.json with local settings
 |
-|   [=] OTHER (15)
+|   [=] OTHER (16)
 |   ------------------------------------------------------------------------
 |   [4668e232] 12/02 - Initial commit
 |   [cffad1c1] 12/02 - Add README.md file
@@ -114,11 +129,12 @@
 |   [d58e2375] 16/02 - ✨ feat(cascade): implement Claude Cascade v2.0 context retrieval system
 |   [cf4046fd] 16/02 - build(framework): setup framework infrastructure and dependencies
 |   [0296cb2b] 17/02 - Add landing page for MAIS+ lead magnet with HTML and CSS styles
+|   [6ec06220] 17/02 - Add MAIS+ Portfolio Templates: m1-m10 with detailed descriptions and accessibility features
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 125/1000
+|                                   Auto-generated from git log | Lines: 141/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -27,7 +27,7 @@ Prefer `.toon` over `.json` when fresh (mtime >= .json). Applies to: Memory/, Fr
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 28 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 30 skills |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
 ---
@@ -46,7 +46,7 @@ Prefer `.toon` over `.json` when fresh (mtime >= .json). Applies to: Memory/, Fr
 |--------|------|---------|
 | Agents | `.claude/agents/README.md` | 20 agents, F0-F8, invocation |
 | Commands | `.claude/commands/README.md` | 9 commands, workflow |
-| Skills | `.claude/skills/README.md` | 28 skills, contracts |
+| Skills | `.claude/skills/README.md` | 30 skills, contracts |
 | Memory | `.claude/Memory/README.md` | Three-tier, FIFO, hooks |
 | Core | `.claude/core/README.md` | CleanCode, scripts, templates |
 | Scripts | `.claude/core/scripts/README.md` | 37 scripts, usage |
@@ -168,7 +168,7 @@ node .claude/core/scripts/learning/evidence-collector.js --report
 
 | Location | Content |
 |----------|---------|
-| `Framework/inventario/` | Metrics: 416 files, 33K lines MD |
+| `Framework/inventario/` | Metrics: 520+ files, 208 MD files, 98 memory entries |
 | `Framework/docs/research/` | RESEARCH-02 to 09 |
 | `Framework/architecture-analysis/ADRs/` | ADR-001 to 003 |
 

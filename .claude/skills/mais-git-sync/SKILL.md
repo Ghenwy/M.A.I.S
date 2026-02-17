@@ -36,6 +36,8 @@ This skill ensures safe git operations when working in a team environment. It ge
 - Sync report (local vs remote state)
 
 **Quality Gates**:
+- [ ] JSON validation passed (no corrupt JSONs in .claude/)
+- [ ] No BOM detected in config files
 - [ ] Fetch completed successfully
 - [ ] No unpushed remote commits detected OR merged
 - [ ] Commit message follows Conventional Commits
@@ -45,6 +47,9 @@ This skill ensures safe git operations when working in a team environment. It ge
 **Error Codes**:
 | Code | Description | Action |
 |------|-------------|--------|
+| `GIT-INVALID-JSON` | Corrupt JSON file in .claude/ | Fix JSON syntax, remove BOM |
+| `GIT-BOM-DETECTED` | UTF-8 BOM in config file | Remove BOM with `node -e "..."` |
+| `GIT-CRITICAL-MISSING` | Missing CLAUDE.md or settings | Restore from backup |
 | `GIT-FETCH-FAIL` | Cannot reach remote | Check network/credentials |
 | `GIT-REMOTE-AHEAD` | Remote has unmerged commits | Pull first, resolve conflicts |
 | `GIT-CONFLICT-DETECTED` | Merge conflict | Manual resolution required |
@@ -76,6 +81,69 @@ git diff --cached --stat
 **Decision Gate**:
 - IF no changes AND no staged files -> EXIT with `GIT-NO-CHANGES`
 - IF not on a branch (detached HEAD) -> WARN user
+
+---
+
+### Phase 1.5: Framework File Validation (MAIS+ Projects)
+
+For MAIS+ Framework projects, validate critical files before committing:
+
+```bash
+# Check for JSON corruption in .claude/
+node -e "
+const fs = require('fs');
+const path = require('path');
+
+function findJsons(dir) {
+  let results = [];
+  try {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory() && !entry.name.startsWith('.')) {
+        results = results.concat(findJsons(fullPath));
+      } else if (entry.isFile() && entry.name.endsWith('.json')) {
+        results.push(fullPath);
+      }
+    }
+  } catch (e) {}
+  return results;
+}
+
+const errors = [];
+const jsons = findJsons('.claude');
+for (const file of jsons) {
+  try {
+    const content = fs.readFileSync(file, 'utf8');
+    if (content.charCodeAt(0) === 0xFEFF) {
+      errors.push(file + ': BOM detected');
+      continue;
+    }
+    JSON.parse(content);
+  } catch (e) {
+    errors.push(file + ': ' + e.message.substring(0, 80));
+  }
+}
+
+if (errors.length > 0) {
+  console.log('JSON_VALIDATION_FAILED');
+  errors.forEach(e => console.log('  ERROR: ' + e));
+  process.exit(1);
+}
+console.log('JSON_VALIDATION_PASSED: ' + jsons.length + ' files OK');
+"
+```
+
+**Validation Checks**:
+| Check | Description | Error Code |
+|-------|-------------|------------|
+| JSON Parse | All .json files must be valid JSON | `GIT-INVALID-JSON` |
+| BOM Detection | No UTF-8 BOM in config files | `GIT-BOM-DETECTED` |
+| Critical Files | CLAUDE.md, settings.local.json exist | `GIT-CRITICAL-MISSING` |
+
+**Decision Gate**:
+- IF any JSON errors detected -> EXIT with `GIT-INVALID-JSON`
+- IF BOM detected -> Remove BOM and WARN user
 
 ---
 
@@ -440,6 +508,7 @@ Aborted. Your changes are preserved.
 
 ## MUST DO
 
+- ALWAYS validate JSONs in .claude/ before commit (MAIS+ projects)
 - ALWAYS fetch before push
 - ALWAYS check for remote changes
 - ALWAYS use Conventional Commits format
@@ -449,6 +518,8 @@ Aborted. Your changes are preserved.
 
 ## MUST NOT DO
 
+- NEVER commit corrupt JSON files
+- NEVER commit files with UTF-8 BOM
 - NEVER skip the fetch step
 - NEVER force push to shared branches
 - NEVER overwrite unmerged remote commits

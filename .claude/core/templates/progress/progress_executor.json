@@ -85,9 +85,6 @@
           "nullable": true,
           "description": "Subphase to resume from after reentry"
         },
-          "pattern": "^SP-[A-Z]+-[0-9]{2}$",
-          "nullable": true
-        },
         "execution_order": {
           "type": "array",
           "items": {

@@ -1,16 +1,15 @@
----
-name: web-saas-dashboard
-purpose: SaaS web application with dashboard, authentication, and user management
-added: 2026-02-15
-why: Most common request pattern - web apps with dashboards need consistent structure
-reuse: Use when building any SaaS product, admin panel, or authenticated web application
-stack: [react, typescript, nodejs, postgresql]
-scope: [MVP, MVP+, produccion]
-author: MAIS+ Framework
-confidence_base: 0.85
----
-
 {
+  "_meta": {
+    "name": "web-saas-dashboard",
+    "purpose": "SaaS web application with dashboard, authentication, and user management",
+    "added": "2026-02-15",
+    "why": "Most common request pattern - web apps with dashboards need consistent structure",
+    "reuse": "Use when building any SaaS product, admin panel, or authenticated web application",
+    "stack": ["react", "typescript", "nodejs", "postgresql"],
+    "scope": ["MVP", "MVP+", "produccion"],
+    "author": "MAIS+ Framework",
+    "confidence_base": 0.85
+  },
   "metadata": {
     "template_id": "TPL-web-saas-dashboard-001",
     "template_version": "1.0.0"

@@ -1,6 +1,6 @@
 # SKILLS - MAIS+ Framework v9.9.1
 
-Domain-specific capabilities invoked via `/skill-name` or Skill tool. 31 skills across 8 categories.
+Domain-specific capabilities invoked via `/skill-name` or Skill tool. 30 skills across 8 categories.
 
 ---
 
@@ -23,7 +23,7 @@ Skills are invoked via:
 
 ---
 
-## Skills (31) by Category
+## Skills (30) by Category
 
 ### Frontend (4)
 

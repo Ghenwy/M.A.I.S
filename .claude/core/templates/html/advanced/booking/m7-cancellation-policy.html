@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Politica de Cancelacion | Hotel Marina Bay</meta>
+  <style>
+    :root {
+      --primary-50: #F4FBEE;
+      --primary-100: #E8F5E0;
+      --primary-500: #6DBE45;
+      --primary-600: #5DA539;
+      --primary-700: #4E9D2D;
+      --secondary-100: #E6F3FA;
+      --secondary-500: #0E76BC;
+      --secondary-700: #085A8F;
+      --neutral-0: #FFFFFF;
+      --neutral-50: #FAFAFA;
+      --neutral-100: #F5F5F5;
+      --neutral-200: #E8E8E8;
+      --neutral-400: #BDBDBD;
+      --neutral-600: #757575;
+      --neutral-800: #424242;
+      --neutral-900: #212121;
+      --warning-100: #FFF4E8;
+      --warning-500: #F59E42;
+      --warning-700: #B45309;
+      --error-100: #FEE2E2;
+      --error-500: #EF4444;
+      --mkt-cta: var(--primary-500);
+      --mkt-cta-hover: var(--primary-600);
+      --mkt-link: var(--secondary-500);
+      --mkt-bg: var(--neutral-0);
+      --mkt-surface: var(--neutral-0);
+      --mkt-surface-soft: var(--neutral-100);
+      --mkt-border: var(--neutral-200);
+      --mkt-text-main: var(--neutral-900);
+      --mkt-text-soft: var(--neutral-800);
+      --mkt-text-mute: var(--neutral-600);
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--mkt-text-main);
+      background-color: var(--mkt-bg);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 0;
+      background: var(--mkt-cta);
+      color: var(--neutral-0);
+      padding: var(--space-sm) var(--space-md);
+      z-index: 1000;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 0; outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+
+    :focus-visible { outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; }
+    }
+
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .header {
+      background: var(--mkt-surface);
+      border-bottom: 1px solid var(--mkt-border);
+      padding: var(--space-md) var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--mkt-text-main);
+    }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--mkt-cta);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neutral-0);
+      font-weight: 700;
+    }
+
+    .nav { display: flex; gap: var(--space-lg); }
+    .nav a { color: var(--mkt-text-soft); text-decoration: none; font-size: var(--text-sm); }
+    .nav a:hover { color: var(--mkt-cta); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--warning-100) 0%, var(--primary-100) 100%);
+      padding: var(--space-2xl) var(--space-xl);
+    }
+
+    .hero-content { max-width: 900px; margin: 0 auto; }
+
+    .hero h1 { font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-md); }
+    .hero p { font-size: var(--text-lg); color: var(--mkt-text-soft); }
+
+    .main {
+      flex: 1;
+      padding: var(--space-2xl) var(--space-xl);
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* TOC Navigation */
+    .toc-nav {
+      background: var(--mkt-surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-2xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toc-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--mkt-text-mute);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: var(--space-md);
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--mkt-surface-soft);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      color: var(--mkt-text-soft);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .toc-link:hover {
+      background: var(--primary-50);
+      color: var(--primary-700);
+    }
+
+    /* Policy Sections */
+    .policy-section {
+      margin-bottom: var(--space-2xl);
+      padding-bottom: var(--space-2xl);
+      border-bottom: 1px solid var(--mkt-border);
+    }
+
+    .policy-section:last-child { border-bottom: none; }
+
+    .policy-section h2 {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .section-badge {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+
+    .badge-free { background: var(--primary-100); color: var(--primary-700); }
+    .badge-partial { background: var(--warning-100); color: var(--warning-700); }
+    .badge-none { background: var(--error-100); color: #B91C1C; }
+
+    .policy-section h3 {
+      font-size: var(--text-base);
+      font-weight: 600;
+      margin: var(--space-lg) 0 var(--space-md);
+      color: var(--mkt-text-main);
+    }
+
+    .policy-section p {
+      color: var(--mkt-text-soft);
+      margin-bottom: var(--space-md);
+    }
+
+    .policy-section ul, .policy-section ol {
+      margin-left: var(--space-xl);
+      margin-bottom: var(--space-md);
+    }
+
+    .policy-section li {
+      color: var(--mkt-text-soft);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Timeline */
+    .cancellation-timeline {
+      background: var(--mkt-surface-soft);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      margin: var(--space-xl) 0;
+    }
+
+    .timeline-title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-lg);
+      text-align: center;
+    }
+
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: 10%;
+      right: 10%;
+      height: 4px;
+      background: var(--mkt-border);
+    }
+
+    .timeline-item {
+      text-align: center;
+      position: relative;
+      flex: 1;
+    }
+
+    .timeline-dot {
+      width: 50px; height: 50px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--space-sm);
+      font-weight: 700;
+      font-size: var(--text-sm);
+      position: relative;
+      z-index: 1;
+    }
+
+    .timeline-dot.free {
+      background: var(--primary-100);
+      color: var(--primary-700);
+      border: 3px solid var(--primary-500);
+    }
+
+    .timeline-dot.partial {
+      background: var(--warning-100);
+      color: var(--warning-700);
+      border: 3px solid var(--warning-500);
+    }
+
+    .timeline-dot.none {
+      background: var(--error-100);
+      color: #B91C1C;
+      border: 3px solid var(--error-500);
+    }
+
+    .timeline-label {
+      font-size: var(--text-xs);
+      color: var(--mkt-text-mute);
+      margin-bottom: var(--space-xs);
+    }
+
+    .timeline-value {
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    /* Refund Table */
+    .refund-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--space-lg) 0;
+    }
+
+    .refund-table th, .refund-table td {
+      padding: var(--space-md);
+      text-align: left;
+      border-bottom: 1px solid var(--mkt-border);
+    }
+
+    .refund-table th {
+      background: var(--mkt-surface-soft);
+      font-weight: 600;
+      font-size: var(--text-sm);
+    }
+
+    .refund-table td {
+      font-size: var(--text-sm);
+      color: var(--mkt-text-soft);
+    }
+
+    .refund-table tr:hover td { background: var(--mkt-surface-soft); }
+
+    .refund-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+
+    /* Highlight Box */
+    .highlight-box {
+      background: var(--primary-50);
+      border-left: 4px solid var(--mkt-cta);
+      padding: var(--space-lg);
+      border-radius: var(--radius-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .highlight-box h4 {
+      font-size: var(--text-base);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+      color: var(--primary-700);
+    }
+
+    .highlight-box p {
+      font-size: var(--text-sm);
+      color: var(--mkt-text-soft);
+      margin: 0;
+    }
+
+    /* Warning Box */
+    .warning-box {
+      background: var(--warning-100);
+      border-left: 4px solid var(--warning-500);
+      padding: var(--space-lg);
+      border-radius: var(--radius-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .warning-box h4 {
+      color: var(--warning-700);
+      font-size: var(--text-base);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+
+    .warning-box p {
+      font-size: var(--text-sm);
+      color: var(--mkt-text-soft);
+      margin: 0;
+    }
+
+    /* FAQ Accordion */
+    .faq-section {
+      margin-top: var(--space-2xl);
+    }
+
+    .faq-title {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      margin-bottom: var(--space-lg);
+    }
+
+    .faq-item {
+      border: 1px solid var(--mkt-border);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-md);
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: var(--space-lg);
+      background: var(--mkt-surface);
+      border: none;
+      text-align: left;
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .faq-question:hover { background: var(--mkt-surface-soft); }
+
+    .faq-icon {
+      transition: transform 0.2s;
+    }
+
+    .faq-item.open .faq-icon { transform: rotate(180deg); }
+
+    .faq-answer {
+      padding: 0 var(--space-lg) var(--space-lg);
+      display: none;
+      color: var(--mkt-text-soft);
+      font-size: var(--text-sm);
+    }
+
+    .faq-item.open .faq-answer { display: block; }
+
+    /* Actions */
+    .action-section {
+      background: var(--mkt-surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      margin-top: var(--space-2xl);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .action-section h3 {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+    }
+
+    .action-section p {
+      color: var(--mkt-text-soft);
+      margin-bottom: var(--space-lg);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-xl);
+      border-radius: var(--radius-md);
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--mkt-cta);
+      color: var(--neutral-0);
+    }
+
+    .btn-primary:hover { background: var(--mkt-cta-hover); }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--mkt-cta);
+      color: var(--mkt-cta);
+    }
+
+    .btn-outline:hover { background: var(--primary-50); }
+
+    .btn-danger {
+      background: var(--error-500);
+      color: var(--neutral-0);
+    }
+
+    .btn-danger:hover { background: #DC2626; }
+
+    .action-buttons {
+      display: flex;
+      gap: var(--space-md);
+      justify-content: center;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--mkt-text-main);
+      color: var(--neutral-0);
+      padding: var(--space-2xl) var(--space-xl);
+      margin-top: auto;
+    }
+
+    .footer-content {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+
+    .footer-section h4 {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      color: var(--neutral-400);
+    }
+
+    .footer-section a {
+      display: block;
+      color: var(--neutral-0);
+      text-decoration: none;
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-sm);
+      opacity: 0.8;
+    }
+
+    .footer-section a:hover { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .footer-content { grid-template-columns: 1fr; }
+      .timeline { flex-direction: column; gap: var(--space-md); }
+      .timeline::before { display: none; }
+      .action-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="header">
+    <a href="#" class="logo">
+      <span class="logo-icon">M</span>
+      Hotel Marina Bay
+    </a>
+    <nav class="nav">
+      <a href="#">Mis reservas</a>
+      <a href="#">Ayuda</a>
+      <a href="#">Contacto</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Politica de Cancelacion</h1>
+      <p>Conoce las condiciones y plazos para modificar o cancelar tu reserva sin costes adicionales.</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="main">
+    <!-- TOC Navigation -->
+    <nav class="toc-nav" aria-label="Indice de contenidos">
+      <div class="toc-title">Indice</div>
+      <ul class="toc-list">
+        <li><a href="#resumen" class="toc-link">Resumen rapido</a></li>
+        <li><a href="#plazos" class="toc-link">Plazos de cancelacion</a></li>
+        <li><a href="#reembolso" class="toc-link">Politica de reembolso</a></li>
+        <li><a href="#no-show" class="toc-link">No-show</a></li>
+        <li><a href="#fuerza-mayor" class="toc-link">Fuerza mayor</a></li>
+        <li><a href="#faq" class="toc-link">Preguntas frecuentes</a></li>
+      </ul>
+    </nav>
+
+    <!-- Summary Section -->
+    <section class="policy-section" id="resumen">
+      <h2>Resumen rapido <span class="section-badge badge-free">Destacado</span></h2>
+
+      <div class="highlight-box">
+        <h4>Cancelacion gratuita hasta 48 horas antes</h4>
+        <p>Puedes cancelar tu reserva sin ningun coste hasta 48 horas antes de la fecha de check-in. Despues de ese plazo, se aplican cargos segun la antelacion de la cancelacion.</p>
+      </div>
+
+      <!-- Visual Timeline -->
+      <div class="cancellation-timeline">
+        <h3 class="timeline-title">Escala de reembolso</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot free">100%</div>
+            <div class="timeline-label">Mas de 48h</div>
+            <div class="timeline-value">Reembolso total</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot partial">50%</div>
+            <div class="timeline-label">24-48h</div>
+            <div class="timeline-value">Reembolso parcial</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot partial">25%</div>
+            <div class="timeline-label">12-24h</div>
+            <div class="timeline-value">Reembolso minimo</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot none">0%</div>
+            <div class="timeline-label">Menos de 12h</div>
+            <div class="timeline-value">Sin reembolso</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Policy -->
+    <section class="policy-section" id="plazos">
+      <h2>Plazos de cancelacion <span class="section-badge badge-partial">Importante</span></h2>
+
+      <h3>Cancelacion estandar</h3>
+      <p>Nuestra politica de cancelacion esta disenada para ser justa tanto para nuestros huespedes como para el hotel. Los plazos se calculan desde la hora de check-in (15:00) del dia de llegada.</p>
+
+      <table class="refund-table">
+        <thead>
+          <tr>
+            <th>Antelacion</th>
+            <th>Cargo de cancelacion</th>
+            <th>Reembolso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mas de 48 horas antes</td>
+            <td>
+              <span class="refund-badge" style="background: var(--primary-100); color: var(--primary-700);">
+                0 EUR
+              </span>
+            </td>
+            <td>
+              <span class="refund-badge" style="background: var(--primary-100); color: var(--primary-700);">
+                100% del importe
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td>Entre 24 y 48 horas</td>
+            <td>
+              <span class="refund-badge" style="background: var(--warning-100); color: var(--warning-700);">
+                50% de la primera noche
+              </span>
+            </td>
+            <td>
+              <span class="refund-badge" style="background: var(--warning-100); color: var(--warning-700);">
+                Resto del importe
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td>Entre 12 y 24 horas</td>
+            <td>
+              <span class="refund-badge" style="background: var(--warning-100); color: var(--warning-700);">
+                Primera noche completa
+              </span>
+            </td>
+            <td>
+              <span class="refund-badge" style="background: var(--warning-100); color: var(--warning-700);">
+                Noches restantes
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td>Menos de 12 horas</td>
+            <td>
+              <span class="refund-badge" style="background: var(--error-100); color: #B91C1C;">
+                100% del importe
+              </span>
+            </td>
+            <td>
+              <span class="refund-badge" style="background: var(--error-100); color: #B91C1C;">
+                Sin reembolso
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Refund Policy -->
+    <section class="policy-section" id="reembolso">
+      <h2>Politica de reembolso <span class="section-badge badge-free">Proceso</span></h2>
+
+      <h3>Como solicitar un reembolso</h3>
+      <ol>
+        <li>Accede a "Mis reservas" con tu codigo de reserva y correo electronico</li>
+        <li>Selecciona la reserva que deseas cancelar</li>
+        <li>Haz clic en "Cancelar reserva"</li>
+        <li>Confirma la cancelacion</li>
+        <li>Recibiras un correo con el detalle del reembolso</li>
+      </ol>
+
+      <h3>Tiempos de procesamiento</h3>
+      <p>Los reembolsos se procesan en un plazo de:</p>
+      <ul>
+        <li><strong>Tarjeta de credito/debito:</strong> 5-10 dias laborables</li>
+        <li><strong>PayPal:</strong> 3-5 dias laborables</li>
+        <li><strong>Transferencia bancaria:</strong> 7-14 dias laborables</li>
+      </ul>
+
+      <div class="highlight-box">
+        <h4>Reembolso automatico</h4>
+        <p>Si cancelas dentro del plazo de cancelacion gratuita, el reembolso se procesa automaticamente. No necesitas contactar con nosotros.</p>
+      </div>
+    </section>
+
+    <!-- No Show -->
+    <section class="policy-section" id="no-show">
+      <h2>No-show y llegada tardia <span class="section-badge badge-none">Atencion</span></h2>
+
+      <div class="warning-box">
+        <h4>Importante: Politica de no-show</h4>
+        <p>Si no te presentas el dia de tu check-in sin previo aviso, se cobrara el 100% de la reserva y esta sera cancelada automaticamente.</p>
+      </div>
+
+      <h3>Llegada tardia</h3>
+      <p>Si vas a llegar despues de las 22:00, por favor comunicanoslo con antelacion:</p>
+      <ul>
+        <li>Por telefono: +34 912 345 678</li>
+        <li>Por email: reservas@marinabay.com</li>
+        <li>Desde tu cuenta en "Mis reservas"</li>
+      </ul>
+
+      <h3>Modificacion de fechas</h3>
+      <p>Puedes modificar las fechas de tu reserva sin coste adicional si:</p>
+      <ul>
+        <li>La modificacion se realiza con mas de 48 horas de antelacion</li>
+        <li>Hay disponibilidad para las nuevas fechas</li>
+        <li>El tipo de habitacion es el mismo o superior</li>
+      </ul>
+    </section>
+
+    <!-- Force Majeure -->
+    <section class="policy-section" id="fuerza-mayor">
+      <h2>Casos de fuerza mayor <span class="section-badge badge-free">Excepciones</span></h2>
+
+      <p>Entendemos que pueden surgir situaciones imprevistas. En casos de fuerza mayor documentada, ofrecemos:</p>
+
+      <ul>
+        <li><strong>Enfermedad o accidente:</strong> Reembolso total con certificado medico</li>
+        <li><strong>Fallecimiento familiar:</strong> Reembolso total con documentacion</li>
+        <li><strong>Cancelacion de vuelo:</strong> Reembolso total o cambio de fechas con certificado de la aerolinea</li>
+        <li><strong>Desastres naturales:</strong> Reembolso total o bono para futura estancia</li>
+        <li><strong>Restricciones de viaje (COVID-19):</strong> Reembolso total o bono flexible</li>
+      </ul>
+
+      <div class="highlight-box">
+        <h4>Bono flexible COVID-19</h4>
+        <p>Si no puedes viajar por restricciones relacionadas con COVID-19 (cierre de fronteras, cuarentena obligatoria, positivo COVID), puedes cambiar tu reserva a fechas futuras sin coste o solicitar reembolso total.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+      <h2 class="faq-title">Preguntas frecuentes</h2>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Puedo cancelar solo una parte de mi reserva?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          Si, puedes reducir el numero de noches de tu reserva manteniendo las mismas fechas de llegada. La politica de cancelacion se aplica a las noches eliminadas. Para cambios de fecha, se considera como una nueva reserva.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Que pasa si el hotel cancela mi reserva?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          En el improbable caso de que el hotel deba cancelar tu reserva por circunstancias ajenas a ti, recibirás un reembolso completo del 100% mas un bono de 50 EUR para una futura estancia como compensacion.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Puedo transferir mi reserva a otra persona?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          Si, puedes cambiar el nombre del huesped principal sin coste adicional comunicandolo con al menos 24 horas de antelacion. El nuevo huesped debera presentar su documentacion en el check-in.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Como puedo comprobar el estado de mi reembolso?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          Puedes consultar el estado de tu reembolso en "Mis reservas" o contactando con nuestro equipo de atencion al cliente. Te enviaremos un email de confirmacion cuando el reembolso haya sido procesado.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Se aplican cargos por cancelacion en reservas con oferta?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          Algunas tarifas especiales (Early Bird, Last Minute, paquetes) pueden tener condiciones de cancelacion diferentes. Estas condiciones se indican claramente durante el proceso de reserva y en tu confirmacion.
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Section -->
+    <section class="action-section">
+      <h3>Necesitas cancelar o modificar tu reserva?</h3>
+      <p>Recuerda que puedes gestionar tu reserva hasta 48 horas antes sin coste</p>
+      <div class="action-buttons">
+        <a href="#" class="btn btn-outline">Ver mis reservas</a>
+        <a href="#" class="btn btn-primary">Contactar con atencion</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>Hotel</h4>
+        <a href="#">Sobre nosotros</a>
+        <a href="#">Ubicacion</a>
+        <a href="#">Trabaja con nosotros</a>
+      </div>
+      <div class="footer-section">
+        <h4>Ayuda</h4>
+        <a href="#">Contacto</a>
+        <a href="#">FAQ</a>
+        <a href="#">Terminos y condiciones</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // FAQ Accordion
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = this.parentElement;
+        const isOpen = item.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(i => {
+          i.classList.remove('open');
+          i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+        });
+
+        // Open clicked if was closed
+        if (!isOpen) {
+          item.classList.add('open');
+          this.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // Smooth scroll for TOC links
+    document.querySelectorAll('.toc-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5 Secrets de Desarrolladores Senior - MAIS+ Framework</title>
+    <meta name="description" content="Descubre los 5 secretos que los desarrolladores senior no comparten. Ebook gratis.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Ir al contenido principal</a>
+
+    <main id="main-content" role="main" class="main-center">
+        <div class="squeeze-container">
+            <!-- Left: Content -->
+            <div class="squeeze-content">
+                <span class="free-badge">GRATIS</span>
+                <h1>5 Secretos que los Desarrolladores Senior No Comparten</h1>
+                <p class="subtitle">Descubre las tacticas que usan los mejores para escribir codigo mas limpio, rapido y profesional.</p>
+
+                <ul class="secrets-list" role="list">
+                    <li>
+                        <span class="secret-number">1</span>
+                        <span>La regla del 80/20 en arquitectura</span>
+                    </li>
+                    <li>
+                        <span class="secret-number">2</span>
+                        <span>Como debuggear 10x mas rapido</span>
+                    </li>
+                    <li>
+                        <span class="secret-number">3</span>
+                        <span>El patron que usan en Google</span>
+                    </li>
+                    <li>
+                        <span class="secret-number">4</span>
+                        <span>Testing sin dolor de cabeza</span>
+                    </li>
+                    <li>
+                        <span class="secret-number">5</span>
+                        <span>La mentalidad del codigo legacy</span>
+                    </li>
+                </ul>
+
+                <p class="testimonials">+12,000 desarrolladores ya lo han descargado</p>
+            </div>
+
+            <!-- Right: Form (Signature Component) -->
+            <div class="squeeze-form-wrapper">
+                <div class="form-card" id="form-empty">
+                    <h2>Descarga tu Ebook Gratis</h2>
+                    <p>Introduce tu email y recibe el PDF en segundos.</p>
+
+                    <form class="squeeze-form" action="#" method="POST" aria-label="Formulario de descarga">
+                        <div class="form-group">
+                            <label for="sq-email">Tu mejor email</label>
+                            <input type="email" id="sq-email" name="email" placeholder="tu@empresa.com" required aria-required="true">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full btn-large">
+                            Descargar Gratis
+                        </button>
+                        <p class="privacy">Sin spam. Tu email esta seguro.</p>
+                    </form>
+                </div>
+
+                <!-- Success State -->
+                <div class="form-card success-card" id="form-success" hidden>
+                    <div class="success-icon" aria-hidden="true">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h2>Revisa tu Email</h2>
+                    <p>Hemos enviado el enlace de descarga. Si no lo ves, revisa spam.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Form submission
+        const form = document.querySelector('.squeeze-form');
+        const formEmpty = document.getElementById('form-empty');
+        const formSuccess = document.getElementById('form-success');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('sq-email');
+
+            if (email.value) {
+                formEmpty.hidden = true;
+                formSuccess.hidden = false;
+            }
+        });
+    </script>
+</body>
+</html>

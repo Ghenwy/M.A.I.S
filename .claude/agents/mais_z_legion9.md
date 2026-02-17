@@ -1,7 +1,7 @@
 ---
 name: mais_z_legion9
 description: "Legion Agent #9 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task delegation, and swarm operations. DoD enforced."
-model: haiku
+model: sonnet
 color: green
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

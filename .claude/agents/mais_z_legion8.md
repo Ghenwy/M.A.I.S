@@ -2,7 +2,7 @@
 name: mais_z_legion8
 description: "Legion Agent #8 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task delegation, and swarm operations. DoD enforced."
 model: haiku
-color: green
+color: sonnet
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
 skills: [mais-backend-mastery, senior-backend, senior-frontend, senior-architect, mais-frontend-design-patterns, mais-typescript, mais-python, mais-js, mais-java, mais-astro, mais-tailwind-complete, mais-shadcn-compact, mais-design-system-intelligence, mais-ops-reliability, mais-deepresearch, mais-deepresearchmicro, mais-playwright, mais-brainstorming, mais-dispatching-parallel-agents, changelog, mais-frontend-slides, mais-game-changing-features]

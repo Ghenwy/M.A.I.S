@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TechCorp - Soluciones digitales innovadoras para transformar tu negocio. Desarrollamos software a medida desde 2015.">
+    <meta property="og:title" content="TechCorp - Soluciones Digitales Innovadoras">
+    <meta property="og:description" content="Transformamos ideas en soluciones digitales. Desarrollo de software a medida, consultoria tecnica y transformacion digital.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/assets/og-image.png">
+    <title>TechCorp - Soluciones Digitales Innovadoras</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Design System Tokens */
+        :root {
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --space-4xl: 6rem;
+
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+            --radius-full: 9999px;
+
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 40px rgba(0,0,0,0.12);
+
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 2rem;
+            --text-4xl: 2.5rem;
+            --text-5xl: 3.5rem;
+
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+
+            /* MAIS+ BrandBook - Marketing General Light */
+            --primary-50: #F4FBEE;
+            --primary-100: #E8F5E0;
+            --primary-400: #8FD066;
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+
+            --secondary-100: #E6F3FA;
+            --secondary-400: #3B95D9;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-600: #757575;
+            --neutral-800: #424242;
+            --neutral-900: #212121;
+
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-surface-soft: #F5F5F5;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --mkt-cta: #6DBE45;
+            --mkt-cta-hover: #5DA539;
+            --mkt-link: #0E76BC;
+            --mkt-link-hover: #085A8F;
+        }
+
+        /* Reset */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            font-size: var(--text-base);
+            line-height: 1.6;
+            color: var(--mkt-text-main);
+            background-color: var(--mkt-bg);
+        }
+        img { max-width: 100%; height: auto; display: block; }
+        a { color: inherit; text-decoration: none; }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            z-index: 9999;
+            transition: top 0.2s;
+        }
+        .skip-link:focus {
+            top: var(--space-md);
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 3px solid var(--secondary-400);
+            outline-offset: 2px;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+        h1 { font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl)); }
+        h2 { font-size: clamp(var(--text-2xl), 4vw, var(--text-4xl)); }
+        h3 { font-size: var(--text-xl); }
+
+        /* Container */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            font-family: var(--font-body);
+            font-size: var(--text-base);
+            font-weight: 500;
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-primary {
+            background-color: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+        .btn-primary:hover {
+            background-color: var(--mkt-cta-hover);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            border-color: var(--mkt-cta);
+            color: var(--mkt-cta);
+        }
+        .btn-secondary:hover {
+            background-color: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+        .btn-large {
+            padding: var(--space-md) var(--space-xl);
+            font-size: var(--text-lg);
+        }
+        .btn-full { width: 100%; }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background-color: var(--neutral-0);
+            border-bottom: 1px solid var(--mkt-border);
+            transition: box-shadow 0.3s;
+        }
+        .header.scrolled {
+            box-shadow: var(--shadow-md);
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+        .logo {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--mkt-text-main);
+        }
+        .logo span { color: var(--mkt-cta); }
+        .nav-list {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+        .nav-link {
+            font-weight: 500;
+            color: var(--mkt-text-soft);
+            transition: color 0.2s;
+        }
+        .nav-link:hover,
+        .nav-link[aria-current="page"] {
+            color: var(--mkt-cta);
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: var(--space-sm);
+        }
+        .mobile-menu-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--mkt-text-main);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: calc(72px + var(--space-4xl)) 0 var(--space-4xl);
+            background: linear-gradient(135deg, var(--neutral-0) 0%, var(--primary-50) 50%, var(--secondary-100) 100%);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3xl);
+            align-items: center;
+        }
+        .hero-content { max-width: 560px; }
+        .hero-badge {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-md);
+            background-color: var(--primary-100);
+            color: var(--primary-700);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            border-radius: var(--radius-full);
+            margin-bottom: var(--space-lg);
+        }
+        .hero-title { margin-bottom: var(--space-lg); }
+        .hero-subtitle {
+            font-size: var(--text-lg);
+            color: var(--mkt-text-soft);
+            margin-bottom: var(--space-xl);
+        }
+        .hero-actions {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+        .hero-stats {
+            display: flex;
+            gap: var(--space-2xl);
+            margin-top: var(--space-2xl);
+            padding-top: var(--space-2xl);
+            border-top: 1px solid var(--mkt-border);
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--mkt-cta);
+        }
+        .stat-label {
+            font-size: var(--text-sm);
+            color: var(--mkt-text-mute);
+        }
+        .hero-image {
+            position: relative;
+        }
+        .hero-image-placeholder {
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, var(--secondary-100) 0%, var(--primary-100) 100%);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-lg);
+            color: var(--mkt-text-mute);
+        }
+
+        /* Services Section */
+        .services {
+            padding: var(--space-4xl) 0;
+            background-color: var(--mkt-bg);
+        }
+        .section-header {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto var(--space-3xl);
+        }
+        .section-title { margin-bottom: var(--space-md); }
+        .section-subtitle {
+            font-size: var(--text-lg);
+            color: var(--mkt-text-soft);
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+        }
+        .service-card {
+            background-color: var(--mkt-surface);
+            border: 1px solid var(--mkt-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            transition: all 0.3s ease;
+        }
+        .service-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+        .service-icon {
+            width: 56px;
+            height: 56px;
+            background-color: var(--primary-100);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+        }
+        .service-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--primary-500);
+        }
+        .service-title {
+            font-size: var(--text-lg);
+            margin-bottom: var(--space-sm);
+        }
+        .service-desc {
+            color: var(--mkt-text-soft);
+            font-size: var(--text-sm);
+        }
+
+        /* About Section */
+        .about {
+            padding: var(--space-4xl) 0;
+            background-color: var(--mkt-bg-alt);
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3xl);
+            align-items: center;
+        }
+        .about-image-placeholder {
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, var(--secondary-100) 0%, var(--neutral-100) 100%);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .about-content { max-width: 520px; }
+        .about-features {
+            list-style: none;
+            margin-top: var(--space-xl);
+        }
+        .about-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+        .feature-check {
+            width: 24px;
+            height: 24px;
+            background-color: var(--primary-500);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .feature-check svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--neutral-0);
+        }
+
+        /* Testimonials Section */
+        .testimonials {
+            padding: var(--space-4xl) 0;
+            background-color: var(--neutral-0);
+        }
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+        }
+        .testimonial-card {
+            background-color: var(--mkt-surface);
+            border: 1px solid var(--mkt-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+        }
+        .testimonial-stars {
+            display: flex;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-md);
+        }
+        .testimonial-stars svg {
+            width: 20px;
+            height: 20px;
+            fill: #F59E0B;
+            stroke: #F59E0B;
+        }
+        .testimonial-quote {
+            font-style: italic;
+            color: var(--mkt-text-soft);
+            margin-bottom: var(--space-lg);
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        .author-avatar {
+            width: 48px;
+            height: 48px;
+            background-color: var(--secondary-100);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--secondary-500);
+        }
+        .author-name { font-weight: 500; }
+        .author-role {
+            font-size: var(--text-sm);
+            color: var(--mkt-text-mute);
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: var(--space-4xl) 0;
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--secondary-500) 100%);
+            color: var(--neutral-0);
+            text-align: center;
+        }
+        .cta-title { margin-bottom: var(--space-lg); }
+        .cta-subtitle {
+            font-size: var(--text-lg);
+            opacity: 0.9;
+            max-width: 560px;
+            margin: 0 auto var(--space-xl);
+        }
+        .cta .btn-primary {
+            background-color: var(--neutral-0);
+            color: var(--primary-700);
+        }
+        .cta .btn-primary:hover {
+            background-color: var(--neutral-100);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--neutral-900);
+            color: var(--neutral-0);
+            padding: var(--space-4xl) 0 var(--space-xl);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: var(--space-2xl);
+            margin-bottom: var(--space-3xl);
+        }
+        .footer-brand { max-width: 280px; }
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+        }
+        .footer-logo span { color: var(--primary-400); }
+        .footer-desc {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+        }
+        .footer-title {
+            font-size: var(--text-base);
+            font-weight: 700;
+            margin-bottom: var(--space-lg);
+        }
+        .footer-links {
+            list-style: none;
+        }
+        .footer-links li { margin-bottom: var(--space-sm); }
+        .footer-links a {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--neutral-0); }
+        .footer-bottom {
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--neutral-800);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+        }
+        .footer-social {
+            display: flex;
+            gap: var(--space-md);
+        }
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--neutral-800);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .footer-social a:hover {
+            background-color: var(--primary-500);
+            border-color: var(--primary-500);
+        }
+        .footer-social svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--neutral-600);
+        }
+        .footer-social a:hover svg { stroke: var(--neutral-0); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid { grid-template-columns: 1fr; text-align: center; }
+            .hero-content { max-width: 100%; }
+            .hero-actions { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-image { display: none; }
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .about-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-list { display: none; }
+            .mobile-menu-btn { display: block; }
+            .services-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .footer-brand { max-width: 100%; }
+            .footer-bottom { flex-direction: column; gap: var(--space-md); }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <div class="container header-inner">
+            <a href="/" class="logo" aria-label="TechCorp - Inicio">Tech<span>Corp</span></a>
+            <nav role="navigation" aria-label="Navegacion principal">
+                <ul class="nav-list">
+                    <li><a href="/" class="nav-link" aria-current="page">Inicio</a></li>
+                    <li><a href="/about" class="nav-link">Nosotros</a></li>
+                    <li><a href="/services" class="nav-link">Servicios</a></li>
+                    <li><a href="/team" class="nav-link">Equipo</a></li>
+                    <li><a href="/contact" class="nav-link">Contacto</a></li>
+                </ul>
+            </nav>
+            <button class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container">
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <span class="hero-badge">Desde 2015 transformando negocios</span>
+                        <h1 id="hero-title" class="hero-title">Soluciones digitales que impulsan tu crecimiento</h1>
+                        <p class="hero-subtitle">Desarrollamos software a medida, plataformas web y aplicaciones moviles que resuelven problemas reales de negocio. Mas de 200 proyectos entregados.</p>
+                        <div class="hero-actions">
+                            <a href="/contact" class="btn btn-primary btn-large">Solicitar presupuesto</a>
+                            <a href="/services" class="btn btn-secondary btn-large">Ver servicios</a>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">200+</div>
+                                <div class="stat-label">Proyectos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">50+</div>
+                                <div class="stat-label">Clientes</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">9</div>
+                                <div class="stat-label">Anos</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-image">
+                        <div class="hero-image-placeholder" role="img" aria-label="Equipo trabajando en soluciones digitales">
+                            <span>Imagen Hero</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="services" aria-labelledby="services-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="services-title" class="section-title">Nuestros servicios</h2>
+                    <p class="section-subtitle">Ofrecemos soluciones completas de desarrollo de software adaptadas a las necesidades de cada cliente.</p>
+                </div>
+                <div class="services-grid">
+                    <article class="service-card">
+                        <div class="service-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                        </div>
+                        <h3 class="service-title">Desarrollo Web</h3>
+                        <p class="service-desc">Sitios web y aplicaciones web modernas, rapidas y optimizadas para SEO. React, Vue, Angular y mas.</p>
+                    </article>
+                    <article class="service-card">
+                        <div class="service-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                            </svg>
+                        </div>
+                        <h3 class="service-title">Apps Moviles</h3>
+                        <p class="service-desc">Aplicaciones nativas e hibridas para iOS y Android. React Native, Flutter y Swift.</p>
+                    </article>
+                    <article class="service-card">
+                        <div class="service-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="16 18 22 12 16 6"></polyline>
+                                <polyline points="8 6 2 12 8 18"></polyline>
+                            </svg>
+                        </div>
+                        <h3 class="service-title">Software a Medida</h3>
+                        <p class="service-desc">Soluciones personalizadas para automatizar procesos y mejorar la eficiencia de tu empresa.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about" aria-labelledby="about-title">
+            <div class="container">
+                <div class="about-grid">
+                    <div class="about-image-placeholder" role="img" aria-label="Oficinas de TechCorp">
+                        <span>Imagen Nosotros</span>
+                    </div>
+                    <div class="about-content">
+                        <h2 id="about-title" class="section-title">Por que elegirnos</h2>
+                        <p class="section-subtitle">Combinamos experiencia tecnica con entendimiento de negocio para entregar soluciones que realmente funcionan.</p>
+                        <ul class="about-features">
+                            <li class="about-feature">
+                                <span class="feature-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                                <span>Equipo senior con mas de 10 anos de experiencia</span>
+                            </li>
+                            <li class="about-feature">
+                                <span class="feature-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                                <span>Metodologia agil con entregas cada 2 semanas</span>
+                            </li>
+                            <li class="about-feature">
+                                <span class="feature-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                                <span>Soporte y mantenimiento continuo post-lanzamiento</span>
+                            </li>
+                            <li class="about-feature">
+                                <span class="feature-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                                <span>Comunicacion directa y transparencia total</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="testimonials" aria-labelledby="testimonials-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="testimonials-title" class="section-title">Lo que dicen nuestros clientes</h2>
+                    <p class="section-subtitle">Empresas de diversos sectores confian en nosotros para sus proyectos digitales.</p>
+                </div>
+                <div class="testimonials-grid">
+                    <article class="testimonial-card">
+                        <div class="testimonial-stars" aria-label="5 estrellas">
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        </div>
+                        <blockquote class="testimonial-quote">"TechCorp transformo completamente nuestra plataforma de gestion. El equipo fue profesional y supero nuestras expectativas."</blockquote>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">MG</div>
+                            <div>
+                                <div class="author-name">Maria Gonzalez</div>
+                                <div class="author-role">CEO, LogiTransport</div>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="testimonial-card">
+                        <div class="testimonial-stars" aria-label="5 estrellas">
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        </div>
+                        <blockquote class="testimonial-quote">"La app movil que desarrollaron aumento nuestras ventas un 40% en 6 meses. Inversion totalmente rentabilizada."</blockquote>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">CR</div>
+                            <div>
+                                <div class="author-name">Carlos Ruiz</div>
+                                <div class="author-role">Director Digital, RetailPlus</div>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="testimonial-card">
+                        <div class="testimonial-stars" aria-label="5 estrellas">
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        </div>
+                        <blockquote class="testimonial-quote">"Excelente comunicacion durante todo el proyecto. Cumplieron plazos y el codigo es de altisima calidad."</blockquote>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">LP</div>
+                            <div>
+                                <div class="author-name">Laura Perez</div>
+                                <div class="author-role">CTO, FinTech Solutions</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta" aria-labelledby="cta-title">
+            <div class="container">
+                <h2 id="cta-title" class="cta-title">Listo para transformar tu negocio?</h2>
+                <p class="cta-subtitle">Cuentanos sobre tu proyecto y te responderemos en menos de 24 horas con una propuesta personalizada.</p>
+                <a href="/contact" class="btn btn-primary btn-large">Contactar ahora</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">Tech<span>Corp</span></div>
+                    <p class="footer-desc">Soluciones digitales innovadoras para empresas que buscan crecer en la era digital.</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Empresa</h4>
+                    <ul class="footer-links">
+                        <li><a href="/about">Nosotros</a></li>
+                        <li><a href="/team">Equipo</a></li>
+                        <li><a href="/careers">Carreras</a></li>
+                        <li><a href="/contact">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Servicios</h4>
+                    <ul class="footer-links">
+                        <li><a href="/services/web">Desarrollo Web</a></li>
+                        <li><a href="/services/mobile">Apps Moviles</a></li>
+                        <li><a href="/services/custom">Software a Medida</a></li>
+                        <li><a href="/services/consulting">Consultoria</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="/privacy">Privacidad</a></li>
+                        <li><a href="/terms">Terminos</a></li>
+                        <li><a href="/cookies">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 TechCorp. Todos los derechos reservados.</p>
+                <div class="footer-social">
+                    <a href="https://linkedin.com" aria-label="LinkedIn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                            <rect x="2" y="9" width="4" height="12"></rect>
+                            <circle cx="4" cy="4" r="2"></circle>
+                        </svg>
+                    </a>
+                    <a href="https://twitter.com" aria-label="Twitter">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+                        </svg>
+                    </a>
+                    <a href="https://github.com" aria-label="GitHub">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Header scroll effect
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+</html>
