@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Resultados de busqueda - Encuentra productos en TechStore">
+  <title>Resultados de busqueda: auriculares | TechStore</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header with Search -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="logo">TechStore</a>
+      <form class="search-form" role="search" action="/buscar" method="get">
+        <input type="search" name="q" class="search-input" value="auriculares" placeholder="Buscar productos..." aria-label="Buscar productos">
+        <button type="submit" class="search-btn" aria-label="Buscar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </form>
+      <div class="header__actions">
+        <a href="/carrito" class="header__link">Carrito</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="main-content" class="main">
+    <div class="container">
+      <!-- Search Info -->
+      <div class="search-info">
+        <h1 class="search-title">Resultados para "<span>auriculares</span>"</h1>
+        <p class="search-count">45 productos encontrados</p>
+      </div>
+
+      <!-- Search Filters Bar -->
+      <div class="filters-bar">
+        <div class="filters-bar__left">
+          <button class="filter-trigger" aria-expanded="false" aria-controls="filters-panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            Filtros
+          </button>
+          <div class="active-filters">
+            <span class="active-filter">Auriculares <button aria-label="Quitar filtro">&times;</button></span>
+            <span class="active-filter">Bluetooth <button aria-label="Quitar filtro">&times;</button></span>
+          </div>
+        </div>
+        <div class="filters-bar__right">
+          <label for="sort" class="sr-only">Ordenar por</label>
+          <select id="sort" class="sort-select">
+            <option value="relevance">Relevancia</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+            <option value="rating">Mejor valorados</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-grid">
+        <!-- Product 1 -->
+        <article class="product-card">
+          <a href="/producto/prosound-x500" class="product-card__link">
+            <div class="product-card__image">
+              <img src="https://placehold.co/280x280/1e3a5f/ffffff?text=X500" alt="">
+              <span class="badge badge--sale">-20%</span>
+            </div>
+            <div class="product-card__content">
+              <span class="product-card__category">Auriculares</span>
+              <h2 class="product-card__title">ProSound X500 Inalambricos</h2>
+              <div class="product-card__rating">
+                <span class="stars">*****</span>
+                <span class="count">4.7 (847)</span>
+              </div>
+              <div class="product-card__price">
+                <span class="current">159,99 EUR</span>
+                <span class="old">199,99 EUR</span>
+              </div>
+            </div>
+          </a>
+          <div class="product-card__actions">
+            <button class="btn btn--primary btn--sm">Anadir</button>
+            <button class="btn btn--icon" aria-label="Favorito">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- Product 2 -->
+        <article class="product-card">
+          <a href="/producto/sonix-air" class="product-card__link">
+            <div class="product-card__image">
+              <img src="https://placehold.co/280x280/2d4a6f/ffffff?text=Air" alt="">
+              <span class="badge badge--new">Nuevo</span>
+            </div>
+            <div class="product-card__content">
+              <span class="product-card__category">Auriculares</span>
+              <h2 class="product-card__title">Sonix Air ANC Bluetooth</h2>
+              <div class="product-card__rating">
+                <span class="stars">****</span>
+                <span class="count">4.4 (234)</span>
+              </div>
+              <div class="product-card__price">
+                <span class="current">129,99 EUR</span>
+              </div>
+            </div>
+          </a>
+          <div class="product-card__actions">
+            <button class="btn btn--primary btn--sm">Anadir</button>
+            <button class="btn btn--icon" aria-label="Favorito">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- Product 3 -->
+        <article class="product-card">
+          <a href="/producto/audiotech-pro" class="product-card__link">
+            <div class="product-card__image">
+              <img src="https://placehold.co/280x280/3d5a7f/ffffff?text=Pro" alt="">
+            </div>
+            <div class="product-card__content">
+              <span class="product-card__category">Auriculares</span>
+              <h2 class="product-card__title">AudioTech Pro Gaming</h2>
+              <div class="product-card__rating">
+                <span class="stars">*****</span>
+                <span class="count">4.9 (562)</span>
+              </div>
+              <div class="product-card__price">
+                <span class="current">89,99 EUR</span>
+              </div>
+            </div>
+          </a>
+          <div class="product-card__actions">
+            <button class="btn btn--primary btn--sm">Anadir</button>
+            <button class="btn btn--icon" aria-label="Favorito">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- Product 4 -->
+        <article class="product-card">
+          <a href="/producto/beatmax-sport" class="product-card__link">
+            <div class="product-card__image">
+              <img src="https://placehold.co/280x280/4d6a8f/ffffff?text=Sport" alt="">
+              <span class="badge badge--sale">-15%</span>
+            </div>
+            <div class="product-card__content">
+              <span class="product-card__category">Auriculares</span>
+              <h2 class="product-card__title">BeatMax Sport IPX7</h2>
+              <div class="product-card__rating">
+                <span class="stars">****</span>
+                <span class="count">4.2 (189)</span>
+              </div>
+              <div class="product-card__price">
+                <span class="current">67,99 EUR</span>
+                <span class="old">79,99 EUR</span>
+              </div>
+            </div>
+          </a>
+          <div class="product-card__actions">
+            <button class="btn btn--primary btn--sm">Anadir</button>
+            <button class="btn btn--icon" aria-label="Favorito">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- Product 5 -->
+        <article class="product-card">
+          <a href="/producto/prosound-buds" class="product-card__link">
+            <div class="product-card__image">
+              <img src="https://placehold.co/280x280/1e3a5f/ffffff?text=Buds" alt="">
+            </div>
+            <div class="product-card__content">
+              <span class="product-card__category">Auriculares</span>
+              <h2 class="product-card__title">ProSound Buds True Wireless</h2>
+              <div class="product-card__rating">
+                <span class="stars">*****</span>
+                <span class="count">4.6 (421)</span>
+              </div>
+              <div class="product-card__price">
+                <span class="current">79,99 EUR</span>
+              </div>
+            </div>
+          </a>
+          <div class="product-card__actions">
+            <button class="btn btn--primary btn--sm">Anadir</button>
+            <button class="btn btn--icon" aria-label="Favorito">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- Product 6 -->
+        <article class="product-card">
+          <a href="/producto/sonix-studio" class="product-card__link">
+            <div class="product-card__image">
+              <img src="https://placehold.co/280x280/2d4a6f/ffffff?text=Studio" alt="">
+              <span class="badge badge--sale">-30%</span>
+            </div>
+            <div class="product-card__content">
+              <span class="product-card__category">Auriculares</span>
+              <h2 class="product-card__title">Sonix Studio Profesionales</h2>
+              <div class="product-card__rating">
+                <span class="stars">*****</span>
+                <span class="count">4.9 (156)</span>
+              </div>
+              <div class="product-card__price">
+                <span class="current">139,99 EUR</span>
+                <span class="old">199,99 EUR</span>
+              </div>
+            </div>
+          </a>
+          <div class="product-card__actions">
+            <button class="btn btn--primary btn--sm">Anadir</button>
+            <button class="btn btn--icon" aria-label="Favorito">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Pagination -->
+      <nav class="pagination" aria-label="Paginacion">
+        <ul class="pagination__list">
+          <li><a href="?q=auriculares&page=1" class="pagination__link pagination__link--active" aria-current="page">1</a></li>
+          <li><a href="?q=auriculares&page=2" class="pagination__link">2</a></li>
+          <li><a href="?q=auriculares&page=3" class="pagination__link">3</a></li>
+          <li><span class="pagination__ellipsis">...</span></li>
+          <li><a href="?q=auriculares&page=8" class="pagination__link">8</a></li>
+          <li><a href="?q=auriculares&page=2" class="pagination__link pagination__link--next" aria-label="Siguiente">&rarr;</a></li>
+        </ul>
+      </nav>
+
+      <!-- No Results State (Hidden - for reference) -->
+      <!--
+      <div class="no-results">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <h2>No se encontraron resultados</h2>
+        <p>No hemos encontrado productos que coincidan con tu busqueda.</p>
+        <p>Sugerencias:</p>
+        <ul>
+          <li>Revisa la ortografia de las palabras</li>
+          <li>Usa terminos mas generales</li>
+          <li>Prueba con sinonimos</li>
+        </ul>
+        <a href="/" class="btn btn--primary">Volver al inicio</a>
+      </div>
+      -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 TechStore</p>
+    </div>
+  </footer>
+</body>
+</html>

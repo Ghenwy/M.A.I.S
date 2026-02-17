@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuevo Proyecto - MAIS+ WebApp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme">
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="#" class="back-link">&#8592; Volver</a>
+      </div>
+      <div class="header-center">
+        <div class="logo"><span class="logo-icon">M+</span></div>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema"><span class="theme-icon">&#9790;</span></button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <div class="wizard-container">
+        <!-- Wizard Header -->
+        <div class="wizard-header">
+          <h1 class="wizard-title">Crear Nuevo Proyecto</h1>
+          <p class="wizard-subtitle">Completa los pasos para configurar tu proyecto</p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="wizard-progress" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+          </div>
+          <div class="progress-steps">
+            <div class="step active" data-step="1">
+              <span class="step-number">1</span>
+              <span class="step-label">Informacion</span>
+            </div>
+            <div class="step" data-step="2">
+              <span class="step-number">2</span>
+              <span class="step-label">Configuracion</span>
+            </div>
+            <div class="step" data-step="3">
+              <span class="step-number">3</span>
+              <span class="step-label">Equipo</span>
+            </div>
+            <div class="step" data-step="4">
+              <span class="step-number">4</span>
+              <span class="step-label">Resumen</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Form -->
+        <form class="wizard-form" id="wizardForm">
+          <!-- Step 1: Basic Info -->
+          <div class="wizard-step active" id="step1">
+            <div class="step-content">
+              <h2 class="step-title">Informacion Basica</h2>
+              <p class="step-description">Ingresa los datos principales de tu proyecto.</p>
+
+              <div class="form-group">
+                <label for="projectName" class="form-label">Nombre del proyecto *</label>
+                <input type="text" id="projectName" class="form-input" placeholder="Ej: Sistema de Gestion ERP" required>
+                <span class="form-hint">Usa un nombre descriptivo y unico</span>
+              </div>
+
+              <div class="form-group">
+                <label for="projectDescription" class="form-label">Descripcion *</label>
+                <textarea id="projectDescription" class="form-textarea" rows="4" placeholder="Describe brevemente el objetivo y alcance del proyecto..." required></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="projectType" class="form-label">Tipo de proyecto *</label>
+                  <select id="projectType" class="form-select" required>
+                    <option value="">Selecciona un tipo</option>
+                    <option value="web">Aplicacion Web</option>
+                    <option value="api">API / Backend</option>
+                    <option value="mobile">Aplicacion Movil</option>
+                    <option value="desktop">Aplicacion Desktop</option>
+                    <option value="integration">Integracion</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="projectPriority" class="form-label">Prioridad</label>
+                  <select id="projectPriority" class="form-select">
+                    <option value="low">Baja</option>
+                    <option value="medium" selected>Media</option>
+                    <option value="high">Alta</option>
+                    <option value="critical">Critica</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Configuration -->
+          <div class="wizard-step" id="step2">
+            <div class="step-content">
+              <h2 class="step-title">Configuracion Tecnica</h2>
+              <p class="step-description">Define las tecnologias y parametros del proyecto.</p>
+
+              <div class="form-group">
+                <label class="form-label">Stack tecnologico *</label>
+                <div class="checkbox-grid">
+                  <label class="checkbox-card">
+                    <input type="checkbox" name="stack" value="typescript">
+                    <span class="card-content">
+                      <span class="card-icon">TS</span>
+                      <span class="card-label">TypeScript</span>
+                    </span>
+                  </label>
+                  <label class="checkbox-card">
+                    <input type="checkbox" name="stack" value="react">
+                    <span class="card-content">
+                      <span class="card-icon">Re</span>
+                      <span class="card-label">React</span>
+                    </span>
+                  </label>
+                  <label class="checkbox-card">
+                    <input type="checkbox" name="stack" value="nodejs">
+                    <span class="card-content">
+                      <span class="card-icon">No</span>
+                      <span class="card-label">Node.js</span>
+                    </span>
+                  </label>
+                  <label class="checkbox-card">
+                    <input type="checkbox" name="stack" value="python">
+                    <span class="card-content">
+                      <span class="card-icon">Py</span>
+                      <span class="card-label">Python</span>
+                    </span>
+                  </label>
+                  <label class="checkbox-card">
+                    <input type="checkbox" name="stack" value="postgresql">
+                    <span class="card-content">
+                      <span class="card-icon">PG</span>
+                      <span class="card-label">PostgreSQL</span>
+                    </span>
+                  </label>
+                  <label class="checkbox-card">
+                    <input type="checkbox" name="stack" value="docker">
+                    <span class="card-content">
+                      <span class="card-icon">Dk</span>
+                      <span class="card-label">Docker</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="repoUrl" class="form-label">URL del repositorio</label>
+                  <input type="url" id="repoUrl" class="form-input" placeholder="https://github.com/usuario/repo">
+                </div>
+                <div class="form-group">
+                  <label for="branch" class="form-label">Rama principal</label>
+                  <input type="text" id="branch" class="form-input" value="main">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Agentes MAIS+ recomendados</label>
+                <div class="agents-grid">
+                  <div class="agent-card selected">
+                    <span class="agent-icon">TE</span>
+                    <span class="agent-name">Technical Excellence</span>
+                    <button type="button" class="agent-toggle" aria-label="Seleccionar">&#10003;</button>
+                  </div>
+                  <div class="agent-card">
+                    <span class="agent-icon">BA</span>
+                    <span class="agent-name">Backend API</span>
+                    <button type="button" class="agent-toggle" aria-label="Seleccionar">+</button>
+                  </div>
+                  <div class="agent-card selected">
+                    <span class="agent-icon">QA</span>
+                    <span class="agent-name">Quality Assurance</span>
+                    <button type="button" class="agent-toggle" aria-label="Seleccionar">&#10003;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Team -->
+          <div class="wizard-step" id="step3">
+            <div class="step-content">
+              <h2 class="step-title">Configurar Equipo</h2>
+              <p class="step-description">Invita a miembros del equipo al proyecto.</p>
+
+              <div class="form-group">
+                <label for="teamSearch" class="form-label">Buscar usuarios</label>
+                <div class="search-with-results">
+                  <input type="search" id="teamSearch" class="form-input" placeholder="Buscar por nombre o email...">
+                  <div class="search-results" style="display:none;">
+                    <div class="result-item">
+                      <span class="result-avatar">CM</span>
+                      <span class="result-name">Carlos Martinez</span>
+                      <button type="button" class="btn btn-sm btn-ghost">Agregar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Miembros del equipo</label>
+                <div class="team-list">
+                  <div class="team-member">
+                    <span class="member-avatar">CM</span>
+                    <div class="member-info">
+                      <span class="member-name">Carlos Martinez</span>
+                      <span class="member-email">carlos@empresa.com</span>
+                    </div>
+                    <select class="role-select">
+                      <option value="owner" selected>Propietario</option>
+                      <option value="admin">Administrador</option>
+                      <option value="developer">Desarrollador</option>
+                      <option value="viewer">Visor</option>
+                    </select>
+                    <button type="button" class="btn btn-icon btn-sm" aria-label="Eliminar">&#10005;</button>
+                  </div>
+                  <div class="team-member">
+                    <span class="member-avatar">ML</span>
+                    <div class="member-info">
+                      <span class="member-name">Maria Lopez</span>
+                      <span class="member-email">maria@empresa.com</span>
+                    </div>
+                    <select class="role-select">
+                      <option value="owner">Propietario</option>
+                      <option value="admin" selected>Administrador</option>
+                      <option value="developer">Desarrollador</option>
+                      <option value="viewer">Visor</option>
+                    </select>
+                    <button type="button" class="btn btn-icon btn-sm" aria-label="Eliminar">&#10005;</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="deadline" class="form-label">Fecha limite estimada</label>
+                <input type="date" id="deadline" class="form-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Summary -->
+          <div class="wizard-step" id="step4">
+            <div class="step-content">
+              <h2 class="step-title">Resumen del Proyecto</h2>
+              <p class="step-description">Revisa la configuracion antes de crear el proyecto.</p>
+
+              <div class="summary-card">
+                <div class="summary-section">
+                  <h3 class="summary-heading">Informacion</h3>
+                  <div class="summary-item">
+                    <span class="summary-label">Nombre</span>
+                    <span class="summary-value" id="summaryName">-</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="summary-label">Tipo</span>
+                    <span class="summary-value" id="summaryType">-</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="summary-label">Prioridad</span>
+                    <span class="summary-value" id="summaryPriority">-</span>
+                  </div>
+                </div>
+
+                <div class="summary-section">
+                  <h3 class="summary-heading">Configuracion</h3>
+                  <div class="summary-item">
+                    <span class="summary-label">Stack</span>
+                    <span class="summary-value" id="summaryStack">-</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="summary-label">Agentes</span>
+                    <span class="summary-value" id="summaryAgents">-</span>
+                  </div>
+                </div>
+
+                <div class="summary-section">
+                  <h3 class="summary-heading">Equipo</h3>
+                  <div class="summary-item">
+                    <span class="summary-label">Miembros</span>
+                    <span class="summary-value" id="summaryTeam">2 miembros</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="terms-checkbox">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="acceptTerms" required>
+                  <span class="checkbox-custom"></span>
+                  <span>Confirmo que los datos son correctos y deseo crear este proyecto</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Navigation -->
+        <div class="wizard-navigation">
+          <button type="button" class="btn btn-ghost" id="prevBtn" style="visibility:hidden;">
+            &#8592; Anterior
+          </button>
+          <div class="step-indicator">
+            Paso <span id="currentStep">1</span> de 4
+          </div>
+          <button type="button" class="btn btn-primary" id="nextBtn">
+            Siguiente &#8594;
+          </button>
+          <button type="submit" class="btn btn-primary" id="submitBtn" form="wizardForm" style="display:none;">
+            Crear Proyecto
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-theme');
+      body.classList.toggle('light-theme');
+      themeToggle.querySelector('.theme-icon').innerHTML = body.classList.contains('dark-theme') ? '&#9728;' : '&#9790;';
+    });
+
+    let currentStep = 1;
+    const totalSteps = 4;
+    const steps = document.querySelectorAll('.wizard-step');
+    const stepIndicators = document.querySelectorAll('.step');
+    const progressFill = document.getElementById('progressFill');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const currentStepEl = document.getElementById('currentStep');
+
+    function updateWizard() {
+      steps.forEach((s, i) => s.classList.toggle('active', i + 1 === currentStep));
+      stepIndicators.forEach((s, i) => {
+        s.classList.remove('active', 'completed');
+        if (i + 1 < currentStep) s.classList.add('completed');
+        if (i + 1 === currentStep) s.classList.add('active');
+      });
+      progressFill.style.width = `${(currentStep / totalSteps) * 100}%`;
+      currentStepEl.textContent = currentStep;
+      prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+      nextBtn.style.display = currentStep === totalSteps ? 'none' : 'inline-flex';
+      submitBtn.style.display = currentStep === totalSteps ? 'inline-flex' : 'none';
+
+      if (currentStep === totalSteps) updateSummary();
+    }
+
+    function updateSummary() {
+      document.getElementById('summaryName').textContent = document.getElementById('projectName').value || '-';
+      document.getElementById('summaryType').textContent = document.getElementById('projectType').selectedOptions[0]?.text || '-';
+      document.getElementById('summaryPriority').textContent = document.getElementById('projectPriority').selectedOptions[0]?.text || '-';
+      const stack = [...document.querySelectorAll('input[name="stack"]:checked')].map(c => c.value).join(', ');
+      document.getElementById('summaryStack').textContent = stack || '-';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        updateWizard();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 1) {
+        currentStep--;
+        updateWizard();
+      }
+    });
+
+    document.getElementById('wizardForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Proyecto creado exitosamente!');
+    });
+
+    // Agent toggle
+    document.querySelectorAll('.agent-card').forEach(card => {
+      card.querySelector('.agent-toggle').addEventListener('click', () => {
+        card.classList.toggle('selected');
+        card.querySelector('.agent-toggle').textContent = card.classList.contains('selected') ? '\u2713' : '+';
+      });
+    });
+  </script>
+</body>
+</html>

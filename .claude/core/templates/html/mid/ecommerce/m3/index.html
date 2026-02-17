@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tu carrito de compra - TechStore">
+  <title>Carrito de Compra | TechStore</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="container header__inner">
+      <a href="/" class="logo" aria-label="TechStore">
+        <span class="logo__text">TechStore</span>
+      </a>
+      <nav class="nav" aria-label="Navegacion">
+        <ul class="nav__list">
+          <li><a href="/" class="nav__link">Continuar comprando</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <a href="/cuenta" class="btn-icon" aria-label="Mi cuenta">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" aria-label="Migas de pan">
+    <div class="container">
+      <ol class="breadcrumb__list">
+        <li><a href="/">Inicio</a></li>
+        <li aria-current="page">Carrito</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main" role="main">
+    <div class="container">
+      <div class="cart-layout">
+        <!-- Cart Items -->
+        <section class="cart-items" aria-labelledby="cart-title">
+          <h1 id="cart-title" class="cart-title">Tu carrito <span class="cart-count">(3 productos)</span></h1>
+
+          <!-- Cart Item 1 -->
+          <article class="cart-item" data-id="1" data-price="159.99">
+            <div class="cart-item__image">
+              <a href="/producto/auriculares-prosound-x500">
+                <img src="https://placehold.co/120x120/E8F5E0/212121?text=X500" alt="Auriculares ProSound X500">
+              </a>
+            </div>
+            <div class="cart-item__details">
+              <div class="cart-item__header">
+                <a href="/producto/auriculares-prosound-x500" class="cart-item__title">Auriculares Inalambricos ProSound X500</a>
+                <button class="cart-item__remove" aria-label="Eliminar producto" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <p class="cart-item__variant">Color: Negro</p>
+              <div class="cart-item__stock stock--low">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L2 22h20L12 2z"/>
+                </svg>
+                Quedan 3 unidades
+              </div>
+              <div class="cart-item__footer">
+                <div class="qty-selector">
+                  <button class="qty-btn qty-btn--minus" aria-label="Reducir cantidad" type="button">-</button>
+                  <input type="number" class="qty-input" value="1" min="1" max="3" aria-label="Cantidad">
+                  <button class="qty-btn qty-btn--plus" aria-label="Aumentar cantidad" type="button">+</button>
+                </div>
+                <div class="cart-item__price">
+                  <span class="price-current">159,99 EUR</span>
+                  <span class="price-old">199,99 EUR</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cart Item 2 -->
+          <article class="cart-item" data-id="2" data-price="79.99">
+            <div class="cart-item__image">
+              <a href="/producto/prosound-buds">
+                <img src="https://placehold.co/120x120/E6F3FA/212121?text=Buds" alt="ProSound Buds">
+              </a>
+            </div>
+            <div class="cart-item__details">
+              <div class="cart-item__header">
+                <a href="/producto/prosound-buds" class="cart-item__title">ProSound Buds True Wireless</a>
+                <button class="cart-item__remove" aria-label="Eliminar producto" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <p class="cart-item__variant">Color: Blanco</p>
+              <div class="cart-item__stock stock--instock">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                En stock
+              </div>
+              <div class="cart-item__footer">
+                <div class="qty-selector">
+                  <button class="qty-btn qty-btn--minus" aria-label="Reducir cantidad" type="button">-</button>
+                  <input type="number" class="qty-input" value="2" min="1" max="10" aria-label="Cantidad">
+                  <button class="qty-btn qty-btn--plus" aria-label="Aumentar cantidad" type="button">+</button>
+                </div>
+                <div class="cart-item__price">
+                  <span class="price-current">159,98 EUR</span>
+                  <span class="price-unit">79,99 EUR x 2</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cart Item 3 -->
+          <article class="cart-item" data-id="3" data-price="34.99">
+            <div class="cart-item__image">
+              <a href="/producto/funda-auriculares">
+                <img src="https://placehold.co/120x120/F4FBEE/212121?text=Funda" alt="Funda para auriculares">
+              </a>
+            </div>
+            <div class="cart-item__details">
+              <div class="cart-item__header">
+                <a href="/producto/funda-auriculares" class="cart-item__title">Funda Premium para Auriculares</a>
+                <button class="cart-item__remove" aria-label="Eliminar producto" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <p class="cart-item__variant">Color: Negro</p>
+              <div class="cart-item__stock stock--instock">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                En stock
+              </div>
+              <div class="cart-item__footer">
+                <div class="qty-selector">
+                  <button class="qty-btn qty-btn--minus" aria-label="Reducir cantidad" type="button">-</button>
+                  <input type="number" class="qty-input" value="1" min="1" max="10" aria-label="Cantidad">
+                  <button class="qty-btn qty-btn--plus" aria-label="Aumentar cantidad" type="button">+</button>
+                </div>
+                <div class="cart-item__price">
+                  <span class="price-current">34,99 EUR</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Continue Shopping -->
+          <div class="cart-actions-bottom">
+            <a href="/" class="btn btn--outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Continuar comprando
+            </a>
+          </div>
+        </section>
+
+        <!-- Order Summary -->
+        <aside class="cart-summary" aria-labelledby="summary-title">
+          <h2 id="summary-title" class="cart-summary__title">Resumen del pedido</h2>
+
+          <div class="cart-summary__content">
+            <div class="summary-row">
+              <span>Subtotal (4 productos)</span>
+              <span>354,96 EUR</span>
+            </div>
+            <div class="summary-row summary-row--save">
+              <span>Ahorras</span>
+              <span>-40,00 EUR</span>
+            </div>
+            <div class="summary-row">
+              <span>Envio</span>
+              <span class="free-shipping">Gratis</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-row--total">
+              <span>Total</span>
+              <span>354,96 EUR</span>
+            </div>
+            <p class="summary-tax">IVA incluido</p>
+          </div>
+
+          <!-- Promo Code -->
+          <div class="promo-code">
+            <label for="promo-input" class="promo-code__label">Codigo promocional</label>
+            <div class="promo-code__input-group">
+              <input type="text" id="promo-input" class="promo-code__input" placeholder="Introduce tu codigo">
+              <button type="button" class="btn btn--outline btn--sm">Aplicar</button>
+            </div>
+          </div>
+
+          <!-- Checkout Button -->
+          <button class="btn btn--primary btn--lg btn--block checkout-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+            Finalizar compra
+          </button>
+
+          <!-- Trust Badges -->
+          <ul class="summary-trust">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+              Envio gratis en pedidos +50 EUR
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Devolucion gratis 30 dias
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              Pago 100% seguro
+            </li>
+          </ul>
+
+          <!-- Payment Methods -->
+          <div class="payment-methods">
+            <span class="payment-methods__label">Metodos de pago</span>
+            <div class="payment-methods__icons">
+              <span class="payment-icon" title="Visa">VISA</span>
+              <span class="payment-icon" title="Mastercard">MC</span>
+              <span class="payment-icon" title="PayPal">PP</span>
+              <span class="payment-icon" title="Apple Pay">AP</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Recommended Products -->
+      <section class="recommended" aria-labelledby="recommended-title">
+        <h2 id="recommended-title" class="recommended__title">Completa tu compra</h2>
+        <div class="recommended__grid">
+          <article class="rec-card">
+            <img src="https://placehold.co/200x200/CCE7F6/212121?text=Cable" alt="Cable USB-C Premium" class="rec-card__image">
+            <div class="rec-card__info">
+              <h3 class="rec-card__title">Cable USB-C Premium 2m</h3>
+              <div class="rec-card__price-row">
+                <span class="rec-card__price">14,99 EUR</span>
+                <button class="btn btn--sm btn--primary" type="button">Anadir</button>
+              </div>
+            </div>
+          </article>
+          <article class="rec-card">
+            <img src="https://placehold.co/200x200/D3EBC3/212121?text=Stand" alt="Soporte Auriculares" class="rec-card__image">
+            <div class="rec-card__info">
+              <h3 class="rec-card__title">Soporte para Auriculares</h3>
+              <div class="rec-card__price-row">
+                <span class="rec-card__price">24,99 EUR</span>
+                <button class="btn btn--sm btn--primary" type="button">Anadir</button>
+              </div>
+            </div>
+          </article>
+          <article class="rec-card">
+            <img src="https://placehold.co/200x200/B7DFA1/212121?text=Pads" alt="Pads Repuesto" class="rec-card__image">
+            <div class="rec-card__info">
+              <h3 class="rec-card__title">Pads de Repuesto Premium</h3>
+              <div class="rec-card__price-row">
+                <span class="rec-card__price">19,99 EUR</span>
+                <button class="btn btn--sm btn--primary" type="button">Anadir</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__bottom">
+        <p>&copy; 2026 TechStore. Todos los derechos reservados.</p>
+        <nav>
+          <a href="/privacidad">Privacidad</a>
+          <a href="/terminos">Terminos</a>
+          <a href="/contacto">Contacto</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

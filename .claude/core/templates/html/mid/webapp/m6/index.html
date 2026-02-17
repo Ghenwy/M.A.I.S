@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notificaciones - MAIS+ WebApp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme">
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">M+</span>
+          <span class="logo-text">MAIS+</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <h1 class="page-title">Notificaciones</h1>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-ghost" id="markAllRead">Marcar todas como leidas</button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+          <span class="theme-icon">&#9790;</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <!-- Filter Tabs -->
+      <div class="filter-tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-filter="all">
+          Todas <span class="tab-count">12</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="unread">
+          No leidas <span class="tab-count">5</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="mentions">
+          Menciones <span class="tab-count">2</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="system">
+          Sistema <span class="tab-count">3</span>
+        </button>
+      </div>
+
+      <!-- Notifications List -->
+      <div class="notifications-container">
+        <!-- Today Section -->
+        <section class="notification-group">
+          <h2 class="group-title">Hoy</h2>
+
+          <article class="notification-item unread" data-id="1" data-type="mention">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%231E90FF' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='16'%3ETE%3C/text%3E%3C/svg%3E" alt="">
+              <span class="avatar-badge mention">&#64;</span>
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>mais_technical_excellence</strong> te menciono en
+                <a href="#">PR-247: Refactor del modulo de autenticacion</a>
+              </p>
+              <div class="notification-meta">
+                <span class="notification-type type-mention">Mencion</span>
+                <time class="notification-time">Hace 5 minutos</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Marcar como leida">
+                <span class="dot unread-dot"></span>
+              </button>
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="2" data-type="success">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%2332CD32' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='16'%3EOK%3C/text%3E%3C/svg%3E" alt="">
+              <span class="avatar-badge success">&#10003;</span>
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>Build completado exitosamente</strong> en el proyecto
+                <a href="#">Sistema de Gestion ERP</a>
+              </p>
+              <p class="notification-preview">Todos los tests pasaron. 156/156 pruebas correctas.</p>
+              <div class="notification-meta">
+                <span class="notification-type type-success">Exito</span>
+                <time class="notification-time">Hace 23 minutos</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Marcar como leida">
+                <span class="dot unread-dot"></span>
+              </button>
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="3" data-type="warning">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%23FFA500' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='20'%3E!%3C/text%3E%3C/svg%3E" alt="">
+              <span class="avatar-badge warning">&#9888;</span>
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>Revision de seguridad requerida</strong> - Se detectaron 2 vulnerabilidades en dependencias
+              </p>
+              <p class="notification-preview">lodash@4.17.15 tiene una vulnerabilidad conocida. Actualizar a 4.17.21</p>
+              <div class="notification-meta">
+                <span class="notification-type type-warning">Alerta</span>
+                <time class="notification-time">Hace 1 hora</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Marcar como leida">
+                <span class="dot unread-dot"></span>
+              </button>
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Yesterday Section -->
+        <section class="notification-group">
+          <h2 class="group-title">Ayer</h2>
+
+          <article class="notification-item read" data-id="4" data-type="info">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%2300BFFF' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='14'%3EBA%3C/text%3E%3C/svg%3E" alt="">
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>mais_back_api_platform</strong> desplego una nueva version de API
+              </p>
+              <p class="notification-preview">Version 2.4.0 desplegada en produccion con 3 nuevos endpoints.</p>
+              <div class="notification-meta">
+                <span class="notification-type type-info">Info</span>
+                <time class="notification-time">Ayer, 18:45</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="5" data-type="mention">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%239B59B6' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='14'%3EQA%3C/text%3E%3C/svg%3E" alt="">
+              <span class="avatar-badge mention">&#64;</span>
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>mais_quality_assurance</strong> te asigno una revision en
+                <a href="#">Issue #89: Error en modulo de reportes</a>
+              </p>
+              <div class="notification-meta">
+                <span class="notification-type type-mention">Mencion</span>
+                <time class="notification-time">Ayer, 14:20</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Marcar como leida">
+                <span class="dot unread-dot"></span>
+              </button>
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- This Week Section -->
+        <section class="notification-group">
+          <h2 class="group-title">Esta semana</h2>
+
+          <article class="notification-item read" data-id="6" data-type="system">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%230B0B45' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='16'%3EM+%3C/text%3E%3C/svg%3E" alt="">
+              <span class="avatar-badge system">&#9881;</span>
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>Actualizacion del sistema</strong> - MAIS+ Framework actualizado a v9.9.1
+              </p>
+              <p class="notification-preview">Nuevas funcionalidades: 2 nuevos agentes, optimizaciones de rendimiento.</p>
+              <div class="notification-meta">
+                <span class="notification-type type-system">Sistema</span>
+                <time class="notification-time">Hace 3 dias</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="7" data-type="system">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%230B0B45' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='16'%3EM+%3C/text%3E%3C/svg%3E" alt="">
+              <span class="avatar-badge system">&#128276;</span>
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>Recordatorio de mantenimiento</strong> - Mantenimiento programado para el domingo
+              </p>
+              <p class="notification-preview">El sistema estara no disponible de 02:00 a 04:00 (CET).</p>
+              <div class="notification-meta">
+                <span class="notification-type type-system">Sistema</span>
+                <time class="notification-time">Hace 4 dias</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Marcar como leida">
+                <span class="dot unread-dot"></span>
+              </button>
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+
+          <article class="notification-item read" data-id="8" data-type="info">
+            <div class="notification-avatar">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%23E74C3C' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='14'%3EDR%3C/text%3E%3C/svg%3E" alt="">
+            </div>
+            <div class="notification-content">
+              <p class="notification-text">
+                <strong>mais_deep_researcher</strong> completo la investigacion sobre "Microservicios vs Monolito"
+              </p>
+              <p class="notification-preview">Reporte disponible con 15 fuentes y 92% de consenso.</p>
+              <div class="notification-meta">
+                <span class="notification-type type-info">Info</span>
+                <time class="notification-time">Hace 5 dias</time>
+              </div>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-icon" aria-label="Mas opciones">&#8942;</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Empty State (hidden by default) -->
+        <div class="empty-state" style="display:none;">
+          <div class="empty-icon">&#128276;</div>
+          <h3 class="empty-title">No hay notificaciones</h3>
+          <p class="empty-description">Cuando tengas notificaciones, apareceran aqui.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" role="alert" aria-live="polite"></div>
+
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-theme');
+      body.classList.toggle('light-theme');
+      const isDark = body.classList.contains('dark-theme');
+      themeToggle.querySelector('.theme-icon').innerHTML = isDark ? '&#9728;' : '&#9790;';
+    });
+
+    // Tab Filtering
+    const tabs = document.querySelectorAll('.tab');
+    const notifications = document.querySelectorAll('.notification-item');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+
+        const filter = tab.dataset.filter;
+        notifications.forEach(n => {
+          if (filter === 'all') {
+            n.style.display = 'flex';
+          } else if (filter === 'unread') {
+            n.style.display = n.classList.contains('unread') ? 'flex' : 'none';
+          } else {
+            n.style.display = n.dataset.type === filter ? 'flex' : 'none';
+          }
+        });
+      });
+    });
+
+    // Mark as Read
+    document.querySelectorAll('.unread-dot').forEach(dot => {
+      dot.closest('.btn').addEventListener('click', (e) => {
+        const item = e.target.closest('.notification-item');
+        item.classList.remove('unread');
+        item.classList.add('read');
+        e.target.closest('.btn').remove();
+        updateCounts();
+        showToast('Notificacion marcada como leida', 'info');
+      });
+    });
+
+    // Mark All as Read
+    document.getElementById('markAllRead').addEventListener('click', () => {
+      document.querySelectorAll('.notification-item.unread').forEach(item => {
+        item.classList.remove('unread');
+        item.classList.add('read');
+        const dotBtn = item.querySelector('.unread-dot')?.closest('.btn');
+        if (dotBtn) dotBtn.remove();
+      });
+      updateCounts();
+      showToast('Todas las notificaciones marcadas como leidas', 'success');
+    });
+
+    function updateCounts() {
+      const all = document.querySelectorAll('.notification-item').length;
+      const unread = document.querySelectorAll('.notification-item.unread').length;
+      document.querySelector('[data-filter="all"] .tab-count').textContent = all;
+      document.querySelector('[data-filter="unread"] .tab-count').textContent = unread;
+    }
+
+    // Toast Function
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" aria-label="Cerrar">&times;</button>
+      `;
+      container.appendChild(toast);
+      toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

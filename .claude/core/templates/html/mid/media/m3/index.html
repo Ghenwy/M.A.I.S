@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lo mas leido | Medio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido</a>
+
+    <!-- Ticker Banner -->
+    <div class="ticker-banner" role="region" aria-label="Tendencias">
+        <div class="ticker-label">TENDENCIAS</div>
+        <div class="ticker-track">
+            <div class="ticker-item">
+                <span class="ticker-time">10:30</span>
+                <span class="ticker-category">POLITICA</span>
+                <span class="ticker-headline">Noticia de ultima hora desde el Congreso</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-time">10:15</span>
+                <span class="ticker-category">ECONOMIA</span>
+                <span class="ticker-headline">Los mercados reaccionan a nueva decision economica</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-time">09:45</span>
+                <span class="ticker-category">DEPORTES</span>
+                <span class="ticker-headline">Resultado destacado del partido de hoy</span>
+            </div>
+        </div>
+    </div>
+
+    <main id="main-content" class="trending-container">
+        <!-- Header -->
+        <header class="trending-header">
+            <h1>Lo mas leido</h1>
+            <div class="time-filters">
+                <button class="filter-btn active" data-period="now">Ahora</button>
+                <button class="filter-btn" data-period="today">Hoy</button>
+                <button class="filter-btn" data-period="week">Esta semana</button>
+                <button class="filter-btn" data-period="month">Este mes</button>
+            </div>
+        </header>
+
+        <!-- Trending List -->
+        <section class="trending-list" aria-label="Articulos mas leidos">
+            <article class="trending-item rank-1">
+                <div class="rank-badge">
+                    <span class="rank-number">1</span>
+                    <span class="trend-indicator" title="En ascenso">▲</span>
+                </div>
+                <div class="trending-content">
+                    <span class="trending-badge badge-exclusive">EXCLUSIVO</span>
+                    <h2><a href="/articulo/1">Titular del articulo mas leido con keywords importantes</a></h2>
+                    <p class="excerpt">Breve extracto del articulo que engancha al lector...</p>
+                    <div class="meta">
+                        <span class="category">Politica</span>
+                        <span class="separator">·</span>
+                        <span class="views">15.2K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 2 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item rank-2">
+                <div class="rank-badge">
+                    <span class="rank-number">2</span>
+                    <span class="trend-indicator stable" title="Estable">−</span>
+                </div>
+                <div class="trending-content">
+                    <span class="trending-badge badge-viral">VIRAL</span>
+                    <h2><a href="/articulo/2">Segundo articulo mas popular con titular llamativo</a></h2>
+                    <p class="excerpt">Otro extracto interesante que genera interes...</p>
+                    <div class="meta">
+                        <span class="category">Economia</span>
+                        <span class="separator">·</span>
+                        <span class="views">12.8K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 4 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item rank-3">
+                <div class="rank-badge">
+                    <span class="rank-number">3</span>
+                    <span class="trend-indicator" title="En ascenso">▲</span>
+                </div>
+                <div class="trending-content">
+                    <span class="trending-badge badge-breaking">ULTIMA HORA</span>
+                    <h2><a href="/articulo/3">Tercer articulo en tendencia con noticia importante</a></h2>
+                    <p class="excerpt">Contexto relevante del tercer articulo...</p>
+                    <div class="meta">
+                        <span class="category">Mundo</span>
+                        <span class="separator">·</span>
+                        <span class="views">10.5K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 5 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item rank-4">
+                <div class="rank-badge"><span class="rank-number">4</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/4">Cuarto articulo popular de la lista</a></h2>
+                    <div class="meta">
+                        <span class="category">Tecnologia</span>
+                        <span class="separator">·</span>
+                        <span class="views">9.1K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 6 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item rank-5">
+                <div class="rank-badge"><span class="rank-number">5</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/5">Quinto articulo en ranking de popularidad</a></h2>
+                    <div class="meta">
+                        <span class="category">Cultura</span>
+                        <span class="separator">·</span>
+                        <span class="views">8.3K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 8 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item">
+                <div class="rank-badge"><span class="rank-number">6</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/6">Sexto articulo con contenido interesante</a></h2>
+                    <div class="meta">
+                        <span class="category">Deportes</span>
+                        <span class="separator">·</span>
+                        <span class="views">7.2K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 10 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item">
+                <div class="rank-badge"><span class="rank-number">7</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/7">Septimo articulo de la lista de tendencias</a></h2>
+                    <div class="meta">
+                        <span class="category">Ciencia</span>
+                        <span class="separator">·</span>
+                        <span class="views">6.5K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 12 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item">
+                <div class="rank-badge"><span class="rank-number">8</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/8">Octavo articulo popular entre lectores</a></h2>
+                    <div class="meta">
+                        <span class="category">Salud</span>
+                        <span class="separator">·</span>
+                        <span class="views">5.8K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 14 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item">
+                <div class="rank-badge"><span class="rank-number">9</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/9">Noveno articulo en el ranking</a></h2>
+                    <div class="meta">
+                        <span class="category">Medio ambiente</span>
+                        <span class="separator">·</span>
+                        <span class="views">5.1K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 16 horas</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="trending-item">
+                <div class="rank-badge"><span class="rank-number">10</span></div>
+                <div class="trending-content">
+                    <h2><a href="/articulo/10">Decimo articulo que completa el top 10</a></h2>
+                    <div class="meta">
+                        <span class="category">Educacion</span>
+                        <span class="separator">·</span>
+                        <span class="views">4.7K lecturas</span>
+                        <span class="separator">·</span>
+                        <span class="time">Hace 18 horas</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Load More -->
+        <div class="load-more">
+            <button class="load-more-btn">Cargar mas articulos</button>
+        </div>
+
+        <!-- Popular by Category -->
+        <section class="category-trending">
+            <h2>Popular en categorias</h2>
+            <div class="category-grid">
+                <article class="category-card">
+                    <span class="category-name">Politica</span>
+                    <h3><a href="/categoria/politica">Analisis electoral: Los escenarios posibles</a></h3>
+                    <span class="category-views">8.2K lecturas</span>
+                </article>
+                <article class="category-card">
+                    <span class="category-name">Economia</span>
+                    <h3><a href="/categoria/economia">La inflacion baja por primera vez en meses</a></h3>
+                    <span class="category-views">7.5K lecturas</span>
+                </article>
+                <article class="category-card">
+                    <span class="category-name">Tecnologia</span>
+                    <h3><a href="/categoria/tecnologia">Nuevo lanzamiento revoluciona la industria</a></h3>
+                    <span class="category-views">6.9K lecturas</span>
+                </article>
+                <article class="category-card">
+                    <span class="category-name">Deportes</span>
+                    <h3><a href="/categoria/deportes">El equipo logra victoria historica</a></h3>
+                    <span class="category-views">6.2K lecturas</span>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="trending-footer">
+        <p>&copy; 2026 Medio</p>
+    </footer>
+
+    <script>
+        // Animated Ticker
+        const tickerTrack = document.querySelector('.ticker-track');
+        if (tickerTrack) {
+            const clone = tickerTrack.innerHTML;
+            tickerTrack.innerHTML += clone;
+            tickerTrack.innerHTML += clone;
+
+            let position = 0;
+            function animateTicker() {
+                position -= 1;
+                if (position <= -tickerTrack.scrollWidth / 3) {
+                    position = 0;
+                }
+                tickerTrack.style.transform = `translateX(${position}px)`;
+                requestAnimationFrame(animateTicker);
+            }
+            animateTicker();
+        }
+
+        // Time Filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                // Aqui iria la logica de filtrado
+            });
+        });
+    </script>
+</body>
+</html>

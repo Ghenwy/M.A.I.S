@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video: Titulo del contenido | Medio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido</a>
+
+    <nav class="media-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">Medio</a>
+            <div class="nav-menu">
+                <a href="/videos">Videos</a>
+                <a href="/podcasts">Podcasts</a>
+                <a href="/galerias">Galerias</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="media-container">
+        <!-- Video Player Section -->
+        <section class="media-section video-section">
+            <header class="media-header">
+                <span class="media-badge">VIDEO</span>
+                <h1 class="media-title">Video: Titulo del contenido</h1>
+                <p class="media-description">Descripcion del contenido del video con contexto relevante</p>
+            </header>
+
+            <!-- 16:9 Video Player -->
+            <div class="video-player">
+                <div class="video-wrapper" style="aspect-ratio: 16/9;">
+                    <video controls poster="/images/videos/poster.jpg" preload="metadata">
+                        <source src="/videos/content.mp4" type="video/mp4">
+                        <track kind="captions" src="/videos/captions.vtt" srclang="es" label="Espanol">
+                        Tu navegador no soporta video HTML5.
+                    </video>
+                </div>
+                <div class="video-info">
+                    <div class="video-meta">
+                        <span class="video-duration">12:45</span>
+                        <span class="video-views">15.2K reproducciones</span>
+                        <span class="video-date">Hace 2 horas</span>
+                    </div>
+                    <div class="video-actions">
+                        <button class="action-btn" aria-label="Descargar video">Descargar</button>
+                        <button class="action-btn" aria-label="Compartir video">Compartir</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transcription -->
+            <div class="media-transcription">
+                <h2>Transcripcion</h2>
+                <div class="transcription-content">
+                    <p>[00:00] Bienvenidos a este video. Hoy vamos a explorar...</p>
+                    <p>[00:30] El tema que nos ocupa es de gran relevancia...</p>
+                    <p>[01:00] Para entender mejor, vamos a analizar...</p>
+                    <p>[01:30] Como podemos ver en el ejemplo...</p>
+                    <button class="toggle-transcription">Ver transcripcion completa</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Audio Player Section -->
+        <section class="media-section audio-section">
+            <header class="media-header">
+                <span class="media-badge">PODCAST</span>
+                <h2 class="media-title">Episodio #123: Titulo del podcast</h2>
+                <p class="media-description">Descripcion del episodio con los temas principales</p>
+            </header>
+
+            <!-- Audio Player -->
+            <div class="audio-player">
+                <div class="audio-waveform">
+                    <div class="waveform-bars">
+                        <!-- Generado via JS o static -->
+                        <div class="bar" style="height: 60%"></div>
+                        <div class="bar" style="height: 80%"></div>
+                        <div class="bar" style="height: 40%"></div>
+                        <div class="bar" style="height: 90%"></div>
+                        <div class="bar" style="height: 70%"></div>
+                    </div>
+                </div>
+                <audio controls class="audio-element">
+                    <source src="/podcasts/episode123.mp3" type="audio/mpeg">
+                    Tu navegador no soporta audio HTML5.
+                </audio>
+                <div class="audio-controls">
+                    <button class="control-btn" aria-label="Retroceder 15s">-15s</button>
+                    <button class="control-btn" aria-label="Velocidad">1x</button>
+                    <button class="control-btn" aria-label="Adelantar 30s">+30s</button>
+                </div>
+            </div>
+
+            <!-- Chapters -->
+            <div class="audio-chapters">
+                <h3>Capitulos</h3>
+                <ul class="chapter-list">
+                    <li><a href="#t=0">00:00 - Introduccion</a></li>
+                    <li><a href="#t=300">05:00 - Primer tema</a></li>
+                    <li><a href="#t=900">15:00 - Segundo tema</a></li>
+                    <li><a href="#t=1500">25:00 - Cierre</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section class="media-section gallery-section">
+            <header class="media-header">
+                <span class="media-badge">GALERIA</span>
+                <h2 class="media-title">Evento / Reportaje fotografico</h2>
+            </header>
+
+            <!-- Gallery Grid -->
+            <div class="gallery-grid">
+                <figure class="gallery-item featured">
+                    <img src="/images/gallery/g1.jpg" alt="Descripcion de imagen 1" loading="lazy">
+                    <figcaption>Principal - Caption de la imagen</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="/images/gallery/g2.jpg" alt="Descripcion de imagen 2" loading="lazy">
+                    <figcaption>Caption 2</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="/images/gallery/g3.jpg" alt="Descripcion de imagen 3" loading="lazy">
+                    <figcaption>Caption 3</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="/images/gallery/g4.jpg" alt="Descripcion de imagen 4" loading="lazy">
+                    <figcaption>Caption 4</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="/images/gallery/g5.jpg" alt="Descripcion de imagen 5" loading="lazy">
+                    <figcaption>Caption 5</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="/images/gallery/g6.jpg" alt="Descripcion de imagen 6" loading="lazy">
+                    <figcaption>Caption 6</figcaption>
+                </figure>
+            </div>
+
+            <div class="gallery-counter">1 de 12</div>
+            <div class="gallery-controls">
+                <button class="gallery-btn" aria-label="Anterior">Anterior</button>
+                <button class="gallery-btn" aria-label="Siguiente">Siguiente</button>
+                <button class="gallery-btn" aria-label="Pantalla completa">Fullscreen</button>
+            </div>
+        </section>
+
+        <!-- Social Embeds -->
+        <section class="media-section embeds-section">
+            <h2>Contenido relacionado</h2>
+
+            <!-- Twitter Embed -->
+            <div class="social-embed twitter-embed">
+                <blockquote class="twitter-tweet">
+                    <p>Texto del tweet embed como ejemplo de contenido social integrado</p>
+                    &mdash; Usuario (@handle) <a href="#">February 17, 2026</a>
+                </blockquote>
+            </div>
+
+            <!-- Instagram Embed -->
+            <div class="social-embed instagram-embed">
+                <blockquote class="instagram-media">
+                    <img src="/images/embeds/instagram.jpg" alt="Instagram post">
+                </blockquote>
+            </div>
+
+            <!-- Map Embed -->
+            <div class="map-embed">
+                <iframe src="https://www.google.com/maps/embed?pb=..." title="Mapa de ubicacion"></iframe>
+            </div>
+        </section>
+    </main>
+
+    <footer class="media-footer">
+        <p>&copy; 2026 Medio. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

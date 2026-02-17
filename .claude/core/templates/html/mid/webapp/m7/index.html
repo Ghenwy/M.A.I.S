@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos - MAIS+ WebApp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme">
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo"><span class="logo-icon">M+</span><span class="logo-text">MAIS+</span></div>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema"><span class="theme-icon">&#9790;</span></button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-header-content">
+          <h1 class="page-title">Proyectos</h1>
+          <p class="page-description">Gestiona y supervisa todos tus proyectos de desarrollo.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" id="newProjectBtn">
+            <span>+</span> Nuevo Proyecto
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters and Search -->
+      <div class="table-controls">
+        <div class="search-filter">
+          <div class="search-box">
+            <span class="search-icon">&#128269;</span>
+            <input type="search" placeholder="Buscar proyectos..." id="searchInput" aria-label="Buscar proyectos">
+          </div>
+          <select class="filter-select" id="statusFilter" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            <option value="active">Activos</option>
+            <option value="paused">Pausados</option>
+            <option value="completed">Completados</option>
+          </select>
+          <select class="filter-select" id="sortSelect" aria-label="Ordenar por">
+            <option value="updated">Ultima actualizacion</option>
+            <option value="name">Nombre</option>
+            <option value="created">Fecha de creacion</option>
+          </select>
+        </div>
+        <div class="bulk-actions" id="bulkActions" style="display:none;">
+          <span class="selected-count"><span id="selectedCount">0</span> seleccionados</span>
+          <button class="btn btn-ghost btn-sm">Archivar</button>
+          <button class="btn btn-ghost btn-sm">Exportar</button>
+          <button class="btn btn-danger btn-sm">Eliminar</button>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="table-container">
+        <table class="data-table" role="grid" aria-label="Lista de proyectos">
+          <thead>
+            <tr>
+              <th class="checkbox-cell">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" id="selectAll" aria-label="Seleccionar todos">
+                  <span class="checkbox-custom"></span>
+                </label>
+              </th>
+              <th class="sortable" data-sort="name">
+                Proyecto
+                <span class="sort-icon">&#8597;</span>
+              </th>
+              <th class="sortable" data-sort="status">
+                Estado
+                <span class="sort-icon">&#8597;</span>
+              </th>
+              <th class="sortable hide-mobile" data-sort="progress">
+                Progreso
+                <span class="sort-icon">&#8597;</span>
+              </th>
+              <th class="hide-mobile">Equipo</th>
+              <th class="sortable hide-tablet" data-sort="updated">
+                Actualizado
+                <span class="sort-icon">&#8597;</span>
+              </th>
+              <th class="actions-cell">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr data-id="1">
+              <td class="checkbox-cell">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" class="row-checkbox" aria-label="Seleccionar proyecto">
+                  <span class="checkbox-custom"></span>
+                </label>
+              </td>
+              <td class="project-cell">
+                <div class="project-info">
+                  <span class="project-icon" style="background:#1E90FF;">ERP</span>
+                  <div class="project-details">
+                    <span class="project-name">Sistema de Gestion ERP</span>
+                    <span class="project-description">Modernizacion del sistema interno</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge status-active">Activo</span>
+              </td>
+              <td class="hide-mobile">
+                <div class="progress-cell">
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:65%;"></div>
+                  </div>
+                  <span class="progress-text">65%</span>
+                </div>
+              </td>
+              <td class="hide-mobile">
+                <div class="team-avatars">
+                  <span class="avatar" title="Carlos">CM</span>
+                  <span class="avatar" title="Maria">ML</span>
+                  <span class="avatar" title="Pedro">PG</span>
+                  <span class="avatar more" title="+2 mas">+2</span>
+                </div>
+              </td>
+              <td class="hide-tablet">
+                <time datetime="2026-02-17">Hace 2h</time>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-icon" aria-label="Mas opciones">&#8942;</button>
+              </td>
+            </tr>
+            <tr data-id="2">
+              <td class="checkbox-cell">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" class="row-checkbox" aria-label="Seleccionar proyecto">
+                  <span class="checkbox-custom"></span>
+                </label>
+              </td>
+              <td class="project-cell">
+                <div class="project-info">
+                  <span class="project-icon" style="background:#32CD32;">POR</span>
+                  <div class="project-details">
+                    <span class="project-name">Portal de Clientes</span>
+                    <span class="project-description">Nuevo portal web para clientes</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge status-active">Activo</span>
+              </td>
+              <td class="hide-mobile">
+                <div class="progress-cell">
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:85%;"></div>
+                  </div>
+                  <span class="progress-text">85%</span>
+                </div>
+              </td>
+              <td class="hide-mobile">
+                <div class="team-avatars">
+                  <span class="avatar" title="Ana">AR</span>
+                  <span class="avatar" title="Luis">LS</span>
+                </div>
+              </td>
+              <td class="hide-tablet">
+                <time datetime="2026-02-16">Ayer</time>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-icon" aria-label="Mas opciones">&#8942;</button>
+              </td>
+            </tr>
+            <tr data-id="3">
+              <td class="checkbox-cell">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" class="row-checkbox" aria-label="Seleccionar proyecto">
+                  <span class="checkbox-custom"></span>
+                </label>
+              </td>
+              <td class="project-cell">
+                <div class="project-info">
+                  <span class="project-icon" style="background:#FFA500;">API</span>
+                  <div class="project-details">
+                    <span class="project-name">API de Integracion</span>
+                    <span class="project-description">Servicios REST para terceros</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge status-paused">Pausado</span>
+              </td>
+              <td class="hide-mobile">
+                <div class="progress-cell">
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:30%;"></div>
+                  </div>
+                  <span class="progress-text">30%</span>
+                </div>
+              </td>
+              <td class="hide-mobile">
+                <div class="team-avatars">
+                  <span class="avatar" title="David">DR</span>
+                </div>
+              </td>
+              <td class="hide-tablet">
+                <time datetime="2026-02-10">Hace 7 dias</time>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-icon" aria-label="Mas opciones">&#8942;</button>
+              </td>
+            </tr>
+            <tr data-id="4">
+              <td class="checkbox-cell">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" class="row-checkbox" aria-label="Seleccionar proyecto">
+                  <span class="checkbox-custom"></span>
+                </label>
+              </td>
+              <td class="project-cell">
+                <div class="project-info">
+                  <span class="project-icon" style="background:#9B59B6;">DOC</span>
+                  <div class="project-details">
+                    <span class="project-name">Documentacion Tecnica</span>
+                    <span class="project-description">Docs de API y guias</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge status-completed">Completado</span>
+              </td>
+              <td class="hide-mobile">
+                <div class="progress-cell">
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:100%;"></div>
+                  </div>
+                  <span class="progress-text">100%</span>
+                </div>
+              </td>
+              <td class="hide-mobile">
+                <div class="team-avatars">
+                  <span class="avatar" title="Elena">EM</span>
+                  <span class="avatar" title="Raul">RG</span>
+                  <span class="avatar" title="Sara">SL</span>
+                </div>
+              </td>
+              <td class="hide-tablet">
+                <time datetime="2026-02-05">Hace 12 dias</time>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-icon" aria-label="Mas opciones">&#8942;</button>
+              </td>
+            </tr>
+            <tr data-id="5">
+              <td class="checkbox-cell">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" class="row-checkbox" aria-label="Seleccionar proyecto">
+                  <span class="checkbox-custom"></span>
+                </label>
+              </td>
+              <td class="project-cell">
+                <div class="project-info">
+                  <span class="project-icon" style="background:#E74C3C;">SEC</span>
+                  <div class="project-details">
+                    <span class="project-name">Auditoria de Seguridad</span>
+                    <span class="project-description">Revision de vulnerabilidades</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge status-active">Activo</span>
+              </td>
+              <td class="hide-mobile">
+                <div class="progress-cell">
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:45%;"></div>
+                  </div>
+                  <span class="progress-text">45%</span>
+                </div>
+              </td>
+              <td class="hide-mobile">
+                <div class="team-avatars">
+                  <span class="avatar" title="Miguel">MF</span>
+                  <span class="avatar" title="Laura">LA</span>
+                </div>
+              </td>
+              <td class="hide-tablet">
+                <time datetime="2026-02-15">Hace 2 dias</time>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-icon" aria-label="Mas opciones">&#8942;</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pagination-info">
+          Mostrando <strong>1-5</strong> de <strong>24</strong> proyectos
+        </div>
+        <div class="pagination-controls">
+          <button class="btn btn-ghost btn-sm" disabled aria-label="Pagina anterior">&#8592; Anterior</button>
+          <div class="pagination-pages">
+            <button class="page-btn active" aria-current="page">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <span class="pagination-ellipsis">...</span>
+            <button class="page-btn">5</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" aria-label="Pagina siguiente">Siguiente &#8594;</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-theme');
+      body.classList.toggle('light-theme');
+      themeToggle.querySelector('.theme-icon').innerHTML = body.classList.contains('dark-theme') ? '&#9728;' : '&#9790;';
+    });
+
+    // Select All
+    const selectAll = document.getElementById('selectAll');
+    const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+    const bulkActions = document.getElementById('bulkActions');
+    const selectedCount = document.getElementById('selectedCount');
+
+    function updateBulkActions() {
+      const checked = document.querySelectorAll('.row-checkbox:checked').length;
+      selectedCount.textContent = checked;
+      bulkActions.style.display = checked > 0 ? 'flex' : 'none';
+      selectAll.checked = checked === rowCheckboxes.length;
+      selectAll.indeterminate = checked > 0 && checked < rowCheckboxes.length;
+    }
+
+    selectAll.addEventListener('change', () => {
+      rowCheckboxes.forEach(cb => cb.checked = selectAll.checked);
+      updateBulkActions();
+    });
+
+    rowCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkActions));
+
+    // Sort
+    document.querySelectorAll('.sortable').forEach(th => {
+      th.addEventListener('click', () => {
+        document.querySelectorAll('.sortable').forEach(t => t.classList.remove('sorted-asc', 'sorted-desc'));
+        th.classList.toggle('sorted-asc');
+        if (!th.classList.contains('sorted-asc')) th.classList.add('sorted-desc');
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    const tableRows = document.querySelectorAll('#tableBody tr');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      tableRows.forEach(row => {
+        const name = row.querySelector('.project-name').textContent.toLowerCase();
+        row.style.display = name.includes(query) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

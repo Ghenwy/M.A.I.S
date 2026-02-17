@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesion - MAIS+ WebApp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme">
+  <!-- Skip Link for Accessibility -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="login-container">
+    <!-- Left Panel - Branding -->
+    <aside class="login-branding" aria-hidden="true">
+      <div class="branding-content">
+        <div class="brand-logo">
+          <span class="logo-icon">M+</span>
+          <span class="logo-text">MAIS+</span>
+        </div>
+        <h1 class="brand-tagline">Framework de Desarrollo IA-First</h1>
+        <p class="brand-description">Desarrolla software de calidad empresarial con agentes inteligentes y patrones de produccion verificados.</p>
+        <div class="brand-features">
+          <div class="feature-item">
+            <span class="feature-icon">&#9889;</span>
+            <span class="feature-text">20 Agentes Especializados</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">&#128202;</span>
+            <span class="feature-text">28 Skills Dominio-Especificos</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">&#128274;</span>
+            <span class="feature-text">Calidad Empresarial Garantizada</span>
+          </div>
+        </div>
+      </div>
+      <div class="branding-decoration">
+        <div class="decoration-circle circle-1"></div>
+        <div class="decoration-circle circle-2"></div>
+        <div class="decoration-circle circle-3"></div>
+      </div>
+    </aside>
+
+    <!-- Right Panel - Login Form -->
+    <main class="login-main" id="main-content" role="main">
+      <div class="login-form-wrapper">
+        <!-- Mobile Logo -->
+        <div class="mobile-logo">
+          <span class="logo-icon">M+</span>
+          <span class="logo-text">MAIS+</span>
+        </div>
+
+        <!-- Login Form -->
+        <div class="login-card">
+          <header class="login-header">
+            <h2 class="login-title">Bienvenido de nuevo</h2>
+            <p class="login-subtitle">Ingresa tus credenciales para continuar</p>
+          </header>
+
+          <form class="login-form" id="loginForm" novalidate>
+            <!-- Email Field -->
+            <div class="form-group">
+              <label for="email" class="form-label">Correo electronico</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">&#9993;</span>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form-input"
+                  placeholder="tu@empresa.com"
+                  autocomplete="email"
+                  required
+                  aria-describedby="email-error"
+                >
+              </div>
+              <span class="form-error" id="email-error" role="alert"></span>
+            </div>
+
+            <!-- Password Field -->
+            <div class="form-group">
+              <label for="password" class="form-label">Contrasena</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">&#128274;</span>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-input"
+                  placeholder="Ingresa tu contrasena"
+                  autocomplete="current-password"
+                  required
+                  aria-describedby="password-error"
+                >
+                <button type="button" class="password-toggle" id="passwordToggle" aria-label="Mostrar contrasena">
+                  <span class="toggle-icon eye-open">&#128065;</span>
+                  <span class="toggle-icon eye-closed" style="display:none;">&#128064;</span>
+                </button>
+              </div>
+              <span class="form-error" id="password-error" role="alert"></span>
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="form-options">
+              <label class="checkbox-label">
+                <input type="checkbox" name="remember" class="checkbox-input">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-text">Recordarme</span>
+              </label>
+              <a href="#" class="forgot-link">Olvidaste tu contrasena?</a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+              <span class="btn-text">Iniciar Sesion</span>
+              <span class="btn-loader" style="display:none;">
+                <span class="loader-spinner"></span>
+                Verificando...
+              </span>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="login-divider">
+            <span class="divider-text">o continua con</span>
+          </div>
+
+          <!-- Social Login -->
+          <div class="social-login">
+            <button type="button" class="btn btn-social btn-google" aria-label="Iniciar sesion con Google">
+              <span class="social-icon">G</span>
+              <span class="social-text">Google</span>
+            </button>
+            <button type="button" class="btn btn-social btn-github" aria-label="Iniciar sesion con GitHub">
+              <span class="social-icon">&#128187;</span>
+              <span class="social-text">GitHub</span>
+            </button>
+          </div>
+
+          <!-- Sign Up Link -->
+          <footer class="login-footer">
+            <p class="footer-text">No tienes una cuenta? <a href="#" class="footer-link">Registrate aqui</a></p>
+          </footer>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+          <span class="theme-icon theme-icon-light">&#9790;</span>
+          <span class="theme-icon theme-icon-dark" style="display:none;">&#9728;</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" role="alert" aria-live="polite"></div>
+
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-theme');
+      body.classList.toggle('light-theme');
+      const isDark = body.classList.contains('dark-theme');
+      document.querySelector('.theme-icon-light').style.display = isDark ? 'none' : 'inline';
+      document.querySelector('.theme-icon-dark').style.display = isDark ? 'inline' : 'none';
+    });
+
+    // Password Toggle
+    const passwordToggle = document.getElementById('passwordToggle');
+    const passwordInput = document.getElementById('password');
+
+    passwordToggle.addEventListener('click', () => {
+      const type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.type = type;
+      passwordToggle.querySelector('.eye-open').style.display = type === 'password' ? 'inline' : 'none';
+      passwordToggle.querySelector('.eye-closed').style.display = type === 'password' ? 'none' : 'inline';
+    });
+
+    // Form Validation
+    const loginForm = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+
+    function showError(inputId, message) {
+      const errorEl = document.getElementById(`${inputId}-error`);
+      const inputEl = document.getElementById(inputId);
+      errorEl.textContent = message;
+      inputEl.classList.add('error');
+      inputEl.setAttribute('aria-invalid', 'true');
+    }
+
+    function clearError(inputId) {
+      const errorEl = document.getElementById(`${inputId}-error`);
+      const inputEl = document.getElementById(inputId);
+      errorEl.textContent = '';
+      inputEl.classList.remove('error');
+      inputEl.setAttribute('aria-invalid', 'false');
+    }
+
+    emailInput.addEventListener('blur', () => {
+      if (emailInput.value && !validateEmail(emailInput.value)) {
+        showError('email', 'Por favor ingresa un correo valido');
+      } else {
+        clearError('email');
+      }
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let valid = true;
+
+      // Validate email
+      if (!emailInput.value) {
+        showError('email', 'El correo es obligatorio');
+        valid = false;
+      } else if (!validateEmail(emailInput.value)) {
+        showError('email', 'Por favor ingresa un correo valido');
+        valid = false;
+      } else {
+        clearError('email');
+      }
+
+      // Validate password
+      if (!passwordInput.value) {
+        showError('password', 'La contrasena es obligatoria');
+        valid = false;
+      } else if (passwordInput.value.length < 8) {
+        showError('password', 'La contrasena debe tener al menos 8 caracteres');
+        valid = false;
+      } else {
+        clearError('password');
+      }
+
+      if (valid) {
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.querySelector('.btn-text').style.display = 'none';
+        submitBtn.querySelector('.btn-loader').style.display = 'inline-flex';
+
+        // Simulate API call
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.querySelector('.btn-text').style.display = 'inline';
+          submitBtn.querySelector('.btn-loader').style.display = 'none';
+          showToast('Inicio de sesion exitoso. Redirigiendo...', 'success');
+        }, 2000);
+      }
+    });
+
+    // Toast Function
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" aria-label="Cerrar">&times;</button>
+      `;
+      container.appendChild(toast);
+
+      toast.querySelector('.toast-close').addEventListener('click', () => {
+        toast.remove();
+      });
+
+      setTimeout(() => toast.remove(), 5000);
+    }
+  </script>
+</body>
+</html>

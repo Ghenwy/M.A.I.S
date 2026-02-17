@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compara productos lado a lado - Encuentra el mejor producto para ti">
+  <title>Comparar Productos | TechStore</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="logo">TechStore</a>
+      <a href="/categoria/auriculares" class="header__back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Volver a auriculares
+      </a>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="main-content" class="main">
+    <div class="container">
+      <header class="page-header">
+        <h1 class="page-title">Comparar productos</h1>
+        <p class="page-subtitle">Compara hasta 4 productos lado a lado</p>
+      </header>
+
+      <!-- Comparison Table -->
+      <div class="comparison-wrapper">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th class="comparison-table__header comparison-table__header--sticky">Caracteristicas</th>
+              <th class="comparison-table__header">
+                <article class="compare-product">
+                  <img src="https://placehold.co/120x120/f0f9ff/0c4a6e?text=X500" alt="" class="compare-product__image">
+                  <h2 class="compare-product__title">ProSound X500</h2>
+                  <span class="compare-product__price">159,99 EUR</span>
+                  <button class="btn btn--primary btn--sm btn--block">Anadir</button>
+                </article>
+              </th>
+              <th class="comparison-table__header">
+                <article class="compare-product compare-product--highlight">
+                  <span class="compare-product__badge">Mejor valor</span>
+                  <img src="https://placehold.co/120x120/e0f2fe/0c4a6e?text=Air" alt="" class="compare-product__image">
+                  <h2 class="compare-product__title">Sonix Air ANC</h2>
+                  <span class="compare-product__price">129,99 EUR</span>
+                  <button class="btn btn--primary btn--sm btn--block">Anadir</button>
+                </article>
+              </th>
+              <th class="comparison-table__header">
+                <article class="compare-product">
+                  <img src="https://placehold.co/120x120/ba_e6fc/0c4a6e?text=Pro" alt="" class="compare-product__image">
+                  <h2 class="compare-product__title">AudioTech Pro</h2>
+                  <span class="compare-product__price">89,99 EUR</span>
+                  <button class="btn btn--primary btn--sm btn--block">Anadir</button>
+                </article>
+              </th>
+              <th class="comparison-table__header">
+                <article class="compare-product">
+                  <img src="https://placehold.co/120x120/7dd3fc/0c4a6e?text=Studio" alt="" class="compare-product__image">
+                  <h2 class="compare-product__title">Sonix Studio</h2>
+                  <span class="compare-product__price">139,99 EUR</span>
+                  <button class="btn btn--primary btn--sm btn--block">Anadir</button>
+                </article>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Precio</td>
+              <td class="comparison-table__cell"><strong>159,99 EUR</strong></td>
+              <td class="comparison-table__cell comparison-table__cell--best"><strong>129,99 EUR</strong></td>
+              <td class="comparison-table__cell comparison-table__cell--best"><strong>89,99 EUR</strong><span class="best-tag">Mas barato</span></td>
+              <td class="comparison-table__cell"><strong>139,99 EUR</strong></td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Valoracion</td>
+              <td class="comparison-table__cell"><span class="rating">4.7</span><span class="stars">*****</span>(847)</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="rating">4.8</span><span class="stars">*****</span>(234)</td>
+              <td class="comparison-table__cell"><span class="rating">4.5</span><span class="stars">****</span>(562)</td>
+              <td class="comparison-table__cell"><span class="rating">4.9</span><span class="stars">*****</span>(156)<span class="best-tag">Mejor</span></td>
+            </tr>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Tipo</td>
+              <td class="comparison-table__cell">Over-ear</td>
+              <td class="comparison-table__cell">Over-ear</td>
+              <td class="comparison-table__cell">Over-ear</td>
+              <td class="comparison-table__cell">Over-ear</td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Cancelacion ruido</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> Hibrido 6 mic</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> Hibrido 6 mic</td>
+              <td class="comparison-table__cell"><span class="check">Si</span> Basico</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> Hibrido 8 mic</td>
+            </tr>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Bateria (ANC on)</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><strong>40h</strong></td>
+              <td class="comparison-table__cell"><strong>35h</strong></td>
+              <td class="comparison-table__cell"><strong>25h</strong></td>
+              <td class="comparison-table__cell"><strong>30h</strong></td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Bluetooth</td>
+              <td class="comparison-table__cell comparison-table__cell--best">5.3</td>
+              <td class="comparison-table__cell comparison-table__cell--best">5.3</td>
+              <td class="comparison-table__cell">5.0</td>
+              <td class="comparison-table__cell comparison-table__cell--best">5.3</td>
+            </tr>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Multipunto</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> (2 disp.)</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> (2 disp.)</td>
+              <td class="comparison-table__cell"><span class="cross">No</span></td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> (3 disp.)</td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Drivers</td>
+              <td class="comparison-table__cell">40mm Hi-Fi</td>
+              <td class="comparison-table__cell">40mm</td>
+              <td class="comparison-table__cell">50mm</td>
+              <td class="comparison-table__cell comparison-table__cell--best">50mm Hi-Fi</td>
+            </tr>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Peso</td>
+              <td class="comparison-table__cell">250g</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><strong>238g</strong></td>
+              <td class="comparison-table__cell"><strong>320g</strong></td>
+              <td class="comparison-table__cell"><strong>280g</strong></td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Resistencia agua</td>
+              <td class="comparison-table__cell">IPX4</td>
+              <td class="comparison-table__cell">IPX4</td>
+              <td class="comparison-table__cell comparison-table__cell--best">IPX5</td>
+              <td class="comparison-table__cell">IPX4</td>
+            </tr>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">App dedicada</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span></td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span></td>
+              <td class="comparison-table__cell"><span class="cross">No</span></td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span></td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Ecualizador</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> Personalizado</td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> Presets</td>
+              <td class="comparison-table__cell"><span class="cross">No</span></td>
+              <td class="comparison-table__cell comparison-table__cell--best"><span class="check">Si</span> Personalizado</td>
+            </tr>
+            <tr class="comparison-table__row comparison-table__row--highlight">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Incluye</td>
+              <td class="comparison-table__cell">Cable USB-C, 3.5mm, Estuche</td>
+              <td class="comparison-table__cell">Cable USB-C, Estuche</td>
+              <td class="comparison-table__cell">Cable USB-C</td>
+              <td class="comparison-table__cell comparison-table__cell--best">Cable USB-C, 3.5mm, Estuche, Stand</td>
+            </tr>
+            <tr class="comparison-table__row">
+              <td class="comparison-table__cell comparison-table__cell--sticky">Garantia</td>
+              <td class="comparison-table__cell">2 anos</td>
+              <td class="comparison-table__cell">2 anos</td>
+              <td class="comparison-table__cell">1 ano</td>
+              <td class="comparison-table__cell comparison-table__cell--best">3 anos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Summary -->
+      <section class="comparison-summary">
+        <h2 class="comparison-summary__title">Resumen de comparacion</h2>
+        <div class="comparison-summary__grid">
+          <div class="summary-card">
+            <h3 class="summary-card__title">Mejor calidad-precio</h3>
+            <p class="summary-card__product">Sonix Air ANC - 129,99 EUR</p>
+            <p class="summary-card__desc">Excelente equilibrio entre prestaciones y precio. ANC de calidad, buena bateria y app completa.</p>
+          </div>
+          <div class="summary-card summary-card--featured">
+            <h3 class="summary-card__title">Mejor rendimiento</h3>
+            <p class="summary-card__product">ProSound X500 - 159,99 EUR</p>
+            <p class="summary-card__desc">Maxima duracion de bateria (40h), ANC hibrido de ultima generacion y la mejor valoracion de usuarios.</p>
+          </div>
+          <div class="summary-card">
+            <h3 class="summary-card__title">Opcion economica</h3>
+            <p class="summary-card__product">AudioTech Pro - 89,99 EUR</p>
+            <p class="summary-card__desc">La opcion mas asequible con sonido solido y resistencia IPX5 para uso deportivo.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 TechStore - Comparador de productos</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,479 @@
+/**
+ * MAIS+ SaaS Dashboard Template - M7
+ * PREMIUM VARIATION - Dark Mode Support
+ * Focus: Billing/Invoice dashboard with payment methods
+ */
+
+:root {
+  --mkt-primary: #6DBE45;
+  --mkt-primary-hover: #5DA539;
+  --mkt-secondary: #0E76BC;
+  --mkt-secondary-hover: #085A8F;
+  --mkt-bg: #FFFFFF;
+  --mkt-bg-alt: #FAFAFA;
+  --mkt-surface: #FFFFFF;
+  --mkt-surface-soft: #F5F5F5;
+  --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121;
+  --mkt-text-soft: #424242;
+  --mkt-text-mute: #757575;
+  --mkt-success: #32CD32;
+  --mkt-warning: #FFA500;
+  --mkt-error: #DC2626;
+  --mkt-info: #00BFFF;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+}
+
+.dark {
+  --mkt-primary: #8FD066;
+  --mkt-primary-hover: #6DBE45;
+  --mkt-secondary: #3B95D9;
+  --mkt-secondary-hover: #0E76BC;
+  --mkt-bg: #121212;
+  --mkt-bg-alt: #1B1B1B;
+  --mkt-surface: #212121;
+  --mkt-surface-soft: #2A2A2A;
+  --mkt-border: #424242;
+  --mkt-text-main: #FAFAFA;
+  --mkt-text-soft: #E8E8E8;
+  --mkt-text-mute: #BDBDBD;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--mkt-text-main);
+  background: var(--mkt-bg);
+  transition: background var(--transition-base), color var(--transition-base);
+}
+
+:focus-visible { outline: 2px solid var(--mkt-secondary); outline-offset: 2px; }
+
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--space-md); }
+
+/* ============================================================================
+   BILLING OVERVIEW
+   ============================================================================ */
+.billing-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl) 0;
+  border-bottom: 1px solid var(--mkt-border);
+  margin-bottom: var(--space-xl);
+}
+
+@media (min-width: 768px) {
+  .billing-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.billing-title h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--mkt-text-main);
+}
+
+.billing-subtitle {
+  color: var(--mkt-text-soft);
+  font-size: 0.9375rem;
+}
+
+/* ============================================================================
+   BALANCE CARD (Premium Dark Mode)
+   ============================================================================ */
+.balance-card {
+  background: linear-gradient(135deg, var(--mkt-primary), var(--mkt-secondary));
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+  color: white;
+  margin-bottom: var(--space-xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.dark .balance-card {
+  background: linear-gradient(135deg, #4E9D2D, #085A8F);
+}
+
+.balance-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-10px, -10px); }
+}
+
+.balance-label {
+  font-size: 0.875rem;
+  opacity: 0.9;
+  margin-bottom: var(--space-sm);
+}
+
+.balance-amount {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: var(--space-md);
+}
+
+.balance-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.btn-light {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-light:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================================
+   INVOICE LIST
+   ============================================================================ */
+.invoice-section {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--mkt-border);
+}
+
+.invoice-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--mkt-text-main);
+}
+
+.invoice-filters {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.filter-btn {
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--mkt-surface-soft);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  color: var(--mkt-text-soft);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--mkt-primary);
+  color: white;
+  border-color: var(--mkt-primary);
+}
+
+.dark .filter-btn:hover,
+.dark .filter-btn.active {
+  background: var(--mkt-primary-hover);
+}
+
+.invoice-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.invoice-item {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--mkt-border);
+  transition: background var(--transition-fast);
+}
+
+@media (min-width: 640px) {
+  .invoice-item {
+    grid-template-columns: auto 1fr auto auto auto;
+    align-items: center;
+  }
+}
+
+.invoice-item:hover {
+  background: var(--mkt-bg-alt);
+}
+
+.dark .invoice-item:hover {
+  background: var(--mkt-surface-soft);
+}
+
+.invoice-id {
+  font-weight: 600;
+  color: var(--mkt-text-main);
+}
+
+.invoice-date {
+  font-size: 0.875rem;
+  color: var(--mkt-text-soft);
+}
+
+.invoice-amount {
+  font-weight: 600;
+  color: var(--mkt-text-main);
+}
+
+.invoice-status {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.invoice-status.paid {
+  background: #E8F5E9;
+  color: var(--mkt-success);
+}
+
+.invoice-status.pending {
+  background: #FFF3E0;
+  color: var(--mkt-warning);
+}
+
+.invoice-status.overdue {
+  background: #FFEBEE;
+  color: var(--mkt-error);
+}
+
+.dark .invoice-status.paid {
+  background: rgba(50, 205, 50, 0.2);
+  color: var(--mkt-success);
+}
+
+.dark .invoice-status.pending {
+  background: rgba(255, 165, 0, 0.2);
+  color: var(--mkt-warning);
+}
+
+.dark .invoice-status.overdue {
+  background: rgba(220, 38, 38, 0.2);
+  color: var(--mkt-error);
+}
+
+.invoice-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  padding: var(--space-xs);
+  color: var(--mkt-text-mute);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.icon-btn:hover {
+  background: var(--mkt-surface-soft);
+  color: var(--mkt-text-main);
+}
+
+/* ============================================================================
+   PAYMENT METHODS
+   ============================================================================ */
+.payment-methods {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+
+.payment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+.payment-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--mkt-text-main);
+}
+
+.payment-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .payment-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+.card-display {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  color: white;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--mkt-border);
+}
+
+.dark .card-display {
+  background: linear-gradient(135deg, #0D47A1, #1565C0);
+  border-color: #1976D2;
+}
+
+.card-chip {
+  width: 40px;
+  height: 30px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.card-number {
+  font-family: 'Monaco', 'Consolas', monospace;
+  font-size: 1.125rem;
+  letter-spacing: 2px;
+  margin-bottom: var(--space-lg);
+}
+
+.card-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.card-holder {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.card-expiry {
+  font-family: 'Monaco', 'Consolas', monospace;
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.card-brand {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  font-size: 1.5rem;
+  opacity: 0.8;
+}
+
+.card-default {
+  position: absolute;
+  top: var(--space-lg);
+  left: var(--space-lg);
+  padding: var(--space-xs) var(--space-sm);
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* ============================================================================
+   BILLING HISTORY
+   ============================================================================ */
+.billing-summary {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+@media (min-width: 768px) {
+  .billing-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.summary-card {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+.summary-label {
+  font-size: 0.875rem;
+  color: var(--mkt-text-mute);
+  margin-bottom: var(--space-xs);
+}
+
+.summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--mkt-text-main);
+}
+
+.summary-trend {
+  font-size: 0.875rem;
+  margin-top: var(--space-sm);
+}
+
+.summary-trend.up { color: var(--mkt-success); }
+.summary-trend.down { color: var(--mkt-error); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

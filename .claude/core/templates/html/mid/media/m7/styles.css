@@ -1,0 +1,490 @@
+/* MAIS+ Brandbook - Marketing General */
+:root {
+    --mkt-primary: #6DBE45;
+    --mkt-secondary: #0E76BC;
+    --mkt-bg: #FFFFFF;
+    --mkt-bg-alt: #F5F5F5;
+    --mkt-text-main: #212121;
+    --mkt-text-secondary: #666666;
+    --mkt-border: #E0E0E0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--mkt-primary);
+    color: white;
+    padding: 8px 16px;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    color: var(--mkt-text-main);
+    background: var(--mkt-bg);
+    line-height: 1.6;
+}
+
+/* Container */
+.comments-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Header */
+.comments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--mkt-border);
+}
+
+.comments-header h2 {
+    font-size: 1.5rem;
+}
+
+.comments-count {
+    color: var(--mkt-text-secondary);
+    font-weight: 400;
+}
+
+.comments-actions {
+    display: none;
+}
+
+.sort-dropdown {
+    position: relative;
+}
+
+.sort-toggle {
+    background: white;
+    border: 1px solid var(--mkt-border);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.sort-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid var(--mkt-border);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    list-style: none;
+    min-width: 200px;
+    z-index: 10;
+    display: none;
+}
+
+.sort-toggle[aria-expanded="true"] + .sort-menu {
+    display: block;
+}
+
+.sort-menu li {
+    border-bottom: 1px solid var(--mkt-bg-alt);
+}
+
+.sort-menu li:last-child {
+    border-bottom: none;
+}
+
+.sort-menu button {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.sort-menu button:hover {
+    background: var(--mkt-bg-alt);
+}
+
+/* Comment Form */
+.comment-form-section {
+    margin-bottom: 2rem;
+}
+
+.comment-form {
+    background: var(--mkt-bg-alt);
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.form-header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+.form-info {
+    flex: 1;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.form-guidelines {
+    font-size: 0.8125rem;
+}
+
+.form-guidelines a {
+    color: var(--mkt-secondary);
+    text-decoration: underline;
+}
+
+.comment-form textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--mkt-border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    margin-bottom: 1rem;
+}
+
+.form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.char-count {
+    font-size: 0.8125rem;
+    color: var(--mkt-text-secondary);
+}
+
+.char-count.warning {
+    color: #FF6B6B;
+    font-weight: 600;
+}
+
+.submit-comment {
+    background: var(--mkt-secondary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submit-comment:hover {
+    background: #084d8a;
+}
+
+/* Comments List */
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.comment {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.root-comment {
+    border: 1px solid var(--mkt-border);
+}
+
+.reply {
+    background: var(--mkt-bg-alt);
+    border: none;
+    margin-bottom: 1rem;
+}
+
+.comment-header {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.comment-meta {
+    flex: 1;
+}
+
+.comment-author {
+    font-style: normal;
+    font-weight: 600;
+    display: block;
+}
+
+.comment-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    text-transform: uppercase;
+}
+
+.badge-subscriber {
+    background: var(--mkt-primary);
+    color: white;
+}
+
+.badge-author {
+    background: var(--mkt-secondary);
+    color: white;
+}
+
+.comment-time {
+    font-size: 0.8125rem;
+    color: var(--mkt-text-secondary);
+}
+
+.comment-body {
+    margin-bottom: 1rem;
+    margin-left: 3.25rem;
+}
+
+.comment-body p {
+    color: var(--mkt-text-main);
+    line-height: 1.6;
+}
+
+.reply-to {
+    color: var(--mkt-secondary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 1rem;
+    margin-left: 3.25rem;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    color: var(--mkt-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0;
+}
+
+.action-btn:hover {
+    color: var(--mkt-secondary);
+}
+
+.action-btn.liked {
+    color: var(--mkt-primary);
+}
+
+.action-btn.liked svg {
+    fill: var(--mkt-primary);
+}
+
+/* Replies */
+.replies-container {
+    margin-left: 3.25rem;
+    margin-top: 1rem;
+}
+
+.toggle-replies {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--mkt-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+}
+
+.toggle-replies:hover {
+    color: var(--mkt-text-main);
+}
+
+.toggle-replies svg {
+    transition: transform 0.2s;
+}
+
+.toggle-replies[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.replies-list {
+    display: none;
+    margin-top: 1rem;
+}
+
+/* Load More */
+.load-more {
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.load-more-btn {
+    background: white;
+    border: 1px solid var(--mkt-border);
+    padding: 0.75rem 2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.load-more-btn:hover {
+    background: var(--mkt-bg-alt);
+}
+
+/* Moderation Notice */
+.moderation-notice {
+    background: var(--mkt-bg-alt);
+    padding: 1rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--mkt-text-secondary);
+    margin-top: 2rem;
+}
+
+.moderation-notice a {
+    color: var(--mkt-secondary);
+    text-decoration: underline;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--mkt-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--mkt-border);
+}
+
+.modal-header h3 {
+    font-size: 1.25rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.replying-to {
+    font-size: 0.875rem;
+    color: var(--mkt-text-secondary);
+    margin-bottom: 1rem;
+}
+
+.reply-form textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--mkt-border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    margin-bottom: 1rem;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.btn-cancel {
+    background: white;
+    border: 1px solid var(--mkt-border);
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-submit {
+    background: var(--mkt-secondary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+    .comments-actions {
+        display: block;
+    }
+}
+
+/* Focus */
+button:focus,
+textarea:focus {
+    outline: 3px solid var(--mkt-secondary);
+    outline-offset: 2px;
+}

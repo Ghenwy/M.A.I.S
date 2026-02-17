@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Moderacion - MAIS+ Admin</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">
+                    <span class="logo-icon">🛡️</span>
+                    <span class="logo-text">MAIS+ Moderacion</span>
+                </a>
+                <nav class="nav" role="navigation">
+                    <ul class="nav-list">
+                        <li><a href="#" class="nav-link active">Cola de revision</a></li>
+                        <li><a href="#" class="nav-link">Reportes</a></li>
+                        <li><a href="#" class="nav-link">Usuarios</a></li>
+                        <li><a href="#" class="nav-link">Registros</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <div class="alert-indicator">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="alert-count">7</span>
+                    </div>
+                    <div class="user-menu">
+                        <img src="https://ui-avatars.com/api/?name=Mod+Admin&background=dc3545&color=fff" alt="Avatar" class="avatar">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="main" role="main">
+        <div class="container">
+            <div class="page-header">
+                <div class="page-title-section">
+                    <h1 class="page-title">Cola de Revision</h1>
+                    <p class="page-subtitle">Contenido reportado pendiente de moderacion</p>
+                </div>
+                <div class="queue-stats">
+                    <div class="queue-stat urgent">
+                        <span class="stat-value">3</span>
+                        <span class="stat-label">Urgentes</span>
+                    </div>
+                    <div class="queue-stat pending">
+                        <span class="stat-value">12</span>
+                        <span class="stat-label">Pendientes</span>
+                    </div>
+                    <div class="queue-stat resolved">
+                        <span class="stat-value">47</span>
+                        <span class="stat-label">Resueltos hoy</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layout">
+                <!-- Queue List -->
+                <section class="queue-section">
+                    <div class="queue-filters">
+                        <div class="filter-group">
+                            <label for="type-filter" class="filter-label">Tipo</label>
+                            <select id="type-filter" class="select">
+                                <option value="all">Todos</option>
+                                <option value="spam">Spam</option>
+                                <option value="abuse">Abuso</option>
+                                <option value="inappropriate">Inapropiado</option>
+                                <option value="offtopic">Fuera de tema</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="status-filter" class="filter-label">Estado</label>
+                            <select id="status-filter" class="select">
+                                <option value="pending">Pendiente</option>
+                                <option value="urgent">Urgente</option>
+                                <option value="reviewed">Revisado</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="date-filter" class="filter-label">Fecha</label>
+                            <select id="date-filter" class="select">
+                                <option value="today">Hoy</option>
+                                <option value="week">Esta semana</option>
+                                <option value="month">Este mes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="queue-list">
+                        <!-- Item 1 - Urgent -->
+                        <article class="queue-item urgent">
+                            <div class="item-header">
+                                <span class="priority-badge urgent">Urgente</span>
+                                <span class="item-type spam">Spam</span>
+                                <time class="item-time">hace 15 min</time>
+                            </div>
+                            <div class="item-content">
+                                <div class="reported-by">
+                                    <span>Reportado por:</span>
+                                    <strong>3 usuarios</strong>
+                                </div>
+                                <div class="content-preview">
+                                    <div class="author-info">
+                                        <img src="https://ui-avatars.com/api/?name=Spam+User&background=6B7280&color=fff&size=32" alt="" class="avatar-sm">
+                                        <span class="author-name">spam_user_123</span>
+                                        <span class="author-warning">5 reportes previos</span>
+                                    </div>
+                                    <p class="content-text">GANA DINERO RAPIDO!!! Visita mi sitio web para obtener ofertas exclusivas. Precios increibles en productos de tecnologia...</p>
+                                </div>
+                                <div class="item-context">
+                                    <span>Publicado en:</span>
+                                    <a href="#">Foro general / Off-topic</a>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn btn-danger">
+                                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                    Eliminar
+                                </button>
+                                <button class="btn btn-warning">
+                                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                    Avisar usuario
+                                </button>
+                                <button class="btn btn-success">
+                                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    Aprobar
+                                </button>
+                                <button class="btn btn-secondary">
+                                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                    </svg>
+                                    Ver detalles
+                                </button>
+                            </div>
+                            <div class="moderator-notes">
+                                <label class="notes-label">Nota del moderador:</label>
+                                <textarea class="notes-input" placeholder="Agregar nota privada..."></textarea>
+                            </div>
+                        </article>
+
+                        <!-- Item 2 -->
+                        <article class="queue-item">
+                            <div class="item-header">
+                                <span class="item-type abuse">Abuso</span>
+                                <time class="item-time">hace 45 min</time>
+                            </div>
+                            <div class="item-content">
+                                <div class="reported-by">
+                                    <span>Reportado por:</span>
+                                    <strong>Carlos Martinez</strong>
+                                </div>
+                                <div class="content-preview">
+                                    <div class="author-info">
+                                        <img src="https://ui-avatars.com/api/?name=User+456&background=0E76BC&color=fff&size=32" alt="" class="avatar-sm">
+                                        <span class="author-name">usuario_developer</span>
+                                    </div>
+                                    <p class="content-text">Tu codigo es horrible, deberias dedicarte a otra cosa. No tienes ni idea de lo que estas hablando.</p>
+                                </div>
+                                <div class="item-context">
+                                    <span>Respuesta en:</span>
+                                    <a href="#">Como optimizar consultas SQL</a>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn btn-danger">Eliminar</button>
+                                <button class="btn btn-warning">Avisar usuario</button>
+                                <button class="btn btn-outline">Ignorar</button>
+                                <button class="btn btn-secondary">Ver detalles</button>
+                            </div>
+                        </article>
+
+                        <!-- Item 3 -->
+                        <article class="queue-item">
+                            <div class="item-header">
+                                <span class="item-type inappropriate">Inapropiado</span>
+                                <time class="item-time">hace 2 horas</time>
+                            </div>
+                            <div class="item-content">
+                                <div class="reported-by">
+                                    <span>Reportado por:</span>
+                                    <strong>Sistema automatico</strong>
+                                </div>
+                                <div class="content-preview">
+                                    <div class="author-info">
+                                        <img src="https://ui-avatars.com/api/?name=New+User&background=6DBE45&color=fff&size=32" alt="" class="avatar-sm">
+                                        <span class="author-name">nuevo_usuario_2026</span>
+                                        <span class="author-info-tag">Usuario nuevo</span>
+                                    </div>
+                                    <p class="content-text">[Contenido filtrado por sistema automatico - Posible contenido inapropiado detectado]</p>
+                                </div>
+                                <div class="item-context">
+                                    <span>Mensaje privado a:</span>
+                                    <a href="#">Maria Lopez</a>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn btn-danger">Eliminar y suspender</button>
+                                <button class="btn btn-success">Falso positivo</button>
+                                <button class="btn btn-secondary">Ver contenido original</button>
+                            </div>
+                        </article>
+
+                        <!-- Item 4 -->
+                        <article class="queue-item">
+                            <div class="item-header">
+                                <span class="item-type offtopic">Fuera de tema</span>
+                                <time class="item-time">hace 3 horas</time>
+                            </div>
+                            <div class="item-content">
+                                <div class="reported-by">
+                                    <span>Reportado por:</span>
+                                    <strong>Laura Garcia</strong>
+                                </div>
+                                <div class="content-preview">
+                                    <div class="author-info">
+                                        <img src="https://ui-avatars.com/api/?name=Chat+User&background=F28C28&color=fff&size=32" alt="" class="avatar-sm">
+                                        <span class="author-name">charlatan_23</span>
+                                    </div>
+                                    <p class="content-text">Alguien sabe donde puedo comprar entradas para el concierto del sabado? Es que no encuentro por ningun lado...</p>
+                                </div>
+                                <div class="item-context">
+                                    <span>Publicado en:</span>
+                                    <a href="#">Desarrollo Backend / Node.js</a>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn btn-primary">Mover a categoria correcta</button>
+                                <button class="btn btn-warning">Avisar usuario</button>
+                                <button class="btn btn-outline">Ignorar</button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="btn btn-secondary" disabled>Anterior</button>
+                        <span class="page-info">Pagina 1 de 4</span>
+                        <button class="btn btn-secondary">Siguiente</button>
+                    </div>
+                </section>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-card">
+                        <h2 class="card-title">Acciones Rapidas</h2>
+                        <div class="quick-actions">
+                            <button class="quick-action">
+                                <span class="action-icon">🔒</span>
+                                <span class="action-text">Suspender usuario</span>
+                            </button>
+                            <button class="quick-action">
+                                <span class="action-icon">🔇</span>
+                                <span class="action-text">Silenciar</span>
+                            </button>
+                            <button class="quick-action">
+                                <span class="action-icon">📝</span>
+                                <span class="action-text">Ver historial</span>
+                            </button>
+                            <button class="quick-action">
+                                <span class="action-icon">📊</span>
+                                <span class="action-text">Estadisticas</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h2 class="card-title">Moderadores Activos</h2>
+                        <ul class="moderators-list">
+                            <li class="moderator">
+                                <img src="https://ui-avatars.com/api/?name=Ana+Mod&background=dc3545&color=fff&size=32" alt="" class="avatar-sm">
+                                <div class="mod-info">
+                                    <span class="mod-name">Ana Martinez</span>
+                                    <span class="mod-status online">En linea</span>
+                                </div>
+                            </li>
+                            <li class="moderator">
+                                <img src="https://ui-avatars.com/api/?name=Pedro+Mod&background=0E76BC&color=fff&size=32" alt="" class="avatar-sm">
+                                <div class="mod-info">
+                                    <span class="mod-name">Pedro Sanchez</span>
+                                    <span class="mod-status online">En linea</span>
+                                </div>
+                            </li>
+                            <li class="moderator">
+                                <img src="https://ui-avatars.com/api/?name=Laura+Mod&background=6DBE45&color=fff&size=32" alt="" class="avatar-sm">
+                                <div class="mod-info">
+                                    <span class="mod-name">Laura Torres</span>
+                                    <span class="mod-status offline">Hace 2h</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h2 class="card-title">Resumen del Dia</h2>
+                        <div class="summary-stats">
+                            <div class="summary-row">
+                                <span class="summary-label">Contenido eliminado</span>
+                                <span class="summary-value">23</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Usuarios advertidos</span>
+                                <span class="summary-value">8</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Usuarios suspendidos</span>
+                                <span class="summary-value">2</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Falsos positivos</span>
+                                <span class="summary-value">14</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <p class="footer-text">MAIS+ Panel de Moderacion - Acceso restringido</p>
+        </div>
+    </footer>
+</body>
+</html>

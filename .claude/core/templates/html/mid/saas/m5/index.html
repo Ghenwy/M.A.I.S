@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding Wizard - SaaS Template</title>
+    <style>
+        :root {
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-sky: #87CEEB;
+            --mais-green: #32CD32;
+            --mais-lime: #7FFF00;
+            --mais-ink: #333333;
+            --mais-white: #FFFFFF;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md);
+        }
+
+        .wizard-container {
+            background: var(--mais-white);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .wizard-header {
+            background: linear-gradient(135deg, var(--mais-blue), var(--mais-cyan));
+            color: var(--mais-white);
+            padding: var(--spacing-xl);
+            text-align: center;
+        }
+
+        .wizard-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .step-counter {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--mais-green);
+            transition: width 0.3s ease;
+        }
+
+        .wizard-body {
+            padding: var(--spacing-xl);
+            min-height: 400px;
+        }
+
+        .wizard-step {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .wizard-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto var(--spacing-lg);
+            background: linear-gradient(135deg, var(--mais-blue), var(--mais-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .welcome-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: var(--mais-white);
+        }
+
+        .welcome-screen h2 {
+            font-size: 1.75rem;
+            color: var(--mais-navy);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .welcome-screen p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .feature-highlights {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .highlight-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--mais-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .highlight-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--mais-white);
+        }
+
+        .highlight-text {
+            flex: 1;
+        }
+
+        .highlight-text h3 {
+            font-size: 1rem;
+            color: var(--mais-navy);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .highlight-text p {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .setup-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--mais-navy);
+            font-size: 0.9375rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: var(--spacing-md);
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--mais-blue);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .wizard-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-xl);
+        }
+
+        .btn {
+            padding: var(--spacing-md) var(--spacing-xl);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--mais-blue);
+            color: var(--mais-white);
+        }
+
+        .btn-primary:hover {
+            background: #1677cc;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #999;
+        }
+
+        .btn-skip {
+            background: transparent;
+            color: #999;
+            border: none;
+            text-decoration: underline;
+        }
+
+        .btn-skip:hover {
+            color: #666;
+        }
+
+        .celebration-screen {
+            text-align: center;
+        }
+
+        .celebration-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto var(--spacing-lg);
+            position: relative;
+        }
+
+        .celebration-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--mais-green);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .celebration-screen h2 {
+            font-size: 1.75rem;
+            color: var(--mais-navy);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .celebration-screen p {
+            color: #666;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--mais-lime);
+            border-radius: 50%;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(500px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .wizard-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wizard-step,
+            .progress-fill,
+            .btn,
+            .celebration-icon svg {
+                animation: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wizard-container">
+        <header class="wizard-header">
+            <h1>Configura tu espacio de trabajo</h1>
+            <p class="step-counter">Paso <span id="current-step">1</span> de <span id="total-steps">5</span></p>
+        </header>
+
+        <div class="progress-bar" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="progress-fill" style="width: 20%"></div>
+        </div>
+
+        <div class="wizard-body">
+            <!-- Step 1: Welcome -->
+            <div class="wizard-step active" data-step="1">
+                <div class="welcome-screen">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <h2>¡Bienvenido a Platform!</h2>
+                    <p>Vamos a configurar tu espacio de trabajo en menos de 5 minutos.</p>
+
+                    <div class="feature-highlights">
+                        <div class="highlight-item">
+                            <div class="highlight-icon">
+                                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                            </div>
+                            <div class="highlight-text">
+                                <h3>Gestiona proyectos</h3>
+                                <p>Organiza y seguimiza todos tus proyectos en un solo lugar</p>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-icon">
+                                <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                            </div>
+                            <div class="highlight-text">
+                                <h3>Colabora en equipo</h3>
+                                <p>Invita a tu equipo y trabaja juntos en tiempo real</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Workspace Name -->
+            <div class="wizard-step" data-step="2">
+                <h2 style="color: var(--mais-navy); margin-bottom: var(--spacing-lg);">Nombre de tu espacio</h2>
+                <div class="setup-form">
+                    <div class="form-group">
+                        <label for="workspace-name">Nombre del espacio</label>
+                        <input type="text" id="workspace-name" placeholder="Mi espacio de trabajo">
+                    </div>
+                    <div class="form-group">
+                        <label for="workspace-purpose">¿Para qué usarás este espacio?</label>
+                        <select id="workspace-purpose">
+                            <option value="">Selecciona...</option>
+                            <option value="marketing">Marketing y campañas</option>
+                            <option value="development">Desarrollo de software</option>
+                            <option value="sales">Ventas y CRM</option>
+                            <option value="hr">Recursos Humanos</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Team Members -->
+            <div class="wizard-step" data-step="3">
+                <h2 style="color: var(--mais-navy); margin-bottom: var(--spacing-lg);">Invita a tu equipo</h2>
+                <div class="setup-form">
+                    <div class="form-group">
+                        <label for="team-emails">Emails de tu equipo (separados por coma)</label>
+                        <textarea id="team-emails" placeholder="juan@empresa.com, maria@empresa.com"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="team-role">Rol por defecto</label>
+                        <select id="team-role">
+                            <option value="editor">Editor</option>
+                            <option value="viewer">Visor</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: First Project -->
+            <div class="wizard-step" data-step="4">
+                <h2 style="color: var(--mais-navy); margin-bottom: var(--spacing-lg);">Crea tu primer proyecto</h2>
+                <div class="setup-form">
+                    <div class="form-group">
+                        <label for="project-name">Nombre del proyecto</label>
+                        <input type="text" id="project-name" placeholder="Mi primer proyecto">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-description">Descripción</label>
+                        <textarea id="project-description" placeholder="¿Qué vas a construir?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="project-template">Plantilla (opcional)</label>
+                        <select id="project-template">
+                            <option value="">Empezar desde cero</option>
+                            <option value="kanban">Tablero Kanban</option>
+                            <option value="scrum">Scrum</option>
+                            <option value="timeline">Línea de tiempo</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Celebration -->
+            <div class="wizard-step" data-step="5">
+                <div class="celebration-screen">
+                    <div class="celebration-icon">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    </div>
+                    <h2>¡Todo listo!</h2>
+                    <p>Tu espacio de trabajo está configurado y listo para usar.</p>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-lg);" onclick="window.location.href='/dashboard'">
+                        Ir al dashboard
+                    </button>
+                </div>
+            </div>
+
+            <div class="wizard-buttons">
+                <button type="button" class="btn btn-secondary" id="prev-btn" disabled>Atrás</button>
+                <button type="button" class="btn btn-skip" id="skip-btn">Omitir</button>
+                <button type="button" class="btn btn-primary" id="next-btn">Continuar</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const skipBtn = document.getElementById('skip-btn');
+        const progressFill = document.getElementById('progress-fill');
+
+        function updateUI() {
+            const stepCounter = document.getElementById('current-step');
+            stepCounter.textContent = currentStep;
+
+            const progress = (currentStep / totalSteps) * 100;
+            progressFill.style.width = progress + '%';
+
+            prevBtn.disabled = currentStep === 1;
+
+            if (currentStep === totalSteps) {
+                nextBtn.style.display = 'none';
+                skipBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+                skipBtn.style.display = 'block';
+            }
+
+            if (currentStep === 1) {
+                nextBtn.textContent = 'Comenzar';
+            } else {
+                nextBtn.textContent = 'Continuar';
+            }
+        }
+
+        function goToStep(step) {
+            const steps = document.querySelectorAll('.wizard-step');
+            steps.forEach(s => s.classList.remove('active'));
+
+            const targetStep = document.querySelector(`.wizard-step[data-step="${step}"]`);
+            if (targetStep) {
+                targetStep.classList.add('active');
+                currentStep = step;
+                updateUI();
+
+                if (step === totalSteps) {
+                    createConfetti();
+                }
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#32CD32', '#7FFF00', '#1E90FF', '#00BFFF', '#87CEEB'];
+            const container = document.querySelector('.wizard-body');
+
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                goToStep(currentStep + 1);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        });
+
+        skipBtn.addEventListener('click', () => {
+            goToStep(totalSteps);
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (currentStep < totalSteps) {
+                    goToStep(currentStep + 1);
+                }
+            } else if (e.key === 'Escape' && currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        });
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
