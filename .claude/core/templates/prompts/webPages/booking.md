@@ -6,23 +6,20 @@ updated: 2026-02-17
 category: webPages
 subcategory: booking
 tags: [html, css, responsive, forms, multi-step, calendar, payments]
-output_path: .claude/core/templates/html/booking/m1
+output_path: .claude/core/templates/html/booking/m2
 ---
 
 # TEMPLATE: Booking Pages
 
-**Output:** `.claude/core/templates/html/booking/m1`
+**Output:** `.claude/core/templates/html/booking/m2`
 **Patterns:** 10 templates (m1..m10)
 **Brandbook:** m1..m5 obligatorio | m6..m10 libre premium
-
----
 
 ## TASK
 
 Poblar el directorio de salida con 10 templates HTML/CSS de reservas (m1..m10) con foco en claridad de precio, politicas y confianza.
 
 ---
-
 ## ORQUESTACION (Obligatorio)
 
 1. **Seleccionar orquestador:** Elegir agente con mejor capacidad de orquestacion.
@@ -63,9 +60,7 @@ Poblar el directorio de salida con 10 templates HTML/CSS de reservas (m1..m10) c
 10. Loyalty program
 
 ---
-
 ## OUTPUT FORMAT (Estricto)
-
 ```
 1. Imprimir arbol de archivos.
 2. Para cada archivo, emitir:
@@ -73,7 +68,6 @@ Poblar el directorio de salida con 10 templates HTML/CSS de reservas (m1..m10) c
    <contenido>
 3. Crear _index.md con tabla (m1..m10) + objetivo + secciones + brandbook (si/no).
 ```
-
 ---
 
 ## FILES (Minimo)
@@ -89,7 +83,6 @@ booking/
 ```
 
 ---
-
 ## ACCEPTANCE CRITERIA (QA)
 
 - [ ] Flujo multi-step (al menos 2 templates) con stepper visual + resumen lateral

@@ -6,12 +6,12 @@ updated: 2026-02-17
 category: webPages
 subcategory: blog
 tags: [html, css, responsive, typography, content, editorial]
-output_path: .claude/core/templates/html/blog/m1
+output_path: .claude/core/templates/html/blog/m2
 ---
 
 # TEMPLATE: Blog Pages
 
-**Output:** `.claude/core/templates/html/blog/m1`
+**Output:** `.claude/core/templates/html/blog/m2`
 **Patterns:** 10 templates (m1..m10)
 **Brandbook:** m1..m5 obligatorio | m6..m10 libre premium
 

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-17 01:25 UTC                                                                    Total Commits: 68  
+|  Generated: 2026-02-17 03:01 UTC                                                                    Total Commits: 71  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 68 commits | 25 features | 3 fixes | Last: 17 feb 2026
+[R] 71 commits | 25 features | 3 fixes | Last: 17 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    68 commits  (9.7/day)
-|     Last 30d:   68 commits  (2.3/day)
-|     Last 90d:   68 commits  (0.8/day)
+|     Last 7d:    71 commits  (10.1/day)
+|     Last 30d:   71 commits  (2.4/day)
+|     Last 90d:   71 commits  (0.8/day)
 |
 +======================================================================================================================
 
@@ -60,7 +60,7 @@
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |   [c8c6723d] 16/02 - fix(changelog): add Windows-compatible wrapper and diagnostics
 |
-|   [?] REFACTOR (6)
+|   [?] REFACTOR (8)
 |   ------------------------------------------------------------------------
 |   [fc09b1d8] 12/02 - refactor(scripts): move sync-settings.ps1 to core/scripts/setup
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
@@ -68,6 +68,8 @@
 |   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
 |   [b41d074a] 15/02 - refactor(commands): restructure command system and templates
 |   [48c8ea3b] 16/02 - refactor(agents): centralize error codes in single reference doc
+|   [5806e1e9] 17/02 - refactor(templates): restructure template system with frontmatter prompts
+|   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |
 |   [#] DOCS (13)
 |   ------------------------------------------------------------------------
@@ -95,7 +97,7 @@
 |   [f1efce60] 13/02 - chore(memory): remove legacy memory files
 |   [1eb8fcd6] 16/02 - chore: update changelog [auto-generated]\n\nCo-Authored-By: MAIS+ Framework <noreply@mais...
 |
-|   [=] OTHER (14)
+|   [=] OTHER (15)
 |   ------------------------------------------------------------------------
 |   [4668e232] 12/02 - Initial commit
 |   [cffad1c1] 12/02 - Add README.md file
@@ -111,11 +113,12 @@
 |   [25ebf40c] 12/02 - legal: add proprietary LICENSE to all framework directories
 |   [d58e2375] 16/02 - ✨ feat(cascade): implement Claude Cascade v2.0 context retrieval system
 |   [cf4046fd] 16/02 - build(framework): setup framework infrastructure and dependencies
+|   [0296cb2b] 17/02 - Add landing page for MAIS+ lead magnet with HTML and CSS styles
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 122/1000
+|                                   Auto-generated from git log | Lines: 125/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
