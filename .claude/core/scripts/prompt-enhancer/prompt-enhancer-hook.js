@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+
+/**
+ * MAIS+ Prompt Enhancer Hook
+ *
+ * Hook para UserPromptSubmit que integra el enhancer en el flujo automático.
+ * Este script se ejecuta ANTES de que el prompt del usuario llegue al modelo.
+ *
+ * Usage (from settings.local.json):
+ * "UserPromptSubmit": [
+ *   {
+ *     "matcher": "",
+ *     "hooks": [
+ *       {
+ *         "type": "command",
+ *         "command": "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
+ *       }
+ *     ]
+ *   }
+ * ]
+ *
+ * @module prompt-enhancer-hook
+ */
+
+const fs = require('fs');
+const path = require('path');
+const PromptEnhancer = require('./index');
+
+// Configuration
+const CONFIG = {
+  // Enable/disable auto-enhancement
+  enabled: process.env.MAIS_PROMPT_ENHANCER !== 'false',
+
+  // Mode: 'auto' (silent), 'suggest' (ask), 'disabled'
+  mode: process.env.MAIS_PROMPT_ENHANCER_MODE || 'suggest',
+
+  // Log enhancements for debugging
+  debug: process.env.MAIS_PROMPT_ENHANCER_DEBUG === 'true',
+
+  // Output file for enhanced prompts (read by Claude)
+  outputFile: process.env.MAIS_PROMPT_ENHANCER_OUTPUT || path.join(__dirname, '.enhanced-prompt.tmp'),
+
+  // Context file path (project context)
+  contextFile: '.claude/Framework/prompt-enhancer-context.json'
+};
+
+/**
+ * Load project context
+ */
+function loadContext() {
+  const contextPath = path.join(process.cwd(), CONFIG.contextFile);
+
+  if (fs.existsSync(contextPath)) {
+    try {
+      return JSON.parse(fs.readFileSync(contextPath, 'utf8'));
+    } catch (e) {
+      return {};
+    }
+  }
+
+  return {
+    stack: 'Node.js/TypeScript',
+    framework: 'React',
+    testingFramework: 'Jest',
+    styleGuide: 'MAIS+ Clean Code Standards'
+  };
+}
+
+/**
+ * Format output for Claude Code hook system
+ */
+function formatOutput(result) {
+  // Claude Code hooks expect specific output format
+  // If we want to modify the prompt, we need to output the modified prompt
+
+  if (result.action === 'skip') {
+    // No enhancement needed, exit silently
+    if (CONFIG.debug) {
+      console.error('[PromptEnhancer] Skipping - prompt is well-structured');
+    }
+    process.exit(0);
+  }
+
+  if (result.action === 'suggest' && result.needsConfirmation) {
+    // Output suggestion for user to accept/reject
+    console.log(`\n[MAIS-PROMPTS] Enhancement suggested for this prompt:`);
+    console.log(`  Mode: ${result.mode.toUpperCase()}`);
+    console.log(`  Task: ${result.taskType}`);
+    console.log(`  Confidence: ${(result.confidence * 100).toFixed(0)}%`);
+    console.log(`\n  To enhance: set MAIS_PROMPT_ENHANCER_MODE=auto or use /enhance command`);
+    console.log('');
+
+    // Exit without modifying - user's original prompt proceeds
+    process.exit(0);
+  }
+
+  if (result.action === 'auto' || (result.enhanced && result.enhanced !== result.original)) {
+    // Write enhanced prompt to output file
+    fs.writeFileSync(CONFIG.outputFile, result.enhanced, 'utf8');
+
+    // Output the enhanced prompt for Claude to use
+    console.log(result.enhanced);
+
+    if (CONFIG.debug) {
+      console.error(`[PromptEnhancer] Enhanced in ${result.overhead}ms`);
+      console.error(`[PromptEnhancer] Framework: ${result.metadata?.framework}`);
+    }
+
+    process.exit(0);
+  }
+
+  // Default: proceed with original prompt
+  process.exit(0);
+}
+
+/**
+ * Main hook function
+ */
+async function main() {
+  // Read user prompt from stdin (Claude Code provides it this way)
+  let userPrompt = '';
+
+  // Check if prompt is provided via stdin
+  if (process.stdin.isTTY) {
+    // No stdin, check for file or argument
+    const args = process.argv.slice(2);
+
+    if (args.length > 0) {
+      userPrompt = args.join(' ');
+    } else {
+      // No prompt provided, exit silently
+      process.exit(0);
+    }
+  } else {
+    // Read from stdin
+    for await (const chunk of process.stdin) {
+      userPrompt += chunk;
+    }
+    userPrompt = userPrompt.trim();
+  }
+
+  // Skip if empty or disabled
+  if (!userPrompt || !CONFIG.enabled) {
+    process.exit(0);
+  }
+
+  // Skip very short prompts (likely commands)
+  if (userPrompt.length < 5) {
+    process.exit(0);
+  }
+
+  // Skip slash commands
+  if (userPrompt.startsWith('/')) {
+    process.exit(0);
+  }
+
+  try {
+    // Load context
+    const context = loadContext();
+
+    // Create enhancer
+    const enhancer = PromptEnhancer.createEnhancer({
+      mode: CONFIG.mode,
+      context
+    });
+
+    // Enhance the prompt
+    const result = await enhancer.preProcess(userPrompt, {
+      forceEnhance: CONFIG.mode === 'auto'
+    });
+
+    // Format and output
+    formatOutput(result);
+
+  } catch (error) {
+    // On error, proceed with original prompt
+    if (CONFIG.debug) {
+      console.error('[PromptEnhancer] Error:', error.message);
+    }
+    process.exit(0);
+  }
+}
+
+// Run the hook
+main();

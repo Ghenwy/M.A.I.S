@@ -1,0 +1,18 @@
+{
+  "stack": "Node.js/TypeScript",
+  "framework": "Claude Code CLI Extension",
+  "testingFramework": "Node.js built-in",
+  "styleGuide": "MAIS+ Clean Code Standards v9.9.1",
+  "projectType": "framework",
+  "conventions": {
+    "language": "Spanish (castellano) -> Valenciano-Catalan -> English",
+    "outputStyle": "mais-montse",
+    "tempDir": ".claude/Framework/temp/",
+    "memoryDir": ".claude/Memory/"
+  },
+  "components": {
+    "skills": 30,
+    "agents": 20,
+    "commands": 8
+  }
+}
