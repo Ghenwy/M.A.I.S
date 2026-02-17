@@ -34,17 +34,22 @@ const SCHEMAS = {
   frameworkMemory: {
     required: ['knowledge_base'],
     entryPath: 'knowledge_base.entries',
-    entryFields: ['id', 'timestamp', 'details', 'trigger', 'decision_rule']
+    // timestamp can be at root or in evidence.timestamp
+    entryFields: ['id', 'details', 'trigger', 'decision_rule'],
+    optionalFields: ['timestamp', 'evidence']
   },
   maisMemory: {
     required: ['behaviors'],
     entryPath: 'behaviors.positive',
-    entryFields: ['id', 'pattern', 'result', 'timestamp']
+    // result is optional - not all behaviors have explicit results
+    entryFields: ['id', 'pattern'],
+    optionalFields: ['result', 'timestamp', 'context', 'source']
   },
   agentMemory: {
     required: ['memory_bank'],
     entryPath: 'memory_bank.entries',
-    entryFields: ['id', 'timestamp', 'agent', 'scope', 'metrics']
+    entryFields: ['id', 'timestamp', 'agent', 'scope'],
+    optionalFields: ['metrics', 'notes', 'refs']
   }
 };
 
