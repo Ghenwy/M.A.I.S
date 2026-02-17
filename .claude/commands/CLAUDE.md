@@ -19,7 +19,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 ---
 
-## Commands (9)
+## Commands (8)
 
 | Command | Purpose | When |
 |---------|---------|------|
@@ -30,7 +30,6 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_executor | Execute | Implementation |
 | /mais_analyst_debug | Analysis | Bugs, smells |
 | /mais_fixer | Fixes | From findings |
-| /enhance | **Prompt Enhancement** | Improve prompts |
 | /tui | Dashboard | Monitor |
 
 ---
@@ -39,22 +38,6 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 ```
 /mais_start -> /mais_prd_gen -> /mais_plan_creator -> /mais_executor -> /mais_analyst_debug -> /mais_fixer
-```
-
-### Prompt Enhancement
-
-```
-/enhance <prompt>           # Enhance with MAIS-PROMPTS
-/enhance --analyze <prompt> # Analysis only
-/enhance --tot <prompt>     # Force ToT mode
-```
-
-**MAIS-PROMPTS Framework**:
-```
-M-A-I-S | P-R-O-M | P-T-S
-Mission, Architecture, Instructions, Standards
-Persona, Requirements, Output, Metrics
-Paths (ToT), Tests, Selection
 ```
 
 ---

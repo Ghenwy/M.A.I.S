@@ -23,15 +23,12 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 |-- mais_executor.md             # Plan executor
 |-- mais_analyst_debug.md        # Deep project analysis
 |-- mais_fixer.md                # Automated fixer
-|-- enhance/                     # Prompt enhancement
-|   |-- SKILL.md                 # /enhance command definition
-|   |-- README.md                # Usage guide
 |-- tui.md                       # TUI Dashboard
 ```
 
 ---
 
-## Commands (9)
+## Commands (8)
 
 | Command | Purpose | When to Use |
 |---------|---------|-------------|
@@ -42,7 +39,6 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 | `/mais_executor` | Execute | Implementation, runs subphases |
 | `/mais_analyst_debug` | Analysis | Bugs, smells, code review |
 | `/mais_fixer` | Fixes | From findings, automated remediation |
-| `/enhance` | Prompt Enhancement | Improve prompts with MAIS-PROMPTS |
 | `/tui` | Dashboard | Monitor execution in real-time |
 
 ---

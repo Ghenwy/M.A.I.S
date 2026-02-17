@@ -88,7 +88,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Commands (9)
+## Commands (8)
 
 | Command | Purpose |
 |---------|---------|
@@ -98,21 +98,18 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_executor | Execute |
 | /mais_analyst_debug | Analyze |
 | /mais_fixer | Fix |
-| /enhance | Prompt Enhancement |
 
 **Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
 
-**Prompt Enhancement**: `/enhance <prompt>` uses MAIS-PROMPTS framework (M-A-I-S | P-R-O-M | P-T-S)
-
 ---
 
-## Skills (29)
+## Skills (30)
 
 Frontend: `mais-frontend-design-patterns`, `mais-shadcn-compact`, `mais-tailwind-complete`
 Backend: `mais-backend-mastery`, `senior-backend`
 Languages: `mais-typescript`, `mais-python`, `mais-java`, `mais-js`
 Ops: `mais-ops-reliability`, `mais-playwright`
-Tooling: `mais-dashboard`, `changelog`
+Tooling: `mais-dashboard`, `changelog`, `mais-enhance`
 
 ---
 

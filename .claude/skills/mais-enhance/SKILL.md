@@ -1,9 +1,9 @@
 ---
-name: enhance
-description: "Enhance a prompt using MAIS-PROMPTS framework. Analyzes prompt quality, detects mode (Linear vs ToT), and generates structured enhancement. Usage: /enhance <prompt> or /enhance --analyze <prompt>. Outputs MAIS-PROMPTS formatted enhancement with Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths (ToT), Tests, Selection."
+name: mais-enhance
+description: "Enhance a prompt using MAIS-PROMPTS framework. Analyzes prompt quality, detects mode (Linear vs ToT), and generates structured enhancement. Usage: invoke skill with prompt text. Outputs MAIS-PROMPTS formatted enhancement with Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths (ToT), Tests, Selection."
 ---
 
-# /enhance - MAIS-PROMPTS Prompt Enhancer
+# mais-enhance - MAIS-PROMPTS Prompt Enhancer
 
 Enhances user prompts using the MAIS-PROMPTS framework for better AI interactions.
 
@@ -19,14 +19,14 @@ Enhances user prompts using the MAIS-PROMPTS framework for better AI interaction
 ## MAIS-PROMPTS Framework
 
 ```
-+===========================================================================+
-|                    MAIS-PROMPTS FRAMEWORK                                 |
-+===========================================================================+
++============================================================================+
+|                    MAIS-PROMPTS FRAMEWORK                                  |
++============================================================================+
 | M - Mission     | Clear objective aligned with project goals               |
 | A - Architecture| Technical context, stack, constraints                    |
 | I - Instructions| Explicit step-by-step requirements (supports branching)  |
 | S - Standards   | Code quality, style, patterns to follow                  |
-| - - - - - - - - | - - - - - - - - - - - - - - - - - - - - - - - - - - - - - |
+| - - - - - - - - | - - - - - - - - - - - - - - - - - - - - - - - - - - - -- |
 | P - Persona     | Role/expertise level required                            |
 | R - Requirements| Functional and non-functional specs                      |
 | O - Output      | Expected deliverable format                              |
