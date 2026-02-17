@@ -1,0 +1,126 @@
+# RESEARCH-06 Bibliography - Self-Correction System
+# Generated: 2026-02-16
+# Sources: 15 unique references
+
+tier_1_authoritative:
+  - id: S-001
+    title: "Multi-Agent Research System"
+    author: Anthropic
+    url: https://www.anthropic.com/engineering/multi-agent-research-system
+    date: "2025"
+    credibility: HIGH
+    key_insight: Multi-agent coordination and self-correction patterns
+
+  - id: S-002
+    title: "Effective Context Engineering for AI Agents"
+    author: Anthropic
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    date: "2025"
+    credibility: HIGH
+    key_insight: Context management for iterative refinement
+
+  - id: S-003
+    title: "Latent Space - Bolt.new Architecture"
+    author: Latent Space
+    url: https://www.latent.space/p/bolt
+    date: "2024-12"
+    credibility: HIGH
+    key_insight: Agentic debug loop and self-healing patterns
+
+  - id: S-004
+    title: "Building Cursor"
+    author: Pragmatic Engineer
+    url: https://newsletter.pragmaticengineer.com/p/cursor
+    date: "2025-06"
+    credibility: HIGH
+    key_insight: Plan/Act with self-healing, LSP diagnostics, automatic rollback
+
+  - id: S-005
+    title: "Top 11 Open Source Autonomous Agents"
+    author: Cline
+    url: https://cline.ghost.io/top-11-open-source-autonomous-agents-frameworks-in-2025/
+    date: "2025-09"
+    credibility: HIGH
+    key_insight: Human-in-the-loop with autonomous phases
+
+  - id: S-006
+    title: "Effective Prompting with Replit"
+    author: Replit
+    url: https://docs.replit.com/tutorials/effective-prompting
+    date: "2025"
+    credibility: HIGH
+    key_insight: Full execution environment for validation
+
+tier_2_verified:
+  - id: S-007
+    title: "One Year of Agentic AI"
+    author: McKinsey
+    url: https://mckinsey.com
+    date: "2025-09"
+    credibility: HIGH
+    key_insight: Enterprise patterns for AI agent deployment
+
+  - id: S-008
+    title: "Multi-Perspective Reflection for Self-Correction"
+    author: arXiv
+    url: https://arxiv.org/abs/2601.07780
+    date: "2026-01"
+    credibility: HIGH
+    key_insight: Multiple viewpoints enhance correction quality
+
+  - id: S-009
+    title: "Self-Correcting Multi-Agent Systems"
+    author: Nature
+    url: https://www.nature.com/articles/s44387-025-00057-z
+    date: "2026-01"
+    credibility: HIGH
+    key_insight: Multi-agent frameworks for puzzle solving
+
+  - id: S-010
+    title: "SELF-THOUGHT: Task Distillation for Refinement"
+    author: arXiv
+    url: https://www.arxiv.org/pdf/2602.00871
+    date: "2026-01"
+    credibility: HIGH
+    key_insight: Task distillation before iterative refinement
+
+  - id: S-011
+    title: "State of AI Agents 2026"
+    author: Databricks
+    url: https://databricks.com
+    date: "2026-02"
+    credibility: HIGH
+    key_insight: Industry trends in autonomous agents
+
+tier_3_community:
+  - id: S-012
+    title: "DeepSeek-R1 Discussion"
+    author: Reddit LocalLLaMA
+    url: https://www.reddit.com/r/LocalLLaMA/comments/1q6c9wc/
+    date: "2026"
+    credibility: MEDIUM
+    key_insight: Emergent self-correction from reward signals
+
+  - id: S-013
+    title: "Vibe Coding Tools"
+    author: Startupplugs
+    url: https://startupplugs.com/vibe-coding-tools/
+    date: "2026-01"
+    credibility: MEDIUM
+    key_insight: AI coding tool comparison
+
+  - id: S-014
+    title: "Best AI Coding Agents 2026"
+    author: CSS Author
+    url: https://cssauthor.com/best-ai-coding-agents/
+    date: "2026-01"
+    credibility: MEDIUM
+    key_insight: Agent feature comparison
+
+  - id: S-015
+    title: "MedReflect: Domain-Specific Self-Correction"
+    author: arXiv
+    url: https://arxiv.org/abs/2510.03687
+    date: "2025"
+    credibility: HIGH
+    key_insight: Specialized patterns for medical domain

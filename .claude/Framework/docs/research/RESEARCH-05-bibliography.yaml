@@ -1,0 +1,94 @@
+# RESEARCH-05 Bibliography - Pipeline Command Router
+# Generated: 2026-02-16
+# Sources: 11 unique references
+
+tier_1_authoritative:
+  - id: S-001
+    title: "Multi-Agent Research System"
+    author: Anthropic
+    url: https://www.anthropic.com/engineering/multi-agent-research-system
+    date: "2025"
+    credibility: HIGH
+    key_insight: Orchestrator pattern for multi-agent coordination
+
+  - id: S-002
+    title: "Effective Context Engineering for AI Agents"
+    author: Anthropic
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    date: "2025"
+    credibility: HIGH
+    key_insight: Context management patterns for long-running agents
+
+  - id: S-003
+    title: "AI Agent Design Patterns"
+    author: Microsoft Azure
+    url: https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns
+    date: "2025"
+    credibility: HIGH
+    key_insight: Enterprise patterns for agent orchestration
+
+  - id: S-004
+    title: "Choose Design Pattern for Agentic AI System"
+    author: Google Cloud
+    url: https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system
+    date: "2025-10"
+    credibility: HIGH
+    key_insight: Cloud-native agent architecture patterns
+
+  - id: S-005
+    title: "Choosing the Right Multi-Agent Architecture"
+    author: LangChain
+    url: https://www.blog.langchain.com/choosing-the-right-multi-agent-architecture/
+    date: "2026-01"
+    credibility: HIGH
+    key_insight: Comparative analysis of multi-agent patterns
+
+tier_2_verified:
+  - id: S-006
+    title: "XState - State Machine Library"
+    author: Stately AI
+    url: https://github.com/statelyai/xstate
+    date: "2025"
+    credibility: HIGH
+    key_insight: Production-ready state machine implementation
+
+  - id: S-007
+    title: "Temporal Workflow Orchestration"
+    author: James Carr
+    url: https://james-carr.org/2026/01/29/temporal-workflow-orchestration/
+    date: "2026-01"
+    credibility: HIGH
+    key_insight: Workflow durability and resume patterns
+
+  - id: S-008
+    title: "Advanced Orchestration with Strands Agents"
+    author: AWS
+    url: https://aws.amazon.com/blogs/machine-learning/customize-agent-workflows-with-advanced-orchestration-techniques-using-strands-agents/
+    date: "2025-12"
+    credibility: HIGH
+    key_insight: AWS-native agent orchestration techniques
+
+  - id: S-009
+    title: "LangGraph State Management"
+    author: Bharat Raj
+    url: https://medium.com/@bharatraj1918/langgraph-state-management-part-1-how-langgraph-manages-state-for-multi-agent-workflows-da64d352c43b
+    date: "2025-11"
+    credibility: MEDIUM
+    key_insight: State management for multi-agent workflows
+
+tier_3_community:
+  - id: S-010
+    title: "Claude Code Hooks Guide"
+    author: Claude Code
+    url: https://code.claude.com/docs/en/hooks-guide
+    date: "2025"
+    credibility: HIGH
+    key_insight: Native hook integration patterns
+
+  - id: S-011
+    title: "Claude Code Ultimate Guide"
+    author: Florian Bruniaux
+    url: https://github.com/FlorianBruniaux/claude-code-ultimate-guide
+    date: "2026-02"
+    credibility: MEDIUM
+    key_insight: Community best practices for Claude Code
