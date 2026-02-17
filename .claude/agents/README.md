@@ -31,7 +31,7 @@ Agents are specialized AI executors that perform domain-specific tasks within MA
 
 ---
 
-## Agents (21)
+## Agents (20)
 
 ### Platform Agents (Use First)
 

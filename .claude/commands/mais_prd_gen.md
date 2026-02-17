@@ -115,6 +115,11 @@ EXTRACT for {scope}:
   - qa_min (Table 2)
   - functional_scope (Table 3)
 
+SCOPE CALCULATOR CLI (v2.0):
+  - USE: node .claude/core/scripts/scope/scope-calculator.js --scope {scope} --output json
+  - GET: duration_hours, qa_minimal, coverage
+  - FACTOR: --est_h bajo|medio|alto based on complexity
+
 TIMELINE ESTIMATION (Gem 4):
   - CALCULATE estimated_duration from scope + features
   - FACTOR stack complexity

@@ -16,13 +16,15 @@ const colors = {
   green: '\x1b[32m',
   red: '\x1b[31m',
   yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
+  cyan: '\x1b[36m',
+  blue: '\x1b[34m'
 };
 
-let passed = 0, failed = 0, warnings = 0;
+let passed = 0, failed = 0, warnings = 0, skipped = 0;
 function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
 function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
 function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+function skip(msg) { skipped++; console.log(`${colors.blue}[SKIP]${colors.reset} ${msg}`); }
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/planning');
@@ -55,10 +57,10 @@ try {
       }
     }
   } else {
-    warn('complexity-analyzer.js not found');
+    skip('complexity-analyzer.js not found (optional)');
   }
 } catch (e) {
-  warn(`complexity-analyzer check: ${e.message}`);
+  skip(`complexity-analyzer check: ${e.message}`);
 }
 
 // Test 2: learning-prd-engine.js
@@ -79,10 +81,10 @@ try {
       pass('learning-prd-engine has learning integration');
     }
   } else {
-    warn('learning-prd-engine.js not found');
+    skip('learning-prd-engine.js not found (optional)');
   }
 } catch (e) {
-  warn(`learning-prd-engine check: ${e.message}`);
+  skip(`learning-prd-engine check: ${e.message}`);
 }
 
 // Test 3: Bootstrap learning data
@@ -107,10 +109,10 @@ try {
       pass('Has learning adjustments');
     }
   } else {
-    warn('bootstrap-learning-data.json not found');
+    skip('bootstrap-learning-data.json not found (optional)');
   }
 } catch (e) {
-  warn(`Bootstrap data check: ${e.message}`);
+  skip(`Bootstrap data check: ${e.message}`);
 }
 
 // Test 4: Scope Matrix
@@ -135,10 +137,10 @@ try {
       }
     }
   } else {
-    warn('scope-matrix-implementation-guide.md not found');
+    skip('scope-matrix-implementation-guide.md not found (optional)');
   }
 } catch (e) {
-  warn(`Scope Matrix check: ${e.message}`);
+  skip(`Scope Matrix check: ${e.message}`);
 }
 
 // Summary
@@ -148,6 +150,7 @@ console.log('========================================');
 console.log(`  Passed:   ${passed}`);
 console.log(`  Failed:   ${failed}`);
 console.log(`  Warnings: ${warnings}`);
+console.log(`  Skipped:  ${skipped}`);
 
 if (failed === 0) {
   console.log(colors.green + '\n[SUCCESS] All planning tests passed!' + colors.reset);

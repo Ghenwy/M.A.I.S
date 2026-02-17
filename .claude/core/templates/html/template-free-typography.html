@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Typography-Driven Landing Page - Beautiful type hierarchy and editorial design">
+    <title>TypeFoundry - Typography That Speaks</title>
+
+    <!--
+    =====================================================
+    FREE DESIGN - TYPOGRAPHY DRIVEN LANDING PAGE
+    =====================================================
+    Style: Editorial, type-focused, minimal color
+    No brandbook constraints - Creative freedom
+
+    Design Features:
+    - Large display typography
+    - Strong hierarchy
+    - Minimal color palette
+    - Generous whitespace
+    - Editorial layout
+
+    Sections:
+    1. Hero (large type)
+    2. About (editorial)
+    3. Type specimens
+    4. Features (list style)
+    5. Pricing (minimal cards)
+    =====================================================
+    -->
+
+    <style>
+        /* ===========================================
+           CSS RESET & BASE
+           =========================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* Monochrome Palette */
+            --black: #000000;
+            --gray-900: #1a1a1a;
+            --gray-700: #4a4a4a;
+            --gray-500: #7a7a7a;
+            --gray-300: #bcbcbc;
+            --gray-100: #f5f5f5;
+            --white: #ffffff;
+
+            /* Accent */
+            --accent: #FF3D00;
+
+            /* Typography Scale */
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.25rem;
+            --text-xl: 1.5rem;
+            --text-2xl: 2rem;
+            --text-3xl: 2.5rem;
+            --text-4xl: 3.5rem;
+            --text-5xl: 5rem;
+            --text-6xl: 7rem;
+            --text-7xl: 10rem;
+
+            /* Fonts */
+            --font-serif: Georgia, 'Times New Roman', serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            --font-mono: 'SF Mono', 'Consolas', monospace;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 2rem;
+            --space-xl: 3rem;
+            --space-2xl: 5rem;
+            --space-3xl: 8rem;
+
+            /* Line Heights */
+            --leading-tight: 0.9;
+            --leading-normal: 1.4;
+            --leading-relaxed: 1.7;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--white);
+            color: var(--black);
+            line-height: var(--leading-normal);
+            letter-spacing: -0.01em;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            line-height: var(--leading-tight);
+            letter-spacing: -0.03em;
+        }
+
+        .display-1 {
+            font-size: var(--text-7xl);
+            font-family: var(--font-serif);
+            font-weight: 400;
+        }
+
+        .display-2 {
+            font-size: var(--text-5xl);
+            font-family: var(--font-serif);
+            font-weight: 400;
+        }
+
+        .heading-1 {
+            font-size: var(--text-4xl);
+            font-family: var(--font-serif);
+            font-weight: 400;
+        }
+
+        .heading-2 {
+            font-size: var(--text-2xl);
+            font-family: var(--font-sans);
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .body-large {
+            font-size: var(--text-xl);
+            line-height: var(--leading-relaxed);
+            color: var(--gray-700);
+        }
+
+        .body {
+            font-size: var(--text-lg);
+            line-height: var(--leading-relaxed);
+            color: var(--gray-700);
+        }
+
+        .caption {
+            font-size: var(--text-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--gray-500);
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+        }
+
+        a {
+            color: var(--black);
+            text-decoration: none;
+            border-bottom: 2px solid currentColor;
+            transition: color 0.2s;
+        }
+
+        a:hover {
+            color: var(--accent);
+        }
+
+        a.no-underline {
+            border-bottom: none;
+        }
+
+        /* ===========================================
+           LAYOUT
+           =========================================== */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-xl);
+        }
+
+        .container-narrow {
+            max-width: 800px;
+        }
+
+        .section {
+            padding: var(--space-3xl) 0;
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: var(--gray-300);
+            margin: var(--space-2xl) 0;
+        }
+
+        /* ===========================================
+           NAVIGATION
+           =========================================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: var(--space-md) 0;
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-serif);
+            font-size: var(--text-xl);
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-lg);
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: var(--text-sm);
+            border-bottom: none;
+            color: var(--gray-700);
+        }
+
+        .nav-links a:hover {
+            color: var(--black);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: var(--space-sm) var(--space-md);
+            border: 2px solid var(--black);
+            background: var(--black);
+            color: var(--white);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-bottom: none;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--black);
+        }
+
+        .btn-outline:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        /* ===========================================
+           HERO
+           =========================================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+        }
+
+        .hero-content {
+            max-width: 1000px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            margin-bottom: var(--space-md);
+        }
+
+        .hero h1 {
+            margin-bottom: var(--space-lg);
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--gray-500);
+        }
+
+        .hero-description {
+            max-width: 600px;
+            margin-bottom: var(--space-xl);
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        /* ===========================================
+           ABOUT - Editorial Layout
+           =========================================== */
+        .about {
+            background: var(--gray-100);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--space-2xl);
+        }
+
+        .about-label {
+            padding-top: 0.5rem;
+        }
+
+        .about-content h2 {
+            margin-bottom: var(--space-lg);
+        }
+
+        .about-content p {
+            margin-bottom: var(--space-md);
+        }
+
+        .about-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ===========================================
+           TYPE SPECIMENS
+           =========================================== */
+        .specimens-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-xl);
+        }
+
+        .specimen {
+            padding: var(--space-xl);
+            border: 1px solid var(--gray-300);
+        }
+
+        .specimen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .specimen-name {
+            font-size: var(--text-lg);
+            font-weight: 600;
+        }
+
+        .specimen-sample {
+            font-size: var(--text-6xl);
+            font-family: var(--font-serif);
+            line-height: 1;
+            margin-bottom: var(--space-md);
+        }
+
+        .specimen-weights {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .weight-item {
+            font-size: var(--text-xl);
+        }
+
+        .weight-300 { font-weight: 300; }
+        .weight-400 { font-weight: 400; }
+        .weight-500 { font-weight: 500; }
+        .weight-600 { font-weight: 600; }
+        .weight-700 { font-weight: 700; }
+
+        /* ===========================================
+           FEATURES - List Style
+           =========================================== */
+        .features-list {
+            list-style: none;
+        }
+
+        .feature-item {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--space-lg);
+            padding: var(--space-lg) 0;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .feature-item:first-child {
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .feature-number {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        .feature-content h3 {
+            font-family: var(--font-sans);
+            font-size: var(--text-xl);
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            letter-spacing: 0;
+        }
+
+        .feature-content p {
+            font-size: var(--text-base);
+            margin: 0;
+        }
+
+        /* ===========================================
+           PRICING
+           =========================================== */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .pricing-card {
+            padding: var(--space-xl);
+            border: 1px solid var(--gray-300);
+            transition: border-color 0.2s;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--black);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--black);
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .pricing-card.featured .caption {
+            color: var(--gray-300);
+        }
+
+        .pricing-card.featured .body {
+            color: var(--gray-300);
+        }
+
+        .pricing-name {
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+        }
+
+        .pricing-price {
+            font-family: var(--font-serif);
+            font-size: var(--text-4xl);
+            margin-bottom: var(--space-sm);
+        }
+
+        .pricing-description {
+            margin-bottom: var(--space-lg);
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: var(--space-lg);
+        }
+
+        .pricing-features li {
+            padding: var(--space-xs) 0;
+            font-size: var(--text-sm);
+        }
+
+        .pricing-features li::before {
+            content: '+ ';
+            color: var(--accent);
+        }
+
+        .pricing-card.featured .btn {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--white);
+        }
+
+        .pricing-card.featured .btn:hover {
+            background: transparent;
+            color: var(--white);
+        }
+
+        /* ===========================================
+           CTA
+           =========================================== */
+        .cta-section {
+            text-align: center;
+            padding: var(--space-3xl);
+            background: var(--gray-900);
+            color: var(--white);
+        }
+
+        .cta-section h2 {
+            margin-bottom: var(--space-md);
+        }
+
+        .cta-section p {
+            color: var(--gray-300);
+            margin-bottom: var(--space-xl);
+        }
+
+        .cta-section .btn {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--white);
+        }
+
+        .cta-section .btn:hover {
+            background: transparent;
+            color: var(--white);
+        }
+
+        /* ===========================================
+           FOOTER
+           =========================================== */
+        .footer {
+            padding: var(--space-xl) 0;
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: var(--space-lg);
+            list-style: none;
+        }
+
+        .footer-links a {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+            border-bottom: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--black);
+        }
+
+        .footer-copy {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 1024px) {
+            .display-1 {
+                font-size: var(--text-5xl);
+            }
+
+            .specimens-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .display-1 {
+                font-size: var(--text-4xl);
+            }
+
+            .specimen-sample {
+                font-size: var(--text-4xl);
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-item {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-number {
+                margin-bottom: var(--space-sm);
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: var(--space-lg);
+                text-align: center;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===========================================
+         NAVIGATION
+         =========================================== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo no-underline">TypeFoundry</a>
+            <ul class="nav-links">
+                <li><a href="#fonts" class="no-underline">Fonts</a></li>
+                <li><a href="#about" class="no-underline">About</a></li>
+                <li><a href="#pricing" class="no-underline">Pricing</a></li>
+                <li><a href="#" class="no-underline">Blog</a></li>
+            </ul>
+            <a href="#" class="btn no-underline">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- ===========================================
+         HERO
+         =========================================== -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <span class="caption hero-label">Typography for the Modern Web</span>
+                <h1 class="display-1">Type that<br><em>speaks</em></h1>
+                <p class="body-large hero-description">
+                    Premium typefaces designed for screens. Beautiful, readable, and meticulously crafted for the digital age.
+                </p>
+                <div class="hero-cta">
+                    <a href="#" class="btn no-underline">Browse Fonts</a>
+                    <a href="#" class="btn btn-outline no-underline">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         TYPE SPECIMENS
+         =========================================== -->
+    <section class="section" id="fonts">
+        <div class="container">
+            <span class="caption">Font Specimens</span>
+            <div class="divider"></div>
+            <div class="specimens-grid">
+                <div class="specimen">
+                    <div class="specimen-header">
+                        <span class="specimen-name">Display Serif</span>
+                        <span class="mono">12 styles</span>
+                    </div>
+                    <div class="specimen-sample">Aa</div>
+                    <div class="specimen-weights">
+                        <span class="weight-item weight-300">Light</span>
+                        <span class="weight-item weight-400">Regular</span>
+                        <span class="weight-item weight-500">Medium</span>
+                        <span class="weight-item weight-600">Semibold</span>
+                        <span class="weight-item weight-700">Bold</span>
+                    </div>
+                </div>
+                <div class="specimen">
+                    <div class="specimen-header">
+                        <span class="specimen-name">Text Sans</span>
+                        <span class="mono">9 styles</span>
+                    </div>
+                    <div class="specimen-sample" style="font-family: var(--font-sans);">Aa</div>
+                    <div class="specimen-weights">
+                        <span class="weight-item weight-300">Light</span>
+                        <span class="weight-item weight-400">Regular</span>
+                        <span class="weight-item weight-500">Medium</span>
+                        <span class="weight-item weight-600">Semibold</span>
+                        <span class="weight-item weight-700">Bold</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         ABOUT
+         =========================================== -->
+    <section class="section about" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-label">
+                    <span class="caption">About Us</span>
+                </div>
+                <div class="about-content">
+                    <h2 class="heading-1">Crafting type since 2015</h2>
+                    <p class="body">We believe typography is the foundation of great design. Every character is drawn with purpose, every weight considered for readability.</p>
+                    <p class="body">Our fonts are used by thousands of designers, developers, and brands around the world. From startups to Fortune 500 companies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         FEATURES
+         =========================================== -->
+    <section class="section">
+        <div class="container container-narrow">
+            <span class="caption">What You Get</span>
+            <div class="divider"></div>
+            <ul class="features-list">
+                <li class="feature-item">
+                    <span class="feature-number">01</span>
+                    <div class="feature-content">
+                        <h3>Variable Fonts</h3>
+                        <p class="body">Infinite weights and widths in a single file. Optimize performance without sacrificing flexibility.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-number">02</span>
+                    <div class="feature-content">
+                        <h3>OpenType Features</h3>
+                        <p class="body">Ligatures, alternates, small caps, and more. Professional typography features built in.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-number">03</span>
+                    <div class="feature-content">
+                        <h3>Webfont Hosting</h3>
+                        <p class="body">Fast, reliable CDN hosting with automatic subsetting. Just add one line of code.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-number">04</span>
+                    <div class="feature-content">
+                        <h3>Desktop Licenses</h3>
+                        <p class="body">Use in any desktop application. Create logos, print materials, and more.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         PRICING
+         =========================================== -->
+    <section class="section" id="pricing">
+        <div class="container">
+            <span class="caption">Pricing</span>
+            <div class="divider"></div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-name">Starter</div>
+                    <div class="pricing-price">$0</div>
+                    <p class="caption pricing-description">Free forever</p>
+                    <ul class="pricing-features">
+                        <li>3 font families</li>
+                        <li>Webfont only</li>
+                        <li>10,000 pageviews/mo</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline no-underline" style="width: 100%; text-align: center;">Start Free</a>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="pricing-name">Professional</div>
+                    <div class="pricing-price">$29</div>
+                    <p class="caption pricing-description">per month</p>
+                    <ul class="pricing-features">
+                        <li>All font families</li>
+                        <li>Web + Desktop</li>
+                        <li>Unlimited pageviews</li>
+                        <li>Variable fonts</li>
+                    </ul>
+                    <a href="#" class="btn no-underline" style="width: 100%; text-align: center;">Subscribe</a>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-name">Enterprise</div>
+                    <div class="pricing-price">Custom</div>
+                    <p class="caption pricing-description">Contact us</p>
+                    <ul class="pricing-features">
+                        <li>Everything in Pro</li>
+                        <li>Custom licensing</li>
+                        <li>Dedicated support</li>
+                        <li>Custom fonts</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline no-underline" style="width: 100%; text-align: center;">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         CTA
+         =========================================== -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="display-2">Start designing<br>with better type</h2>
+            <p class="body-large">Join thousands of designers using TypeFoundry fonts.</p>
+            <a href="#" class="btn no-underline">Get Started Free</a>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         FOOTER
+         =========================================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">TypeFoundry</div>
+                <ul class="footer-links">
+                    <li><a href="#" class="no-underline">Fonts</a></li>
+                    <li><a href="#" class="no-underline">About</a></li>
+                    <li><a href="#" class="no-underline">Blog</a></li>
+                    <li><a href="#" class="no-underline">Contact</a></li>
+                </ul>
+                <p class="footer-copy">&copy; 2024 TypeFoundry. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

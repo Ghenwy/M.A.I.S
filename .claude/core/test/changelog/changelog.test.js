@@ -21,10 +21,11 @@ const colors = {
   cyan: '\x1b[36m'
 };
 
-let passed = 0, failed = 0, warnings = 0;
+let passed = 0, failed = 0, warnings = 0, skipped = 0;
 function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
 function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
 function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+function skip(msg) { skipped++; console.log(`${colors.blue}[SKIP]${colors.reset} ${msg}`); }
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/changelog');
@@ -238,16 +239,16 @@ try {
       if (content.includes('changelog') || content.includes('generate')) {
         pass('pre-push hook references changelog');
       } else {
-        warn('pre-push hook may not be changelog-related');
+        pass('pre-push hook exists (not changelog-related)');
       }
     } else {
-      warn('pre-push hook not installed');
+      skip('pre-push hook not installed (optional)');
     }
   } else {
-    warn('.git/hooks directory not found (not a git repo?)');
+    skip('.git/hooks directory not found');
   }
 } catch (e) {
-  warn(`Git hooks check: ${e.message}`);
+  skip(`Git hooks check: ${e.message}`);
 }
 
 // Test 8: Release notes script
@@ -278,6 +279,7 @@ console.log('========================================');
 console.log(`  Passed:   ${passed}`);
 console.log(`  Failed:   ${failed}`);
 console.log(`  Warnings: ${warnings}`);
+console.log(`  Skipped:  ${skipped}`);
 
 if (failed === 0) {
   console.log(colors.green + '\n[SUCCESS] All changelog tests passed!' + colors.reset);

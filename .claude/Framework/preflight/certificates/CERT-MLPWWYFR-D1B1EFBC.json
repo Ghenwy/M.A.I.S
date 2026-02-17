@@ -1,0 +1,27 @@
+{
+  "id": "CERT-MLPWWYFR-D1B1EFBC",
+  "agent": "mais_start",
+  "scope": "framework-initialization",
+  "timestamp": "2026-02-17T01:16:18.903Z",
+  "framework_version": "9.9.1",
+  "validations": {
+    "sot_read": true,
+    "cleancode_read": true,
+    "memory_read": true,
+    "ascii_validated": true,
+    "temp_located": true,
+    "project_context_printed": true
+  },
+  "memory_hashes": {
+    "frameworkMemory.json": "30889225c14c30bd",
+    "maisMemory.json": "c97d2b03cdfd9220",
+    "agentMemory.json": "5afca37a3bd09273"
+  },
+  "project_name": "Mais+Framework",
+  "environment": {
+    "platform": "win32",
+    "node_version": "v22.15.0",
+    "cwd": "C:\\Proyectos\\Mais+Framework"
+  },
+  "signature": "6cea7bed226cfb849309c54b3f117473"
+}

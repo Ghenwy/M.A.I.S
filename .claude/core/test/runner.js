@@ -3,15 +3,28 @@
  * MAIS+ Framework - Master Test Runner
  *
  * Ejecuta todos los tests del framework y genera reporte consolidado.
+ * v2.2: Soporte para reportes HTML visuales
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 1.0.0
+ * @version 2.2.0
  */
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+
+// Import HTML report generator
+let generateHTMLReport, parseTestOutput;
+try {
+  const reportGen = require('./report-generator');
+  generateHTMLReport = reportGen.generateHTMLReport;
+  parseTestOutput = reportGen.parseTestOutput;
+} catch (e) {
+  // Fallback if generator not available
+  generateHTMLReport = () => null;
+  parseTestOutput = () => ({ passedTests: 0, failedTests: 0, warnings: 0, testCount: 0 });
+}
 
 // Colors for terminal
 const colors = {
@@ -36,7 +49,16 @@ function warn(msg) { log(colors.yellow, '[WARN]', msg); }
 function section(msg) { log(colors.cyan, '\n>>>', msg); }
 
 // Test suites configuration
+// v2.2: 15 suites (11 critical, 4 non-critical)
+// - TOON: now critical (token optimization)
+// - CLI Scripts: new suite for real script execution
+// - Critical Scripts: tests for 5 scripts without coverage + retry/FIFO/async
 const TEST_SUITES = {
+  critical: {
+    name: 'Critical Scripts',
+    path: 'critical/critical-scripts.test.js',
+    critical: true  // v2.1 - Tests for previously untested critical scripts
+  },
   cascade: {
     name: 'Cascade v2.0',
     path: 'cascade/cascade.test.js',
@@ -90,17 +112,27 @@ const TEST_SUITES = {
   toon: {
     name: 'TOON System',
     path: 'toon/toon.test.js',
-    critical: false
+    critical: true  // v2.0 - Token optimization is critical for framework
+  },
+  scripts: {
+    name: 'CLI Scripts',
+    path: 'scripts/scripts.test.js',
+    critical: true  // v2.0 - CLI execution must work
   },
   integration: {
     name: 'Integration Tests',
     path: 'integration/integration.test.js',
     critical: true
+  },
+  scope: {
+    name: 'Scope Matrix v2.0',
+    path: 'scope/scope.test.js',
+    critical: true
   }
 };
 
 /**
- * Run a single test file
+ * Run a single test file and capture output
  */
 function runTestFile(testPath) {
   const fullPath = path.join(__dirname, testPath);
@@ -111,18 +143,22 @@ function runTestFile(testPath) {
       message: `Test file not found: ${testPath}`,
       passed: 0,
       failed: 0,
-      skipped: 1
+      skipped: 1,
+      output: ''
     };
   }
 
   try {
     const startTime = Date.now();
-    execSync(`node "${fullPath}"`, {
+    const output = execSync(`node "${fullPath}"`, {
       encoding: 'utf8',
       timeout: 60000,
       cwd: path.dirname(fullPath)
     });
     const duration = Date.now() - startTime;
+
+    // Parse test counts from output
+    const testCounts = parseTestOutput(output);
 
     return {
       status: 'pass',
@@ -130,9 +166,17 @@ function runTestFile(testPath) {
       passed: 1,
       failed: 0,
       skipped: 0,
-      duration
+      duration,
+      output,
+      ...testCounts
     };
   } catch (error) {
+    const duration = error.duration || 0;
+    const output = error.stdout || error.stderr || '';
+
+    // Parse test counts from error output (tests may have run before failing)
+    const testCounts = parseTestOutput(output);
+
     // Check if it's a test failure (non-zero exit) vs crash
     if (error.status === 1) {
       return {
@@ -140,7 +184,10 @@ function runTestFile(testPath) {
         message: error.stdout || error.message,
         passed: 0,
         failed: 1,
-        skipped: 0
+        skipped: 0,
+        duration,
+        output,
+        ...testCounts
       };
     }
 
@@ -149,7 +196,10 @@ function runTestFile(testPath) {
       message: error.message,
       passed: 0,
       failed: 1,
-      skipped: 0
+      skipped: 0,
+      duration,
+      output,
+      ...testCounts
     };
   }
 }
@@ -158,11 +208,11 @@ function runTestFile(testPath) {
  * Run all test suites
  */
 function runAllTests(options = {}) {
-  const { suite: specificSuite, verbose = false } = options;
+  const { suite: specificSuite, verbose = false, html = false } = options;
 
   console.log(colors.cyan + '\n' + '='.repeat(60));
   console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 1.0.0 | ' + new Date().toISOString().split('T')[0]);
+  console.log('  Version: 2.2.0 | ' + new Date().toISOString().split('T')[0]);
   console.log('='.repeat(60) + colors.reset);
 
   const results = {
@@ -190,7 +240,8 @@ function runAllTests(options = {}) {
     results.total++;
     if (result.status === 'pass') {
       results.passed++;
-      pass(`${config.name} - ${result.message}`);
+      const testInfo = result.testCount > 0 ? ` (${result.passedTests}/${result.testCount} tests)` : '';
+      pass(`${config.name} - ${result.message}${testInfo}`);
     } else if (result.status === 'skip') {
       results.skipped++;
       warn(`${config.name} - SKIPPED: ${result.message}`);
@@ -203,6 +254,12 @@ function runAllTests(options = {}) {
     }
   }
 
+  // Calculate totals
+  const totalTests = Object.values(results.suites).reduce((sum, s) => sum + (s.testCount || 0), 0);
+  const totalPassed = Object.values(results.suites).reduce((sum, s) => sum + (s.passedTests || 0), 0);
+  const totalFailed = Object.values(results.suites).reduce((sum, s) => sum + (s.failedTests || 0), 0);
+  const totalWarnings = Object.values(results.suites).reduce((sum, s) => sum + (s.warnings || 0), 0);
+
   // Summary
   console.log('\n' + '='.repeat(60));
   console.log('  TEST SUMMARY');
@@ -212,6 +269,15 @@ function runAllTests(options = {}) {
   console.log(`  ${colors.green}Passed:        ${results.passed}${colors.reset}`);
   console.log(`  ${colors.red}Failed:        ${results.failed}${colors.reset}`);
   console.log(`  ${colors.yellow}Skipped:       ${results.skipped}${colors.reset}`);
+
+  if (totalTests > 0) {
+    console.log(`\n  Total Tests:   ${totalTests}`);
+    console.log(`  ${colors.green}Tests Passed:  ${totalPassed}${colors.reset}`);
+    console.log(`  ${colors.red}Tests Failed:  ${totalFailed}${colors.reset}`);
+    if (totalWarnings > 0) {
+      console.log(`  ${colors.yellow}Warnings:      ${totalWarnings}${colors.reset}`);
+    }
+  }
 
   // Critical tests status
   const criticalFailed = Object.entries(results.suites)
@@ -227,21 +293,44 @@ function runAllTests(options = {}) {
   const percentage = results.total > 0
     ? Math.round((results.passed / results.total) * 100)
     : 0;
+  const testPercentage = totalTests > 0
+    ? Math.round((totalPassed / totalTests) * 100)
+    : 0;
 
   console.log('\n' + '-'.repeat(60));
   if (results.failed === 0 && results.skipped === 0) {
     log(colors.green, '[SUCCESS]', `All ${results.passed} test suites passed!`);
+    if (totalTests > 0) {
+      log(colors.green, '', `${totalPassed}/${totalTests} tests passed (${testPercentage}%)`);
+    }
   } else if (results.failed === 0) {
     log(colors.yellow, '[PARTIAL]', `${results.passed}/${results.total} passed (${percentage}%)`);
     log(colors.yellow, '', `${results.skipped} suite(s) skipped`);
   } else {
     log(colors.red, '[FAILURE]', `${results.failed} test suite(s) failed`);
   }
+
+  // Generate HTML report
+  const reportPath = path.join(__dirname, '../../Framework/temp/test-report.html');
+  if (html || process.env.MAIS_HTML_REPORT) {
+    try {
+      const dir = path.dirname(reportPath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      generateHTMLReport(results, reportPath);
+      log(colors.magenta, '[HTML]', `Report generated: ${reportPath}`);
+    } catch (e) {
+      warn(`Failed to generate HTML report: ${e.message}`);
+    }
+  }
+
   console.log('-'.repeat(60));
 
   return {
     success: results.failed === 0,
-    results
+    results,
+    reportPath: fs.existsSync(reportPath) ? reportPath : null
   };
 }
 
@@ -263,6 +352,8 @@ function listSuites() {
   console.log('  node runner.js --suite=name # Run specific suite');
   console.log('  node runner.js --list       # List available suites');
   console.log('  node runner.js --verbose    # Show detailed output');
+  console.log('  node runner.js --html       # Generate HTML report');
+  console.log('  node runner.js --all        # Run all + HTML report');
 }
 
 // CLI
@@ -277,10 +368,12 @@ if (require.main === module) {
   const suiteIndex = args.findIndex(a => a === '--suite' || a === '-s');
   const specificSuite = suiteIndex >= 0 ? args[suiteIndex + 1] : null;
   const verbose = args.includes('--verbose') || args.includes('-v');
+  const html = args.includes('--html') || args.includes('--all') || args.includes('-a');
 
   const { success, results } = runAllTests({
     suite: specificSuite,
-    verbose
+    verbose,
+    html
   });
 
   process.exit(success ? 0 : 1);

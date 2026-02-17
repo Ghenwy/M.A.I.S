@@ -1,0 +1,17 @@
+{
+  "id": "ESC-MLPVNYCR",
+  "timestamp": "2026-02-17T00:41:19.275Z",
+  "agent": "test_agent",
+  "reason": "ascii-violation",
+  "severity": "LOW",
+  "details": [
+    "test-detail"
+  ],
+  "framework_version": "9.9.1",
+  "environment": {
+    "platform": "win32",
+    "cwd": "C:\\Proyectos\\Mais+Framework"
+  },
+  "acknowledged": false,
+  "resolved_at": null
+}

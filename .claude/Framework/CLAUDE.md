@@ -23,15 +23,52 @@ Runtime outputs and generated artifacts. NOT for source files.
 
 ```
 .claude/Framework/
-|-- agents/              # Agent execution outputs
-|-- cache/               # Cached data
-|-- commands/            # Command artifacts
-|-- docs/                # Generated docs (MCP-SETUP.md)
+|-- agents/              # Agent execution outputs (mais_master_orchestrator/reports/)
+|-- architecture-analysis/  # ADRs, structure reports, gap analysis
+|-- cache/               # Cascade cache, versioning
+|-- commands/            # Command artifacts (executor logs, PRDs, plans)
+|-- DocContratos/        # Contract documentation
+|-- docs/
+|   |-- ai/cascade-v2/   # Cascade evolution docs
+|   |-- research/        # RESEARCH-02 to RESEARCH-09 reports
+|   |-- AUDIT-REPORT*.md # Audit reports
+|   |-- BACKLOG-RESEARCH.md
+|   `-- MCP-SETUP.md     # MCP configuration guide
 |-- hooks/               # Git hooks
+|-- inventario/          # Framework inventory (00-99 series)
 |-- preflight/           # Certificates, escalations
+|-- projects/            # Project tracking
+|-- research/            # Research artifacts
 |-- temp/                # Temporary files (CANONICAL)
-`-- research/            # Research artifacts
+`-- README.md
 ```
+
+---
+
+## Key Artifacts
+
+### Inventario (Framework Inventory)
+| File | Content |
+|------|---------|
+| `inventario/00-resumen-ejecutivo.md` | Executive summary (416 files, 33K lines MD) |
+| `inventario/02-agentes-comandos.md` | Agents/Commands breakdown |
+| `inventario/09-metrics-total.md` | Complete metrics |
+
+### Research Reports
+| Code | Topic | Sources |
+|------|-------|---------|
+| RESEARCH-02 | Dashboard Architecture | 20 |
+| RESEARCH-04 | Context Knowledge System | 45 |
+| RESEARCH-07 | RAG Graph Implementation | 39 |
+| RESEARCH-08 | Mini IDE Implementation | 25 |
+| RESEARCH-09 | Desktop App Wrapper | 25 |
+
+### Architecture
+| Path | Content |
+|------|---------|
+| `architecture-analysis/ADRs/` | ADR-001 to ADR-003 |
+| `architecture-analysis/structure-report.md` | Directory analysis |
+| `architecture-analysis/gap-analysis.md` | Gaps identified |
 
 ---
 
@@ -50,8 +87,8 @@ Runtime outputs and generated artifacts. NOT for source files.
 | File | Purpose |
 |------|---------|
 | docs/MCP-SETUP.md | MCP config guide |
+| inventario/00-resumen-ejecutivo.md | Framework metrics |
 | preflight/certificates/CERT-*.json | Completion certs |
-| preflight/escalations/escalations.jsonl | Violations |
 
 ---
 *MAIS+ Framework v9.9.1 | Framework Runtime*

@@ -14,53 +14,46 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 ## TOON Reading (Token Optimization)
 
-MAIS+ uses TOON format for token-efficient LLM context. When reading JSON files:
-
-```
-TOON_PATTERN: Prefer .toon with .json fallback
-  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
-  ELSE: READ {file}.json
-
-APPLIES TO ALL JSON FILES IN:
-  - .claude/Memory/           (agentMemory, frameworkMemory, maisMemory)
-  - .claude/Framework/        (all reports, plans, evidence)
-  - .claude/commands/         (all command outputs)
-  - .claude/core/index/       (agents.json)
-
-EXCLUDES (always read .json):
-  - settings*.json, package*.json, tsconfig*.json
-  - CERT-*.json, *.template.json
-```
-
-**Savings**: 30-60% tokens per file. Generated automatically by SessionStart/SubagentStart hooks.
+Prefer `.toon` over `.json` when fresh (mtime >= .json). Applies to: Memory/, Framework/, commands/, core/index/. Savings: 30-60% tokens.
 
 ---
 
-## Claude Cascade Retrieval
+## Claude Cascade
 
 | Component | Path | Content |
 |-----------|------|---------|
-| **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 protocol |
-| **Commands** | `.claude/commands/CLAUDE.md` | 8 commands, workflow |
-| **Core** | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix, scripts |
-| **Framework** | `.claude/Framework/CLAUDE.md` | Runtime outputs, temp dir |
-| **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier memory |
+| **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 |
+| **Commands** | `.claude/commands/CLAUDE.md` | 8 commands |
+| **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
+| **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
+| **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
 | **Skills** | `.claude/skills/CLAUDE.md` | 28 skills |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
 ---
 
-## Index Files (Machine-Readable)
+## Index Files
 
 | File | Content |
 |------|---------|
-| `.claude/core/index/agents.json` | Agent selection index: scope scores, useCases, invocation syntax |
+| `core/index/agents.json` | Agent selection: scope scores, useCases, invocation syntax |
 
-**Agent Selection**: Use `.claude/core/index/agents.json` for programmatic agent selection. Contains:
-- `scope.primary.domain` + `scope.primary.score` for best match
-- `scope.secondary` for fallback domains
-- `useCases` array for quick decision
-- `invocation.syntax` for exact Task() call format
+---
+
+## Documentation (READMEs)
+
+| Module | Path | Content |
+|--------|------|---------|
+| Agents | `.claude/agents/README.md` | 20 agents, F0-F8, invocation |
+| Commands | `.claude/commands/README.md` | 8 commands, workflow |
+| Skills | `.claude/skills/README.md` | 28 skills, contracts |
+| Memory | `.claude/Memory/README.md` | Three-tier, FIFO, hooks |
+| Core | `.claude/core/README.md` | CleanCode, scripts, templates |
+| Scripts | `.claude/core/scripts/README.md` | 37 scripts, usage |
+| CleanCode | `.claude/core/cleanCode/README.md` | 26 profiles, limits |
+| Framework | `.claude/Framework/README.md` | Outputs, locations |
+| Rules | `.claude/rules/README.md` | Base rules reference |
+| Output Styles | `.claude/output-styles/README.md` | Personas, format |
 
 ---
 
@@ -75,18 +68,6 @@ playwright:        UI testing + Browser automation
 
 ---
 
-## Critical Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `core/scripts/setup/mais-start.js` | Framework init |
-| `core/scripts/operativa/memory-bank-writer.js` | Session logging |
-| `core/scripts/executor/tui-dashboard.js` | Real-time monitoring |
-| `core/scripts/preflight/ucp.js` | Context Provider |
-| `core/scripts/preflight/mws.js` | Memory Warmup |
-
----
-
 ## Memory (Three-Tier)
 
 | File | Purpose |
@@ -97,15 +78,13 @@ playwright:        UI testing + Browser automation
 
 ---
 
-## Agents (20) - F0-F8 Protocol
+## Agents (20)
 
-**Breakdown**: 3 orchestrators | 10 legion (parallel) | 7 specialists
+**Breakdown**: 2 orchestrators | 10 legion | 8 specialists
 
-**Index**: `.claude/core/index/agents.json` (use for selection decisions)
+**Index**: `core/index/agents.json` (scope scores, useCases)
 
 Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_platform`, `mais_frontend_ui_platform`, `mais_quality_assurance`, `mais_security_specialist`, `mais_z_legion[1-10]`
-
-**Full list**: `.claude/agents/CLAUDE.md`
 
 ---
 
@@ -113,8 +92,8 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 | Command | Purpose |
 |---------|---------|
-| /mais_start | Init framework |
-| /mais_prd_gen | PRD/Specs |
+| /mais_start | Init |
+| /mais_prd_gen | PRD |
 | /mais_plan_creator | Plan |
 | /mais_executor | Execute |
 | /mais_analyst_debug | Analyze |
@@ -131,50 +110,53 @@ Backend: `mais-backend-mastery`, `senior-backend`
 Languages: `mais-typescript`, `mais-python`, `mais-java`, `mais-js`
 Ops: `mais-ops-reliability`, `mais-playwright`
 
-**Full list**: `.claude/skills/CLAUDE.md`
-
 ---
 
-## Scope Matrix
+## Scope Matrix v2.0
 
 | Scope | Time (IA) | QA |
 |-------|-----------|-----|
-| PoC | <2.5h | LINT+BUILD+SMOKE |
-| MVP | <5h | +UNIT |
+| PoC | <2.5h | LINT+BUILD+SMOKE+UNIT/FUNC |
+| MVP | <5h | +UNIT en criticos |
+| MVP+ | <8.3h | +E2E+VISUAL |
 | Production | <20h | +MANUAL+LOG+A11Y |
+| Enterprise | <50h | Igual Production |
 
-**Full**: `.claude/core/scopeMatrix/scope-matrix.md`
+**CLI Tools**:
+```bash
+# Calculator
+node .claude/core/scripts/scope/scope-calculator.js --scope mvp --output json
+
+# Gate Runner
+node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json
+
+# Learning
+node .claude/core/scripts/learning/evidence-collector.js --report
+```
+
+**Docs**: `.claude/core/scopeMatrix/` | **Templates**: `.claude/templates/scope/`
 
 ---
 
 ## Error Codes
 
-`ANALYST-*`, `FIXER-*`, `PLAN-*`, `EXEC-*`, `PRD-*`
-
-**Full**: `.claude/core/templates/errors/errors.md`
+`ANALYST-*`, `FIXER-*`, `PLAN-*`, `EXEC-*`, `PRD-*` -> `.claude/core/templates/errors/errors.md`
 
 ---
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js`
+**Runner**: `node .claude/core/test/runner.js` | 14 suites (10 critical) | Usage: `--suite=name --verbose`
 
-| Suite | Critical | Coverage |
-|-------|----------|----------|
-| Cascade v2.0 | YES | Context system |
-| Changelog | YES | Generate, hooks |
-| Preflight | YES | UCP, MWS |
-| Memory | YES | Three-tier |
-| Agents | YES | Structure F0-F8 |
-| Skills | YES | SKILL.md |
-| Commands | YES | Workflow chain |
-| Integration | YES | End-to-end |
-| TOON | no | Token optimization |
-| Operativa | no | Scripts |
-| Planning | no | PRD engine |
-| Setup | no | Init scripts |
+---
 
-**Usage**: `node .claude/core/test/runner.js [--suite=name] [--verbose]`
+## Framework Artifacts
+
+| Location | Content |
+|----------|---------|
+| `Framework/inventario/` | Metrics: 416 files, 33K lines MD |
+| `Framework/docs/research/` | RESEARCH-02 to 09 |
+| `Framework/architecture-analysis/ADRs/` | ADR-001 to 003 |
 
 ---
 
@@ -185,12 +167,6 @@ Ops: `mais-ops-reliability`, `mais-playwright`
 3. **Root Garbage Prevention** - Use `.claude/Framework/temp/`
 4. **ASCII 7-bit** - No emojis in operational output
 5. **Evidence Required** - Attach command, cwd, output
-
----
-
-## Canary Test
-
-"Status Check" -> "Systems Nominal"
 
 ---
 

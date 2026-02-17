@@ -159,7 +159,9 @@ FOR each phase from complexity-analyzer output:
     - dependencies: subphase ids that must complete first
     - dod: Definition of Done checklist (min 3 items)
     - evidence: Proofs of completion (min 2 items)
-    - estimated_time_minutes: Based on scope-matrix
+    - estimated_time_minutes: Calculated via scope-calculator CLI
+      USAGE: node .claude/core/scripts/scope/scope-calculator.js --scope {scope} --est_h {factor} --output json
+      FACTORS: bajo (0.5x), medio (1.0x), alto (2.0x)
 
 PHASE-SPECIFIC CONTENT:
 

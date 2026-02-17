@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Creative Landing Page Template - Bold design with asymmetric layouts and vibrant colors">
+    <title>Bold Creative - Stand Out From The Crowd</title>
+
+    <!--
+    =====================================================
+    FREE DESIGN - BOLD CREATIVE LANDING PAGE
+    =====================================================
+    Style: Bold, asymmetric, vibrant
+    No brandbook constraints - Creative freedom
+
+    Design Features:
+    - Asymmetric layouts
+    - Bold color combinations
+    - Large typography
+    - Geometric shapes
+    - Dynamic animations
+
+    Sections:
+    1. Hero (full viewport, asymmetric)
+    2. Services (card flip effect)
+    3. Portfolio (masonry grid)
+    4. Testimonials (carousel feel)
+    5. Contact (split layout)
+    =====================================================
+    -->
+
+    <style>
+        /* ===========================================
+           CSS RESET & BASE
+           =========================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* Bold Creative Palette */
+            --color-primary: #FF6B35;
+            --color-secondary: #4ECDC4;
+            --color-accent: #FFE66D;
+            --color-dark: #2D3436;
+            --color-light: #FAFAFA;
+            --color-purple: #6C5CE7;
+            --color-pink: #FD79A8;
+
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #FF8E53 100%);
+            --gradient-secondary: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            --gradient-purple: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%);
+            --gradient-hero: linear-gradient(135deg, #2D3436 0%, #636E72 100%);
+
+            /* Typography */
+            --font-display: 'Segoe UI', system-ui, sans-serif;
+            --font-body: -apple-system, BlinkMacSystemFont, sans-serif;
+
+            /* Spacing */
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 5rem;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --radius-full: 9999px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-light);
+            color: var(--color-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        h1 { font-size: clamp(3rem, 10vw, 7rem); }
+        h2 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+        h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+
+        p {
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: #636E72;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* ===========================================
+           LAYOUT
+           =========================================== */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-xl);
+        }
+
+        .section {
+            padding: var(--space-3xl) 0;
+        }
+
+        /* ===========================================
+           NAVIGATION - Floating
+           =========================================== */
+        .navbar {
+            position: fixed;
+            top: var(--space-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-full);
+            padding: var(--space-md) var(--space-xl);
+            z-index: 1000;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .navbar-inner {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2xl);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-primary);
+        }
+
+        .nav-cta {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .nav-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        /* ===========================================
+           HERO - Asymmetric
+           =========================================== */
+        .hero {
+            min-height: 100vh;
+            background: var(--gradient-hero);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: var(--space-3xl);
+            color: white;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: var(--space-xl);
+            width: fit-content;
+        }
+
+        .hero h1 {
+            margin-bottom: var(--space-xl);
+        }
+
+        .hero h1 span {
+            color: var(--color-accent);
+        }
+
+        .hero-text {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 500px;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--space-md) var(--space-2xl);
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            padding: var(--space-md) var(--space-2xl);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-outline:hover {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-shapes {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--color-secondary);
+            top: 10%;
+            right: 10%;
+            opacity: 0.8;
+        }
+
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--color-primary);
+            bottom: 20%;
+            left: 10%;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            background: var(--color-accent);
+            top: 40%;
+            right: 30%;
+        }
+
+        /* ===========================================
+           SERVICES - Card Flip
+           =========================================== */
+        .services {
+            background: var(--color-light);
+        }
+
+        .services-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+        }
+
+        .services-header h2 {
+            margin-bottom: var(--space-md);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+        }
+
+        .service-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s, box-shadow 0.4s;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .service-card:nth-child(1) .service-icon { background: var(--color-primary); color: white; }
+        .service-card:nth-child(2) .service-icon { background: var(--color-secondary); color: white; }
+        .service-card:nth-child(3) .service-icon { background: var(--color-purple); color: white; }
+
+        .service-card h3 {
+            margin-bottom: var(--space-md);
+        }
+
+        .service-card p {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* ===========================================
+           PORTFOLIO - Masonry
+           =========================================== */
+        .portfolio {
+            background: var(--color-dark);
+            color: white;
+        }
+
+        .portfolio-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+        }
+
+        .portfolio-header h2 {
+            margin-bottom: var(--space-md);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 200px;
+            gap: var(--space-md);
+        }
+
+        .portfolio-item {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            transition: all 0.4s;
+        }
+
+        .portfolio-item:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.1) 100%);
+        }
+
+        .portfolio-item:nth-child(1) { grid-row: span 2; }
+        .portfolio-item:nth-child(4) { grid-column: span 2; }
+        .portfolio-item:nth-child(6) { grid-row: span 2; }
+
+        /* ===========================================
+           STATS - Bold Numbers
+           =========================================== */
+        .stats {
+            background: var(--gradient-secondary);
+            padding: var(--space-3xl) 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-xl);
+            text-align: center;
+        }
+
+        .stat-item {
+            color: white;
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: var(--space-sm);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* ===========================================
+           TESTIMONIALS - Large Quote
+           =========================================== */
+        .testimonials {
+            background: var(--color-light);
+        }
+
+        .testimonial-large {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .testimonial-quote {
+            font-size: 2rem;
+            font-style: italic;
+            line-height: 1.5;
+            color: var(--color-dark);
+            margin-bottom: var(--space-2xl);
+            position: relative;
+        }
+
+        .testimonial-quote::before {
+            content: '"';
+            position: absolute;
+            top: -40px;
+            left: -20px;
+            font-size: 8rem;
+            color: var(--color-primary);
+            opacity: 0.2;
+            font-family: serif;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-md);
+        }
+
+        .testimonial-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+        }
+
+        .testimonial-name {
+            font-weight: 700;
+            font-size: 1.125rem;
+        }
+
+        .testimonial-role {
+            color: #636E72;
+            font-size: 0.95rem;
+        }
+
+        /* ===========================================
+           CONTACT - Split
+           =========================================== */
+        .contact {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        .contact-info {
+            background: var(--gradient-purple);
+            color: white;
+            padding: var(--space-3xl);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .contact-info h2 {
+            margin-bottom: var(--space-xl);
+        }
+
+        .contact-details {
+            list-style: none;
+        }
+
+        .contact-details li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            font-size: 1.125rem;
+        }
+
+        .contact-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-form {
+            background: white;
+            padding: var(--space-3xl);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            border: 2px solid #E8E8E8;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        textarea.form-input {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-submit {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--space-lg) var(--space-2xl);
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        /* ===========================================
+           FOOTER
+           =========================================== */
+        .footer {
+            background: var(--color-dark);
+            color: white;
+            padding: var(--space-3xl) 0 var(--space-xl);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-primary);
+        }
+
+        .footer-copy {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.875rem;
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .portfolio-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .contact {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+                grid-auto-rows: 150px;
+            }
+
+            .portfolio-item:nth-child(1),
+            .portfolio-item:nth-child(6) {
+                grid-row: span 1;
+            }
+
+            .portfolio-item:nth-child(4) {
+                grid-column: span 1;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-xl);
+            }
+
+            .stat-value {
+                font-size: 3rem;
+            }
+
+            .testimonial-quote {
+                font-size: 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: var(--space-xl);
+                text-align: center;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .shape-1 { animation: float 6s ease-in-out infinite; }
+        .shape-2 { animation: float 8s ease-in-out infinite 0.5s; }
+        .shape-3 { animation: float 7s ease-in-out infinite 1s; }
+    </style>
+</head>
+<body>
+
+    <!-- ===========================================
+         HERO
+         =========================================== -->
+    <section style="display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: var(--gradient-hero);">
+        <div class="container" style="display: flex; flex-direction: column; justify-content: center;">
+            <h1 style="color: white; margin-bottom: 1.5rem;">We Create<br><span style="color: var(--color-accent);">Bold</span> Ideas</h1>
+            <p style="color: rgba(255,255,255,0.8); font-size: 1.5rem; margin-bottom: 2rem; max-width: 500px;">
+                Creative agency that transforms your vision into stunning digital experiences.
+            </p>
+            <div style="display: flex; gap: 1rem;">
+                <a href="#" class="btn-primary">Start Project</a>
+                <a href="#portfolio" class="btn-outline">View Work</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SERVICES
+         =========================================== -->
+    <section class="section services">
+        <div class="container">
+            <div class="services-header">
+                <h2>What We Do</h2>
+                <p>Full-service creative solutions for modern brands</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">B</div>
+                    <h3>Branding</h3>
+                    <p>Create memorable brand identities that resonate with your audience and stand the test of time.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">D</div>
+                    <h3>Design</h3>
+                    <p>Beautiful, functional designs that convert visitors into customers and tell your story.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">W</div>
+                    <h3>Development</h3>
+                    <p>Clean, performant code that brings designs to life with seamless user experiences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         PORTFOLIO
+         =========================================== -->
+    <section class="section portfolio" id="portfolio">
+        <div class="container">
+            <div class="portfolio-header">
+                <h2>Our Work</h2>
+                <p style="color: rgba(255,255,255,0.7);">Selected projects that showcase our creative range</p>
+            </div>
+            <div class="portfolio-grid">
+                <div class="portfolio-item">Project 1</div>
+                <div class="portfolio-item">Project 2</div>
+                <div class="portfolio-item">Project 3</div>
+                <div class="portfolio-item">Project 4</div>
+                <div class="portfolio-item">Project 5</div>
+                <div class="portfolio-item">Project 6</div>
+                <div class="portfolio-item">Project 7</div>
+                <div class="portfolio-item">Project 8</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         STATS
+         =========================================== -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">150+</div>
+                    <div class="stat-label">Projects Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">50+</div>
+                    <div class="stat-label">Happy Clients</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Team Members</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8+</div>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         TESTIMONIALS
+         =========================================== -->
+    <section class="section testimonials">
+        <div class="container">
+            <div class="testimonial-large">
+                <p class="testimonial-quote">
+                    Working with this team was an absolute pleasure. They transformed our outdated brand into something fresh and modern that our customers love.
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar"></div>
+                    <div>
+                        <div class="testimonial-name">Sarah Johnson</div>
+                        <div class="testimonial-role">CEO, TechStartup Inc</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         CONTACT
+         =========================================== -->
+    <section class="contact">
+        <div class="contact-info">
+            <h2>Let's Talk</h2>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 2rem;">
+                Have a project in mind? We'd love to hear about it. Drop us a line and let's create something amazing together.
+            </p>
+            <ul class="contact-details">
+                <li>
+                    <span class="contact-icon">@</span>
+                    hello@boldcreative.com
+                </li>
+                <li>
+                    <span class="contact-icon">#</span>
+                    +1 (555) 123-4567
+                </li>
+                <li>
+                    <span class="contact-icon">L</span>
+                    123 Creative Street, NY
+                </li>
+            </ul>
+        </div>
+        <div class="contact-form">
+            <form>
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-input" placeholder="Tell us about your project..."></textarea>
+                </div>
+                <button type="submit" class="form-submit">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         FOOTER
+         =========================================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">Bold Creative</div>
+                <ul class="footer-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Services</a></li>
+                    <li><a href="#">Portfolio</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+                <p class="footer-copy">&copy; 2024 Bold Creative. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

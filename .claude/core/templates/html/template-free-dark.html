@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dark Mode Landing Page Template - Elegant dark theme with neon accents">
+    <title>NexGen - The Future is Dark</title>
+
+    <!--
+    =====================================================
+    FREE DESIGN - DARK MODE LANDING PAGE
+    =====================================================
+    Style: Dark, elegant, neon accents
+    No brandbook constraints - Creative freedom
+
+    Design Features:
+    - Deep dark backgrounds
+    - Neon accent colors
+    - Subtle gradients
+    - Glassmorphism effects
+    - High contrast text
+
+    Sections:
+    1. Hero (dark gradient)
+    2. Features (glass cards)
+    3. Showcase (terminal style)
+    4. Pricing (dark cards)
+    5. CTA (neon glow)
+    =====================================================
+    -->
+
+    <style>
+        /* ===========================================
+           CSS RESET & BASE
+           =========================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* Dark Theme Colors */
+            --dark-bg: #0A0A0F;
+            --dark-surface: #12121A;
+            --dark-elevated: #1A1A25;
+            --dark-border: #2A2A3A;
+
+            /* Neon Accents */
+            --neon-cyan: #00F5FF;
+            --neon-purple: #BF00FF;
+            --neon-pink: #FF00E5;
+            --neon-green: #00FF88;
+
+            /* Text */
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B0;
+            --text-muted: #6A6A7A;
+
+            /* Gradients */
+            --gradient-dark: linear-gradient(180deg, #0A0A0F 0%, #12121A 100%);
+            --gradient-glow: radial-gradient(ellipse at center, rgba(0, 245, 255, 0.15) 0%, transparent 70%);
+
+            /* Typography */
+            --font-display: 'Segoe UI', system-ui, sans-serif;
+            --font-body: -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Consolas', 'Monaco', monospace;
+
+            /* Spacing */
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 5rem;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        h1 { font-size: clamp(3rem, 8vw, 5rem); }
+        h2 { font-size: clamp(2rem, 5vw, 3rem); }
+        h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
+
+        p {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            line-height: 1.7;
+        }
+
+        a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        /* ===========================================
+           LAYOUT
+           =========================================== */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-xl);
+        }
+
+        .section {
+            padding: var(--space-3xl) 0;
+            position: relative;
+        }
+
+        .text-center { text-align: center; }
+
+        /* ===========================================
+           NAVIGATION
+           =========================================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: var(--space-lg) 0;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            border-radius: var(--radius-sm);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            text-shadow: none;
+        }
+
+        /* ===========================================
+           BUTTONS
+           =========================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            color: var(--dark-bg);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.5);
+            color: var(--dark-bg);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--dark-border);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .btn-lg {
+            padding: var(--space-lg) var(--space-2xl);
+            font-size: 1.1rem;
+        }
+
+        /* ===========================================
+           HERO
+           =========================================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 800px;
+            height: 800px;
+            transform: translate(-50%, -50%);
+            background: var(--gradient-glow);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            margin-bottom: var(--space-lg);
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.5rem;
+            margin-bottom: var(--space-2xl);
+            color: var(--text-secondary);
+        }
+
+        .hero-cta {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        /* ===========================================
+           FEATURES - Glass Cards
+           =========================================== */
+        .features {
+            background: var(--dark-surface);
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+        }
+
+        .features-header h2 {
+            margin-bottom: var(--space-md);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+        }
+
+        .feature-card {
+            background: rgba(26, 26, 37, 0.5);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .feature-card:nth-child(1) .feature-icon {
+            background: rgba(0, 245, 255, 0.1);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            background: rgba(191, 0, 255, 0.1);
+            color: var(--neon-purple);
+            box-shadow: 0 0 20px rgba(191, 0, 255, 0.2);
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .feature-card h3 {
+            margin-bottom: var(--space-md);
+            font-size: 1.25rem;
+        }
+
+        .feature-card p {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* ===========================================
+           SHOWCASE - Terminal Style
+           =========================================== */
+        .showcase {
+            background: var(--dark-bg);
+        }
+
+        .showcase-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+        }
+
+        .terminal {
+            background: var(--dark-elevated);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .terminal-header {
+            background: var(--dark-surface);
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #FF5F56; }
+        .terminal-dot.yellow { background: #FFBD2E; }
+        .terminal-dot.green { background: #27C93F; }
+
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .terminal-body {
+            padding: var(--space-xl);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .terminal-line {
+            margin-bottom: var(--space-sm);
+        }
+
+        .terminal-prompt {
+            color: var(--neon-green);
+        }
+
+        .terminal-command {
+            color: var(--text-primary);
+        }
+
+        .terminal-output {
+            color: var(--text-muted);
+        }
+
+        .terminal-highlight {
+            color: var(--neon-cyan);
+        }
+
+        .terminal-string {
+            color: var(--neon-pink);
+        }
+
+        /* ===========================================
+           PRICING - Dark Cards
+           =========================================== */
+        .pricing {
+            background: var(--dark-surface);
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+        }
+
+        .pricing-card {
+            background: var(--dark-elevated);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-purple);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.15);
+        }
+
+        .pricing-card.featured::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            color: var(--dark-bg);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .pricing-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+        }
+
+        .pricing-price {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+        }
+
+        .pricing-price span {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .pricing-description {
+            font-size: 0.95rem;
+            margin-bottom: var(--space-xl);
+        }
+
+        .pricing-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: var(--space-xl);
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) 0;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-features .check {
+            color: var(--neon-green);
+        }
+
+        .pricing-cta {
+            width: 100%;
+        }
+
+        /* ===========================================
+           CTA - Neon Glow
+           =========================================== */
+        .cta-section {
+            text-align: center;
+            padding: var(--space-3xl);
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.05) 0%, rgba(191, 0, 255, 0.05) 100%);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+        }
+
+        .cta-section h2 {
+            margin-bottom: var(--space-md);
+        }
+
+        .cta-section p {
+            margin-bottom: var(--space-xl);
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ===========================================
+           FOOTER
+           =========================================== */
+        .footer {
+            background: var(--dark-bg);
+            padding: var(--space-3xl) 0 var(--space-xl);
+            border-top: 1px solid var(--dark-border);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--neon-cyan);
+            text-shadow: none;
+        }
+
+        .footer-copy {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 1024px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: var(--space-xl);
+                text-align: center;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .glow {
+            animation: glow-pulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===========================================
+         NAVIGATION
+         =========================================== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo">
+                <div class="logo-icon"></div>
+                NexGen
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#showcase">Showcase</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#">Docs</a></li>
+            </ul>
+            <a href="#" class="btn btn-ghost">Sign In</a>
+        </div>
+    </nav>
+
+    <!-- ===========================================
+         HERO
+         =========================================== -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>The Future is <span class="gradient-text">Dark</span></h1>
+                <p class="hero-description">
+                    Build stunning dark-mode applications with our cutting-edge platform. Designed for developers who appreciate elegant aesthetics.
+                </p>
+                <div class="hero-cta">
+                    <a href="#" class="btn btn-primary btn-lg">Get Started Free</a>
+                    <a href="#showcase" class="btn btn-ghost btn-lg">View Demo</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         FEATURES
+         =========================================== -->
+    <section class="section features" id="features">
+        <div class="container">
+            <div class="features-header">
+                <h2>Built for the Modern Web</h2>
+                <p>Powerful features that make development a breeze</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">S</div>
+                    <h3>Super Fast</h3>
+                    <p>Optimized performance with sub-millisecond response times. Your users will love the speed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">S</div>
+                    <h3>Secure by Default</h3>
+                    <p>Enterprise-grade security with end-to-end encryption and compliance built-in.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">S</div>
+                    <h3>Scalable</h3>
+                    <p>From prototype to millions of users. Our infrastructure scales automatically.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SHOWCASE
+         =========================================== -->
+    <section class="section showcase" id="showcase">
+        <div class="container">
+            <div class="showcase-header">
+                <h2>See It in Action</h2>
+                <p>Get started in seconds with our simple CLI</p>
+            </div>
+            <div class="terminal">
+                <div class="terminal-header">
+                    <span class="terminal-dot red"></span>
+                    <span class="terminal-dot yellow"></span>
+                    <span class="terminal-dot green"></span>
+                    <span class="terminal-title">terminal</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="terminal-line">
+                        <span class="terminal-prompt">$</span>
+                        <span class="terminal-command"> npm install -g nexgen-cli</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="terminal-output">+ nexgen-cli@2.1.0 installed</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="terminal-prompt">$</span>
+                        <span class="terminal-command"> nexgen init my-project</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="terminal-output">Creating project structure...</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="terminal-highlight">Success!</span> Project ready at <span class="terminal-string">./my-project</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="terminal-prompt">$</span>
+                        <span class="terminal-command"> cd my-project && nexgen dev</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="terminal-output">Server running at <span class="terminal-highlight">http://localhost:3000</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         PRICING
+         =========================================== -->
+    <section class="section pricing" id="pricing">
+        <div class="container">
+            <div class="pricing-header">
+                <h2>Simple Pricing</h2>
+                <p>Start free, scale as you grow</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h4 class="pricing-name">Starter</h4>
+                    <div class="pricing-price">$0<span>/mo</span></div>
+                    <p class="pricing-description">Perfect for side projects</p>
+                    <ul class="pricing-features">
+                        <li><span class="check">+</span> 3 Projects</li>
+                        <li><span class="check">+</span> 1GB Storage</li>
+                        <li><span class="check">+</span> Community Support</li>
+                    </ul>
+                    <a href="#" class="btn btn-ghost pricing-cta">Get Started</a>
+                </div>
+                <div class="pricing-card featured">
+                    <h4 class="pricing-name">Pro</h4>
+                    <div class="pricing-price">$29<span>/mo</span></div>
+                    <p class="pricing-description">For growing teams</p>
+                    <ul class="pricing-features">
+                        <li><span class="check">+</span> Unlimited Projects</li>
+                        <li><span class="check">+</span> 100GB Storage</li>
+                        <li><span class="check">+</span> Priority Support</li>
+                        <li><span class="check">+</span> Advanced Analytics</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary pricing-cta">Start Free Trial</a>
+                </div>
+                <div class="pricing-card">
+                    <h4 class="pricing-name">Enterprise</h4>
+                    <div class="pricing-price">$99<span>/mo</span></div>
+                    <p class="pricing-description">For large organizations</p>
+                    <ul class="pricing-features">
+                        <li><span class="check">+</span> Everything in Pro</li>
+                        <li><span class="check">+</span> Unlimited Storage</li>
+                        <li><span class="check">+</span> Dedicated Support</li>
+                        <li><span class="check">+</span> Custom SLA</li>
+                    </ul>
+                    <a href="#" class="btn btn-ghost pricing-cta">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         CTA
+         =========================================== -->
+    <section class="section">
+        <div class="container">
+            <div class="cta-section">
+                <h2>Ready to Go Dark?</h2>
+                <p>Join thousands of developers building beautiful dark-mode applications.</p>
+                <a href="#" class="btn btn-primary btn-lg">Start Building Today</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         FOOTER
+         =========================================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">NexGen</div>
+                <ul class="footer-links">
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Terms</a></li>
+                    <li><a href="#">Security</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+                <p class="footer-copy">&copy; 2024 NexGen. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

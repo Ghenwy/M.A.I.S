@@ -17,13 +17,15 @@ const colors = {
   green: '\x1b[32m',
   red: '\x1b[31m',
   yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
+  cyan: '\x1b[36m',
+  blue: '\x1b[34m'
 };
 
-let passed = 0, failed = 0, warnings = 0;
+let passed = 0, failed = 0, warnings = 0, skipped = 0;
 function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
 function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
 function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+function skip(msg) { skipped++; console.log(`${colors.blue}[SKIP]${colors.reset} ${msg}`); }
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 
@@ -202,7 +204,7 @@ try {
       if (fs.existsSync(prePushPath)) {
         pass('Git pre-push hook installed');
       } else {
-        warn('Git pre-push hook not installed');
+        skip('Git pre-push hook not installed (optional)');
       }
     }
   } else {
@@ -292,6 +294,7 @@ console.log('========================================');
 console.log(`  Passed:   ${passed}`);
 console.log(`  Failed:   ${failed}`);
 console.log(`  Warnings: ${warnings}`);
+console.log(`  Skipped:  ${skipped}`);
 
 if (failed === 0) {
   console.log(colors.green + '\n[SUCCESS] All integration tests passed!' + colors.reset);
