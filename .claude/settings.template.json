@@ -1,119 +1,152 @@
 {
-    "env": {
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.6",
-        "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
-        "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
-        "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
-        "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
-        "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
-        "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",
-        "USE_BUILTIN_RIPGREP": "1",
-        "BASH_DEFAULT_TIMEOUT_MS": "60000",
-        "BASH_MAX_TIMEOUT_MS": "600000",
-        "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
-        "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
-    },
-    "permissions": {
-        "allow": [
-            "Bash(node:*)",
-            "Bash(npx:*)",
-            "Bash(claude:*)",
-            "Bash(git:*)",
-            "Bash(npm:*)",
-            "Bash(rg:*)",
-            "mcp__desktopCommander__*",
-            "mcp__playwright__*",
-            "WebSearch"
-        ],
-        "defaultMode": "default"
-    },
-    "model": "glm-4.7",
-    "hooks": {
-        "SessionStart": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "MAIS+ FRAMEWORK - MANDATORY SESSION START PREFLIGHT\n\n=== STEP 1: READ SOURCE OF TRUTH ===\nRead: .claude/CLAUDE.md (SOT - Source of Truth)\nThis is CRITICAL - all framework operations depend on this file.\n\n=== STEP 2: READ PREFLIGHT PLAYBOOK ===\nRead and EXECUTE: .claude/core/playBook/agentsPreflight.md\n\n=== STEP 3: EXECUTE PREFLIGHT SCRIPTS ===\nRun these validation scripts:\n1. node .claude/core/scripts/preflight/ucp.js --print\n2. node .claude/core/scripts/preflight/mws.js --status\n3. node .claude/core/scripts/preflight/memory-check.js\n\n=== STEP 4: GENERATE CERTIFICATE ===\nnode .claude/core/scripts/preflight/preflight-cert.js \"main_session\" --scope \"session-start\"\n\n=== STEP 5: PRINT COMPLETION ===\nAfter ALL steps completed, print:\n\"**MAIS+ Session Preflight Complete**\n**Framework v9.9.1 | SOT Loaded | Memory Validated**\n\"\nDO NOT proceed with user tasks until ALL preflight steps are done."
-                    }
-                ]
-            }
-        ],
-        "PreToolUse": [],
-        "PostToolUse": [],
-        "PostToolUseFailure": [],
-        "Notification": [],
-        "UserPromptSubmit": [],
-        "SubagentStart": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "MAIS+ SUBAGENT PREFLIGHT (mandatory before any action):\n\nCRITICAL: Read SOT first - .claude/CLAUDE.md\n\nThen read and execute: .claude/core/playBook/agentsPreflight.md\n\n1. Read cleanCode rules: .claude/core/cleanCode/general.yaml\n2. Read 3 Memory files in .claude/Memory/\n3. Run: node .claude/core/scripts/preflight/ucp.js --print\n4. Generate cert: node .claude/core/scripts/preflight/preflight-cert.js \"<YOUR_AGENT_NAME>\" --scope \"<YOUR_SCOPE>\"\n5. Temp files MUST go to: .claude/Framework/temp/agents/\n6. Print: '**Validations Completed - Mais+ Agent Starting...**'\n\nThen proceed with your agent protocol."
-                    }
-                ]
-            }
-        ],
-        "TaskCompleted": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "SESSION MEMORY ANALYSIS - Ejecutar al completar tarea:\n\n1. DETECTAR sesion JSONL actual:\n   - Usar variable: $CLAUDE_SESSION_FILE (si disponible)\n   - O buscar en: ~/.claude/projects/<project-slug>/\n   - El archivo JSONL mas reciente es la sesion activa\n\n2. ANALIZAR sesion:\n   node .claude/core/scripts/operativa/session-analyzer.js \"<ruta_jsonl_detectada>\"\n\n3. LEER output en: .claude/Framework/temp/agents/session-analysis-*.json\n\n4. CATEGORIZAR findings (solo confidence >= 0.7):\n   - frameworkMemory (K-XXXXXX): knowledge\n   - maisMemory positive (P-XXXXXX): exito\n   - maisMemory negative (N-XXXXXX): error\n\n5. ESCRIBIR con memory-bank-writer.js usando flags --framework o --mais\n\n6. CONFIRMAR: Imprimir 'Session Memory Analysis Complete'\n\nNOTA: Rutas relativas al proyecto. Ignorar ruido y duplicados."
-                    }
-                ]
-            }
-        ],
-        "PreCompact": [],
-        "Stop": [],
-        "SubagentStop": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "MEMORY SAVE - OBLIGATORIO antes de parar:\n\nEjecuta este comando con TUS valores reales (no ejemplos):\n\nnode .claude/core/scripts/operativa/memory-bank-writer.js \"TU_AGENT_NAME\" \"TU_SCOPE\" \"status:ok|warn|fail\" \"TUS_REFS\" \"TU_RESUMEN\"\n\nDonde:\n- TU_AGENT_NAME = tu identificador de agente (ej: mais_ui_ux_visual)\n- TU_SCOPE = contexto en que trabajaste (ej: ui/audit, backend/api)\n- status = ok/warn/fail segun resultado\n- TUS_REFS = archivos generados separados por coma (o vacio)\n- TU_RESUMEN = que lograste en una frase\n\nDESPUES de ejecutar, imprime: 'Memory Saved'\nNO pares hasta completar este paso."
-                    }
-                ]
-            }
-        ],
-        "SessionEnd": []
-    },
-    "statusLine": {
-        "type": "command",
-        "command": "node .claude/core/scripts/operativa/status-line.js"
-    },
-    "enabledPlugins": {},
-    "outputStyle": "mais-montse",
-    "spinnerTipsEnabled": true,
-    "alwaysThinkingEnabled": true,
-    "autoUpdatesChannel": "stable",
-    "minimumVersion": "2.1.0",
-    "prefersReducedMotion": true,
-    "_mais_metadata": {
-        "framework_version": "9.9.1",
-        "preflight_scripts": [
-            ".claude/core/scripts/preflight/ucp.js",
-            ".claude/core/scripts/preflight/mws.js",
-            ".claude/core/scripts/preflight/memory-check.js",
-            ".claude/core/scripts/preflight/preflight-cert.js",
-            ".claude/core/scripts/preflight/temp-enforcer.js",
-            ".claude/core/scripts/preflight/preflight-escalate.js"
-        ],
-        "sot_path": ".claude/CLAUDE.md",
-        "preflight_playbook": ".claude/core/playBook/agentsPreflight.md",
-        "memory_dir": ".claude/Memory/",
-        "temp_dir": ".claude/Framework/temp/agents/",
-        "features": {
-            "universal_context_provider": "GC2 - Auto-detects project type and name",
-            "memory_warmup_service": "GC3 - Validates and warms up Memory system",
-            "preflight_certificate": "MR1 - Audit trail for preflight completion",
-            "temp_file_enforcer": "MR3 - Enforces temp file location",
-            "memory_health_check": "MR5 - CLI to validate Memory health",
-            "preflight_escalation": "MR6 - Escalation on preflight skip/fail"
-        }
+  "env": {
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.6",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
+    "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+    "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "80",
+    "USE_BUILTIN_RIPGREP": "1",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000",
+    "ENABLE_TOOL_SEARCH": "auto:5",
+    "BASH_DEFAULT_TIMEOUT_MS": "60000",
+    "BASH_MAX_TIMEOUT_MS": "600000",
+    "BASH_MAX_OUTPUT_LENGTH": "12000",
+    "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
+    "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(npx:*)",
+      "Bash(claude:*)",
+      "Bash(git:*)",
+      "Bash(npm:*)",
+      "Bash(rg:*)",
+      "mcp__desktopCommander__*",
+      "mcp__playwright__*",
+      "WebSearch"
+    ],
+    "defaultMode": "default"
+  },
+  "model": "glm-4.7",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/context/cascade-hook.js session_start"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/toon/toon-sync.js"
+          },
+          {
+            "type": "prompt",
+            "prompt": "MAIS+ FRAMEWORK - MANDATORY SESSION START PREFLIGHT\n\n=== STEP 1: READ SOURCE OF TRUTH ===\nRead: .claude/CLAUDE.md (SOT - Source of Truth)\nThis is CRITICAL - all framework operations depend on this file.\n\n=== STEP 2: READ PREFLIGHT PLAYBOOK ===\nRead and EXECUTE: .claude/core/playBook/agentsPreflight.md\n\n=== STEP 3: EXECUTE PREFLIGHT SCRIPTS ===\nRun these validation scripts:\n1. node .claude/core/scripts/preflight/ucp.js --print\n2. node .claude/core/scripts/preflight/mws.js --status\n3. node .claude/core/scripts/preflight/memory-check.js\n\n=== STEP 4: GENERATE CERTIFICATE ===\nnode .claude/core/scripts/preflight/preflight-cert.js \"main_session\" --scope \"session-start\"\n\n=== STEP 5: PRINT COMPLETION ===\nAfter ALL steps completed, print:\n\"**MAIS+ Session Preflight Complete**\n**Framework v9.9.1 | SOT Loaded | Memory Validated | TOON Synced**\n\"\nDO NOT proceed with user tasks until ALL preflight steps are done."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [],
+    "PostToolUse": [],
+    "PostToolUseFailure": [],
+    "Notification": [],
+    "UserPromptSubmit": [],
+    "SubagentStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/toon/toon-sync.js"
+          },
+          {
+            "type": "prompt",
+            "prompt": "MAIS+ SUBAGENT PREFLIGHT (mandatory before any action):\n\nCRITICAL: Read SOT first - .claude/CLAUDE.md\n\nThen read and execute: .claude/core/playBook/agentsPreflight.md\n\n1. Read cleanCode rules: .claude/core/cleanCode/general.yaml\n2. Read 3 Memory files in .claude/Memory/\n3. Run: node .claude/core/scripts/preflight/ucp.js --print\n4. Generate cert: node .claude/core/scripts/preflight/preflight-cert.js \"<YOUR_AGENT_NAME>\" --scope \"<YOUR_SCOPE>\"\n5. Temp files MUST go to: .claude/Framework/temp/agents/\n6. Print: '**Validations Completed - Mais+ Agent Starting...**'\n\nThen proceed with your agent protocol."
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "SESSION MEMORY ANALYSIS - Ejecutar al completar tarea:\n\n1. DETECTAR sesion JSONL actual:\n   - Usar variable: $CLAUDE_SESSION_FILE (si disponible)\n   - O buscar en: ~/.claude/projects/<project-slug>/\n   - El archivo JSONL mas reciente es la sesion activa\n\n2. ANALIZAR sesion:\n   node .claude/core/scripts/operativa/session-analyzer.js \"<ruta_jsonl_detectada>\"\n\n3. LEER output en: .claude/Framework/temp/agents/session-analysis-*.json\n\n4. CATEGORIZAR findings (solo confidence >= 0.7):\n   - frameworkMemory (K-XXXXXX): knowledge\n   - maisMemory positive (P-XXXXXX): exito\n   - maisMemory negative (N-XXXXXX): error\n\n5. ESCRIBIR con memory-bank-writer.js usando flags --framework o --mais\n\n6. CONFIRMAR: Imprimir 'Session Memory Analysis Complete'\n\nNOTA: Rutas relativas al proyecto. Ignorar ruido y duplicados."
+          }
+        ]
+      }
+    ],
+    "PreCompact": [],
+    "Stop": [],
+    "SubagentStop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
+          },
+          {
+            "type": "prompt",
+            "prompt": "MEMORY SAVE - OBLIGATORIO antes de parar:\n\nEjecuta este comando con TUS valores reales (no ejemplos):\n\nnode .claude/core/scripts/operativa/memory-bank-writer.js \"TU_AGENT_NAME\" \"TU_SCOPE\" \"status:ok|warn|fail\" \"TUS_REFS\" \"TU_RESUMEN\"\n\nDonde:\n- TU_AGENT_NAME = tu identificador de agente (ej: mais_ui_ux_visual)\n- TU_SCOPE = contexto en que trabajaste (ej: ui/audit, backend/api)\n- status = ok/warn/fail segun resultado\n- TUS_REFS = archivos generados separados por coma (o vacio)\n- TU_RESUMEN = que lograste en una frase\n\nDESPUES de ejecutar, imprime: 'Memory Saved'\nNO pares hasta completar este paso."
+          }
+        ]
+      }
+    ],
+    "SessionEnd": []
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node .claude/core/scripts/operativa/status-line.js"
+  },
+  "enabledPlugins": {},
+  "outputStyle": "mais-montse",
+  "spinnerTipsEnabled": true,
+  "availableModels": [
+    "glm-4.6",
+    "glm-4.7",
+    "glm-5"
+  ],
+  "showTurnDuration": true,
+  "alwaysThinkingEnabled": true,
+  "autoUpdatesChannel": "stable",
+  "minimumVersion": "2.1.0",
+  "prefersReducedMotion": true,
+  "_mais_metadata": {
+    "framework_version": "9.9.1",
+    "preflight_scripts": [
+      ".claude/core/scripts/preflight/ucp.js",
+      ".claude/core/scripts/preflight/mws.js",
+      ".claude/core/scripts/preflight/memory-check.js",
+      ".claude/core/scripts/preflight/preflight-cert.js",
+      ".claude/core/scripts/preflight/temp-enforcer.js",
+      ".claude/core/scripts/preflight/preflight-escalate.js"
+    ],
+    "toon_sync_script": ".claude/core/scripts/toon/toon-sync.js",
+    "sot_path": ".claude/CLAUDE.md",
+    "preflight_playbook": ".claude/core/playBook/agentsPreflight.md",
+    "memory_dir": ".claude/Memory/",
+    "temp_dir": ".claude/Framework/temp/agents/",
+    "features": {
+      "universal_context_provider": "GC2 - Auto-detects project type and name",
+      "memory_warmup_service": "GC3 - Validates and warms up Memory system",
+      "preflight_certificate": "MR1 - Audit trail for preflight completion",
+      "temp_file_enforcer": "MR3 - Enforces temp file location",
+      "memory_health_check": "MR5 - CLI to validate Memory health",
+      "preflight_escalation": "MR6 - Escalation on preflight skip/fail",
+      "toon_sync": "Token optimization - Auto-converts JSON to TOON for LLM context",
+      "cascade_v2": "Context retrieval with scenario detection - v2.0"
     }
+  }
 }
