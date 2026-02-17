@@ -1,15 +1,42 @@
 #!/usr/bin/env node
 /**
- * MAIS+ Framework - Test Report Generator
+ * MAIS+ Framework - Test Report Generator v2.0
  *
- * Genera reportes HTML visuales a partir de resultados de tests.
+ * Genera reportes HTML visuales con suites colapsables y animaciones.
  *
  * @created 2026-02-17
+ * @updated 2026-02-17 - v2.0: Collapsible suites with animations
  * @author Montse MAIS+ Agent
  */
 
 const fs = require('fs');
 const path = require('path');
+
+/**
+ * Parse individual tests from output
+ */
+function parseIndividualTests(output) {
+  if (!output) return [];
+
+  const tests = [];
+  const lines = output.split('\n');
+
+  // Strip ANSI escape codes
+  const stripANSI = (str) => str.replace(/\x1b\[[0-9;]*m/g, '');
+
+  for (const line of lines) {
+    // Match [PASS], [FAIL], [WARN], [SKIP] patterns
+    const match = line.match(/\[(PASS|FAIL|WARN|SKIP)\]\s*(.+)/i);
+    if (match) {
+      tests.push({
+        status: match[1].toUpperCase(),
+        message: stripANSI(match[2].trim())
+      });
+    }
+  }
+
+  return tests;
+}
 
 /**
  * Generate HTML report from test results
@@ -35,12 +62,65 @@ function generateHTMLReport(results, outputPath) {
   // Duration
   const totalDuration = Object.values(results.suites).reduce((sum, s) => sum + (s.duration || 0), 0);
 
+  // Generate suite cards with individual tests
+  const suiteCards = Object.entries(results.suites).map(([key, suite]) => {
+    const individualTests = parseIndividualTests(suite.output);
+    const hasTests = individualTests.length > 0;
+
+    return `
+    <div class="suite-card ${suite.status}" data-suite="${key}">
+      <div class="suite-header" onclick="toggleSuite('${key}')">
+        <div class="suite-info">
+          <div class="suite-title">
+            <span class="expand-icon">
+              <svg width="12" height="12" viewBox="0 0 12 12">
+                <path d="M4 2L8 6L4 10" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+            </span>
+            <span class="suite-name">${suite.name}</span>
+            <span class="critical-badge ${suite.critical ? 'yes' : 'no'}">${suite.critical ? 'CRITICAL' : 'optional'}</span>
+          </div>
+          <div class="suite-path">${suite.path}</div>
+        </div>
+        <div class="suite-meta">
+          <span class="status-badge ${suite.status}">
+            ${suite.status === 'pass' ? 'PASS' : (suite.status === 'skip' ? 'SKIP' : 'FAIL')}
+          </span>
+          <div class="test-stats">
+            <span class="stat-pass"><span class="stat-icon">&#10003;</span> ${suite.passedTests || 0}</span>
+            ${suite.failedTests > 0 ? `<span class="stat-fail"><span class="stat-icon">&#10007;</span> ${suite.failedTests}</span>` : ''}
+            ${suite.warnings > 0 ? `<span class="stat-warn"><span class="stat-icon">&#9888;</span> ${suite.warnings}</span>` : ''}
+          </div>
+          <span class="duration">${suite.duration ? suite.duration + 'ms' : '-'}</span>
+        </div>
+      </div>
+      <div class="suite-content" id="content-${key}">
+        <div class="tests-container">
+          ${hasTests ? `
+            <div class="tests-list">
+              ${individualTests.map(t => `
+                <div class="test-item ${t.status.toLowerCase()}">
+                  <span class="test-status">${t.status}</span>
+                  <span class="test-message">${escapeHtml(t.message)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="no-tests">
+              <span>No individual test details available</span>
+            </div>
+          `}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAIS+ Framework - Test Report</title>
+  <title>MAIS+ Framework - Test Report v2.0</title>
   <style>
     :root {
       --mais-navy: #0B0B45;
@@ -52,6 +132,10 @@ function generateHTMLReport(results, outputPath) {
       --mais-gray: #6B7280;
       --mais-light: #F3F4F6;
       --mais-dark: #1F2937;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
     }
 
     * {
@@ -75,11 +159,17 @@ function generateHTMLReport(results, outputPath) {
 
     /* Header */
     .header {
-      background: rgba(255,255,255,0.95);
-      border-radius: 16px;
-      padding: 30px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      background: rgba(255,255,255,0.98);
+      border-radius: 20px;
+      padding: 35px;
+      margin-bottom: 25px;
+      box-shadow: var(--shadow-xl);
+      animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .header-top {
@@ -90,13 +180,29 @@ function generateHTMLReport(results, outputPath) {
     }
 
     .logo {
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 700;
       color: var(--mais-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .logo span {
       color: var(--mais-blue);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--mais-blue), var(--mais-purple));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
     }
 
     .timestamp {
@@ -106,8 +212,8 @@ function generateHTMLReport(results, outputPath) {
     }
 
     .header-title {
-      font-size: 32px;
-      font-weight: 600;
+      font-size: 36px;
+      font-weight: 700;
       color: var(--mais-dark);
       margin-bottom: 10px;
     }
@@ -119,12 +225,22 @@ function generateHTMLReport(results, outputPath) {
 
     /* Status Banner */
     .status-banner {
-      padding: 15px 25px;
-      border-radius: 12px;
+      padding: 18px 30px;
+      border-radius: 14px;
       font-size: 18px;
       font-weight: 600;
       text-align: center;
-      margin-top: 20px;
+      margin-top: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
     }
 
     .status-banner.success {
@@ -142,31 +258,51 @@ function generateHTMLReport(results, outputPath) {
       color: white;
     }
 
+    .status-banner .icon {
+      font-size: 24px;
+    }
+
     /* Metrics Grid */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
     }
 
     .metric-card {
-      background: rgba(255,255,255,0.95);
-      border-radius: 12px;
-      padding: 20px;
+      background: rgba(255,255,255,0.98);
+      border-radius: 16px;
+      padding: 25px;
       text-align: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      transition: transform 0.2s;
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.5s ease-out;
+      animation-fill-mode: both;
+    }
+
+    .metric-card:nth-child(1) { animation-delay: 0.1s; }
+    .metric-card:nth-child(2) { animation-delay: 0.15s; }
+    .metric-card:nth-child(3) { animation-delay: 0.2s; }
+    .metric-card:nth-child(4) { animation-delay: 0.25s; }
+    .metric-card:nth-child(5) { animation-delay: 0.3s; }
+    .metric-card:nth-child(6) { animation-delay: 0.35s; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .metric-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: var(--shadow-lg);
     }
 
     .metric-value {
-      font-size: 36px;
+      font-size: 42px;
       font-weight: 700;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
+      line-height: 1;
     }
 
     .metric-value.green { color: var(--mais-green); }
@@ -177,36 +313,41 @@ function generateHTMLReport(results, outputPath) {
 
     .metric-label {
       color: var(--mais-gray);
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 1.5px;
+      font-weight: 600;
     }
 
     .metric-sublabel {
       color: var(--mais-gray);
       font-size: 12px;
-      margin-top: 5px;
+      margin-top: 6px;
+      opacity: 0.8;
     }
 
     /* Progress Bar */
     .progress-container {
-      background: rgba(255,255,255,0.95);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      background: rgba(255,255,255,0.98);
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: var(--shadow-md);
+      animation: fadeInUp 0.5s ease-out 0.4s;
+      animation-fill-mode: both;
     }
 
     .progress-title {
       font-weight: 600;
-      margin-bottom: 15px;
+      margin-bottom: 18px;
       color: var(--mais-dark);
+      font-size: 16px;
     }
 
     .progress-bar {
-      height: 30px;
+      height: 36px;
       background: #E5E7EB;
-      border-radius: 15px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
     }
@@ -216,144 +357,342 @@ function generateHTMLReport(results, outputPath) {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: white;
-      transition: width 0.5s ease;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .progress-passed { background: var(--mais-green); }
-    .progress-failed { background: var(--mais-red); }
-    .progress-skipped { background: var(--mais-yellow); }
+    .progress-passed { background: linear-gradient(90deg, var(--mais-green), #059669); }
+    .progress-failed { background: linear-gradient(90deg, var(--mais-red), #DC2626); }
+    .progress-skipped { background: linear-gradient(90deg, var(--mais-yellow), #D97706); }
 
     .progress-legend {
       display: flex;
       justify-content: center;
-      gap: 30px;
-      margin-top: 15px;
+      gap: 40px;
+      margin-top: 18px;
     }
 
     .legend-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-size: 14px;
       color: var(--mais-gray);
     }
 
     .legend-dot {
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
+      box-shadow: var(--shadow-sm);
     }
 
-    /* Suites Table */
+    /* Suites Section */
     .suites-section {
-      background: rgba(255,255,255,0.95);
-      border-radius: 16px;
-      padding: 25px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      background: rgba(255,255,255,0.98);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeInUp 0.5s ease-out 0.5s;
+      animation-fill-mode: both;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
     }
 
     .section-title {
-      font-size: 20px;
-      font-weight: 600;
-      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: 700;
       color: var(--mais-dark);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .section-title .badge {
-      font-size: 12px;
-      padding: 4px 10px;
+      font-size: 13px;
+      padding: 6px 14px;
       border-radius: 20px;
+      background: linear-gradient(135deg, var(--mais-blue), var(--mais-purple));
+      color: white;
+      font-weight: 600;
+    }
+
+    .expand-all-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: var(--mais-light);
+      color: var(--mais-gray);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .expand-all-btn:hover {
       background: var(--mais-blue);
       color: white;
     }
 
-    .suites-table {
-      width: 100%;
-      border-collapse: collapse;
+    /* Suite Cards */
+    .suite-card {
+      background: white;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left: 4px solid transparent;
     }
 
-    .suites-table th {
-      text-align: left;
-      padding: 12px 15px;
+    .suite-card.pass { border-left-color: var(--mais-green); }
+    .suite-card.fail { border-left-color: var(--mais-red); }
+    .suite-card.skip { border-left-color: var(--mais-yellow); }
+
+    .suite-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateX(4px);
+    }
+
+    .suite-card.expanded {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .suite-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      user-select: none;
+    }
+
+    .suite-header:hover {
+      background: #F9FAFB;
+    }
+
+    .suite-info {
+      flex: 1;
+    }
+
+    .suite-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .expand-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
       background: var(--mais-light);
       color: var(--mais-gray);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      border-bottom: 2px solid #E5E7EB;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .suites-table td {
-      padding: 15px;
-      border-bottom: 1px solid #E5E7EB;
-    }
-
-    .suites-table tr:hover {
-      background: #F9FAFB;
+    .suite-card.expanded .expand-icon {
+      transform: rotate(90deg);
+      background: var(--mais-blue);
+      color: white;
     }
 
     .suite-name {
       font-weight: 600;
+      font-size: 15px;
       color: var(--mais-dark);
+    }
+
+    .critical-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .critical-badge.yes {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+    .critical-badge.no {
+      background: #E5E7EB;
+      color: #6B7280;
     }
 
     .suite-path {
       font-size: 12px;
       color: var(--mais-gray);
-      font-family: monospace;
+      font-family: 'Consolas', 'Monaco', monospace;
+      margin-left: 36px;
+    }
+
+    .suite-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
       font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge.pass {
+      background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+      color: #059669;
+    }
+    .status-badge.fail {
+      background: linear-gradient(135deg, #FEE2E2, #FECACA);
+      color: #DC2626;
+    }
+    .status-badge.skip {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      color: #D97706;
+    }
+
+    .test-stats {
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
       font-weight: 600;
     }
 
-    .status-badge.pass { background: #D1FAE5; color: #059669; }
-    .status-badge.fail { background: #FEE2E2; color: #DC2626; }
-    .status-badge.skip { background: #FEF3C7; color: #D97706; }
+    .stat-pass { color: var(--mais-green); }
+    .stat-fail { color: var(--mais-red); }
+    .stat-warn { color: var(--mais-yellow); }
 
-    .critical-badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
+    .stat-icon {
+      font-size: 11px;
     }
-
-    .critical-badge.yes { background: #FEE2E2; color: #DC2626; }
-    .critical-badge.no { background: #E5E7EB; color: #6B7280; }
-
-    .test-counts {
-      display: flex;
-      gap: 15px;
-      font-size: 13px;
-    }
-
-    .count-pass { color: var(--mais-green); }
-    .count-fail { color: var(--mais-red); }
-    .count-warn { color: var(--mais-yellow); }
 
     .duration {
-      font-family: monospace;
+      font-family: 'Consolas', 'Monaco', monospace;
       color: var(--mais-gray);
+      font-size: 13px;
+      min-width: 60px;
+      text-align: right;
+    }
+
+    /* Suite Content (Collapsible) */
+    .suite-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 0.3s ease,
+                  opacity 0.3s ease;
+      opacity: 0;
+      background: #FAFBFC;
+    }
+
+    .suite-card.expanded .suite-content {
+      max-height: 2000px;
+      opacity: 1;
+    }
+
+    .tests-container {
+      padding: 0 22px 20px 22px;
+    }
+
+    .suite-card.expanded .tests-container {
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .tests-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .test-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      animation: fadeInLeft 0.3s ease-out;
+      animation-fill-mode: both;
+    }
+
+    .test-item:nth-child(odd) { background: white; }
+    .test-item:nth-child(even) { background: #F9FAFB; }
+
+    .test-item:hover {
+      transform: translateX(4px);
+    }
+
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .test-item.pass { border-left: 3px solid var(--mais-green); }
+    .test-item.fail { border-left: 3px solid var(--mais-red); }
+    .test-item.warn { border-left: 3px solid var(--mais-yellow); }
+    .test-item.skip { border-left: 3px solid var(--mais-gray); }
+
+    .test-status {
+      font-weight: 700;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .test-item.pass .test-status {
+      background: #D1FAE5;
+      color: #059669;
+    }
+    .test-item.fail .test-status {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+    .test-item.warn .test-status {
+      background: #FEF3C7;
+      color: #D97706;
+    }
+    .test-item.skip .test-status {
+      background: #E5E7EB;
+      color: #6B7280;
+    }
+
+    .test-message {
+      color: var(--mais-dark);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .no-tests {
+      padding: 30px;
+      text-align: center;
+      color: var(--mais-gray);
+      font-style: italic;
     }
 
     /* Footer */
     .footer {
       text-align: center;
-      padding: 30px;
+      padding: 40px 20px;
       color: rgba(255,255,255,0.6);
       font-size: 14px;
     }
@@ -361,21 +700,43 @@ function generateHTMLReport(results, outputPath) {
     .footer a {
       color: var(--mais-blue);
       text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer a:hover {
+      color: white;
     }
 
     /* Responsive */
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
+      .suite-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .suite-meta {
+        width: 100%;
+        justify-content: space-between;
+      }
+
       .metrics-grid {
         grid-template-columns: repeat(2, 1fr);
       }
+    }
 
-      .suites-table {
-        font-size: 14px;
+    @media (max-width: 600px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
       }
 
-      .suites-table th:nth-child(4),
-      .suites-table td:nth-child(4) {
-        display: none;
+      .progress-legend {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .test-stats {
+        flex-wrap: wrap;
       }
     }
   </style>
@@ -385,7 +746,10 @@ function generateHTMLReport(results, outputPath) {
     <!-- Header -->
     <div class="header">
       <div class="header-top">
-        <div class="logo">MAIS<span>+</span> Framework</div>
+        <div class="logo">
+          <div class="logo-icon">M+</div>
+          <div>MAIS<span>+</span> Framework</div>
+        </div>
         <div class="timestamp">
           <div>${date}</div>
           <div>${time} UTC</div>
@@ -395,7 +759,8 @@ function generateHTMLReport(results, outputPath) {
       <div class="header-subtitle">Comprehensive test suite results for MAIS+ Framework v9.9.1</div>
 
       <div class="status-banner ${results.failed === 0 ? 'success' : (results.passed > results.failed ? 'partial' : 'failure')}">
-        ${results.failed === 0 ? 'ALL TESTS PASSED' : `${results.failed} SUITE(S) FAILED`}
+        <span class="icon">${results.failed === 0 ? '&#10003;' : '&#10007;'}</span>
+        <span>${results.failed === 0 ? 'ALL TESTS PASSED' : `${results.failed} SUITE(S) FAILED`}</span>
       </div>
     </div>
 
@@ -453,64 +818,97 @@ function generateHTMLReport(results, outputPath) {
       </div>
     </div>
 
-    <!-- Suites Table -->
+    <!-- Suites Section -->
     <div class="suites-section">
-      <div class="section-title">
-        Test Suites Detail
-        <span class="badge">${results.total} suites</span>
+      <div class="section-header">
+        <div class="section-title">
+          Test Suites Detail
+          <span class="badge">${results.total} suites</span>
+        </div>
+        <button class="expand-all-btn" onclick="toggleAll()">
+          Expand All
+        </button>
       </div>
-      <table class="suites-table">
-        <thead>
-          <tr>
-            <th>Suite</th>
-            <th>Status</th>
-            <th>Tests</th>
-            <th>Duration</th>
-            <th>Critical</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${Object.entries(results.suites).map(([key, suite]) => `
-          <tr>
-            <td>
-              <div class="suite-name">${suite.name}</div>
-              <div class="suite-path">${suite.path}</div>
-            </td>
-            <td>
-              <span class="status-badge ${suite.status}">
-                ${suite.status === 'pass' ? 'PASS' : (suite.status === 'skip' ? 'SKIP' : 'FAIL')}
-              </span>
-            </td>
-            <td>
-              <div class="test-counts">
-                <span class="count-pass">${suite.passedTests || '-'} passed</span>
-                ${suite.failedTests > 0 ? `<span class="count-fail">${suite.failedTests} failed</span>` : ''}
-                ${suite.warnings > 0 ? `<span class="count-warn">${suite.warnings} warn</span>` : ''}
-              </div>
-            </td>
-            <td>
-              <span class="duration">${suite.duration ? suite.duration + 'ms' : '-'}</span>
-            </td>
-            <td>
-              <span class="critical-badge ${suite.critical ? 'yes' : 'no'}">${suite.critical ? 'YES' : 'no'}</span>
-            </td>
-          </tr>
-          `).join('')}
-        </tbody>
-      </table>
+
+      <div class="suites-list">
+        ${suiteCards}
+      </div>
     </div>
 
     <!-- Footer -->
     <div class="footer">
-      <p>Generated by <a href="#">MAIS+ Test Runner</a> v2.1</p>
+      <p>Generated by <a href="#">MAIS+ Test Runner</a> v2.0</p>
       <p>Framework v9.9.1 | ${date}</p>
     </div>
   </div>
+
+  <script>
+    // Toggle individual suite
+    function toggleSuite(key) {
+      const card = document.querySelector('[data-suite="' + key + '"]');
+      if (card) {
+        card.classList.toggle('expanded');
+      }
+    }
+
+    // Toggle all suites
+    let allExpanded = false;
+    function toggleAll() {
+      const cards = document.querySelectorAll('.suite-card');
+      const btn = document.querySelector('.expand-all-btn');
+
+      allExpanded = !allExpanded;
+
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          if (allExpanded) {
+            card.classList.add('expanded');
+          } else {
+            card.classList.remove('expanded');
+          }
+        }, index * 50); // Stagger animation
+      });
+
+      btn.textContent = allExpanded ? 'Collapse All' : 'Expand All';
+    }
+
+    // Add stagger animation delay to test items
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.suite-card').forEach((card, index) => {
+        card.style.animationDelay = (index * 0.05) + 's';
+      });
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.suite-card.expanded').forEach(card => {
+          card.classList.remove('expanded');
+        });
+        allExpanded = false;
+        document.querySelector('.expand-all-btn').textContent = 'Expand All';
+      }
+    });
+  </script>
 </body>
 </html>`;
 
   fs.writeFileSync(outputPath, html);
   return outputPath;
+}
+
+/**
+ * Escape HTML entities
+ */
+function escapeHtml(text) {
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return text.replace(/[&<>"']/g, m => map[m]);
 }
 
 /**
@@ -549,4 +947,4 @@ function parseTestOutput(output) {
   return result;
 }
 
-module.exports = { generateHTMLReport, parseTestOutput };
+module.exports = { generateHTMLReport, parseTestOutput, parseIndividualTests };
