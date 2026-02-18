@@ -88,7 +88,23 @@
         ]
       }
     ],
-    "PreCompact": [],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Extract patterns before context compaction",
+            "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Update executor_memory with session patterns",
+            "command": "node .claude/core/scripts/learning/memory-sync.js --auto"
+          }
+        ]
+      }
+    ],
     "Stop": [],
     "SubagentStop": [
       {
@@ -105,7 +121,33 @@
         ]
       }
     ],
-    "SessionEnd": []
+    "SessionEnd": [
+      {
+        "matcher": "clear|logout",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "C2: Compactar deltas de memoria si aplica",
+            "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
+          },
+          {
+            "type": "command",
+            "comment": "C3: Rebuild TF-IDF index para mantener busqueda actualizada",
+            "command": "node .claude/core/scripts/context/tfidf-search.js --index"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Self-correction metrics dashboard",
+            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Check alert thresholds",
+            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
+          }
+        ]
+      }
+    ]
   },
   "statusLine": {
     "type": "command",
@@ -125,7 +167,7 @@
   "minimumVersion": "2.1.0",
   "prefersReducedMotion": true,
   "_mais_metadata": {
-    "framework_version": "9.9.1",
+    "framework_version": "10.0.0",
     "preflight_scripts": [
       ".claude/core/scripts/preflight/ucp.js",
       ".claude/core/scripts/preflight/mws.js",
@@ -147,7 +189,18 @@
       "memory_health_check": "MR5 - CLI to validate Memory health",
       "preflight_escalation": "MR6 - Escalation on preflight skip/fail",
       "toon_sync": "Token optimization - Auto-converts JSON to TOON for LLM context",
-      "cascade_v2": "Context retrieval with scenario detection - v2.0"
+      "cascade_v2": "Context retrieval with scenario detection - v2.0",
+      "context_compression": "RESEARCH-04 C1 - Sliding window memory compression",
+      "incremental_memory": "RESEARCH-04 C2 - JSONL delta-based memory updates with auto-compact",
+      "tfidf_search": "RESEARCH-04 C3 - Zero-dependency TF-IDF search for memory entries",
+      "self_correction_engine": "RESEARCH-06 GAP-007 - SC0-SC9 protocol for automatic error detection and fixing",
+      "error_classifier": "RESEARCH-06 GAP-006 - Centralized error taxonomy with 11 types and 4 severity levels",
+      "convergence_criteria": "RESEARCH-06 GAP-009 - 8 stop conditions with automatic rollback/escalation",
+      "learning_loop": "RESEARCH-06 GAP-008 - Pattern extraction and promotion to auto-recoverable",
+      "correction_metrics": "RESEARCH-06 GAP-010 - 6 metrics with targets and alert thresholds",
+      "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
+      "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
+      "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement"
     }
   }
 }
