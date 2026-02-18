@@ -1,0 +1,39 @@
+# MAIS+ Framework - Test Workflow
+# Runs on every push and pull request to main
+# Ensures 90% test coverage threshold is met
+
+name: Tests
+
+on:
+  push:
+    branches: [main, feature/*, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run MAIS+ Test Suite
+        run: node .claude/core/test/runner.js
+
+      - name: Upload test report (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: .claude/Framework/temp/test-report.html
+          retention-days: 7

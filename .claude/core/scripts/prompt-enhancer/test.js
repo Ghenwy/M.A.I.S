@@ -10,6 +10,7 @@ const PromptEnhancer = require('./index');
 const ModeDetector = require('./mode-detector');
 const TaskClassifier = require('./task-classifier');
 const EnhancementMatrix = require('./enhancement-matrix');
+const { shouldEvaluateForEnhancement, hasTechnicalIntent, isSimpleTechnicalTask } = require('./intent-filter');
 
 // Test cases
 const TEST_CASES = {
@@ -37,7 +38,39 @@ const TEST_CASES = {
   enhancement_decision: [
     { prompt: 'fix', expectedAction: 'auto' }, // Very short - should auto enhance
     { prompt: 'implement authentication for my React application with JWT tokens and refresh capability, including proper error handling and loading states. Return the code as TypeScript files with proper types. Use the context of an existing Express.js backend.', expectedAction: 'skip' } // Well structured - should skip
-  ]
+  ],
+  // NUEVO: Intent Filter Tests
+  intent_filter: {
+    // Filtro 1: Conversacion casual -> SKIP (no_technical_intent)
+    casual: [
+      'vamos por una cerveza',
+      'que dia es hoy',
+      'quiero ver la LEC',
+      'hola como estas',
+      'thanks!',
+      'buenos dias',
+      'good morning',
+      'que tal',
+      'me voy a dormir',
+      'hasta luego'
+    ],
+    // Filtro 2: Tarea tecnica simple -> SKIP (simple_technical_task)
+    simple_technical: [
+      'crea un hello world en python',
+      'implementa un ejemplo basico',
+      'escribe un test simple',
+      'crea un demo',
+      'crea un hola mundo en javascript',
+      'implementa un prototipo rapido'
+    ],
+    // Pasa ambos filtros -> EVALUAR (complex_technical_task)
+    complex_technical: [
+      'implementa un sistema de autenticacion con JWT, refresh tokens y middleware de validacion',
+      'crea una API REST con CRUD completo, paginacion, filtros y ordenamiento',
+      'refactoriza el modulo de pagos para soportar multiples pasarelas con fallback',
+      'implementa un sistema de cache distribuido con Redis y invalidacion por eventos'
+    ]
+  }
 };
 
 /**
@@ -295,6 +328,90 @@ async function runTests() {
     }
   } catch (error) {
     console.log(`  [ERROR] Edge cases -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 9: Intent Filter - Filtro 1 (Casual vs Technical)
+  console.log('9. Intent Filter - Filtro 1 (Casual Conversation)');
+  console.log('---------------------------------------------------');
+  try {
+    let casualPassed = 0;
+    let casualFailed = 0;
+
+    for (const prompt of TEST_CASES.intent_filter.casual) {
+      const result = shouldEvaluateForEnhancement(prompt);
+      if (!result.shouldEvaluate && result.reason === 'no_technical_intent') {
+        console.log(`  [PASS] "${prompt}" -> SKIP (no_technical_intent)`);
+        casualPassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt}" -> Expected no_technical_intent, got ${result.reason}`);
+        casualFailed++;
+      }
+    }
+
+    passed += casualPassed;
+    failed += casualFailed;
+    console.log(`  Subtotal: ${casualPassed} passed, ${casualFailed} failed`);
+  } catch (error) {
+    console.log(`  [ERROR] Intent filter casual -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 10: Intent Filter - Filtro 2 (Simple Technical)
+  console.log('10. Intent Filter - Filtro 2 (Simple Technical)');
+  console.log('------------------------------------------------');
+  try {
+    let simplePassed = 0;
+    let simpleFailed = 0;
+
+    for (const prompt of TEST_CASES.intent_filter.simple_technical) {
+      const result = shouldEvaluateForEnhancement(prompt);
+      if (!result.shouldEvaluate && result.reason === 'simple_technical_task') {
+        console.log(`  [PASS] "${prompt}" -> SKIP (simple_technical_task)`);
+        simplePassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt}" -> Expected simple_technical_task, got ${result.reason}`);
+        simpleFailed++;
+      }
+    }
+
+    passed += simplePassed;
+    failed += simpleFailed;
+    console.log(`  Subtotal: ${simplePassed} passed, ${simpleFailed} failed`);
+  } catch (error) {
+    console.log(`  [ERROR] Intent filter simple -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 11: Intent Filter - Complex Technical (pasa ambos filtros)
+  console.log('11. Intent Filter - Complex Technical (pasa filtros)');
+  console.log('-----------------------------------------------------');
+  try {
+    let complexPassed = 0;
+    let complexFailed = 0;
+
+    for (const prompt of TEST_CASES.intent_filter.complex_technical) {
+      const result = shouldEvaluateForEnhancement(prompt);
+      if (result.shouldEvaluate && result.reason === 'complex_technical_task') {
+        console.log(`  [PASS] "${prompt.substring(0, 50)}..." -> EVALUAR`);
+        complexPassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt.substring(0, 50)}..." -> Expected complex_technical_task, got ${result.reason}`);
+        complexFailed++;
+      }
+    }
+
+    passed += complexPassed;
+    failed += complexFailed;
+    console.log(`  Subtotal: ${complexPassed} passed, ${complexFailed} failed`);
+  } catch (error) {
+    console.log(`  [ERROR] Intent filter complex -> ${error.message}`);
     failed++;
   }
 

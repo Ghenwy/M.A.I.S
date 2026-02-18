@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const PromptEnhancer = require('./index');
+const { shouldEvaluateForEnhancement } = require('./intent-filter');
 
 // Configuration
 const CONFIG = {
@@ -152,6 +153,23 @@ async function main() {
   // Skip slash commands
   if (userPrompt.startsWith('/')) {
     process.exit(0);
+  }
+
+  // NUEVO: Filtro de intencion (antes de cualquier analisis)
+  // Filtro 1: Es tecnico?
+  // Filtro 2: Es tecnico pero simple?
+  const intentCheck = shouldEvaluateForEnhancement(userPrompt);
+
+  if (!intentCheck.shouldEvaluate) {
+    if (CONFIG.debug) {
+      console.error(`[PromptEnhancer] SKIP: ${intentCheck.message}`);
+      console.error(`[PromptEnhancer] Reason: ${intentCheck.reason}`);
+    }
+    process.exit(0);  // Silencioso, permitir continuar
+  }
+
+  if (CONFIG.debug) {
+    console.error(`[PromptEnhancer] Passed filters: ${intentCheck.filtersPassed.join(', ')}`);
   }
 
   try {

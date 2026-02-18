@@ -1,4 +1,4 @@
-# CORE - MAIS+ Framework v9.9.1
+# CORE - MAIS+ Framework v10.0.0
 
 Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
 
@@ -91,4 +91,4 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
 | preflight/mws.js | Memory warmup |
 
 ---
-*MAIS+ Framework v9.9.1 | Core Module*
+*MAIS+ Framework v10.0.0 | Core Module*

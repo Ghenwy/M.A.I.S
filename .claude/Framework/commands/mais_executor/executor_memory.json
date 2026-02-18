@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "executor_memory.json",
   "version": "1.0",
-  "sessions_analyzed": 4,
+  "sessions_analyzed": 10,
   "failure_patterns": [
     {
       "pattern_id": "FP-EXAMPLE-001",
@@ -88,12 +88,66 @@
       "errors_count": 0,
       "corrections_count": 0,
       "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-18T13:04:24.544Z",
+      "completed_at": "2026-02-18T13:04:24.545Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-18T13:04:46.363Z",
+      "completed_at": "2026-02-18T13:04:46.364Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-18T13:05:23.888Z",
+      "completed_at": "2026-02-18T13:05:23.889Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-18T14:54:03.189Z",
+      "completed_at": "2026-02-18T14:54:03.191Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-18T14:54:26.209Z",
+      "completed_at": "2026-02-18T14:54:26.212Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-18T15:05:18.801Z",
+      "completed_at": "2026-02-18T15:05:18.802Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
     }
   ],
-  "last_sync_to_mais_memory": "2026-02-17T17:51:04.907Z",
-  "sessions_since_sync": 4,
+  "last_sync_to_mais_memory": "2026-02-18T15:05:19.791Z",
+  "sessions_since_sync": 0,
   "learning_stats": {
-    "syncs_to_mais_memory": 1,
+    "syncs_to_mais_memory": 4,
     "patterns_promoted": 0
   }
 }

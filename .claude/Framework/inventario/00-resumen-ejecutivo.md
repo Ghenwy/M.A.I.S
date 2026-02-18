@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
 **Fecha**: 2026-02-17
-**Version Framework**: v9.9.1
+**Version Framework**: v10.0.0
 **Agente**: mais_master_orchestrator
 
 ---
@@ -36,7 +36,7 @@
 - 5 Research/Planning (deepresearch, brainstorming, planning-tools, game-changing, micro)
 - 10 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, astro, git-sync, enhance, dashboard)
 
-### Commands (8)
+### Commands (9)
 - /mais_start - Init framework
 - /mais_prd_gen - PRD/Specs
 - /mais_plan_creator - Implementation plan
@@ -44,6 +44,7 @@
 - /mais_executor - Execute plans
 - /mais_analyst_debug - Analysis
 - /mais_fixer - Fixes
+- /mais_dev_team - Full pipeline
 - /tui - Dashboard monitoring
 
 ### Core Scripts (50+)
@@ -72,7 +73,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ---
 
-## Novedades v9.9.1 (2026-02-17)
+## Novedades v10.0.0 (2026-02-18)
 
 | Feature | Descripcion |
 |---------|-------------|

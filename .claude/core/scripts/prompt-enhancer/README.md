@@ -112,6 +112,10 @@ prompt-enhancer/
   task-classifier.js        # Task type classification
   component-templates.js    # MAIS-PROMPTS templates
   enhancement-matrix.js     # AUTO/SUGGEST/SKIP logic
+  intent-filter.js          # Two-filter intent detection (v1.1)
+  prompt-enhancer-hook.js   # UserPromptSubmit hook entry point
+  enhance-suggestion-hook.js # Alternative suggestion hook
+  test.js                   # Test suite
   README.md                 # This file
 ```
 
@@ -136,6 +140,52 @@ prompt-enhancer/
 | Complexity > 0.6 OR ToT mode detected | SUGGEST | Confirmation dialog |
 | Prompt >= 30 words + context + objective + format | SKIP | Original prompt used |
 | Default | SUGGEST | Confirmation dialog |
+
+## Intent Filter (v1.1)
+
+The system now includes a two-filter mechanism to prevent unnecessary enhancement:
+
+### Filtro 1: Technical Intent
+Detects if the prompt has technical intention by looking for action verbs:
+- implement, crear, fix, debug, refactor, write, etc.
+
+**Result**: If no technical intent -> SKIP (casual conversation)
+
+### Filtro 2: Simple Technical Task
+Detects if the prompt is a simple technical task that doesn't need enhancement:
+- "hello world", "ejemplo", "demo", "simple", "basico"
+- Very short prompts (< 6 words) without technical terms
+
+**Result**: If simple -> SKIP
+
+### Examples
+
+| Prompt | Filtro 1 | Filtro 2 | Resultado |
+|--------|----------|----------|-----------|
+| "vamos por una cerveza" | NO tecnico | - | SKIP |
+| "que dia es hoy" | NO tecnico | - | SKIP |
+| "crea un hello world" | Tecnico | Simple | SKIP |
+| "implementa auth con JWT" | Tecnico | Complejo | EVALUAR |
+
+### Hook Activation
+
+To enable automatic prompt enhancement on UserPromptSubmit, add to `settings.local.json`:
+
+```json
+{
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
+        }
+      ]
+    }
+  ]
+}
+```
 
 ## Task Types & Components
 
@@ -204,4 +254,4 @@ enhancer.resetMetrics();
 
 ---
 
-*MAIS+ Framework v9.9.1 | Prompt Enhancer v1.0.0*
+*MAIS+ Framework v10.0.0 | Prompt Enhancer v1.1.0*

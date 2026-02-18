@@ -35,9 +35,9 @@ MAIS+ Framework is an AI-first development system for Claude Code that provides 
 ├── CHANGELOG.md         # Framework change history
 ├── rules/               # Base rules (CRITICAL: read first)
 ├── Memory/              # Three-tier memory system
-├── skills/              # 28 domain-specific capabilities
+├── skills/              # 30 domain-specific capabilities
 ├── agents/              # 20 specialized agents with F0-F8 protocols
-├── commands/            # 7 workflow commands
+├── commands/            # 9 workflow commands
 ├── core/                # BrandBook, cleanCode, scopeMatrix, scripts
 └── Framework/           # Runtime outputs
 ```
@@ -56,7 +56,7 @@ MAIS+ Framework is an AI-first development system for Claude Code that provides 
 
 ---
 
-## Skills System (28)
+## Skills System (30)
 
 Skills are invoked via `/skill-name` or the `Skill` tool.
 
@@ -99,16 +99,18 @@ Agent outputs: `.claude/Framework/agents/[AGENT_NAME]/reports/`
 
 ---
 
-## Commands (7)
+## Commands (9)
 
 | Command | Description |
 |---------|-------------|
+| `/mais_start` | Framework initializer - run after clone |
 | `/mais_prd_gen` | PRD/Specs generator from requirements |
 | `/mais_plan_creator` | Implementation plan from PRD |
 | `/mais_plan_creator_atdd` | ATDD plan (tests first) |
 | `/mais_executor` | Plan executor with agent dispatch |
 | `/mais_analyst_debug` | Deep project analysis |
 | `/mais_fixer` | Automated fixer for findings |
+| `/mais_dev_team` | Full pipeline (PRD -> Plan -> Execute -> Analyze -> Fix) |
 | `/tui` | TUI Dashboard for executor monitoring |
 
 ---

@@ -1,100 +1,38 @@
 ---
 id: tpl-onepager-001
 version: 2.0
-created: 2026-02-16
-updated: 2026-02-17
-category: webPages
-subcategory: onepager
-tags: [html, css, responsive, storytelling, parallax, anchors, microsite]
-output_path: .claude/core/templates/html/onepager/m1
+output: .claude/core/templates/html/onepager/m1
 ---
 
-# TEMPLATE: One-pager Pages
+# One-pager Pages (10 templates | m1..m5 brandbook estricto)
 
-**Output:** `.claude/core/templates/html/onepager/m1`
-**Patterns:** 10 templates (m1..m10)
-**Brandbook:** m1..m5 obligatorio | m6..m10 libre premium
-
----
+## CONFIG
+```
+PATTERNS = Personal brand|Event promo|Product spotlight|Campaign|Seasonal|Mobile-first|Parallax storytelling|Video-centric|Minimal capture|Brand manifesto
+BRANDBOOK = .claude/core/brandBook/MAIS-brandbook.md
+FILES = mX/index.html + mX/styles.css + _index.md
+```
 
 ## TASK
+Generar 10 templates one-pagers con storytelling+CTA+navegacion ancla cubriendo PATTERNS.
 
-Poblar el directorio de salida con 10 templates HTML/CSS de one-pagers y microsites (m1..m10) con storytelling claro, CTA y navegacion ancla.
-
----
-
-## ORQUESTACION (Obligatorio)
-
-1. **Seleccionar orquestador:** Elegir agente con mejor capacidad de orquestacion.
-2. **Usar TODAS las skills** del orquestador seleccionado.
-3. **Lanzar 4 agentes Legion EN PARALELO:**
-   - **Legion A (Storytelling):** Narrativa + secciones + CTAs + microcopy.
-   - **Legion B (HTML):** Layout de secciones + navegacion anchor + formularios.
-   - **Legion C (CSS):** Efectos visuales + parallax + responsive + reduced-motion.
-   - **Legion D (QA):** UX de navegacion, accesibilidad, consistencia, checklist.
-
----
+## EXECUTE
+4 Legion EN PARALELO:
+- A (Storytelling): narrativa + secciones + CTAs + microcopy
+- B (HTML): secciones + anchor nav + forms
+- C (CSS): efectos + parallax + responsive + reduced-motion
+- D (QA): UX navegacion + a11y
 
 ## CONSTRAINTS
+m1..m5: brandbook estricto | m6..m10: premium libre
+NO frameworks | Storytelling claro | Parallax suave + reduced-motion
 
-| Aspecto | Requisito |
-|---------|-----------|
-| **Templates** | 10 distintos (no variaciones triviales). Nombres: m1..m10 |
-| **Brandbook** | m1..m5 DEBEN seguir `.claude/core/brandBook/MAIS-brandbook.md` |
-| **Frameworks** | Prohibidos (no React/Vue). Permitido: HTML + CSS + JS minimo (scrollspy, smooth anchors) |
-| **Storytelling** | Claro, con CTA y navegacion ancla |
-| **Parallax** | Suave + respeta prefers-reduced-motion |
-| **Responsive** | Mobile-first hasta desktop ancho |
-| **Accesibilidad** | Landmarks, focus visible, navegacion por teclado |
-| **Copys** | Realistas (ES), narrativa de marca, CTAs |
+## OUTPUT
+Arbol + --- FILE: path --- contenido + _index.md tabla
 
----
-
-## PATTERNS (10)
-
-1. Personal brand
-2. Event promo
-3. Product spotlight
-4. Campaign specific
-5. Seasonal offer
-6. Mobile-first
-7. Parallax storytelling
-8. Video-centric (placeholder)
-9. Minimal data capture
-10. Brand manifesto
-
----
-
-## OUTPUT FORMAT (Estricto)
-
-```
-1. Imprimir arbol de archivos.
-2. Para cada archivo, emitir:
-   --- FILE: <path> ---
-   <contenido>
-3. Crear _index.md con tabla (m1..m10) + objetivo + secciones + brandbook (si/no).
-```
-
----
-
-## FILES (Minimo)
-
-```
-onepager/
-├── m1/index.html
-├── m1/styles.css
-├── m2/index.html
-├── m2/styles.css
-├── ... (m3..m10)
-└── _index.md
-```
-
----
-
-## ACCEPTANCE CRITERIA (QA)
-
-- [ ] Al menos 3 templates con navegacion por anchors + seccion activa (CSS/JS)
+## DONE
+- [ ] >=3 anchors nav+seccion activa
 - [ ] Parallax respeta prefers-reduced-motion
-- [ ] CTA claro y visible en cada seccion principal
-- [ ] Storytelling con flujo logico (problema/solucion/beneficio)
-- [ ] Brandbook aplicado correctamente en m1..m5
+- [ ] CTA visible en secciones principales
+- [ ] Storytelling flujo logico (problema/solucion/beneficio)
+- [ ] Brandbook m1..m5

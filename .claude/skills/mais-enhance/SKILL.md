@@ -134,7 +134,18 @@ Recommendation: [Analyze and select]
 | `.claude/core/scripts/prompt-enhancer/task-classifier.js` | Task types |
 | `.claude/core/scripts/prompt-enhancer/component-templates.js` | MAIS-PROMPTS templates |
 | `.claude/core/scripts/prompt-enhancer/enhancement-matrix.js` | Decision logic |
+| `.claude/core/scripts/prompt-enhancer/intent-filter.js` | Two-filter intent detection (v1.1) |
+| `.claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js` | UserPromptSubmit hook |
 | `.claude/core/scripts/prompt-enhancer/test.js` | Test suite |
+
+## Intent Filter (v1.1)
+
+The system includes a two-filter mechanism to prevent unnecessary enhancement:
+
+- **Filtro 1**: Detects technical intent (action verbs: implement, crear, fix, etc.)
+- **Filtro 2**: Detects simple tasks (hello world, demo, ejemplo, etc.)
+
+Casual conversation ("vamos por una cerveza") and simple technical tasks ("crea un hello world") are automatically skipped.
 
 ## CLI
 
@@ -147,4 +158,4 @@ node .claude/core/scripts/prompt-enhancer/cli.js --force --json "fix bug"
 
 ---
 
-*MAIS-PROMPTS v1.0 | MAIS+ Framework v9.9.1*
+*MAIS-PROMPTS v1.1 | MAIS+ Framework v10.0.0*

@@ -6,10 +6,12 @@
  * v2.2: Soporte para reportes HTML visuales
  * v2.5: Added self-correction test suite (RESEARCH-06)
  * v2.6: Added learning-scripts and hooks-integration test suites
+ * v2.7: Added prompt-enhancer test suite (RESEARCH-03 v1.1)
+ * v2.8: Added coverage threshold enforcement (90% minimum)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.6.0
+ * @version 2.8.0
  */
 
 const fs = require('fs');
@@ -49,6 +51,9 @@ function fail(msg) { log(colors.red, '[FAIL]', msg); }
 function info(msg) { log(colors.blue, '[INFO]', msg); }
 function warn(msg) { log(colors.yellow, '[WARN]', msg); }
 function section(msg) { log(colors.cyan, '\n>>>', msg); }
+
+// Coverage threshold configuration
+const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
 // v2.4: 17 suites (13 critical, 4 non-critical)
@@ -167,6 +172,11 @@ const TEST_SUITES = {
     name: 'Hooks Integration',
     path: 'selfcorrection/hooks-integration.test.js',
     critical: true  // v2.6 - RESEARCH-06 hooks integration (PreCompact, SessionEnd)
+  },
+  promptenhancer: {
+    name: 'Prompt Enhancer v1.1',
+    path: 'prompt-enhancer/prompt-enhancer.test.js',
+    critical: true  // v2.7 - RESEARCH-03 v1.1 Two-filter intent detection
   }
 };
 
@@ -337,11 +347,18 @@ function runAllTests(options = {}) {
     : 0;
 
   console.log('\n' + '-'.repeat(60));
-  if (results.failed === 0 && results.skipped === 0) {
+
+  // Coverage threshold check
+  const coveragePassed = testPercentage >= MIN_COVERAGE_THRESHOLD;
+
+  if (results.failed === 0 && results.skipped === 0 && coveragePassed) {
     log(colors.green, '[SUCCESS]', `All ${results.passed} test suites passed!`);
     if (totalTests > 0) {
-      log(colors.green, '', `${totalPassed}/${totalTests} tests passed (${testPercentage}%)`);
+      log(colors.green, '', `${totalPassed}/${totalTests} tests passed (${testPercentage}%) - Coverage threshold: OK`);
     }
+  } else if (results.failed === 0 && !coveragePassed && totalTests > 0) {
+    log(colors.red, '[COVERAGE FAILURE]', `Test coverage ${testPercentage}% below threshold ${MIN_COVERAGE_THRESHOLD}%`);
+    log(colors.red, '', `${totalPassed}/${totalTests} tests passed - Need ${Math.ceil(totalTests * MIN_COVERAGE_THRESHOLD / 100)} to pass`);
   } else if (results.failed === 0) {
     log(colors.yellow, '[PARTIAL]', `${results.passed}/${results.total} passed (${percentage}%)`);
     log(colors.yellow, '', `${results.skipped} suite(s) skipped`);
@@ -367,7 +384,9 @@ function runAllTests(options = {}) {
   console.log('-'.repeat(60));
 
   return {
-    success: results.failed === 0,
+    success: results.failed === 0 && (totalTests === 0 || coveragePassed),
+    coveragePassed,
+    coveragePercentage: testPercentage,
     results,
     reportPath: fs.existsSync(reportPath) ? reportPath : null
   };

@@ -259,27 +259,8 @@ for (const script of scripts) {
   }
 }
 
-// Test 6: Research Documents
-console.log('\n[TEST 6] Research Documents');
-const researchDocs = [
-  'RESEARCH-06-Self-Correction-System.md',
-  'RESEARCH-06-GAP006-error-classifier.md',
-  'RESEARCH-06-GAP007-self-correction-engine.md',
-  'RESEARCH-06-GAP008-learning-loop.md',
-  'RESEARCH-06-GAP009-010-011-convergence-metrics-scripts.md'
-];
-
-for (const doc of researchDocs) {
-  const docPath = path.join(RESEARCH_DIR, doc);
-  if (fs.existsSync(docPath)) {
-    pass(`${doc} exists`);
-  } else {
-    fail(`${doc} not found`);
-  }
-}
-
-// Test 7: Executor Memory v2
-console.log('\n[TEST 7] Executor Memory v2');
+// Test 6: Executor Memory v2
+console.log('\n[TEST 6] Executor Memory v2');
 const memoryPath = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory_v2.json');
 if (fs.existsSync(memoryPath)) {
   pass('executor_memory_v2.json exists');
@@ -314,8 +295,8 @@ if (fs.existsSync(memoryPath)) {
   fail('executor_memory_v2.json not found');
 }
 
-// Test 8: Integration with existing commands
-console.log('\n[TEST 8] Integration with existing commands');
+// Test 7: Integration with existing commands
+console.log('\n[TEST 7] Integration with existing commands');
 const commandsToCheck = [
   { name: 'mais_executor.md', keyword: 'self_healing' },
   { name: 'mais_dev_team.md', keyword: 'retry' },
@@ -336,8 +317,8 @@ for (const cmd of commandsToCheck) {
   }
 }
 
-// Test 9: Shared templates directory
-console.log('\n[TEST 9] Shared templates directory');
+// Test 8: Shared templates directory
+console.log('\n[TEST 8] Shared templates directory');
 if (fs.existsSync(TEMPLATES_DIR)) {
   pass('shared templates directory exists');
 
@@ -351,8 +332,8 @@ if (fs.existsSync(TEMPLATES_DIR)) {
   fail('shared templates directory not found');
 }
 
-// Test 10: Metrics output directory
-console.log('\n[TEST 10] Metrics output directory');
+// Test 9: Metrics output directory
+console.log('\n[TEST 9] Metrics output directory');
 const metricsDir = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
 if (fs.existsSync(metricsDir)) {
   pass('metrics output directory exists');

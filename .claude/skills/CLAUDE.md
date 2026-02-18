@@ -1,4 +1,4 @@
-# SKILLS - MAIS+ Framework v9.9.1
+# SKILLS - MAIS+ Framework v10.0.0
 
 Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
@@ -83,4 +83,4 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 | mais-astro | Astro framework |
 
 ---
-*MAIS+ Framework v9.9.1 | Skills Module*
+*MAIS+ Framework v10.0.0 | Skills Module*

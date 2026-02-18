@@ -17,6 +17,7 @@ const ModeDetector = require('./mode-detector');
 const TaskClassifier = require('./task-classifier');
 const ComponentTemplates = require('./component-templates');
 const EnhancementMatrix = require('./enhancement-matrix');
+const IntentFilter = require('./intent-filter');
 
 /**
  * Factory function to create a configured enhancer
@@ -80,6 +81,12 @@ module.exports = {
   TaskClassifier,
   ComponentTemplates,
   EnhancementMatrix,
+  IntentFilter,
+
+  // Intent filter functions (convenience)
+  shouldEvaluateForEnhancement: IntentFilter.shouldEvaluateForEnhancement,
+  hasTechnicalIntent: IntentFilter.hasTechnicalIntent,
+  isSimpleTechnicalTask: IntentFilter.isSimpleTechnicalTask,
 
   // Factory functions
   createEnhancer,

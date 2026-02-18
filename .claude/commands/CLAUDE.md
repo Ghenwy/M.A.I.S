@@ -1,4 +1,4 @@
-# COMMANDS - MAIS+ Framework v9.9.1
+# COMMANDS - MAIS+ Framework v10.0.0
 
 Workflow commands for MAIS+ development cycle. IA-First contracts.
 
@@ -50,4 +50,4 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 - **Error Codes**: EXEC-*, PLAN-*, PRD-*, ANALYST-*, FIXER-*
 
 ---
-*MAIS+ Framework v9.9.1 | Commands Module*
+*MAIS+ Framework v10.0.0 | Commands Module*

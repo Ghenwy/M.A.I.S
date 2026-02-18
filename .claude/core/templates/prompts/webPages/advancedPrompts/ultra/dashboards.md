@@ -1,39 +1,75 @@
-### CONFIG  
-ROOT_PATH=.claude/core/templates/html/ultra2
-VERTICAL=dashboards
-BRANDBOOK_PATH=.claude/core/brandBook/MAIS-brandbook.md
-PATTERNS_10=Executive overview|Product analytics|Sales CRM|Marketing performance|Finance P&L|Operations|Customer support|Security/Monitoring|HR/People|Project/Delivery
-EXTRA_ACCEPTANCE=Cada mX: KPI cards+tabla+filtros; >=2 drilldown master-detail; charts placeholder SVG/CSS + alternativa textual; >=3 empty/loading/error.
+# TEMPLATE: Dashboards Ultra
+**Output**: `{ROOT_PATH}/{VERTICAL}/m1..m10` | **Standalone**: Yes | **Build**: No
 
-### BODY
-TASK
-Poblar {ROOT_PATH}/{VERTICAL} con 10 templates m1..m10 (standalone, sin build) cubriendo {PATTERNS_10}.
+---
 
-ORQUESTACIÓN (hard)
-1) Selecciona el mejor orquestador. 2) Usa TODAS sus skills. 3) Ejecuta 4 legiones EN PARALELO totalmente simultaneos todas las skills adaptadas a su proposito:
-A) IA/UX: IA + secciones + microcopy ES + fixtures realistas + estados.
-B) HTML: semántica + landmarks + forms accesibles + componentes reusables.
-C) CSS: tokens + layout system + responsive + focus visible + dark-mode opcional.
-D) QA: valida, corrige, revalida; no imprimas hasta pasar.
+## ANTI-TRIVIALITY RULE (HARD)
+Cada mX DEBE cambiar: (1) layout principal, (2) secciones/orden, (3) signature component.
+PROHIBIDO: mismo template con solo colores distintos.
 
-CONSTRAINTS (hard)
-- m1..m5: siguen {BRANDBOOK_PATH}. m6..m10: premium libre coherente.
-- Sin frameworks. JS mínimo (solo UX). 0 deps externas por defecto.
-- Budgets/template: CSS<=25KB, JS<=8KB.
-- A11y verificable: skip-link; :focus-visible; aria-current en nav; prefers-reduced-motion; labels reales; errores con aria-describedby; modals con focus trap + Esc + restore focus; toasts aria-live.
-- Design system común (OBLIGATORIO): :root tokens --color/--text/--space/--radius/--shadow; componentes con mismas clases en TODOS: .btn .card .input .badge .table .toast .modal.
-- Anti-trivialidad: cada mX cambia (1) layout, (2) IA/orden de secciones, (3) 1 signature component; prohibido repetir el mismo “hero+3cards+testimonials”.
+---
 
-DONE
-- Cada template: header+hero+2–6 secciones+CTA+footer.
-- >=3 templates con empty/loading/error bien diseñados.
-- {EXTRA_ACCEPTANCE}
+## CONFIG
+```
+ROOT_PATH   = .claude/core/templates/html/ultra
+VERTICAL    = dashboards
+BRANDBOOK   = .claude/core/brandBook/MAIS-brandbook.md
+PATTERNS    = Executive overview | Product analytics | Sales CRM | Marketing performance | Finance P&L | Operations/Logistics | Customer support | Security/Monitoring | HR/People | Project/Delivery
+```
 
-OUTPUT (estricto; sin explicación)
-1) Árbol de archivos.
-2) Luego: --- FILE: path --- contenido (sin omitir).
-3) _index.md tabla: m#, pattern, objetivo, secciones, signature component, usa_brandbook, JS, budgets(css/js), estados (E/L/Err).
+**EXTRA_ACCEPTANCE**: Ver `.claude/core/templates/prompts/_STANDARD.md` (vertical: Dashboards)
 
-QA PATCH MODE
-- Si fallas: repara y revalida.
-- Si ya imprimiste árbol: reimprime SOLO archivos afectados + _index.md si cambia.
+---
+
+## TASK
+Generar 10 templates m1..m10 standalone HTML/CSS/JS(min) cubriendo PATTERNS.
+
+---
+
+## ORCHESTRATION
+1. Orquestador: `mais_master_orchestrator`
+2. Skills: aplicar disponibles según necesidad
+3. Execute 4 Legion EN PARALELO:
+   - **Alpha** (IA/UX): secciones + microcopy ES + fixtures + estados E/L/Err
+   - **Bravo** (HTML): semántica + landmarks + forms accesibles + componentes
+   - **Charlie** (CSS): :root tokens + layout + responsive + focus visible + dark-mode
+   - **Delta** (QA): valida + corrige + revalida + log patches
+
+---
+
+## CONSTRAINTS
+
+| Aspecto | Requisito |
+|---------|-----------|
+| **Brandbook** | m1..m5 estricto | m6..m10 premium libre coherente |
+| **Tech** | HTML+CSS+JS(min) | NO frameworks | 0 deps externas |
+| **Budgets** | CSS <= 25KB | JS <= 8KB por template |
+| **A11y** | skip-link | :focus-visible | aria-current | prefers-reduced-motion | labels | aria-describedby | focus-trap(modals) | aria-live(toasts) |
+| **Design System** | :root tokens --color/--text/--space/--radius/--shadow | .btn .card .input .badge .table .toast .modal (mismas clases TODOS) |
+
+---
+
+## OUTPUT
+1. Árbol de archivos
+2. `--- FILE: path ---` + contenido completo
+3. `_index.md` tabla: m# | pattern | objetivo | secciones | signature_component | brandbook | JS | budgets_css | budgets_js | estados_ELE
+
+---
+
+## DEFINITION OF DONE (CRITICAL)
+
+- [ ] Standalone (sin build)
+- [ ] header + hero + 2–6 secciones + CTA + footer
+- [ ] >=3 templates con estados E/L/Err bien diseñados
+- [ ] EXTRA_ACCEPTANCE cumplido (ver _STANDARD.md)
+- [ ] **ANTI-TRIVIALITY**: cada mX cambia layout + secciones + signature component
+
+---
+
+## QA PATCH MODE
+- Si falla: repara + revalida + LOG a `.claude/Framework/temp/logs/qa-patches-{VERTICAL}-{YYYY-MM-DD}.jsonl`
+- Si ya imprimiste árbol: reimprimir SOLO archivos afectados + _index.md
+
+---
+
+*MAIS+ Framework v10.0.0 | Ultra Template Series*

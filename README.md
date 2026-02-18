@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>28 Specialized Skills + 20 Expert Agents + 8 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>30 Specialized Skills + 20 Expert Agents + 9 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -87,7 +87,7 @@ No built-in standards or architecture rules
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="48">
 
-### 28 Domain Skills
+### 30 Domain Skills
 
 Specialized capabilities invoked with `/skill-name`
 
@@ -109,7 +109,7 @@ Multi-domain, Frontend, Backend, Mobile, Security, QA, Research
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg" width="48">
 
-### 8 Workflow Commands
+### 9 Workflow Commands
 
 Init - PRD - Plan - Execute - Analyze - Fix
 
@@ -213,6 +213,7 @@ Full development lifecycle automation:
 | `/mais_executor` | Execute plan with agent dispatch |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security) |
 | `/mais_fixer` | Automated fixer for analysis findings |
+| `/mais_dev_team` | **Full pipeline** - PRD to Fix automatically |
 | `/tui` | Open TUI Dashboard for executor monitoring |
 
 <br>
