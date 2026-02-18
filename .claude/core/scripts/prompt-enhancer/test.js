@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * MAIS+ Prompt Enhancer - Test Suite
  *

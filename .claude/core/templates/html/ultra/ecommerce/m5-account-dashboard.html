@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard de cuenta de usuario con perfil, pedidos y direcciones">
+  <title>m5 - Account Dashboard | Ecommerce Ultra</title>
+  <style>
+/* =====================================================
+   m5 - ACCOUNT DASHBOARD (Profile, Orders, Wishlist, Addresses)
+   Brandbook: Marketing - General Variant
+   Signature: Sidebar Navigation + Data Tables
+   ===================================================== */
+:root {
+  --mkt-cta: #6DBE45; --mkt-cta-hover: #5DA539;
+  --mkt-link: #0E76BC; --mkt-link-hover: #085A8F;
+  --mkt-bg: #FFFFFF; --mkt-bg-alt: #FAFAFA;
+  --mkt-surface: #FFFFFF; --mkt-surface-soft: #F5F5F5;
+  --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121; --mkt-text-soft: #424242; --mkt-text-mute: #757575;
+  --color-primary: var(--mkt-cta); --color-primary-hover: var(--mkt-cta-hover);
+  --color-secondary: var(--mkt-link); --color-bg: var(--mkt-bg);
+  --color-bg-alt: var(--mkt-bg-alt); --color-border: var(--mkt-border);
+  --color-text: var(--mkt-text-main); --color-text-soft: var(--mkt-text-soft);
+  --color-text-muted: var(--mkt-text-mute);
+  --color-success: #32CD32; --color-warning: #F28C28; --color-danger: #DC3545;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Clash Display', var(--font-sans);
+  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --transition-fast: 150ms ease; --transition-base: 250ms ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--color-text); background: var(--color-bg-alt); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.skip-link { position: absolute; top: -100%; left: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--color-primary); color: #fff; text-decoration: none; border-radius: var(--radius-md); z-index: 1000; }
+.skip-link:focus { top: var(--space-md); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-md); }
+@media (min-width: 768px) { .container { padding: 0 var(--space-lg); } }
+
+/* Header */
+.header { background: var(--color-bg); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 100; }
+.header__inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { text-decoration: none; }
+.logo__text { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--color-primary); }
+.header__actions { display: flex; align-items: center; gap: var(--space-md); }
+.header__user { display: flex; align-items: center; gap: var(--space-sm); text-decoration: none; color: var(--color-text); }
+.header__avatar { width: 36px; height: 36px; background: var(--color-primary); color: #fff; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; }
+.btn-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--color-text-soft); cursor: pointer; }
+.btn-icon:hover { background: var(--color-bg-alt); }
+
+/* Dashboard Layout */
+.dashboard { display: grid; gap: var(--space-lg); padding: var(--space-lg) 0; }
+@media (min-width: 992px) { .dashboard { grid-template-columns: 240px 1fr; gap: var(--space-xl); } }
+
+/* Sidebar - SIGNATURE COMPONENT */
+.sidebar { background: var(--color-bg); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); }
+.sidebar__profile { text-align: center; padding-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-lg); }
+.sidebar__avatar { width: 72px; height: 72px; background: var(--color-primary); color: #fff; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.5rem; margin: 0 auto var(--space-sm); }
+.sidebar__name { font-weight: 600; margin-bottom: var(--space-xs); }
+.sidebar__email { font-size: 0.875rem; color: var(--color-text-muted); }
+.sidebar__nav { list-style: none; }
+.sidebar__item { margin-bottom: var(--space-xs); }
+.sidebar__link { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); text-decoration: none; color: var(--color-text-soft); border-radius: var(--radius-md); transition: all var(--transition-fast); }
+.sidebar__link:hover { background: var(--color-bg-alt); color: var(--color-text); }
+.sidebar__link--active { background: rgba(109,190,69,0.1); color: var(--color-primary); font-weight: 500; }
+.sidebar__link svg { width: 18px; height: 18px; }
+.sidebar__logout { margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--color-border); }
+.sidebar__logout .sidebar__link { color: var(--color-danger); }
+
+/* Main Content */
+.main-content { background: var(--color-bg); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); }
+.main-content__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-border); }
+.main-content__title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; }
+
+/* Stats Grid */
+.stats-grid { display: grid; gap: var(--space-md); margin-bottom: var(--space-xl); }
+@media (min-width: 576px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat-card { background: var(--color-bg-alt); border-radius: var(--radius-md); padding: var(--space-md); }
+.stat-card__label { font-size: 0.8125rem; color: var(--color-text-muted); margin-bottom: var(--space-xs); }
+.stat-card__value { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
+.stat-card__trend { font-size: 0.8125rem; display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); }
+.stat-card__trend--up { color: var(--color-success); }
+.stat-card__trend--down { color: var(--color-danger); }
+
+/* Orders Table - SIGNATURE */
+.section-title { font-size: 1.125rem; font-weight: 600; margin-bottom: var(--space-md); display: flex; align-items: center; gap: var(--space-sm); }
+.orders-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.orders-table th { text-align: left; padding: var(--space-sm) var(--space-md); background: var(--color-bg-alt); font-weight: 500; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); }
+.orders-table td { padding: var(--space-md); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.orders-table tr:hover { background: var(--color-bg-alt); }
+.order-id { font-weight: 600; color: var(--color-secondary); text-decoration: none; }
+.order-id:hover { text-decoration: underline; }
+.order-products { display: flex; gap: var(--space-xs); }
+.order-products__thumb { width: 36px; height: 36px; background: var(--color-bg-alt); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 0.625rem; color: var(--color-text-muted); }
+.status-badge { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 500; }
+.status-badge--delivered { background: rgba(50,205,50,0.1); color: var(--color-success); }
+.status-badge--shipped { background: rgba(14,118,188,0.1); color: var(--color-secondary); }
+.status-badge--processing { background: rgba(242,140,40,0.1); color: var(--color-warning); }
+.status-badge--cancelled { background: rgba(220,53,69,0.1); color: var(--color-danger); }
+.btn-sm { padding: var(--space-xs) var(--space-sm); font-size: 0.8125rem; border: 1px solid var(--color-border); background: transparent; border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast); }
+.btn-sm:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Quick Actions */
+.quick-actions { display: grid; gap: var(--space-md); margin-top: var(--space-xl); }
+@media (min-width: 576px) { .quick-actions { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .quick-actions { grid-template-columns: repeat(3, 1fr); } }
+.action-card { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md); background: var(--color-bg-alt); border-radius: var(--radius-md); text-decoration: none; color: inherit; transition: all var(--transition-fast); }
+.action-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.action-card__icon { width: 48px; height: 48px; background: var(--color-bg); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--color-primary); }
+.action-card__content h4 { font-weight: 600; margin-bottom: var(--space-xs); }
+.action-card__content p { font-size: 0.8125rem; color: var(--color-text-muted); }
+
+/* Responsive Table */
+@media (max-width: 767px) {
+  .orders-table thead { display: none; }
+  .orders-table tr { display: block; margin-bottom: var(--space-md); background: var(--color-bg-alt); border-radius: var(--radius-md); padding: var(--space-md); }
+  .orders-table td { display: flex; justify-content: space-between; padding: var(--space-xs) 0; border-bottom: none; }
+  .orders-table td::before { content: attr(data-label); font-weight: 500; color: var(--color-text-muted); }
+}
+
+/* Footer */
+.footer { background: var(--color-bg); padding: var(--space-lg) 0; margin-top: var(--space-xl); text-align: center; font-size: 0.875rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border); }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="container header__inner">
+      <a href="/" class="logo"><span class="logo__text">TechStore</span></a>
+      <div class="header__actions">
+        <button class="btn-icon" aria-label="Notificaciones">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </button>
+        <a href="#" class="header__user">
+          <span class="header__avatar">JG</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" role="main">
+    <div class="container">
+      <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="sidebar__profile">
+            <div class="sidebar__avatar">JG</div>
+            <p class="sidebar__name">Juan Garcia</p>
+            <p class="sidebar__email">juan.garcia@email.com</p>
+          </div>
+          <nav aria-label="Menu de cuenta">
+            <ul class="sidebar__nav">
+              <li class="sidebar__item"><a href="#" class="sidebar__link sidebar__link--active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg> Panel principal</a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Mi perfil</a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg> Mis pedidos</a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg> Lista de deseos</a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Direcciones</a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Metodos de pago</a></li>
+            </ul>
+            <div class="sidebar__logout">
+              <a href="#" class="sidebar__link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Cerrar sesion</a>
+            </div>
+          </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+          <div class="main-content__header">
+            <h1 class="main-content__title">Bienvenido, Juan</h1>
+            <span style="color: var(--color-text-muted); font-size: 0.875rem;">Ultima visita: hace 2 horas</span>
+          </div>
+
+          <!-- Stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <p class="stat-card__label">Pedidos totales</p>
+              <p class="stat-card__value">12</p>
+              <p class="stat-card__trend stat-card__trend--up">+2 este mes</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-card__label">Puntos de fidelidad</p>
+              <p class="stat-card__value">1,450</p>
+              <p class="stat-card__trend stat-card__trend--up">+120 disponibles</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-card__label">Lista de deseos</p>
+              <p class="stat-card__value">8</p>
+              <p class="stat-card__trend">productos</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-card__label">Ahorro total</p>
+              <p class="stat-card__value">245 EUR</p>
+              <p class="stat-card__trend stat-card__trend--up">este ano</p>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+          <section>
+            <h2 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              Pedidos recientes
+            </h2>
+            <div style="overflow-x: auto;">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Pedido</th>
+                    <th>Fecha</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Pedido"><a href="#" class="order-id">#TS-2026-1847</a></td>
+                    <td data-label="Fecha">15 Feb 2026</td>
+                    <td data-label="Productos"><div class="order-products"><span class="order-products__thumb">+2</span></div></td>
+                    <td data-label="Total">364,45 EUR</td>
+                    <td data-label="Estado"><span class="status-badge status-badge--shipped">En transito</span></td>
+                    <td data-label="Acciones"><button class="btn-sm">Seguir envio</button></td>
+                  </tr>
+                  <tr>
+                    <td data-label="Pedido"><a href="#" class="order-id">#TS-2026-1723</a></td>
+                    <td data-label="Fecha">08 Feb 2026</td>
+                    <td data-label="Productos"><div class="order-products"><span class="order-products__thumb">1</span></div></td>
+                    <td data-label="Total">89,99 EUR</td>
+                    <td data-label="Estado"><span class="status-badge status-badge--delivered">Entregado</span></td>
+                    <td data-label="Acciones"><button class="btn-sm">Ver detalles</button></td>
+                  </tr>
+                  <tr>
+                    <td data-label="Pedido"><a href="#" class="order-id">#TS-2026-1598</a></td>
+                    <td data-label="Fecha">28 Ene 2026</td>
+                    <td data-label="Productos"><div class="order-products"><span class="order-products__thumb">+3</span></div></td>
+                    <td data-label="Total">542,00 EUR</td>
+                    <td data-label="Estado"><span class="status-badge status-badge--delivered">Entregado</span></td>
+                    <td data-label="Acciones"><button class="btn-sm">Ver detalles</button></td>
+                  </tr>
+                  <tr>
+                    <td data-label="Pedido"><a href="#" class="order-id">#TS-2025-1445</a></td>
+                    <td data-label="Fecha">15 Dic 2025</td>
+                    <td data-label="Productos"><div class="order-products"><span class="order-products__thumb">1</span></div></td>
+                    <td data-label="Total">24,99 EUR</td>
+                    <td data-label="Estado"><span class="status-badge status-badge--cancelled">Cancelado</span></td>
+                    <td data-label="Acciones"><button class="btn-sm">Ver detalles</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Quick Actions -->
+          <section>
+            <h2 class="section-title">Acciones rapidas</h2>
+            <div class="quick-actions">
+              <a href="#" class="action-card">
+                <div class="action-card__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+                <div class="action-card__content"><h4>Anadir direccion</h4><p>Gestiona tus direcciones de envio</p></div>
+              </a>
+              <a href="#" class="action-card">
+                <div class="action-card__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg></div>
+                <div class="action-card__content"><h4>Anadir tarjeta</h4><p>Gestiona tus metodos de pago</p></div>
+              </a>
+              <a href="#" class="action-card">
+                <div class="action-card__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></div>
+                <div class="action-card__content"><h4>Ver lista de deseos</h4><p>8 productos guardados</p></div>
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <p>&copy; 2026 TechStore. Todos los derechos reservados. | <a href="#" style="color: var(--color-secondary);">Ayuda</a> | <a href="#" style="color: var(--color-secondary);">Contacto</a></p>
+    </div>
+  </footer>
+</body>
+</html>

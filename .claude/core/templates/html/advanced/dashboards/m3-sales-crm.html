@@ -454,6 +454,130 @@
             .kpi-bar { grid-template-columns: repeat(2, 1fr); }
             .pipeline-board { grid-template-columns: 1fr; }
         }
+
+        /* ========================================
+           EMPTY / LOADING / ERROR STATES
+           ======================================== */
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            margin: var(--space-xl) 0;
+        }
+        .empty-state-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto var(--space-lg);
+            opacity: 0.5;
+            color: var(--text-muted);
+        }
+        .empty-state-title {
+            font-size: var(--font-xl);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-sm);
+        }
+        .empty-state-description {
+            font-size: var(--font-md);
+            color: var(--text-muted);
+            margin-bottom: var(--space-lg);
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .empty-state-action {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        /* Loading State */
+        .loading-state {
+            padding: var(--space-2xl) var(--space-xl);
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            margin: var(--space-xl) 0;
+        }
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading-shimmer 1.5s infinite;
+            border-radius: var(--radius-md);
+        }
+        @keyframes loading-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .loading-kpi-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+        .loading-kpi {
+            height: 80px;
+        }
+        .loading-pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, 280px);
+            gap: var(--space-md);
+        }
+        .loading-column {
+            height: 400px;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-subtle);
+            border-top-color: var(--mais-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .loading-skeleton { animation: none; }
+            .loading-spinner { animation: none; }
+        }
+
+        /* Error State */
+        .error-state {
+            padding: var(--space-2xl) var(--space-xl);
+            background: #FFF5F5;
+            border: 1px solid #FED7D7;
+            border-radius: var(--radius-lg);
+            margin: var(--space-xl) 0;
+            text-align: center;
+        }
+        .error-state-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto var(--space-md);
+            color: #E53E3E;
+        }
+        .error-state-title {
+            font-size: var(--font-lg);
+            font-weight: 600;
+            color: #C53030;
+            margin-bottom: var(--space-sm);
+        }
+        .error-state-description {
+            font-size: var(--font-md);
+            color: #718096;
+            margin-bottom: var(--space-lg);
+        }
+        .error-state-actions {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body>

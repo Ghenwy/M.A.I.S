@@ -1,4 +1,4 @@
-# CLAUDE.md - MAIS+ Framework v9.9.1 - Source Of Truth
+# CLAUDE.md - MAIS+ Framework v10.0.0 - Source Of Truth
 
 Enterprise autonomous software development framework by MAIS+. IA-first, deterministic, evidence-driven.
 
@@ -184,4 +184,4 @@ node .claude/core/scripts/learning/evidence-collector.js --report
 
 ---
 
-*MAIS+ Framework v9.9.1*
+*MAIS+ Framework v10.0.0*

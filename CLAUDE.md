@@ -244,4 +244,4 @@ Default persona defined in `.claude/output-styles/mais-montse.md`:
 
 ---
 
-*MAIS+ Framework v9.9.1*
+*MAIS+ Framework v10.0.0*

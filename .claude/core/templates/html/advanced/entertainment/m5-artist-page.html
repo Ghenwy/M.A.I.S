@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosalía | Artistas - Arena Palace</title>
+    <meta name="description" content="Rosalía - Toda la informacion, tour dates y entradas para los conciertos de Rosalía en Arena Palace.">
+    <style>
+        :root {
+            --primary-50: #F4FBEE; --primary-100: #E8F5E0; --primary-500: #6DBE45; --primary-600: #5DA539; --primary-700: #4E9D2D;
+            --secondary-100: #E6F3FA; --secondary-500: #0E76BC; --secondary-700: #085A8F;
+            --neutral-0: #FFFFFF; --neutral-50: #FAFAFA; --neutral-100: #F5F5F5; --neutral-200: #E8E8E8;
+            --neutral-600: #757575; --neutral-800: #424242; --neutral-900: #212121; --neutral-950: #121212;
+            --mkt-cta: var(--primary-500); --mkt-cta-hover: var(--primary-600); --mkt-link: var(--secondary-500);
+            --mkt-bg: var(--neutral-0); --mkt-surface: var(--neutral-0); --mkt-surface-soft: var(--neutral-100);
+            --mkt-border: var(--neutral-200); --mkt-text-main: var(--neutral-900); --mkt-text-soft: var(--neutral-800); --mkt-text-mute: var(--neutral-600);
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07); --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 2rem; --text-4xl: 2.5rem;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5;
+            color: var(--mkt-text-main); background-color: var(--mkt-bg);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .skip-link { position: absolute; top: -100px; left: 0; background: var(--mkt-cta); color: var(--neutral-0); padding: var(--space-sm) var(--space-md); z-index: 1000; transition: top 0.2s; text-decoration: none; }
+        .skip-link:focus { top: 0; outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+        :focus-visible { outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+        body { min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: var(--text-xl); font-weight: 700; color: var(--mkt-text-main); text-decoration: none; display: flex; align-items: center; gap: var(--space-sm); }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary-500), var(--secondary-500)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--neutral-0); font-weight: 700; font-size: var(--text-sm); }
+        .nav { display: flex; gap: var(--space-lg); align-items: center; }
+        .nav a { color: var(--mkt-text-soft); text-decoration: none; font-size: var(--text-sm); font-weight: 500; transition: color 0.2s; }
+        .nav a:hover, .nav a[aria-current="page"] { color: var(--mkt-cta); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-secondary { background: var(--mkt-surface); color: var(--mkt-text-main); border: 1px solid var(--mkt-border); }
+        .btn-secondary:hover { background: var(--mkt-surface-soft); }
+
+        /* Artist Hero - Signature Component */
+        .artist-hero { position: relative; height: 500px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); display: flex; align-items: flex-end; overflow: hidden; }
+        .artist-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 60%); }
+        .artist-hero-content { position: relative; z-index: 1; padding: var(--space-2xl) var(--space-xl); max-width: 1400px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 280px 1fr; gap: var(--space-2xl); align-items: end; }
+        .artist-image { width: 280px; height: 350px; background: linear-gradient(135deg, var(--secondary-200), var(--primary-200)); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); }
+        .artist-info h1 { font-size: var(--text-4xl); font-weight: 700; color: var(--neutral-0); margin-bottom: var(--space-sm); }
+        .artist-genres { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); }
+        .genre-tag { background: rgba(255,255,255,0.15); color: var(--neutral-0); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 500; }
+        .artist-stats { display: flex; gap: var(--space-2xl); color: var(--neutral-300); font-size: var(--text-sm); margin-bottom: var(--space-lg); }
+        .artist-stat { display: flex; flex-direction: column; }
+        .artist-stat-value { font-size: var(--text-xl); font-weight: 700; color: var(--neutral-0); }
+        .artist-actions { display: flex; gap: var(--space-md); }
+        .btn-outline { background: transparent; border: 2px solid var(--neutral-0); color: var(--neutral-0); }
+        .btn-outline:hover { background: var(--neutral-0); color: var(--mkt-cta); }
+
+        /* Main */
+        .main { flex: 1; padding: var(--space-2xl) var(--space-xl); max-width: 1400px; margin: 0 auto; width: 100%; }
+        .content-grid { display: grid; grid-template-columns: 1fr 350px; gap: var(--space-2xl); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: var(--space-sm); border-bottom: 2px solid var(--mkt-border); margin-bottom: var(--space-xl); }
+        .tab { padding: var(--space-sm) var(--space-lg); background: none; border: none; font-size: var(--text-sm); font-weight: 500; color: var(--mkt-text-mute); cursor: pointer; position: relative; transition: color 0.2s; }
+        .tab:hover { color: var(--mkt-text-main); }
+        .tab[aria-selected="true"] { color: var(--mkt-cta); }
+        .tab[aria-selected="true"]::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: var(--mkt-cta); }
+
+        /* Bio Section */
+        .bio-content { font-size: var(--text-base); line-height: 1.7; color: var(--mkt-text-soft); margin-bottom: var(--space-xl); }
+        .bio-content p { margin-bottom: var(--space-md); }
+
+        /* Tour Dates - Signature Component */
+        .tour-section { margin-bottom: var(--space-2xl); }
+        .tour-list { display: flex; flex-direction: column; gap: var(--space-md); }
+        .tour-date { display: grid; grid-template-columns: 100px 1fr 120px 120px; gap: var(--space-lg); align-items: center; padding: var(--space-lg); background: var(--mkt-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); transition: all 0.2s; }
+        .tour-date:hover { box-shadow: var(--shadow-md); }
+        .tour-date.past { opacity: 0.6; }
+        .tour-date.sold-out { background: var(--neutral-100); }
+        .date-box { text-align: center; padding: var(--space-sm); background: var(--primary-100); border-radius: var(--radius-md); }
+        .date-day { font-size: var(--text-2xl); font-weight: 700; color: var(--mkt-cta); display: block; line-height: 1; }
+        .date-month { font-size: var(--text-xs); color: var(--mkt-text-mute); text-transform: uppercase; }
+        .date-year { font-size: var(--text-xs); color: var(--mkt-text-mute); }
+        .tour-info h4 { font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-xs); }
+        .tour-venue { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+        .tour-status { font-size: var(--text-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); text-align: center; }
+        .tour-status.available { background: var(--primary-100); color: var(--primary-700); }
+        .tour-status.limited { background: #FFF4E8; color: #D97706; }
+        .tour-status.sold-out { background: var(--neutral-200); color: var(--neutral-600); }
+        .tour-price { font-size: var(--text-lg); font-weight: 700; text-align: right; }
+        .tour-price-from { font-size: var(--text-xs); color: var(--mkt-text-mute); display: block; font-weight: 400; }
+
+        /* Media Gallery */
+        .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); margin-bottom: var(--space-xl); }
+        .media-item { aspect-ratio: 16/9; background: var(--neutral-200); border-radius: var(--radius-lg); overflow: hidden; position: relative; cursor: pointer; transition: transform 0.2s; }
+        .media-item:hover { transform: scale(1.02); }
+        .media-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--secondary-100), var(--primary-100)); color: var(--mkt-text-mute); font-size: var(--text-sm); }
+        .media-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); color: var(--neutral-0); font-size: 48px; opacity: 0; transition: opacity 0.2s; }
+        .media-item:hover .media-play { opacity: 1; }
+
+        /* Sidebar */
+        .sidebar { display: flex; flex-direction: column; gap: var(--space-lg); }
+        .sidebar-card { background: var(--mkt-surface); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); }
+        .sidebar-card h4 { font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--mkt-border); }
+
+        /* Social Links */
+        .social-links { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+        .social-link { width: 40px; height: 40px; background: var(--mkt-surface-soft); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--mkt-text-mute); text-decoration: none; transition: all 0.2s; font-size: var(--text-xs); font-weight: 600; }
+        .social-link:hover { background: var(--mkt-cta); color: var(--neutral-0); }
+
+        /* Discography */
+        .discography-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-md); }
+        .album-card { text-align: center; }
+        .album-cover { aspect-ratio: 1; background: linear-gradient(135deg, var(--secondary-200), var(--primary-200)); border-radius: var(--radius-md); margin-bottom: var(--space-sm); }
+        .album-title { font-size: var(--text-xs); font-weight: 600; margin-bottom: var(--space-xs); }
+        .album-year { font-size: var(--text-xs); color: var(--mkt-text-mute); }
+
+        /* CTA Section */
+        .cta-section { background: linear-gradient(135deg, var(--primary-500), var(--secondary-500)); padding: var(--space-3xl) var(--space-xl); text-align: center; color: var(--neutral-0); }
+        .cta-section h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
+        .cta-section p { font-size: var(--text-lg); opacity: 0.9; margin-bottom: var(--space-xl); max-width: 600px; margin-left: auto; margin-right: auto; }
+        .btn-white { background: var(--neutral-0); color: var(--mkt-cta); }
+        .btn-white:hover { background: var(--neutral-100); }
+
+        /* Footer */
+        .footer { background: var(--neutral-900); color: var(--neutral-400); padding: var(--space-2xl) var(--space-xl); }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-xl); }
+        .footer-brand { color: var(--neutral-0); }
+        .footer h4 { color: var(--neutral-0); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: var(--space-md); }
+        .footer ul { list-style: none; }
+        .footer li { margin-bottom: var(--space-sm); }
+        .footer a { color: var(--neutral-400); text-decoration: none; font-size: var(--text-sm); transition: color 0.2s; }
+        .footer a:hover { color: var(--neutral-0); }
+        .footer-bottom { max-width: 1200px; margin: var(--space-xl) auto 0; padding-top: var(--space-lg); border-top: 1px solid var(--neutral-700); text-align: center; font-size: var(--text-sm); }
+
+        @media (max-width: 1024px) { .content-grid { grid-template-columns: 1fr; } .sidebar { order: -1; } }
+        @media (max-width: 768px) {
+            .header { padding: var(--space-sm) var(--space-md); } .nav { display: none; }
+            .artist-hero { height: auto; padding-top: var(--space-xl); }
+            .artist-hero-content { grid-template-columns: 1fr; text-align: center; }
+            .artist-image { width: 200px; height: 250px; margin: 0 auto; }
+            .artist-stats { justify-content: center; }
+            .artist-actions { justify-content: center; flex-wrap: wrap; }
+            .main { padding: var(--space-lg) var(--space-md); }
+            .tour-date { grid-template-columns: 1fr; text-align: center; gap: var(--space-sm); }
+            .media-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Ir al contenido principal</a>
+
+    <header class="header" role="banner">
+        <a href="#" class="logo" aria-label="Arena Palace - Inicio">
+            <span class="logo-icon">AP</span>
+            <span>Arena Palace</span>
+        </a>
+        <nav class="nav" aria-label="Navegacion principal">
+            <a href="#">Eventos</a>
+            <a href="#" aria-current="page">Artistas</a>
+            <a href="#">Recintos</a>
+            <a href="#">Membresia</a>
+            <a href="#">Ayuda</a>
+        </nav>
+        <div style="display: flex; gap: var(--space-sm);">
+            <a href="#" class="btn btn-secondary">Iniciar Sesion</a>
+            <a href="#" class="btn btn-primary">Comprar Entradas</a>
+        </div>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Artist Hero - Signature Component -->
+        <section class="artist-hero" aria-labelledby="artist-name">
+            <div class="artist-hero-overlay"></div>
+            <div class="artist-hero-content">
+                <div class="artist-image" role="img" aria-label="Foto de Rosalia"></div>
+                <div class="artist-info">
+                    <h1 id="artist-name">Rosalía</h1>
+                    <div class="artist-genres">
+                        <span class="genre-tag">Flamenco</span>
+                        <span class="genre-tag">Pop</span>
+                        <span class="genre-tag">Urban</span>
+                    </div>
+                    <div class="artist-stats">
+                        <div class="artist-stat"><span class="artist-stat-value">4</span><span>Albums</span></div>
+                        <div class="artist-stat"><span class="artist-stat-value">25M+</span><span>Oyentes/mes</span></div>
+                        <div class="artist-stat"><span class="artist-stat-value">12</span><span>Premios Grammy</span></div>
+                    </div>
+                    <div class="artist-actions">
+                        <a href="#tour-dates" class="btn btn-primary">Ver Tour</a>
+                        <button class="btn btn-outline">Seguir</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="main">
+            <div class="content-grid">
+                <div class="content-main">
+                    <!-- Tabs -->
+                    <div class="tabs" role="tablist" aria-label="Informacion del artista">
+                        <button class="tab" role="tab" aria-selected="true" id="tab-bio">Biografia</button>
+                        <button class="tab" role="tab" aria-selected="false" id="tab-tour">Tour Dates</button>
+                        <button class="tab" role="tab" aria-selected="false" id="tab-media">Media</button>
+                    </div>
+
+                    <!-- Bio Section -->
+                    <section class="bio-content" aria-labelledby="bio-title">
+                        <h2 id="bio-title" class="visually-hidden">Biografia</h2>
+                        <p>Rosalía Vila Tobella, conocida simplemente como Rosalía, es una cantante, compositora y productora espanola nacida en Barcelona en 1993. Se ha convertido en uno de los artistas mas influyentes a nivel mundial, fusionando el flamenco tradicional con sonidos contemporaneos.</p>
+                        <p>Su album debut "Los Angeles" (2017) la consagro como una voz unica en la escena musical espanola. Con "El Mal Querer" (2018), Rosalía revoluciono la industria con una conceptualizacion visual y sonora que le valio multiples premios Grammy Latinos.</p>
+                        <p>En 2022 lanzo "MOTOMAMI", un album que mezcla generos desde el flamenco hasta el reggaeton, consolidando su estatus como icono global de la musica experimental y pop.</p>
+                    </section>
+
+                    <!-- Tour Dates - Signature Component -->
+                    <section class="tour-section" id="tour-dates" aria-labelledby="tour-title">
+                        <h2 id="tour-title" class="section-title" style="font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-lg);">MOTOMAMI World Tour 2026</h2>
+                        <div class="tour-list">
+                            <article class="tour-date">
+                                <div class="date-box"><span class="date-day">15</span><span class="date-month">Mar</span><span class="date-year">2026</span></div>
+                                <div class="tour-info"><h4>Madrid</h4><span class="tour-venue">WiZink Center</span></div>
+                                <span class="tour-status sold-out">Agotado</span>
+                                <div class="tour-price"><span class="tour-price-from">Desde</span>--</div>
+                            </article>
+                            <article class="tour-date">
+                                <div class="date-box"><span class="date-day">18</span><span class="date-month">Abr</span><span class="date-year">2026</span></div>
+                                <div class="tour-info"><h4>Madrid</h4><span class="tour-venue">Estadio Central - Arena Palace</span></div>
+                                <span class="tour-status limited">Ultimas entradas</span>
+                                <div class="tour-price"><span class="tour-price-from">Desde</span>75 EUR</div>
+                            </article>
+                            <article class="tour-date">
+                                <div class="date-box"><span class="date-day">22</span><span class="date-month">Abr</span><span class="date-year">2026</span></div>
+                                <div class="tour-info"><h4>Barcelona</h4><span class="tour-venue">Palau Sant Jordi</span></div>
+                                <span class="tour-status available">Disponible</span>
+                                <div class="tour-price"><span class="tour-price-from">Desde</span>65 EUR</div>
+                            </article>
+                            <article class="tour-date">
+                                <div class="date-box"><span class="date-day">28</span><span class="date-month">Abr</span><span class="date-year">2026</span></div>
+                                <div class="tour-info"><h4>Valencia</h4><span class="tour-venue">Ciudad de las Artes</span></div>
+                                <span class="tour-status available">Disponible</span>
+                                <div class="tour-price"><span class="tour-price-from">Desde</span>55 EUR</div>
+                            </article>
+                            <article class="tour-date">
+                                <div class="date-box"><span class="date-day">05</span><span class="date-month">May</span><span class="date-year">2026</span></div>
+                                <div class="tour-info"><h4>Sevilla</h4><span class="tour-venue">Estadio La Cartuja</span></div>
+                                <span class="tour-status available">Disponible</span>
+                                <div class="tour-price"><span class="tour-price-from">Desde</span>55 EUR</div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- Media Section -->
+                    <section aria-labelledby="media-title">
+                        <h2 id="media-title" style="font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-lg);">Videos y Fotos</h2>
+                        <div class="media-grid">
+                            <div class="media-item" tabindex="0" role="button" aria-label="Ver video SAOKO">
+                                <div class="media-placeholder">SAOKO (Official Video)</div>
+                                <div class="media-play" aria-hidden="true">&#9658;</div>
+                            </div>
+                            <div class="media-item" tabindex="0" role="button" aria-label="Ver video MOTOMAMI">
+                                <div class="media-placeholder">MOTOMAMI (Official Video)</div>
+                                <div class="media-play" aria-hidden="true">&#9658;</div>
+                            </div>
+                            <div class="media-item" tabindex="0" role="button" aria-label="Ver video CANDY">
+                                <div class="media-placeholder">CANDY (Official Video)</div>
+                                <div class="media-play" aria-hidden="true">&#9658;</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-card">
+                        <h4>Redes Sociales</h4>
+                        <div class="social-links">
+                            <a href="#" class="social-link" aria-label="Instagram">IG</a>
+                            <a href="#" class="social-link" aria-label="Twitter">TW</a>
+                            <a href="#" class="social-link" aria-label="YouTube">YT</a>
+                            <a href="#" class="social-link" aria-label="Spotify">SP</a>
+                            <a href="#" class="social-link" aria-label="TikTok">TT</a>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h4>Discografia</h4>
+                        <div class="discography-grid">
+                            <div class="album-card"><div class="album-cover"></div><div class="album-title">MOTOMAMI</div><div class="album-year">2022</div></div>
+                            <div class="album-card"><div class="album-cover"></div><div class="album-title">El Mal Querer</div><div class="album-year">2018</div></div>
+                            <div class="album-card"><div class="album-cover"></div><div class="album-title">Los Angeles</div><div class="album-year">2017</div></div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h4>Proximo Evento</h4>
+                        <div style="text-align: center;">
+                            <p style="font-size: var(--text-sm); color: var(--mkt-text-mute); margin-bottom: var(--space-sm);">18 Abril 2026</p>
+                            <p style="font-weight: 600; margin-bottom: var(--space-sm);">Estadio Central</p>
+                            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--mkt-cta); margin-bottom: var(--space-md);">Desde 75 EUR</p>
+                            <a href="#" class="btn btn-primary" style="width: 100%;">Comprar Entradas</a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <section class="cta-section" aria-labelledby="cta-title">
+            <h2 id="cta-title">No te pierdas el MOTOMAMI World Tour</h2>
+            <p>Suscribete para recibir alertas de nuevas fechas y preventas exclusivas.</p>
+            <a href="#" class="btn btn-white">Recibir Alertas</a>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <div class="footer-brand"><span class="logo-icon">AP</span><p>Arena Palace - Tu destino de entretenimiento premium.</p></div>
+            <div><h4>Eventos</h4><ul><li><a href="#">Conciertos</a></li><li><a href="#">Teatro</a></li><li><a href="#">Deportes</a></li></ul></div>
+            <div><h4>Recintos</h4><ul><li><a href="#">Arena Principal</a></li><li><a href="#">Teatro Gala</a></li><li><a href="#">Estadio Central</a></li></ul></div>
+            <div><h4>Ayuda</h4><ul><li><a href="#">Centro de ayuda</a></li><li><a href="#">Contacto</a></li><li><a href="#">FAQ</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><p>2026 Arena Palace. Todos los derechos reservados.</p></div>
+    </footer>
+</body>
+</html>

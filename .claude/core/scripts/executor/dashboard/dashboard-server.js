@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * MAIS+ Framework - Dashboard Web Server
  *

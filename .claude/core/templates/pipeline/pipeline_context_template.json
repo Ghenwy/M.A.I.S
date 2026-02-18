@@ -1,0 +1,115 @@
+{
+  "pipeline_id": "PIPE-API0-0001",
+  "metadata": {
+    "created": "2026-02-17T14:30:00.000Z",
+    "updated": "2026-02-17T14:30:00.000Z",
+    "scope": "MVP",
+    "stack": ["nodejs", "express", "typescript", "postgresql"],
+    "user_prompt_original": "Build a REST API for task management with user authentication",
+    "project_root": "/projects/my-api",
+    "options": {
+      "skip_steps": [],
+      "max_retries": 3,
+      "timeout_per_step_minutes": 30,
+      "auto_continue": true
+    }
+  },
+  "state": {
+    "current_step": "IDLE",
+    "current_status": "pending",
+    "previous_step": null,
+    "started_at": null,
+    "completed_at": null,
+    "paused_at": null,
+    "can_resume": false,
+    "total_steps": 5,
+    "completed_steps": 0
+  },
+  "artifacts": {
+    "prd_path": null,
+    "plan_path": null,
+    "exec_progress_path": null,
+    "exec_output_dir": null,
+    "analysis_path": null,
+    "fix_report_path": null,
+    "pipeline_output_path": ".claude/Framework/commands/mais_dev_team/PIPE-API0-0001/pipeline_output.json"
+  },
+  "context": {
+    "project_id": null,
+    "analysis_id": null,
+    "fix_id": null,
+    "target_path": null,
+    "critical_findings_count": null,
+    "fixes_applied_count": null,
+    "custom_context": {}
+  },
+  "steps": {
+    "prd": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "duration_seconds": null,
+      "retry_count": 0,
+      "error_code": null,
+      "error_message": null,
+      "output_path": null,
+      "confidence_score": null,
+      "quality_score": null,
+      "notes": null
+    },
+    "plan": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "duration_seconds": null,
+      "retry_count": 0,
+      "error_code": null,
+      "error_message": null,
+      "output_path": null,
+      "confidence_score": null,
+      "quality_score": null,
+      "notes": null
+    },
+    "exec": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "duration_seconds": null,
+      "retry_count": 0,
+      "error_code": null,
+      "error_message": null,
+      "output_path": null,
+      "confidence_score": null,
+      "quality_score": null,
+      "notes": null
+    },
+    "analyst": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "duration_seconds": null,
+      "retry_count": 0,
+      "error_code": null,
+      "error_message": null,
+      "output_path": null,
+      "confidence_score": null,
+      "quality_score": null,
+      "notes": null
+    },
+    "fixer": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "duration_seconds": null,
+      "retry_count": 0,
+      "error_code": null,
+      "error_message": null,
+      "output_path": null,
+      "confidence_score": null,
+      "quality_score": null,
+      "notes": null
+    }
+  },
+  "history": [],
+  "errors": []
+}

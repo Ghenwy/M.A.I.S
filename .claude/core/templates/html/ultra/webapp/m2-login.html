@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M2 - Login | WebApp Template</title>
+    <style>
+        /* MAIS+ Design Tokens - Marketing Domain (General Variant) */
+        :root {
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-surface-soft: #F5F5F5;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --mkt-cta: #6DBE45;
+            --mkt-cta-hover: #5DA539;
+            --mkt-link: #0E76BC;
+            --mkt-link-hover: #085A8F;
+            --mkt-success: #32CD32;
+            --mkt-warning: #F59E0B;
+            --mkt-danger: #EF4444;
+            --mkt-info: #1E90FF;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--mkt-bg-alt); color: var(--mkt-text-main); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; text-decoration: none; }
+        .skip-link:focus { top: 0; }
+
+        /* Login Layout */
+        .login-container { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+        .login-hero { background: linear-gradient(135deg, #E8F5E0 0%, #E6F3FA 50%, #F5F5F5 100%); display: flex; flex-direction: column; justify-content: center; padding: var(--space-2xl); position: relative; overflow: hidden; }
+        .login-hero::before { content: ''; position: absolute; width: 300px; height: 300px; background: rgba(109, 190, 69, 0.1); border-radius: 50%; top: -100px; right: -100px; }
+        .login-hero::after { content: ''; position: absolute; width: 200px; height: 200px; background: rgba(14, 118, 188, 0.08); border-radius: 50%; bottom: -50px; left: -50px; }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-logo { font-size: 2.5rem; font-weight: 700; color: var(--mkt-cta); margin-bottom: var(--space-md); }
+        .hero-title { font-size: 2rem; color: var(--mkt-text-main); margin-bottom: var(--space-md); }
+        .hero-subtitle { color: var(--mkt-text-soft); font-size: 1.125rem; margin-bottom: var(--space-xl); }
+        .hero-features { list-style: none; }
+        .hero-features li { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); color: var(--mkt-text-soft); }
+        .hero-features li::before { content: ''; width: 20px; height: 20px; background: var(--mkt-cta); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Login Form Side */
+        .login-form-side { display: flex; align-items: center; justify-content: center; padding: var(--space-xl); background: var(--mkt-bg); }
+        .login-form-container { width: 100%; max-width: 400px; }
+        .form-header { text-align: center; margin-bottom: var(--space-xl); }
+        .form-header h1 { font-size: 1.75rem; color: var(--mkt-text-main); margin-bottom: var(--space-xs); }
+        .form-header p { color: var(--mkt-text-mute); font-size: 0.875rem; }
+
+        /* Form Styles */
+        .form-group { margin-bottom: var(--space-lg); }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--mkt-text-soft); margin-bottom: var(--space-xs); }
+        .form-input { width: 100%; padding: var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: 1rem; background: var(--mkt-bg); color: var(--mkt-text-main); transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-input:focus { outline: none; border-color: var(--mkt-cta); box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.15); }
+        .form-input:invalid:not(:placeholder-shown) { border-color: var(--mkt-danger); }
+        .form-input.error { border-color: var(--mkt-danger); }
+        .form-error { font-size: 0.75rem; color: var(--mkt-danger); margin-top: var(--space-xs); display: none; }
+        .form-error.visible { display: block; }
+        .form-hint { font-size: 0.75rem; color: var(--mkt-text-mute); margin-top: var(--space-xs); }
+
+        .form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); }
+        .form-checkbox { display: flex; align-items: center; gap: var(--space-sm); font-size: 0.875rem; color: var(--mkt-text-soft); }
+        .form-checkbox input { width: 18px; height: 18px; accent-color: var(--mkt-cta); }
+        .form-link { font-size: 0.875rem; color: var(--mkt-link); text-decoration: none; }
+        .form-link:hover { color: var(--mkt-link-hover); text-decoration: underline; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-md) var(--space-xl); border: none; border-radius: var(--radius-md); font-size: 1rem; cursor: pointer; text-decoration: none; width: 100%; font-weight: 600; transition: all 0.2s; }
+        .btn:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+        .btn-primary { background: var(--mkt-cta); color: white; }
+        .btn-primary:hover { background: var(--mkt-cta-hover); transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary { background: var(--mkt-surface); color: var(--mkt-text-main); border: 1px solid var(--mkt-border); }
+        .btn-secondary:hover { background: var(--mkt-surface-soft); }
+
+        /* Social Login */
+        .divider { display: flex; align-items: center; margin: var(--space-xl) 0; color: var(--mkt-text-mute); font-size: 0.75rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--mkt-border); }
+        .divider span { padding: 0 var(--space-md); }
+        .social-buttons { display: flex; gap: var(--space-md); }
+        .btn-social { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); background: var(--mkt-bg); color: var(--mkt-text-soft); font-size: 0.875rem; cursor: pointer; transition: all 0.2s; }
+        .btn-social:hover { background: var(--mkt-surface-soft); border-color: var(--mkt-text-mute); }
+
+        /* Sign Up Link */
+        .signup-prompt { text-align: center; margin-top: var(--space-xl); font-size: 0.875rem; color: var(--mkt-text-mute); }
+        .signup-prompt a { color: var(--mkt-cta); font-weight: 600; text-decoration: none; }
+        .signup-prompt a:hover { text-decoration: underline; }
+
+        /* Footer */
+        .footer { background: var(--mkt-surface); border-top: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); text-align: center; font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        @media (max-width: 768px) {
+            .login-container { grid-template-columns: 1fr; }
+            .login-hero { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="login-container">
+        <!-- Hero Section -->
+        <section class="login-hero" aria-label="Informacion del producto">
+            <div class="hero-content">
+                <div class="hero-logo">WebApp</div>
+                <h2 class="hero-title">Gestiona tus proyectos con inteligencia</h2>
+                <p class="hero-subtitle">La plataforma todo-en-uno para equipos modernos que quieren producir mas.</p>
+                <ul class="hero-features">
+                    <li>Dashboard en tiempo real</li>
+                    <li>Colaboracion en equipo</li>
+                    <li>Analisis avanzado</li>
+                    <li>Integraciones con tus herramientas</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Login Form -->
+        <main id="main-content" class="login-form-side" role="main">
+            <div class="login-form-container">
+                <div class="form-header">
+                    <h1>Iniciar sesion</h1>
+                    <p>Ingresa tus credenciales para continuar</p>
+                </div>
+
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="email" class="form-label">Correo electronico</label>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="tu@email.com" required autocomplete="email" aria-describedby="email-error">
+                        <span id="email-error" class="form-error" role="alert">Ingresa un correo valido</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Contrasena</label>
+                        <input type="password" id="password" name="password" class="form-input" placeholder="Tu contrasena" required autocomplete="current-password" aria-describedby="password-hint password-error">
+                        <span id="password-hint" class="form-hint">Minimo 8 caracteres</span>
+                        <span id="password-error" class="form-error" role="alert">La contrasena es requerida</span>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="form-checkbox">
+                            <input type="checkbox" name="remember" id="remember">
+                            <span>Recordarme</span>
+                        </label>
+                        <a href="#" class="form-link">Olvidaste tu contrasena?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Iniciar sesion</button>
+                </form>
+
+                <div class="divider"><span>o continua con</span></div>
+
+                <div class="social-buttons">
+                    <button type="button" class="btn-social" aria-label="Iniciar sesion con Google">
+                        <span>G</span> Google
+                    </button>
+                    <button type="button" class="btn-social" aria-label="Iniciar sesion con Microsoft">
+                        <span>M</span> Microsoft
+                    </button>
+                </div>
+
+                <p class="signup-prompt">
+                    No tienes cuenta? <a href="#">Registrate gratis</a>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <p>WebApp Template v1.0 - MAIS+ Framework - <a href="#">Privacidad</a> - <a href="#">Terminos</a></p>
+    </footer>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            let valid = true;
+
+            if (!email.value || !email.validity.valid) {
+                document.getElementById('email-error').classList.add('visible');
+                email.classList.add('error');
+                valid = false;
+            } else {
+                document.getElementById('email-error').classList.remove('visible');
+                email.classList.remove('error');
+            }
+
+            if (!password.value) {
+                document.getElementById('password-error').classList.add('visible');
+                password.classList.add('error');
+                valid = false;
+            } else {
+                document.getElementById('password-error').classList.remove('visible');
+                password.classList.remove('error');
+            }
+
+            if (valid) {
+                alert('Login exitoso (demo)');
+            }
+        });
+    </script>
+</body>
+</html>

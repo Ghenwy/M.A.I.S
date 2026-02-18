@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - SAAS Platform</title>
+    <style>
+        :root {
+            --primary-100: #E8F5E0;
+            --primary-500: #6DBE45;
+            --primary-700: #4E9D2D;
+            --secondary-100: #E6F3FA;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-300: #D6D6D6;
+            --neutral-500: #9E9E9E;
+            --neutral-700: #616161;
+            --neutral-800: #424242;
+            --neutral-900: #212121;
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-green: #32CD32;
+            --code-bg: #1E1E1E;
+            --code-fg: #D4D4D4;
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-900);
+            line-height: 1.6;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: var(--space-md);
+            background: var(--mais-blue);
+            color: var(--neutral-0);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-sm);
+            z-index: 9999;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: var(--space-md); }
+
+        /* Layout */
+        .api-docs-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation - CRITICAL REQUIREMENT */
+        .sidebar {
+            width: 280px;
+            background: var(--neutral-900);
+            color: var(--neutral-0);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: inherit;
+            text-decoration: none;
+            margin-bottom: var(--space-md);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--mais-blue);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: var(--mais-green);
+            color: var(--neutral-900);
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar-nav {
+            padding: var(--space-md);
+        }
+
+        .nav-section {
+            margin-bottom: var(--space-lg);
+        }
+
+        .nav-section-title {
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--neutral-500);
+            padding: var(--space-sm) var(--space-md);
+            font-weight: 600;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            color: var(--neutral-300);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--neutral-0);
+        }
+
+        .nav-link.active {
+            background: var(--mais-blue);
+            color: var(--neutral-0);
+        }
+
+        .nav-link:focus-visible {
+            outline: 2px solid var(--mais-cyan);
+            outline-offset: -2px;
+        }
+
+        /* Method Badges */
+        .method-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .method-badge.get { background: rgba(50, 205, 50, 0.2); color: var(--mais-green); }
+        .method-badge.post { background: rgba(30, 144, 255, 0.2); color: var(--mais-blue); }
+        .method-badge.put { background: rgba(255, 152, 0, 0.2); color: #FF9800; }
+        .method-badge.patch { background: rgba(156, 39, 176, 0.2); color: #9C27B0; }
+        .method-badge.delete { background: rgba(244, 67, 54, 0.2); color: #F44336; }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+            max-width: 900px;
+        }
+
+        .page-header {
+            margin-bottom: var(--space-xl);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .page-header p {
+            color: var(--neutral-700);
+        }
+
+        /* Auth Section */
+        .auth-card {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--mais-blue);
+        }
+
+        .auth-card h2 {
+            font-size: 1.125rem;
+            margin-bottom: var(--space-md);
+        }
+
+        .auth-card p {
+            color: var(--neutral-700);
+            margin-bottom: var(--space-md);
+            font-size: 0.9375rem;
+        }
+
+        /* Code Block - CRITICAL REQUIREMENT with Syntax Highlighting */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .code-header {
+            background: rgba(255,255,255,0.05);
+            padding: var(--space-sm) var(--space-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .code-language {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            text-transform: uppercase;
+        }
+
+        .copy-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--neutral-300);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .copy-btn:focus-visible {
+            outline: 2px solid var(--mais-cyan);
+        }
+
+        .code-content {
+            padding: var(--space-md);
+            overflow-x: auto;
+        }
+
+        .code-content pre {
+            margin: 0;
+            font-family: 'Fira Code', 'Monaco', 'Menlo', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: var(--code-fg);
+        }
+
+        /* Syntax Highlighting */
+        .code-keyword { color: #569CD6; }
+        .code-string { color: #CE9178; }
+        .code-comment { color: #6A9955; }
+        .code-function { color: #DCDCAA; }
+        .code-number { color: #B5CEA8; }
+        .code-property { color: #9CDCFE; }
+
+        /* Endpoint Card - CRITICAL REQUIREMENT */
+        .endpoint-card {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            scroll-margin-top: var(--space-xl);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .endpoint-method {
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .endpoint-method.get { background: rgba(50, 205, 50, 0.1); color: var(--mais-green); }
+        .endpoint-method.post { background: rgba(30, 144, 255, 0.1); color: var(--mais-blue); }
+        .endpoint-method.put { background: rgba(255, 152, 0, 0.1); color: #FF9800; }
+        .endpoint-method.delete { background: rgba(244, 67, 54, 0.1); color: #F44336; }
+
+        .endpoint-path {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.125rem;
+            color: var(--neutral-900);
+        }
+
+        .endpoint-description {
+            color: var(--neutral-700);
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+        }
+
+        /* Parameters Table */
+        .endpoint-section {
+            margin-bottom: var(--space-lg);
+        }
+
+        .endpoint-section h3 {
+            font-size: 1rem;
+            margin-bottom: var(--space-md);
+            color: var(--neutral-900);
+        }
+
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .params-table th,
+        .params-table td {
+            padding: var(--space-sm) var(--space-md);
+            text-align: left;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .params-table th {
+            background: var(--neutral-100);
+            font-weight: 600;
+            color: var(--neutral-700);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .params-table code {
+            background: var(--neutral-100);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8125rem;
+        }
+
+        .required-badge {
+            background: rgba(244, 67, 54, 0.1);
+            color: #F44336;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Try It Section */
+        .try-it-section {
+            background: var(--neutral-50);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-top: var(--space-lg);
+        }
+
+        .try-it-btn {
+            padding: var(--space-sm) var(--space-lg);
+            background: var(--mais-blue);
+            color: var(--neutral-0);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .try-it-btn:hover {
+            background: var(--secondary-700);
+        }
+
+        .try-it-btn:focus-visible {
+            outline: 2px solid var(--mais-cyan);
+            outline-offset: 2px;
+        }
+
+        /* Response Schema */
+        .response-status {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .status-code {
+            background: var(--mais-green);
+            color: var(--neutral-0);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-code.error {
+            background: #F44336;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .api-docs-layout {
+                flex-direction: column;
+            }
+            .main-content {
+                margin-left: 0;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .endpoint-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .params-table {
+                font-size: 0.8125rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="api-docs-layout">
+        <!-- Sidebar Navigation - CRITICAL -->
+        <aside class="sidebar" role="navigation" aria-label="Navegacion de API">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-logo">
+                    <span class="logo-icon">P</span>
+                    <span>Platform API</span>
+                </a>
+                <span class="version-badge">v2.0</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Inicio</div>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#intro" class="nav-link active">Introduccion</a></li>
+                        <li class="nav-item"><a href="#auth" class="nav-link">Autenticacion</a></li>
+                        <li class="nav-item"><a href="#errors" class="nav-link">Errores</a></li>
+                        <li class="nav-item"><a href="#rate-limits" class="nav-link">Rate Limits</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Endpoints</div>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#list-projects" class="nav-link"><span class="method-badge get">GET</span>Proyectos</a></li>
+                        <li class="nav-item"><a href="#create-project" class="nav-link"><span class="method-badge post">POST</span>Crear proyecto</a></li>
+                        <li class="nav-item"><a href="#get-project" class="nav-link"><span class="method-badge get">GET</span>Obtener proyecto</a></li>
+                        <li class="nav-item"><a href="#update-project" class="nav-link"><span class="method-badge put">PUT</span>Actualizar</a></li>
+                        <li class="nav-item"><a href="#delete-project" class="nav-link"><span class="method-badge delete">DEL</span>Eliminar</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Tareas</div>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#list-tasks" class="nav-link"><span class="method-badge get">GET</span>Listar tareas</a></li>
+                        <li class="nav-item"><a href="#create-task" class="nav-link"><span class="method-badge post">POST</span>Crear tarea</a></li>
+                        <li class="nav-item"><a href="#update-task" class="nav-link"><span class="method-badge patch">PATCH</span>Actualizar</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Webhooks</div>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#webhooks" class="nav-link">Configuracion</a></li>
+                        <li class="nav-item"><a href="#events" class="nav-link">Eventos</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main-content">
+            <header class="page-header">
+                <h1>Documentacion de la API</h1>
+                <p>API REST para integrar Platform con tus aplicaciones. URL base: <code style="background: var(--neutral-100); padding: 2px 8px; border-radius: 4px;">https://api.platform.com/v2</code></p>
+            </header>
+
+            <!-- Auth Section -->
+            <section id="auth" class="auth-card" aria-labelledby="auth-title">
+                <h2 id="auth-title">Autenticacion</h2>
+                <p>Todas las solicitudes a la API requieren autenticacion mediante Bearer Token en el header Authorization.</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-language">HTTP Header</span>
+                        <button class="copy-btn" aria-label="Copiar codigo">Copiar</button>
+                    </div>
+                    <div class="code-content">
+<pre><span class="code-property">Authorization</span>: <span class="code-string">Bearer YOUR_API_KEY</span>
+<span class="code-property">Content-Type</span>: <span class="code-string">application/json</span></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Endpoint: List Projects - CRITICAL ENDPOINT CARD -->
+            <article id="list-projects" class="endpoint-card" aria-labelledby="list-projects-title">
+                <div class="endpoint-header">
+                    <span class="endpoint-method get">GET</span>
+                    <code class="endpoint-path">/projects</code>
+                </div>
+                <h3 id="list-projects-title" class="visually-hidden" style="position:absolute;width:1px;">Listar proyectos</h3>
+                <p class="endpoint-description">Obtiene una lista paginada de todos los proyectos del usuario autenticado. Incluye metadatos de paginacion y filtros opcionales.</p>
+
+                <div class="endpoint-section">
+                    <h4>Parametros de consulta</h4>
+                    <table class="params-table">
+                        <thead>
+                            <tr>
+                                <th>Parametro</th>
+                                <th>Tipo</th>
+                                <th>Default</th>
+                                <th>Descripcion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>page</code></td>
+                                <td>integer</td>
+                                <td>1</td>
+                                <td>Numero de pagina para paginacion</td>
+                            </tr>
+                            <tr>
+                                <td><code>per_page</code></td>
+                                <td>integer</td>
+                                <td>20</td>
+                                <td>Elementos por pagina (max: 100)</td>
+                            </tr>
+                            <tr>
+                                <td><code>status</code></td>
+                                <td>string</td>
+                                <td>-</td>
+                                <td>Filtrar por estado: active, archived, deleted</td>
+                            </tr>
+                            <tr>
+                                <td><code>search</code></td>
+                                <td>string</td>
+                                <td>-</td>
+                                <td>Buscar por nombre o descripcion</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="endpoint-section">
+                    <div class="response-status">
+                        <span class="status-code">200</span>
+                        <span>OK - Lista de proyectos retornada</span>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-language">JSON Response</span>
+                            <button class="copy-btn" aria-label="Copiar codigo">Copiar</button>
+                        </div>
+                        <div class="code-content">
+<pre>{
+  <span class="code-property">"data"</span>: [
+    {
+      <span class="code-property">"id"</span>: <span class="code-string">"proj_abc123"</span>,
+      <span class="code-property">"name"</span>: <span class="code-string">"Mi Proyecto"</span>,
+      <span class="code-property">"description"</span>: <span class="code-string">"Descripcion del proyecto"</span>,
+      <span class="code-property">"status"</span>: <span class="code-string">"active"</span>,
+      <span class="code-property">"created_at"</span>: <span class="code-string">"2026-02-01T10:00:00Z"</span>,
+      <span class="code-property">"updated_at"</span>: <span class="code-string">"2026-02-17T15:30:00Z"</span>
+    }
+  ],
+  <span class="code-property">"pagination"</span>: {
+    <span class="code-property">"page"</span>: <span class="code-number">1</span>,
+    <span class="code-property">"per_page"</span>: <span class="code-number">20</span>,
+    <span class="code-property">"total"</span>: <span class="code-number">45</span>,
+    <span class="code-property">"total_pages"</span>: <span class="code-number">3</span>
+  }
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="try-it-section">
+                    <button class="try-it-btn" data-endpoint="/projects">Probar en consola</button>
+                </div>
+            </article>
+
+            <!-- Endpoint: Create Project - CRITICAL ENDPOINT CARD -->
+            <article id="create-project" class="endpoint-card" aria-labelledby="create-project-title">
+                <div class="endpoint-header">
+                    <span class="endpoint-method post">POST</span>
+                    <code class="endpoint-path">/projects</code>
+                </div>
+                <h3 id="create-project-title" class="visually-hidden" style="position:absolute;width:1px;">Crear proyecto</h3>
+                <p class="endpoint-description">Crea un nuevo proyecto para el usuario autenticado. El proyecto se crea con estado 'active' por defecto.</p>
+
+                <div class="endpoint-section">
+                    <h4>Cuerpo de la solicitud</h4>
+                    <table class="params-table">
+                        <thead>
+                            <tr>
+                                <th>Campo</th>
+                                <th>Tipo</th>
+                                <th>Descripcion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>name</code> <span class="required-badge">Requerido</span></td>
+                                <td>string</td>
+                                <td>Nombre del proyecto (3-100 caracteres)</td>
+                            </tr>
+                            <tr>
+                                <td><code>description</code></td>
+                                <td>string</td>
+                                <td>Descripcion del proyecto (max 500 caracteres)</td>
+                            </tr>
+                            <tr>
+                                <td><code>template_id</code></td>
+                                <td>string</td>
+                                <td>ID de plantilla para inicializar el proyecto</td>
+                            </tr>
+                            <tr>
+                                <td><code>settings</code></td>
+                                <td>object</td>
+                                <td>Configuracion inicial del proyecto</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="endpoint-section">
+                    <div class="response-status">
+                        <span class="status-code">201</span>
+                        <span>Created - Proyecto creado exitosamente</span>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-language">JSON Response</span>
+                            <button class="copy-btn" aria-label="Copiar codigo">Copiar</button>
+                        </div>
+                        <div class="code-content">
+<pre>{
+  <span class="code-property">"data"</span>: {
+    <span class="code-property">"id"</span>: <span class="code-string">"proj_xyz789"</span>,
+    <span class="code-property">"name"</span>: <span class="code-string">"Nuevo Proyecto"</span>,
+    <span class="code-property">"description"</span>: <span class="code-string">"Mi nuevo proyecto"</span>,
+    <span class="code-property">"status"</span>: <span class="code-string">"active"</span>,
+    <span class="code-property">"created_at"</span>: <span class="code-string">"2026-02-17T16:00:00Z"</span>
+  }
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="try-it-section">
+                    <button class="try-it-btn" data-endpoint="/projects" data-method="POST">Probar en consola</button>
+                </div>
+            </article>
+
+            <!-- Endpoint: Get Project -->
+            <article id="get-project" class="endpoint-card" aria-labelledby="get-project-title">
+                <div class="endpoint-header">
+                    <span class="endpoint-method get">GET</span>
+                    <code class="endpoint-path">/projects/{id}</code>
+                </div>
+                <h3 id="get-project-title" class="visually-hidden" style="position:absolute;width:1px;">Obtener proyecto</h3>
+                <p class="endpoint-description">Obtiene los detalles completos de un proyecto especifico incluyendo estadisticas y configuracion.</p>
+
+                <div class="endpoint-section">
+                    <h4>Parametros de ruta</h4>
+                    <table class="params-table">
+                        <thead>
+                            <tr>
+                                <th>Parametro</th>
+                                <th>Tipo</th>
+                                <th>Descripcion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>id</code> <span class="required-badge">Requerido</span></td>
+                                <td>string</td>
+                                <td>ID unico del proyecto</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="try-it-section">
+                    <button class="try-it-btn" data-endpoint="/projects/{id}">Probar en consola</button>
+                </div>
+            </article>
+
+            <!-- Endpoint: Delete Project -->
+            <article id="delete-project" class="endpoint-card" aria-labelledby="delete-project-title">
+                <div class="endpoint-header">
+                    <span class="endpoint-method delete">DELETE</span>
+                    <code class="endpoint-path">/projects/{id}</code>
+                </div>
+                <h3 id="delete-project-title" class="visually-hidden" style="position:absolute;width:1px;">Eliminar proyecto</h3>
+                <p class="endpoint-description">Elimina un proyecto permanentemente. Esta accion es irreversible y eliminara todas las tareas y datos asociados.</p>
+
+                <div class="endpoint-section">
+                    <div class="response-status">
+                        <span class="status-code">200</span>
+                        <span>OK - Proyecto eliminado</span>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-language">JSON Response</span>
+                            <button class="copy-btn" aria-label="Copiar codigo">Copiar</button>
+                        </div>
+                        <div class="code-content">
+<pre>{
+  <span class="code-property">"message"</span>: <span class="code-string">"Project deleted successfully"</span>,
+  <span class="code-property">"deleted_id"</span>: <span class="code-string">"proj_abc123"</span>
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="try-it-section">
+                    <button class="try-it-btn" data-endpoint="/projects/{id}" data-method="DELETE">Probar en consola</button>
+                </div>
+            </article>
+
+            <!-- Error Codes Section -->
+            <article id="errors" class="endpoint-card" aria-labelledby="errors-title">
+                <h2 id="errors-title" style="font-size: 1.25rem; margin-bottom: var(--space-lg);">Codigos de error</h2>
+                <table class="params-table">
+                    <thead>
+                        <tr>
+                            <th>Codigo</th>
+                            <th>Descripcion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-code error">400</span></td>
+                            <td>Bad Request - Parametros invalidos</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-code error">401</span></td>
+                            <td>Unauthorized - Token invalido o expirado</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-code error">403</span></td>
+                            <td>Forbidden - Sin permisos para este recurso</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-code error">404</span></td>
+                            <td>Not Found - Recurso no encontrado</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-code error">429</span></td>
+                            <td>Too Many Requests - Rate limit excedido</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-code error">500</span></td>
+                            <td>Internal Server Error - Error del servidor</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </article>
+        </main>
+    </div>
+
+    <script>
+        // Copy buttons
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const codeBlock = this.closest('.code-block').querySelector('pre');
+                navigator.clipboard.writeText(codeBlock.textContent).then(() => {
+                    this.textContent = 'Copiado!';
+                    setTimeout(() => this.textContent = 'Copiar', 2000);
+                });
+            });
+        });
+
+        // Try it buttons
+        document.querySelectorAll('.try-it-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const endpoint = this.dataset.endpoint;
+                const method = this.dataset.method || 'GET';
+                alert(`Abrir consola interactiva:\n${method} https://api.platform.com/v2${endpoint}`);
+            });
+        });
+
+        // Sidebar navigation active state
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.endpoint-card, .auth-card');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === '#' + entry.target.id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, { rootMargin: '-20% 0px -80% 0px' });
+
+        sections.forEach(section => observer.observe(section));
+
+        // Smooth scroll for nav links
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

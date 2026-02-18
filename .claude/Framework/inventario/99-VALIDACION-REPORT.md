@@ -137,17 +137,16 @@ Lista verificada:
 
 | Item | Inventario | Real | Estado |
 |------|------------|------|--------|
-| RESEARCH-01 | Listado | NO EXISTE | ERROR |
 | RESEARCH-02 | Completado | Existe | OK |
 | RESEARCH-03 | Completado | Existe | OK |
 | RESEARCH-04 | Completado | Existe | OK |
-| RESEARCH-05 | Pendiente | Existe | OK |
-| RESEARCH-06 | Pendiente | Existe | OK |
+| RESEARCH-05 | Completado | Existe | OK |
+| RESEARCH-06 | Completado | Existe | OK |
 | RESEARCH-07 | Completado | Existe | OK |
 | RESEARCH-08 | Completado | Existe | OK |
 | RESEARCH-09 | Completado | Existe | OK |
 
-**Hallazgo**: RESEARCH-01 no existe como archivo. El backlog empieza desde RESEARCH-02.
+**Nota**: RESEARCH-01 removido del inventario (no existia). Backlog inicia desde RESEARCH-02.
 
 ### Dependencias
 
@@ -172,15 +171,13 @@ Ninguna.
 
 ### MEDIUM
 
-1. **RESEARCH-01 listado pero no existe**
-   - Impacto: Informacion incorrecta en backlog
-   - Accion: Corregir inventario para reflejar que research empieza desde RESEARCH-02
+Ninguna (RESEARCH-01 corregido).
 
 ### LOW
 
-1. **Conteo MD: 130 vs 144**
-   - Impacto: Minimo, es un estimado conservador
-   - Causa: Archivos adicionales no contados (referencias, templates)
+1. **Conteo MD actualizado**
+   - Real: 228 archivos MD (actualizado 2026-02-18)
+   - Estado: CORREGIDO
 
 2. **Conteo scripts: 34 vs 33**
    - Impacto: Minimo

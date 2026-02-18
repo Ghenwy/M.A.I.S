@@ -100,7 +100,6 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Codigo | Tema | Fuentes | Confianza |
 |--------|------|---------|-----------|
-| RESEARCH-01 | JSON vs TOML | 15 | 85% |
 | RESEARCH-02 | Dashboard Architecture | 20 | 85% |
 | RESEARCH-03 | Prompt Enhancer | 35 | 85% |
 | RESEARCH-04 | Context Knowledge System | 45 | 85% |
@@ -126,7 +125,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Aspecto | Estado | Nota |
 |---------|--------|------|
-| Documentacion | EXCELENTE | 208 archivos MD, cobertura completa |
+| Documentacion | EXCELENTE | 228 archivos MD, cobertura completa |
 | Estructura | EXCELENTE | Modular, jerarquica, Cascade v2 |
 | Scripts | EXCELENTE | Zero dependencies, Windows compatible |
 | Memoria | OPERATIVO | Three-tier activo con 98 entradas |

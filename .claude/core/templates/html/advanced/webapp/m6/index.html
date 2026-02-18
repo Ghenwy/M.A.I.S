@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notificaciones - DashboardAdmin</title>
+  <style>
+    :root {
+      --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-sky: #87CEEB;
+      --mais-green: #32CD32; --mais-lime: #7FFF00; --mais-ink: #333333; --mais-white: #FFFFFF;
+      --primary-500: #1E90FF; --primary-600: #1677CC;
+      --surface-bg: #F7FBFF; --surface-card: #FFFFFF; --surface-elevated: #E6F3FA;
+      --color-bg: var(--surface-bg); --color-fg: var(--mais-ink);
+      --color-primary: var(--mais-blue); --color-success: var(--mais-green);
+      --color-warning: #F59E0B; --color-danger: #EF4444;
+      --color-muted: #6B7280; --color-border: #E5E7EB;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+      --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+      --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --font-display: 'Clash Display', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+    body.dark-theme {
+      --surface-bg: #0B0B45; --surface-card: #151555; --surface-elevated: #1B1B6B;
+      --color-fg: var(--mais-white); --color-muted: #9CA3AF; --color-border: #374151;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); min-height: 100vh; }
+    .skip-link { position: absolute; top: -100%; left: 0; background: var(--mais-blue); color: white; padding: var(--space-sm) var(--space-md); z-index: 9999; text-decoration: none; }
+    .skip-link:focus { top: 0; }
+    :focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; } }
+
+    .app-container { display: flex; min-height: 100vh; }
+
+    .sidebar { width: 260px; background: var(--surface-card); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; }
+    .sidebar-header { padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+    .logo { display: flex; align-items: center; gap: var(--space-sm); }
+    .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--mais-blue), var(--mais-navy)); color: white; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .logo-text { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--mais-blue); }
+    .sidebar-nav { flex: 1; padding: var(--space-md); }
+    .nav-list { list-style: none; }
+    .nav-item { margin-bottom: var(--space-xs); }
+    .nav-link { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); text-decoration: none; color: var(--color-muted); transition: all 0.2s; }
+    .nav-link:hover { background: var(--surface-elevated); color: var(--color-fg); }
+    .nav-link[aria-current="page"] { background: var(--mais-blue); color: white; }
+    .nav-icon { width: 24px; text-align: center; }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid var(--color-border); }
+    .user-info { display: flex; align-items: center; gap: var(--space-sm); }
+    .user-avatar { width: 36px; height: 36px; background: var(--mais-blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 600; }
+    .user-details { display: flex; flex-direction: column; }
+    .user-name { font-weight: 600; font-size: 0.875rem; }
+    .user-role { font-size: 0.75rem; color: var(--color-muted); }
+
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .main-header { background: var(--surface-card); border-bottom: 1px solid var(--color-border); padding: var(--space-md) var(--space-xl); display: flex; align-items: center; justify-content: space-between; }
+    .header-left { display: flex; align-items: center; gap: var(--space-md); }
+    .page-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: var(--space-md); }
+    .theme-toggle { background: transparent; border: none; cursor: pointer; font-size: 1.25rem; color: var(--color-muted); }
+
+    .notifications-content { padding: var(--space-xl); overflow-y: auto; flex: 1; max-width: 800px; }
+
+    .notifications-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-md); }
+    .filter-tabs { display: flex; gap: var(--space-xs); background: var(--surface-elevated); padding: var(--space-xs); border-radius: var(--radius-md); }
+    .filter-tab { padding: var(--space-sm) var(--space-md); border: none; background: transparent; color: var(--color-muted); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; }
+    .filter-tab:hover { color: var(--color-fg); }
+    .filter-tab.active { background: var(--mais-blue); color: white; }
+    .bulk-actions { display: flex; gap: var(--space-sm); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--mais-blue); color: white; }
+    .btn-primary:hover { background: var(--primary-600); }
+    .btn-ghost { background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); }
+    .btn-ghost:hover { background: var(--surface-elevated); color: var(--color-fg); }
+    .btn-sm { padding: var(--space-xs) var(--space-sm); font-size: 0.75rem; }
+
+    .notifications-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .notification-item { display: flex; gap: var(--space-md); padding: var(--space-md); background: var(--surface-card); border-radius: var(--radius-md); border: 1px solid var(--color-border); transition: all 0.2s; }
+    .notification-item:hover { border-color: var(--mais-blue); }
+    .notification-item.unread { border-left: 3px solid var(--mais-blue); background: var(--surface-elevated); }
+    .notification-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .notification-icon.success { background: rgba(50, 205, 50, 0.1); color: var(--mais-green); }
+    .notification-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+    .notification-icon.info { background: rgba(30, 144, 255, 0.1); color: var(--mais-blue); }
+    .notification-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+    .notification-content { flex: 1; }
+    .notification-title { font-weight: 500; margin-bottom: var(--space-xs); }
+    .notification-text { color: var(--color-muted); font-size: 0.875rem; margin-bottom: var(--space-xs); }
+    .notification-time { color: var(--color-muted); font-size: 0.75rem; }
+    .notification-actions { display: flex; gap: var(--space-xs); align-items: flex-start; }
+    .notification-actions .btn { padding: var(--space-xs); min-width: auto; }
+
+    .empty-state { text-align: center; padding: var(--space-3xl); }
+    .empty-icon { font-size: 4rem; margin-bottom: var(--space-lg); opacity: 0.5; }
+    .empty-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-sm); }
+    .empty-text { color: var(--color-muted); margin-bottom: var(--space-lg); }
+
+    .toast-container { position: fixed; bottom: var(--space-xl); right: var(--space-xl); z-index: 1000; }
+    .toast { padding: var(--space-md) var(--space-lg); background: var(--surface-card); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: var(--space-md); border-left: 4px solid var(--mais-blue); }
+    .toast-success { border-color: var(--mais-green); }
+    .toast-close { background: transparent; border: none; cursor: pointer; font-size: 1.25rem; color: var(--color-muted); }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .notifications-header { flex-direction: column; align-items: stretch; }
+      .filter-tabs { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body class="light-theme">
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="app-container">
+    <aside class="sidebar" role="navigation" aria-label="Navegacion principal">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">DA</span>
+          <span class="logo-text">DashboardAdmin</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">&#9632;</span><span>Dashboard</span></a></li>
+          <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">&#128101;</span><span>Usuarios</span></a></li>
+          <li class="nav-item"><a href="#" class="nav-link" aria-current="page"><span class="nav-icon">&#128276;</span><span>Notificaciones</span></a></li>
+          <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">&#9881;</span><span>Configuracion</span></a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">MG</div>
+          <div class="user-details">
+            <span class="user-name">Maria Garcia</span>
+            <span class="user-role">Administrador</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content" role="main">
+      <header class="main-header">
+        <div class="header-left">
+          <h1 class="page-title">Notificaciones</h1>
+        </div>
+        <div class="header-right">
+          <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">&#9790;</button>
+        </div>
+      </header>
+
+      <div class="notifications-content">
+        <div class="notifications-header">
+          <div class="filter-tabs" role="tablist">
+            <button class="filter-tab active" role="tab" aria-selected="true" data-filter="all">Todas</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="unread">No leidas (5)</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="mentions">Menciones</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="system">Sistema</button>
+          </div>
+          <div class="bulk-actions">
+            <button class="btn btn-ghost btn-sm" id="markAllReadBtn">Marcar todas como leidas</button>
+            <button class="btn btn-ghost btn-sm" id="clearAllBtn">Limpiar todas</button>
+          </div>
+        </div>
+
+        <div class="notifications-list" id="notificationsList">
+          <article class="notification-item unread" data-id="1">
+            <div class="notification-icon success">&#10003;</div>
+            <div class="notification-content">
+              <div class="notification-title">Venta completada</div>
+              <p class="notification-text">Se completo el pedido #2847 por valor de $156.00</p>
+              <span class="notification-time">Hace 5 minutos</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Marcar como leida">&#10003;</button>
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="2">
+            <div class="notification-icon info">&#128101;</div>
+            <div class="notification-content">
+              <div class="notification-title">Nuevo usuario registrado</div>
+              <p class="notification-text">Juan Perez completo el registro en la plataforma</p>
+              <span class="notification-time">Hace 15 minutos</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Marcar como leida">&#10003;</button>
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="3">
+            <div class="notification-icon warning">&#9888;</div>
+            <div class="notification-content">
+              <div class="notification-title">Ticket de soporte abierto</div>
+              <p class="notification-text">Nuevo ticket #4521: Problema con procesamiento de pagos</p>
+              <span class="notification-time">Hace 32 minutos</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Marcar como leida">&#10003;</button>
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+
+          <article class="notification-item" data-id="4">
+            <div class="notification-icon info">&#128200;</div>
+            <div class="notification-content">
+              <div class="notification-title">Reporte semanal disponible</div>
+              <p class="notification-text">El reporte de ventas de la semana ya esta listo para descargar</p>
+              <span class="notification-time">Hace 2 horas</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+
+          <article class="notification-item" data-id="5">
+            <div class="notification-icon danger">&#128274;</div>
+            <div class="notification-content">
+              <div class="notification-title">Alerta de seguridad</div>
+              <p class="notification-text">Se detecto un intento de acceso desde una ubicacion inusual</p>
+              <span class="notification-time">Hace 4 horas</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+
+          <article class="notification-item unread" data-id="6">
+            <div class="notification-icon info">&#128172;</div>
+            <div class="notification-content">
+              <div class="notification-title">Mencion en comentario</div>
+              <p class="notification-text">Carlos te menciono en el proyecto "Sistema ERP"</p>
+              <span class="notification-time">Hace 6 horas</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Marcar como leida">&#10003;</button>
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+
+          <article class="notification-item" data-id="7">
+            <div class="notification-icon success">&#10003;</div>
+            <div class="notification-content">
+              <div class="notification-title">Actualizacion completada</div>
+              <p class="notification-text">El sistema se actualizo correctamente a la version 2.4.1</p>
+              <span class="notification-time">Ayer</span>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" role="alert" aria-live="polite"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const body = document.body;
+
+    $('themeToggle').onclick = () => {
+      body.classList.toggle('dark-theme');
+      body.classList.toggle('light-theme');
+      $('themeToggle').innerHTML = body.classList.contains('dark-theme') ? '&#9728;' : '&#9790;';
+    };
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.onclick = function() {
+        document.querySelectorAll('.filter-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+        this.classList.add('active');
+        this.setAttribute('aria-selected', 'true');
+        filterNotifications(this.dataset.filter);
+      };
+    });
+
+    function filterNotifications(filter) {
+      const items = document.querySelectorAll('.notification-item');
+      items.forEach(item => {
+        if (filter === 'all') item.style.display = 'flex';
+        else if (filter === 'unread') item.style.display = item.classList.contains('unread') ? 'flex' : 'none';
+        else item.style.display = 'flex';
+      });
+    }
+
+    document.querySelectorAll('.notification-actions .btn').forEach(btn => {
+      btn.onclick = function() {
+        const item = this.closest('.notification-item');
+        if (this.getAttribute('aria-label') === 'Marcar como leida') {
+          item.classList.remove('unread');
+          showToast('Notificacion marcada como leida', 'success');
+          updateUnreadCount();
+        } else if (this.getAttribute('aria-label') === 'Eliminar') {
+          item.remove();
+          showToast('Notificacion eliminada', 'info');
+          updateUnreadCount();
+          checkEmpty();
+        }
+      };
+    });
+
+    $('markAllReadBtn').onclick = () => {
+      document.querySelectorAll('.notification-item.unread').forEach(item => item.classList.remove('unread'));
+      showToast('Todas las notificaciones marcadas como leidas', 'success');
+      updateUnreadCount();
+    };
+
+    $('clearAllBtn').onclick = () => {
+      if (confirm('Eliminar todas las notificaciones?')) {
+        $('notificationsList').innerHTML = '';
+        checkEmpty();
+      }
+    };
+
+    function updateUnreadCount() {
+      const count = document.querySelectorAll('.notification-item.unread').length;
+      document.querySelector('[data-filter="unread"]').textContent = `No leidas (${count})`;
+    }
+
+    function checkEmpty() {
+      if (!$('notificationsList').children.length) {
+        $('notificationsList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">&#128276;</div>
+            <h3 class="empty-title">No hay notificaciones</h3>
+            <p class="empty-text">Cuando tengas notificaciones apareceran aqui</p>
+          </div>
+        `;
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.innerHTML = `<span>${msg}</span><button class="toast-close" aria-label="Cerrar">&times;</button>`;
+      $('toastContainer').appendChild(t);
+      t.querySelector('.toast-close').onclick = () => t.remove();
+      setTimeout(() => t.remove(), 5000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "convergence_config.json",
+  "version": "1.0.0",
+  "description": "Convergence criteria configuration for self-correction engine",
+
+  "stop_conditions": {
+    "all_checks_pass": {
+      "enabled": true,
+      "description": "All detection layers pass",
+      "action": "SUCCESS",
+      "priority": 1
+    },
+    "same_error_twice": {
+      "enabled": true,
+      "description": "Same error detected in consecutive iterations",
+      "action": "ESCALATE",
+      "priority": 2,
+      "detection": {
+        "compare_message": true,
+        "compare_type": true,
+        "normalize_numbers": true
+      }
+    },
+    "error_gets_worse": {
+      "enabled": true,
+      "description": "Error severity increases or error count increases",
+      "action": "ROLLBACK",
+      "priority": 3,
+      "detection": {
+        "severity_increase": true,
+        "count_increase": true,
+        "new_critical_errors": true
+      }
+    },
+    "new_errors_introduced": {
+      "enabled": true,
+      "description": "Fix introduces new errors not present before",
+      "action": "ROLLBACK",
+      "priority": 3,
+      "threshold": 1
+    },
+    "regression": {
+      "enabled": true,
+      "description": "Previously passing check now fails",
+      "action": "ROLLBACK",
+      "priority": 4,
+      "checks": ["lint", "type", "build", "test"]
+    },
+    "file_size_growth": {
+      "enabled": true,
+      "description": "Total file size grows beyond threshold",
+      "action": "WARN_AND_ROLLBACK",
+      "priority": 5,
+      "threshold_percent": 50
+    },
+    "max_iterations": {
+      "enabled": true,
+      "description": "Maximum correction attempts reached",
+      "action": "ESCALATE",
+      "priority": 6,
+      "default": 5,
+      "by_error_type": {
+        "SYNTAX": 3,
+        "TYPE": 3,
+        "RUNTIME": 2,
+        "CONTRACT": 2,
+        "LOGIC": 2,
+        "TIMEOUT": 2,
+        "RATE_LIMIT": -1
+      }
+    },
+    "max_time_ms": {
+      "enabled": true,
+      "description": "Maximum total time exceeded",
+      "action": "ESCALATE",
+      "priority": 7,
+      "default": 300000,
+      "by_scope": {
+        "PoC": 60000,
+        "MVP": 180000,
+        "MVP+": 300000,
+        "Production": 600000,
+        "Enterprise": 900000
+      }
+    }
+  },
+
+  "rollback_triggers": [
+    "error_gets_worse",
+    "new_errors_introduced",
+    "regression",
+    "file_size_growth"
+  ],
+
+  "escalation_triggers": [
+    "same_error_twice",
+    "max_iterations",
+    "max_time_ms"
+  ],
+
+  "action_definitions": {
+    "SUCCESS": {
+      "description": "Correction successful, return result",
+      "state_transition": "COMPLETED"
+    },
+    "ROLLBACK": {
+      "description": "Restore to last checkpoint",
+      "state_transition": "ROLLING_BACK",
+      "max_attempts": 3
+    },
+    "WARN_AND_ROLLBACK": {
+      "description": "Log warning then rollback",
+      "state_transition": "ROLLING_BACK",
+      "log_level": "WARN"
+    },
+    "ESCALATE": {
+      "description": "Escalate to human intervention",
+      "state_transition": "ESCALATING",
+      "notify": true
+    }
+  },
+
+  "checkpoint_policy": {
+    "enabled": true,
+    "frequency": "BEFORE_EACH_FIX",
+    "max_checkpoints": 5,
+    "include_files": true,
+    "include_state": true
+  }
+}

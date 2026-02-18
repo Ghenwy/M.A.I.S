@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "error_classifier.json",
+  "version": "1.0.0",
+  "description": "Centralized error classification for MAIS+ self-correction system",
+
+  "error_types": {
+    "SYNTAX": {
+      "description": "Parse errors, missing brackets, malformed code",
+      "severity": "HIGH",
+      "auto_fixable": true,
+      "max_retries": 3,
+      "backoff": "IMMEDIATE",
+      "patterns": [
+        "SyntaxError",
+        "Unexpected token",
+        "Missing.*before",
+        "Expected.*but found",
+        "Parse error"
+      ]
+    },
+    "TYPE": {
+      "description": "TypeScript type errors, type mismatches",
+      "severity": "HIGH",
+      "auto_fixable": true,
+      "max_retries": 3,
+      "backoff": "IMMEDIATE",
+      "patterns": [
+        "Type.*error",
+        "cannot be assigned",
+        "does not exist on type",
+        "Argument of type",
+        "Type '.*' is not assignable"
+      ]
+    },
+    "RUNTIME": {
+      "description": "Exceptions during execution, null references",
+      "severity": "CRITICAL",
+      "auto_fixable": true,
+      "max_retries": 2,
+      "backoff": "EXPONENTIAL",
+      "patterns": [
+        "TypeError",
+        "ReferenceError",
+        "Cannot read (property|undefined)",
+        "is not a function",
+        "Cannot set property"
+      ]
+    },
+    "CONTRACT": {
+      "description": "API contract violations, validation failures",
+      "severity": "HIGH",
+      "auto_fixable": "PARTIAL",
+      "max_retries": 2,
+      "backoff": "EXPONENTIAL",
+      "patterns": [
+        "404",
+        "400",
+        "validation failed",
+        "contract violation",
+        "API error",
+        "Invalid response"
+      ]
+    },
+    "TIMEOUT": {
+      "description": "Operation exceeded time limit",
+      "severity": "MEDIUM",
+      "auto_fixable": true,
+      "max_retries": 2,
+      "backoff": "EXPONENTIAL",
+      "patterns": [
+        "ETIMEDOUT",
+        "timeout",
+        "Timeout exceeded",
+        "ECONNABORTED"
+      ]
+    },
+    "RATE_LIMIT": {
+      "description": "API throttling, too many requests",
+      "severity": "LOW",
+      "auto_fixable": true,
+      "max_retries": -1,
+      "backoff": "JITTER",
+      "patterns": [
+        "429",
+        "rate limit",
+        "too many requests",
+        "Retry-After"
+      ]
+    },
+    "LOGIC": {
+      "description": "Incorrect algorithm output, assertion failures",
+      "severity": "MEDIUM",
+      "auto_fixable": "PARTIAL",
+      "max_retries": 2,
+      "backoff": "LINEAR",
+      "patterns": [
+        "AssertionError",
+        "Expected.*but received",
+        "Test failed",
+        "Assertion failed"
+      ]
+    },
+    "PERMISSION": {
+      "description": "Access denied, authorization failures",
+      "severity": "CRITICAL",
+      "auto_fixable": false,
+      "max_retries": 0,
+      "backoff": "NONE",
+      "patterns": [
+        "EACCES",
+        "EPERM",
+        "Permission denied",
+        "Access denied",
+        "Unauthorized"
+      ]
+    },
+    "RESOURCE": {
+      "description": "Disk full, out of memory, resource exhaustion",
+      "severity": "CRITICAL",
+      "auto_fixable": false,
+      "max_retries": 0,
+      "backoff": "NONE",
+      "patterns": [
+        "ENOSPC",
+        "out of memory",
+        "ENOMEM",
+        "disk full"
+      ]
+    },
+    "FATAL": {
+      "description": "Irrecoverable errors, system crashes",
+      "severity": "CRITICAL",
+      "auto_fixable": false,
+      "max_retries": 0,
+      "backoff": "NONE",
+      "patterns": [
+        "Segmentation fault",
+        "Stack overflow",
+        "corruption",
+        "irrecoverable"
+      ]
+    },
+    "ENOENT": {
+      "description": "File or directory not found - special case",
+      "severity": "HIGH",
+      "auto_fixable": true,
+      "max_retries": 2,
+      "backoff": "LINEAR",
+      "patterns": [
+        "ENOENT",
+        "no such file",
+        "not found"
+      ]
+    }
+  },
+
+  "severity_levels": {
+    "CRITICAL": {
+      "priority": 1,
+      "description": "Blocks all progress",
+      "action": "Immediate fix or escalate"
+    },
+    "HIGH": {
+      "priority": 2,
+      "description": "Blocks current task",
+      "action": "Fix before continuing"
+    },
+    "MEDIUM": {
+      "priority": 3,
+      "description": "Degrades quality",
+      "action": "Fix if time permits"
+    },
+    "LOW": {
+      "priority": 4,
+      "description": "Style/minor issues",
+      "action": "Log for later"
+    }
+  },
+
+  "backoff_strategies": {
+    "IMMEDIATE": {
+      "description": "No delay between retries",
+      "delay_ms": 0
+    },
+    "LINEAR": {
+      "description": "Fixed increment per retry",
+      "base_ms": 1000,
+      "increment_ms": 1000
+    },
+    "EXPONENTIAL": {
+      "description": "Double delay each retry",
+      "base_ms": 1000,
+      "multiplier": 2,
+      "max_ms": 30000
+    },
+    "JITTER": {
+      "description": "Random delay to prevent thundering herd",
+      "base_ms": 1000,
+      "jitter_percent": 50
+    },
+    "NONE": {
+      "description": "No retries allowed",
+      "delay_ms": 0
+    }
+  },
+
+  "default_classification": {
+    "type": "UNKNOWN",
+    "severity": "MEDIUM",
+    "auto_fixable": true,
+    "max_retries": 2,
+    "backoff": "LINEAR"
+  },
+
+  "classification_rules": [
+    {
+      "rule": "First match wins",
+      "description": "Patterns are checked in order, first match determines type"
+    },
+    {
+      "rule": "Severity inheritance",
+      "description": "If type is unknown, inherit from parent context"
+    },
+    {
+      "rule": "Auto-fixable partial",
+      "description": "PARTIAL auto-fixable requires confidence > 0.7"
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Listado de categoria con filtros, grid de productos y paginacion">
+  <title>m2 - Category Listing | Ecommerce Ultra</title>
+  <style>
+/* =====================================================
+   m2 - CATEGORY LISTING (Filters, Grid, Sort, Pagination)
+   Brandbook: Marketing - General Variant
+   Signature: Collapsible Filters + Product Grid
+   States: Empty, Loading, Error
+   ===================================================== */
+:root {
+  --mkt-cta: #6DBE45; --mkt-cta-hover: #5DA539;
+  --mkt-link: #0E76BC; --mkt-link-hover: #085A8F;
+  --mkt-bg: #FFFFFF; --mkt-bg-alt: #FAFAFA;
+  --mkt-surface: #FFFFFF; --mkt-surface-soft: #F5F5F5;
+  --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121; --mkt-text-soft: #424242; --mkt-text-mute: #757575;
+  --color-primary: var(--mkt-cta); --color-primary-hover: var(--mkt-cta-hover);
+  --color-secondary: var(--mkt-link); --color-bg: var(--mkt-bg);
+  --color-bg-alt: var(--mkt-bg-alt); --color-border: var(--mkt-border);
+  --color-text: var(--mkt-text-main); --color-text-soft: var(--mkt-text-soft);
+  --color-text-muted: var(--mkt-text-mute);
+  --color-success: #32CD32; --color-warning: #F28C28; --color-danger: #DC3545;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Clash Display', var(--font-sans);
+  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --transition-fast: 150ms ease; --transition-base: 250ms ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--color-text); background: var(--color-bg); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.skip-link { position: absolute; top: -100%; left: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--color-primary); color: #fff; text-decoration: none; border-radius: var(--radius-md); z-index: 1000; }
+.skip-link:focus { top: var(--space-md); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-md); }
+@media (min-width: 768px) { .container { padding: 0 var(--space-lg); } }
+
+/* Header */
+.header { position: sticky; top: 0; background: var(--color-bg); border-bottom: 1px solid var(--color-border); z-index: 100; }
+.header__inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: var(--space-lg); }
+.logo { text-decoration: none; }
+.logo__text { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--color-primary); }
+.nav__list { display: none; list-style: none; gap: var(--space-lg); }
+@media (min-width: 768px) { .nav__list { display: flex; } }
+.nav__link { text-decoration: none; color: var(--color-text-soft); font-weight: 500; }
+.nav__link:hover { color: var(--color-secondary); }
+.header__actions { display: flex; gap: var(--space-sm); }
+.btn-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--color-text-soft); cursor: pointer; text-decoration: none; }
+.btn-icon:hover { background: var(--color-bg-alt); }
+
+/* Hero Category */
+.hero { background: linear-gradient(135deg, #E6F3FA 0%, #E8F5E0 100%); padding: var(--space-2xl) 0; text-align: center; }
+.hero__title { font-family: var(--font-display); font-size: 2rem; font-weight: 700; margin-bottom: var(--space-sm); }
+@media (min-width: 768px) { .hero__title { font-size: 2.5rem; } }
+.hero__count { color: var(--color-text-muted); }
+
+/* Category Layout */
+.category { display: grid; gap: var(--space-lg); padding: var(--space-lg) 0; }
+@media (min-width: 992px) { .category { grid-template-columns: 280px 1fr; gap: var(--space-xl); } }
+
+/* Filters Sidebar - SIGNATURE COMPONENT */
+.filters { background: var(--color-bg-alt); border-radius: var(--radius-lg); padding: var(--space-lg); }
+.filters__title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; margin-bottom: var(--space-md); display: flex; justify-content: space-between; align-items: center; }
+.filters__clear { font-size: 0.875rem; color: var(--color-secondary); text-decoration: none; }
+.filter-group { border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-md); margin-bottom: var(--space-md); }
+.filter-group:last-child { border-bottom: none; margin-bottom: 0; }
+.filter-group__header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: var(--space-sm) 0; font-weight: 500; }
+.filter-group__toggle { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; transition: transform var(--transition-fast); }
+.filter-group--collapsed .filter-group__toggle { transform: rotate(-90deg); }
+.filter-group--collapsed .filter-group__content { display: none; }
+.filter-option { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) 0; }
+.filter-option input[type="checkbox"], .filter-option input[type="radio"] { accent-color: var(--color-primary); width: 18px; height: 18px; }
+.filter-option label { cursor: pointer; font-size: 0.9375rem; }
+.filter-option__count { margin-left: auto; color: var(--color-text-muted); font-size: 0.875rem; }
+.price-range { display: flex; gap: var(--space-sm); align-items: center; }
+.price-range input { width: 80px; padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem; }
+
+/* Toolbar */
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.toolbar__count { color: var(--color-text-muted); font-size: 0.9375rem; }
+.toolbar__actions { display: flex; align-items: center; gap: var(--space-md); }
+.sort-select { padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.9375rem; background: var(--color-bg); cursor: pointer; }
+.view-toggle { display: flex; border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+.view-toggle__btn { padding: var(--space-sm); background: transparent; border: none; cursor: pointer; color: var(--color-text-muted); }
+.view-toggle__btn--active { background: var(--color-bg-alt); color: var(--color-text); }
+
+/* Product Grid */
+.product-grid { display: grid; gap: var(--space-md); }
+@media (min-width: 576px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Card */
+.card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; color: inherit; transition: transform var(--transition-fast), box-shadow var(--transition-fast); position: relative; }
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.card__image { aspect-ratio: 1; background: var(--color-bg-alt); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.card__image img { width: 100%; height: 100%; object-fit: cover; }
+.card__badges { position: absolute; top: var(--space-sm); left: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); }
+.badge { display: inline-flex; padding: var(--space-xs) var(--space-sm); font-size: 0.75rem; font-weight: 600; border-radius: var(--radius-sm); }
+.badge--sale { background: var(--color-primary); color: #fff; }
+.badge--new { background: var(--color-secondary); color: #fff; }
+.card__wishlist { position: absolute; top: var(--space-sm); right: var(--space-sm); width: 36px; height: 36px; background: var(--color-bg); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; box-shadow: var(--shadow-sm); }
+.card__body { padding: var(--space-md); }
+.card__brand { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; }
+.card__title { font-weight: 600; margin: var(--space-xs) 0; font-size: 0.9375rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__rating { display: flex; align-items: center; gap: var(--space-xs); font-size: 0.8125rem; margin-bottom: var(--space-sm); }
+.card__stars { color: #F59E42; }
+.card__price { display: flex; align-items: baseline; gap: var(--space-sm); }
+.price--current { font-family: var(--font-display); font-weight: 700; }
+.price--old { font-size: 0.875rem; color: var(--color-text-muted); text-decoration: line-through; }
+
+/* Pagination */
+.pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-sm); padding: var(--space-xl) 0; }
+.pagination__btn { min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-text); text-decoration: none; font-size: 0.9375rem; transition: all var(--transition-fast); }
+.pagination__btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.pagination__btn--active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.pagination__btn--disabled { opacity: 0.5; pointer-events: none; }
+
+/* STATES: Empty, Loading, Error */
+.state { text-align: center; padding: var(--space-2xl); }
+.state__icon { width: 80px; height: 80px; margin: 0 auto var(--space-lg); background: var(--color-bg-alt); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.state__title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: var(--space-sm); }
+.state__text { color: var(--color-text-muted); margin-bottom: var(--space-lg); }
+.btn { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); font-family: inherit; font-size: 1rem; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; text-decoration: none; transition: all var(--transition-fast); }
+.btn--primary { background: var(--color-primary); color: #fff; border: none; }
+.btn--primary:hover { background: var(--color-primary-hover); }
+.btn--outline { background: transparent; color: var(--color-text); border: 2px solid var(--color-border); }
+
+/* Loading State */
+.loading .card__image { background: linear-gradient(90deg, var(--color-bg-alt) 25%, var(--color-surface-soft) 50%, var(--color-bg-alt) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+.loading .card__title, .loading .card__brand, .loading .card__price { color: transparent; background: var(--color-bg-alt); border-radius: var(--radius-sm); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Error State */
+.state--error .state__icon { background: rgba(220,53,69,0.1); color: var(--color-danger); }
+
+/* Mobile Filter Toggle */
+.filter-toggle { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); cursor: pointer; font-size: 0.9375rem; }
+@media (min-width: 992px) { .filter-toggle { display: none; } }
+
+/* Footer */
+.footer { background: var(--color-bg-alt); padding: var(--space-2xl) 0 var(--space-lg); margin-top: var(--space-2xl); }
+.footer__grid { display: grid; gap: var(--space-xl); }
+@media (min-width: 768px) { .footer__grid { grid-template-columns: repeat(4, 1fr); } }
+.footer__title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; margin-bottom: var(--space-md); }
+.footer__links { list-style: none; display: flex; flex-direction: column; gap: var(--space-sm); }
+.footer__links a { color: var(--color-text-muted); text-decoration: none; font-size: 0.875rem; }
+.footer__links a:hover { color: var(--color-secondary); }
+.footer__bottom { display: flex; flex-direction: column; gap: var(--space-md); padding-top: var(--space-lg); border-top: 1px solid var(--color-border); font-size: 0.75rem; color: var(--color-text-muted); margin-top: var(--space-xl); }
+@media (min-width: 768px) { .footer__bottom { flex-direction: row; justify-content: space-between; } }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="container header__inner">
+      <a href="/" class="logo"><span class="logo__text">TechStore</span></a>
+      <nav class="nav" aria-label="Navegacion">
+        <ul class="nav__list">
+          <li><a href="#" class="nav__link" aria-current="page">Electronica</a></li>
+          <li><a href="#" class="nav__link">Hogar</a></li>
+          <li><a href="#" class="nav__link">Deportes</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button class="btn-icon" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button>
+        <a href="#" class="btn-icon" aria-label="Carrito"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Category -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero__title">Auriculares y Audio</h1>
+      <p class="hero__count">127 productos encontrados</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main id="main-content" role="main">
+    <div class="container">
+      <div class="category">
+        <!-- Filters Sidebar -->
+        <aside class="filters" aria-label="Filtros de productos">
+          <h2 class="filters__title">
+            Filtros
+            <a href="#" class="filters__clear">Limpiar</a>
+          </h2>
+
+          <!-- Category Filter -->
+          <div class="filter-group">
+            <div class="filter-group__header" role="button" tabindex="0" aria-expanded="true">
+              Categoria
+              <span class="filter-group__toggle">&#9660;</span>
+            </div>
+            <div class="filter-group__content">
+              <div class="filter-option"><input type="checkbox" id="cat1" checked><label for="cat1">Auriculares</label><span class="filter-option__count">45</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat2"><label for="cat2">Altavoces</label><span class="filter-option__count">32</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat3"><label for="cat3">Microfonos</label><span class="filter-option__count">18</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat4"><label for="cat4">Accesorios</label><span class="filter-option__count">32</span></div>
+            </div>
+          </div>
+
+          <!-- Price Filter -->
+          <div class="filter-group">
+            <div class="filter-group__header" role="button" tabindex="0" aria-expanded="true">
+              Precio
+              <span class="filter-group__toggle">&#9660;</span>
+            </div>
+            <div class="filter-group__content">
+              <div class="price-range">
+                <input type="number" placeholder="Min" aria-label="Precio minimo">
+                <span>-</span>
+                <input type="number" placeholder="Max" aria-label="Precio maximo">
+              </div>
+              <div class="filter-option"><input type="radio" name="price" id="p1"><label for="p1">Menos de 50 EUR</label></div>
+              <div class="filter-option"><input type="radio" name="price" id="p2"><label for="p2">50 - 100 EUR</label></div>
+              <div class="filter-option"><input type="radio" name="price" id="p3"><label for="p3">100 - 200 EUR</label></div>
+              <div class="filter-option"><input type="radio" name="price" id="p4"><label for="p4">Mas de 200 EUR</label></div>
+            </div>
+          </div>
+
+          <!-- Brand Filter -->
+          <div class="filter-group filter-group--collapsed">
+            <div class="filter-group__header" role="button" tabindex="0" aria-expanded="false">
+              Marca
+              <span class="filter-group__toggle">&#9660;</span>
+            </div>
+            <div class="filter-group__content">
+              <div class="filter-option"><input type="checkbox" id="b1"><label for="b1">ProSound</label><span class="filter-option__count">23</span></div>
+              <div class="filter-option"><input type="checkbox" id="b2"><label for="b2">AudioMax</label><span class="filter-option__count">18</span></div>
+              <div class="filter-option"><input type="checkbox" id="b3"><label for="b3">TechBeat</label><span class="filter-option__count">15</span></div>
+              <div class="filter-option"><input type="checkbox" id="b4"><label for="b4">SoundPro</label><span class="filter-option__count">12</span></div>
+            </div>
+          </div>
+
+          <!-- Rating Filter -->
+          <div class="filter-group filter-group--collapsed">
+            <div class="filter-group__header" role="button" tabindex="0" aria-expanded="false">
+              Valoracion
+              <span class="filter-group__toggle">&#9660;</span>
+            </div>
+            <div class="filter-group__content">
+              <div class="filter-option"><input type="radio" name="rating" id="r4"><label for="r4">4 estrellas o mas</label></div>
+              <div class="filter-option"><input type="radio" name="rating" id="r3"><label for="r3">3 estrellas o mas</label></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Products Area -->
+        <section class="products">
+          <!-- Toolbar -->
+          <div class="toolbar">
+            <button class="filter-toggle" aria-label="Abrir filtros">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line></svg>
+              Filtros
+            </button>
+            <span class="toolbar__count">Mostrando 1-12 de 127</span>
+            <div class="toolbar__actions">
+              <select class="sort-select" aria-label="Ordenar por">
+                <option>Relevancia</option>
+                <option>Precio: menor a mayor</option>
+                <option>Precio: mayor a menor</option>
+                <option>Mas vendidos</option>
+                <option>Mejor valorados</option>
+              </select>
+              <div class="view-toggle" role="group" aria-label="Vista">
+                <button class="view-toggle__btn view-toggle__btn--active" aria-label="Vista grid">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+                </button>
+                <button class="view-toggle__btn" aria-label="Vista lista">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Grid -->
+          <div class="product-grid">
+            <a href="#" class="card">
+              <div class="card__image"><img src="https://placehold.co/300x300/E8F5E0/212121?text=ProSound+X500" alt="Auriculares ProSound X500">
+                <div class="card__badges"><span class="badge badge--sale">-20%</span></div>
+                <button class="card__wishlist" aria-label="Anadir a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+              </div>
+              <div class="card__body"><p class="card__brand">ProSound</p><h3 class="card__title">Auriculares Inalambricos ProSound X500</h3><div class="card__rating"><span class="card__stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.7 (847)</div><div class="card__price"><span class="price--current">159,99 EUR</span><span class="price--old">199,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="card">
+              <div class="card__image"><img src="https://placehold.co/300x300/E6F3FA/212121?text=AudioMax+Pro" alt="Altavoz AudioMax Pro">
+                <div class="card__badges"><span class="badge badge--new">Nuevo</span></div>
+                <button class="card__wishlist" aria-label="Anadir a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+              </div>
+              <div class="card__body"><p class="card__brand">AudioMax</p><h3 class="card__title">Altavoz Bluetooth Portable AudioMax Pro</h3><div class="card__rating"><span class="card__stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.9 (234)</div><div class="card__price"><span class="price--current">89,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="card">
+              <div class="card__image"><img src="https://placehold.co/300x300/F4FBEE/212121?text=TechBeat+Gaming" alt="Auriculares Gaming TechBeat">
+                <button class="card__wishlist" aria-label="Anadir a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+              </div>
+              <div class="card__body"><p class="card__brand">TechBeat</p><h3 class="card__title">Auriculares Gaming RGB TechBeat G7</h3><div class="card__rating"><span class="card__stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.5 (562)</div><div class="card__price"><span class="price--current">79,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="card">
+              <div class="card__image"><img src="https://placehold.co/300x300/CCE7F6/212121?text=SoundPro+Mini" alt="Altavoz SoundPro Mini">
+                <div class="card__badges"><span class="badge badge--sale">-15%</span></div>
+                <button class="card__wishlist" aria-label="Anadir a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+              </div>
+              <div class="card__body"><p class="card__brand">SoundPro</p><h3 class="card__title">Altavoz Mini Portatil SoundPro</h3><div class="card__rating"><span class="card__stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.3 (189)</div><div class="card__price"><span class="price--current">33,99 EUR</span><span class="price--old">39,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="card">
+              <div class="card__image"><img src="https://placehold.co/300x300/D3EBC3/212121?text=ProSound+Buds" alt="Auriculares ProSound Buds">
+                <button class="card__wishlist" aria-label="Anadir a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+              </div>
+              <div class="card__body"><p class="card__brand">ProSound</p><h3 class="card__title">Auriculares True Wireless ProSound Buds</h3><div class="card__rating"><span class="card__stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.8 (1023)</div><div class="card__price"><span class="price--current">119,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="card">
+              <div class="card__image"><img src="https://placehold.co/300x300/B7DFA1/212121?text=AudioMax+Studio" alt="Auriculares AudioMax Studio">
+                <button class="card__wishlist" aria-label="Anadir a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+              </div>
+              <div class="card__body"><p class="card__brand">AudioMax</p><h3 class="card__title">Auriculares Studio Profesionales</h3><div class="card__rating"><span class="card__stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.6 (78)</div><div class="card__price"><span class="price--current">249,99 EUR</span></div></div>
+            </a>
+          </div>
+
+          <!-- Pagination -->
+          <nav class="pagination" aria-label="Paginacion">
+            <a href="#" class="pagination__btn pagination__btn--disabled" aria-label="Pagina anterior">&#8249;</a>
+            <a href="#" class="pagination__btn pagination__btn--active" aria-current="page">1</a>
+            <a href="#" class="pagination__btn">2</a>
+            <a href="#" class="pagination__btn">3</a>
+            <span class="pagination__btn">...</span>
+            <a href="#" class="pagination__btn">11</a>
+            <a href="#" class="pagination__btn" aria-label="Pagina siguiente">&#8250;</a>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <div><h3 class="footer__title">TechStore</h3><p style="color: var(--color-text-muted); font-size: 0.875rem;">Tu tienda de confianza.</p></div>
+        <div><h3 class="footer__title">Ayuda</h3><ul class="footer__links"><li><a href="#">Centro de ayuda</a></li><li><a href="#">Envios</a></li></ul></div>
+        <div><h3 class="footer__title">Empresa</h3><ul class="footer__links"><li><a href="#">Sobre nosotros</a></li><li><a href="#">Contacto</a></li></ul></div>
+        <div><h3 class="footer__title">Legal</h3><ul class="footer__links"><li><a href="#">Privacidad</a></li><li><a href="#">Terminos</a></li></ul></div>
+      </div>
+      <div class="footer__bottom"><p>&copy; 2026 TechStore</p><nav><a href="#">Privacidad</a><a href="#">Terminos</a></nav></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -210,4 +210,11 @@ function main() {
   console.log(formatOutput(context, format));
 }
 
-main();
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error('[ERROR]', error.message);
+    process.exit(1);
+  }
+}

@@ -273,4 +273,11 @@ Reasons:
   process.exit(escalation.severity === 'CRITICAL' ? 2 : escalation.severity === 'HIGH' ? 1 : 0);
 }
 
-main();
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error('[ERROR]', error.message);
+    process.exit(1);
+  }
+}

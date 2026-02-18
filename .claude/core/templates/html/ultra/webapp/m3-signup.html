@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M3 - Signup | WebApp Template</title>
+    <style>
+        /* MAIS+ Design Tokens - Marketing Domain (General Variant) */
+        :root {
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-surface-soft: #F5F5F5;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --mkt-cta: #6DBE45;
+            --mkt-cta-hover: #5DA539;
+            --mkt-link: #0E76BC;
+            --mkt-link-hover: #085A8F;
+            --mkt-success: #32CD32;
+            --mkt-warning: #F59E0B;
+            --mkt-danger: #EF4444;
+            --mkt-info: #1E90FF;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--mkt-bg); color: var(--mkt-text-main); line-height: 1.6; min-height: 100vh; }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; text-decoration: none; }
+        .skip-link:focus { top: 0; }
+
+        /* Layout */
+        .signup-container { min-height: 100vh; display: flex; flex-direction: column; }
+        .signup-header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--mkt-cta); text-decoration: none; }
+        .header-links { display: flex; gap: var(--space-lg); align-items: center; font-size: 0.875rem; }
+        .header-links a { color: var(--mkt-text-soft); text-decoration: none; }
+        .header-links a:hover { color: var(--mkt-link); }
+
+        /* Main Content */
+        .signup-main { flex: 1; display: flex; padding: var(--space-2xl) var(--space-xl); gap: var(--space-2xl); max-width: 1200px; margin: 0 auto; width: 100%; }
+        .signup-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .signup-info h1 { font-size: 2.5rem; color: var(--mkt-text-main); margin-bottom: var(--space-md); }
+        .signup-info p { color: var(--mkt-text-soft); font-size: 1.125rem; margin-bottom: var(--space-xl); }
+
+        /* Benefits */
+        .benefits { display: grid; gap: var(--space-lg); }
+        .benefit { display: flex; gap: var(--space-md); align-items: flex-start; }
+        .benefit-icon { width: 48px; height: 48px; background: rgba(109, 190, 69, 0.1); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--mkt-cta); font-size: 1.25rem; flex-shrink: 0; }
+        .benefit-content h3 { font-size: 1rem; color: var(--mkt-text-main); margin-bottom: var(--space-xs); }
+        .benefit-content p { font-size: 0.875rem; color: var(--mkt-text-mute); }
+
+        /* Form */
+        .signup-form-container { flex: 1; max-width: 450px; }
+        .form-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-sm); }
+        .form-card h2 { font-size: 1.5rem; margin-bottom: var(--space-lg); color: var(--mkt-text-main); }
+
+        /* Form Styles */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+        .form-group { margin-bottom: var(--space-lg); }
+        .form-group.single { grid-column: 1 / -1; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--mkt-text-soft); margin-bottom: var(--space-xs); }
+        .form-label .required { color: var(--mkt-danger); }
+        .form-input { width: 100%; padding: var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: 1rem; background: var(--mkt-bg); color: var(--mkt-text-main); transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-input:focus { outline: none; border-color: var(--mkt-cta); box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.15); }
+        .form-input.error { border-color: var(--mkt-danger); }
+        .form-error { font-size: 0.75rem; color: var(--mkt-danger); margin-top: var(--space-xs); display: none; }
+        .form-error.visible { display: block; }
+        .form-hint { font-size: 0.75rem; color: var(--mkt-text-mute); margin-top: var(--space-xs); }
+
+        /* Password Strength */
+        .password-strength { margin-top: var(--space-sm); }
+        .strength-bar { height: 4px; background: var(--mkt-border); border-radius: 2px; overflow: hidden; }
+        .strength-fill { height: 100%; width: 0; transition: width 0.3s, background 0.3s; }
+        .strength-fill.weak { width: 33%; background: var(--mkt-danger); }
+        .strength-fill.medium { width: 66%; background: var(--mkt-warning); }
+        .strength-fill.strong { width: 100%; background: var(--mkt-success); }
+        .strength-text { font-size: 0.625rem; margin-top: var(--space-xs); color: var(--mkt-text-mute); }
+
+        /* Terms */
+        .terms-group { margin-bottom: var(--space-lg); }
+        .terms-label { display: flex; align-items: flex-start; gap: var(--space-sm); font-size: 0.875rem; color: var(--mkt-text-soft); }
+        .terms-label input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--mkt-cta); flex-shrink: 0; }
+        .terms-label a { color: var(--mkt-link); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-md) var(--space-xl); border: none; border-radius: var(--radius-md); font-size: 1rem; cursor: pointer; text-decoration: none; width: 100%; font-weight: 600; transition: all 0.2s; }
+        .btn:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+        .btn-primary { background: var(--mkt-cta); color: white; }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-primary:disabled { background: var(--mkt-border); cursor: not-allowed; }
+
+        /* Divider */
+        .divider { display: flex; align-items: center; margin: var(--space-lg) 0; color: var(--mkt-text-mute); font-size: 0.75rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--mkt-border); }
+        .divider span { padding: 0 var(--space-md); }
+        .social-buttons { display: flex; gap: var(--space-md); }
+        .btn-social { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); background: var(--mkt-bg); color: var(--mkt-text-soft); font-size: 0.875rem; cursor: pointer; }
+        .btn-social:hover { background: var(--mkt-surface-soft); }
+
+        .login-prompt { text-align: center; margin-top: var(--space-lg); font-size: 0.875rem; color: var(--mkt-text-mute); }
+        .login-prompt a { color: var(--mkt-cta); font-weight: 600; text-decoration: none; }
+
+        /* Footer */
+        .footer { background: var(--mkt-surface); border-top: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); text-align: center; font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        @media (max-width: 900px) { .signup-main { flex-direction: column; } .signup-info { order: 2; } .signup-form-container { max-width: 100%; } }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="signup-container">
+        <!-- Header -->
+        <header class="signup-header" role="banner">
+            <a href="#" class="logo">WebApp</a>
+            <div class="header-links">
+                <a href="#">Ayuda</a>
+                <span>Ya tienes cuenta? <a href="#">Inicia sesion</a></span>
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main id="main-content" class="signup-main" role="main">
+            <!-- Info Section -->
+            <section class="signup-info" aria-label="Beneficios del registro">
+                <h1>Comienza tu prueba gratuita</h1>
+                <p>Registrate en minutos y descubre todas las funcionalidades de WebApp sin compromiso.</p>
+
+                <div class="benefits">
+                    <div class="benefit">
+                        <div class="benefit-icon" aria-hidden="true">1</div>
+                        <div class="benefit-content">
+                            <h3>Configuracion en 2 minutos</h3>
+                            <p>Sin tarjeta de credito. Sin complicaciones.</p>
+                        </div>
+                    </div>
+                    <div class="benefit">
+                        <div class="benefit-icon" aria-hidden="true">2</div>
+                        <div class="benefit-content">
+                            <h3>14 dias de prueba completa</h3>
+                            <p>Acceso total a todas las funciones premium.</p>
+                        </div>
+                    </div>
+                    <div class="benefit">
+                        <div class="benefit-icon" aria-hidden="true">3</div>
+                        <div class="benefit-content">
+                            <h3>Soporte dedicado</h3>
+                            <p>Equipo de ayuda disponible en cualquier momento.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form Section -->
+            <section class="signup-form-container">
+                <div class="form-card">
+                    <h2>Crea tu cuenta</h2>
+
+                    <form id="signup-form" novalidate>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstname" class="form-label">Nombre <span class="required">*</span></label>
+                                <input type="text" id="firstname" name="firstname" class="form-input" required autocomplete="given-name">
+                            </div>
+                            <div class="form-group">
+                                <label for="lastname" class="form-label">Apellido <span class="required">*</span></label>
+                                <input type="text" id="lastname" name="lastname" class="form-input" required autocomplete="family-name">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">Correo electronico <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" class="form-input" required autocomplete="email" aria-describedby="email-error">
+                            <span id="email-error" class="form-error" role="alert">Ingresa un correo valido</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password" class="form-label">Contrasena <span class="required">*</span></label>
+                            <input type="password" id="password" name="password" class="form-input" required autocomplete="new-password" aria-describedby="password-hint">
+                            <div class="password-strength">
+                                <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                                <div class="strength-text" id="strength-text">Minimo 8 caracteres</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="company" class="form-label">Empresa (opcional)</label>
+                            <input type="text" id="company" name="company" class="form-input" autocomplete="organization">
+                        </div>
+
+                        <div class="terms-group">
+                            <label class="terms-label">
+                                <input type="checkbox" name="terms" id="terms" required>
+                                <span>Acepto los <a href="#">Terminos de servicio</a> y la <a href="#">Politica de privacidad</a></span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Crear cuenta</button>
+                    </form>
+
+                    <div class="divider"><span>o registrate con</span></div>
+
+                    <div class="social-buttons">
+                        <button type="button" class="btn-social" aria-label="Registrarse con Google">G Google</button>
+                        <button type="button" class="btn-social" aria-label="Registrarse con LinkedIn">L LinkedIn</button>
+                    </div>
+
+                    <p class="login-prompt">Ya tienes cuenta? <a href="#">Inicia sesion</a></p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer" role="contentinfo">
+            <p>WebApp Template v1.0 - MAIS+ Framework - <a href="#">Privacidad</a> - <a href="#">Terminos</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById('password');
+        const strengthFill = document.getElementById('strength-fill');
+        const strengthText = document.getElementById('strength-text');
+
+        passwordInput.addEventListener('input', function() {
+            const value = this.value;
+            let strength = 0;
+            if (value.length >= 8) strength++;
+            if (/[A-Z]/.test(value) && /[a-z]/.test(value)) strength++;
+            if (/[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value)) strength++;
+
+            strengthFill.className = 'strength-fill';
+            if (strength === 1) { strengthFill.classList.add('weak'); strengthText.textContent = 'Debil'; }
+            else if (strength === 2) { strengthFill.classList.add('medium'); strengthText.textContent = 'Media'; }
+            else if (strength === 3) { strengthFill.classList.add('strong'); strengthText.textContent = 'Fuerte'; }
+            else { strengthText.textContent = 'Minimo 8 caracteres'; }
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email');
+            if (!email.validity.valid) {
+                document.getElementById('email-error').classList.add('visible');
+                email.classList.add('error');
+            } else {
+                alert('Registro exitoso (demo)');
+            }
+        });
+    </script>
+</body>
+</html>

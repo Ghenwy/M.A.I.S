@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M4 - User Profile | WebApp Template</title>
+    <style>
+        /* MAIS+ Design Tokens - Marketing Domain (General Variant) */
+        :root {
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-surface-soft: #F5F5F5;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --mkt-cta: #6DBE45;
+            --mkt-cta-hover: #5DA539;
+            --mkt-link: #0E76BC;
+            --mkt-link-hover: #085A8F;
+            --mkt-success: #32CD32;
+            --mkt-warning: #F59E0B;
+            --mkt-danger: #EF4444;
+            --mkt-info: #1E90FF;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--mkt-bg-alt); color: var(--mkt-text-main); line-height: 1.6; }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; text-decoration: none; }
+        .skip-link:focus { top: 0; }
+
+        /* Header */
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--mkt-cta); text-decoration: none; }
+        .header-nav { display: flex; gap: var(--space-lg); }
+        .header-nav a { color: var(--mkt-text-soft); text-decoration: none; font-size: 0.875rem; }
+        .header-nav a:hover { color: var(--mkt-link); }
+        .header-nav a[aria-current="page"] { color: var(--mkt-cta); font-weight: 600; }
+
+        /* Layout */
+        .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: var(--space-xl); max-width: 1200px; margin: 0 auto; padding: var(--space-xl); }
+        .profile-sidebar { display: flex; flex-direction: column; gap: var(--space-lg); }
+
+        /* Profile Card */
+        .profile-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); padding: var(--space-xl); text-align: center; }
+        .profile-avatar { width: 100px; height: 100px; background: linear-gradient(135deg, var(--mkt-cta), var(--mkt-info)); border-radius: 50%; margin: 0 auto var(--space-md); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: 700; position: relative; }
+        .avatar-upload { position: absolute; bottom: 0; right: 0; width: 32px; height: 32px; background: var(--mkt-surface); border: 2px solid var(--mkt-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.75rem; }
+        .avatar-upload:hover { background: var(--mkt-surface-soft); }
+        .profile-name { font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-xs); }
+        .profile-email { font-size: 0.875rem; color: var(--mkt-text-mute); margin-bottom: var(--space-md); }
+        .profile-badge { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); background: rgba(109, 190, 69, 0.1); color: var(--mkt-cta); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; }
+
+        /* Sidebar Nav */
+        .sidebar-nav-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); overflow: hidden; }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--space-lg); color: var(--mkt-text-soft); text-decoration: none; font-size: 0.875rem; border-left: 3px solid transparent; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: var(--mkt-surface-soft); color: var(--mkt-text-main); }
+        .sidebar-nav a[aria-current="page"] { background: var(--mkt-surface-soft); color: var(--mkt-cta); border-left-color: var(--mkt-cta); font-weight: 500; }
+        .sidebar-nav li:not(:last-child) { border-bottom: 1px solid var(--mkt-border); }
+
+        /* Main Content */
+        .profile-main { display: flex; flex-direction: column; gap: var(--space-lg); }
+
+        /* Section Card */
+        .section-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); }
+        .section-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--mkt-border); display: flex; justify-content: space-between; align-items: center; }
+        .section-header h2 { font-size: 1.125rem; }
+        .section-body { padding: var(--space-lg); }
+        .section-footer { padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--mkt-border); background: var(--mkt-surface-soft); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+        /* Form Grid */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+        .form-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-label { font-size: 0.875rem; font-weight: 500; color: var(--mkt-text-soft); }
+        .form-input { padding: var(--space-sm) var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: 0.875rem; background: var(--mkt-bg); color: var(--mkt-text-main); }
+        .form-input:focus { outline: none; border-color: var(--mkt-cta); box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.15); }
+        .form-input:disabled { background: var(--mkt-surface-soft); color: var(--mkt-text-mute); }
+        .form-hint { font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+        .stat-item { text-align: center; padding: var(--space-md); background: var(--mkt-surface-soft); border-radius: var(--radius-md); }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--mkt-text-main); }
+        .stat-label { font-size: 0.75rem; color: var(--mkt-text-mute); text-transform: uppercase; }
+
+        /* Activity Timeline */
+        .timeline { list-style: none; }
+        .timeline-item { display: flex; gap: var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--mkt-border); }
+        .timeline-item:last-child { border-bottom: none; }
+        .timeline-date { width: 80px; font-size: 0.75rem; color: var(--mkt-text-mute); flex-shrink: 0; }
+        .timeline-content { flex: 1; }
+        .timeline-title { font-size: 0.875rem; font-weight: 500; }
+        .timeline-desc { font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; text-decoration: none; }
+        .btn:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+        .btn-primary { background: var(--mkt-cta); color: white; }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-secondary { background: var(--mkt-surface); color: var(--mkt-text-main); border: 1px solid var(--mkt-border); }
+        .btn-secondary:hover { background: var(--mkt-surface-soft); }
+        .btn-danger { background: transparent; color: var(--mkt-danger); border: 1px solid var(--mkt-danger); }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.1); }
+
+        /* Footer */
+        .footer { background: var(--mkt-surface); border-top: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); text-align: center; font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        @media (max-width: 900px) { .profile-layout { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <a href="#" class="logo">WebApp</a>
+        <nav class="header-nav" aria-label="Navegacion principal">
+            <a href="#">Dashboard</a>
+            <a href="#">Proyectos</a>
+            <a href="#" aria-current="page">Perfil</a>
+            <a href="#">Cerrar sesion</a>
+        </nav>
+    </header>
+
+    <div class="profile-layout">
+        <!-- Sidebar -->
+        <aside class="profile-sidebar" role="navigation" aria-label="Navegacion de perfil">
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    JD
+                    <button class="avatar-upload" aria-label="Cambiar foto" type="button">+</button>
+                </div>
+                <h1 class="profile-name">Juan Dominguez</h1>
+                <p class="profile-email">juan.dominguez@empresa.com</p>
+                <span class="profile-badge">Pro</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="sidebar-nav-card">
+                <ul class="sidebar-nav">
+                    <li><a href="#" aria-current="page">Informacion personal</a></li>
+                    <li><a href="#">Seguridad</a></li>
+                    <li><a href="#">Notificaciones</a></li>
+                    <li><a href="#">Preferencias</a></li>
+                    <li><a href="#">Facturacion</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="profile-main" role="main">
+            <!-- Personal Info -->
+            <section class="section-card" aria-labelledby="info-title">
+                <div class="section-header">
+                    <h2 id="info-title">Informacion personal</h2>
+                    <button class="btn btn-secondary" type="button">Editar</button>
+                </div>
+                <div class="section-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="firstname">Nombre</label>
+                            <input type="text" id="firstname" class="form-input" value="Juan" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lastname">Apellido</label>
+                            <input type="text" id="lastname" class="form-input" value="Dominguez" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Correo electronico</label>
+                            <input type="email" id="email" class="form-input" value="juan.dominguez@empresa.com" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Telefono</label>
+                            <input type="tel" id="phone" class="form-input" value="+34 612 345 678" disabled>
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label" for="bio">Biografia</label>
+                            <input type="text" id="bio" class="form-input" value="Product Manager con 5 anos de experiencia en SaaS." disabled>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="section-card" aria-labelledby="stats-title">
+                <div class="section-header">
+                    <h2 id="stats-title">Estadisticas</h2>
+                </div>
+                <div class="section-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">127</div>
+                            <div class="stat-label">Proyectos</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">1,234</div>
+                            <div class="stat-label">Tareas</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">48</div>
+                            <div class="stat-label">Colaboradores</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">98%</div>
+                            <div class="stat-label">Completado</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Activity -->
+            <section class="section-card" aria-labelledby="activity-title">
+                <div class="section-header">
+                    <h2 id="activity-title">Actividad reciente</h2>
+                    <a href="#" class="btn btn-secondary">Ver todo</a>
+                </div>
+                <div class="section-body">
+                    <ul class="timeline" role="list">
+                        <li class="timeline-item">
+                            <div class="timeline-date">Hoy</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Proyecto Alpha actualizado</div>
+                                <div class="timeline-desc">Se completaron 3 tareas pendientes</div>
+                            </div>
+                        </li>
+                        <li class="timeline-item">
+                            <div class="timeline-date">Ayer</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Nuevo miembro agregado</div>
+                                <div class="timeline-desc">Maria Garcia se unio al equipo Frontend</div>
+                            </div>
+                        </li>
+                        <li class="timeline-item">
+                            <div class="timeline-date">15 Feb</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Reporte mensual generado</div>
+                                <div class="timeline-desc">Se genero el reporte de Enero 2026</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Danger Zone -->
+            <section class="section-card" aria-labelledby="danger-title">
+                <div class="section-header">
+                    <h2 id="danger-title">Zona de peligro</h2>
+                </div>
+                <div class="section-footer">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-size: 0.875rem; font-weight: 500;">Eliminar cuenta</p>
+                            <p style="font-size: 0.75rem; color: var(--mkt-text-mute);">Esta accion es permanente e irrecuperable</p>
+                        </div>
+                        <button class="btn btn-danger" type="button">Eliminar mi cuenta</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <p>WebApp Template v1.0 - MAIS+ Framework</p>
+    </footer>
+</body>
+</html>

@@ -202,4 +202,4 @@ Update `.claude/skills/README.md` with clear category table:
 
 ---
 
-*ADR-002 | MAIS+ Framework v9.9.1*
+*ADR-002 | MAIS+ Framework v10.0.0*

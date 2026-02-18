@@ -142,7 +142,6 @@
 |   +-- MCP-SETUP.md
 |   |
 |   +-- research/              # Artefactos research
-|       +-- RESEARCH-01-JSON-vs-TOML.md
 |       +-- RESEARCH-02-Dashboard-Architecture.md
 |       +-- RESEARCH-03-Prompt-Enhancer.md
 |       +-- RESEARCH-04-Context-Knowledge-System.md

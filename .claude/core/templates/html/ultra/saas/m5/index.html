@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuracion Inicial - CloudFlow SaaS</title>
+    <style>
+        :root {
+            --color-primary: #1E90FF;
+            --color-primary-hover: #1A7FE0;
+            --color-secondary: #6DBE45;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--color-primary);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+        .skip-link:focus { top: 0; outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+        :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--color-bg-alt);
+            border-right: 1px solid var(--color-border);
+            padding: var(--space-xl);
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-decoration: none;
+            margin-bottom: var(--space-2xl);
+            display: block;
+        }
+
+        .wizard-title {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            margin-bottom: var(--space-lg);
+        }
+
+        .wizard-steps {
+            list-style: none;
+        }
+
+        .wizard-step {
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .wizard-step:hover {
+            background: rgba(30, 144, 255, 0.05);
+        }
+
+        .wizard-step.active {
+            background: rgba(30, 144, 255, 0.1);
+        }
+
+        .wizard-step.completed {
+            color: var(--color-success);
+        }
+
+        .step-indicator {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .wizard-step.active .step-indicator {
+            border-color: var(--color-primary);
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .wizard-step.completed .step-indicator {
+            border-color: var(--color-success);
+            background: var(--color-success);
+            color: white;
+        }
+
+        .step-info {
+            flex: 1;
+        }
+
+        .step-name {
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .step-desc {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        .skip-link-wizard {
+            margin-top: var(--space-2xl);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .skip-link-wizard a {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            text-decoration: none;
+        }
+
+        .skip-link-wizard a:hover {
+            color: var(--color-primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: var(--space-2xl);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wizard-header {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .wizard-header h1 {
+            font-size: 1.75rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .wizard-header p {
+            color: var(--color-text-muted);
+        }
+
+        /* Step Content */
+        .step-panel {
+            display: none;
+            flex: 1;
+        }
+
+        .step-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-lg);
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        /* Option Cards */
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .option-card {
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .option-card:hover {
+            border-color: var(--color-primary);
+        }
+
+        .option-card.selected {
+            border-color: var(--color-primary);
+            background: rgba(30, 144, 255, 0.05);
+        }
+
+        .option-card input {
+            display: none;
+        }
+
+        .option-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--color-bg-alt);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-md);
+            font-size: 1.5rem;
+        }
+
+        .option-card.selected .option-icon {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .option-title {
+            font-weight: 500;
+            margin-bottom: var(--space-xs);
+        }
+
+        .option-desc {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: var(--space-sm);
+            font-size: 0.875rem;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            font-size: 1rem;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            transition: border-color 0.2s;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--color-primary);
+            outline: none;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+        }
+
+        /* Member List */
+        .member-list {
+            list-style: none;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: 500;
+        }
+
+        .member-email {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        .member-role {
+            padding: var(--space-xs) var(--space-sm);
+            background: var(--color-bg-alt);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+        }
+
+        .member-remove {
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+
+        .member-remove:hover {
+            color: var(--color-danger);
+        }
+
+        .add-member {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .add-member .input {
+            flex: 1;
+        }
+
+        /* Integration Cards */
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .integration-card {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .integration-card:hover {
+            border-color: var(--color-primary);
+        }
+
+        .integration-card.connected {
+            border-color: var(--color-success);
+            background: rgba(50, 205, 50, 0.05);
+        }
+
+        .integration-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--color-bg-alt);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .integration-info {
+            flex: 1;
+        }
+
+        .integration-name {
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .integration-status {
+            font-size: 0.75rem;
+            color: var(--color-success);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: var(--color-success);
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-sm) var(--space-lg);
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover { background: var(--color-primary-hover); }
+
+        .btn-outline {
+            background: transparent;
+            border-color: var(--color-border);
+            color: var(--color-text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-text-muted);
+        }
+
+        .btn-ghost:hover { color: var(--color-text); }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--space-2xl);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--color-border);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 4px;
+            background: var(--color-border);
+            border-radius: 2px;
+            margin-bottom: var(--space-lg);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-primary);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* States */
+        .state-loading {
+            text-align: center;
+            padding: var(--space-2xl);
+            display: none;
+        }
+
+        .state-loading.active { display: block; }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--space-md);
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .state-empty {
+            text-align: center;
+            padding: var(--space-2xl);
+            color: var(--color-text-muted);
+        }
+
+        /* Success Panel */
+        .success-panel {
+            text-align: center;
+            padding: var(--space-3xl);
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--color-success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-xl);
+            color: white;
+            font-size: 2.5rem;
+        }
+
+        .success-panel h2 {
+            margin-bottom: var(--space-md);
+        }
+
+        .success-panel p {
+            color: var(--color-text-muted);
+            margin-bottom: var(--space-xl);
+        }
+
+        .next-steps {
+            text-align: left;
+            background: var(--color-bg-alt);
+            padding: var(--space-lg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .next-steps h4 {
+            margin-bottom: var(--space-md);
+            font-size: 0.875rem;
+        }
+
+        .next-steps ul {
+            list-style: none;
+        }
+
+        .next-steps li {
+            padding: var(--space-sm) 0;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.875rem;
+        }
+
+        .next-steps li::before {
+            content: '\2713';
+            color: var(--color-success);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="#" class="logo">CloudFlow</a>
+            <p class="wizard-title">Configuracion inicial</p>
+
+            <nav>
+                <ol class="wizard-steps" role="list">
+                    <li class="wizard-step active" data-step="1">
+                        <span class="step-indicator">1</span>
+                        <div class="step-info">
+                            <div class="step-name">Perfil</div>
+                            <div class="step-desc">Tu informacion</div>
+                        </div>
+                    </li>
+                    <li class="wizard-step" data-step="2">
+                        <span class="step-indicator">2</span>
+                        <div class="step-info">
+                            <div class="step-name">Equipo</div>
+                            <div class="step-desc">Invita miembros</div>
+                        </div>
+                    </li>
+                    <li class="wizard-step" data-step="3">
+                        <span class="step-indicator">3</span>
+                        <div class="step-info">
+                            <div class="step-name">Integraciones</div>
+                            <div class="step-desc">Conecta herramientas</div>
+                        </div>
+                    </li>
+                    <li class="wizard-step" data-step="4">
+                        <span class="step-indicator">4</span>
+                        <div class="step-info">
+                            <div class="step-name">Confirmar</div>
+                            <div class="step-desc">Revisar y guardar</div>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="skip-link-wizard">
+                <a href="#" onclick="skipWizard()">Omitir configuracion y empezar</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 25%"></div>
+            </div>
+
+            <!-- Step 1: Profile -->
+            <section class="step-panel active" id="step-1">
+                <div class="wizard-header">
+                    <h1>Configura tu perfil</h1>
+                    <p>Cuentanos un poco sobre ti para personalizar tu experiencia</p>
+                </div>
+
+                <div class="card">
+                    <h3>Datos personales</h3>
+                    <div class="form-group">
+                        <label class="label" for="full-name">Nombre completo</label>
+                        <input type="text" id="full-name" class="input" placeholder="Juan Garcia Lopez">
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label class="label" for="role">Tu rol</label>
+                            <select id="role" class="select">
+                                <option value="">Selecciona...</option>
+                                <option value="developer">Desarrollador</option>
+                                <option value="designer">Disenador</option>
+                                <option value="manager">Gestor de proyectos</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="executive">Directivo</option>
+                                <option value="other">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="label" for="timezone">Zona horaria</label>
+                            <select id="timezone" class="select">
+                                <option value="Europe/Madrid">Madrid (GMT+1)</option>
+                                <option value="America/Mexico_City">Ciudad de Mexico (GMT-6)</option>
+                                <option value="America/Bogota">Bogota (GMT-5)</option>
+                                <option value="America/Buenos_Aires">Buenos Aires (GMT-3)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Como planeas usar CloudFlow</h3>
+                    <div class="option-grid">
+                        <label class="option-card">
+                            <input type="radio" name="use-case" value="automation">
+                            <div class="option-icon">&#9889;</div>
+                            <div class="option-title">Automatizacion</div>
+                            <div class="option-desc">Flujos de trabajo</div>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="use-case" value="collaboration">
+                            <div class="option-icon">&#128101;</div>
+                            <div class="option-title">Colaboracion</div>
+                            <div class="option-desc">Trabajo en equipo</div>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="use-case" value="analytics">
+                            <div class="option-icon">&#128200;</div>
+                            <div class="option-title">Analiticas</div>
+                            <div class="option-desc">Datos y reportes</div>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="use-case" value="integration">
+                            <div class="option-icon">&#128279;</div>
+                            <div class="option-title">Integraciones</div>
+                            <div class="option-desc">Conectar sistemas</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <div></div>
+                    <button class="btn btn-primary" onclick="goToStep(2)">Continuar</button>
+                </div>
+            </section>
+
+            <!-- Step 2: Team -->
+            <section class="step-panel" id="step-2">
+                <div class="wizard-header">
+                    <h1>Invita a tu equipo</h1>
+                    <p>Anade miembros para colaborar en CloudFlow (opcional)</p>
+                </div>
+
+                <div class="card">
+                    <h3>Miembros del equipo</h3>
+                    <ul class="member-list" id="member-list">
+                        <li class="member-item">
+                            <div class="member-avatar">JG</div>
+                            <div class="member-info">
+                                <div class="member-name">Juan Garcia</div>
+                                <div class="member-email">juan@empresa.com</div>
+                            </div>
+                            <span class="member-role">Admin</span>
+                        </li>
+                    </ul>
+
+                    <div class="add-member">
+                        <input type="email" class="input" id="new-member-email" placeholder="Email del nuevo miembro">
+                        <select class="select" id="new-member-role" style="width: auto;">
+                            <option value="member">Miembro</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button class="btn btn-outline" onclick="addMember()">Invitar</button>
+                    </div>
+                </div>
+
+                <div class="state-empty" id="empty-team" style="display: none;">
+                    <p>No hay mas miembros en tu equipo. Puedes invitarlos mas tarde desde Configuracion.</p>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-ghost" onclick="goToStep(1)">Atras</button>
+                    <button class="btn btn-primary" onclick="goToStep(3)">Continuar</button>
+                </div>
+            </section>
+
+            <!-- Step 3: Integrations -->
+            <section class="step-panel" id="step-3">
+                <div class="wizard-header">
+                    <h1>Conecta tus herramientas</h1>
+                    <p>Integra CloudFlow con las aplicaciones que ya usas</p>
+                </div>
+
+                <div class="card">
+                    <h3>Integraciones populares</h3>
+                    <div class="integration-grid" id="integration-grid">
+                        <div class="integration-card" onclick="toggleIntegration(this)">
+                            <div class="integration-logo" style="background: #4285F4; color: white;">G</div>
+                            <div class="integration-info">
+                                <div class="integration-name">Google Workspace</div>
+                                <div class="integration-status">Conectar</div>
+                            </div>
+                        </div>
+                        <div class="integration-card" onclick="toggleIntegration(this)">
+                            <div class="integration-logo" style="background: #7289DA; color: white;">S</div>
+                            <div class="integration-info">
+                                <div class="integration-name">Slack</div>
+                                <div class="integration-status">Conectar</div>
+                            </div>
+                        </div>
+                        <div class="integration-card" onclick="toggleIntegration(this)">
+                            <div class="integration-logo" style="background: #0052CC; color: white;">J</div>
+                            <div class="integration-info">
+                                <div class="integration-name">Jira</div>
+                                <div class="integration-status">Conectar</div>
+                            </div>
+                        </div>
+                        <div class="integration-card" onclick="toggleIntegration(this)">
+                            <div class="integration-logo" style="background: #FF4081; color: white;">GH</div>
+                            <div class="integration-info">
+                                <div class="integration-name">GitHub</div>
+                                <div class="integration-status">Conectar</div>
+                            </div>
+                        </div>
+                        <div class="integration-card" onclick="toggleIntegration(this)">
+                            <div class="integration-logo" style="background: #0066FF; color: white;">N</div>
+                            <div class="integration-info">
+                                <div class="integration-name">Notion</div>
+                                <div class="integration-status">Conectar</div>
+                            </div>
+                        </div>
+                        <div class="integration-card" onclick="toggleIntegration(this)">
+                            <div class="integration-logo" style="background: #FF6C37; color: white;">F</div>
+                            <div class="integration-info">
+                                <div class="integration-name">Figma</div>
+                                <div class="integration-status">Conectar</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-ghost" onclick="goToStep(2)">Atras</button>
+                    <button class="btn btn-primary" onclick="goToStep(4)">Continuar</button>
+                </div>
+            </section>
+
+            <!-- Step 4: Confirm -->
+            <section class="step-panel" id="step-4">
+                <div class="wizard-header">
+                    <h1>Todo listo</h1>
+                    <p>Revisa tu configuracion antes de comenzar</p>
+                </div>
+
+                <div class="card">
+                    <h3>Resumen</h3>
+                    <div style="display: grid; gap: var(--space-md);">
+                        <div style="display: flex; justify-content: space-between; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted);">Nombre</span>
+                            <span id="summary-name">Juan Garcia Lopez</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted);">Equipo</span>
+                            <span id="summary-team">1 miembro</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted);">Integraciones</span>
+                            <span id="summary-integrations">0 conectadas</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: var(--space-sm) 0;">
+                            <span style="color: var(--color-text-muted);">Plan</span>
+                            <span>Professional</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-ghost" onclick="goToStep(3)">Atras</button>
+                    <button class="btn btn-primary" onclick="completeWizard()">Comenzar a usar CloudFlow</button>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <section class="step-panel state-loading" id="state-loading">
+                <div class="spinner"></div>
+                <p>Guardando tu configuracion...</p>
+            </section>
+
+            <!-- Success State -->
+            <section class="step-panel success-panel" id="step-success">
+                <div class="success-icon" aria-hidden="true">&#10003;</div>
+                <h2>Bienvenido a CloudFlow</h2>
+                <p>Tu cuenta esta configurada y lista para usar.</p>
+
+                <div class="next-steps">
+                    <h4>Proximos pasos recomendados:</h4>
+                    <ul>
+                        <li>Crea tu primer proyecto</li>
+                        <li>Invita a mas miembros del equipo</li>
+                        <li>Explora el dashboard de analiticas</li>
+                        <li>Configura notificaciones</li>
+                    </ul>
+                </div>
+
+                <a href="#" class="btn btn-primary">Ir al Dashboard</a>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        var currentStep = 1;
+        var members = [{ name: 'Juan Garcia', email: 'juan@empresa.com', role: 'Admin', initials: 'JG' }];
+        var connectedIntegrations = 0;
+
+        function goToStep(step) {
+            var steps = document.querySelectorAll('.wizard-step');
+            var panels = document.querySelectorAll('.step-panel');
+
+            steps.forEach(function(s) {
+                var stepNum = parseInt(s.getAttribute('data-step'));
+                s.classList.remove('active', 'completed');
+                if (stepNum < step) s.classList.add('completed');
+                if (stepNum === step) s.classList.add('active');
+            });
+
+            panels.forEach(function(p) {
+                p.classList.remove('active');
+            });
+
+            var targetPanel = document.getElementById('step-' + step);
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+            }
+
+            var progress = (step / 4) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            currentStep = step;
+
+            if (step === 4) {
+                updateSummary();
+            }
+        }
+
+        function updateSummary() {
+            document.getElementById('summary-team').textContent = members.length + ' miembro' + (members.length !== 1 ? 's' : '');
+            document.getElementById('summary-integrations').textContent = connectedIntegrations + ' conectada' + (connectedIntegrations !== 1 ? 's' : '');
+        }
+
+        function addMember() {
+            var email = document.getElementById('new-member-email').value;
+            var role = document.getElementById('new-member-role').value;
+
+            if (!email) return;
+
+            var name = email.split('@')[0];
+            var initials = name.substring(0, 2).toUpperCase();
+
+            members.push({ name: name, email: email, role: role, initials: initials });
+
+            var list = document.getElementById('member-list');
+            var li = document.createElement('li');
+            li.className = 'member-item';
+            li.innerHTML =
+                '<div class="member-avatar">' + initials + '</div>' +
+                '<div class="member-info">' +
+                    '<div class="member-name">' + name + '</div>' +
+                    '<div class="member-email">' + email + '</div>' +
+                '</div>' +
+                '<span class="member-role">' + (role === 'admin' ? 'Admin' : 'Miembro') + '</span>' +
+                '<button class="member-remove" onclick="removeMember(this)" aria-label="Eliminar miembro">&times;</button>';
+            list.appendChild(li);
+
+            document.getElementById('new-member-email').value = '';
+        }
+
+        function removeMember(btn) {
+            btn.parentElement.remove();
+        }
+
+        function toggleIntegration(card) {
+            card.classList.toggle('connected');
+            var status = card.querySelector('.integration-status');
+            if (card.classList.contains('connected')) {
+                status.textContent = 'Conectado';
+                connectedIntegrations++;
+            } else {
+                status.textContent = 'Conectar';
+                connectedIntegrations--;
+            }
+        }
+
+        function skipWizard() {
+            completeWizard();
+        }
+
+        function completeWizard() {
+            document.querySelectorAll('.step-panel').forEach(function(p) {
+                p.classList.remove('active');
+            });
+            document.getElementById('state-loading').classList.add('active');
+
+            setTimeout(function() {
+                document.getElementById('state-loading').classList.remove('active');
+                document.getElementById('step-success').classList.add('active');
+                document.getElementById('progress-fill').style.width = '100%';
+
+                document.querySelectorAll('.wizard-step').forEach(function(s) {
+                    s.classList.remove('active');
+                    s.classList.add('completed');
+                });
+            }, 1500);
+        }
+
+        // Option card selection
+        document.querySelectorAll('.option-card').forEach(function(card) {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.option-card').forEach(function(c) {
+                    c.classList.remove('selected');
+                });
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>

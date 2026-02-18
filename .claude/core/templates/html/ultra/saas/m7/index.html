@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uso del Producto - CloudFlow SaaS</title>
+    <style>
+        :root {
+            --color-primary: #1E90FF;
+            --color-primary-hover: #1A7FE0;
+            --color-secondary: #6DBE45;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg-alt);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--color-primary); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { background: var(--color-text); color: white; padding: var(--space-xl); }
+        .logo { font-size: 1.25rem; font-weight: 700; color: var(--color-primary); text-decoration: none; margin-bottom: var(--space-2xl); display: block; }
+        .nav { list-style: none; }
+        .nav-link { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); color: rgba(255,255,255,0.7); text-decoration: none; border-radius: var(--radius-md); font-size: 0.875rem; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-link[aria-current="page"] { background: var(--color-primary); color: white; }
+
+        /* Main Content */
+        .main-content { padding: var(--space-xl); }
+
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .page-title { font-size: 1.5rem; }
+        .page-subtitle { color: var(--color-text-muted); font-size: 0.875rem; }
+
+        /* Cards */
+        .card { background: var(--color-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: var(--space-lg); }
+        .card-header { padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-body { padding: var(--space-lg); }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .stat-card { background: var(--color-card); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); }
+        .stat-icon { width: 40px; height: 40px; background: rgba(30, 144, 255, 0.1); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-md); font-size: 1.25rem; }
+        .stat-label { font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: var(--space-xs); }
+        .stat-value { font-size: 1.75rem; font-weight: 700; }
+        .stat-limit { font-size: 0.75rem; color: var(--color-text-muted); }
+
+        /* Quota Bars - Signature Component */
+        .quota-section { margin-bottom: var(--space-xl); }
+        .quota-item { margin-bottom: var(--space-lg); }
+        .quota-header { display: flex; justify-content: space-between; margin-bottom: var(--space-sm); }
+        .quota-label { font-weight: 500; }
+        .quota-value { color: var(--color-text-muted); font-size: 0.875rem; }
+        .quota-bar { height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden; }
+        .quota-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+        .quota-fill.low { background: var(--color-success); }
+        .quota-fill.medium { background: var(--color-warning); }
+        .quota-fill.high { background: var(--color-danger); }
+        .quota-alert { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); background: rgba(245, 158, 11, 0.1); border-radius: var(--radius-md); font-size: 0.75rem; color: var(--color-warning); }
+
+        /* Usage Chart Placeholder */
+        .chart-placeholder {
+            height: 200px;
+            background: linear-gradient(180deg, rgba(30, 144, 255, 0.1) 0%, rgba(30, 144, 255, 0.05) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: var(--space-md);
+        }
+        .chart-bar { width: 20px; background: var(--color-primary); border-radius: 4px 4px 0 0; opacity: 0.7; }
+        .chart-bar:nth-child(odd) { opacity: 1; }
+
+        /* Table */
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: var(--space-md); text-align: left; border-bottom: 1px solid var(--color-border); }
+        .table th { font-weight: 500; font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-md); font-size: 0.875rem; font-weight: 500; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; text-decoration: none; border: 2px solid transparent; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-outline { background: transparent; border-color: var(--color-border); color: var(--color-text); }
+
+        /* Badges */
+        .badge { display: inline-block; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.625rem; font-weight: 600; }
+        .badge-success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+
+        /* Alert */
+        .alert { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg); background: rgba(245, 158, 11, 0.1); border: 1px solid var(--color-warning); border-radius: var(--radius-md); margin-bottom: var(--space-xl); }
+        .alert-icon { font-size: 1.25rem; }
+        .alert-content { flex: 1; }
+        .alert-title { font-weight: 600; margin-bottom: var(--space-xs); }
+        .alert-text { font-size: 0.875rem; color: var(--color-text-muted); }
+
+        /* States */
+        .state-empty { text-align: center; padding: var(--space-2xl); color: var(--color-text-muted); }
+        .state-loading { text-align: center; padding: var(--space-2xl); display: none; }
+        .state-loading.active { display: block; }
+        .spinner { width: 32px; height: 32px; border: 3px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto var(--space-md); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <a href="#" class="logo">CloudFlow</a>
+            <nav>
+                <ul class="nav">
+                    <li><a href="#" class="nav-link">Dashboard</a></li>
+                    <li><a href="#" class="nav-link">Proyectos</a></li>
+                    <li><a href="#" class="nav-link">Equipo</a></li>
+                    <li><a href="#" class="nav-link" aria-current="page">Uso</a></li>
+                    <li><a href="#" class="nav-link">Facturacion</a></li>
+                    <li><a href="#" class="nav-link">Configuracion</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content" id="main">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Uso del Producto</h1>
+                    <p class="page-subtitle">Monitoriza el consumo de recursos de tu cuenta</p>
+                </div>
+                <a href="#" class="btn btn-primary">Ampliar Plan</a>
+            </div>
+
+            <!-- Alert -->
+            <div class="alert">
+                <div class="alert-icon">&#9888;</div>
+                <div class="alert-content">
+                    <div class="alert-title">Te acercas al limite de almacenamiento</div>
+                    <div class="alert-text">Has usado el 85% de tu almacenamiento. Considera ampliar tu plan o eliminar archivos antiguos.</div>
+                </div>
+                <a href="#" class="btn btn-outline">Gestionar</a>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">&#128190;</div>
+                    <div class="stat-label">Almacenamiento</div>
+                    <div class="stat-value">85 GB</div>
+                    <div class="stat-limit">de 100 GB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">&#128101;</div>
+                    <div class="stat-label">Usuarios activos</div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-limit">de 15</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">&#128172;</div>
+                    <div class="stat-label">Llamadas API</div>
+                    <div class="stat-value">45.2K</div>
+                    <div class="stat-limit">de 100K/mes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">&#128279;</div>
+                    <div class="stat-label">Integraciones</div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-limit">de 25</div>
+                </div>
+            </div>
+
+            <!-- Quota Bars - Signature Component -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Cuotas de uso</h2>
+                </div>
+                <div class="card-body">
+                    <div class="quota-section">
+                        <div class="quota-item">
+                            <div class="quota-header">
+                                <span class="quota-label">Almacenamiento</span>
+                                <span class="quota-value">85 GB / 100 GB (85%)</span>
+                            </div>
+                            <div class="quota-bar">
+                                <div class="quota-fill high" style="width: 85%;"></div>
+                            </div>
+                            <div class="quota-alert">
+                                <span>&#9888;</span>
+                                <span>Quedan 15 GB. Amplia tu plan para evitar interrupciones.</span>
+                            </div>
+                        </div>
+
+                        <div class="quota-item">
+                            <div class="quota-header">
+                                <span class="quota-label">Usuarios</span>
+                                <span class="quota-value">12 / 15 (80%)</span>
+                            </div>
+                            <div class="quota-bar">
+                                <div class="quota-fill medium" style="width: 80%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="quota-item">
+                            <div class="quota-header">
+                                <span class="quota-label">Llamadas API (este mes)</span>
+                                <span class="quota-value">45.200 / 100.000 (45%)</span>
+                            </div>
+                            <div class="quota-bar">
+                                <div class="quota-fill low" style="width: 45%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="quota-item">
+                            <div class="quota-header">
+                                <span class="quota-label">Ancho de banda</span>
+                                <span class="quota-value">2.4 TB / 5 TB (48%)</span>
+                            </div>
+                            <div class="quota-bar">
+                                <div class="quota-fill low" style="width: 48%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="quota-item">
+                            <div class="quota-header">
+                                <span class="quota-label">Integraciones activas</span>
+                                <span class="quota-value">8 / 25 (32%)</span>
+                            </div>
+                            <div class="quota-bar">
+                                <div class="quota-fill low" style="width: 32%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usage Over Time -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Uso en el tiempo (ultimos 30 dias)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="chart-placeholder" role="img" aria-label="Grafico de uso en el tiempo">
+                        <div class="chart-bar" style="height: 60%;"></div>
+                        <div class="chart-bar" style="height: 45%;"></div>
+                        <div class="chart-bar" style="height: 70%;"></div>
+                        <div class="chart-bar" style="height: 55%;"></div>
+                        <div class="chart-bar" style="height: 80%;"></div>
+                        <div class="chart-bar" style="height: 65%;"></div>
+                        <div class="chart-bar" style="height: 50%;"></div>
+                        <div class="chart-bar" style="height: 75%;"></div>
+                        <div class="chart-bar" style="height: 85%;"></div>
+                        <div class="chart-bar" style="height: 90%;"></div>
+                        <div class="chart-bar" style="height: 70%;"></div>
+                        <div class="chart-bar" style="height: 85%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Users -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Usuarios con mas actividad</h2>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Almacenamiento</th>
+                                <th>API Calls</th>
+                                <th>Ultima actividad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Juan Garcia</strong></td>
+                                <td>25 GB <span class="badge badge-warning">Alto</span></td>
+                                <td>12,450</td>
+                                <td>Hace 5 min</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Maria Lopez</strong></td>
+                                <td>18 GB</td>
+                                <td>8,230</td>
+                                <td>Hace 1 hora</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Carlos Ruiz</strong></td>
+                                <td>15 GB</td>
+                                <td>6,890</td>
+                                <td>Hace 2 horas</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ana Martinez</strong></td>
+                                <td>12 GB</td>
+                                <td>5,120</td>
+                                <td>Hace 3 horas</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pedro Sanchez</strong></td>
+                                <td>8 GB</td>
+                                <td>4,560</td>
+                                <td>Ayer</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- State: Loading -->
+            <div class="state-loading" id="state-loading">
+                <div class="spinner"></div>
+                <p>Cargando datos de uso...</p>
+            </div>
+
+            <!-- State: Empty -->
+            <div class="state-empty" id="state-empty" style="display: none;">
+                <p>No hay datos de uso disponibles todavia.</p>
+                <p>Comienza a usar CloudFlow para ver estadisticas.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Simulate loading state
+        function showLoading() {
+            document.getElementById('state-loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('state-loading').classList.remove('active');
+        }
+
+        // Animate quota bars on load
+        document.addEventListener('DOMContentLoaded', function() {
+            var bars = document.querySelectorAll('.quota-fill');
+            bars.forEach(function(bar) {
+                var width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(function() {
+                    bar.style.width = width;
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>

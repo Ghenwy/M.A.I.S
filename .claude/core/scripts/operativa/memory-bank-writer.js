@@ -859,5 +859,10 @@ module.exports = {
 
 // Run CLI if executed directly
 if (require.main === module) {
-    main();
+    try {
+        main();
+    } catch (error) {
+        console.error('[ERROR]', error.message);
+        process.exit(1);
+    }
 }

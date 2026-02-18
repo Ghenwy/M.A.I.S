@@ -59,7 +59,7 @@ console.log('\n[TEST 3] Command files count');
 const commandFiles = fs.readdirSync(COMMANDS_DIR)
   .filter(f => f.endsWith('.md') && f !== 'CLAUDE.md' && f !== 'README.md');
 
-if (commandFiles.length >= 8) {
+if (commandFiles.length >= 9) {
   pass(`Found ${commandFiles.length} command files`);
 } else {
   warn(`Only ${commandFiles.length} command files (expected 9+)`);
@@ -74,6 +74,7 @@ const coreCommands = [
   'mais_executor',
   'mais_analyst_debug',
   'mais_fixer',
+  'mais_dev_team',
   'tui'
 ];
 

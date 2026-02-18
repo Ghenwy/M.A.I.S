@@ -1,4 +1,4 @@
-# RULES - MAIS+ Framework v9.9.1
+# RULES - MAIS+ Framework v10.0.0
 
 Base rules (AI-first) for all MAIS+ operations. Non-negotiable constraints.
 
@@ -182,4 +182,4 @@ IF MCP tool NOT available:
 
 ---
 
-*MAIS+ Framework v9.9.1 | Rules Module*
+*MAIS+ Framework v10.0.0 | Rules Module*

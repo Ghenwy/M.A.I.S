@@ -272,4 +272,11 @@ Canonical temp path: ${AGENTS_TEMP}
 `);
 }
 
-main();
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error('[ERROR]', error.message);
+    process.exit(1);
+  }
+}

@@ -22,22 +22,21 @@ patio/
 
 | # | Task | Dificultad | Tiempo Research | Tiempo Implementacion |
 |---|------|------------|-----------------|----------------------|
-| 1 | JSON vs TOML | 2/10 | 2-4h | 4-8h |
-| 2 | Dashboard | 3/10 | 3-5h | 8-16h |
-| 3 | Prompt Enhancer | 4/10 | 4-6h | 8-12h |
-| 4 | Context Improvement | 5/10 | 5-8h | 16-24h |
-| 5 | Pipeline Command | 6/10 | 6-10h | 20-40h |
-| 6 | Self-Correction | 7/10 | 8-12h | 30-50h |
-| 7 | RAG Graph | 8/10 | 10-15h | 40-80h |
-| 8 | Mini IDE | 8/10 | 12-20h | 80-160h |
-| 9 | Desktop/Wrapper | 9/10 | 15-25h | 120-240h |
-| 10 | 10x Analysis | FINAL | Depende | Depende |
+| 1 | Dashboard | 3/10 | 3-5h | 8-16h |
+| 2 | Prompt Enhancer | 4/10 | 4-6h | 8-12h |
+| 3 | Context Improvement | 5/10 | 5-8h | 16-24h |
+| 4 | Pipeline Command | 6/10 | 6-10h | 20-40h |
+| 5 | Self-Correction | 7/10 | 8-12h | 30-50h |
+| 6 | RAG Graph | 8/10 | 10-15h | 40-80h |
+| 7 | Mini IDE | 8/10 | 12-20h | 80-160h |
+| 8 | Desktop/Wrapper | 9/10 | 15-25h | 120-240h |
+| 9 | 10x Analysis | FINAL | Depende | Depende |
 
 ### Quick Wins (Start Here)
 
-1. **JSON vs TOML** - 2-4h research, impacto inmediato
-2. **Dashboard** - Ya hay base TUI, extension natural
-3. **Prompt Enhancer** - Hooks ya existen, solo aplicar patron
+1. **Dashboard** - Ya hay base TUI, extension natural
+2. **Prompt Enhancer** - Hooks ya existen, solo aplicar patron
+3. **Context Improvement** - Cascade ya operativo
 
 ### Execution Order Recomendado
 
@@ -45,32 +44,13 @@ patio/
 Week 1: Tasks 1, 2, 3 (Easy - Build momentum)
 Week 2: Tasks 4, 5 (Medium - Core improvements)
 Week 3-4: Tasks 6, 7 (Hard - Deep research)
-Week 5-8: Tasks 8, 9 (Very Hard - Major features)
-Final: Task 10 (Framework evolution)
+Week 5-8: Task 8 (Very Hard - Major features)
+Final: Task 9 (Framework evolution)
 ```
 
 ---
 
-## Task 1: JSON vs TOML (Difficulty: 2/10)
-
-**Por que es facil**: Comparacion de formatos estandar, scripts de conversion abundantes.
-
-### Research Required
-- [ ] JSON vs TOML comparison (performance, readability, tooling)
-- [ ] Script JS para encodear JSON a TOML
-- [ ] Best practices for format migration
-- [ ] Impact on existing tooling and workflows
-
-### Sources
-- JSON schema documentation
-- TOML specification (toml.io)
-- Node.js serialization benchmarks
-
-**Estado**: RESEARCH-01 completado (85% confianza)
-
----
-
-## Task 2: Dashboard (Difficulty: 3/10)
+## Task 1: Dashboard (Difficulty: 3/10)
 
 **Por que es facil**: Patrones de dashboard muy conocidos, ya hay TUI dashboard.
 

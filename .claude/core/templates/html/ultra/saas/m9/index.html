@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentacion API - CloudFlow SaaS</title>
+    <style>
+        :root {
+            --color-primary: #F28C28;
+            --color-primary-hover: #D97706;
+            --color-secondary: #0E76BC;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--color-primary); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+
+        /* Sidebar Navigation - Signature Component */
+        .sidebar {
+            background: var(--color-text);
+            color: white;
+            padding: var(--space-lg);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo { font-size: 1.25rem; font-weight: 700; color: var(--color-primary); text-decoration: none; margin-bottom: var(--space-xl); display: block; }
+        .version-badge { display: inline-block; padding: var(--space-xs) var(--space-sm); background: rgba(242, 140, 40, 0.2); color: var(--color-primary); border-radius: var(--radius-sm); font-size: 0.625rem; font-weight: 600; margin-left: var(--space-sm); }
+
+        .nav-section { margin-bottom: var(--space-xl); }
+        .nav-title { font-size: 0.625rem; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: var(--space-sm); letter-spacing: 0.05em; }
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: var(--space-xs); }
+        .nav-link { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); color: rgba(255,255,255,0.7); text-decoration: none; border-radius: var(--radius-md); font-size: 0.875rem; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-link[aria-current="page"] { background: var(--color-primary); color: white; }
+
+        .method-badge { padding: 2px 6px; border-radius: 3px; font-size: 0.625rem; font-weight: 600; text-transform: uppercase; }
+        .method-get { background: #61AFFE; color: white; }
+        .method-post { background: #49CC90; color: white; }
+        .method-put { background: #FCA130; color: white; }
+        .method-delete { background: #F93E3E; color: white; }
+
+        /* Main Content */
+        .main-content { padding: var(--space-xl); max-width: 900px; }
+
+        .page-header { margin-bottom: var(--space-2xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+        .page-title { font-size: 2rem; margin-bottom: var(--space-sm); }
+        .page-desc { color: var(--color-text-muted); }
+
+        /* Endpoint Card - Signature Component */
+        .endpoint-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg); margin-bottom: var(--space-lg); overflow: hidden; }
+        .endpoint-header { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg); background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); }
+        .endpoint-method { padding: var(--space-xs) var(--space-sm); border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .endpoint-method.get { background: #E8F4FD; color: #61AFFE; }
+        .endpoint-method.post { background: #E8F8F0; color: #49CC90; }
+        .endpoint-method.put { background: #FEF6E8; color: #FCA130; }
+        .endpoint-method.delete { background: #FEEAEA; color: #F93E3E; }
+        .endpoint-path { font-family: 'Monaco', 'Consolas', monospace; font-size: 1rem; font-weight: 500; flex: 1; }
+        .endpoint-name { font-size: 0.875rem; color: var(--color-text-muted); }
+
+        .endpoint-body { padding: var(--space-lg); }
+        .endpoint-section { margin-bottom: var(--space-lg); }
+        .endpoint-section:last-child { margin-bottom: 0; }
+        .section-title { font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-sm); display: flex; align-items: center; gap: var(--space-sm); }
+        .section-title .required { color: var(--color-danger); font-size: 0.625rem; }
+
+        /* Code Block - Signature Component */
+        .code-block { background: #1E1E1E; border-radius: var(--radius-md); overflow: hidden; }
+        .code-header { display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) var(--space-md); background: #2D2D2D; }
+        .code-lang { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+        .code-copy { background: transparent; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.75rem; }
+        .code-copy:hover { color: white; }
+        .code-content { padding: var(--space-md); margin: 0; overflow-x: auto; font-family: 'Monaco', 'Consolas', monospace; font-size: 0.875rem; line-height: 1.5; color: #D4D4D4; }
+        /* Syntax Highlighting */
+        .code-keyword { color: #569CD6; }
+        .code-string { color: #CE9178; }
+        .code-number { color: #B5CEA8; }
+        .code-comment { color: #6A9955; }
+        .code-property { color: #9CDCFE; }
+        .code-punctuation { color: #D4D4D4; }
+
+        /* Parameters Table */
+        .params-table { width: 100%; border-collapse: collapse; }
+        .params-table th, .params-table td { padding: var(--space-sm) var(--space-md); text-align: left; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
+        .params-table th { background: var(--color-bg-alt); font-weight: 500; color: var(--color-text-muted); }
+        .param-name { font-family: 'Monaco', 'Consolas', monospace; color: var(--color-primary); }
+        .param-type { color: var(--color-text-muted); font-size: 0.75rem; }
+        .param-required { color: var(--color-danger); font-size: 0.625rem; }
+
+        /* Response Status */
+        .status-badge { display: inline-block; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; }
+        .status-200 { background: #E8F8F0; color: #49CC90; }
+        .status-400 { background: #FEEAEA; color: #F93E3E; }
+        .status-401 { background: #FEF6E8; color: #FCA130; }
+
+        /* Try It Button */
+        .try-it-btn { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--color-primary); color: white; border: none; border-radius: var(--radius-md); cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: background 0.2s; }
+        .try-it-btn:hover { background: var(--color-primary-hover); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-md); font-size: 0.875rem; font-weight: 500; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; text-decoration: none; border: 2px solid transparent; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-outline { background: transparent; border-color: var(--color-border); color: var(--color-text); }
+
+        /* States */
+        .state-loading { text-align: center; padding: var(--space-2xl); display: none; }
+        .state-loading.active { display: block; }
+        .spinner { width: 32px; height: 32px; border: 3px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto var(--space-md); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .state-empty { text-align: center; padding: var(--space-2xl); color: var(--color-text-muted); }
+
+        /* Sidebar Toggle Mobile */
+        .sidebar-toggle { display: none; position: fixed; bottom: var(--space-lg); right: var(--space-lg); width: 56px; height: 56px; background: var(--color-primary); color: white; border: none; border-radius: 50%; font-size: 1.5rem; cursor: pointer; box-shadow: var(--shadow-lg); z-index: 1000; }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: fixed; left: -280px; z-index: 1000; transition: left 0.3s; }
+            .sidebar.open { left: 0; }
+            .sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <a href="#" class="logo">CloudFlow API <span class="version-badge">v2.0</span></a>
+
+            <nav>
+                <div class="nav-section">
+                    <h3 class="nav-title">Introduccion</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#" class="nav-link" aria-current="page">Inicio</a></li>
+                        <li class="nav-item"><a href="#" class="nav-link">Autenticacion</a></li>
+                        <li class="nav-item"><a href="#" class="nav-link">Rate Limits</a></li>
+                        <li class="nav-item"><a href="#" class="nav-link">Errores</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-title">Usuarios</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#get-users" class="nav-link"><span class="method-badge method-get">GET</span> Listar usuarios</a></li>
+                        <li class="nav-item"><a href="#get-user" class="nav-link"><span class="method-badge method-get">GET</span> Obtener usuario</a></li>
+                        <li class="nav-item"><a href="#create-user" class="nav-link"><span class="method-badge method-post">POST</span> Crear usuario</a></li>
+                        <li class="nav-item"><a href="#update-user" class="nav-link"><span class="method-badge method-put">PUT</span> Actualizar</a></li>
+                        <li class="nav-item"><a href="#delete-user" class="nav-link"><span class="method-badge method-delete">DEL</span> Eliminar</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-title">Proyectos</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#" class="nav-link"><span class="method-badge method-get">GET</span> Listar</a></li>
+                        <li class="nav-item"><a href="#" class="nav-link"><span class="method-badge method-post">POST</span> Crear</a></li>
+                        <li class="nav-item"><a href="#" class="nav-link"><span class="method-badge method-put">PUT</span> Actualizar</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-title">Webhooks</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#" class="nav-link">Eventos</a></li>
+                        <li class="nav-item"><a href="#" class="nav-link">Firmas</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main">
+            <div class="page-header">
+                <h1 class="page-title">Documentacion API</h1>
+                <p class="page-desc">La API de CloudFlow te permite integrar y automatizar tus flujos de trabajo programaticamente.</p>
+            </div>
+
+            <!-- State: Loading -->
+            <div class="state-loading" id="state-loading">
+                <div class="spinner"></div>
+                <p>Cargando documentacion...</p>
+            </div>
+
+            <!-- GET /users Endpoint -->
+            <article class="endpoint-card" id="get-users">
+                <div class="endpoint-header">
+                    <span class="endpoint-method get">GET</span>
+                    <code class="endpoint-path">/v2/users</code>
+                    <span class="endpoint-name">Listar usuarios</span>
+                    <button class="try-it-btn">Probar</button>
+                </div>
+                <div class="endpoint-body">
+                    <p style="margin-bottom: var(--space-lg); color: var(--color-text-muted);">Devuelve una lista paginada de todos los usuarios de la cuenta.</p>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Parametros de consulta</h4>
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Tipo</th>
+                                    <th>Descripcion</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code class="param-name">page</code></td>
+                                    <td><span class="param-type">integer</span></td>
+                                    <td>Numero de pagina (por defecto: 1)</td>
+                                </tr>
+                                <tr>
+                                    <td><code class="param-name">limit</code> <span class="param-required">requerido</span></td>
+                                    <td><span class="param-type">integer</span></td>
+                                    <td>Elementos por pagina (max: 100)</td>
+                                </tr>
+                                <tr>
+                                    <td><code class="param-name">status</code></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Filtrar por estado: active, inactive</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Respuesta <span class="status-badge status-200">200 OK</span></h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">JSON</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                            </div>
+                            <pre class="code-content">{
+  <span class="code-property">"data"</span>: [
+    {
+      <span class="code-property">"id"</span>: <span class="code-string">"usr_abc123"</span>,
+      <span class="code-property">"email"</span>: <span class="code-string">"usuario@ejemplo.com"</span>,
+      <span class="code-property">"name"</span>: <span class="code-string">"Juan Garcia"</span>,
+      <span class="code-property">"status"</span>: <span class="code-string">"active"</span>,
+      <span class="code-property">"created_at"</span>: <span class="code-string">"2026-01-15T10:30:00Z"</span>
+    }
+  ],
+  <span class="code-property">"meta"</span>: {
+    <span class="code-property">"total"</span>: <span class="code-number">42</span>,
+    <span class="code-property">"page"</span>: <span class="code-number">1</span>,
+    <span class="code-property">"limit"</span>: <span class="code-number">10</span>
+  }
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- POST /users Endpoint -->
+            <article class="endpoint-card" id="create-user">
+                <div class="endpoint-header">
+                    <span class="endpoint-method post">POST</span>
+                    <code class="endpoint-path">/v2/users</code>
+                    <span class="endpoint-name">Crear usuario</span>
+                    <button class="try-it-btn">Probar</button>
+                </div>
+                <div class="endpoint-body">
+                    <p style="margin-bottom: var(--space-lg); color: var(--color-text-muted);">Crea un nuevo usuario en la cuenta.</p>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Cuerpo de la peticion <span class="required">requerido</span></h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">JSON</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                            </div>
+                            <pre class="code-content">{
+  <span class="code-property">"email"</span>: <span class="code-string">"nuevo@ejemplo.com"</span>,
+  <span class="code-property">"name"</span>: <span class="code-string">"Maria Lopez"</span>,
+  <span class="code-property">"role"</span>: <span class="code-string">"member"</span>,
+  <span class="code-property">"send_invite"</span>: <span class="code-keyword">true</span>
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Respuesta <span class="status-badge status-200">201 Created</span></h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">JSON</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                            </div>
+                            <pre class="code-content">{
+  <span class="code-property">"id"</span>: <span class="code-string">"usr_xyz789"</span>,
+  <span class="code-property">"email"</span>: <span class="code-string">"nuevo@ejemplo.com"</span>,
+  <span class="code-property">"name"</span>: <span class="code-string">"Maria Lopez"</span>,
+  <span class="code-property">"status"</span>: <span class="code-string">"pending"</span>,
+  <span class="code-property">"created_at"</span>: <span class="code-string">"2026-02-17T14:20:00Z"</span>
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Errores</h4>
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Codigo</th>
+                                    <th>Descripcion</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="status-badge status-400">400</span></td>
+                                    <td>Email invalido o duplicado</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status-badge status-401">401</span></td>
+                                    <td>Token de autenticacion invalido</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </article>
+
+            <!-- GET /users/{id} Endpoint -->
+            <article class="endpoint-card" id="get-user">
+                <div class="endpoint-header">
+                    <span class="endpoint-method get">GET</span>
+                    <code class="endpoint-path">/v2/users/{id}</code>
+                    <span class="endpoint-name">Obtener usuario</span>
+                    <button class="try-it-btn">Probar</button>
+                </div>
+                <div class="endpoint-body">
+                    <p style="margin-bottom: var(--space-lg); color: var(--color-text-muted);">Obtiene los detalles de un usuario especifico por su ID.</p>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Parametros de ruta</h4>
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Tipo</th>
+                                    <th>Descripcion</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code class="param-name">id</code> <span class="param-required">requerido</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>ID unico del usuario</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="endpoint-section">
+                        <h4 class="section-title">Ejemplo de peticion</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">bash</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                            </div>
+                            <pre class="code-content"><span class="code-keyword">curl</span> -X GET <span class="code-string">"https://api.cloudflow.io/v2/users/usr_abc123"</span> \
+  -H <span class="code-string">"Authorization: Bearer YOUR_TOKEN"</span> \
+  -H <span class="code-string">"Content-Type: application/json"</span></pre>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- DELETE /users/{id} Endpoint -->
+            <article class="endpoint-card" id="delete-user">
+                <div class="endpoint-header">
+                    <span class="endpoint-method delete">DELETE</span>
+                    <code class="endpoint-path">/v2/users/{id}</code>
+                    <span class="endpoint-name">Eliminar usuario</span>
+                    <button class="try-it-btn">Probar</button>
+                </div>
+                <div class="endpoint-body">
+                    <p style="color: var(--color-text-muted);">Elimina un usuario de la cuenta. Esta accion no se puede deshacer.</p>
+                </div>
+            </article>
+
+            <!-- State: Empty -->
+            <div class="state-empty" id="state-empty" style="display: none;">
+                <h3>No hay endpoints disponibles</h3>
+                <p>Selecciona una categoria del menu lateral.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Abrir menu">&#9776;</button>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function copyCode(btn) {
+            var code = btn.parentElement.nextElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(function() {
+                btn.textContent = 'Copiado!';
+                setTimeout(function() { btn.textContent = 'Copiar'; }, 2000);
+            });
+        }
+
+        // Close sidebar when clicking a link on mobile
+        document.querySelectorAll('.sidebar .nav-link').forEach(function(link) {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 900) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

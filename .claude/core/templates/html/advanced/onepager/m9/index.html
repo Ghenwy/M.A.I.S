@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newsletter | Digital Agency</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* MAIS+ Marketing Palette - General Light */
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+            --primary-100: #E8F5E0;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --secondary-100: #E6F3FA;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-900: #212121;
+            --neutral-800: #424242;
+            --neutral-600: #757575;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+
+            /* Typography */
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+
+            /* Semantic */
+            --mkt-bg: var(--neutral-0);
+            --mkt-bg-alt: var(--neutral-50);
+            --mkt-surface: var(--neutral-0);
+            --mkt-surface-soft: var(--neutral-100);
+            --mkt-border: var(--neutral-200);
+            --mkt-text-main: var(--neutral-900);
+            --mkt-text-soft: var(--neutral-800);
+            --mkt-text-mute: var(--neutral-600);
+            --mkt-cta: var(--primary-500);
+            --mkt-link: var(--secondary-500);
+
+            /* Form States */
+            --color-error: #DC2626;
+            --color-success: var(--primary-500);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--mkt-bg);
+            color: var(--mkt-text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 500;
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+
+        .skip-link:focus {
+            top: var(--space-md);
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+        }
+
+        /* Header */
+        .header {
+            padding: var(--space-lg) 0;
+            text-align: center;
+            border-bottom: 1px solid var(--mkt-border);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--mkt-cta);
+            text-decoration: none;
+        }
+
+        .logo:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-2xl) var(--space-lg);
+        }
+
+        /* Form Card - Signature Component */
+        .form-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--mkt-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-2xl);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .form-header h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+            color: var(--mkt-text-main);
+        }
+
+        .form-header p {
+            color: var(--mkt-text-soft);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-xs);
+            font-weight: 500;
+            color: var(--mkt-text-main);
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-md);
+            border: 2px solid var(--mkt-border);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: var(--mkt-surface);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--mkt-cta);
+            box-shadow: 0 0 0 3px var(--primary-100);
+        }
+
+        .form-input.error {
+            border-color: var(--color-error);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .form-input.success {
+            border-color: var(--color-success);
+            box-shadow: 0 0 0 3px var(--primary-100);
+        }
+
+        /* Inline Validation - Signature Component */
+        .form-hint {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            margin-top: var(--space-xs);
+            font-size: 0.75rem;
+            min-height: 1.25rem;
+        }
+
+        .form-hint.error {
+            color: var(--color-error);
+        }
+
+        .form-hint.success {
+            color: var(--color-success);
+        }
+
+        .form-hint.hint {
+            color: var(--mkt-text-mute);
+        }
+
+        .validation-icon {
+            font-size: 0.875rem;
+        }
+
+        /* Checkbox */
+        .form-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .form-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--mkt-cta);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .form-checkbox label {
+            font-size: 0.875rem;
+            color: var(--mkt-text-soft);
+            cursor: pointer;
+        }
+
+        .form-checkbox a {
+            color: var(--mkt-link);
+            text-decoration: none;
+        }
+
+        .form-checkbox a:hover {
+            text-decoration: underline;
+        }
+
+        .form-checkbox a:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:disabled {
+            background: var(--neutral-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-500);
+            color: var(--neutral-0);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary-700);
+        }
+
+        /* Benefits */
+        .form-benefits {
+            margin-top: var(--space-xl);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--mkt-border);
+        }
+
+        .form-benefits h3 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            color: var(--mkt-text-main);
+        }
+
+        .benefits-list {
+            list-style: none;
+        }
+
+        .benefits-list li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-xs) 0;
+            font-size: 0.875rem;
+            color: var(--mkt-text-soft);
+        }
+
+        .benefits-list li::before {
+            content: '+';
+            color: var(--mkt-cta);
+            font-weight: 700;
+        }
+
+        /* Success State */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: var(--space-xl);
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-100);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+            font-size: 2.5rem;
+            color: var(--mkt-cta);
+        }
+
+        .success-message h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: var(--space-sm);
+            color: var(--mkt-text-main);
+        }
+
+        .success-message p {
+            color: var(--mkt-text-soft);
+            margin-bottom: var(--space-lg);
+        }
+
+        /* Footer */
+        .footer {
+            padding: var(--space-lg) 0;
+            text-align: center;
+            border-top: 1px solid var(--mkt-border);
+        }
+
+        .footer p {
+            font-size: 0.875rem;
+            color: var(--mkt-text-mute);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-lg);
+            margin-top: var(--space-sm);
+        }
+
+        .footer-links a {
+            font-size: 0.875rem;
+            color: var(--mkt-text-soft);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--mkt-cta);
+        }
+
+        .footer-links a:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .form-card {
+                padding: var(--space-lg);
+            }
+
+            .form-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header">
+        <div class="container">
+            <a href="#" class="logo">Digital Agency</a>
+        </div>
+    </header>
+
+    <main class="main-content" id="main">
+        <div class="container">
+            <div class="form-card">
+                <!-- Form State -->
+                <div id="formState">
+                    <div class="form-header">
+                        <h1>Unete a nuestra newsletter</h1>
+                        <p>Recibe las ultimas tendencias digitales directamente en tu bandeja de entrada.</p>
+                    </div>
+
+                    <!-- Minimal Form with Inline Validation - Signature Component -->
+                    <form id="leadForm" novalidate>
+                        <div class="form-group">
+                            <label for="name" class="form-label">Nombre</label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                class="form-input"
+                                placeholder="Tu nombre"
+                                required
+                                aria-required="true"
+                                aria-describedby="nameHint"
+                                autocomplete="given-name"
+                            >
+                            <div class="form-hint hint" id="nameHint" aria-live="polite">
+                                <span class="validation-icon"></span>
+                                <span class="hint-text">Como te llamas?</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                class="form-input"
+                                placeholder="tu@email.com"
+                                required
+                                aria-required="true"
+                                aria-describedby="emailHint"
+                                autocomplete="email"
+                            >
+                            <div class="form-hint hint" id="emailHint" aria-live="polite">
+                                <span class="validation-icon"></span>
+                                <span class="hint-text">Nunca compartiremos tu email</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="privacy" name="privacy" required aria-required="true">
+                                <label for="privacy">
+                                    Acepto la <a href="#">politica de privacidad</a> y recibir comunicaciones comerciales.
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            Suscribirme ahora
+                        </button>
+                    </form>
+
+                    <!-- Benefits -->
+                    <div class="form-benefits">
+                        <h3>Que recibiras:</h3>
+                        <ul class="benefits-list">
+                            <li>Newsletter semanal con tendencias digitales</li>
+                            <li>Acceso exclusivo a recursos y templates</li>
+                            <li>Invitaciones a webinars gratuitos</li>
+                            <li>Descuentos en cursos y eventos</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Success State -->
+                <div class="success-message" id="successState">
+                    <div class="success-icon" aria-hidden="true">&#10003;</div>
+                    <h2>Gracias por suscribirte</h2>
+                    <p>Hemos enviado un email de confirmacion a tu bandeja de entrada. Revisa tambien la carpeta de spam.</p>
+                    <button class="btn btn-secondary" onclick="location.reload()">Volver al inicio</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Digital Agency - Transformando el mundo digital</p>
+            <div class="footer-links">
+                <a href="#">Privacidad</a>
+                <a href="#">Terminos</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('leadForm');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const privacyCheckbox = document.getElementById('privacy');
+            const submitBtn = document.getElementById('submitBtn');
+            const formState = document.getElementById('formState');
+            const successState = document.getElementById('successState');
+
+            // Inline validation functions
+            function validateName(value) {
+                const nameHint = document.getElementById('nameHint');
+                if (value.length === 0) {
+                    setHintState(nameHint, 'hint', 'Como te llamas?');
+                    nameInput.classList.remove('success', 'error');
+                    return false;
+                } else if (value.length < 2) {
+                    setHintState(nameHint, 'error', 'El nombre debe tener al menos 2 caracteres');
+                    nameInput.classList.remove('success');
+                    nameInput.classList.add('error');
+                    return false;
+                } else {
+                    setHintState(nameHint, 'success', 'Perfecto!');
+                    nameInput.classList.remove('error');
+                    nameInput.classList.add('success');
+                    return true;
+                }
+            }
+
+            function validateEmail(value) {
+                const emailHint = document.getElementById('emailHint');
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (value.length === 0) {
+                    setHintState(emailHint, 'hint', 'Nunca compartiremos tu email');
+                    emailInput.classList.remove('success', 'error');
+                    return false;
+                } else if (!emailRegex.test(value)) {
+                    setHintState(emailHint, 'error', 'Por favor, introduce un email valido');
+                    emailInput.classList.remove('success');
+                    emailInput.classList.add('error');
+                    return false;
+                } else {
+                    setHintState(emailHint, 'success', 'Email valido!');
+                    emailInput.classList.remove('error');
+                    emailInput.classList.add('success');
+                    return true;
+                }
+            }
+
+            function setHintState(hintElement, state, message) {
+                hintElement.className = 'form-hint ' + state;
+                const icon = hintElement.querySelector('.validation-icon');
+                const text = hintElement.querySelector('.hint-text') || hintElement;
+
+                if (state === 'success') {
+                    icon.textContent = '+';
+                } else if (state === 'error') {
+                    icon.textContent = '!';
+                } else {
+                    icon.textContent = '';
+                }
+
+                if (hintElement.querySelector('.hint-text')) {
+                    text.textContent = message;
+                }
+            }
+
+            // Real-time validation
+            nameInput.addEventListener('input', function() {
+                validateName(this.value);
+            });
+
+            nameInput.addEventListener('blur', function() {
+                validateName(this.value);
+            });
+
+            emailInput.addEventListener('input', function() {
+                validateEmail(this.value);
+            });
+
+            emailInput.addEventListener('blur', function() {
+                validateEmail(this.value);
+            });
+
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const isNameValid = validateName(nameInput.value);
+                const isEmailValid = validateEmail(emailInput.value);
+
+                if (!privacyCheckbox.checked) {
+                    alert('Debes aceptar la politica de privacidad');
+                    return;
+                }
+
+                if (isNameValid && isEmailValid) {
+                    // Simulate form submission
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Enviando...';
+
+                    setTimeout(function() {
+                        formState.style.display = 'none';
+                        successState.classList.add('show');
+                    }, 1000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

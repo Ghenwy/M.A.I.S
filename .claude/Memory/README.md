@@ -1,4 +1,4 @@
-# MEMORY - MAIS+ Framework v9.9.1
+# MEMORY - MAIS+ Framework v10.0.0
 
 Three-tier memory system for learning, context persistence, and behavioral patterns.
 
@@ -208,6 +208,37 @@ TaskCompleted
 
 ---
 
+## Self-Correction Memory Integration (RESEARCH-06)
+
+The executor maintains its own memory for self-correction learning:
+
+```
+executor_memory.json
+     |
+     +-- failure_patterns[]      --> Error patterns with known fixes
+     +-- session_history[]       --> Last 100 session summaries
+     +-- learning_stats          --> Patterns learned/promoted
+     +-- escalation_history[]    --> Manual intervention cases
+     |
+     +-- (every 10 sessions)
+     |
+     v
+maisMemory.json
+     |
+     +-- learning.self_correction.positive_patterns[]
+     +-- learning.self_correction.negative_patterns[]
+```
+
+**Sync Scripts**:
+- `pattern-extractor.js` - Extracts patterns from sessions
+- `memory-sync.js` - Syncs executor_memory to maisMemory
+
+**Hook Integration**:
+- **PreCompact**: `pattern-extractor.js --from-session` + `memory-sync.js --auto`
+- **SessionEnd**: `scheduled-metrics.js` + `scheduled-metrics.js --alert`
+
+---
+
 ## Session Analyzer
 
 **Script**: `core/scripts/operativa/session-analyzer.js`
@@ -266,4 +297,4 @@ TOON_PATTERN: Prefer .toon with .json fallback
 
 ---
 
-*MAIS+ Framework v9.9.1 | Memory Module*
+*MAIS+ Framework v10.0.0 | Memory Module*

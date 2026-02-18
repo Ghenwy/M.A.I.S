@@ -1,5 +1,5 @@
 ### CONFIG  
-ROOT_PATH=.claude/core/templates/html/ultra
+ROOT_PATH=.claude/core/templates/html/ultra2
 VERTICAL=dashboards
 BRANDBOOK_PATH=.claude/core/brandBook/MAIS-brandbook.md
 PATTERNS_10=Executive overview|Product analytics|Sales CRM|Marketing performance|Finance P&L|Operations|Customer support|Security/Monitoring|HR/People|Project/Delivery

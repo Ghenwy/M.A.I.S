@@ -322,7 +322,12 @@ function main() {
 
 // Run if called directly
 if (require.main === module) {
-  main();
+  try {
+    main();
+  } catch (error) {
+    console.error('[ERROR]', error.message);
+    process.exit(1);
+  }
 }
 
 // Export for programmatic use

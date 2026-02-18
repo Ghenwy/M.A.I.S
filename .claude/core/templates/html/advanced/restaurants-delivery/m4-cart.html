@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Carrito | La Tasca del Chef</title>
+    <meta name="description" content="Revisa tu pedido. Modifica cantidades, aplica cupones y continua al checkout.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+
+            /* MAIS+ BrandBook - Marketing General */
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+            --primary-100: #E8F5E0;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --secondary-100: #E6F3FA;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-500: #9E9E9E;
+            --neutral-700: #616161;
+            --neutral-900: #212121;
+
+            /* Accent */
+            --accent-orange: #F28C28;
+            --accent-red: #E74C3C;
+
+            /* Typography */
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--neutral-900);
+            background: var(--neutral-50);
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-500);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            text-decoration: none;
+            border-radius: 0 0 var(--radius-md) 0;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        /* Header */
+        .header {
+            background: var(--neutral-0);
+            border-bottom: 1px solid var(--neutral-200);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+            gap: var(--space-lg);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-500);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-500);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        .cart-badge {
+            background: var(--accent-orange);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Page Title */
+        .page-title {
+            padding: var(--space-xl) 0;
+        }
+
+        .page-title h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .page-title p {
+            color: var(--neutral-500);
+            margin-top: var(--space-xs);
+        }
+
+        /* Cart Layout */
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--space-2xl);
+            padding-bottom: var(--space-3xl);
+        }
+
+        /* Cart Items */
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 100px 1fr auto;
+            gap: var(--space-lg);
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .item-image {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-xs);
+        }
+
+        .item-modifiers {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            margin-bottom: var(--space-sm);
+        }
+
+        .item-modifiers span {
+            display: inline-block;
+            background: var(--neutral-100);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            margin-right: var(--space-xs);
+            margin-bottom: var(--space-xs);
+        }
+
+        .item-instructions {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            font-style: italic;
+            background: #FFF4E8;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            margin-top: var(--space-sm);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: auto;
+        }
+
+        .item-action-btn {
+            background: none;
+            border: none;
+            color: var(--neutral-500);
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+
+        .item-action-btn:hover {
+            color: var(--neutral-900);
+        }
+
+        .item-action-btn.delete:hover {
+            color: var(--accent-red);
+        }
+
+        .item-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        .item-price {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--primary-600);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--neutral-50);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neutral-700);
+            transition: all 0.2s;
+        }
+
+        .quantity-btn:hover:not(:disabled) {
+            background: var(--neutral-100);
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quantity-btn:focus-visible {
+            outline: 2px solid var(--primary-500);
+            outline-offset: -2px;
+        }
+
+        .quantity-value {
+            width: 40px;
+            text-align: center;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+        }
+
+        /* Cart Summary */
+        .cart-summary {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            border: 1px solid var(--neutral-200);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-lg);
+        }
+
+        /* Coupon */
+        .coupon-section {
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .coupon-form {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .coupon-input {
+            flex: 1;
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-family: var(--font-body);
+        }
+
+        .coupon-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .coupon-btn {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--neutral-100);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .coupon-btn:hover {
+            background: var(--neutral-200);
+        }
+
+        .coupon-applied {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-100);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-sm);
+        }
+
+        .coupon-applied span {
+            color: var(--primary-700);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .coupon-remove {
+            background: none;
+            border: none;
+            color: var(--primary-600);
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        /* Summary Lines */
+        .summary-lines {
+            margin-bottom: var(--space-lg);
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-sm) 0;
+        }
+
+        .summary-label {
+            color: var(--neutral-700);
+        }
+
+        .summary-value {
+            font-weight: 500;
+            color: var(--neutral-900);
+        }
+
+        .summary-line.discount .summary-value {
+            color: var(--primary-600);
+        }
+
+        .summary-line.total {
+            border-top: 2px solid var(--neutral-200);
+            margin-top: var(--space-md);
+            padding-top: var(--space-md);
+        }
+
+        .summary-line.total .summary-label {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .summary-line.total .summary-value {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+
+        /* Delivery Info */
+        .delivery-info {
+            background: var(--secondary-100);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .delivery-info-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xs);
+        }
+
+        .delivery-info-header svg {
+            color: var(--secondary-500);
+        }
+
+        .delivery-info-title {
+            font-weight: 600;
+            color: var(--secondary-700);
+            font-size: 0.875rem;
+        }
+
+        .delivery-info-text {
+            font-size: 0.75rem;
+            color: var(--secondary-700);
+        }
+
+        /* Checkout Button */
+        .checkout-btn {
+            width: 100%;
+            padding: var(--space-md);
+            font-size: 1rem;
+            margin-bottom: var(--space-md);
+        }
+
+        .continue-shopping {
+            display: block;
+            text-align: center;
+            color: var(--secondary-500);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .continue-shopping:hover {
+            text-decoration: underline;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-top: var(--space-lg);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--neutral-200);
+        }
+
+        .payment-icon {
+            width: 40px;
+            height: 24px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: var(--neutral-500);
+        }
+
+        /* Empty Cart State */
+        .empty-cart {
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-lg);
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-sm);
+        }
+
+        .empty-text {
+            color: var(--neutral-500);
+            margin-bottom: var(--space-xl);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--neutral-900);
+            color: var(--neutral-0);
+            padding: var(--space-2xl) 0 var(--space-lg);
+            margin-top: auto;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--neutral-700);
+            padding-top: var(--space-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-bottom p {
+            color: var(--neutral-500);
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cart-item {
+                grid-template-columns: 80px 1fr;
+                gap: var(--space-md);
+            }
+
+            .item-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .item-right {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: var(--space-md);
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: var(--space-md);
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <nav class="nav container" role="navigation" aria-label="Navegacion principal">
+            <a href="#" class="logo" aria-label="La Tasca del Chef - Inicio">
+                <span class="logo-icon" aria-hidden="true">T</span>
+                La Tasca del Chef
+            </a>
+
+            <div class="nav-actions">
+                <a href="#" class="btn btn-outline">Seguir pidiendo</a>
+                <span class="cart-badge">3 productos</span>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <div class="container">
+            <!-- Page Title -->
+            <div class="page-title">
+                <h1>Tu Carrito</h1>
+                <p>3 productos - Revisa tu pedido antes de continuar</p>
+            </div>
+
+            <!-- Cart Layout -->
+            <div class="cart-layout">
+                <!-- Cart Items -->
+                <section class="cart-items" aria-label="Productos en el carrito">
+                    <!-- Item 1 -->
+                    <article class="cart-item">
+                        <div class="item-image">
+                            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=200&h=200&fit=crop" alt="Paella Valenciana">
+                        </div>
+                        <div class="item-details">
+                            <h2 class="item-name">Paella Valenciana</h2>
+                            <div class="item-modifiers">
+                                <span>Para 4 personas</span>
+                                <span>Allioli casero</span>
+                                <span>Pan de pueblo</span>
+                            </div>
+                            <div class="item-instructions">
+                                "Sin pimiento, por favor"
+                            </div>
+                            <div class="item-actions">
+                                <button class="item-action-btn">Editar</button>
+                                <button class="item-action-btn delete">Eliminar</button>
+                            </div>
+                        </div>
+                        <div class="item-right">
+                            <span class="item-price">35.00 EUR</span>
+                            <div class="quantity-control">
+                                <button class="quantity-btn" aria-label="Reducir cantidad">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                                <input type="number" class="quantity-value" value="1" min="1" max="10" aria-label="Cantidad de Paella Valenciana">
+                                <button class="quantity-btn" aria-label="Aumentar cantidad">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Item 2 -->
+                    <article class="cart-item">
+                        <div class="item-image">
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&h=200&fit=crop" alt="Pizza Margherita">
+                        </div>
+                        <div class="item-details">
+                            <h2 class="item-name">Pizza Margherita</h2>
+                            <div class="item-modifiers">
+                                <span>Tamano grande</span>
+                                <span>Masa fina</span>
+                                <span>Extra queso</span>
+                            </div>
+                            <div class="item-actions">
+                                <button class="item-action-btn">Editar</button>
+                                <button class="item-action-btn delete">Eliminar</button>
+                            </div>
+                        </div>
+                        <div class="item-right">
+                            <span class="item-price">17.00 EUR</span>
+                            <div class="quantity-control">
+                                <button class="quantity-btn" aria-label="Reducir cantidad">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                                <input type="number" class="quantity-value" value="1" min="1" max="10" aria-label="Cantidad de Pizza Margherita">
+                                <button class="quantity-btn" aria-label="Aumentar cantidad">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Item 3 -->
+                    <article class="cart-item">
+                        <div class="item-image">
+                            <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=200&h=200&fit=crop" alt="Tiramisu">
+                        </div>
+                        <div class="item-details">
+                            <h2 class="item-name">Tiramisu Clasico</h2>
+                            <div class="item-modifiers">
+                                <span>Unidad</span>
+                            </div>
+                            <div class="item-actions">
+                                <button class="item-action-btn">Editar</button>
+                                <button class="item-action-btn delete">Eliminar</button>
+                            </div>
+                        </div>
+                        <div class="item-right">
+                            <span class="item-price">7.50 EUR</span>
+                            <div class="quantity-control">
+                                <button class="quantity-btn" aria-label="Reducir cantidad">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                                <input type="number" class="quantity-value" value="2" min="1" max="10" aria-label="Cantidad de Tiramisu">
+                                <button class="quantity-btn" aria-label="Aumentar cantidad">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Cart Summary -->
+                <aside class="cart-summary" aria-label="Resumen del pedido">
+                    <h2 class="summary-title">Resumen del pedido</h2>
+
+                    <!-- Coupon -->
+                    <div class="coupon-section">
+                        <form class="coupon-form" aria-label="Aplicar cupon de descuento">
+                            <input type="text" class="coupon-input" placeholder="Codigo promocional" aria-label="Codigo promocional">
+                            <button type="submit" class="coupon-btn">Aplicar</button>
+                        </form>
+                        <div class="coupon-applied">
+                            <span>Bienvenido10 - 10% descuento</span>
+                            <button class="coupon-remove" aria-label="Eliminar cupon">X</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Lines -->
+                    <div class="summary-lines">
+                        <div class="summary-line">
+                            <span class="summary-label">Subtotal</span>
+                            <span class="summary-value">67.00 EUR</span>
+                        </div>
+                        <div class="summary-line discount">
+                            <span class="summary-label">Descuento (10%)</span>
+                            <span class="summary-value">-6.70 EUR</span>
+                        </div>
+                        <div class="summary-line">
+                            <span class="summary-label">Gastos de envio</span>
+                            <span class="summary-value">3.50 EUR</span>
+                        </div>
+                        <div class="summary-line total">
+                            <span class="summary-label">Total</span>
+                            <span class="summary-value">63.80 EUR</span>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Info -->
+                    <div class="delivery-info">
+                        <div class="delivery-info-header">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            <span class="delivery-info-title">Entrega estimada</span>
+                        </div>
+                        <p class="delivery-info-text">Hoy, 20:30 - 21:00 h</p>
+                    </div>
+
+                    <!-- Checkout -->
+                    <button class="btn btn-primary checkout-btn">
+                        Continuar al checkout
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+
+                    <a href="#" class="continue-shopping">Seguir pidiendo</a>
+
+                    <!-- Payment Methods -->
+                    <div class="payment-methods" aria-label="Metodos de pago aceptados">
+                        <div class="payment-icon">VISA</div>
+                        <div class="payment-icon">MC</div>
+                        <div class="payment-icon">AMEX</div>
+                        <div class="payment-icon">PP</div>
+                        <div class="payment-icon">APay</div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>2025 La Tasca del Chef. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

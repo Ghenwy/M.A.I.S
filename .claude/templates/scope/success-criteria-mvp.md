@@ -68,4 +68,4 @@ retry: 1
 
 ---
 
-*MAIS+ Framework v9.9.1 | MVP Template*
+*MAIS+ Framework v10.0.0 | MVP Template*

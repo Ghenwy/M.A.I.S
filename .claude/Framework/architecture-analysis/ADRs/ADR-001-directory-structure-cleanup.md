@@ -137,4 +137,4 @@ Create README files for:
 
 ---
 
-*ADR-001 | MAIS+ Framework v9.9.1*
+*ADR-001 | MAIS+ Framework v10.0.0*

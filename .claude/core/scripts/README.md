@@ -17,7 +17,8 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 | Planning | 2 | PRD learning, complexity |
 | Scope | 1 | Time/QA calculations |
 | Validation | 1 | Gate runner |
-| Learning | 1 | Evidence collection |
+| Learning | 3 | Evidence collection, pattern extraction, memory sync |
+| Metrics | 2 | Self-correction metrics, scheduled reports |
 | Toon | 2 | Token optimization |
 | Build | 1 | Agent indexing |
 | A11y | 1 | Accessibility checks |
@@ -619,6 +620,147 @@ node evidence-collector.js --report  # Full markdown report
 
 ---
 
+## Learning (learning/)
+
+### evidence-collector.js
+**Purpose**: Collects project data from agentMemory and calculates variance adjustments for scope baselines.
+
+**Usage**:
+```bash
+node evidence-collector.js [OPTIONS]
+
+Options:
+  --report     Generate markdown learning report
+  --help, -h   Show help
+```
+
+**Behavior**:
+- If fewer than 10 real projects exist, bootstrap data from `core/scopeMatrix/bootstrap-learning-data.json` is used
+- Generates `learning-data.json` with recommended base hour adjustments
+
+**Output**:
+- Console summary with scope adjustments
+- `.claude/core/scopeMatrix/learning-data.json` with full data
+
+**Example**:
+```bash
+node evidence-collector.js           # Show summary
+node evidence-collector.js --report  # Full markdown report
+```
+
+---
+
+### pattern-extractor.js (RESEARCH-06)
+**Purpose**: Extracts error patterns from self-correction sessions for learning.
+
+**Usage**:
+```bash
+node pattern-extractor.js --session <session_file>  # Extract from specific session
+node pattern-extractor.js --all                     # Extract from all session files
+node pattern-extractor.js --from-memory             # Extract from session_history
+node pattern-extractor.js --from-session            # Extract from current Claude session (hooks)
+node pattern-extractor.js --dry-run                 # Preview without writing
+node pattern-extractor.js --verbose                 # Detailed output
+```
+
+**Flags**:
+| Flag | Description |
+|------|-------------|
+| `--session <file>` | Extract from specific session JSON |
+| `--all` | Process all sessions in sessions/ directory |
+| `--from-memory` | Use session_history from executor_memory |
+| `--from-session` | Auto-detect from CLAUDE_SESSION_FILE (for hooks) |
+| `--dry-run` | Preview without writing |
+| `--verbose` | Detailed output |
+
+**Output**: Updates `executor_memory.json` with extracted patterns.
+
+**Hook Integration**: Called in PreCompact hook with `--from-session` flag.
+
+---
+
+### memory-sync.js (RESEARCH-06)
+**Purpose**: Syncs executor_memory patterns to maisMemory behavioral patterns.
+
+**Usage**:
+```bash
+node memory-sync.js                 # Sync if 10+ sessions since last sync
+node memory-sync.js --force         # Force sync regardless of session count
+node memory-sync.js --dry-run       # Preview without writing
+node memory-sync.js --auto          # Silent mode for hooks
+node memory-sync.js --verbose       # Detailed output
+```
+
+**Flags**:
+| Flag | Description |
+|------|-------------|
+| `--force` | Sync regardless of threshold |
+| `--dry-run` | Preview without writing |
+| `--auto` | Silent mode (for hooks) |
+| `--verbose` | Detailed output |
+
+**Sync Threshold**: 10 sessions between syncs.
+
+**Output**: Updates `maisMemory.json` with positive/negative patterns.
+
+**Hook Integration**: Called in PreCompact hook with `--auto` flag.
+
+---
+
+## Metrics (metrics/)
+
+### scheduled-metrics.js (RESEARCH-06)
+**Purpose**: Generates self-correction metrics dashboards and alerts.
+
+**Usage**:
+```bash
+node scheduled-metrics.js              # Daily dashboard (last 24h)
+node scheduled-metrics.js --weekly     # Weekly report (last 7 days)
+node scheduled-metrics.js --alert      # Check alert thresholds
+node scheduled-metrics.js --schedule   # Start cron scheduler (requires node-cron)
+node scheduled-metrics.js --verbose    # Detailed output
+```
+
+**Flags**:
+| Flag | Description |
+|------|-------------|
+| `--weekly` | Generate weekly report |
+| `--alert` | Check thresholds, exit 1 if alerts triggered |
+| `--schedule` | Start cron scheduler (daily at 00:00, weekly Monday 00:05) |
+| `--verbose` | Show raw metrics count |
+
+**Metrics Tracked**:
+| Metric | Target |
+|--------|--------|
+| Correction Success Rate | >80% |
+| First-Iteration Fix Rate | >60% |
+| Average Iterations | <3 |
+| Escalation Rate | <15% |
+| Regression Rate | <5% |
+| Time to Correction | <30s |
+
+**Output**:
+- Console dashboard
+- `.claude/Framework/metrics/self_correction/aggregate_*.json`
+
+**Hook Integration**: Called in SessionEnd hook.
+
+---
+
+### correction-metrics.js (RESEARCH-06)
+**Purpose**: Session-level metrics collection for self-correction.
+
+**Usage**:
+```bash
+node correction-metrics.js --session <file>   # Metrics for specific session
+node correction-metrics.js --aggregate        # Aggregate all metrics
+node correction-metrics.js --report           # Generate markdown report
+```
+
+**Output**: JSON metrics files in `.claude/Framework/metrics/self_correction/`.
+
+---
+
 ## Toon (toon/)
 
 ### toon-sync.js
@@ -848,4 +990,4 @@ All scripts follow MAIS+ quality standards:
 
 ---
 
-*MAIS+ Framework v9.9.1 | Core Scripts | 34 Total*
+*MAIS+ Framework v9.9.1 | Core Scripts | 39 Total*

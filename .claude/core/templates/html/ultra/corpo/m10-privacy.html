@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy - Learn how Nexus Corp collects, uses, and protects your personal information.">
+  <meta name="keywords" content="privacy policy, data protection, GDPR, CCPA, personal information">
+  <title>Privacy Policy - Nexus Corp</title>
+  <style>
+    :root {
+      --primary-50: #F4FBEE; --primary-100: #E8F5E0; --primary-400: #8FD066; --primary-500: #6DBE45; --primary-600: #5DA539; --primary-700: #4E9D2D;
+      --secondary-100: #E6F3FA; --secondary-400: #3B95D9; --secondary-500: #0E76BC; --secondary-700: #085A8F;
+      --neutral-0: #FFFFFF; --neutral-50: #FAFAFA; --neutral-100: #F5F5F5; --neutral-200: #E8E8E8;
+      --neutral-600: #757575; --neutral-800: #424242; --neutral-900: #212121;
+      --mkt-bg: #FFFFFF; --mkt-bg-alt: #FAFAFA; --mkt-surface: #FFFFFF; --mkt-surface-soft: #F5F5F5; --mkt-border: #E8E8E8;
+      --mkt-text-main: #212121; --mkt-text-soft: #424242; --mkt-text-mute: #757575;
+      --mkt-cta: #6DBE45; --mkt-cta-hover: #5DA539; --mkt-link: #0E76BC; --mkt-link-hover: #085A8F;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+      --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --max-width: 1200px; --header-height: 72px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + var(--space-xl)); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.7; color: var(--mkt-text-main); background: var(--mkt-bg); }
+    .skip-link { position: absolute; top: -100px; left: var(--space-md); background: var(--mkt-cta); color: var(--neutral-0); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; z-index: 1000; }
+    .skip-link:focus { top: var(--space-md); outline: 2px solid var(--secondary-500); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--secondary-500); outline-offset: 2px; }
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-lg); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* Header */
+    .header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); background: var(--mkt-bg); border-bottom: 1px solid var(--mkt-border); z-index: 100; }
+    .header .container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--mkt-text-main); text-decoration: none; display: flex; align-items: center; gap: var(--space-sm); }
+    .logo-icon { width: 32px; height: 32px; background: var(--mkt-cta); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--neutral-0); font-weight: 700; }
+    .nav { display: flex; align-items: center; gap: var(--space-xl); }
+    .nav-list { display: flex; list-style: none; gap: var(--space-lg); }
+    .nav-link { color: var(--mkt-text-soft); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .nav-link:hover { color: var(--mkt-cta); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-lg); font-size: 1rem; font-weight: 600; text-decoration: none; border: none; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+    /* Page Hero */
+    .page-hero { padding: calc(var(--header-height) + var(--space-3xl)) 0 var(--space-2xl); background: linear-gradient(135deg, var(--mkt-bg) 0%, var(--neutral-50) 100%); }
+    .page-hero .container { max-width: 800px; }
+    .page-hero h1 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; margin-bottom: var(--space-md); text-align: center; }
+    .page-hero .meta { text-align: center; color: var(--mkt-text-mute); font-size: 0.9rem; }
+    .page-hero .meta span { margin: 0 var(--space-sm); }
+    /* Breadcrumb */
+    .breadcrumb { display: flex; list-style: none; gap: var(--space-sm); justify-content: center; margin-bottom: var(--space-xl); font-size: 0.9rem; }
+    .breadcrumb li { display: flex; align-items: center; gap: var(--space-sm); }
+    .breadcrumb a { color: var(--mkt-text-mute); text-decoration: none; }
+    .breadcrumb [aria-current="page"] { color: var(--mkt-text-main); font-weight: 500; }
+    /* Content Layout */
+    .privacy-content { padding: var(--space-3xl) 0; }
+    .privacy-content .container { display: grid; grid-template-columns: 280px 1fr; gap: var(--space-3xl); }
+    /* Table of Contents - CRITICAL */
+    .toc { position: sticky; top: calc(var(--header-height) + var(--space-xl)); height: fit-content; background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); padding: var(--space-xl); }
+    .toc-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mkt-text-mute); margin-bottom: var(--space-lg); }
+    .toc-list { list-style: none; counter-reset: toc-counter; }
+    .toc-item { counter-increment: toc-counter; margin-bottom: var(--space-xs); }
+    .toc-link { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); font-size: 0.9rem; color: var(--mkt-text-soft); text-decoration: none; border-radius: var(--radius-sm); transition: all 0.2s; line-height: 1.4; }
+    .toc-link::before { content: counter(toc-counter); min-width: 20px; font-size: 0.75rem; font-weight: 600; color: var(--mkt-text-mute); text-align: right; }
+    .toc-link:hover, .toc-link.active { background: var(--primary-50); color: var(--mkt-cta); }
+    .toc-link:hover::before, .toc-link.active::before { color: var(--mkt-cta); }
+    .toc-item.level-2 { margin-left: var(--space-lg); }
+    .toc-item.level-2 .toc-link::before { content: ''; }
+    /* Main Content */
+    .policy-body { max-width: 800px; }
+    .policy-section { margin-bottom: var(--space-3xl); padding-bottom: var(--space-2xl); border-bottom: 1px solid var(--mkt-border); }
+    .policy-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .policy-section h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-lg); color: var(--mkt-text-main); scroll-margin-top: calc(var(--header-height) + var(--space-xl)); }
+    .policy-section h3 { font-size: 1.15rem; font-weight: 600; margin: var(--space-xl) 0 var(--space-md); color: var(--mkt-text-main); }
+    .policy-section p { margin-bottom: var(--space-md); color: var(--mkt-text-soft); }
+    .policy-section ul, .policy-section ol { margin-bottom: var(--space-md); padding-left: var(--space-xl); color: var(--mkt-text-soft); }
+    .policy-section li { margin-bottom: var(--space-xs); }
+    .policy-section a { color: var(--mkt-link); }
+    .policy-section a:hover { color: var(--mkt-link-hover); text-decoration: underline; }
+    /* Definition List */
+    .policy-section dl { margin-bottom: var(--space-lg); }
+    .policy-section dt { font-weight: 600; color: var(--mkt-text-main); margin-top: var(--space-md); }
+    .policy-section dd { margin-left: 0; color: var(--mkt-text-soft); margin-top: var(--space-xs); }
+    /* Highlight Box */
+    .highlight-box { background: var(--primary-50); border-left: 4px solid var(--mkt-cta); padding: var(--space-lg); margin: var(--space-lg) 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+    .highlight-box p { margin-bottom: 0; color: var(--mkt-text-soft); }
+    /* Contact Card */
+    .contact-card { background: var(--mkt-surface-soft); border-radius: var(--radius-lg); padding: var(--space-xl); margin-top: var(--space-xl); }
+    .contact-card h3 { font-size: 1.1rem; margin-top: 0; margin-bottom: var(--space-md); }
+    .contact-card p { margin-bottom: var(--space-sm); }
+    .contact-card a { color: var(--mkt-link); }
+    /* Footer */
+    .footer { background: var(--neutral-900); color: var(--neutral-200); padding: var(--space-3xl) 0 var(--space-xl); }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-3xl); margin-bottom: var(--space-3xl); }
+    .footer-brand p { margin-top: var(--space-md); color: var(--neutral-600); }
+    .footer-column h4 { color: var(--neutral-0); font-size: 1rem; font-weight: 600; margin-bottom: var(--space-lg); }
+    .footer-links { list-style: none; }
+    .footer-links a { color: var(--neutral-600); text-decoration: none; }
+    .footer-links a:hover { color: var(--mkt-cta); }
+    .footer-bottom { border-top: 1px solid var(--neutral-800); padding-top: var(--space-xl); text-align: center; font-size: 0.875rem; color: var(--neutral-600); }
+    /* Responsive */
+    @media (max-width: 968px) {
+      .privacy-content .container { grid-template-columns: 1fr; }
+      .toc { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-list { display: none; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    /* Print Styles */
+    @media print {
+      .header, .toc, .footer { display: none; }
+      .page-hero { padding-top: 0; }
+      .policy-section { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="header" role="banner">
+    <div class="container">
+      <a href="m1-homepage.html" class="logo" aria-label="Nexus Corp Home"><span class="logo-icon">N</span><span>Nexus Corp</span></a>
+      <nav class="nav" role="navigation" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="m1-homepage.html" class="nav-link">Home</a></li>
+          <li><a href="m2-about.html" class="nav-link">About</a></li>
+          <li><a href="m3-services.html" class="nav-link">Services</a></li>
+          <li><a href="m4-team.html" class="nav-link">Team</a></li>
+          <li><a href="m5-contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <a href="m5-contact.html" class="btn btn-primary">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="container">
+        <nav aria-label="Breadcrumb">
+          <ol class="breadcrumb">
+            <li><a href="m1-homepage.html">Home</a><span aria-hidden="true">/</span></li>
+            <li><a href="m10-privacy.html" aria-current="page">Privacy Policy</a></li>
+          </ol>
+        </nav>
+        <h1 id="page-title">Privacy Policy</h1>
+        <div class="meta">
+          <span>Last Updated: January 15, 2026</span>|<span>Version 2.0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy-content" aria-labelledby="policy-heading">
+      <div class="container">
+        <!-- Table of Contents - CRITICAL FEATURE -->
+        <nav class="toc" aria-labelledby="toc-title">
+          <h2 id="toc-title" class="toc-title">Table of Contents</h2>
+          <ol class="toc-list">
+            <li class="toc-item"><a href="#introduction" class="toc-link">Introduction</a></li>
+            <li class="toc-item"><a href="#information-collected" class="toc-link">Information We Collect</a></li>
+            <li class="toc-item"><a href="#how-we-use" class="toc-link">How We Use Your Information</a></li>
+            <li class="toc-item"><a href="#information-sharing" class="toc-link">Information Sharing</a></li>
+            <li class="toc-item"><a href="#data-security" class="toc-link">Data Security</a></li>
+            <li class="toc-item"><a href="#your-rights" class="toc-link">Your Privacy Rights</a></li>
+            <li class="toc-item"><a href="#cookies" class="toc-link">Cookies and Tracking</a></li>
+            <li class="toc-item"><a href="#data-retention" class="toc-link">Data Retention</a></li>
+            <li class="toc-item"><a href="#international" class="toc-link">International Transfers</a></li>
+            <li class="toc-item"><a href="#children" class="toc-link">Children's Privacy</a></li>
+            <li class="toc-item"><a href="#updates" class="toc-link">Policy Updates</a></li>
+            <li class="toc-item"><a href="#contact" class="toc-link">Contact Us</a></li>
+          </ol>
+        </nav>
+
+        <div class="policy-body">
+          <h2 id="policy-heading" class="visually-hidden">Privacy Policy Content</h2>
+
+          <article id="introduction" class="policy-section">
+            <h2>1. Introduction</h2>
+            <p>Nexus Corp ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our enterprise solutions services.</p>
+            <div class="highlight-box">
+              <p><strong>Key Takeaway:</strong> We collect only the information necessary to provide our services, and we never sell your personal data to third parties.</p>
+            </div>
+            <p>Please read this privacy policy carefully. If you do not agree with the terms of this privacy policy, please do not access the site or use our services.</p>
+          </article>
+
+          <article id="information-collected" class="policy-section">
+            <h2>2. Information We Collect</h2>
+            <h3>Personal Information</h3>
+            <p>We may collect personal information that you voluntarily provide to us when you:</p>
+            <ul>
+              <li>Fill out contact forms on our website</li>
+              <li>Subscribe to our newsletter</li>
+              <li>Request a consultation or demo</li>
+              <li>Register for webinars or events</li>
+              <li>Engage our enterprise services</li>
+            </ul>
+            <p>This information may include:</p>
+            <ul>
+              <li>Name and job title</li>
+              <li>Email address</li>
+              <li>Phone number</li>
+              <li>Company name and size</li>
+              <li>Industry information</li>
+            </ul>
+            <h3>Automatically Collected Information</h3>
+            <p>When you visit our website, we automatically collect certain information including:</p>
+            <ul>
+              <li>IP address and location data</li>
+              <li>Browser type and version</li>
+              <li>Device information</li>
+              <li>Pages visited and time spent</li>
+              <li>Referral source</li>
+            </ul>
+          </article>
+
+          <article id="how-we-use" class="policy-section">
+            <h2>3. How We Use Your Information</h2>
+            <p>We use the information we collect for various purposes, including:</p>
+            <ol>
+              <li><strong>Service Delivery:</strong> To provide, maintain, and improve our enterprise solutions</li>
+              <li><strong>Communication:</strong> To respond to inquiries and send relevant updates</li>
+              <li><strong>Marketing:</strong> To send promotional materials (with your consent)</li>
+              <li><strong>Analytics:</strong> To analyze usage patterns and improve our website</li>
+              <li><strong>Security:</strong> To detect and prevent fraud or security threats</li>
+              <li><strong>Compliance:</strong> To comply with legal obligations</li>
+            </ol>
+          </article>
+
+          <article id="information-sharing" class="policy-section">
+            <h2>4. Information Sharing</h2>
+            <p>We may share your information in the following circumstances:</p>
+            <ul>
+              <li><strong>Service Providers:</strong> With vendors who assist in operating our business</li>
+              <li><strong>Business Transfers:</strong> In connection with mergers, acquisitions, or asset sales</li>
+              <li><strong>Legal Requirements:</strong> When required by law or to protect our rights</li>
+              <li><strong>With Your Consent:</strong> When you have given explicit permission</li>
+            </ul>
+            <p>We do <strong>not</strong> sell your personal information to third parties for marketing purposes.</p>
+          </article>
+
+          <article id="data-security" class="policy-section">
+            <h2>5. Data Security</h2>
+            <p>We implement appropriate technical and organizational measures to protect your personal information, including:</p>
+            <ul>
+              <li>Encryption of data in transit and at rest</li>
+              <li>Regular security assessments and penetration testing</li>
+              <li>Access controls and authentication requirements</li>
+              <li>Employee training on data protection</li>
+              <li>Incident response procedures</li>
+            </ul>
+            <p>However, no method of transmission over the Internet is 100% secure. We cannot guarantee absolute security.</p>
+          </article>
+
+          <article id="your-rights" class="policy-section">
+            <h2>6. Your Privacy Rights</h2>
+            <p>Depending on your location, you may have the following rights:</p>
+            <dl>
+              <dt>Right to Access</dt>
+              <dd>Request a copy of the personal information we hold about you</dd>
+              <dt>Right to Rectification</dt>
+              <dd>Request correction of inaccurate or incomplete data</dd>
+              <dt>Right to Erasure</dt>
+              <dd>Request deletion of your personal information</dd>
+              <dt>Right to Restriction</dt>
+              <dd>Request limitation of processing in certain circumstances</dd>
+              <dt>Right to Data Portability</dt>
+              <dd>Receive your data in a structured, machine-readable format</dd>
+              <dt>Right to Object</dt>
+              <dd>Object to processing based on legitimate interests</dd>
+            </dl>
+            <p>To exercise these rights, please contact us using the information provided below.</p>
+          </article>
+
+          <article id="cookies" class="policy-section">
+            <h2>7. Cookies and Tracking Technologies</h2>
+            <p>We use cookies and similar technologies to:</p>
+            <ul>
+              <li>Remember your preferences and settings</li>
+              <li>Understand how you use our website</li>
+              <li>Improve your browsing experience</li>
+              <li>Deliver relevant advertising (with consent)</li>
+            </ul>
+            <p>You can manage cookie preferences through your browser settings. Note that disabling cookies may affect website functionality.</p>
+          </article>
+
+          <article id="data-retention" class="policy-section">
+            <h2>8. Data Retention</h2>
+            <p>We retain personal information for as long as necessary to:</p>
+            <ul>
+              <li>Provide our services to you</li>
+              <li>Comply with legal obligations</li>
+              <li>Resolve disputes</li>
+              <li>Enforce our agreements</li>
+            </ul>
+            <p>When data is no longer needed, we securely delete or anonymize it.</p>
+          </article>
+
+          <article id="international" class="policy-section">
+            <h2>9. International Data Transfers</h2>
+            <p>Your information may be transferred to and processed in countries other than your country of residence. We ensure appropriate safeguards are in place, including:</p>
+            <ul>
+              <li>Standard Contractual Clauses (SCCs)</li>
+              <li>Data Processing Agreements</li>
+              <li>Certification under EU-US Data Privacy Framework</li>
+            </ul>
+          </article>
+
+          <article id="children" class="policy-section">
+            <h2>10. Children's Privacy</h2>
+            <p>Our services are not directed to individuals under 18 years of age. We do not knowingly collect personal information from children. If you believe we have collected information from a child, please contact us immediately.</p>
+          </article>
+
+          <article id="updates" class="policy-section">
+            <h2>11. Policy Updates</h2>
+            <p>We may update this privacy policy from time to time. We will notify you of any material changes by:</p>
+            <ul>
+              <li>Posting the new policy on this page</li>
+              <li>Updating the "Last Updated" date</li>
+              <li>Sending email notification for significant changes</li>
+            </ul>
+            <p>We encourage you to review this policy periodically.</p>
+          </article>
+
+          <article id="contact" class="policy-section">
+            <h2>12. Contact Us</h2>
+            <p>If you have questions or concerns about this privacy policy or our data practices, please contact us:</p>
+            <div class="contact-card">
+              <h3>Privacy Officer</h3>
+              <p><strong>Email:</strong> <a href="mailto:privacy@nexuscorp.com">privacy@nexuscorp.com</a></p>
+              <p><strong>Phone:</strong> +1 (800) 555-0199</p>
+              <p><strong>Address:</strong><br>100 Enterprise Plaza<br>San Francisco, CA 94105<br>United States</p>
+            </div>
+            <p style="margin-top: var(--space-xl);">If you are not satisfied with our response, you have the right to lodge a complaint with your local data protection authority.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a href="m1-homepage.html" class="logo" style="color: var(--neutral-0);"><span class="logo-icon">N</span><span>Nexus Corp</span></a><p>Enterprise solutions for the modern business.</p></div>
+        <div class="footer-column"><h4>Company</h4><ul class="footer-links"><li><a href="m2-about.html">About Us</a></li><li><a href="m4-team.html">Our Team</a></li><li><a href="m6-careers.html">Careers</a></li></ul></div>
+        <div class="footer-column"><h4>Services</h4><ul class="footer-links"><li><a href="m3-services.html">Cloud</a></li><li><a href="m3-services.html">Analytics</a></li><li><a href="m3-services.html">Security</a></li></ul></div>
+        <div class="footer-column"><h4>Legal</h4><ul class="footer-links"><li><a href="m10-privacy.html">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><p>2026 Nexus Corp. All rights reserved.</p></div>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      // TOC active state on scroll
+      var tocLinks = document.querySelectorAll('.toc-link');
+      var sections = document.querySelectorAll('.policy-section');
+
+      function updateActiveTocLink() {
+        var scrollPos = window.scrollY + 200;
+        sections.forEach(function(section) {
+          var top = section.offsetTop;
+          var bottom = top + section.offsetHeight;
+          var id = section.getAttribute('id');
+          if (scrollPos >= top && scrollPos < bottom) {
+            tocLinks.forEach(function(link) {
+              link.classList.remove('active');
+              if (link.getAttribute('href') === '#' + id) {
+                link.classList.add('active');
+              }
+            });
+          }
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveTocLink);
+      updateActiveTocLink();
+    })();
+  </script>
+</body>
+</html>

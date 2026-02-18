@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado del Sistema - CloudFlow SaaS</title>
+    <style>
+        :root {
+            --color-primary: #0E76BC;
+            --color-primary-hover: #0B679F;
+            --color-secondary: #6DBE45;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--color-primary); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+        /* Header */
+        .header { padding: var(--space-xl) 0; border-bottom: 1px solid var(--color-border); }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+        .nav { display: flex; gap: var(--space-lg); list-style: none; }
+        .nav a { color: var(--color-text); text-decoration: none; font-size: 0.875rem; }
+        .nav a:hover { color: var(--color-primary); }
+
+        /* Overall Status */
+        .status-hero { padding: var(--space-3xl) 0; text-align: center; }
+        .status-indicator-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+            font-size: 2rem;
+        }
+        .status-indicator-large.operational { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .status-indicator-large.degraded { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .status-indicator-large.outage { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+
+        .status-title { font-size: 2rem; margin-bottom: var(--space-sm); }
+        .status-title.operational { color: var(--color-success); }
+        .status-title.degraded { color: var(--color-warning); }
+        .status-title.outage { color: var(--color-danger); }
+
+        .status-uptime { color: var(--color-text-muted); }
+
+        /* Services Grid */
+        .services-section { padding: var(--space-2xl) 0; }
+        .section-title { font-size: 1.25rem; margin-bottom: var(--space-lg); }
+
+        .service-card {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-lg);
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+        }
+        .service-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .service-indicator.operational { background: var(--color-success); }
+        .service-indicator.degraded { background: var(--color-warning); }
+        .service-indicator.outage { background: var(--color-danger); }
+        .service-info { flex: 1; }
+        .service-name { font-weight: 500; }
+        .service-uptime { font-size: 0.75rem; color: var(--color-text-muted); }
+
+        /* Uptime Graph */
+        .uptime-graph { display: flex; gap: 2px; margin-top: var(--space-sm); }
+        .uptime-day { width: 4px; height: 24px; border-radius: 1px; }
+        .uptime-day.up { background: var(--color-success); }
+        .uptime-day.partial { background: var(--color-warning); }
+        .uptime-day.down { background: var(--color-danger); }
+
+        /* Incident Timeline - Signature Component */
+        .incidents-section { padding: var(--space-2xl) 0; background: var(--color-bg-alt); }
+
+        .incident-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .incident-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--color-border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .incident-header:hover { background: var(--color-bg-alt); }
+        .incident-title { font-weight: 600; margin-bottom: var(--space-xs); }
+        .incident-meta { font-size: 0.75rem; color: var(--color-text-muted); }
+
+        .incident-status {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .incident-status.resolved { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .incident-status.monitoring { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .incident-status.investigating { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+
+        .incident-body { padding: var(--space-lg); display: none; }
+        .incident-body.open { display: block; }
+
+        .timeline { position: relative; padding-left: var(--space-xl); }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--color-border);
+        }
+        .timeline-item { position: relative; padding-bottom: var(--space-lg); }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-marker {
+            position: absolute;
+            left: calc(-1 * var(--space-xl) + 2px);
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            border: 2px solid var(--color-bg);
+        }
+        .timeline-time { font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: var(--space-xs); }
+        .timeline-content { font-size: 0.875rem; }
+
+        /* Subscribe Section */
+        .subscribe-section { padding: var(--space-2xl) 0; text-align: center; }
+        .subscribe-title { font-size: 1.25rem; margin-bottom: var(--space-sm); }
+        .subscribe-desc { color: var(--color-text-muted); margin-bottom: var(--space-lg); }
+        .subscribe-form { display: flex; gap: var(--space-sm); max-width: 400px; margin: 0 auto; }
+        .subscribe-input {
+            flex: 1;
+            padding: var(--space-sm) var(--space-md);
+            font-size: 1rem;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+        .subscribe-input:focus { border-color: var(--color-primary); outline: none; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-lg); font-size: 1rem; font-weight: 500; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; text-decoration: none; border: 2px solid transparent; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-primary:hover { background: var(--color-primary-hover); }
+        .btn-outline { background: transparent; border-color: var(--color-border); color: var(--color-text); }
+        .btn-outline:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+        /* Badges */
+        .badge { display: inline-block; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.625rem; font-weight: 600; }
+        .badge-success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+
+        /* Toast */
+        .toast-container { position: fixed; bottom: var(--space-lg); right: var(--space-lg); z-index: 1000; }
+        .toast { background: var(--color-text); color: white; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); display: none; box-shadow: var(--shadow-lg); }
+        .toast.show { display: block; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* States */
+        .state-loading { text-align: center; padding: var(--space-3xl); display: none; }
+        .state-loading.active { display: block; }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto var(--space-md); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .state-error { text-align: center; padding: var(--space-3xl); color: var(--color-danger); display: none; }
+        .state-error.active { display: block; }
+
+        .state-empty { text-align: center; padding: var(--space-2xl); color: var(--color-text-muted); }
+
+        /* Footer */
+        .footer { background: var(--color-text); color: white; padding: var(--space-xl) 0; margin-top: var(--space-2xl); }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; }
+        .footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .footer a:hover { color: white; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav { display: none; }
+            .subscribe-form { flex-direction: column; }
+            .footer-content { flex-direction: column; gap: var(--space-md); text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo">CloudFlow Status</a>
+            <nav>
+                <ul class="nav">
+                    <li><a href="#" aria-current="page">Estado</a></li>
+                    <li><a href="#">Historial</a></li>
+                    <li><a href="#">API</a></li>
+                    <li><a href="https://cloudflow.io">Volver a CloudFlow</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- State: Loading -->
+        <div class="state-loading" id="state-loading">
+            <div class="spinner"></div>
+            <p>Cargando estado del sistema...</p>
+        </div>
+
+        <!-- State: Error -->
+        <div class="state-error" id="state-error">
+            <h2>Error al cargar el estado</h2>
+            <p>No se pudo obtener la informacion del sistema.</p>
+            <button class="btn btn-primary" onclick="loadStatus()">Reintentar</button>
+        </div>
+
+        <!-- State: Success -->
+        <div id="state-success">
+            <!-- Overall Status -->
+            <section class="status-hero">
+                <div class="container">
+                    <div class="status-indicator-large operational" id="overall-status-icon">&#10003;</div>
+                    <h1 class="status-title operational" id="overall-status-text">Todos los sistemas operativos</h1>
+                    <p class="status-uptime">Uptime ultimos 30 dias: <strong>99.98%</strong></p>
+                </div>
+            </section>
+
+            <!-- Services Status -->
+            <section class="services-section">
+                <div class="container">
+                    <h2 class="section-title">Servicios</h2>
+
+                    <div class="service-card">
+                        <div class="service-indicator operational"></div>
+                        <div class="service-info">
+                            <div class="service-name">API</div>
+                            <div class="service-uptime">99.99% uptime</div>
+                        </div>
+                        <div class="uptime-graph" aria-label="Uptime ultimos 30 dias">
+                            <div class="uptime-day up" title="Feb 17 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 16 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 15 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 14 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 13 - Operativo"></div>
+                            <div class="uptime-day partial" title="Feb 12 - Degradado"></div>
+                            <div class="uptime-day up" title="Feb 11 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 10 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 9 - Operativo"></div>
+                            <div class="uptime-day up" title="Feb 8 - Operativo"></div>
+                        </div>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-indicator operational"></div>
+                        <div class="service-info">
+                            <div class="service-name">Dashboard Web</div>
+                            <div class="service-uptime">99.95% uptime</div>
+                        </div>
+                        <div class="uptime-graph">
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                        </div>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-indicator operational"></div>
+                        <div class="service-info">
+                            <div class="service-name">Base de datos</div>
+                            <div class="service-uptime">100% uptime</div>
+                        </div>
+                        <div class="uptime-graph">
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                        </div>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-indicator operational"></div>
+                        <div class="service-info">
+                            <div class="service-name">Integraciones</div>
+                            <div class="service-uptime">99.90% uptime</div>
+                        </div>
+                        <div class="uptime-graph">
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day partial"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                        </div>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-indicator operational"></div>
+                        <div class="service-info">
+                            <div class="service-name">CDN y Assets</div>
+                            <div class="service-uptime">99.99% uptime</div>
+                        </div>
+                        <div class="uptime-graph">
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                            <div class="uptime-day up"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Incident Timeline - Signature Component -->
+            <section class="incidents-section">
+                <div class="container">
+                    <h2 class="section-title">Incidentes recientes</h2>
+
+                    <!-- Incident 1 -->
+                    <article class="incident-card">
+                        <div class="incident-header" onclick="toggleIncident(this)" role="button" aria-expanded="false">
+                            <div>
+                                <h3 class="incident-title">Degradacion del rendimiento de API</h3>
+                                <div class="incident-meta">
+                                    <span>Feb 12, 2026</span> · <span>Duracion: 45 min</span>
+                                </div>
+                            </div>
+                            <span class="incident-status resolved">Resuelto</span>
+                        </div>
+                        <div class="incident-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">14:32 CET</div>
+                                    <div class="timeline-content"><strong>Investigando</strong> - Hemos detectado un aumento en la latencia de las respuestas API.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">14:45 CET</div>
+                                    <div class="timeline-content"><strong>Identificado</strong> - El problema se debe a una sobrecarga en el cluster de bases de datos.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">15:00 CET</div>
+                                    <div class="timeline-content"><strong>Monitorizando</strong> - Se ha redirigido el trafico al cluster secundario. Los tiempos de respuesta vuelven a la normalidad.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">15:17 CET</div>
+                                    <div class="timeline-content"><strong>Resuelto</strong> - El servicio ha sido completamente restaurado. Estamos monitorizando para prevenir recurrencias.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Incident 2 -->
+                    <article class="incident-card">
+                        <div class="incident-header" onclick="toggleIncident(this)" role="button" aria-expanded="false">
+                            <div>
+                                <h3 class="incident-title">Interrupcion temporal de integraciones</h3>
+                                <div class="incident-meta">
+                                    <span>Feb 5, 2026</span> · <span>Duracion: 20 min</span>
+                                </div>
+                            </div>
+                            <span class="incident-status resolved">Resuelto</span>
+                        </div>
+                        <div class="incident-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">09:15 CET</div>
+                                    <div class="timeline-content"><strong>Investigando</strong> - Los webhooks no se estan enviando correctamente.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">09:30 CET</div>
+                                    <div class="timeline-content"><strong>Identificado</strong> - Problema en el servicio de colas de mensajes.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">09:35 CET</div>
+                                    <div class="timeline-content"><strong>Resuelto</strong> - Servicio restaurado. Los webhooks pendientes han sido reenviados.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Incident 3 -->
+                    <article class="incident-card">
+                        <div class="incident-header" onclick="toggleIncident(this)" role="button" aria-expanded="false">
+                            <div>
+                                <h3 class="incident-title">Mantenimiento programado</h3>
+                                <div class="incident-meta">
+                                    <span>Ene 28, 2026</span> · <span>Duracion: 2h</span>
+                                </div>
+                            </div>
+                            <span class="incident-status resolved">Completado</span>
+                        </div>
+                        <div class="incident-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">02:00 CET</div>
+                                    <div class="timeline-content"><strong>En progreso</strong> - Iniciando actualizacion de infraestructura.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-time">04:00 CET</div>
+                                    <div class="timeline-content"><strong>Completado</strong> - Mantenimiento finalizado correctamente. Todos los servicios operativos.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Subscribe Section -->
+            <section class="subscribe-section">
+                <div class="container">
+                    <h2 class="subscribe-title">Suscribete a actualizaciones</h2>
+                    <p class="subscribe-desc">Recibe notificaciones por email cuando ocurran incidentes o se programen mantenimientos.</p>
+                    <form class="subscribe-form" onsubmit="subscribe(event)">
+                        <input type="email" class="subscribe-input" placeholder="tu@email.com" required aria-label="Email para suscripcion">
+                        <button type="submit" class="btn btn-primary">Suscribirse</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 CloudFlow SaaS</p>
+            <nav>
+                <a href="https://cloudflow.io">CloudFlow</a> |
+                <a href="#">Privacidad</a> |
+                <a href="#">Soporte</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast-container" aria-live="polite">
+        <div class="toast" id="toast-success">Te has suscrito a las actualizaciones de estado.</div>
+    </div>
+
+    <script>
+        function toggleIncident(header) {
+            var body = header.nextElementSibling;
+            var isOpen = body.classList.contains('open');
+
+            // Close all others
+            document.querySelectorAll('.incident-body').forEach(function(b) {
+                b.classList.remove('open');
+            });
+            document.querySelectorAll('.incident-header').forEach(function(h) {
+                h.setAttribute('aria-expanded', 'false');
+            });
+
+            // Toggle current
+            if (!isOpen) {
+                body.classList.add('open');
+                header.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function subscribe(e) {
+            e.preventDefault();
+            var toast = document.getElementById('toast-success');
+            toast.classList.add('show');
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function loadStatus() {
+            document.getElementById('state-loading').classList.add('active');
+            document.getElementById('state-error').classList.remove('active');
+
+            setTimeout(function() {
+                document.getElementById('state-loading').classList.remove('active');
+                document.getElementById('state-success').style.display = 'block';
+            }, 1500);
+        }
+
+        // Keyboard accessibility for incident headers
+        document.querySelectorAll('.incident-header').forEach(function(header) {
+            header.setAttribute('tabindex', '0');
+            header.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleIncident(this);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

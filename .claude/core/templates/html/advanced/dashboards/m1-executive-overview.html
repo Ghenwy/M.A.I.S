@@ -385,6 +385,128 @@
         @media (max-width: 480px) {
             .kpi-grid { grid-template-columns: 1fr; }
         }
+
+        /* ========================================
+           EMPTY / LOADING / ERROR STATES
+           ======================================== */
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            margin: var(--space-xl) 0;
+        }
+        .empty-state-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto var(--space-lg);
+            opacity: 0.5;
+        }
+        .empty-state-title {
+            font-size: var(--font-xl);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-sm);
+        }
+        .empty-state-description {
+            font-size: var(--font-md);
+            color: var(--text-muted);
+            margin-bottom: var(--space-lg);
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .empty-state-action {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        /* Loading State */
+        .loading-state {
+            padding: var(--space-2xl) var(--space-xl);
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            margin: var(--space-xl) 0;
+        }
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading-shimmer 1.5s infinite;
+            border-radius: var(--radius-md);
+        }
+        @keyframes loading-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .loading-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        .loading-kpi {
+            height: 140px;
+        }
+        .loading-chart {
+            height: 300px;
+            margin-bottom: var(--space-xl);
+        }
+        .loading-table {
+            height: 200px;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-subtle);
+            border-top-color: var(--mais-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .loading-skeleton { animation: none; }
+            .loading-spinner { animation: none; }
+        }
+
+        /* Error State */
+        .error-state {
+            padding: var(--space-2xl) var(--space-xl);
+            background: #FFF5F5;
+            border: 1px solid #FED7D7;
+            border-radius: var(--radius-lg);
+            margin: var(--space-xl) 0;
+            text-align: center;
+        }
+        .error-state-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto var(--space-md);
+            color: #E53E3E;
+        }
+        .error-state-title {
+            font-size: var(--font-lg);
+            font-weight: 600;
+            color: #C53030;
+            margin-bottom: var(--space-sm);
+        }
+        .error-state-description {
+            font-size: var(--font-md);
+            color: #718096;
+            margin-bottom: var(--space-lg);
+        }
+        .error-state-actions {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body>
@@ -456,6 +578,64 @@
                     </select>
                 </div>
             </section>
+
+            <!-- Empty State - Visible when no data available -->
+            <div id="empty-state" class="empty-state" role="status" aria-live="polite" style="display: none;">
+                <svg class="empty-state-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="32" cy="32" r="28"/>
+                    <path d="M20 32h24M32 20v24"/>
+                </svg>
+                <h3 class="empty-state-title">No hay datos disponibles</h3>
+                <p class="empty-state-description">
+                    No se encontraron datos para el periodo y filtros seleccionados. Prueba con otro rango de fechas o segmento.
+                </p>
+                <div class="empty-state-action">
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm7-9v9M8 1L5 4m3-3l3 3"/>
+                        </svg>
+                        Recargar datos
+                    </button>
+                    <button class="btn btn-secondary">Limpiar filtros</button>
+                </div>
+            </div>
+
+            <!-- Loading State - Visible while fetching data -->
+            <div id="loading-state" class="loading-state" role="status" aria-live="polite" aria-busy="true" style="display: none;">
+                <div class="loading-kpi-grid">
+                    <div class="loading-skeleton loading-kpi" aria-hidden="true"></div>
+                    <div class="loading-skeleton loading-kpi" aria-hidden="true"></div>
+                    <div class="loading-skeleton loading-kpi" aria-hidden="true"></div>
+                    <div class="loading-skeleton loading-kpi" aria-hidden="true"></div>
+                </div>
+                <div class="loading-skeleton loading-chart" aria-hidden="true"></div>
+                <div class="loading-skeleton loading-table" aria-hidden="true"></div>
+                <p style="text-align: center; color: var(--text-muted); margin-top: var(--space-lg);">
+                    <span class="loading-spinner" aria-hidden="true"></span>
+                    <span style="margin-left: var(--space-sm);">Cargando datos...</span>
+                </p>
+            </div>
+
+            <!-- Error State - Visible when data fetch fails -->
+            <div id="error-state" class="error-state" role="alert" aria-live="assertive" style="display: none;">
+                <svg class="error-state-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="24" cy="24" r="20"/>
+                    <path d="M16 16l16 16M32 16l-16 16"/>
+                </svg>
+                <h3 class="error-state-title">Error al cargar los datos</h3>
+                <p class="error-state-description">
+                    Hubo un problema al obtener la informacion del servidor. Verifica tu conexion e intenta nuevamente.
+                </p>
+                <div class="error-state-actions">
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: var(--space-xs);">
+                            <path d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm7-9v9M8 1L5 4m3-3l3 3"/>
+                        </svg>
+                        Reintentar
+                    </button>
+                    <button class="btn btn-secondary">Contactar soporte</button>
+                </div>
+            </div>
 
             <!-- KPI Cards -->
             <section aria-label="Indicadores clave de rendimiento">

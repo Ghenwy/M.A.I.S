@@ -247,4 +247,11 @@ Examples:
   console.log(`     Path: ${filePath}`);
 }
 
-main();
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error('[ERROR]', error.message);
+    process.exit(1);
+  }
+}

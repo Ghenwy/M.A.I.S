@@ -168,4 +168,4 @@ Create `.claude/core/scripts/operativa/memory-compact.js`:
 
 ---
 
-*ADR-003 | MAIS+ Framework v9.9.1*
+*ADR-003 | MAIS+ Framework v10.0.0*

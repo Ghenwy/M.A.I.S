@@ -4,10 +4,12 @@
  *
  * Ejecuta todos los tests del framework y genera reporte consolidado.
  * v2.2: Soporte para reportes HTML visuales
+ * v2.5: Added self-correction test suite (RESEARCH-06)
+ * v2.6: Added learning-scripts and hooks-integration test suites
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.2.0
+ * @version 2.6.0
  */
 
 const fs = require('fs');
@@ -49,11 +51,12 @@ function warn(msg) { log(colors.yellow, '[WARN]', msg); }
 function section(msg) { log(colors.cyan, '\n>>>', msg); }
 
 // Test suites configuration
-// v2.3: 16 suites (12 critical, 4 non-critical)
+// v2.4: 17 suites (13 critical, 4 non-critical)
 // - TOON: now critical (token optimization)
 // - CLI Scripts: new suite for real script execution
 // - Critical Scripts: tests for 5 scripts without coverage + retry/FIFO/async
 // - Context: RESEARCH-04 C1/C2 implementations (compressor, incremental updater)
+// - Pipeline: RESEARCH-05 implementation (/mais_dev_team command)
 const TEST_SUITES = {
   critical: {
     name: 'Critical Scripts',
@@ -139,6 +142,31 @@ const TEST_SUITES = {
     name: 'Dashboard System',
     path: 'dashboard/dashboard.test.js',
     critical: true  // v2.3 - RESEARCH-02 implementation (EventBus, State, Metrics)
+  },
+  pipeline: {
+    name: 'Pipeline Command',
+    path: 'pipeline/pipeline.test.js',
+    critical: true  // v2.4 - RESEARCH-05 implementation (/mais_dev_team command)
+  },
+  selfcorrection: {
+    name: 'Self-Correction System',
+    path: 'selfcorrection/selfcorrection.test.js',
+    critical: true  // v2.5 - RESEARCH-06 implementation (GAP-006 to GAP-011)
+  },
+  automation: {
+    name: 'Automation Tests',
+    path: 'selfcorrection/automation.test.js',
+    critical: true  // v2.6 - RESEARCH-06 automation (hooks, scheduled metrics)
+  },
+  learning: {
+    name: 'Learning Scripts',
+    path: 'selfcorrection/learning-scripts.test.js',
+    critical: true  // v2.6 - RESEARCH-06 learning scripts (pattern-extractor, memory-sync)
+  },
+  hooks: {
+    name: 'Hooks Integration',
+    path: 'selfcorrection/hooks-integration.test.js',
+    critical: true  // v2.6 - RESEARCH-06 hooks integration (PreCompact, SessionEnd)
   }
 };
 
@@ -223,7 +251,7 @@ function runAllTests(options = {}) {
 
   console.log(colors.cyan + '\n' + '='.repeat(60));
   console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 2.2.0 | ' + new Date().toISOString().split('T')[0]);
+  console.log('  Version: 2.6.0 | ' + new Date().toISOString().split('T')[0]);
   console.log('='.repeat(60) + colors.reset);
 
   const results = {

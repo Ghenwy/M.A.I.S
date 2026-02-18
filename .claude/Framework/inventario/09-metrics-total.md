@@ -147,7 +147,6 @@
 
 | Codigo | Fuentes | Confianza | Estado |
 |--------|---------|-----------|--------|
-| RESEARCH-01 | 15 | 85% | Completado |
 | RESEARCH-02 | 20 | 85% | Completado |
 | RESEARCH-03 | 35 | 85% | Completado |
 | RESEARCH-04 | 45 | 85% | Completado |
@@ -156,7 +155,7 @@
 | RESEARCH-07 | 39 | 85% | Completado |
 | RESEARCH-08 | 25 | 82% | Completado |
 | RESEARCH-09 | 25 | 88% | Completado |
-| **Total completados** | **7/9** | **~85%** | **78%** |
+| **Total completados** | **6/8** | **~85%** | **75%** |
 
 ---
 
@@ -166,7 +165,7 @@
 
 | Aspecto | Score | Detalle |
 |---------|-------|---------|
-| Cobertura | 10/10 | 208 archivos MD, todos componentes documentados |
+| Cobertura | 10/10 | 228 archivos MD, todos componentes documentados |
 | Estructura | 10/10 | Cascade v2 jerarquico, CLAUDE.md por modulo |
 | Consistencia | 9/10 | Formato IA-first consistente |
 

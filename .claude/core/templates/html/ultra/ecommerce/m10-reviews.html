@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de resenas con valoraciones y formulario">
+  <title>m10 - Reviews | Ecommerce Ultra</title>
+  <style>
+/* =====================================================
+   m10 - REVIEWS (Rating Summary, List, Write Form)
+   Premium Free Style - Coherent with design system
+   Signature: Rating Distribution + Photo Reviews
+   ===================================================== */
+:root {
+  --primary: #0B0B45; --primary-light: #1E90FF; --accent: #6DBE45;
+  --bg: #FFFFFF; --bg-alt: #F5F7FA; --surface: #FFFFFF;
+  --border: #E2E6EB; --text: #1A1F36; --text-soft: #4E5D78; --text-muted: #8892A6;
+  --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+  --star-color: #F59E0B;
+  --font-sans: 'DM Sans', system-ui, sans-serif; --font-display: 'Clash Display', var(--font-sans);
+  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --transition-fast: 150ms ease; --transition-base: 250ms ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--text); background: var(--bg-alt); }
+:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+.skip-link { position: absolute; top: -100%; left: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--primary); color: #fff; text-decoration: none; border-radius: var(--radius-md); z-index: 1000; }
+.skip-link:focus { top: var(--space-md); }
+.container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 var(--space-md); }
+@media (min-width: 768px) { .container { padding: 0 var(--space-lg); } }
+
+/* Header */
+.header { background: var(--bg); border-bottom: 1px solid var(--border); padding: var(--space-md) 0; position: sticky; top: 0; z-index: 100; }
+.header__inner { display: flex; align-items: center; gap: var(--space-lg); }
+.back-link { display: flex; align-items: center; gap: var(--space-sm); color: var(--text-soft); text-decoration: none; font-size: 0.9375rem; }
+.back-link:hover { color: var(--text); }
+.header__product { display: flex; align-items: center; gap: var(--space-md); flex: 1; }
+.header__image { width: 48px; height: 48px; background: var(--bg-alt); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 0.625rem; color: var(--text-muted); }
+.header__title { font-weight: 600; font-size: 0.9375rem; }
+.header__brand { font-size: 0.75rem; color: var(--text-muted); }
+
+/* Page Header */
+.page-header { padding: var(--space-xl) 0; text-align: center; }
+.page-header__title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; margin-bottom: var(--space-sm); }
+.page-header__subtitle { color: var(--text-muted); }
+
+/* Rating Summary - SIGNATURE */
+.rating-summary { background: var(--bg); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-sm); margin-bottom: var(--space-xl); display: grid; gap: var(--space-xl); }
+@media (min-width: 768px) { .rating-summary { grid-template-columns: 200px 1fr 200px; } }
+.rating-overview { text-align: center; }
+.rating-overview__score { font-family: var(--font-display); font-size: 4rem; font-weight: 700; line-height: 1; }
+.rating-overview__stars { display: flex; justify-content: center; gap: 2px; margin: var(--space-sm) 0; }
+.star { width: 24px; height: 24px; color: #E2E6EB; }
+.star--filled { color: var(--star-color); }
+.star--half { background: linear-gradient(90deg, var(--star-color) 50%, #E2E6EB 50%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.rating-overview__count { color: var(--text-muted); font-size: 0.9375rem; }
+
+/* Rating Distribution */
+.rating-distribution { display: flex; flex-direction: column; gap: var(--space-xs); }
+.rating-bar { display: flex; align-items: center; gap: var(--space-sm); }
+.rating-bar__label { width: 60px; font-size: 0.875rem; color: var(--text-soft); display: flex; align-items: center; gap: var(--space-xs); }
+.rating-bar__label svg { width: 14px; height: 14px; color: var(--star-color); }
+.rating-bar__track { flex: 1; height: 8px; background: var(--bg-alt); border-radius: var(--radius-full); overflow: hidden; cursor: pointer; }
+.rating-bar__fill { height: 100%; background: var(--star-color); border-radius: var(--radius-full); transition: width var(--transition-base); }
+.rating-bar__count { width: 40px; text-align: right; font-size: 0.8125rem; color: var(--text-muted); }
+
+/* Quick Stats */
+.quick-stats { display: flex; flex-direction: column; gap: var(--space-sm); }
+.quick-stat { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm); background: var(--bg-alt); border-radius: var(--radius-md); font-size: 0.875rem; }
+.quick-stat__icon { width: 32px; height: 32px; background: var(--bg); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.quick-stat__value { font-weight: 600; }
+.quick-stat__label { color: var(--text-muted); font-size: 0.75rem; }
+
+/* Filter Tabs */
+.filter-tabs { display: flex; gap: var(--space-sm); margin-bottom: var(--space-lg); overflow-x: auto; padding-bottom: var(--space-sm); }
+.filter-tab { padding: var(--space-sm) var(--space-md); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-full); font-size: 0.875rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all var(--transition-fast); }
+.filter-tab:hover { border-color: var(--primary); }
+.filter-tab--active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Review List */
+.reviews-list { display: flex; flex-direction: column; gap: var(--space-md); }
+
+/* Review Card */
+.review-card { background: var(--bg); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); }
+.review-card__header { display: flex; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-md); }
+.review-card__author { display: flex; align-items: center; gap: var(--space-sm); }
+.review-card__avatar { width: 44px; height: 44px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; }
+.review-card__name { font-weight: 600; }
+.review-card__verified { font-size: 0.75rem; color: var(--success); display: flex; align-items: center; gap: var(--space-xs); }
+.review-card__verified svg { width: 12px; height: 12px; }
+.review-card__meta { text-align: right; }
+.review-card__stars { display: flex; gap: 2px; justify-content: flex-end; margin-bottom: var(--space-xs); }
+.review-card__stars svg { width: 16px; height: 16px; }
+.review-card__date { font-size: 0.75rem; color: var(--text-muted); }
+.review-card__title { font-weight: 600; margin-bottom: var(--space-sm); }
+.review-card__text { color: var(--text-soft); line-height: 1.7; margin-bottom: var(--space-md); }
+.review-card__photos { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.review-card__photo { width: 80px; height: 80px; background: var(--bg-alt); border-radius: var(--radius-md); overflow: hidden; cursor: pointer; transition: transform var(--transition-fast); }
+.review-card__photo:hover { transform: scale(1.05); }
+.review-card__photo img { width: 100%; height: 100%; object-fit: cover; }
+.review-card__footer { display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-md); border-top: 1px solid var(--border); }
+.review-card__helpful { font-size: 0.8125rem; color: var(--text-muted); }
+.review-card__actions { display: flex; gap: var(--space-sm); }
+.btn-sm { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); background: transparent; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.8125rem; cursor: pointer; transition: all var(--transition-fast); }
+.btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm--active { background: var(--bg-alt); border-color: var(--primary); color: var(--primary); }
+
+/* Write Review CTA */
+.write-review { background: linear-gradient(135deg, var(--primary) 0%, #1a1a6b 100%); border-radius: var(--radius-lg); padding: var(--space-xl); text-align: center; color: #fff; margin-bottom: var(--space-xl); }
+.write-review__title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-sm); }
+.write-review__text { opacity: 0.8; margin-bottom: var(--space-lg); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); font-family: inherit; font-size: 1rem; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; text-decoration: none; transition: all var(--transition-fast); }
+.btn--accent { background: var(--accent); color: #fff; border: none; }
+.btn--accent:hover { background: #5DA539; }
+
+/* Load More */
+.load-more { text-align: center; padding: var(--space-xl) 0; }
+
+/* Footer */
+.footer { background: var(--bg); padding: var(--space-lg) 0; margin-top: var(--space-2xl); text-align: center; font-size: 0.875rem; color: var(--text-muted); border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="container header__inner">
+      <a href="#" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Volver
+      </a>
+      <div class="header__product">
+        <div class="header__image">IMG</div>
+        <div>
+          <p class="header__title">Auriculares Inalambricos ProSound X500</p>
+          <p class="header__brand">ProSound</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-header__title">Opiniones de clientes</h1>
+      <p class="page-header__subtitle">847 opiniones verificadas</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content" role="main">
+    <div class="container">
+      <!-- Rating Summary -->
+      <div class="rating-summary">
+        <div class="rating-overview">
+          <p class="rating-overview__score">4.7</p>
+          <div class="rating-overview__stars">
+            <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg class="star" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </div>
+          <p class="rating-overview__count">847 opiniones</p>
+        </div>
+
+        <div class="rating-distribution">
+          <div class="rating-bar"><span class="rating-bar__label"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 5</span><div class="rating-bar__track"><div class="rating-bar__fill" style="width: 72%"></div></div><span class="rating-bar__count">609</span></div>
+          <div class="rating-bar"><span class="rating-bar__label"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 4</span><div class="rating-bar__track"><div class="rating-bar__fill" style="width: 18%"></div></div><span class="rating-bar__count">152</span></div>
+          <div class="rating-bar"><span class="rating-bar__label"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 3</span><div class="rating-bar__track"><div class="rating-bar__fill" style="width: 6%"></div></div><span class="rating-bar__count">51</span></div>
+          <div class="rating-bar"><span class="rating-bar__label"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 2</span><div class="rating-bar__track"><div class="rating-bar__fill" style="width: 3%"></div></div><span class="rating-bar__count">25</span></div>
+          <div class="rating-bar"><span class="rating-bar__label"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 1</span><div class="rating-bar__track"><div class="rating-bar__fill" style="width: 1%"></div></div><span class="rating-bar__count">10</span></div>
+        </div>
+
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <div class="quick-stat__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
+            <div><span class="quick-stat__value">156</span> <span class="quick-stat__label">con fotos</span></div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            <div><span class="quick-stat__value">95%</span> <span class="quick-stat__label">recomiendan</span></div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+            <div><span class="quick-stat__value">2-3 dias</span> <span class="quick-stat__label">entrega media</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Write Review CTA -->
+      <div class="write-review">
+        <h2 class="write-review__title">Comparte tu opinion</h2>
+        <p class="write-review__text">Ayuda a otros clientes con tu experiencia de compra</p>
+        <button class="btn btn--accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> Escribir opinion</button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-tab filter-tab--active" role="tab" aria-selected="true">Todas</button>
+        <button class="filter-tab" role="tab">Con fotos (156)</button>
+        <button class="filter-tab" role="tab">5 estrellas (609)</button>
+        <button class="filter-tab" role="tab">4 estrellas (152)</button>
+        <button class="filter-tab" role="tab">3 estrellas (51)</button>
+      </div>
+
+      <!-- Reviews List -->
+      <div class="reviews-list">
+        <article class="review-card">
+          <div class="review-card__header">
+            <div class="review-card__author">
+              <div class="review-card__avatar">ML</div>
+              <div>
+                <p class="review-card__name">Maria L.</p>
+                <span class="review-card__verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Compra verificada</span>
+              </div>
+            </div>
+            <div class="review-card__meta">
+              <div class="review-card__stars">
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <time class="review-card__date" datetime="2026-01-15">15 ene 2026</time>
+            </div>
+          </div>
+          <h3 class="review-card__title">Increible calidad de sonido</h3>
+          <p class="review-card__text">Llevo usando estos auriculares 2 semanas y la verdad es que superan mis expectativas. La cancelacion de ruido es brutal, en el metro no oigo nada. La bateria me dura toda la semana sin recargar. Muy comodos para usarlos horas sin cansancio. Los recomiendo 100%.</p>
+          <div class="review-card__photos">
+            <div class="review-card__photo"><img src="https://placehold.co/160x160/E8F5E0/212121?text=Foto+1" alt="Foto del producto"></div>
+            <div class="review-card__photo"><img src="https://placehold.co/160x160/E6F3FA/212121?text=Foto+2" alt="Foto del producto"></div>
+          </div>
+          <div class="review-card__footer">
+            <span class="review-card__helpful">42 personas encontraron esto util</span>
+            <div class="review-card__actions">
+              <button class="btn-sm btn-sm--active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg> Util (42)</button>
+              <button class="btn-sm">Responder</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <div class="review-card__header">
+            <div class="review-card__author">
+              <div class="review-card__avatar">CG</div>
+              <div>
+                <p class="review-card__name">Carlos G.</p>
+                <span class="review-card__verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Compra verificada</span>
+              </div>
+            </div>
+            <div class="review-card__meta">
+              <div class="review-card__stars">
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <time class="review-card__date" datetime="2026-01-10">10 ene 2026</time>
+            </div>
+          </div>
+          <h3 class="review-card__title">Buenos, con algun pero</h3>
+          <p class="review-card__text">El sonido es excelente y la ANC funciona muy bien. Lo unico es que la app podria ser mas intuitiva y el estuche me parece un poco grande. Por lo demas, excelente relacion calidad-precio.</p>
+          <div class="review-card__footer">
+            <span class="review-card__helpful">28 personas encontraron esto util</span>
+            <div class="review-card__actions">
+              <button class="btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg> Util (28)</button>
+              <button class="btn-sm">Responder</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <div class="review-card__header">
+            <div class="review-card__author">
+              <div class="review-card__avatar">AP</div>
+              <div>
+                <p class="review-card__name">Ana P.</p>
+                <span class="review-card__verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Compra verificada</span>
+              </div>
+            </div>
+            <div class="review-card__meta">
+              <div class="review-card__stars">
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <svg class="star star--filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <time class="review-card__date" datetime="2026-01-08">8 ene 2026</time>
+            </div>
+          </div>
+          <h3 class="review-card__title">Perfectos para teletrabajo</h3>
+          <p class="review-card__text">Los compre para trabajar desde casa y son perfectos. El microfono capta muy bien la voz y mis compañeros me oyen nítido en las videollamadas. La bateria me dura varios dias y la cancelacion de ruido hace que pueda concentrarme.</p>
+          <div class="review-card__footer">
+            <span class="review-card__helpful">35 personas encontraron esto util</span>
+            <div class="review-card__actions">
+              <button class="btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg> Util (35)</button>
+              <button class="btn-sm">Responder</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Load More -->
+      <div class="load-more">
+        <button class="btn btn--accent">Cargar mas opiniones</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container"><p>&copy; 2026 TechStore. Todos los derechos reservados.</p></div>
+  </footer>
+</body>
+</html>

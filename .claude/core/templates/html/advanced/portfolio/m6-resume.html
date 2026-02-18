@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curriculum Vitae | Alex Rivera - Desarrollador Full-Stack</title>
+    <style>
+/* MAIS+ Portfolio Template m6 - Resume/CV */
+/* Brandbook: marketing/general/light */
+/* Signature: Timeline format, skills, experience, education */
+
+:root {
+    /* MAIS+ Marketing Tokens */
+    --primary-100: #E8F5E0;
+    --primary-500: #6DBE45;
+    --primary-600: #5DA539;
+    --primary-700: #4E9D2D;
+    --secondary-100: #E6F3FA;
+    --secondary-500: #0E76BC;
+    --secondary-700: #085A8F;
+    --neutral-0: #FFFFFF;
+    --neutral-50: #FAFAFA;
+    --neutral-100: #F5F5F5;
+    --neutral-200: #E8E8E8;
+    --neutral-500: #9E9E9E;
+    --neutral-600: #757575;
+    --neutral-700: #616161;
+    --neutral-800: #424242;
+    --neutral-900: #212121;
+
+    /* Semantic Aliases */
+    --mkt-bg: var(--neutral-0);
+    --mkt-bg-alt: var(--neutral-50);
+    --mkt-surface: var(--neutral-0);
+    --mkt-surface-soft: var(--neutral-100);
+    --mkt-border: var(--neutral-200);
+    --mkt-text-main: var(--neutral-900);
+    --mkt-text-soft: var(--neutral-800);
+    --mkt-text-mute: var(--neutral-600);
+    --mkt-cta: var(--primary-500);
+    --mkt-cta-hover: var(--primary-600);
+    --mkt-link: var(--secondary-500);
+    --mkt-link-hover: var(--secondary-700);
+
+    /* Design System Common */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --color-success: var(--primary-500);
+    --color-info: var(--secondary-500);
+    --color-warning: #F28C28;
+    --color-error: #DC2626;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.7;
+    color: var(--mkt-text-main);
+    background: var(--mkt-bg);
+}
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    z-index: 1000;
+    transition: top 0.2s;
+}
+.skip-link:focus { top: var(--space-md); outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+/* Focus Visible */
+:focus-visible { outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Satoshi', 'DM Sans', sans-serif;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--mkt-text-main);
+}
+a { color: var(--mkt-link); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--mkt-link-hover); text-decoration: underline; }
+
+/* Header */
+.header {
+    background: var(--mkt-bg);
+    border-bottom: 1px solid var(--mkt-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.nav {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-family: 'Clash Display', 'Satoshi', sans-serif;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--mkt-cta);
+    text-decoration: none;
+}
+.logo:hover { color: var(--mkt-cta-hover); text-decoration: none; }
+.nav-actions {
+    display: flex;
+    gap: var(--space-md);
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-primary {
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+}
+.btn-primary:hover { background: var(--mkt-cta-hover); text-decoration: none; }
+.btn-secondary {
+    background: transparent;
+    color: var(--mkt-cta);
+    border: 2px solid var(--mkt-cta);
+}
+.btn-secondary:hover { background: var(--primary-100); text-decoration: none; }
+
+/* CV Header */
+.cv-header {
+    background: linear-gradient(135deg, var(--neutral-900) 0%, var(--secondary-700) 100%);
+    padding: var(--space-3xl) var(--space-lg);
+    color: var(--neutral-0);
+}
+.cv-header-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: var(--space-xl);
+    align-items: center;
+}
+.cv-avatar {
+    width: 150px;
+    height: 150px;
+    background: linear-gradient(135deg, var(--mkt-cta) 0%, var(--secondary-500) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 700;
+}
+.cv-intro h1 { color: var(--neutral-0); font-size: var(--text-3xl); margin-bottom: var(--space-xs); }
+.cv-title { font-size: var(--text-lg); color: rgba(255,255,255,0.8); margin-bottom: var(--space-md); }
+.cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+    font-size: var(--text-sm);
+}
+.cv-contact-item { display: flex; align-items: center; gap: var(--space-sm); color: rgba(255,255,255,0.7); }
+.cv-contact-item a { color: rgba(255,255,255,0.9); }
+.cv-contact-item a:hover { color: var(--neutral-0); }
+
+/* CV Content */
+.cv-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-2xl) var(--space-lg);
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--space-2xl);
+}
+
+/* Main Column */
+.cv-main section { margin-bottom: var(--space-2xl); }
+.section-title {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-sm);
+    border-bottom: 2px solid var(--mkt-cta);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+.section-icon { color: var(--mkt-cta); }
+
+/* Experience Timeline - SIGNATURE */
+.experience-item {
+    position: relative;
+    padding-left: var(--space-xl);
+    padding-bottom: var(--space-xl);
+    border-left: 2px solid var(--mkt-border);
+    margin-left: 8px;
+}
+.experience-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+.experience-item::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    background: var(--mkt-cta);
+    border-radius: 50%;
+    border: 3px solid var(--mkt-bg);
+}
+.experience-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+.experience-title { font-size: var(--text-lg); margin-bottom: var(--space-xs); }
+.experience-company {
+    font-size: var(--text-base);
+    color: var(--mkt-cta);
+    font-weight: 600;
+}
+.experience-date {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+    background: var(--mkt-surface-soft);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+}
+.experience-description {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-md);
+}
+.experience-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+.skill-tag {
+    background: var(--secondary-100);
+    color: var(--secondary-700);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: 500;
+}
+
+/* Education */
+.education-item {
+    padding: var(--space-lg);
+    background: var(--mkt-surface-soft);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-md);
+}
+.education-degree { font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-xs); }
+.education-school { font-size: var(--text-sm); color: var(--mkt-cta); margin-bottom: var(--space-xs); }
+.education-year { font-size: var(--text-xs); color: var(--mkt-text-mute); }
+
+/* Sidebar */
+.cv-sidebar section { margin-bottom: var(--space-xl); }
+
+/* Skills - SIGNATURE */
+.skills-list { list-style: none; }
+.skill-item { margin-bottom: var(--space-md); }
+.skill-name {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    margin-bottom: var(--space-xs);
+}
+.skill-level { color: var(--mkt-text-mute); font-weight: 400; }
+.skill-bar {
+    height: 6px;
+    background: var(--mkt-surface-soft);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+.skill-progress {
+    height: 100%;
+    background: var(--mkt-cta);
+    border-radius: var(--radius-sm);
+}
+
+/* Certifications */
+.cert-item {
+    padding: var(--space-md);
+    background: var(--mkt-surface-soft);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-sm);
+    border-left: 3px solid var(--mkt-cta);
+}
+.cert-name { font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-xs); }
+.cert-issuer { font-size: var(--text-xs); color: var(--mkt-text-mute); }
+
+/* Languages */
+.languages-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+.language-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-sm);
+}
+.language-level { color: var(--mkt-cta); font-weight: 500; }
+
+/* Footer */
+.footer {
+    background: var(--neutral-900);
+    color: var(--neutral-500);
+    padding: var(--space-lg) var(--space-lg);
+    text-align: center;
+}
+
+/* Print Styles */
+@media print {
+    .header, .footer, .btn { display: none; }
+    .cv-header { background: var(--neutral-900) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-size: 11pt; }
+    .cv-content { gap: var(--space-lg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav-actions { display: none; }
+    .cv-header-content { grid-template-columns: 1fr; text-align: center; }
+    .cv-avatar { margin: 0 auto; }
+    .cv-contact { justify-content: center; }
+    .cv-content { grid-template-columns: 1fr; }
+    .cv-sidebar { order: -1; }
+}
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <nav class="nav" aria-label="Navegacion principal">
+            <a href="m1-portfolio-home.html" class="logo">AR</a>
+            <div class="nav-actions">
+                <a href="#" class="btn btn-secondary" onclick="window.print(); return false;">Imprimir CV</a>
+                <a href="m7-contact.html" class="btn btn-primary">Contactar</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" role="main">
+        <!-- CV Header -->
+        <header class="cv-header">
+            <div class="cv-header-content">
+                <div class="cv-avatar" aria-hidden="true">AR</div>
+                <div class="cv-intro">
+                    <h1>Alex Rivera</h1>
+                    <p class="cv-title">Senior Full-Stack Developer & UX Designer</p>
+                    <div class="cv-contact">
+                        <span class="cv-contact-item">alex@rivera.dev</span>
+                        <span class="cv-contact-item">+34 612 345 678</span>
+                        <span class="cv-contact-item"><a href="#">linkedin.com/in/alexrivera</a></span>
+                        <span class="cv-contact-item"><a href="#">github.com/alexrivera</a></span>
+                        <span class="cv-contact-item">Valencia, Espana (Remoto)</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CV Content -->
+        <div class="cv-content">
+            <!-- Main Column -->
+            <div class="cv-main">
+                <!-- Profile Summary -->
+                <section aria-labelledby="profile-title">
+                    <h2 id="profile-title" class="section-title">
+                        <span class="section-icon" aria-hidden="true">&#128100;</span>
+                        Perfil Profesional
+                    </h2>
+                    <p>Desarrollador Full-Stack con mas de 5 años de experiencia creando aplicaciones web y moviles escalables. Especializado en React, Node.js y arquitecturas cloud. Apasionado por el diseno centrado en el usuario y las buenas practicas de codigo. Busco proyectos desafiantes donde pueda aportar valor tanto a nivel tecnico como de producto.</p>
+                </section>
+
+                <!-- Experience - SIGNATURE TIMELINE -->
+                <section aria-labelledby="experience-title">
+                    <h2 id="experience-title" class="section-title">
+                        <span class="section-icon" aria-hidden="true">&#128188;</span>
+                        Experiencia Laboral
+                    </h2>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <div>
+                                <h3 class="experience-title">Senior Full-Stack Developer</h3>
+                                <p class="experience-company">TechScale Solutions</p>
+                            </div>
+                            <span class="experience-date">2023 - Presente</span>
+                        </div>
+                        <p class="experience-description">Liderazgo tecnico de equipo de 5 desarrolladores. Arquitectura de microservicios con Node.js y GraphQL. Diseno e implementacion de dashboards en tiempo real con React y D3.js. Reduccion del 92% en tiempos de carga.</p>
+                        <div class="experience-skills">
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">GraphQL</span>
+                            <span class="skill-tag">AWS</span>
+                            <span class="skill-tag">PostgreSQL</span>
+                            <span class="skill-tag">Docker</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <div>
+                                <h3 class="experience-title">Full-Stack Developer</h3>
+                                <p class="experience-company">InnovateLab</p>
+                            </div>
+                            <span class="experience-date">2021 - 2023</span>
+                        </div>
+                        <p class="experience-description">Desarrollo de aplicaciones SaaS B2B con React y Node.js. Implementacion de CI/CD pipelines con GitHub Actions. Integracion con servicios AWS (Lambda, S3, RDS). Mentoría a 3 desarrolladores junior.</p>
+                        <div class="experience-skills">
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">MongoDB</span>
+                            <span class="skill-tag">AWS</span>
+                            <span class="skill-tag">CI/CD</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <div>
+                                <h3 class="experience-title">Frontend Developer</h3>
+                                <p class="experience-company">DigitalAgency BCN</p>
+                            </div>
+                            <span class="experience-date">2020 - 2021</span>
+                        </div>
+                        <p class="experience-description">Desarrollo de interfaces responsivas con React y TypeScript. Implementacion de design systems con Storybook. Optimizacion de rendimiento web (Core Web Vitals).</p>
+                        <div class="experience-skills">
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">TypeScript</span>
+                            <span class="skill-tag">Storybook</span>
+                            <span class="skill-tag">SCSS</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <div>
+                                <h3 class="experience-title">Junior Developer</h3>
+                                <p class="experience-company">StartupHub</p>
+                            </div>
+                            <span class="experience-date">2018 - 2020</span>
+                        </div>
+                        <p class="experience-description">Desarrollo de MVPs para startups con React y Node.js. Maquetacion HTML/CSS. Introduccion a metodologias agiles (Scrum).</p>
+                        <div class="experience-skills">
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">HTML/CSS</span>
+                            <span class="skill-tag">Scrum</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Education -->
+                <section aria-labelledby="education-title">
+                    <h2 id="education-title" class="section-title">
+                        <span class="section-icon" aria-hidden="true">&#127891;</span>
+                        Educacion
+                    </h2>
+                    <div class="education-item">
+                        <h3 class="education-degree">Ingenieria en Sistemas Computacionales</h3>
+                        <p class="education-school">Universidad Politecnica de Valencia</p>
+                        <p class="education-year">2014 - 2018</p>
+                    </div>
+                    <div class="education-item">
+                        <h3 class="education-degree">Certificacion AWS Solutions Architect</h3>
+                        <p class="education-school">Amazon Web Services</p>
+                        <p class="education-year">2022</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="cv-sidebar">
+                <!-- Skills - SIGNATURE -->
+                <section aria-labelledby="skills-title">
+                    <h2 id="skills-title" class="section-title">Habilidades</h2>
+                    <ul class="skills-list">
+                        <li class="skill-item">
+                            <div class="skill-name"><span>React / Next.js</span><span class="skill-level">95%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 95%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>Node.js / Express</span><span class="skill-level">90%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 90%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>TypeScript</span><span class="skill-level">90%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 90%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>Python</span><span class="skill-level">75%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 75%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>PostgreSQL / MongoDB</span><span class="skill-level">85%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 85%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>AWS / Docker</span><span class="skill-level">80%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 80%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>GraphQL</span><span class="skill-level">85%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 85%"></div></div>
+                        </li>
+                        <li class="skill-item">
+                            <div class="skill-name"><span>UX/UI Design</span><span class="skill-level">80%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" style="width: 80%"></div></div>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Certifications -->
+                <section aria-labelledby="certs-title">
+                    <h2 id="certs-title" class="section-title">Certificaciones</h2>
+                    <div class="cert-item">
+                        <p class="cert-name">AWS Solutions Architect Associate</p>
+                        <p class="cert-issuer">Amazon Web Services - 2022</p>
+                    </div>
+                    <div class="cert-item">
+                        <p class="cert-name">Google UX Design Certificate</p>
+                        <p class="cert-issuer">Google - 2021</p>
+                    </div>
+                    <div class="cert-item">
+                        <p class="cert-name">MongoDB Developer Associate</p>
+                        <p class="cert-issuer">MongoDB University - 2020</p>
+                    </div>
+                </section>
+
+                <!-- Languages -->
+                <section aria-labelledby="languages-title">
+                    <h2 id="languages-title" class="section-title">Idiomas</h2>
+                    <div class="languages-list">
+                        <div class="language-item">
+                            <span>Espanol</span>
+                            <span class="language-level">Nativo</span>
+                        </div>
+                        <div class="language-item">
+                            <span>Ingles</span>
+                            <span class="language-level">C1 Avanzado</span>
+                        </div>
+                        <div class="language-item">
+                            <span>Catalan</span>
+                            <span class="language-level">Nativo</span>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <p>&copy; 2025 Alex Rivera | Ultima actualizacion: Enero 2025</p>
+    </footer>
+</body>
+</html>

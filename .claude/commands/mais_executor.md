@@ -254,6 +254,10 @@ IF ALL pass:
   EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
            "mais_executor" "executor/{project_id}" "status:completed,subphases:{count},agents:{agent_count},healing:{auto_patches}" "{plan_path}" "Execution completed for {project_id}"
 
+  # POST-EXECUTION HOOK (E14) - RESEARCH-06 Self-Correction
+  # Extracts patterns, updates executor_memory, syncs to maisMemory, logs metrics
+  EXECUTE: node .claude/hooks/post-execution.js --session progress_executor.json
+
   RETURN SUCCESS
 ELSE: status=FAILED, LIST failures, RETURN FAILED
 ```
@@ -294,6 +298,7 @@ WRITE: plan (atomic) | ADD plan_writes | WRITE progress_executor.json
 | E11: Self-Healing | `templates/executor/self_healing.md` |
 | E12: Memory Bank | `templates/executor/memory_bank.md` |
 | E13: TUI Dashboard | `templates/executor/tui_dashboard.md` |
+| E14: Post-Execution Hook | `templates/executor/post_execution_hook.md` |
 
 ---
 
