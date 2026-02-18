@@ -47,12 +47,17 @@ console.log('  HOOKS INTEGRATION - Test Suite');
 console.log('  RESEARCH-06 Implementation');
 console.log('========================================' + colors.reset);
 
+// In CI, settings.local.json is in .gitignore (contains credentials)
+// Always skip hooks configuration tests in CI
+let skipHooksTests = isCI;
+
 // Test 1: settings.local.json exists and is valid JSON
 console.log('\n[TEST 1] Settings File Structure');
 let settingsExists = fs.existsSync(SETTINGS_PATH);
-let skipHooksTests = false;
 
-if (settingsExists) {
+if (skipHooksTests) {
+  skip('Settings tests skipped in CI (settings.local.json in .gitignore)');
+} else if (settingsExists) {
   pass('settings.local.json exists');
 
   try {
@@ -69,14 +74,7 @@ if (settingsExists) {
     fail('settings.local.json is not valid JSON');
   }
 } else {
-  // In CI, settings.local.json is in .gitignore (contains credentials)
-  // Skip hooks tests instead of failing
-  if (isCI) {
-    skip('settings.local.json not found (expected in CI - file is in .gitignore)');
-    skipHooksTests = true;
-  } else {
-    fail('settings.local.json not found');
-  }
+  fail('settings.local.json not found');
 }
 
 // Load settings for further tests
