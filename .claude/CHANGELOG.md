@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-18 17:09 UTC                                                                    Total Commits: 90  
+|  Generated: 2026-02-18 17:49 UTC                                                                    Total Commits: 93  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 90 commits | 33 features | 4 fixes | Last: 18 feb 2026
+[R] 93 commits | 33 features | 6 fixes | Last: 18 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    90 commits  (12.9/day)
-|     Last 30d:   90 commits  (3.0/day)
-|     Last 90d:   90 commits  (1.0/day)
+|     Last 7d:    93 commits  (13.3/day)
+|     Last 30d:   93 commits  (3.1/day)
+|     Last 90d:   93 commits  (1.0/day)
 |
 +======================================================================================================================
 
@@ -62,12 +62,14 @@
 |   [20136598] 17/02 - feat(research-04): complete C1/C2/C3 implementation with skill and automation
 |   [786a4fb7] 18/02 - feat: Add new templates and enhance testing framework
 |
-|   [!] FIX (4)
+|   [!] FIX (6)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
 |   [c8c6723d] 16/02 - fix(changelog): add Windows-compatible wrapper and diagnostics
 |   [0f363691] 17/02 - fix(prompt-enhancer): add --tot and --linear CLI flags support
+|   [92a6461e] 18/02 - fix(ci): initialize memory files and skip hooks tests in CI
+|   [dde33de8] 18/02 - fix(ci): add RESEARCH-06 hooks to settings template
 |
 |   [?] REFACTOR (9)
 |   ------------------------------------------------------------------------
@@ -115,7 +117,7 @@
 |   [1eb8fcd6] 16/02 - chore: update changelog [auto-generated]\n\nCo-Authored-By: MAIS+ Framework <noreply@mais...
 |   [f8889d3e] 17/02 - chore(config): sync settings.template.json with local settings
 |
-|   [=] OTHER (19)
+|   [=] OTHER (20)
 |   ------------------------------------------------------------------------
 |   [4668e232] 12/02 - Initial commit
 |   [cffad1c1] 12/02 - Add README.md file
@@ -136,11 +138,12 @@
 |   [2f340e1c] 17/02 - Add thank you page template and styles for MAIS+ Framework; create sales page template an...
 |   [88d6b3d9] 17/02 - Add HR & People Dashboard template with key metrics and organizational structure
 |   [f0cae5bd] 18/02 - Add self-correction system tests and post-execution hook
+|   [16c37d6c] 18/02 - Add test report and system logs for upload artifact and job evaluation
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 147/1000
+|                                   Auto-generated from git log | Lines: 150/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
