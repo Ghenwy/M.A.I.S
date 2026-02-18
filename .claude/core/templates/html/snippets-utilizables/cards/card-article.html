@@ -1,0 +1,182 @@
+<!--
+  SNIPPET: Card Article
+  CATEGORY: cards
+  SIGNATURE: Blog/article card with image, category, date, excerpt
+
+  USAGE: Blog grids, article listings
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Article Snippet</title>
+<style>
+/* MAIS+ Marketing Tokens */
+:root {
+  --primary-500: #6DBE45;
+  --neutral-0: #FFFFFF;
+  --neutral-100: #F5F5F5;
+  --neutral-200: #E8E8E8;
+  --neutral-600: #757575;
+  --neutral-900: #212121;
+  --mkt-cta: #6DBE45;
+  --mkt-surface: #FFFFFF;
+  --mkt-text-mute: #757575;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --radius-sm: 0.25rem;
+  --radius-lg: 1rem;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: 2rem; background: #FAFAFA; }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Article Card */
+.article-card {
+  background: var(--mkt-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+  max-width: 380px;
+}
+
+.article-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Article Image */
+.article-image {
+  height: 180px;
+  background: linear-gradient(135deg, var(--neutral-100) 0%, var(--neutral-200) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.article-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Article Content */
+.article-content {
+  padding: var(--space-lg);
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-xs);
+  color: var(--mkt-text-mute);
+}
+
+.article-category {
+  color: var(--mkt-cta);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.article-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+  color: var(--neutral-900);
+  line-height: 1.3;
+}
+
+.article-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-title a:hover {
+  color: var(--mkt-cta);
+}
+
+.article-excerpt {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+  line-height: 1.6;
+  margin-bottom: var(--space-md);
+}
+
+/* Article Footer */
+.article-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.article-author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.author-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--neutral-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--mkt-text-mute);
+}
+
+.author-name {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--neutral-900);
+}
+
+.article-read-time {
+  font-size: var(--text-xs);
+  color: var(--mkt-text-mute);
+}
+</style>
+</head>
+<body>
+
+<article class="article-card">
+  <div class="article-image">
+    <img src="https://via.placeholder.com/380x180" alt="" loading="lazy">
+  </div>
+  <div class="article-content">
+    <div class="article-meta">
+      <span class="article-category">Desarrollo</span>
+      <time datetime="2025-02-18">18 Feb 2025</time>
+    </div>
+    <h3 class="article-title"><a href="#">Como construir APIs REST escalables con Node.js</a></h3>
+    <p class="article-excerpt">Una guia completa sobre las mejores practicas para disenar y construir APIs que escalan.</p>
+    <div class="article-footer">
+      <div class="article-author">
+        <div class="author-avatar">AR</div>
+        <span class="author-name">Alex Rivera</span>
+      </div>
+      <span class="article-read-time">8 min lectura</span>
+    </div>
+  </div>
+</article>
+
+</body>
+</html>

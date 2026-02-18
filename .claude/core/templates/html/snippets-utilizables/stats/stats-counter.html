@@ -1,0 +1,155 @@
+<!--
+MAIS+ Snippet: Stats Counter Grid
+Source: 95-testimonials.html
+Score: 95
+Category: stats
+Domain: marketing
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stats Counter - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --space-md: 1rem;
+    --space-xl: 2rem;
+    --space-3xl: 4rem;
+    --font-display: 'Clash Display', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --primary-500: #6DBE45;
+    --secondary-500: #0E76BC;
+    --neutral-0: #FFFFFF;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-5xl: 3.5rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl);
+  }
+
+  .stats {
+    width: 100%;
+    max-width: 1200px;
+    padding: var(--space-3xl) 0;
+    background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+    color: var(--neutral-0);
+    border-radius: var(--space-xl);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-xl);
+    text-align: center;
+    padding: 0 var(--space-xl);
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: var(--text-5xl);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: var(--space-md);
+  }
+
+  .stat-label {
+    font-size: var(--text-lg);
+    opacity: 0.9;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .stats-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Stats Counter Grid -->
+  <section class="stats" aria-labelledby="stats-title">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number" data-target="500">500+</div>
+        <div class="stat-label">Clientes Activos</div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-number" data-target="98">98%</div>
+        <div class="stat-label">Satisfaccion</div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-number" data-target="50">50+</div>
+        <div class="stat-label">Paises</div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-number" data-target="24">24/7</div>
+        <div class="stat-label">Soporte</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Optional: Animate numbers on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const numbers = document.querySelectorAll('.stat-number');
+
+      numbers.forEach(number => {
+        const target = parseInt(number.getAttribute('data-target'));
+        const suffix = number.textContent.replace(/[0-9]/g, '');
+        let current = 0;
+        const increment = target / 50;
+        const duration = 1500;
+        const stepTime = duration / 50;
+
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            number.textContent = target + suffix;
+            clearInterval(timer);
+          } else {
+            number.textContent = Math.floor(current) + suffix;
+          }
+        }, stepTime);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!--
+  Snippet: Modal Confirmation
+  Source: webapp/95-modal-dialogs.html (Score: 95)
+  Category: modals
+  Domain: product_ui
+  Description: Modal de confirmación con icono, título, mensaje y acciones. Soporta variantes de peligro, advertencia, éxito e información. Incluye animación suave y accesibilidad.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modal Confirmation - MAIS+ Framework</title>
+  <style>
+    :root {
+      --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-sky: #87CEEB;
+      --mais-green: #32CD32; --mais-lime: #7FFF00; --mais-ink: #333333; --mais-white: #FFFFFF;
+      --primary-500: #1E90FF; --primary-600: #1677CC;
+      --surface-bg: #F7FBFF; --surface-card: #FFFFFF; --surface-elevated: #E6F3FA;
+      --color-bg: var(--surface-bg); --color-fg: var(--mais-ink);
+      --color-primary: var(--mais-blue); --color-success: var(--mais-green);
+      --color-warning: #F59E0B; --color-danger: #EF4444;
+      --color-muted: #6B7280; --color-border: #E5E7EB;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+      --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+      --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+      --shadow-xl: 0 25px 50px rgba(0,0,0,0.25);
+      --font-display: 'Clash Display', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+    body.dark-theme {
+      --surface-bg: #0B0B45; --surface-card: #151555; --surface-elevated: #1B1B6B;
+      --color-fg: var(--mais-white); --color-muted: #9CA3AF; --color-border: #374151;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: var(--space-lg); padding: var(--space-xl); }
+    :focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+    .btn-primary { background: var(--mais-blue); color: white; }
+    .btn-primary:hover { background: var(--primary-600); }
+    .btn-secondary { background: var(--surface-elevated); color: var(--color-fg); border: 1px solid var(--color-border); }
+    .btn-secondary:hover { background: var(--color-border); }
+    .btn-danger { background: var(--color-danger); color: white; }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: var(--space-md); opacity: 0; transition: opacity 0.2s; }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal { background: var(--surface-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); max-width: 400px; width: 100%; overflow: hidden; transform: scale(0.95); transition: transform 0.2s; }
+    .modal-overlay.active .modal { transform: scale(1); }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+    .modal-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; }
+    .modal-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: var(--color-muted); cursor: pointer; border-radius: var(--radius-sm); font-size: 1.5rem; }
+    .modal-close:hover { background: var(--surface-elevated); color: var(--color-fg); }
+
+    .modal-body { padding: var(--space-lg); text-align: center; }
+    .modal-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-lg); font-size: 1.75rem; }
+    .modal-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+    .modal-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+    .modal-icon.success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+    .modal-icon.info { background: rgba(30, 144, 255, 0.1); color: var(--color-primary); }
+    .modal-body p { margin-bottom: var(--space-sm); line-height: 1.6; }
+    .modal-body p:last-child { margin-bottom: 0; }
+    .modal-body .text-muted { color: var(--color-muted); font-size: 0.875rem; }
+
+    .modal-footer { display: flex; justify-content: center; gap: var(--space-sm); padding: var(--space-lg); border-top: 1px solid var(--color-border); background: var(--surface-elevated); }
+    .modal-footer .btn { min-width: 100px; }
+
+    @media (max-width: 480px) {
+      .modal-footer { flex-direction: column; }
+      .modal-footer .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body class="light-theme">
+  <!-- Trigger buttons -->
+  <button class="btn btn-danger" onclick="openModal('modalDanger')">Eliminar elemento</button>
+  <button class="btn btn-secondary" onclick="openModal('modalWarning')">Archivar proyecto</button>
+  <button class="btn btn-primary" onclick="openModal('modalSuccess')">Confirmar acción</button>
+
+  <!-- Danger Modal -->
+  <div class="modal-overlay" id="modalDanger" role="dialog" aria-modal="true" aria-labelledby="dangerTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="dangerTitle">Confirmar eliminación</h3>
+        <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modalDanger')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-icon danger">&#9888;</div>
+        <p>¿Estás seguro de que deseas eliminar este elemento?</p>
+        <p class="text-muted">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalDanger')">Cancelar</button>
+        <button class="btn btn-danger" onclick="confirmAction('modalDanger')">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warning Modal -->
+  <div class="modal-overlay" id="modalWarning" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="warningTitle">Archivar proyecto</h3>
+        <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modalWarning')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-icon warning">&#128190;</div>
+        <p>El proyecto será movido al archivo.</p>
+        <p class="text-muted">Podrás restaurarlo más tarde si es necesario.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalWarning')">Cancelar</button>
+        <button class="btn btn-secondary" onclick="confirmAction('modalWarning')">Archivar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="modalSuccess" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="successTitle">Confirmar publicación</h3>
+        <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modalSuccess')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-icon success">&#10003;</div>
+        <p>¿Deseas publicar estos cambios ahora?</p>
+        <p class="text-muted">Los cambios serán visibles para todos los usuarios.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalSuccess')">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmAction('modalSuccess')">Publicar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('active');
+      modal.querySelector('.modal-close').focus();
+      document.addEventListener('keydown', handleEscape);
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('active');
+      document.removeEventListener('keydown', handleEscape);
+    }
+
+    function handleEscape(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+          closeModal(modal.id);
+        });
+      }
+    }
+
+    function confirmAction(id) {
+      console.log('Acción confirmada:', id);
+      closeModal(id);
+    }
+
+    // Close on backdrop click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeModal(overlay.id);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

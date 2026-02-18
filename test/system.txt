@@ -1,8 +1,0 @@
-2026-02-18T15:33:29.7960000Z Evaluating test.if
-2026-02-18T15:33:29.7960000Z Evaluating: success()
-2026-02-18T15:33:29.7960000Z Result: true
-2026-02-18T15:33:30.1290000Z Job is waiting for a hosted runner to come online.
-2026-02-18T15:33:30.1290000Z Job is about to start running on the hosted runner: GitHub Actions 1000000050
-2026-02-18T15:33:30.0940000Z Requested labels: ubuntu-latest
-2026-02-18T15:33:30.0940000Z Job defined at: Ghenwy/M.A.I.S/.github/workflows/test.yml@refs/heads/feature/improvements
-2026-02-18T15:33:30.0940000Z Waiting for a runner to pick up this job...

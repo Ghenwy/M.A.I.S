@@ -1,0 +1,247 @@
+<!--
+  Snippet: Signup Multi-Step
+  Source: webapp/93-signup.html (Score: 93)
+  Category: signup
+  Domain: product_ui
+  Description: Formulario de registro multi-paso con indicador de progreso, validación en tiempo real, medidor de fortaleza de contraseña y resumen final de confirmación.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup Multi-Step - MAIS+ Framework</title>
+  <style>
+    :root {
+      --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-sky: #87CEEB;
+      --mais-green: #32CD32; --mais-lime: #7FFF00; --mais-ink: #333333; --mais-white: #FFFFFF;
+      --primary-500: #1E90FF; --primary-600: #1677CC;
+      --surface-bg: #F7FBFF; --surface-card: #FFFFFF; --surface-elevated: #E6F3FA;
+      --color-bg: var(--surface-bg); --color-fg: var(--mais-ink);
+      --color-primary: var(--mais-blue); --color-success: var(--mais-green);
+      --color-warning: #F59E0B; --color-danger: #EF4444;
+      --color-muted: #6B7280; --color-border: #E5E7EB;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+      --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+      --radius-md: 0.5rem; --radius-lg: 1rem;
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --font-display: 'Clash Display', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+    body.dark-theme {
+      --surface-bg: #0B0B45; --surface-card: #151555; --surface-elevated: #1B1B6B;
+      --color-fg: var(--mais-white); --color-muted: #9CA3AF; --color-border: #374151;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-xl); }
+    :focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+
+    .signup-container { width: 100%; max-width: 480px; }
+    .signup-card { background: var(--surface-card); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-lg); border: 1px solid var(--color-border); }
+    .signup-header { text-align: center; margin-bottom: var(--space-xl); }
+    .signup-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; margin-bottom: var(--space-xs); }
+    .signup-subtitle { color: var(--color-muted); }
+
+    .progress-steps { display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-xl); }
+    .step { display: flex; flex-direction: column; align-items: center; }
+    .step-number { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-elevated); color: var(--color-muted); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; transition: all 0.3s; }
+    .step.active .step-number { background: var(--mais-blue); color: white; }
+    .step.completed .step-number { background: var(--color-success); color: white; }
+    .step-label { font-size: 0.75rem; color: var(--color-muted); margin-top: var(--space-xs); }
+    .step.active .step-label { color: var(--mais-blue); font-weight: 500; }
+    .step-line { width: 60px; height: 2px; background: var(--color-border); margin: 0 var(--space-sm); }
+
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .form-group { margin-bottom: var(--space-lg); }
+    .form-row { display: flex; gap: var(--space-md); }
+    .form-row .form-group { flex: 1; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-xs); }
+    .form-input { width: 100%; padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--surface-bg); color: var(--color-fg); font-size: 1rem; transition: border-color 0.2s; }
+    .form-input:focus { border-color: var(--mais-blue); outline: none; }
+    .form-error { display: block; color: var(--color-danger); font-size: 0.75rem; margin-top: var(--space-xs); min-height: 1rem; }
+
+    .password-strength { margin-top: var(--space-sm); }
+    .strength-bars { display: flex; gap: var(--space-xs); margin-bottom: var(--space-xs); }
+    .strength-bar { flex: 1; height: 4px; background: var(--color-border); border-radius: 2px; transition: background 0.3s; }
+    .strength-bar.active { background: var(--color-success); }
+    .strength-text { font-size: 0.75rem; color: var(--color-muted); }
+
+    .form-actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); }
+    .form-actions .btn { flex: 1; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-md) var(--space-lg); border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 1rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+    .btn-primary { background: var(--mais-blue); color: white; }
+    .btn-primary:hover { background: var(--primary-600); }
+    .btn-ghost { background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); }
+    .btn-ghost:hover { background: var(--surface-elevated); }
+
+    .confirmation-summary { background: var(--surface-elevated); border-radius: var(--radius-md); padding: var(--space-lg); margin-bottom: var(--space-lg); }
+    .summary-title { font-weight: 600; margin-bottom: var(--space-md); }
+    .summary-item { display: flex; justify-content: space-between; padding: var(--space-xs) 0; font-size: 0.875rem; }
+    .summary-label { color: var(--color-muted); }
+    .summary-value { font-weight: 500; }
+
+    @media (max-width: 480px) {
+      .form-row { flex-direction: column; }
+      .step-line { width: 40px; }
+    }
+  </style>
+</head>
+<body class="light-theme">
+  <div class="signup-container">
+    <div class="signup-card">
+      <header class="signup-header">
+        <h2 class="signup-title">Crear cuenta</h2>
+        <p class="signup-subtitle">Completa tus datos para comenzar</p>
+      </header>
+
+      <div class="progress-steps" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="3">
+        <div class="step active" data-step="1"><span class="step-number">1</span><span class="step-label">Datos</span></div>
+        <div class="step-line"></div>
+        <div class="step" data-step="2"><span class="step-number">2</span><span class="step-label">Seguridad</span></div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3"><span class="step-number">3</span><span class="step-label">Confirmar</span></div>
+      </div>
+
+      <form id="signupForm" onsubmit="handleSubmit(event)">
+        <!-- Step 1 -->
+        <div class="form-step active" id="step1">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName" class="form-label">Nombre</label>
+              <input type="text" id="firstName" class="form-input" placeholder="Maria" required>
+            </div>
+            <div class="form-group">
+              <label for="lastName" class="form-label">Apellido</label>
+              <input type="text" id="lastName" class="form-input" placeholder="Garcia" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input type="email" id="email" class="form-input" placeholder="maria@empresa.com" required>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" disabled>Atrás</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(1)">Continuar</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="form-step" id="step2">
+          <div class="form-group">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" id="password" class="form-input" placeholder="••••••••" required oninput="checkPassword()">
+            <div class="password-strength">
+              <div class="strength-bars">
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+              </div>
+              <span class="strength-text" id="strengthText">Contraseña débil</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword" class="form-label">Confirmar contraseña</label>
+            <input type="password" id="confirmPassword" class="form-input" placeholder="••••••••" required>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" onclick="prevStep(2)">Atrás</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(2)">Continuar</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="form-step" id="step3">
+          <div class="confirmation-summary">
+            <div class="summary-title">Resumen del registro</div>
+            <div class="summary-item">
+              <span class="summary-label">Nombre:</span>
+              <span class="summary-value" id="summaryName">-</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Email:</span>
+              <span class="summary-value" id="summaryEmail">-</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" onclick="prevStep(3)">Atrás</button>
+            <button type="submit" class="btn btn-primary">Crear cuenta</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+
+    function nextStep(from) {
+      if (from === 1) {
+        const firstName = document.getElementById('firstName').value;
+        const lastName = document.getElementById('lastName').value;
+        const email = document.getElementById('email').value;
+        if (!firstName || !lastName || !email) return;
+      }
+      if (from === 2) {
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        if (!password || !confirm || password !== confirm) return;
+        updateSummary();
+      }
+      showStep(from + 1);
+    }
+
+    function prevStep(from) {
+      showStep(from - 1);
+    }
+
+    function showStep(step) {
+      document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step${step}`).classList.add('active');
+
+      document.querySelectorAll('.step').forEach((s, i) => {
+        s.classList.remove('active', 'completed');
+        if (i + 1 < step) s.classList.add('completed');
+        if (i + 1 === step) s.classList.add('active');
+      });
+
+      currentStep = step;
+    }
+
+    function checkPassword() {
+      const password = document.getElementById('password').value;
+      const bars = document.querySelectorAll('.strength-bar');
+      const text = document.getElementById('strengthText');
+      let strength = 0;
+
+      if (password.length >= 8) strength++;
+      if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+      if (password.match(/\d/)) strength++;
+      if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+      bars.forEach((bar, i) => {
+        bar.classList.toggle('active', i < strength);
+      });
+
+      const texts = ['Contraseña débil', 'Contraseña regular', 'Contraseña buena', 'Contraseña fuerte'];
+      text.textContent = texts[strength - 1] || 'Contraseña débil';
+    }
+
+    function updateSummary() {
+      document.getElementById('summaryName').textContent =
+        `${document.getElementById('firstName').value} ${document.getElementById('lastName').value}`;
+      document.getElementById('summaryEmail').textContent = document.getElementById('email').value;
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      console.log('Form submitted');
+      alert('¡Cuenta creada exitosamente!');
+    }
+  </script>
+</body>
+</html>

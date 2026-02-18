@@ -1,0 +1,185 @@
+<!--
+  Snippet: Modal Form
+  Source: webapp/95-modal-dialogs.html (Score: 95)
+  Category: modals
+  Domain: product_ui
+  Description: Modal con formulario completo para crear o editar recursos. Incluye validación visual, campos de texto, textarea y botones de acción.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modal Form - MAIS+ Framework</title>
+  <style>
+    :root {
+      --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-sky: #87CEEB;
+      --mais-green: #32CD32; --mais-lime: #7FFF00; --mais-ink: #333333; --mais-white: #FFFFFF;
+      --primary-500: #1E90FF; --primary-600: #1677CC;
+      --surface-bg: #F7FBFF; --surface-card: #FFFFFF; --surface-elevated: #E6F3FA;
+      --color-bg: var(--surface-bg); --color-fg: var(--mais-ink);
+      --color-primary: var(--mais-blue); --color-success: var(--mais-green);
+      --color-warning: #F59E0B; --color-danger: #EF4444;
+      --color-muted: #6B7280; --color-border: #E5E7EB;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+      --space-lg: 1.5rem; --space-xl: 2rem;
+      --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+      --shadow-xl: 0 25px 50px rgba(0,0,0,0.25);
+      --font-display: 'Clash Display', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+    body.dark-theme {
+      --surface-bg: #0B0B45; --surface-card: #151555; --surface-elevated: #1B1B6B;
+      --color-fg: var(--mais-white); --color-muted: #9CA3AF; --color-border: #374151;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-xl); }
+    :focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+    .btn-primary { background: var(--mais-blue); color: white; }
+    .btn-primary:hover { background: var(--primary-600); }
+    .btn-secondary { background: var(--surface-elevated); color: var(--color-fg); border: 1px solid var(--color-border); }
+    .btn-secondary:hover { background: var(--color-border); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: var(--space-md); opacity: 0; transition: opacity 0.2s; }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal { background: var(--surface-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); max-width: 500px; width: 100%; max-height: 90vh; overflow: hidden; transform: scale(0.95); transition: transform 0.2s; }
+    .modal-overlay.active .modal { transform: scale(1); }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+    .modal-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; }
+    .modal-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: var(--color-muted); cursor: pointer; border-radius: var(--radius-sm); font-size: 1.5rem; }
+    .modal-close:hover { background: var(--surface-elevated); color: var(--color-fg); }
+
+    .modal-body { padding: var(--space-lg); overflow-y: auto; max-height: 60vh; }
+
+    .form-group { margin-bottom: var(--space-lg); }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-xs); }
+    .form-input { width: 100%; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--surface-bg); color: var(--color-fg); font-size: 0.875rem; }
+    .form-input:focus { border-color: var(--mais-blue); outline: none; }
+    .form-textarea { min-height: 100px; resize: vertical; font-family: var(--font-body); }
+    .form-row { display: flex; gap: var(--space-md); }
+    .form-row .form-group { flex: 1; }
+
+    .checkbox-label { display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; font-size: 0.875rem; }
+    .checkbox-input { width: 18px; height: 18px; accent-color: var(--mais-blue); }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: var(--space-sm); padding: var(--space-lg); border-top: 1px solid var(--color-border); background: var(--surface-elevated); }
+    .modal-footer .btn { min-width: 100px; }
+
+    @media (max-width: 480px) {
+      .modal-footer { flex-direction: column; }
+      .modal-footer .btn { width: 100%; }
+      .form-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body class="light-theme">
+  <button class="btn btn-primary" onclick="openModal('modalForm')">Nuevo usuario</button>
+
+  <div class="modal-overlay" id="modalForm" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="formTitle">Nuevo usuario</h3>
+        <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modalForm')">&times;</button>
+      </div>
+      <form id="userForm" onsubmit="handleSubmit(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName" class="form-label">Nombre</label>
+              <input type="text" id="firstName" class="form-input" placeholder="Maria" required>
+            </div>
+            <div class="form-group">
+              <label for="lastName" class="form-label">Apellido</label>
+              <input type="text" id="lastName" class="form-input" placeholder="Garcia" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input type="email" id="email" class="form-input" placeholder="maria@empresa.com" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="role" class="form-label">Rol</label>
+              <select id="role" class="form-input" required>
+                <option value="">Seleccionar...</option>
+                <option value="admin">Administrador</option>
+                <option value="editor">Editor</option>
+                <option value="viewer">Visor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="status" class="form-label">Estado</label>
+              <select id="status" class="form-input" required>
+                <option value="active">Activo</option>
+                <option value="inactive">Inactivo</option>
+                <option value="pending">Pendiente</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="notes" class="form-label">Notas</label>
+            <textarea id="notes" class="form-input form-textarea" placeholder="Información adicional sobre el usuario..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" class="checkbox-input" id="sendInvite">
+              <span>Enviar invitación por correo</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalForm')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('active');
+      modal.querySelector('.modal-close').focus();
+      document.addEventListener('keydown', handleEscape);
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('active');
+      document.removeEventListener('keydown', handleEscape);
+    }
+
+    function handleEscape(e) {
+      if (e.key === 'Escape') {
+        closeModal('modalForm');
+      }
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const formData = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        role: document.getElementById('role').value,
+        status: document.getElementById('status').value,
+        notes: document.getElementById('notes').value,
+        sendInvite: document.getElementById('sendInvite').checked
+      };
+      console.log('Form submitted:', formData);
+      closeModal('modalForm');
+    }
+
+    document.getElementById('modalForm').addEventListener('click', (e) => {
+      if (e.target.id === 'modalForm') {
+        closeModal('modalForm');
+      }
+    });
+  </script>
+</body>
+</html>

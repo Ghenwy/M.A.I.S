@@ -1,0 +1,180 @@
+<!--
+  Snippet: Notification Center
+  Source: webapp/95-notifications.html (Score: 95)
+  Category: notifications
+  Domain: product_ui
+  Description: Centro de notificaciones completo con filtros, estados leído/no leído, acciones por notificación y marcado masivo. Incluye iconos por tipo (éxito, advertencia, info, peligro).
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification Center - MAIS+ Framework</title>
+  <style>
+    :root {
+      --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-sky: #87CEEB;
+      --mais-green: #32CD32; --mais-lime: #7FFF00; --mais-ink: #333333; --mais-white: #FFFFFF;
+      --primary-500: #1E90FF; --primary-600: #1677CC;
+      --surface-bg: #F7FBFF; --surface-card: #FFFFFF; --surface-elevated: #E6F3FA;
+      --color-bg: var(--surface-bg); --color-fg: var(--mais-ink);
+      --color-primary: var(--mais-blue); --color-success: var(--mais-green);
+      --color-warning: #F59E0B; --color-danger: #EF4444;
+      --color-muted: #6B7280; --color-border: #E5E7EB;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+      --space-lg: 1.5rem; --space-xl: 2rem;
+      --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --font-display: 'Clash Display', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+    body.dark-theme {
+      --surface-bg: #0B0B45; --surface-card: #151555; --surface-elevated: #1B1B6B;
+      --color-fg: var(--mais-white); --color-muted: #9CA3AF; --color-border: #374151;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); padding: var(--space-xl); }
+    :focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+
+    .notification-center { max-width: 800px; margin: 0 auto; }
+    .notification-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-md); }
+    .header-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; }
+    .filter-tabs { display: flex; gap: var(--space-xs); background: var(--surface-elevated); padding: var(--space-xs); border-radius: var(--radius-md); }
+    .filter-tab { padding: var(--space-sm) var(--space-md); border: none; background: transparent; color: var(--color-muted); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; }
+    .filter-tab:hover { color: var(--color-fg); }
+    .filter-tab.active { background: var(--mais-blue); color: white; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn-ghost { background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); }
+    .btn-ghost:hover { background: var(--surface-elevated); color: var(--color-fg); }
+    .btn-sm { padding: var(--space-xs) var(--space-sm); font-size: 0.75rem; }
+
+    .notifications-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .notification-item { display: flex; gap: var(--space-md); padding: var(--space-md); background: var(--surface-card); border-radius: var(--radius-md); border: 1px solid var(--color-border); transition: all 0.2s; }
+    .notification-item:hover { border-color: var(--mais-blue); }
+    .notification-item.unread { border-left: 3px solid var(--mais-blue); background: var(--surface-elevated); }
+    .notification-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.25rem; }
+    .notification-icon.success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+    .notification-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+    .notification-icon.info { background: rgba(30, 144, 255, 0.1); color: var(--color-primary); }
+    .notification-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+    .notification-content { flex: 1; }
+    .notification-title { font-weight: 500; margin-bottom: var(--space-xs); }
+    .notification-text { color: var(--color-muted); font-size: 0.875rem; margin-bottom: var(--space-xs); }
+    .notification-time { color: var(--color-muted); font-size: 0.75rem; }
+    .notification-actions { display: flex; gap: var(--space-xs); align-items: flex-start; }
+    .notification-actions .btn { padding: var(--space-xs); min-width: auto; }
+
+    .empty-state { text-align: center; padding: var(--space-xl); }
+    .empty-icon { font-size: 4rem; margin-bottom: var(--space-lg); opacity: 0.5; }
+    .empty-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-sm); }
+    .empty-text { color: var(--color-muted); }
+
+    @media (max-width: 640px) {
+      .notification-header { flex-direction: column; align-items: stretch; }
+      .filter-tabs { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body class="light-theme">
+  <div class="notification-center">
+    <div class="notification-header">
+      <h1 class="header-title">Notificaciones</h1>
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-tab active" role="tab" aria-selected="true">Todas</button>
+        <button class="filter-tab" role="tab" aria-selected="false">No leídas (3)</button>
+        <button class="filter-tab" role="tab" aria-selected="false">Menciones</button>
+      </div>
+    </div>
+
+    <div class="notifications-list">
+      <article class="notification-item unread">
+        <div class="notification-icon success">&#10003;</div>
+        <div class="notification-content">
+          <div class="notification-title">Venta completada</div>
+          <p class="notification-text">Se completó el pedido #2847 por valor de $156.00</p>
+          <span class="notification-time">Hace 5 minutos</span>
+        </div>
+        <div class="notification-actions">
+          <button class="btn btn-ghost btn-sm" aria-label="Marcar como leída">&#10003;</button>
+          <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+        </div>
+      </article>
+
+      <article class="notification-item unread">
+        <div class="notification-icon info">&#128101;</div>
+        <div class="notification-content">
+          <div class="notification-title">Nuevo usuario registrado</div>
+          <p class="notification-text">Juan Pérez completó el registro en la plataforma</p>
+          <span class="notification-time">Hace 15 minutos</span>
+        </div>
+        <div class="notification-actions">
+          <button class="btn btn-ghost btn-sm" aria-label="Marcar como leída">&#10003;</button>
+          <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+        </div>
+      </article>
+
+      <article class="notification-item unread">
+        <div class="notification-icon warning">&#9888;</div>
+        <div class="notification-content">
+          <div class="notification-title">Ticket de soporte abierto</div>
+          <p class="notification-text">Nuevo ticket #4521: Problema con procesamiento de pagos</p>
+          <span class="notification-time">Hace 32 minutos</span>
+        </div>
+        <div class="notification-actions">
+          <button class="btn btn-ghost btn-sm" aria-label="Marcar como leída">&#10003;</button>
+          <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+        </div>
+      </article>
+
+      <article class="notification-item">
+        <div class="notification-icon danger">&#9888;</div>
+        <div class="notification-content">
+          <div class="notification-title">Error en servidor</div>
+          <p class="notification-text">El servidor api-02 reportó alta carga de CPU (95%)</p>
+          <span class="notification-time">Hace 1 hora</span>
+        </div>
+        <div class="notification-actions">
+          <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+        </div>
+      </article>
+
+      <article class="notification-item">
+        <div class="notification-icon success">&#10003;</div>
+        <div class="notification-content">
+          <div class="notification-title">Backup completado</div>
+          <p class="notification-text">El backup diario se completó exitosamente</p>
+          <span class="notification-time">Hace 2 horas</span>
+        </div>
+        <div class="notification-actions">
+          <button class="btn btn-ghost btn-sm" aria-label="Eliminar">&times;</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+      });
+    });
+
+    document.querySelectorAll('.notification-item').forEach(item => {
+      const markBtn = item.querySelector('[aria-label="Marcar como leída"]');
+      if (markBtn) {
+        markBtn.addEventListener('click', () => {
+          item.classList.remove('unread');
+          markBtn.remove();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

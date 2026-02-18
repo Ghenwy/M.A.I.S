@@ -1,0 +1,171 @@
+<!--
+  SNIPPET: Search Bar
+  SOURCE: directory/89-filter-search.html (score 89)
+  CATEGORY: search
+  SIGNATURE: Split Panel with sidebar filters
+  TOKENS: MAIS+ Marketing General Light
+
+  USAGE: Search bar component with icon, accessible input, responsive
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Bar Snippet</title>
+<style>
+/* MAIS+ Design Tokens */
+:root {
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.5rem; --space-8: 3rem;
+  --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --text-sm: 0.875rem; --text-base: 1rem;
+  --color-primary-500: #6DBE45; --color-primary-600: #5DA539;
+  --color-neutral-0: #FFFFFF; --color-neutral-100: #F5F5F5;
+  --color-neutral-200: #E8E8E8; --color-neutral-500: #9E9E9E;
+  --mkt-surface: #FFFFFF; --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121; --mkt-text-mute: #757575;
+  --mkt-cta: #6DBE45;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: var(--space-8); }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Search Bar Component */
+.search-bar {
+  position: relative;
+  max-width: 400px;
+}
+
+.search-bar-icon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mkt-text-mute);
+  pointer-events: none;
+  font-size: var(--text-base);
+}
+
+.search-bar-input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  padding-left: var(--space-8);
+  border: 2px solid var(--mkt-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-base);
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: var(--mkt-surface);
+  color: var(--mkt-text-main);
+}
+
+.search-bar-input:focus {
+  border-color: var(--mkt-cta);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.15);
+}
+
+.search-bar-input::placeholder {
+  color: var(--mkt-text-mute);
+}
+
+/* Variant: Bordered (non-rounded) */
+.search-bar--bordered .search-bar-input {
+  border-radius: var(--radius-md);
+}
+
+/* Variant: Large */
+.search-bar--large .search-bar-input {
+  padding: var(--space-4) var(--space-5);
+  padding-left: var(--space-8);
+  font-size: 1.125rem;
+}
+
+/* Variant: With button */
+.search-bar--with-btn {
+  display: flex;
+  align-items: center;
+}
+
+.search-bar--with-btn .search-bar-input {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  border-right: none;
+}
+
+.search-bar-btn {
+  padding: var(--space-3) var(--space-5);
+  background: var(--mkt-cta);
+  color: var(--color-neutral-0);
+  border: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.search-bar-btn:hover {
+  background: var(--color-primary-600);
+}
+
+/* Screen reader only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
+}
+
+/* Demo styles */
+.demo-container { margin-bottom: var(--space-8); }
+.demo-label { font-weight: 600; margin-bottom: var(--space-2); color: var(--mkt-text-main); }
+</style>
+</head>
+<body>
+
+<!-- Basic Search Bar -->
+<div class="demo-container">
+  <p class="demo-label">Basic Search Bar</p>
+  <div class="search-bar">
+    <span class="search-bar-icon" aria-hidden="true">&#128269;</span>
+    <label for="search-basic" class="visually-hidden">Buscar</label>
+    <input type="search" id="search-basic" class="search-bar-input" placeholder="Buscar productos...">
+  </div>
+</div>
+
+<!-- Bordered Variant -->
+<div class="demo-container">
+  <p class="demo-label">Bordered Variant</p>
+  <div class="search-bar search-bar--bordered">
+    <span class="search-bar-icon" aria-hidden="true">&#128269;</span>
+    <label for="search-bordered" class="visually-hidden">Buscar</label>
+    <input type="search" id="search-bordered" class="search-bar-input" placeholder="Buscar en filtros...">
+  </div>
+</div>
+
+<!-- Large Variant with Button -->
+<div class="demo-container">
+  <p class="demo-label">Large with Button</p>
+  <div class="search-bar search-bar--large search-bar--with-btn">
+    <span class="search-bar-icon" aria-hidden="true">&#128269;</span>
+    <label for="search-large" class="visually-hidden">Buscar</label>
+    <input type="search" id="search-large" class="search-bar-input" placeholder="Que estas buscando?">
+    <button type="submit" class="search-bar-btn">Buscar</button>
+  </div>
+</div>
+
+</body>
+</html>

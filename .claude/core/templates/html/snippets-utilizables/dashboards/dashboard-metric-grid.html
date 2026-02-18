@@ -1,0 +1,243 @@
+<!--
+  SNIPPET: Dashboard Metric Grid
+  SOURCE: dashboards/100-product-analytics.html
+  CATEGORY: dashboards
+  SIGNATURE: Grid layout for multiple metric cards
+
+  USAGE: Dashboard main metrics area
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Metric Grid Snippet</title>
+<style>
+/* MAIS+ Product UI Tokens */
+:root {
+  --mais-blue: #1E90FF;
+  --mais-green: #32CD32;
+  --mais-lime: #7FFF00;
+  --mais-navy: #0B0B45;
+  --mais-red: #DC2626;
+  --neutral-0: #FFFFFF;
+  --neutral-100: #F5F5F5;
+  --neutral-500: #9E9E9E;
+  --neutral-700: #616161;
+  --neutral-900: #212121;
+  --bg-base: #F7FBFF;
+  --bg-primary: #FFFFFF;
+  --border-subtle: #E2E8F0;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-2xl: 1.5rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: var(--space-xl); background: var(--bg-base); }
+:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+
+/* Metric Grid */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-lg);
+}
+
+/* Metric Card */
+.metric-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  transition: box-shadow 0.2s;
+}
+
+.metric-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Metric Header */
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+}
+
+.metric-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.metric-icon--blue { background: rgba(30, 144, 255, 0.1); color: var(--mais-blue); }
+.metric-icon--green { background: rgba(50, 205, 50, 0.1); color: var(--mais-green); }
+.metric-icon--navy { background: rgba(11, 11, 69, 0.1); color: var(--mais-navy); }
+.metric-icon--lime { background: rgba(127, 255, 0, 0.1); color: #5DA539; }
+
+.metric-menu {
+  background: none;
+  border: none;
+  color: var(--neutral-500);
+  cursor: pointer;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+}
+
+.metric-menu:hover {
+  background: var(--neutral-100);
+}
+
+/* Metric Content */
+.metric-label {
+  font-size: var(--text-sm);
+  color: var(--neutral-700);
+  margin-bottom: var(--space-sm);
+}
+
+.metric-value {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin-bottom: var(--space-sm);
+}
+
+/* Metric Trend */
+.metric-trend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-xs);
+}
+
+.trend-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.trend-badge--up {
+  background: rgba(50, 205, 50, 0.1);
+  color: var(--mais-green);
+}
+
+.trend-badge--down {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--mais-red);
+}
+
+.trend-period {
+  color: var(--neutral-500);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="metric-grid">
+  <!-- Metric 1 -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <div class="metric-icon metric-icon--blue">
+        <span aria-hidden="true">U</span>
+      </div>
+      <button class="metric-menu" aria-label="Mas opciones">
+        <span aria-hidden="true">&#8942;</span>
+      </button>
+    </div>
+    <p class="metric-label">Usuarios Activos</p>
+    <p class="metric-value">12,847</p>
+    <div class="metric-trend">
+      <span class="trend-badge trend-badge--up">
+        <span>&#9650;</span> 12.5%
+      </span>
+      <span class="trend-period">vs. mes anterior</span>
+    </div>
+  </div>
+
+  <!-- Metric 2 -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <div class="metric-icon metric-icon--green">
+        <span aria-hidden="true">$</span>
+      </div>
+      <button class="metric-menu" aria-label="Mas opciones">
+        <span aria-hidden="true">&#8942;</span>
+      </button>
+    </div>
+    <p class="metric-label">Revenue</p>
+    <p class="metric-value">$45,234</p>
+    <div class="metric-trend">
+      <span class="trend-badge trend-badge--up">
+        <span>&#9650;</span> 8.3%
+      </span>
+      <span class="trend-period">vs. mes anterior</span>
+    </div>
+  </div>
+
+  <!-- Metric 3 -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <div class="metric-icon metric-icon--navy">
+        <span aria-hidden="true">S</span>
+      </div>
+      <button class="metric-menu" aria-label="Mas opciones">
+        <span aria-hidden="true">&#8942;</span>
+      </button>
+    </div>
+    <p class="metric-label">Sesiones</p>
+    <p class="metric-value">89,432</p>
+    <div class="metric-trend">
+      <span class="trend-badge trend-badge--down">
+        <span>&#9660;</span> 2.1%
+      </span>
+      <span class="trend-period">vs. mes anterior</span>
+    </div>
+  </div>
+
+  <!-- Metric 4 -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <div class="metric-icon metric-icon--lime">
+        <span aria-hidden="true">C</span>
+      </div>
+      <button class="metric-menu" aria-label="Mas opciones">
+        <span aria-hidden="true">&#8942;</span>
+      </button>
+    </div>
+    <p class="metric-label">Conversion Rate</p>
+    <p class="metric-value">3.24%</p>
+    <div class="metric-trend">
+      <span class="trend-badge trend-badge--up">
+        <span>&#9650;</span> 0.8%
+      </span>
+      <span class="trend-period">vs. mes anterior</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

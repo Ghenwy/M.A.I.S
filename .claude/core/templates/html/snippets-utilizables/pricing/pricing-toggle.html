@@ -1,0 +1,130 @@
+<!--
+MAIS+ Snippet: Billing Toggle (Monthly/Annual)
+Source: 100-pricing-tiers.html
+Score: 100
+Category: pricing
+Domain: marketing
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing Toggle - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --space-sm: 8px;
+    --space-md: 16px;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+    --text-sm: 0.875rem;
+    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --primary-100: #E8F5E0;
+    --primary-500: #6DBE45;
+    --primary-700: #4E9D2D;
+    --secondary-500: #0E76BC;
+    --mkt-surface: #FFFFFF;
+    --mkt-text-mute: #757575;
+    --neutral-0: #FFFFFF;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--primary-100);
+    color: #212121;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-md);
+  }
+
+  /* Billing Toggle */
+  .billing-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-md);
+    background: var(--mkt-surface);
+    padding: var(--space-sm);
+    border-radius: 50px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .billing-toggle label {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--mkt-text-mute);
+    transition: all 0.2s;
+    font-size: var(--text-sm);
+  }
+
+  .billing-toggle input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .billing-toggle input[type="radio"]:checked + label {
+    background: var(--primary-500);
+    color: var(--neutral-0);
+  }
+
+  .billing-toggle input[type="radio"]:focus-visible + label {
+    outline: 2px solid var(--secondary-500);
+    outline-offset: 2px;
+  }
+
+  .save-badge {
+    background: var(--primary-100);
+    color: var(--primary-700);
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .billing-toggle {
+      flex-direction: column;
+      border-radius: var(--radius-md);
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Billing Toggle -->
+  <form class="billing-toggle" role="group" aria-label="Seleccionar periodo de facturacion">
+    <input type="radio" id="monthly" name="billing" value="monthly" checked>
+    <label for="monthly">Mensual</label>
+
+    <input type="radio" id="annual" name="billing" value="annual">
+    <label for="annual">
+      Anual
+      <span class="save-badge">Ahorra 20%</span>
+    </label>
+  </form>
+
+  <script>
+    // Optional: Simple toggle interaction
+    const form = document.querySelector('.billing-toggle');
+    form.addEventListener('change', (e) => {
+      const value = e.target.value;
+      console.log('Billing period changed to:', value);
+      // Here you would update prices dynamically
+    });
+  </script>
+</body>
+</html>

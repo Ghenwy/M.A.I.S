@@ -1,0 +1,377 @@
+<!--
+  SNIPPET: Search Results
+  SOURCE: directory/89-filter-search.html (score 89)
+  CATEGORY: search
+  SIGNATURE: Grid results with cards, loading skeleton, empty state
+
+  USAGE: Search results display with sorting and pagination
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Results Snippet</title>
+<style>
+/* MAIS+ Design Tokens */
+:root {
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.5rem; --space-10: 4rem;
+  --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem;
+  --text-xl: 1.25rem;
+  --color-primary-500: #6DBE45; --color-primary-600: #5DA539;
+  --color-neutral-0: #FFFFFF; --color-neutral-50: #FAFAFA;
+  --color-neutral-100: #F5F5F5; --color-neutral-200: #E8E8E8;
+  --color-neutral-500: #9E9E9E; --color-neutral-700: #616161;
+  --mkt-surface: #FFFFFF; --mkt-surface-soft: #F5F5F5;
+  --mkt-border: #E8E8E8; --mkt-text-main: #212121;
+  --mkt-text-mute: #757575; --mkt-cta: #6DBE45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: var(--space-5); }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Results Container */
+.results-area {
+  padding: var(--space-5);
+  max-width: 1000px;
+}
+
+/* Results Header */
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.results-count {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+}
+
+.results-count strong {
+  color: var(--mkt-text-main);
+}
+
+.results-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.results-sort label {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+}
+
+.results-sort select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  background: var(--mkt-surface);
+  cursor: pointer;
+}
+
+/* Results Grid */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+/* Result Card */
+.result-card {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.result-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.result-card:focus-within {
+  box-shadow: 0 0 0 2px var(--mkt-cta);
+}
+
+.result-image {
+  width: 100%;
+  height: 160px;
+  background: linear-gradient(135deg, var(--color-neutral-100) 0%, var(--color-neutral-50) 100%);
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mkt-text-mute);
+}
+
+.result-content {
+  padding: var(--space-4);
+}
+
+.result-title {
+  font-weight: 600;
+  font-size: var(--text-base);
+  margin-bottom: var(--space-2);
+  color: var(--mkt-text-main);
+}
+
+.result-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.result-title a:hover {
+  color: var(--mkt-cta);
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+  margin-bottom: var(--space-2);
+}
+
+.result-rating {
+  color: #F59E0B;
+}
+
+.result-price {
+  color: var(--mkt-cta);
+  font-weight: 600;
+}
+
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.result-tag {
+  padding: var(--space-1) var(--space-2);
+  background: var(--mkt-surface-soft);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--color-neutral-700);
+}
+
+.result-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.btn-sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--mkt-border);
+  background: var(--mkt-surface);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-sm:hover {
+  border-color: var(--mkt-cta);
+  color: var(--mkt-cta);
+}
+
+.btn-sm.btn-primary {
+  background: var(--mkt-cta);
+  border-color: var(--mkt-cta);
+  color: var(--color-neutral-0);
+}
+
+.btn-sm.btn-primary:hover {
+  background: var(--color-primary-600);
+}
+
+/* Loading Skeleton */
+.loading-skeleton {
+  background: linear-gradient(90deg, var(--mkt-surface-soft) 25%, var(--color-neutral-50) 50%, var(--mkt-surface-soft) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeleton-image { height: 160px; }
+.skeleton-content { padding: var(--space-4); }
+.skeleton-title { height: 20px; width: 70%; margin-bottom: var(--space-2); }
+.skeleton-text { height: 14px; width: 90%; margin-bottom: var(--space-2); }
+.skeleton-meta { height: 14px; width: 50%; }
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: var(--space-10);
+  background: var(--mkt-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--mkt-border);
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: var(--space-4);
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+  color: var(--mkt-text-main);
+}
+
+.empty-text {
+  color: var(--mkt-text-mute);
+  margin-bottom: var(--space-5);
+}
+
+.empty-suggestions {
+  text-align: left;
+  max-width: 300px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.empty-suggestions li {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  padding-left: var(--space-4);
+  position: relative;
+}
+
+.empty-suggestions li::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  color: var(--mkt-cta);
+}
+</style>
+</head>
+<body>
+
+<div class="results-area">
+  <!-- Results Header -->
+  <div class="results-header">
+    <p class="results-count">Mostrando <strong>1-12</strong> de <strong>234</strong> resultados</p>
+    <div class="results-sort">
+      <label for="sort-by">Ordenar por:</label>
+      <select id="sort-by">
+        <option value="relevance">Mas relevantes</option>
+        <option value="rating">Mejor valorados</option>
+        <option value="price-low">Precio: menor a mayor</option>
+        <option value="price-high">Precio: mayor a menor</option>
+        <option value="distance">Mas cercanos</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  <div class="results-grid">
+    <!-- Result Card 1 -->
+    <article class="result-card">
+      <div class="result-image" aria-hidden="true">IMG</div>
+      <div class="result-content">
+        <h3 class="result-title"><a href="#">Restaurante La Tasca</a></h3>
+        <div class="result-meta">
+          <span class="result-rating">&#9733; 4.5</span>
+          <span>Espanola</span>
+          <span>1.2 km</span>
+        </div>
+        <div class="result-tags">
+          <span class="result-tag">Reservas</span>
+          <span class="result-tag">Terraza</span>
+          <span class="result-tag">Parking</span>
+        </div>
+        <div class="result-meta">
+          <span class="result-price">15-30 EUR</span>
+        </div>
+        <div class="result-actions">
+          <button class="btn-sm btn-primary">Ver</button>
+          <button class="btn-sm">Guardar</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Result Card 2 -->
+    <article class="result-card">
+      <div class="result-image" aria-hidden="true">IMG</div>
+      <div class="result-content">
+        <h3 class="result-title"><a href="#">Hotel Boutique Central</a></h3>
+        <div class="result-meta">
+          <span class="result-rating">&#9733; 4.8</span>
+          <span>Hotel</span>
+          <span>0.8 km</span>
+        </div>
+        <div class="result-tags">
+          <span class="result-tag">WiFi</span>
+          <span class="result-tag">Piscina</span>
+          <span class="result-tag">Spa</span>
+        </div>
+        <div class="result-meta">
+          <span class="result-price">80-150 EUR/noche</span>
+        </div>
+        <div class="result-actions">
+          <button class="btn-sm btn-primary">Ver</button>
+          <button class="btn-sm">Guardar</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Loading Skeleton -->
+    <article class="skeleton-card" aria-hidden="true">
+      <div class="skeleton-image loading-skeleton"></div>
+      <div class="skeleton-content">
+        <div class="skeleton-title loading-skeleton"></div>
+        <div class="skeleton-meta loading-skeleton"></div>
+        <div class="skeleton-text loading-skeleton"></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Empty State (hidden by default) -->
+  <div class="empty-state" style="display: none;" role="status">
+    <div class="empty-icon" aria-hidden="true">&#128269;</div>
+    <h3 class="empty-title">No se encontraron resultados</h3>
+    <p class="empty-text">Intenta ajustar los filtros o buscar con otros terminos.</p>
+    <ul class="empty-suggestions">
+      <li>Revisa la ortografia</li>
+      <li>Usa terminos mas generales</li>
+      <li>Elimina algunos filtros</li>
+      <li>Amplia el area de busqueda</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

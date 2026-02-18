@@ -1,0 +1,293 @@
+<!--
+  SNIPPET: Filter Panel
+  SOURCE: directory/89-filter-search.html (score 89)
+  CATEGORY: search
+  SIGNATURE: Sidebar filters with checkboxes, range slider, tag pills
+
+  USAGE: Sidebar filter panel for search/directory pages
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Filter Panel Snippet</title>
+<style>
+/* MAIS+ Design Tokens */
+:root {
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem;
+  --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-lg: 1.125rem;
+  --color-primary-500: #6DBE45; --color-primary-600: #5DA539;
+  --color-neutral-0: #FFFFFF; --color-neutral-50: #FAFAFA;
+  --color-neutral-200: #E8E8E8; --color-neutral-500: #9E9E9E;
+  --mkt-bg-alt: #FAFAFA; --mkt-surface: #FFFFFF;
+  --mkt-border: #E8E8E8; --mkt-text-main: #212121;
+  --mkt-text-mute: #757575; --mkt-cta: #6DBE45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: var(--space-6); background: var(--mkt-bg-alt); }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Filter Panel Component */
+.filters-panel {
+  background: var(--mkt-bg-alt);
+  border-right: 1px solid var(--mkt-border);
+  padding: var(--space-5);
+  width: 280px;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.filters-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+}
+
+.filters-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--mkt-text-main);
+}
+
+.filters-clear {
+  color: var(--mkt-cta);
+  font-size: var(--text-sm);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-1);
+}
+
+.filters-clear:hover {
+  text-decoration: underline;
+}
+
+/* Filter Group */
+.filter-group {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--mkt-border);
+}
+
+.filter-group:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.filter-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--mkt-text-main);
+}
+
+/* Checkbox Options */
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  color: var(--mkt-text-main);
+}
+
+.filter-option input[type="checkbox"],
+.filter-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--mkt-cta);
+  cursor: pointer;
+}
+
+.filter-count {
+  color: var(--mkt-text-mute);
+  font-size: var(--text-xs);
+  margin-left: auto;
+}
+
+/* Range Slider */
+.range-slider {
+  width: 100%;
+  accent-color: var(--mkt-cta);
+  margin: var(--space-2) 0;
+}
+
+.range-values {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--mkt-text-mute);
+}
+
+/* Tag Pills */
+.filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-tag {
+  padding: var(--space-1) var(--space-3);
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--mkt-text-main);
+}
+
+.filter-tag:hover,
+.filter-tag.active {
+  border-color: var(--mkt-cta);
+  background: rgba(109, 190, 69, 0.1);
+  color: var(--mkt-cta);
+}
+
+/* Active Filters Display */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: rgba(109, 190, 69, 0.15);
+  color: var(--color-primary-600);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+}
+
+.active-filter button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+  margin-left: var(--space-1);
+}
+
+.active-filter button:hover {
+  opacity: 0.7;
+}
+</style>
+</head>
+<body>
+
+<div class="filters-panel" role="region" aria-label="Filtros de busqueda">
+  <div class="filters-header">
+    <h2 class="filters-title">Filtros</h2>
+    <button class="filters-clear" type="button">Limpiar todo</button>
+  </div>
+
+  <!-- Active Filters -->
+  <div class="active-filters" aria-live="polite">
+    <span class="active-filter">
+      Restaurantes
+      <button type="button" aria-label="Eliminar filtro Restaurantes">&times;</button>
+    </span>
+    <span class="active-filter">
+      3+ estrellas
+      <button type="button" aria-label="Eliminar filtro 3+ estrellas">&times;</button>
+    </span>
+  </div>
+
+  <!-- Category Filter -->
+  <div class="filter-group">
+    <span class="filter-label">Categoria</span>
+    <div class="filter-options">
+      <label class="filter-option">
+        <input type="checkbox" checked>
+        Restaurantes
+        <span class="filter-count">(234)</span>
+      </label>
+      <label class="filter-option">
+        <input type="checkbox">
+        Hoteles
+        <span class="filter-count">(156)</span>
+      </label>
+      <label class="filter-option">
+        <input type="checkbox">
+        Servicios Prof.
+        <span class="filter-count">(89)</span>
+      </label>
+      <label class="filter-option">
+        <input type="checkbox">
+        Tiendas
+        <span class="filter-count">(312)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Price Range Filter -->
+  <div class="filter-group">
+    <label class="filter-label" for="price-range">Rango de Precio</label>
+    <input type="range" id="price-range" min="0" max="100" value="50" class="range-slider">
+    <div class="range-values">
+      <span>0 EUR</span>
+      <span>100+ EUR</span>
+    </div>
+  </div>
+
+  <!-- Rating Filter (Tag Pills) -->
+  <div class="filter-group">
+    <span class="filter-label">Valoracion Minima</span>
+    <div class="filter-tags" role="group" aria-label="Seleccionar valoracion minima">
+      <span class="filter-tag" tabindex="0" role="button">Cualquiera</span>
+      <span class="filter-tag active" tabindex="0" role="button" aria-pressed="true">3+</span>
+      <span class="filter-tag" tabindex="0" role="button">4+</span>
+      <span class="filter-tag" tabindex="0" role="button">4.5+</span>
+    </div>
+  </div>
+
+  <!-- Distance Filter (Radio) -->
+  <div class="filter-group">
+    <span class="filter-label">Distancia</span>
+    <div class="filter-options">
+      <label class="filter-option">
+        <input type="radio" name="distance" checked>
+        Menos de 1 km
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="distance">
+        Menos de 5 km
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="distance">
+        Menos de 10 km
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="distance">
+        Cualquier distancia
+      </label>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

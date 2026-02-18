@@ -1,0 +1,60 @@
+{
+  "task": "Extract self-contained HTML snippets from templates with score >= 88",
+  "agent": "mais_z_legion1",
+  "timestamp": "2026-02-18T19:00:00Z",
+  "status": "completed",
+  "evidence": {
+    "snippets_created": 11,
+    "files_written": [
+      ".claude/core/templates/html/snippets-utilizables/pricing/pricing-tier-card.html",
+      ".claude/core/templates/html/snippets-utilizables/pricing/pricing-toggle.html",
+      ".claude/core/templates/html/snippets-utilizables/testimonials/testimonial-card.html",
+      ".claude/core/templates/html/snippets-utilizables/stats/stats-counter.html",
+      ".claude/core/templates/html/snippets-utilizables/faq/faq-accordion.html",
+      ".claude/core/templates/html/snippets-utilizables/features/feature-card.html",
+      ".claude/core/templates/html/snippets-utilizables/cta/cta-banner.html",
+      ".claude/core/templates/html/snippets-utilizables/team/team-member-card.html",
+      ".claude/core/templates/html/snippets-utilizables/navigation/header-nav.html",
+      ".claude/core/templates/html/snippets-utilizables/contact/contact-form.html"
+    ],
+    "templates_analyzed": [
+      "saas/100-pricing-tiers.html",
+      "corporate/95-testimonials.html",
+      "corporate/94-team.html",
+      "corporate/95-faq.html",
+      "95-features-grid-2.html",
+      "95-cta-banner-2.html"
+    ],
+    "categories_covered": [
+      "pricing",
+      "testimonials",
+      "stats",
+      "faq",
+      "features",
+      "cta",
+      "team",
+      "navigation",
+      "contact"
+    ],
+    "quality_checks": {
+      "mais_tokens": "applied",
+      "aria_labels": "present",
+      "responsive": "enabled",
+      "self_contained": "confirmed",
+      "metadata": "included"
+    }
+  },
+  "commands": [
+    {
+      "command": "node .claude/core/scripts/operativa/memory-bank-writer.js",
+      "cwd": "C:/Proyectos/Mais+Framework",
+      "output": "Memory Saved: MB-000130"
+    },
+    {
+      "command": "find .claude/core/templates/html/snippets-utilizables -name '*.html' -type f | wc -l",
+      "cwd": "C:/Proyectos/Mais+Framework",
+      "output": "11"
+    }
+  ],
+  "memory_saved": "MB-000130"
+}

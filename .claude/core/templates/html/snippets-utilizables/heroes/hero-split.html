@@ -1,0 +1,248 @@
+<!--
+  SNIPPET: Hero Split
+  SOURCE: portfolio/95-portfolio-home.html
+  CATEGORY: heroes
+  SIGNATURE: Two-column layout with content and visual/avatar
+
+  USAGE: Portfolio/landing hero sections with image on right
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Split Snippet</title>
+<style>
+/* MAIS+ Marketing Tokens */
+:root {
+  --primary-100: #E8F5E0;
+  --primary-500: #6DBE45;
+  --primary-600: #5DA539;
+  --secondary-100: #E6F3FA;
+  --secondary-500: #0E76BC;
+  --neutral-0: #FFFFFF;
+  --neutral-50: #FAFAFA;
+  --neutral-200: #E8E8E8;
+  --neutral-600: #757575;
+  --neutral-800: #424242;
+  --neutral-900: #212121;
+  --mkt-cta: #6DBE45;
+  --mkt-cta-hover: #5DA539;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-3xl: 4rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-5xl: 3.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; line-height: 1.6; }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Hero Section */
+.hero {
+  background: linear-gradient(135deg, var(--neutral-0) 0%, var(--secondary-100) 50%, var(--primary-100) 100%);
+  padding: var(--space-3xl) var(--space-lg);
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+}
+
+.hero-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3xl);
+  align-items: center;
+}
+
+/* Hero Text */
+.hero-text h1 {
+  font-size: var(--text-5xl);
+  margin-bottom: var(--space-lg);
+  line-height: 1.1;
+  font-family: 'Clash Display', 'DM Sans', sans-serif;
+  font-weight: 700;
+  color: var(--neutral-900);
+}
+
+.hero-text h1 span {
+  color: var(--mkt-cta);
+}
+
+.hero-tagline {
+  font-size: var(--text-xl);
+  color: var(--neutral-800);
+  margin-bottom: var(--space-xl);
+}
+
+.hero-description {
+  font-size: var(--text-lg);
+  color: var(--neutral-600);
+  margin-bottom: var(--space-xl);
+  max-width: 500px;
+}
+
+/* Hero CTA */
+.hero-cta {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+}
+
+.btn-primary:hover {
+  background: var(--mkt-cta-hover);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--mkt-cta);
+  border: 2px solid var(--mkt-cta);
+}
+
+.btn-secondary:hover {
+  background: var(--primary-100);
+}
+
+/* Hero Visual */
+.hero-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-avatar {
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, var(--mkt-cta) 0%, var(--secondary-500) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-avatar-placeholder {
+  font-size: 8rem;
+  color: var(--neutral-0);
+  font-weight: 700;
+}
+
+/* Floating Badges */
+.floating-badges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.badge {
+  position: absolute;
+  background: var(--neutral-0);
+  padding: 0.5rem var(--space-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+
+.badge-1 { top: 10%; left: -10%; }
+.badge-2 { top: 20%; right: -5%; }
+.badge-3 { bottom: 20%; left: -5%; }
+.badge-4 { bottom: 10%; right: -10%; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero-content {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero-text h1 {
+    font-size: 2rem;
+  }
+
+  .hero-cta {
+    justify-content: center;
+  }
+
+  .hero-visual {
+    order: -1;
+  }
+
+  .hero-avatar {
+    width: 280px;
+    height: 280px;
+  }
+
+  .hero-avatar-placeholder {
+    font-size: 5rem;
+  }
+
+  .floating-badges {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1 id="hero-title">Hola, soy <span>Alex Rivera</span></h1>
+      <p class="hero-tagline">Desarrollador Full-Stack y Disenador UX</p>
+      <p class="hero-description">Creo experiencias digitales que combinan diseno intuitivo con codigo robusto. Especializado en React, Node.js y soluciones cloud.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary">Ver proyectos</a>
+        <a href="#" class="btn btn-secondary">Contactar</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-avatar" aria-hidden="true">
+        <span class="hero-avatar-placeholder">AR</span>
+      </div>
+      <div class="floating-badges">
+        <span class="badge badge-1">React Expert</span>
+        <span class="badge badge-2">5+ anos exp.</span>
+        <span class="badge badge-3">UX Certified</span>
+        <span class="badge badge-4">Cloud AWS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "id": "ESC-MLSBHJFY",
+  "timestamp": "2026-02-18T17:39:46.222Z",
+  "agent": "test_agent",
+  "reason": "ascii-violation",
+  "severity": "LOW",
+  "details": [
+    "test-detail"
+  ],
+  "framework_version": "9.9.1",
+  "environment": {
+    "platform": "win32",
+    "cwd": "C:\\Proyectos\\Mais+Framework"
+  },
+  "acknowledged": false,
+  "resolved_at": null
+}

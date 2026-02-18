@@ -643,9 +643,10 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     };
 
     // Check for duplicates (by details hash)
+    // Support both 'details' (new format) and 'pattern' (legacy format)
     const detailsHash = sha256(sanitizeField(details));
     const isDuplicate = targetArray.some(p =>
-        sha256(p.details) === detailsHash
+        sha256(p.details || p.pattern || '') === detailsHash
     );
 
     if (isDuplicate) {
