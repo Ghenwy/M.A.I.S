@@ -18,6 +18,48 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
+// Project root detection
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..');
+const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
+
+/**
+ * Initialize memory files from templates if they don't exist
+ * This ensures CI environments have valid memory files for tests
+ */
+function ensureMemoryFiles() {
+  const memoryFiles = [
+    { name: 'agentMemory.json', template: 'agentMemory.template.json' },
+    { name: 'maisMemory.json', template: 'maisMemory.template.json' },
+    { name: 'frameworkMemory.json', template: 'frameworkMemory.template.json' }
+  ];
+
+  // Ensure Memory directory exists
+  if (!fs.existsSync(MEMORY_DIR)) {
+    fs.mkdirSync(MEMORY_DIR, { recursive: true });
+  }
+
+  for (const file of memoryFiles) {
+    const targetPath = path.join(MEMORY_DIR, file.name);
+    const templatePath = path.join(MEMORY_DIR, file.template);
+
+    // If target doesn't exist but template does, copy it
+    if (!fs.existsSync(targetPath) && fs.existsSync(templatePath)) {
+      try {
+        fs.copyFileSync(templatePath, targetPath);
+        // Only log in verbose mode or CI
+        if (process.env.CI || process.env.MAIS_VERBOSE) {
+          console.log(`[INIT] Created ${file.name} from template`);
+        }
+      } catch (e) {
+        // Ignore errors - tests will handle missing files appropriately
+      }
+    }
+  }
+}
+
+// Initialize memory files before running tests
+ensureMemoryFiles();
+
 // Import HTML report generator
 let generateHTMLReport, parseTestOutput;
 try {

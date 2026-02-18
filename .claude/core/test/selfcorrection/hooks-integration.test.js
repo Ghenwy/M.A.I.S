@@ -23,14 +23,24 @@ const colors = {
   cyan: '\x1b[36m'
 };
 
-let passed = 0, failed = 0, warnings = 0;
+let passed = 0, failed = 0, warnings = 0, skipped = 0;
 function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
 function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
 function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+function skip(msg) { skipped++; console.log(`${colors.yellow}[SKIP]${colors.reset} ${msg}`); }
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SETTINGS_PATH = path.join(PROJECT_ROOT, '.claude/settings.local.json');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
+
+// Detect CI environment
+const isCI = process.env.CI === 'true' ||
+             process.env.GITHUB_ACTIONS === 'true' ||
+             process.env.GITLAB_CI === 'true';
+
+if (isCI) {
+  console.log(`${colors.yellow}[CI MODE] Running in CI environment${colors.reset}`);
+}
 
 console.log(colors.cyan + '\n========================================');
 console.log('  HOOKS INTEGRATION - Test Suite');
@@ -39,7 +49,10 @@ console.log('========================================' + colors.reset);
 
 // Test 1: settings.local.json exists and is valid JSON
 console.log('\n[TEST 1] Settings File Structure');
-if (fs.existsSync(SETTINGS_PATH)) {
+let settingsExists = fs.existsSync(SETTINGS_PATH);
+let skipHooksTests = false;
+
+if (settingsExists) {
   pass('settings.local.json exists');
 
   try {
@@ -56,7 +69,14 @@ if (fs.existsSync(SETTINGS_PATH)) {
     fail('settings.local.json is not valid JSON');
   }
 } else {
-  fail('settings.local.json not found');
+  // In CI, settings.local.json is in .gitignore (contains credentials)
+  // Skip hooks tests instead of failing
+  if (isCI) {
+    skip('settings.local.json not found (expected in CI - file is in .gitignore)');
+    skipHooksTests = true;
+  } else {
+    fail('settings.local.json not found');
+  }
 }
 
 // Load settings for further tests
@@ -69,7 +89,9 @@ try {
 
 // Test 2: PreCompact hooks configuration
 console.log('\n[TEST 2] PreCompact Hooks');
-if (settings.hooks && settings.hooks.PreCompact) {
+if (skipHooksTests) {
+  skip('PreCompact hooks tests skipped (no settings file in CI)');
+} else if (settings.hooks && settings.hooks.PreCompact) {
   const preCompactHooks = settings.hooks.PreCompact;
 
   if (Array.isArray(preCompactHooks) && preCompactHooks.length > 0) {
@@ -128,7 +150,9 @@ if (settings.hooks && settings.hooks.PreCompact) {
 
 // Test 3: SessionEnd hooks configuration
 console.log('\n[TEST 3] SessionEnd Hooks');
-if (settings.hooks && settings.hooks.SessionEnd) {
+if (skipHooksTests) {
+  skip('SessionEnd hooks tests skipped (no settings file in CI)');
+} else if (settings.hooks && settings.hooks.SessionEnd) {
   const sessionEndHooks = settings.hooks.SessionEnd;
 
   if (Array.isArray(sessionEndHooks) && sessionEndHooks.length > 0) {
@@ -406,10 +430,17 @@ console.log('  HOOKS INTEGRATION TEST SUMMARY');
 console.log('========================================');
 console.log(`  Passed:   ${passed}`);
 console.log(`  Failed:   ${failed}`);
+console.log(`  Skipped:  ${skipped}`);
 console.log(`  Warnings: ${warnings}`);
 
+// In CI, if only skips occurred (no settings file), that's OK
+// In local, all tests should pass
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All hooks integration tests passed!' + colors.reset);
+  if (skipped > 0 && isCI) {
+    console.log(colors.yellow + '\n[SUCCESS - CI] All executable tests passed (some skipped due to missing settings)' + colors.reset);
+  } else {
+    console.log(colors.green + '\n[SUCCESS] All hooks integration tests passed!' + colors.reset);
+  }
   process.exit(0);
 } else {
   console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
