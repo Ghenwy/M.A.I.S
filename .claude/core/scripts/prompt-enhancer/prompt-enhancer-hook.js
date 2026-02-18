@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const PromptEnhancer = require('./index');
 const { shouldEvaluateForEnhancement } = require('./intent-filter');
+const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
 
 // Configuration
 const CONFIG = {
@@ -83,12 +84,42 @@ function formatOutput(result) {
   }
 
   if (result.action === 'suggest' && result.needsConfirmation) {
-    // Output suggestion for user to accept/reject
-    console.log(`\n[MAIS-PROMPTS] Enhancement suggested for this prompt:`);
+    const confidence = result.confidence;
+    const isCI = isCIEvironment();
+    const missingInfo = detectMissingCriticalInfo(result.original || '', result.analysis || {});
+
+    // Skip if confidence too low (< 75%)
+    if (confidence < 0.75) {
+      if (CONFIG.debug) {
+        console.error(`[PromptEnhancer] Confidence ${confidence} below 75% - skipping`);
+      }
+      process.exit(0);
+    }
+
+    // Determine ACTION instruction based on confidence thresholds
+    let actionInstruction;
+    if (confidence >= 0.95) {
+      actionInstruction = 'APPLY - Incorporate MAIS-PROMPTS structure immediately';
+    } else if (confidence >= 0.80) {
+      actionInstruction = 'CONSIDER_FAVORABLE - Consider incorporating MAIS-PROMPTS structure';
+    } else {
+      actionInstruction = 'CONSIDER_QUICK - Briefly consider structure, minimal effort';
+    }
+
+    // Adjust for missing critical info
+    const missingInfoInstruction = getMissingInfoInstruction(missingInfo, isCI);
+
+    // Output suggestion with ACTION instruction
+    console.log(`\n[MAIS-PROMPTS] Enhancement analysis:`);
     console.log(`  Mode: ${result.mode.toUpperCase()}`);
     console.log(`  Task: ${result.taskType}`);
-    console.log(`  Confidence: ${(result.confidence * 100).toFixed(0)}%`);
-    console.log(`\n  To enhance: set MAIS_PROMPT_ENHANCER_MODE=auto or use /enhance command`);
+    console.log(`  Confidence: ${confidence.toFixed(2)}`);
+    console.log(`  Environment: ${isCI ? 'CI/CD' : 'interactive'}`);
+    if (missingInfo.length > 0) {
+      console.log(`  Missing: [${missingInfo.join(', ')}]`);
+      console.log(`  → ${missingInfoInstruction}`);
+    }
+    console.log(`  → ${actionInstruction}`);
     console.log('');
 
     // Exit without modifying - user's original prompt proceeds

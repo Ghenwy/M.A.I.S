@@ -1,0 +1,11 @@
+﻿2026-02-18T15:33:35.4294621Z ##[group]Run npm install
+2026-02-18T15:33:35.4295268Z [36;1mnpm install[0m
+2026-02-18T15:33:35.4341229Z shell: /usr/bin/bash -e {0}
+2026-02-18T15:33:35.4341754Z ##[endgroup]
+2026-02-18T15:33:37.2927090Z 
+2026-02-18T15:33:37.2952897Z added 10 packages, and audited 11 packages in 2s
+2026-02-18T15:33:37.2953665Z 
+2026-02-18T15:33:37.2954045Z 4 packages are looking for funding
+2026-02-18T15:33:37.2954615Z   run `npm fund` for details
+2026-02-18T15:33:37.2955016Z 
+2026-02-18T15:33:37.2955245Z found 0 vulnerabilities

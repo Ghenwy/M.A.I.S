@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-18 15:05 UTC                                                                    Total Commits: 89  
+|  Generated: 2026-02-18 17:09 UTC                                                                    Total Commits: 90  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 89 commits | 32 features | 4 fixes | Last: 18 feb 2026
+[R] 90 commits | 33 features | 4 fixes | Last: 18 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    89 commits  (12.7/day)
-|     Last 30d:   89 commits  (3.0/day)
-|     Last 90d:   89 commits  (1.0/day)
+|     Last 7d:    90 commits  (12.9/day)
+|     Last 30d:   90 commits  (3.0/day)
+|     Last 90d:   90 commits  (1.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (32)
+|   [*] NEW (33)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -60,6 +60,7 @@
 |   [38a541de] 17/02 - feat(prompt-enhancer): add hook integration and /enhance command
 |   [f5a6e419] 17/02 - feat(context): implement RESEARCH-04 C1/C2/C3 - Context & Knowledge System
 |   [20136598] 17/02 - feat(research-04): complete C1/C2/C3 implementation with skill and automation
+|   [786a4fb7] 18/02 - feat: Add new templates and enhance testing framework
 |
 |   [!] FIX (4)
 |   ------------------------------------------------------------------------
@@ -139,7 +140,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 146/1000
+|                                   Auto-generated from git log | Lines: 147/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

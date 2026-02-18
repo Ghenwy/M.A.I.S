@@ -1,0 +1,11 @@
+﻿2026-02-18T15:33:41.1192027Z ##[group]Run actions/upload-artifact@v4
+2026-02-18T15:33:41.1192289Z with:
+2026-02-18T15:33:41.1192463Z   name: test-report
+2026-02-18T15:33:41.1192688Z   path: .claude/Framework/temp/test-report.html
+2026-02-18T15:33:41.1192949Z   retention-days: 7
+2026-02-18T15:33:41.1193135Z   if-no-files-found: warn
+2026-02-18T15:33:41.1193339Z   compression-level: 6
+2026-02-18T15:33:41.1193520Z   overwrite: false
+2026-02-18T15:33:41.1193711Z   include-hidden-files: false
+2026-02-18T15:33:41.1193915Z ##[endgroup]
+2026-02-18T15:33:41.3290935Z ##[warning]No files were found with the provided path: .claude/Framework/temp/test-report.html. No artifacts will be uploaded.

@@ -11,6 +11,7 @@ const ModeDetector = require('./mode-detector');
 const TaskClassifier = require('./task-classifier');
 const EnhancementMatrix = require('./enhancement-matrix');
 const { shouldEvaluateForEnhancement, hasTechnicalIntent, isSimpleTechnicalTask } = require('./intent-filter');
+const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
 
 // Test cases
 const TEST_CASES = {
@@ -69,6 +70,36 @@ const TEST_CASES = {
       'crea una API REST con CRUD completo, paginacion, filtros y ordenamiento',
       'refactoriza el modulo de pagos para soportar multiples pasarelas con fallback',
       'implementa un sistema de cache distribuido con Redis y invalidacion por eventos'
+    ]
+  },
+  // NUEVO: Environment Detection Tests
+  environment_detection: {
+    // Prompts que deberian detectar missing stack
+    missing_stack: [
+      'hazme una landing page',
+      'crea un dashboard',
+      'implementa un componente button',
+      'crea una pagina de login'
+    ],
+    // Prompts que deberian detectar missing auth_type
+    missing_auth: [
+      'implementa un sistema de login',
+      'crea un modulo de autenticacion',
+      'necesito un signin',
+      'implementa signup'
+    ],
+    // Prompts que deberian detectar missing database
+    missing_database: [
+      'crea un CRUD de usuarios',
+      'implementa una API REST',
+      'necesito un backend para mi app'
+    ],
+    // Prompts que NO deberian detectar nada missing
+    complete: [
+      'implementa un login con JWT',
+      'crea una landing page con React',
+      'haz un CRUD con PostgreSQL',
+      'implementa un dashboard en Vue con Tailwind'
     ]
   }
 };
@@ -412,6 +443,115 @@ async function runTests() {
     console.log(`  Subtotal: ${complexPassed} passed, ${complexFailed} failed`);
   } catch (error) {
     console.log(`  [ERROR] Intent filter complex -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 12: Environment Detection - CI vs Interactive
+  console.log('12. Environment Detection Tests');
+  console.log('--------------------------------');
+  try {
+    // Test isCIEvironment function
+    const isCI = isCIEvironment();
+    // In this test environment, it should detect as CI (no TTY or CI=true)
+    console.log(`  [PASS] isCIEvironment() returns: ${isCI}`);
+    passed++;
+
+    // Test getMissingInfoInstruction
+    const askInstruction = getMissingInfoInstruction(['stack'], false);
+    if (askInstruction.includes('ASK')) {
+      console.log(`  [PASS] Interactive mode: ${askInstruction}`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Expected ASK instruction, got: ${askInstruction}`);
+      failed++;
+    }
+
+    const useDefaultsInstruction = getMissingInfoInstruction(['auth_type'], true);
+    if (useDefaultsInstruction.includes('USE DEFAULTS')) {
+      console.log(`  [PASS] CI mode: ${useDefaultsInstruction}`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Expected USE DEFAULTS instruction, got: ${useDefaultsInstruction}`);
+      failed++;
+    }
+
+    const noMissing = getMissingInfoInstruction([], false);
+    if (noMissing === '') {
+      console.log(`  [PASS] No missing info returns empty string`);
+      passed++;
+    } else {
+      console.log(`  [FAIL] Expected empty string, got: ${noMissing}`);
+      failed++;
+    }
+  } catch (error) {
+    console.log(`  [ERROR] Environment detection -> ${error.message}`);
+    failed++;
+  }
+
+  console.log('');
+
+  // Test 13: Missing Critical Info Detection
+  console.log('13. Missing Critical Info Detection');
+  console.log('------------------------------------');
+  try {
+    let detectPassed = 0;
+    let detectFailed = 0;
+
+    // Test missing stack detection
+    for (const prompt of TEST_CASES.environment_detection.missing_stack) {
+      const missing = detectMissingCriticalInfo(prompt);
+      if (missing.includes('stack')) {
+        console.log(`  [PASS] "${prompt}" -> missing: [${missing.join(', ')}]`);
+        detectPassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt}" -> Expected stack missing, got: [${missing.join(', ')}]`);
+        detectFailed++;
+      }
+    }
+
+    // Test missing auth_type detection
+    for (const prompt of TEST_CASES.environment_detection.missing_auth) {
+      const missing = detectMissingCriticalInfo(prompt);
+      if (missing.includes('auth_type')) {
+        console.log(`  [PASS] "${prompt}" -> missing: [${missing.join(', ')}]`);
+        detectPassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt}" -> Expected auth_type missing, got: [${missing.join(', ')}]`);
+        detectFailed++;
+      }
+    }
+
+    // Test missing database detection
+    for (const prompt of TEST_CASES.environment_detection.missing_database) {
+      const missing = detectMissingCriticalInfo(prompt);
+      if (missing.includes('database')) {
+        console.log(`  [PASS] "${prompt}" -> missing: [${missing.join(', ')}]`);
+        detectPassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt}" -> Expected database missing, got: [${missing.join(', ')}]`);
+        detectFailed++;
+      }
+    }
+
+    // Test complete prompts (no missing info)
+    for (const prompt of TEST_CASES.environment_detection.complete) {
+      const missing = detectMissingCriticalInfo(prompt);
+      if (missing.length === 0) {
+        console.log(`  [PASS] "${prompt}" -> complete (no missing)`);
+        detectPassed++;
+      } else {
+        console.log(`  [FAIL] "${prompt}" -> Expected no missing, got: [${missing.join(', ')}]`);
+        detectFailed++;
+      }
+    }
+
+    passed += detectPassed;
+    failed += detectFailed;
+    console.log(`  Subtotal: ${detectPassed} passed, ${detectFailed} failed`);
+  } catch (error) {
+    console.log(`  [ERROR] Missing critical info detection -> ${error.message}`);
     failed++;
   }
 

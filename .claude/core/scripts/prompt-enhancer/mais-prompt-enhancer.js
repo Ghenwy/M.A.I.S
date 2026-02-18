@@ -200,8 +200,8 @@ class PromptEnhancerHook {
     // Calculate complexity score (0-1)
     analysis.complexity = this.calculateComplexity(prompt);
 
-    // Calculate confidence score (0-1)
-    analysis.confidence = (analysis.completeness * 0.6 + (1 - analysis.complexity * 0.4));
+    // Calculate confidence score (0-1), clamped to prevent > 1.0
+    analysis.confidence = Math.min(1, (analysis.completeness * 0.6 + (1 - analysis.complexity * 0.4)));
 
     return analysis;
   }
