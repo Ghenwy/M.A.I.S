@@ -38,7 +38,7 @@
       "properties": {
         "current_step": {
           "type": "string",
-          "enum": ["IDLE", "PRD_RUNNING", "PRD_COMPLETE", "PLAN_RUNNING", "PLAN_COMPLETE", "EXEC_RUNNING", "EXEC_COMPLETE", "ANALYST_RUNNING", "ANALYST_COMPLETE", "FIXER_RUNNING", "FIXER_COMPLETE", "PIPELINE_COMPLETE", "PIPELINE_FAILED", "PAUSED", "ABORTED"]
+          "enum": ["IDLE", "PRD_RUNNING", "PRD_COMPLETE", "PLAN_RUNNING", "PLAN_COMPLETE", "EXEC_RUNNING", "EXEC_COMPLETE", "ANALYST_RUNNING", "ANALYST_COMPLETE", "FIXER_RUNNING", "FIXER_COMPLETE", "VERIFY_RUNNING", "VERIFY_COMPLETE", "VERIFY_FAILED", "PIPELINE_COMPLETE", "PIPELINE_FAILED", "PAUSED", "ABORTED"]
         },
         "current_status": { "type": "string", "enum": ["pending", "running", "complete", "failed", "paused", "retrying"] },
         "previous_step": { "type": "string" },
@@ -46,7 +46,7 @@
         "completed_at": { "type": "string", "format": "date-time" },
         "paused_at": { "type": "string", "format": "date-time" },
         "can_resume": { "type": "boolean" },
-        "total_steps": { "type": "integer", "default": 5 },
+        "total_steps": { "type": "integer", "default": 6 },
         "completed_steps": { "type": "integer", "default": 0 }
       }
     },
@@ -115,6 +115,30 @@
           "type": "integer",
           "description": "Count of fixes applied by fixer"
         },
+        "pipeline_loop_control": {
+          "type": "object",
+          "description": "Loop tracking for until-it-works iteration",
+          "properties": {
+            "current_iteration": { "type": "integer", "default": 0 },
+            "max_iterations": { "type": "integer", "default": 5 },
+            "stagnation_count": { "type": "integer", "default": 0 },
+            "stagnation_threshold": { "type": "integer", "default": 2 },
+            "last_iteration_reason": { "type": "string" },
+            "convergence_metrics": { "type": "array" },
+            "rollback_on_regression": { "type": "boolean", "default": true }
+          }
+        },
+        "verify_results": {
+          "type": "object",
+          "description": "Results from verify step (D5.5)",
+          "properties": {
+            "build_passed": { "type": "boolean" },
+            "tests_passed": { "type": "boolean" },
+            "test_summary": { "type": "string" },
+            "lint_passed": { "type": "boolean" },
+            "last_verify_at": { "type": "string", "format": "date-time" }
+          }
+        },
         "custom_context": {
           "type": "object",
           "additionalProperties": true,
@@ -140,6 +164,9 @@
         },
         "fixer": {
           "$ref": "#/definitions/step_detail"
+        },
+        "verify": {
+          "$ref": "#/definitions/step_detail"
         }
       }
     },
@@ -151,7 +178,7 @@
         "required": ["timestamp", "event", "step"],
         "properties": {
           "timestamp": { "type": "string", "format": "date-time" },
-          "event": { "type": "string", "enum": ["started", "completed", "failed", "retrying", "paused", "resumed", "aborted", "skipped"] },
+          "event": { "type": "string", "enum": ["started", "completed", "failed", "retrying", "paused", "resumed", "aborted", "skipped", "looping", "verifying", "escalated"] },
           "step": { "type": "string" },
           "message": { "type": "string" },
           "error_code": { "type": "string" },

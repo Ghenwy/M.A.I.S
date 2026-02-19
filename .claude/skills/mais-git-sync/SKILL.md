@@ -36,8 +36,10 @@ This skill ensures safe git operations when working in a team environment. It ge
 - Sync report (local vs remote state)
 
 **Quality Gates**:
+- [ ] Memory health check passed (MAIS+ projects)
 - [ ] JSON validation passed (no corrupt JSONs in .claude/)
 - [ ] No BOM detected in config files
+- [ ] CHANGELOG generated (MAIS+ Framework projects)
 - [ ] Fetch completed successfully
 - [ ] No unpushed remote commits detected OR merged
 - [ ] Commit message follows Conventional Commits
@@ -187,6 +189,48 @@ IF REMOTE_AHEAD > 0 THEN
     EXIT with GIT-CONFLICT-DETECTED
   END
 END
+```
+
+---
+
+### Phase 2.5: CHANGELOG Generation (MAIS+ Framework)
+
+For MAIS+ Framework projects, automatically update CHANGELOG.md before committing:
+
+```bash
+# Generate CHANGELOG (only if .claude exists)
+if [ -d ".claude" ]; then
+  CHANGELOG_SCRIPT=".claude/core/scripts/changelog/generate.js"
+  if [ -f "$CHANGELOG_SCRIPT" ]; then
+    echo "[CHANGELOG] Generating..."
+    node "$CHANGELOG_SCRIPT" --quiet
+
+    # Check if CHANGELOG was modified
+    if ! git diff --quiet .claude/CHANGELOG.md 2>/dev/null; then
+      echo "[CHANGELOG] Updated - staging for commit"
+      git add .claude/CHANGELOG.md
+    fi
+  fi
+fi
+```
+
+**CHANGELOG Quality Gates**:
+| Check | Description | Action |
+|-------|-------------|--------|
+| Script exists | generate.js available | Skip if not found |
+| Changes detected | CHANGELOG.md modified | Auto-stage for commit |
+| Generation success | No errors in output | Continue to commit |
+
+**Decision Gate**:
+- IF changelog generation fails -> WARN but CONTINUE (non-blocking)
+- IF CHANGELOG.md modified -> Auto-stage for commit
+- IF .claude directory missing -> Skip (not MAIS+ project)
+
+**Output Format**:
+```
+[CHANGELOG] Generating...
+[CHANGELOG] Updated - staging for commit
+  +5 features, +2 fixes, +1 chore
 ```
 
 ---
@@ -413,6 +457,11 @@ Modified files:
 Detected type: feat
 Detected scope: dashboard
 
+[CHANGELOG]
+Generating CHANGELOG...
+Updated: +5 features, +2 fixes
+Staging .claude/CHANGELOG.md
+
 [COMMIT MESSAGE]
 feat(dashboard): add real-time event streaming
 
@@ -508,6 +557,8 @@ Aborted. Your changes are preserved.
 
 ## MUST DO
 
+- ALWAYS run memory health check at startup (MAIS+ projects)
+- ALWAYS generate CHANGELOG before commit (MAIS+ Framework projects)
 - ALWAYS validate JSONs in .claude/ before commit (MAIS+ projects)
 - ALWAYS fetch before push
 - ALWAYS check for remote changes

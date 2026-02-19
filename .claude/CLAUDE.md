@@ -50,6 +50,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 | `settings.template.json` | Template with placeholders (committed) |
 
 **GitHub Actions Helper**: `node .claude/core/scripts/github/github-actions.js runs`
+**GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide (VERIFIED 2026-02-19)
 
 ---
 

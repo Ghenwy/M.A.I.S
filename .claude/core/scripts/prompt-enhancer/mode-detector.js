@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Mode Detector for MAIS+ Prompt Enhancer
  *

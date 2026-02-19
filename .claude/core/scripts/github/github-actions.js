@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
  * Uses stored PAT to interact with GitHub API

@@ -5,9 +5,11 @@ agent: mais_master_orchestrator
 context: fork
 ---
 
-# MAIS+ Dev Team Pipeline v1.0
+# MAIS+ Dev Team Pipeline v2.0 - Until It Works Edition
 
-End-to-end autonomous development pipeline. Chains all MAIS+ commands in sequence with state persistence, error recovery, and resume capability.
+End-to-end autonomous development pipeline with **auto-correction loop**. Generates code, verifies build/tests, and iterates automatically until success or stagnation.
+
+**NEW in v2.0**: D5.5 Verify step + D4→D5→D5.5→D4 loop with 5 auto-recovery strategies.
 
 ## TOON Reading (Token Optimization)
 
@@ -53,6 +55,24 @@ ATOMIC_WRITES: temp file + rename for all state updates
 RETRY_LIMIT: max_retries per step (default: 3)
 NO_SKIP_CORE: CANNOT skip prd, plan, or exec steps
 MANDATORY_CONTEXT_UPDATE: AFTER each step -> UPDATE artifacts, context, steps, history
+
+# v2.0 MANDATORY_REFERENCE_READ
+ON_ERROR:
+  IF ANY error occurs:
+    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#error-codes
+    APPLY: Recovery action for specific error code
+
+ON_COMPLETE:
+  BEFORE marking PIPELINE_COMPLETE:
+    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#dod-checklist
+    VERIFY: ALL DoD checkboxes satisfied
+    IF NOT: DO NOT complete pipeline
+
+ON_LOOP:
+  IF entering loop (VERIFY_FAILED -> D4):
+    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#loop-progress-format
+    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#convergence-criteria
+    USE: Progress format for output
 ```
 
 ---
@@ -61,11 +81,13 @@ MANDATORY_CONTEXT_UPDATE: AFTER each step -> UPDATE artifacts, context, steps, h
 
 | Template | Path | Purpose |
 |----------|------|---------|
+| **Reference (v2.0)** | `.claude/core/templates/pipeline/mais_dev_team_reference.md` | States, errors, loop format, DoD |
 | Pipeline Context Schema | `.claude/core/templates/pipeline/pipeline_context.json` | State schema |
 | Pipeline Context Example | `.claude/core/templates/pipeline/pipeline_context_template.json` | Example populated |
+| **Verify Protocol** | `.claude/core/templates/executor/verify.md` | V0-V5 build/test verification |
+| **Convergence Config** | `.claude/core/templates/shared/convergence_config.json` | Stop conditions, RATE_LIMIT=10 |
 | Trigger Mechanism | `.claude/Framework/docs/research/RESEARCH-05-GAP002-trigger-mechanism.md` | D0-D9 protocol |
 | Executor-Analyst Bridge | `.claude/Framework/docs/research/RESEARCH-05-GAP003-executor-analyst-bridge.md` | Output resolution |
-| Resume Design | `.claude/Framework/docs/research/RESEARCH-05-GAP004-005-namespace-resume.md` | Resume logic |
 
 ---
 
@@ -281,7 +303,10 @@ ERROR HANDLING:
 ### D4: Analyst
 ```
 IF steps.analyst.status == complete AND resume_mode: SKIP to D5
-IF "analyst" IN skip_steps: SKIP to D6
+IF "analyst" IN skip_steps: SKIP to D5.5
+
+# v2.0: Loop iteration increment
+INCREMENT: context.pipeline_loop_control.current_iteration
 
 BEFORE:
   VERIFY: context.target_path exists (directory to analyze)
@@ -293,7 +318,9 @@ BEFORE:
   ADD history: {timestamp, event: "started", step: "analyst"}
 
 EXECUTE:
-  PRINT: "{CYAN}[STEP 4/5]{RESET} Analyzing Code Quality..."
+  iteration = context.pipeline_loop_control.current_iteration
+  max_iter = context.pipeline_loop_control.max_iterations
+  PRINT: "{CYAN}[STEP 4/6]{RESET} Analyzing Code Quality... {YELLOW}[LOOP {iteration}/{max_iter}]{RESET}"
   INVOKE: /mais_analyst_debug --target={context.target_path}
 
   # The agent analyzes the generated/modified code
@@ -326,7 +353,7 @@ AFTER:
 BRANCH:
   IF critical_findings == 0 AND high_findings == 0:
     PRINT: "{GREEN}No critical findings. Skipping fixer step.{RESET}"
-    SKIP to D6 (Pipeline Complete)
+    SKIP to D5.5 (Verify)
 
 ERROR HANDLING:
   ON error (same pattern as D1):
@@ -335,8 +362,8 @@ ERROR HANDLING:
 
 ### D5: Fixer
 ```
-IF steps.fixer.status == complete AND resume_mode: SKIP to D6
-IF "fixer" IN skip_steps: SKIP to D6
+IF steps.fixer.status == complete AND resume_mode: SKIP to D5.5
+IF "fixer" IN skip_steps: SKIP to D5.5
 
 BEFORE:
   VERIFY: artifacts.analysis_path exists AND readable
@@ -348,7 +375,7 @@ BEFORE:
   ADD history: {timestamp, event: "started", step: "fixer"}
 
 EXECUTE:
-  PRINT: "{CYAN}[STEP 5/5]{RESET} Fixing Issues..."
+  PRINT: "{CYAN}[STEP 5/6]{RESET} Fixing Issues..."
   INVOKE: /mais_fixer --auto --priority=P1
 
   # The agent fixes issues from the analysis
@@ -383,6 +410,74 @@ ERROR HANDLING:
     retry -> fail -> PIPELINE-FIXER-FAILED
 ```
 
+### D5.5: Verify (Until It Works)
+```
+IF steps.verify.status == complete AND resume_mode: SKIP to D6
+IF "verify" IN skip_steps: SKIP to D6
+
+# Protocol V0-V5: See .claude/core/templates/executor/verify.md
+
+BEFORE:
+  VERIFY: context.target_path exists
+  IF not: ERROR PIPELINE-VERIFY-NO-TARGET
+
+  iteration = context.pipeline_loop_control.current_iteration
+  max_iter = context.pipeline_loop_control.max_iterations
+  IF iteration >= max_iter: ERROR PIPELINE-VERIFY-MAX-ITERATIONS
+
+  UPDATE: state.current_step = VERIFY_RUNNING
+  WRITE: pipeline_context.json
+
+EXECUTE:
+  PRINT: "{CYAN}[STEP 5.5/6] Verifying Build and Tests...{RESET}"
+
+  # V0: Stack Detection (package.json -> nodejs, Cargo.toml -> rust, etc.)
+  # V1: Build Check (npm run build, cargo build, etc.)
+  # V2: Test Check (npm test, cargo test, etc.)
+  # V3: Lint Check (optional, non-blocking)
+  # See verify.md for full protocol
+
+  EXECUTE verify.md protocol -> build_passed, tests_passed, lint_passed
+
+AFTER:
+  overall_pass = build_passed AND tests_passed
+  stagnation = context.pipeline_loop_control.stagnation_count
+  threshold = context.pipeline_loop_control.stagnation_threshold
+
+  PRINT: "[VERIFY] Build: {build_passed ? 'PASS' : 'FAIL'} | Tests: {tests_passed ? 'PASS' : 'FAIL'}"
+
+  IF overall_pass:
+    UPDATE: state.current_step = VERIFY_COMPLETE, steps.verify.status = complete
+    WRITE: pipeline_context.json
+    PRINT: "{GREEN}[VERIFY] All checks passed. Proceeding to D6...{RESET}"
+    GOTO D6
+
+  ELSE:
+    # Stagnation Detection
+    current_signature = hash(build_passed, tests_passed, stderr[:200])
+    IF current_signature == context.pipeline_loop_control.last_error_signature:
+      stagnation++
+    ELSE:
+      stagnation = 0
+
+    # AUTO-RECOVERY (See reference.md#convergence-criteria for full strategies)
+    # Strategy order: Memory Lookup -> Backtracing -> Agent Switch -> Simplification -> Decomposition
+    # Only escalate to human after ALL 5 strategies exhausted
+
+    IF stagnation >= 1: APPLY Memory Lookup (search frameworkMemory)
+    IF stagnation >= 1: APPLY Backtracing (find causal node, rollback, re-plan)
+    IF stagnation >= 2: APPLY Agent Switch (try different agent perspective)
+    IF stagnation >= 2: APPLY Simplification (delete problematic code, regenerate)
+    IF stagnation >= threshold-1: APPLY Decomposition (break into sub-issues)
+    IF stagnation >= threshold: ERROR PIPELINE-VERIFY-STAGNATION
+
+    UPDATE: state.current_step = VERIFY_FAILED, pipeline_loop_control.stagnation_count = stagnation
+    WRITE: pipeline_context.json
+
+    PRINT: "[LOOP {iteration}/{max_iter}] Stagnation: {stagnation}/{threshold} -> GOTO D4"
+    GOTO D4
+```
+
 ### D6: Pipeline Complete
 ```
 FINALIZE:
@@ -391,6 +486,7 @@ FINALIZE:
     state.current_status = complete
     state.completed_at = now()
     state.can_resume = false
+    state.completed_steps = 6  # v2.0: 6 steps (D1-D5.5)
 
   CALCULATE:
     total_duration = completed_at - started_at
@@ -402,6 +498,7 @@ FINALIZE:
       "project_id": context.project_id,
       "scope": metadata.scope,
       "duration_seconds": total_duration,
+      "loop_iterations": context.pipeline_loop_control.current_iteration,
       "artifacts": {
         "prd": artifacts.prd_path,
         "plan": artifacts.plan_path,
@@ -410,10 +507,13 @@ FINALIZE:
         "analysis": artifacts.analysis_path,
         "fixes": artifacts.fix_report_path
       },
+      "verify_results": context.verify_results,
       "summary": {
         "prd_confidence": steps.prd.confidence_score,
         "critical_findings": context.critical_findings_count,
-        "fixes_applied": context.fixes_applied_count
+        "fixes_applied": context.fixes_applied_count,
+        "build_passed": context.verify_results.build_passed,
+        "tests_passed": context.verify_results.tests_passed
       },
       "completed_at": now()
     }
@@ -427,7 +527,10 @@ FINALIZE:
   PRINT: "  Pipeline ID: {pipeline_id}"
   PRINT: "  Project ID: {project_id}"
   PRINT: "  Duration: {total_duration}s"
-  PRINT: "  Steps: {completed_steps}/5"
+  PRINT: "  Steps: 6/6"
+  PRINT: "  Loop Iterations: {context.pipeline_loop_control.current_iteration}"
+  PRINT: "  Build: {context.verify_results.build_passed ? 'PASS' : 'SKIP'}"
+  PRINT: "  Tests: {context.verify_results.tests_passed ? 'PASS' : 'SKIP'}"
   PRINT: "  Artifacts: pipeline_output.json"
 ```
 
@@ -507,120 +610,85 @@ ABORT (user request):
 
 ## State Transitions
 
+> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#state-transitions`
+
+### v2.0 Flow with Loop
+
 ```
-IDLE ─────────> PRD_RUNNING ──────> PRD_COMPLETE ──────> PLAN_RUNNING
-                     │                    │                    │
-                     │ [fail]             │                    │
-                     v                    v                    v
-               PIPELINE_FAILED      (continue)          PLAN_COMPLETE
-                                                              │
-                                                              v
-                                                        EXEC_RUNNING
-                                                              │
-                                                              v
-                                                       EXEC_COMPLETE
-                                                              │
-                                                              v
-                                                      ANALYST_RUNNING
-                                                              │
-                                            ┌─────────────────┴─────────────────┐
-                                            │                                   │
-                                   [no findings]                          [has findings]
-                                            │                                   │
-                                            v                                   v
-                                    PIPELINE_COMPLETE                ANALYST_COMPLETE
-                                                                              │
-                                                                              v
-                                                                       FIXER_RUNNING
-                                                                              │
-                                                                              v
-                                                                       FIXER_COMPLETE
-                                                                              │
-                                                                              v
-                                                                      PIPELINE_COMPLETE
+D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
+                                    |
+                           [fail] <-+
+                               |
+                               v
+                        GOTO D4 (loop until max_iterations or stagnation)
 ```
+
+### Key States
+
+| State | Next (success) | Next (fail) |
+|-------|----------------|-------------|
+| VERIFY_RUNNING | VERIFY_COMPLETE or VERIFY_FAILED | PIPELINE_FAILED |
+| VERIFY_COMPLETE | PIPELINE_COMPLETE | - |
+| VERIFY_FAILED | GOTO D4 (loop) | PIPELINE_FAILED (if stagnation) |
 
 ---
 
 ## Error Codes
 
+> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#error-codes`
+
+### v2.0 VERIFY Error Codes
+
 | Code | Description | Recovery |
 |------|-------------|----------|
-| PIPELINE-CORE-SKIP-NOT-ALLOWED | Cannot skip prd, plan, or exec | Remove from skip_steps |
-| PIPELINE-NOT-RESUMABLE | Specified pipeline cannot be resumed | Start new pipeline |
-| PIPELINE-PRD-NO-OUTPUT | PRD generation produced no output | Check mais_prd_gen logs |
-| PIPELINE-PRD-MISSING | PRD file not found for plan step | Re-run PRD step |
-| PIPELINE-PRD-FAILED | PRD generation failed after retries | Check error details |
-| PIPELINE-PLAN-NO-OUTPUT | Plan creation produced no output | Check mais_plan_creator logs |
-| PIPELINE-PLAN-MISSING | Plan file not found for exec step | Re-run plan step |
-| PIPELINE-PLAN-FAILED | Plan creation failed after retries | Check error details |
-| PIPELINE-EXEC-NO-OUTPUT | Executor produced no output | Check mais_executor logs |
-| PIPELINE-EXEC-FAILED | Execution failed after retries | Check error details |
-| PIPELINE-TARGET-MISSING | Target path for analyst not found | Check exec output |
-| PIPELINE-ANALYST-NO-OUTPUT | Analyst produced no output | Check mais_analyst_debug logs |
-| PIPELINE-ANALYST-FAILED | Analysis failed after retries | Check error details |
-| PIPELINE-ANALYSIS-MISSING | Analysis file not found for fixer | Re-run analyst step |
-| PIPELINE-FIXER-NO-OUTPUT | Fixer produced no output | Check mais_fixer logs |
-| PIPELINE-FIXER-FAILED | Fixing failed after retries | Check error details |
-| PIPELINE-FAILED | Pipeline failed (generic) | Check errors array |
+| PIPELINE-VERIFY-NO-TARGET | No target path configured | Check exec output |
+| PIPELINE-VERIFY-TARGET-NOT-FOUND | Target directory missing | Verify executor created files |
+| PIPELINE-VERIFY-CHECKS-FAILED | Build or tests failed | Loop to D4 for auto-fix |
+| PIPELINE-VERIFY-STAGNATION | No progress after recovery | All 5 strategies exhausted |
+| PIPELINE-VERIFY-MAX-ITERATIONS | Loop limit reached | Increase max_iterations or manual fix |
 
 ---
 
 ## DoD (Hard)
 
-### Pre-Flight (D0)
-- [ ] `rules.md` leído
-- [ ] `CLAUDE.md` leído
-- [ ] `agents.json` accesible
-- [ ] Pipeline ID generado O resumido
-- [ ] `pipeline_context.json` creado/cargado
-- [ ] Options validadas
+> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#dod-checklist`
 
-### Each Step (D1-D5)
-- [ ] State actualizado ANTES de ejecutar
-- [ ] `pipeline_context.json` escrito DESPUÉS de completar
-- [ ] History entry añadida
-- [ ] Checkpoint guardado
-- [ ] Artifacts actualizados con paths correctos
+### Pre-Flight (D0)
+- [ ] `rules.md` leído / `CLAUDE.md` leído / `agents.json` accesible
+- [ ] Pipeline ID generado O resumido / `pipeline_context.json` creado/cargado
+
+### Verify Step (D5.5) - v2.0
+- [ ] Stack detectado correctamente / Build ejecutado (si aplica)
+- [ ] Tests ejecutados (si aplica) / Resultados capturados en `context.verify_results`
+- [ ] Loop logic evaluada (iteration < max AND not stagnated)
 
 ### Finalization (D6)
-- [ ] `state.current_step = PIPELINE_COMPLETE`
-- [ ] `pipeline_output.json` generado
-- [ ] Summary impreso
-- [ ] All artifacts populados
-
-### Output Verification
-```bash
-jq '.state.current_step' .claude/Framework/commands/mais_dev_team/PIPE-*/pipeline_context.json  # debe ser PIPELINE_COMPLETE
-jq '.state.completed_steps' .claude/Framework/commands/mais_dev_team/PIPE-*/pipeline_context.json  # debe ser 5
-ls .claude/Framework/commands/mais_dev_team/PIPE-*/checkpoints/  # debe tener 5 archivos
-cat .claude/Framework/commands/mais_dev_team/PIPE-*/pipeline_output.json  # debe tener summary completo
-```
+- [ ] `state.current_step = PIPELINE_COMPLETE` / `pipeline_output.json` generado
+- [ ] `verify_results` populados / All 6 steps completed
 
 ---
 
 ## Usage Examples
 
-```bash
-# Start new pipeline
-/mais_dev_team "Build a REST API for task management with JWT auth"
+> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#usage-examples`
 
-# Start with scope
+```bash
+# Basic usage
+/mais_dev_team "Build a REST API for task management with JWT auth"
 /mais_dev_team "Build a dashboard" --scope=MVP+
 
-# Resume most recent
-/mais_dev_team --resume
+# Resume operations
+/mais_dev_team --resume                    # Resume most recent
+/mais_dev_team --resume=PIPE-API0-0002     # Resume specific
+/mais_dev_team --list                      # List resumable
 
-# Resume specific
-/mais_dev_team --resume=PIPE-API0-0002
+# Loop configuration (v2.0)
+/mais_dev_team "..." --max_iterations=3    # Reduce max loops
+/mais_dev_team "..." --skip_steps=analyst,fixer,verify  # Quick iteration
 
-# List resumable
-/mais_dev_team --list
-
-# Skip analyst and fixer (for quick iterations)
-/mais_dev_team "..." --skip_steps=analyst,fixer
+# Options reference: .claude/core/templates/pipeline/mais_dev_team_reference.md#usage-examples
 ```
 
 ---
 
-*MAIS+ Framework - Dev Team Pipeline v1.0*
+*MAIS+ Framework - Dev Team Pipeline v2.0 - Until It Works Edition*

@@ -48,8 +48,9 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |   |-- specs/             # spec_plan.json, stack-compatibility-matrix.json
 |-- hooks/
 |   |-- subagent-preflight.md
-|-- playBook/
-|   |-- agentsPreflight.md
+|-- playBooks/
+|   |-- agentsPreflight.md      # Agent preflight protocol
+|   |-- github.md               # GitHub API operations (VERIFIED)
 ```
 
 ---
@@ -215,6 +216,39 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 |--------|----------|---------------|
 | `product_ui` | Internal tools, dashboards | mais-navy, mais-blue |
 | `marketing` | Public pages | Variants: general, developers, systems, admin |
+
+---
+
+## PlayBooks
+
+**Location**: `.claude/core/playBooks/`
+
+### Available PlayBooks
+
+| PlayBook | Purpose | Status |
+|----------|---------|--------|
+| `agentsPreflight.md` | Agent preflight protocol (F0-F8) | Active |
+| `github.md` | GitHub API operations - Workflows, Issues, PRs, Branches, Releases, Webhooks | **VERIFIED** 2026-02-19 |
+
+### GitHub PlayBook Content
+
+```
+- Repository Info (verified stats, labels, languages)
+- Workflows (CI/CD monitoring, rerun, cancel)
+- Branches (current: feature/improvements, master)
+- Issues (4 open, label management)
+- Pull Requests (create, merge, workflows)
+- Releases (workflow, 0 current)
+- Webhooks (0 configured, event types)
+- Contributors (1: Ghenwy, 47 commits)
+- Languages (JS 85%, Python 14%, PS 1%)
+- Token Status (storage, scopes)
+- API Reference (internal functions)
+- Common Workflows (debug CI, feature PR, hotfix)
+- Error Codes (5 types + solutions)
+- Cheatsheet (quick commands)
+- Endpoints Tested (16 verified API calls)
+```
 
 ---
 

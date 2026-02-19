@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Task Classifier for MAIS+ Prompt Enhancer
  *

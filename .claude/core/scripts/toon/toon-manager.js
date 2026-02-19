@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * TOON Manager for MAIS+ Framework
  *

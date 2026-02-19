@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * MAIS+ Framework Skills Indexer v1.0
  * Generates skills.json index with category detection and extraction

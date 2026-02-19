@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-19 11:53 UTC                                                                   Total Commits: 103  
+|  Generated: 2026-02-19 17:24 UTC                                                                   Total Commits: 106  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 103 commits | 40 features | 8 fixes | Last: 19 feb 2026
+[R] 106 commits | 41 features | 8 fixes | Last: 19 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   103 commits  (14.7/day)
-|     Last 30d:  103 commits  (3.4/day)
-|     Last 90d:  103 commits  (1.1/day)
+|     Last 7d:   106 commits  (15.1/day)
+|     Last 30d:  106 commits  (3.5/day)
+|     Last 90d:  106 commits  (1.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (40)
+|   [*] NEW (41)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -68,6 +68,7 @@
 |   [113a81e1] 19/02 - feat(github): migrate research to GitHub issues and add Actions helper
 |   [8026504d] 19/02 - feat(secrets): centralize all credentials in settings.local.json
 |   [67253c17] 19/02 - feat(memory): add FIFO for frameworkMemory and section-based maisMemory v2.0
+|   [a1daa189] 19/02 - feat(preflight): add auto-cleanup and gitignore for runtime data
 |
 |   [!] FIX (8)
 |   ------------------------------------------------------------------------
@@ -116,7 +117,7 @@
 |   ------------------------------------------------------------------------
 |   [8ad5cab1] 17/02 - test(prompt-enhancer): add comprehensive tests for forceMode and edge cases
 |
-|   [~] CHORE (8)
+|   [~] CHORE (10)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
 |   [40b2b2b8] 13/02 - chore: update changelog
@@ -126,6 +127,8 @@
 |   [f1efce60] 13/02 - chore(memory): remove legacy memory files
 |   [1eb8fcd6] 16/02 - chore: update changelog [auto-generated]\n\nCo-Authored-By: MAIS+ Framework <noreply@mais...
 |   [f8889d3e] 17/02 - chore(config): sync settings.template.json with local settings
+|   [fb5d8651] 19/02 - chore: update changelog and remove misplaced removal-log.json
+|   [9587098c] 19/02 - chore: update runtime data (cache, metrics, indexes)
 |
 |   [=] OTHER (20)
 |   ------------------------------------------------------------------------
@@ -153,7 +156,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 160/1000
+|                                   Auto-generated from git log | Lines: 163/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

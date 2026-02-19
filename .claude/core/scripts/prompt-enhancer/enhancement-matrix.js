@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Enhancement Matrix for MAIS+ Prompt Enhancer
  *

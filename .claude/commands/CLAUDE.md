@@ -50,4 +50,52 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 - **Error Codes**: EXEC-*, PLAN-*, PRD-*, ANALYST-*, FIXER-*
 
 ---
+
+## Shared Templates Index
+
+Templates compartidos entre comandos. Cada comando referencia los que necesita.
+
+### Executor Templates (`core/templates/executor/`)
+
+| Template | Purpose | Used By |
+|----------|---------|---------|
+| `output_formatting.md` | ANSI colors, ETA, progress bar | mais_executor |
+| `memory_bank.md` | E12 structure, agent memory | mais_executor |
+| `self_healing.md` | E11 auto-retry, patches | mais_executor |
+| `predictive.md` | E10 risk detection | mais_executor |
+| `tui_dashboard.md` | E13 terminal UI | mais_executor |
+| `error_codes.md` | EXEC-* codes reference | mais_executor |
+| `verify.md` | V0-V5 build/test protocol | **mais_dev_team only** |
+
+### Pipeline Templates (`core/templates/pipeline/`)
+
+| Template | Purpose | Used By |
+|----------|---------|---------|
+| `pipeline_context_template.json` | State persistence schema | mais_dev_team |
+| `mais_dev_team_reference.md` | States, errors, DoD, loop format | mais_dev_team |
+
+### Shared Configs (`core/templates/shared/`)
+
+| Template | Purpose | Used By |
+|----------|---------|---------|
+| `convergence_config.json` | Stop conditions, rate limits | mais_dev_team |
+| `self_correction_engine.md` | SC0-SC9 protocol | mais_dev_team |
+
+### Template Ownership Rules
+
+```
+RULE: Commands DO NOT share execution templates unless explicitly documented.
+REASON: Avoid concurrency conflicts and scope creep.
+
+VERIFY.MD is EXCLUSIVE to mais_dev_team:
+  - mais_executor has E3 DoD VERIFY + E7 Final Validation (own logic)
+  - mais_fixer has F5 Verification & Testing (own logic)
+  - Adding verify.md to them would create duplication
+
+WHEN TO SHARE:
+  - Reference metadata (error codes, state diagrams) -> OK to share
+  - Execution protocols (V0-V5, E0-E9) -> AVOID sharing
+```
+
+---
 *MAIS+ Framework v10.0.0 | Commands Module*

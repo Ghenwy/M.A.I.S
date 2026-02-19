@@ -259,6 +259,36 @@ class MaisInitializer {
   runPreflightChecks() {
     this.log('Running preflight validation...');
 
+    // CRITICAL: Memory health check FIRST (before anything else)
+    try {
+      const mcPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', 'memory-check.js');
+      if (fs.existsSync(mcPath)) {
+        const mcOutput = execSync(`node "${mcPath}"`, { encoding: 'utf8', stdio: 'pipe' });
+        this.log('Memory health check completed', 'ok');
+
+        // Parse memory health status
+        const statusMatch = mcOutput.match(/Status: (\w+)/i);
+        if (statusMatch) {
+          const memStatus = statusMatch[1].toUpperCase();
+          if (memStatus === 'HEALTHY') {
+            this.results.checks.passed.push('Memory: HEALTHY');
+          } else if (memStatus === 'DEGRADED') {
+            this.results.checks.warnings.push('Memory: DEGRADED (review recommended)');
+          } else {
+            this.results.checks.errors.push(`Memory: ${memStatus}`);
+          }
+        }
+
+        // Extract key metrics from output
+        const entriesMatch = mcOutput.match(/Entries: (\d+)\/(\d+) valid/);
+        if (entriesMatch) {
+          this.log(`  Memory: ${entriesMatch[1]}/${entriesMatch[2]} files valid`, 'info');
+        }
+      }
+    } catch (error) {
+      this.results.checks.warnings.push(`Memory check failed: ${error.message}`);
+    }
+
     // Check Node.js
     try {
       const nodeVersion = process.version;

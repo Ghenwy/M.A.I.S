@@ -67,7 +67,7 @@
         "CONTRACT": 2,
         "LOGIC": 2,
         "TIMEOUT": 2,
-        "RATE_LIMIT": -1
+        "RATE_LIMIT": 10
       }
     },
     "max_time_ms": {
