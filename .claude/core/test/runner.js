@@ -30,7 +30,10 @@ function ensureMemoryFiles() {
   const memoryFiles = [
     { name: 'agentMemory.json', template: 'agentMemory.template.json' },
     { name: 'maisMemory.json', template: 'maisMemory.template.json' },
-    { name: 'frameworkMemory.json', template: 'frameworkMemory.template.json' }
+    { name: 'frameworkMemory.json', template: 'frameworkMemory.template.json' },
+    // LD files (Long-term memory) - needed for FIFO compaction tests
+    { name: 'agentMemoryLD.json', template: 'agentMemoryLD.template.json' },
+    { name: 'frameworkMemoryLD.json', template: 'frameworkMemoryLD.template.json' }
   ];
 
   // Ensure Memory directory exists
