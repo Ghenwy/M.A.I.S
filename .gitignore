@@ -1,9 +1,5 @@
-# Local settings with credentials
+# Local settings with credentials (all secrets centralized here)
 .claude/settings.local.json
-
-# GitHub token (secrets)
-.claude/core/playBook/github/.env
-.claude/Framework/secrets/
 
 # Memory files (user-specific data, not shared)
 .claude/Memory/agentMemory.json

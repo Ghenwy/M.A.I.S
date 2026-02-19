@@ -15,6 +15,7 @@
     "BASH_DEFAULT_TIMEOUT_MS": "60000",
     "BASH_MAX_TIMEOUT_MS": "600000",
     "BASH_MAX_OUTPUT_LENGTH": "12000",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
     "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
   },
@@ -32,6 +33,13 @@
     ],
     "defaultMode": "default"
   },
+  "secrets": {
+    "_comment": "API keys and tokens - Copy to settings.local.json with real values",
+    "github_token": {
+      "value": "__GITHUB_TOKEN_FROM_ENV__",
+      "description": "GitHub Personal Access Token - scopes: repo, workflow, admin:org"
+    }
+  },
   "model": "glm-4.7",
   "hooks": {
     "SessionStart": [
@@ -40,15 +48,13 @@
         "hooks": [
           {
             "type": "command",
+            "comment": "CASCADE: Load context rules, SOT, and memory at session start",
             "command": "node .claude/core/context/cascade-hook.js session_start"
           },
           {
             "type": "command",
+            "comment": "TOON: Auto-convert JSON to .toon for token optimization (30-60% savings)",
             "command": "node .claude/core/scripts/toon/toon-sync.js"
-          },
-          {
-            "type": "prompt",
-            "prompt": "MAIS+ FRAMEWORK - MANDATORY SESSION START PREFLIGHT\n\n=== STEP 1: READ SOURCE OF TRUTH ===\nRead: .claude/CLAUDE.md (SOT - Source of Truth)\nThis is CRITICAL - all framework operations depend on this file.\n\n=== STEP 2: READ PREFLIGHT PLAYBOOK ===\nRead and EXECUTE: .claude/core/playBook/agentsPreflight.md\n\n=== STEP 3: EXECUTE PREFLIGHT SCRIPTS ===\nRun these validation scripts:\n1. node .claude/core/scripts/preflight/ucp.js --print\n2. node .claude/core/scripts/preflight/mws.js --status\n3. node .claude/core/scripts/preflight/memory-check.js\n\n=== STEP 4: GENERATE CERTIFICATE ===\nnode .claude/core/scripts/preflight/preflight-cert.js \"main_session\" --scope \"session-start\"\n\n=== STEP 5: PRINT COMPLETION ===\nAfter ALL steps completed, print:\n\"**MAIS+ Session Preflight Complete**\n**Framework v10.0.0 | SOT Loaded | Memory Validated | TOON Synced**\n\"\nDO NOT proceed with user tasks until ALL preflight steps are done."
           }
         ]
       }
@@ -57,22 +63,36 @@
     "PostToolUse": [],
     "PostToolUseFailure": [],
     "Notification": [],
-    "UserPromptSubmit": [],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "MAIS-PROMPTS: Auto-enhance prompts with intent filter (v1.1)",
+            "command": "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
+          }
+        ]
+      }
+    ],
     "SubagentStart": [
       {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
+            "comment": "CASCADE: Context injection when spawning subagents",
             "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
           },
           {
             "type": "command",
+            "comment": "TOON: Sync JSON to TOON before subagent starts",
             "command": "node .claude/core/scripts/toon/toon-sync.js"
           },
           {
             "type": "prompt",
-            "prompt": "MAIS+ SUBAGENT PREFLIGHT (mandatory before any action):\n\nCRITICAL: Read SOT first - .claude/CLAUDE.md\n\nThen read and execute: .claude/core/playBook/agentsPreflight.md\n\n1. Read cleanCode rules: .claude/core/cleanCode/general.yaml\n2. Read 3 Memory files in .claude/Memory/\n3. Run: node .claude/core/scripts/preflight/ucp.js --print\n4. Generate cert: node .claude/core/scripts/preflight/preflight-cert.js \"<YOUR_AGENT_NAME>\" --scope \"<YOUR_SCOPE>\"\n5. Temp files MUST go to: .claude/Framework/temp/agents/\n6. Print: '**Validations Completed - Mais+ Agent Starting...**'\n\nThen proceed with your agent protocol."
+            "comment": "INIT: Subagent context load - rules, SOT, memory, temp dir",
+            "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
           }
         ]
       }
@@ -83,7 +103,8 @@
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "SESSION MEMORY ANALYSIS - Ejecutar al completar tarea:\n\n1. DETECTAR sesion JSONL actual:\n   - Usar variable: $CLAUDE_SESSION_FILE (si disponible)\n   - O buscar en: ~/.claude/projects/<project-slug>/\n   - El archivo JSONL mas reciente es la sesion activa\n\n2. ANALIZAR sesion:\n   node .claude/core/scripts/operativa/session-analyzer.js \"<ruta_jsonl_detectada>\"\n\n3. LEER output en: .claude/Framework/temp/agents/session-analysis-*.json\n\n4. CATEGORIZAR findings (solo confidence >= 0.7):\n   - frameworkMemory (K-XXXXXX): knowledge\n   - maisMemory positive (P-XXXXXX): exito\n   - maisMemory negative (N-XXXXXX): error\n\n5. ESCRIBIR con memory-bank-writer.js usando flags --framework o --mais\n\n6. CONFIRMAR: Imprimir 'Session Memory Analysis Complete'\n\nNOTA: Rutas relativas al proyecto. Ignorar ruido y duplicados."
+            "comment": "LEARN: Remind to save learnings to memory after task completion",
+            "prompt": "Task done. Save learnings to memory if significant. `.claude/Memory`"
           }
         ]
       }
@@ -92,6 +113,11 @@
       {
         "matcher": "",
         "hooks": [
+          {
+            "type": "command",
+            "comment": "mais-learn: Auto-extract learnings and save to memory (confidence >= 0.8)",
+            "command": "node .claude/core/scripts/operativa/mais-learn-auto.js"
+          },
           {
             "type": "command",
             "comment": "RESEARCH-06: Extract patterns before context compaction",
@@ -112,11 +138,8 @@
         "hooks": [
           {
             "type": "command",
+            "comment": "MEMORY: Auto-save subagent execution to agentMemory",
             "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
-          },
-          {
-            "type": "prompt",
-            "prompt": "MEMORY SAVE - OBLIGATORIO antes de parar:\n\nEjecuta este comando con TUS valores reales (no ejemplos):\n\nnode .claude/core/scripts/operativa/memory-bank-writer.js \"TU_AGENT_NAME\" \"TU_SCOPE\" \"status:ok|warn|fail\" \"TUS_REFS\" \"TU_RESUMEN\"\n\nDonde:\n- TU_AGENT_NAME = tu identificador de agente (ej: mais_ui_ux_visual)\n- TU_SCOPE = contexto en que trabajaste (ej: ui/audit, backend/api)\n- status = ok/warn/fail segun resultado\n- TUS_REFS = archivos generados separados por coma (o vacio)\n- TU_RESUMEN = que lograste en una frase\n\nDESPUES de ejecutar, imprime: 'Memory Saved'\nNO pares hasta completar este paso."
           }
         ]
       }
@@ -151,10 +174,11 @@
   },
   "statusLine": {
     "type": "command",
+    "comment": "STATUS: Dynamic status line with MAIS+ context info",
     "command": "node .claude/core/scripts/operativa/status-line.js"
   },
   "enabledPlugins": {},
-  "outputStyle": "mais-montse",
+  "outputStyle": "mais-marvis",
   "spinnerTipsEnabled": true,
   "availableModels": [
     "glm-4.6",

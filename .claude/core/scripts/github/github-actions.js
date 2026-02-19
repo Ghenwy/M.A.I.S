@@ -7,15 +7,11 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
-// Token storage paths (gitignored, priority order)
-const TOKEN_PATHS = [
-  path.join(__dirname, '..', '..', 'playBook', 'github', '.env'),  // .claude/core/playBook/github/.env
-  path.join(__dirname, '..', '..', 'github', '.env'),               // fallback
-  path.join(__dirname, '..', '..', 'Framework', 'secrets', 'github-token.txt')
-];
+// Token from settings.local.json (gitignored)
+const SETTINGS_PATH = path.join(__dirname, '..', '..', '..', 'settings.local.json');
 
 /**
- * Get stored token from multiple sources
+ * Get stored token from settings.local.json
  */
 function getToken() {
   // 1. Try environment variable first
@@ -23,18 +19,14 @@ function getToken() {
     return process.env.GITHUB_TOKEN;
   }
 
-  // 2. Try .env file (parse GITHUB_TOKEN=xxx format)
-  for (const tokenPath of TOKEN_PATHS) {
-    if (fs.existsSync(tokenPath)) {
-      const content = fs.readFileSync(tokenPath, 'utf-8').trim();
-      // Handle .env format: GITHUB_TOKEN=xxx
-      if (content.includes('=')) {
-        const match = content.match(/GITHUB_TOKEN\s*=\s*(.+)/);
-        if (match) return match[1].trim();
+  // 2. Try settings.local.json (secrets.github_token.value)
+  if (fs.existsSync(SETTINGS_PATH)) {
+    try {
+      const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf-8'));
+      if (settings.secrets && settings.secrets.github_token && settings.secrets.github_token.value) {
+        return settings.secrets.github_token.value;
       }
-      // Handle plain token format
-      return content;
-    }
+    } catch (e) {}
   }
 
   return null;

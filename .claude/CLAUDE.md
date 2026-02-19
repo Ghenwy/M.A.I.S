@@ -34,6 +34,25 @@ Setup: node .claude/core/scripts/setup/mcp-setup.js --install
 
 ---
 
+## Secrets Management
+
+All credentials centralized in `settings.local.json` (gitignored):
+
+```json
+"secrets": {
+  "github_token": { "value": "ghp_xxx", "description": "GitHub PAT - scopes: repo, workflow" }
+}
+```
+
+| File | Purpose |
+|------|---------|
+| `settings.local.json` | Real secrets (gitignored) |
+| `settings.template.json` | Template with placeholders (committed) |
+
+**GitHub Actions Helper**: `node .claude/core/scripts/github/github-actions.js runs`
+
+---
+
 ## Memory (Three-Tier)
 
 | File | Purpose |
