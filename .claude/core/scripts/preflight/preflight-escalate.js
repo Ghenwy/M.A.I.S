@@ -170,6 +170,47 @@ function acknowledge(escalationId) {
   return { success: true, escalation: escalations[index] };
 }
 
+function cleanEscalations(days = 3) {
+  const cutoff = Date.now() - (days * 24 * 60 * 60 * 1000);
+  const files = fs.readdirSync(ESCALATION_DIR).filter(f => f.startsWith('ESC-') && f.endsWith('.json'));
+  let cleaned = 0;
+
+  for (const file of files) {
+    const filePath = path.join(ESCALATION_DIR, file);
+    try {
+      const content = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (new Date(content.timestamp).getTime() < cutoff) {
+        fs.unlinkSync(filePath);
+        cleaned++;
+      }
+    } catch {
+      // Invalid file, skip
+    }
+  }
+
+  // Also clean the JSONL log
+  if (fs.existsSync(ESCALATION_LOG)) {
+    const lines = fs.readFileSync(ESCALATION_LOG, 'utf8').trim().split('\n');
+    const kept = lines.filter(line => {
+      try {
+        const esc = JSON.parse(line);
+        return new Date(esc.timestamp).getTime() >= cutoff;
+      } catch {
+        return false;
+      }
+    });
+    fs.writeFileSync(ESCALATION_LOG, kept.join('\n') + (kept.length > 0 ? '\n' : ''), 'utf8');
+  }
+
+  return cleaned;
+}
+
+// Auto-clean on load (retention: 3 days = 72 hours)
+const RETENTION_DAYS = 3;
+if (fs.existsSync(ESCALATION_DIR)) {
+  try { cleanEscalations(RETENTION_DAYS); } catch {}
+}
+
 function formatEscalation(esc) {
   const ack = esc.acknowledged ? '[ACK]' : '[NEW]';
   return `${ack} ${esc.id} | ${esc.severity} | ${esc.agent} | ${esc.reason} | ${esc.timestamp}`;
@@ -187,6 +228,7 @@ Usage:
   node preflight-escalate.js --list [--unack]               List escalations
   node preflight-escalate.js --stats                        Show statistics
   node preflight-escalate.js --ack <id>                     Acknowledge
+  node preflight-escalate.js --clean [--days N]             Clean old (default: 3 days)
 
 Reasons:
   preflight-skipped, preflight-failed, certificate-missing,
@@ -210,6 +252,14 @@ Reasons:
     for (const [reason, count] of Object.entries(stats.byReason).sort((a, b) => b[1] - a[1])) {
       console.log(`  ${reason}: ${count}`);
     }
+    process.exit(0);
+  }
+
+  // Clean mode
+  if (args[0] === '--clean') {
+    const days = parseInt(args[args.indexOf('--days') + 1]) || 30;
+    const cleaned = cleanEscalations(days);
+    console.log(`Cleaned ${cleaned} acknowledged escalations older than ${days} days`);
     process.exit(0);
   }
 

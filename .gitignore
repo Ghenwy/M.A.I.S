@@ -29,3 +29,8 @@ debug_*
 
 # TOON files (token-optimized JSON, auto-generated)
 *.toon
+
+# Preflight runtime data (certificates, escalations - auto-generated)
+.claude/Framework/preflight/certificates/CERT-*.json
+.claude/Framework/preflight/escalations/ESC-*.json
+.claude/Framework/preflight/escalations/escalations.jsonl

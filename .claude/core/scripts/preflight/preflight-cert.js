@@ -24,6 +24,26 @@ if (!fs.existsSync(CERT_DIR)) {
   fs.mkdirSync(CERT_DIR, { recursive: true });
 }
 
+// Auto-clean on load (retention: 3 days = 72 hours)
+const RETENTION_DAYS = 3;
+function autoCleanCerts() {
+  const cutoff = Date.now() - (RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  const files = fs.readdirSync(CERT_DIR).filter(f => f.endsWith('.json'));
+  let cleaned = 0;
+  for (const file of files) {
+    const filePath = path.join(CERT_DIR, file);
+    try {
+      const stat = fs.statSync(filePath);
+      if (stat.mtimeMs < cutoff) {
+        fs.unlinkSync(filePath);
+        cleaned++;
+      }
+    } catch {}
+  }
+  return cleaned;
+}
+try { autoCleanCerts(); } catch {}
+
 function generateCertId() {
   const timestamp = Date.now().toString(36);
   const random = crypto.randomBytes(4).toString('hex');
@@ -165,7 +185,7 @@ Usage:
   node preflight-cert.js <agent_name> [--scope <scope>]  Generate certificate
   node preflight-cert.js --verify <cert_id>               Verify certificate
   node preflight-cert.js --list [--limit N]               List recent certificates
-  node preflight-cert.js --clean [--days N]               Clean old certificates
+  node preflight-cert.js --clean [--days N]               Clean old (default: 3 days)
 
 Examples:
   node preflight-cert.js mais_technical_excellence --scope "code-review"
@@ -213,7 +233,7 @@ Examples:
 
   // Clean mode
   if (args[0] === '--clean') {
-    const days = parseInt(args[args.indexOf('--days') + 1]) || 30;
+    const days = parseInt(args[args.indexOf('--days') + 1]) || 3;
     const cutoff = Date.now() - (days * 24 * 60 * 60 * 1000);
     const files = fs.readdirSync(CERT_DIR).filter(f => f.endsWith('.json'));
     let cleaned = 0;
