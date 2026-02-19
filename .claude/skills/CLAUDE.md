@@ -19,7 +19,7 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 ---
 
-## Skills (32)
+## Skills (33)
 
 ### Frontend
 | Skill | Purpose |
@@ -72,6 +72,7 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 | mais-dispatching-parallel-agents | Parallel execution |
 | changelog | Git changelog |
 | mais-git-sync | Safe git operations |
+| mais-github-actions | GitHub API (workflows, issues, PRs) |
 | mais-enhance | MAIS-PROMPTS enhancement |
 | mais-learn | Session learning extraction |
 | mais-code-analysis | Dead code, leaks |

@@ -19,7 +19,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 32 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 33 skills |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
 ---
@@ -89,14 +89,11 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Skills (32)
+## Skills (33)
 
-Frontend: `mais-frontend-design-patterns`, `mais-shadcn-compact`, `mais-tailwind-complete`, `mais-frontend-slides`
-Backend: `mais-backend-mastery`, `senior-backend`
-Languages: `mais-typescript`, `mais-python`, `mais-java`, `mais-js`
-Ops: `mais-ops-reliability`, `mais-playwright`
-Automation: `mais-dispatching-parallel-agents`, `changelog`, `mais-git-sync`, `mais-enhance`, `mais-learn`
-Tooling: `mais-dashboard`, `mais-code-analysis`, `mais-quality-tools`, `mais-security-tools`
+**Lista completa de skills y funciones**: [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+
+**Regenerar indice**: `node .claude/core/scripts/build/skills-indexer.js`
 
 ---
 

@@ -138,12 +138,46 @@ try {
   if (content.behaviors) {
     pass('behaviors object exists');
 
-    if (Array.isArray(content.behaviors.positive)) {
-      pass(`positive patterns: ${content.behaviors.positive.length}`);
+    // Check version
+    const version = content.behaviors.version || '1.0';
+    pass(`behaviors version: ${version}`);
+
+    // Support both v1.0 (flat) and v2.0 (sections) structure
+    if (version === '2.0' || content.behaviors.sections) {
+      // v2.0 section-based structure
+      if (content.behaviors.sections) {
+        pass('sections structure exists (v2.0)');
+        const validSections = ['identity', 'framework', 'technical', 'language', 'legacy'];
+        let totalPositive = 0, totalNegative = 0;
+
+        for (const section of validSections) {
+          if (content.behaviors.sections[section]) {
+            const pos = content.behaviors.sections[section].positive?.length || 0;
+            const neg = content.behaviors.sections[section].negative?.length || 0;
+            totalPositive += pos;
+            totalNegative += neg;
+            if (pos > 0 || neg > 0) {
+              pass(`section ${section}: ${pos} positive, ${neg} negative`);
+            }
+          }
+        }
+        pass(`total patterns: ${totalPositive} positive, ${totalNegative} negative`);
+      } else {
+        warn('v2.0 version but no sections structure');
+      }
+    } else {
+      // v1.0 flat structure (legacy)
+      if (Array.isArray(content.behaviors.positive)) {
+        pass(`positive patterns (flat): ${content.behaviors.positive.length}`);
+      }
+      if (Array.isArray(content.behaviors.negative)) {
+        pass(`negative patterns (flat): ${content.behaviors.negative.length}`);
+      }
     }
 
-    if (Array.isArray(content.behaviors.negative)) {
-      pass(`negative patterns: ${content.behaviors.negative.length}`);
+    // Check learning structure
+    if (content.learning) {
+      pass('learning object exists');
     }
   } else {
     warn('behaviors object missing');
@@ -280,6 +314,107 @@ try {
   }
 } catch (e) {
   warn(`Memory CLAUDE.md check: ${e.message}`);
+}
+
+// Test 9: Long-term memory files (LD) for FIFO
+console.log('\n[TEST 9] Long-term memory files (FIFO archives)');
+const ldFiles = [
+  { file: 'agentMemoryLD.json', requiredFields: ['memory_bank'], description: 'Agent logs LT archive' },
+  { file: 'frameworkMemoryLD.json', requiredFields: ['knowledge_base'], description: 'Framework knowledge LT archive' },
+  { file: 'frameworkMemoryLD.template.json', requiredFields: ['knowledge_base'], description: 'Framework LT template' }
+];
+
+for (const config of ldFiles) {
+  const fullPath = path.join(MEMORY_DIR, config.file);
+
+  if (!fs.existsSync(fullPath)) {
+    fail(`LT file missing: ${config.file}`);
+    continue;
+  }
+
+  try {
+    const content = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    pass(`LT file exists and valid JSON: ${config.file}`);
+
+    for (const field of config.requiredFields) {
+      if (content[field] !== undefined) {
+        pass(`  - Has field: ${field}`);
+      } else {
+        warn(`  - Missing field: ${field}`);
+      }
+    }
+  } catch (e) {
+    fail(`LT file invalid JSON: ${config.file} - ${e.message}`);
+  }
+}
+
+// Test 10: FIFO functions in memory-bank-writer.js
+console.log('\n[TEST 10] FIFO compaction functions');
+try {
+  const mbwPath = path.join(SCRIPTS_DIR, 'memory-bank-writer.js');
+
+  if (fs.existsSync(mbwPath)) {
+    const content = fs.readFileSync(mbwPath, 'utf8');
+
+    // Check for FIFO-related functions and config
+    const fifoChecks = [
+      { name: 'compactMemory function', pattern: /function compactMemory/ },
+      { name: 'compactFrameworkMemory function', pattern: /function compactFrameworkMemory/ },
+      { name: 'generateFrameworkSummary function', pattern: /function generateFrameworkSummary/ },
+      { name: 'generateExpandedSummary function', pattern: /function generateExpandedSummary/ },
+      { name: 'maxEntries config (100)', pattern: /maxEntries:\s*100/ },
+      { name: 'compactRatio config (0.75)', pattern: /compactRatio:\s*0\.75/ },
+      { name: 'Framework longTermPath config', pattern: /longTermPath.*frameworkMemoryLD/ },
+      { name: 'Framework compactPrefix config', pattern: /compactPrefix.*CMPCT-K/ }
+    ];
+
+    for (const check of fifoChecks) {
+      if (check.pattern.test(content)) {
+        pass(`Script has: ${check.name}`);
+      } else {
+        fail(`Script missing: ${check.name}`);
+      }
+    }
+  } else {
+    fail('memory-bank-writer.js not found for FIFO check');
+  }
+} catch (e) {
+  fail(`FIFO functions check error: ${e.message}`);
+}
+
+// Test 11: FIFO trigger threshold validation
+console.log('\n[TEST 11] FIFO trigger thresholds');
+try {
+  const agentMemoryPath = path.join(MEMORY_DIR, 'agentMemory.json');
+  const frameworkMemoryPath = path.join(MEMORY_DIR, 'frameworkMemory.json');
+
+  // Check agentMemory entries count
+  const agentMemory = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
+  const agentEntries = agentMemory.memory_bank?.entries?.length || 0;
+  pass(`agentMemory has ${agentEntries} entries (FIFO triggers at 100)`);
+
+  // Check frameworkMemory entries count
+  const fwMemory = JSON.parse(fs.readFileSync(frameworkMemoryPath, 'utf8'));
+  const fwEntries = fwMemory.knowledge_base?.entries?.length || 0;
+  pass(`frameworkMemory has ${fwEntries} entries (FIFO triggers at 100)`);
+
+  // Verify no compacted entries in ST files
+  const hasCompactedInAgent = agentMemory.memory_bank?.entries?.some(e => e.is_compacted || e.id?.startsWith('CMPCT-'));
+  const hasCompactedInFw = fwMemory.knowledge_base?.entries?.some(e => e.is_compacted || e.id?.startsWith('CMPCT-'));
+
+  if (hasCompactedInAgent) {
+    fail('agentMemory.json contains compacted entries (should only be in LD)');
+  } else {
+    pass('agentMemory.json has no compacted entries');
+  }
+
+  if (hasCompactedInFw) {
+    fail('frameworkMemory.json contains compacted entries (should only be in LD)');
+  } else {
+    pass('frameworkMemory.json has no compacted entries');
+  }
+} catch (e) {
+  fail(`FIFO threshold check error: ${e.message}`);
 }
 
 // Summary

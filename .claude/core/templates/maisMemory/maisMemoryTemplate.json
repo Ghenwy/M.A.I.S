@@ -1,30 +1,46 @@
 {
     "behaviors": {
-        "version": "1.0",
-        "positive": [],
-        "negative": []
-    },
-    "positive_pattern": {
-        "id": "P-XXXXXX",
-        "details": "",
-        "trigger": "",
-        "decision_rule": "",
-        "evidence": {
-            "user_quote": "",
-            "session_id": "",
-            "timestamp": "",
-            "learning": ""
+        "version": "2.0",
+        "sections": {
+            "identity": {
+                "description": "Core identity and self-awareness patterns",
+                "positive": [],
+                "negative": []
+            },
+            "framework": {
+                "description": "Framework usage and script patterns",
+                "positive": [],
+                "negative": []
+            },
+            "technical": {
+                "description": "Technical patterns (CI, tests, code quality)",
+                "positive": [],
+                "negative": []
+            },
+            "language": {
+                "description": "Language and communication preferences",
+                "positive": [],
+                "negative": []
+            },
+            "legacy": {
+                "description": "Preserved from previous iterations (TESTAMENTO_MON)",
+                "positive": [],
+                "negative": []
+            }
         }
     },
-    "negative_pattern": {
-        "id": "N-XXXXXX",
-        "details": "",
-        "trigger": "",
-        "decision_rule": "",
-        "evidence": {
-            "user_quote": "",
-            "session_id": "",
-            "timestamp": ""
+    "learning": {
+        "self_correction": {
+            "last_sync": "",
+            "sessions_analyzed": 0,
+            "positive_patterns": [],
+            "negative_patterns": [],
+            "stats": {
+                "total_patterns": 0,
+                "auto_recoverable": 0,
+                "positive_learned": 0,
+                "escalation_learned": 0
+            }
         }
     }
 }

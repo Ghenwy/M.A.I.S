@@ -6,12 +6,12 @@
  * v2.2: Soporte para reportes HTML visuales
  * v2.5: Added self-correction test suite (RESEARCH-06)
  * v2.6: Added learning-scripts and hooks-integration test suites
- * v2.7: Added prompt-enhancer test suite (RESEARCH-03 v1.1)
  * v2.8: Added coverage threshold enforcement (90% minimum)
+ * v2.9: Consolidated low-quality tests into structure-validator (agents, skills, commands, operativa, setup, planning)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.8.0
+ * @version 2.9.0
  */
 
 const fs = require('fs');
@@ -98,17 +98,14 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.4: 17 suites (13 critical, 4 non-critical)
-// - TOON: now critical (token optimization)
-// - CLI Scripts: new suite for real script execution
-// - Critical Scripts: tests for 5 scripts without coverage + retry/FIFO/async
-// - Context: RESEARCH-04 C1/C2 implementations (compressor, incremental updater)
-// - Pipeline: RESEARCH-05 implementation (/mais_dev_team command)
+// v2.9: 17 suites (consolidated from 24)
+// - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
+// - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {
   critical: {
     name: 'Critical Scripts',
     path: 'critical/critical-scripts.test.js',
-    critical: true  // v2.1 - Tests for previously untested critical scripts
+    critical: true
   },
   cascade: {
     name: 'Cascade v2.0',
@@ -133,47 +130,22 @@ const TEST_SUITES = {
   context: {
     name: 'Context Scripts',
     path: 'context/context.test.js',
-    critical: true  // v2.3 - RESEARCH-04 C1/C2 (compressor, incremental updater)
-  },
-  operativa: {
-    name: 'Operativa Scripts',
-    path: 'operativa/operativa.test.js',
-    critical: false
-  },
-  planning: {
-    name: 'Planning Tools',
-    path: 'planning/planning.test.js',
-    critical: false
-  },
-  setup: {
-    name: 'Setup Scripts',
-    path: 'setup/setup.test.js',
-    critical: false
-  },
-  agents: {
-    name: 'Agents Structure',
-    path: 'agents/agents.test.js',
     critical: true
   },
-  skills: {
-    name: 'Skills Structure',
-    path: 'skills/skills.test.js',
-    critical: true
-  },
-  commands: {
-    name: 'Commands Structure',
-    path: 'commands/commands.test.js',
-    critical: true
+  structure: {
+    name: 'Structure Validator',
+    path: 'structure/structure-validator.test.js',
+    critical: true  // v2.9 - Consolidated: agents, skills, commands, operativa, setup, planning
   },
   toon: {
     name: 'TOON System',
     path: 'toon/toon.test.js',
-    critical: true  // v2.0 - Token optimization is critical for framework
+    critical: true
   },
   scripts: {
     name: 'CLI Scripts',
     path: 'scripts/scripts.test.js',
-    critical: true  // v2.0 - CLI execution must work
+    critical: true
   },
   integration: {
     name: 'Integration Tests',
@@ -188,42 +160,37 @@ const TEST_SUITES = {
   dashboard: {
     name: 'Dashboard System',
     path: 'dashboard/dashboard.test.js',
-    critical: true  // v2.3 - RESEARCH-02 implementation (EventBus, State, Metrics)
+    critical: true
   },
   pipeline: {
     name: 'Pipeline Command',
     path: 'pipeline/pipeline.test.js',
-    critical: true  // v2.4 - RESEARCH-05 implementation (/mais_dev_team command)
+    critical: true
   },
   selfcorrection: {
     name: 'Self-Correction System',
     path: 'selfcorrection/selfcorrection.test.js',
-    critical: true  // v2.5 - RESEARCH-06 implementation (GAP-006 to GAP-011)
+    critical: true
   },
   automation: {
     name: 'Automation Tests',
     path: 'selfcorrection/automation.test.js',
-    critical: true  // v2.6 - RESEARCH-06 automation (hooks, scheduled metrics)
+    critical: true
   },
   learning: {
     name: 'Learning Scripts',
     path: 'selfcorrection/learning-scripts.test.js',
-    critical: true  // v2.6 - RESEARCH-06 learning scripts (pattern-extractor, memory-sync)
+    critical: true
   },
   hooks: {
     name: 'Hooks Integration',
     path: 'selfcorrection/hooks-integration.test.js',
-    critical: true  // v2.6 - RESEARCH-06 hooks integration (PreCompact, SessionEnd)
-  },
-  promptenhancer: {
-    name: 'Prompt Enhancer v1.1',
-    path: 'prompt-enhancer/prompt-enhancer.test.js',
-    critical: true  // v2.7 - RESEARCH-03 v1.1 Two-filter intent detection
+    critical: true
   },
   skillsIndexer: {
     name: 'Skills Indexer',
     path: 'build/skills-indexer.test.js',
-    critical: true  // v2.8 - Index generation validation
+    critical: true
   }
 };
 

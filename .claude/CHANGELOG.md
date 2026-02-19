@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-19 01:33 UTC                                                                    Total Commits: 99  
+|  Generated: 2026-02-19 11:37 UTC                                                                   Total Commits: 101  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 99 commits | 37 features | 7 fixes | Last: 19 feb 2026
+[R] 101 commits | 39 features | 7 fixes | Last: 19 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    99 commits  (14.1/day)
-|     Last 30d:   99 commits  (3.3/day)
-|     Last 90d:   99 commits  (1.1/day)
+|     Last 7d:   101 commits  (14.4/day)
+|     Last 30d:  101 commits  (3.4/day)
+|     Last 90d:  101 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (37)
+|   [*] NEW (39)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -65,6 +65,8 @@
 |   [60cb4c5a] 19/02 - feat(docs): normalize IA-First Contract in skills and document hooks
 |   [cda2d4b7] 19/02 - feat(docs): normalize IA-First Contract in skills and document hooks
 |   [b4e473af] 19/02 - feat(github): add GitHub Actions monitoring helper
+|   [113a81e1] 19/02 - feat(github): migrate research to GitHub issues and add Actions helper
+|   [8026504d] 19/02 - feat(secrets): centralize all credentials in settings.local.json
 |
 |   [!] FIX (7)
 |   ------------------------------------------------------------------------
@@ -149,7 +151,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 156/1000
+|                                   Auto-generated from git log | Lines: 158/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

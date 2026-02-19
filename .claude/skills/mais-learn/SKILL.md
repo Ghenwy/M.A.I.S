@@ -108,10 +108,23 @@ node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type negative
 | File | Content | Prefix |
 |------|---------|--------|
 | `session-analysis-*.json` | Raw analysis with all findings | - |
-| `frameworkMemory.json` | Knowledge entries | K-XXXXXX |
-| `maisMemory.json` positive | Successful patterns | P-XXXXXX |
-| `maisMemory.json` negative | Patterns to avoid | N-XXXXXX |
-| `agentMemory.json` | Execution logs | MB-XXXXXX |
+| `frameworkMemory.json` | Knowledge entries (FIFO 100) | K-XXXXXX |
+| `frameworkMemoryLD.json` | Compacted knowledge batches | CMPCT-K-XXXXXX |
+| `maisMemory.json` sections | Behavioral patterns by domain (v2.0) | P/N-XXXXXX |
+| `agentMemory.json` | Execution logs (FIFO 100) | MB-XXXXXX |
+| `agentMemoryLD.json` | Compacted execution batches | CMPCT-MB-XXXXXX |
+
+## maisMemory v2.0 Sections
+
+Entries are auto-categorized into sections based on content analysis:
+
+| Section | Description | Example Patterns |
+|---------|-------------|------------------|
+| `identity` | Core identity and self-awareness | Role behavior, persona adherence |
+| `framework` | Framework usage and script patterns | Command execution, skill usage |
+| `technical` | Technical patterns (CI, tests, code) | Build systems, testing, clean code |
+| `language` | Language and communication | Output style, multilingual handling |
+| `legacy` | Preserved from previous iterations | Historical patterns (TESTAMENTO_MON) |
 
 ## Confidence Thresholds
 

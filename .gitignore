@@ -5,6 +5,7 @@
 .claude/Memory/agentMemory.json
 .claude/Memory/agentMemoryLD.json
 .claude/Memory/frameworkMemory.json
+.claude/Memory/frameworkMemoryLD.json
 .claude/Memory/maisMemory.json
 
 # OS

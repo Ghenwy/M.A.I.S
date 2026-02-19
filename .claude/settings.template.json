@@ -38,6 +38,16 @@
     "github_token": {
       "value": "__GITHUB_TOKEN_FROM_ENV__",
       "description": "GitHub Personal Access Token - scopes: repo, workflow, admin:org"
+    },
+    "cloud_manager_local": {
+      "username": "__CLOUD_MANAGER_LOCAL_USER__",
+      "password": "__CLOUD_MANAGER_LOCAL_PASS__",
+      "description": "Cloud Manager credentials - local environment"
+    },
+    "cloud_manager_dev": {
+      "username": "__CLOUD_MANAGER_DEV_USER__",
+      "password": "__CLOUD_MANAGER_DEV_PASS__",
+      "description": "Cloud Manager credentials - development environment"
     }
   },
   "model": "glm-4.7",

@@ -138,7 +138,26 @@ function main() {
   const user_input = args.slice(1).join(' ');
 
   const output = generateCascadePrompt(trigger_type, user_input);
-  console.log(output);
+
+  // Check if running as hook (detect by environment or trigger)
+  // If triggered as SessionStart hook, output JSON format
+  const isHookMode = process.env.CLAUDE_HOOK_EVENT === 'SessionStart' ||
+                     trigger_type === 'session_start' ||
+                     trigger_type === 'session_init';
+
+  if (isHookMode) {
+    // Output JSON format for Claude Code hooks
+    const jsonOutput = {
+      additionalContext: output
+    };
+    console.log(JSON.stringify(jsonOutput));
+  } else {
+    // Plain text for manual testing
+    console.log(output);
+  }
+
+  // Explicit exit 0 for Claude Code hooks
+  process.exit(0);
 }
 
 // Export for module usage

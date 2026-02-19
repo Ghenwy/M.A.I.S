@@ -66,6 +66,20 @@ const CASCADE_CONFIG = {
       description: 'Runtime outputs and temp directory',
       hint: 'Use for debugging or artifact retrieval',
       read_when: ['debugging', 'artifact_retrieval']
+    },
+    maisMemory: {
+      path: '.claude/Memory/maisMemory.json',
+      priority: 'HIGH',
+      description: 'Behavioral patterns - Positive/Negative entries',
+      hint: 'Read P-XXXXXX (successful) and N-XXXXXX (errors to avoid) patterns',
+      read_when: ['session_start', 'session_resume', 'agent_start']
+    },
+    frameworkMemory: {
+      path: '.claude/Memory/frameworkMemory.json',
+      priority: 'HIGH',
+      description: 'Framework knowledge base - K-XXXXXX entries',
+      hint: 'Read architectural decisions, solutions, patterns discovered',
+      read_when: ['session_start', 'session_resume', 'agent_start']
     }
   },
 
@@ -74,8 +88,8 @@ const CASCADE_CONFIG = {
     session_start: {
       trigger: 'session_init',
       description: 'Initial session context load',
-      read: ['rules', 'sot', 'memory'],
-      hint: 'Base knowledge load for any session'
+      read: ['rules', 'sot', 'memory', 'maisMemory', 'frameworkMemory'],
+      hint: 'Base knowledge load for any session - includes behavioral patterns and framework knowledge'
     },
     agent_execution: {
       trigger: 'tool_call:Task',

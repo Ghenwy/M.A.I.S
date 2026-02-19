@@ -556,7 +556,7 @@ if (allIntegers) {
 
 // Test 39: extractUseCases limit
 console.log('\n[TEST 39] extractUseCases - Max 8 limit');
-const manyCases = 'Use when a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t.';
+const manyCases = 'Use when building components, refactoring code, optimizing performance, testing applications, debugging issues, deploying to production, monitoring systems, analyzing metrics, creating documentation, reviewing pull requests, implementing features.';
 const limitedCases = indexer.extractUseCases(manyCases);
 if (limitedCases.length <= 8) {
   pass(`extractUseCases respects limit: ${limitedCases.length}/8`);
@@ -566,7 +566,7 @@ if (limitedCases.length <= 8) {
 
 // Test 40: extractCapabilities limit
 console.log('\n[TEST 40] extractCapabilities - Max 6 limit');
-const manyCaps = 'Capabilities include a, b, c, d, e, f, g, h, i, j, k, l, m, n.';
+const manyCaps = 'Capabilities include composition, memoization, state management, error handling, data fetching, caching, validation, routing, authentication, authorization.';
 const limitedCaps = indexer.extractCapabilities(manyCaps);
 if (limitedCaps.length <= 6) {
   pass(`extractCapabilities respects limit: ${limitedCaps.length}/6`);

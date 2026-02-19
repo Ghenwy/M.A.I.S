@@ -19,12 +19,14 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 
 ```
 .claude/Memory/
-|-- CLAUDE.md              # Module overview (cascade entry)
-|-- README.md              # This file
-|-- agentMemory.json       # Short-term: Execution logs (MB-XXXXXX)
-|-- agentMemoryLD.json     # Long-term: Compacted logs (CMPCT-MB-XXXXXX)
-|-- frameworkMemory.json   # Knowledge base (K-XXXXXX)
-|-- maisMemory.json        # Behavioral patterns (P-XXXXXX / N-XXXXXX)
+|-- CLAUDE.md                  # Module overview (cascade entry)
+|-- README.md                  # This file
+|-- agentMemory.json           # Short-term: Execution logs (MB-XXXXXX)
+|-- agentMemoryLD.json         # Long-term: Compacted logs (CMPCT-MB-XXXXXX)
+|-- frameworkMemory.json       # Short-term: Knowledge base (K-XXXXXX)
+|-- frameworkMemoryLD.json     # Long-term: Compacted knowledge (CMPCT-K-XXXXXX)
+|-- frameworkMemoryLD.template.json # Template for LT (committed)
+|-- maisMemory.json            # Behavioral patterns (P-XXXXXX / N-XXXXXX)
 ```
 
 ---
@@ -56,7 +58,7 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 }
 ```
 
-**FIFO Compaction**: When reaching 200 entries, 75% (150) oldest entries are compacted to `agentMemoryLD.json`.
+**FIFO Compaction**: When reaching 100 entries, 75% (75) oldest entries are compacted to `agentMemoryLD.json`.
 
 ---
 
@@ -74,42 +76,83 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
   "details": "Use CQRS pattern for read-heavy systems",
   "trigger": "When designing systems with >10:1 read/write ratio",
   "decision_rule": "Apply CQRS with separate read/write models",
-  "refs": ["architecture-decision.md"],
-  "confidence": 0.85
+  "evidence": {
+    "user_quote": "...",
+    "session_id": "...",
+    "timestamp": "..."
+  }
 }
 ```
 
 **Source**: Session analysis + manual entry
 
-**FIFO**: No (unlimited entries)
+**FIFO Compaction**: When reaching 100 entries, 75% (75) oldest entries are compacted to `frameworkMemoryLD.json` with detailed summaries (triggers, decision rules, key knowledge snippets).
 
 ---
 
 ### 3. maisMemory.json (Behavioral Patterns)
 
-**Purpose**: Learning from successful and failed approaches.
+**Purpose**: Learning from successful and failed approaches, organized by domain sections.
 
 **ID Formats**:
 - `P-XXXXXX` (Positive patterns - what works)
 - `N-XXXXXX` (Negative patterns - what to avoid)
+
+**Structure (v2.0 - Section-based)**:
+```json
+{
+  "behaviors": {
+    "version": "2.0",
+    "sections": {
+      "identity": {
+        "description": "Core identity and self-awareness patterns",
+        "positive": [...],
+        "negative": [...]
+      },
+      "framework": {
+        "description": "Framework usage and script patterns",
+        "positive": [...],
+        "negative": [...]
+      },
+      "technical": {
+        "description": "Technical patterns (CI, tests, code quality)",
+        "positive": [...],
+        "negative": [...]
+      },
+      "language": {
+        "description": "Language and communication preferences",
+        "positive": [...],
+        "negative": [...]
+      },
+      "legacy": {
+        "description": "Preserved from previous iterations (TESTAMENTO_MON)",
+        "positive": [...],
+        "negative": [...]
+      }
+    }
+  },
+  "learning": { ... }
+}
+```
 
 **Entry Schema**:
 ```json
 {
   "id": "P-000001",
   "timestamp": "2026-02-16T12:00:00.000Z",
-  "type": "positive",
+  "details": "Always use OAuth 2.1 with PKCE for authentication",
   "trigger": "When implementing authentication",
-  "pattern": "Always use OAuth 2.1 with PKCE",
-  "result": "Secure, compliant authentication",
-  "confidence": 0.9,
-  "refs": ["auth-implementation.md"]
+  "decision_rule": "Apply OAuth 2.1 + PKCE for all auth flows",
+  "evidence": {
+    "session_id": "...",
+    "confidence": 0.9
+  }
 }
 ```
 
-**Source**: Session analysis
+**Source**: Session analysis + manual entry
 
-**FIFO**: No (unlimited entries)
+**FIFO**: No (unlimited entries, but organized by sections for efficient access)
 
 ---
 
@@ -121,19 +164,34 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 |------|----------|----------------|
 | `agentMemory.json` | `MB-XXXXXX` only | `CMPCT-MB-XXXXXX` |
 | `agentMemoryLD.json` | `CMPCT-MB-XXXXXX` only | `MB-XXXXXX` |
+| `frameworkMemory.json` | `K-XXXXXX` only | `CMPCT-K-XXXXXX` |
+| `frameworkMemoryLD.json` | `CMPCT-K-XXXXXX` only | `K-XXXXXX` |
 
 ### Process
 
 ```
 agentMemory.json (ST)              agentMemoryLD.json (LT)
      |                                      |
-     +-- entries >= 200                     |
+     +-- entries >= 100                     |
      |                                      |
      +-- Move 75% oldest ----------> CMPCT-MB-XXXXXX batch
-     |    (150 MB-XXXXXX)            (with original_entries)
+     |    (75 MB-XXXXXX)             (summary ONLY, no original_entries)
      |                                      |
      +-- Keep 25% newest                    |
-     |    (50 MB-XXXXXX)                    |
+     |    (25 MB-XXXXXX)                    |
+     |                                      |
+     v                                      v
+   Clean ST                              LT Archive
+
+frameworkMemory.json (ST)         frameworkMemoryLD.json (LT)
+     |                                      |
+     +-- entries >= 100                     |
+     |                                      |
+     +-- Move 75% oldest ----------> CMPCT-K-XXXXXX batch
+     |    (75 K-XXXXXX)              (detailed summary with triggers,
+     |                                      decision rules, key knowledge)
+     +-- Keep 25% newest                    |
+     |    (25 K-XXXXXX)                     |
      |                                      |
      v                                      v
    Clean ST                              LT Archive
@@ -142,7 +200,7 @@ agentMemory.json (ST)              agentMemoryLD.json (LT)
 ### Configuration
 
 ```javascript
-maxEntries: 200,        // Trigger threshold
+maxEntries: 100,        // Trigger threshold
 compactRatio: 0.75,     // Compact 75% of oldest
 ```
 
@@ -290,10 +348,12 @@ TOON_PATTERN: Prefer .toon with .json fallback
 
 | File | Purpose |
 |------|---------|
-| `agentMemory.json` | Short-term execution logs |
-| `frameworkMemory.json` | Knowledge base |
-| `maisMemory.json` | Behavioral patterns |
-| `agentMemoryLD.json` | Long-term compacted logs |
+| `agentMemory.json` | Short-term execution logs (MB-XXXXXX) |
+| `agentMemoryLD.json` | Long-term compacted logs (CMPCT-MB-XXXXXX) |
+| `frameworkMemory.json` | Short-term knowledge base (K-XXXXXX) |
+| `frameworkMemoryLD.json` | Long-term compacted knowledge (CMPCT-K-XXXXXX) |
+| `frameworkMemoryLD.template.json` | Template for LT (committed to git) |
+| `maisMemory.json` | Behavioral patterns (P-XXXXXX / N-XXXXXX) |
 
 ---
 

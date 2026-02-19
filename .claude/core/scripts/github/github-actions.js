@@ -1,6 +1,11 @@
 /**
- * MAIS+ GitHub Actions Helper v1.0
- * Uses stored PAT to interact with GitHub Actions API
+ * MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
+ * Uses stored PAT to interact with GitHub API
+ *
+ * Features:
+ * - Workflow runs monitoring
+ * - Issue management (create, list, close)
+ * - PR management (create, list)
  */
 
 const https = require('https');
@@ -39,7 +44,7 @@ function githubRequest(path, method = 'GET', body = null) {
   return new Promise((resolve, reject) => {
     const token = getToken();
     if (!token) {
-      reject(new Error('No GitHub token found. Set GITHUB_TOKEN env or create .claude/Framework/secrets/github-token.txt'));
+      reject(new Error('No GitHub token found. Check settings.local.json secrets.github_token'));
       return;
     }
 
@@ -82,6 +87,10 @@ function githubRequest(path, method = 'GET', body = null) {
     req.end();
   });
 }
+
+// ============================================
+// WORKFLOW ACTIONS
+// ============================================
 
 /**
  * List workflows in a repository
@@ -159,9 +168,113 @@ async function cancelRun(owner, repo, runId) {
   return result.status === 202;
 }
 
+// ============================================
+// ISSUE MANAGEMENT
+// ============================================
+
 /**
- * CLI interface
+ * List issues
  */
+async function listIssues(owner, repo, options = {}) {
+  let path = `/repos/${owner}/${repo}/issues?state=${options.state || 'open'}&per_page=${options.limit || 20}`;
+  if (options.labels) path += `&labels=${options.labels}`;
+
+  const result = await githubRequest(path);
+  return result.data;
+}
+
+/**
+ * Create an issue
+ */
+async function createIssue(owner, repo, title, body, options = {}) {
+  const issueData = {
+    title: title,
+    body: body || ''
+  };
+
+  if (options.labels) {
+    issueData.labels = Array.isArray(options.labels) ? options.labels : options.labels.split(',');
+  }
+  if (options.assignees) {
+    issueData.assignees = Array.isArray(options.assignees) ? options.assignees : options.assignees.split(',');
+  }
+
+  const result = await githubRequest(`/repos/${owner}/${repo}/issues`, 'POST', issueData);
+  return result.data;
+}
+
+/**
+ * Close an issue
+ */
+async function closeIssue(owner, repo, issueNumber) {
+  const result = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}`, 'PATCH', {
+    state: 'closed'
+  });
+  return result.data;
+}
+
+/**
+ * Add comment to issue
+ */
+async function addComment(owner, repo, issueNumber, body) {
+  const result = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}/comments`, 'POST', {
+    body: body
+  });
+  return result.data;
+}
+
+// ============================================
+// PR MANAGEMENT
+// ============================================
+
+/**
+ * List pull requests
+ */
+async function listPRs(owner, repo, options = {}) {
+  let path = `/repos/${owner}/${repo}/pulls?state=${options.state || 'open'}&per_page=${options.limit || 20}`;
+  if (options.base) path += `&base=${options.base}`;
+  if (options.head) path += `&head=${options.head}`;
+
+  const result = await githubRequest(path);
+  return result.data;
+}
+
+/**
+ * Create a pull request
+ */
+async function createPR(owner, repo, title, head, base, body) {
+  const result = await githubRequest(`/repos/${owner}/${repo}/pulls`, 'POST', {
+    title: title,
+    head: head,
+    base: base || 'main',
+    body: body || ''
+  });
+  return result.data;
+}
+
+/**
+ * Get PR details
+ */
+async function getPR(owner, repo, prNumber) {
+  const result = await githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}`);
+  return result.data;
+}
+
+/**
+ * Merge a pull request
+ */
+async function mergePR(owner, repo, prNumber, options = {}) {
+  const result = await githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}/merge`, 'PUT', {
+    commit_title: options.commitTitle || `Merge PR #${prNumber}`,
+    merge_method: options.mergeMethod || 'squash'
+  });
+  return result.data;
+}
+
+// ============================================
+// CLI INTERFACE
+// ============================================
+
 async function cli() {
   const args = process.argv.slice(2);
   const command = args[0];
@@ -172,16 +285,15 @@ async function cli() {
 
   try {
     const gitConfig = fs.readFileSync('.git/config', 'utf-8');
-    // Match repo name including dots (e.g., M.A.I.S)
     const match = gitConfig.match(/github\.com[\/:]([^\/]+)\/([^\s]+)/);
     if (match) {
       owner = match[1];
-      // Remove .git suffix if present
       repo = match[2].replace(/\.git$/, '');
     }
   } catch (e) {}
 
   switch (command) {
+    // WORKFLOW COMMANDS
     case 'runs':
     case 'list':
       const runs = await listRuns(owner, repo, { limit: args[1] || 10 });
@@ -262,6 +374,88 @@ async function cli() {
       console.log(cancelResult ? '[OK] Workflow cancelled' : '[FAIL] Could not cancel');
       break;
 
+    // ISSUE COMMANDS
+    case 'issues':
+      const issues = await listIssues(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
+      console.log('\n[GH] Issues:');
+      console.log('='.repeat(60));
+      for (const issue of issues || []) {
+        const labels = issue.labels?.map(l => l.name).join(', ') || '';
+        console.log(`#${issue.number} | ${issue.title} | ${labels}`);
+      }
+      break;
+
+    case 'issue':
+      const subCmd = args[1];
+      if (subCmd === 'create') {
+        const title = args[2];
+        if (!title) {
+          console.error('Usage: node github-actions.js issue create "Title" "Body" [labels]');
+          process.exit(1);
+        }
+        const body = args[3] || '';
+        const labels = args[4] ? args[4].split(',') : [];
+        const issue = await createIssue(owner, repo, title, body, { labels });
+        console.log(`[OK] Issue created: ${issue.html_url}`);
+      } else if (subCmd === 'close') {
+        const issueNum = args[2];
+        if (!issueNum) {
+          console.error('Usage: node github-actions.js issue close <number>');
+          process.exit(1);
+        }
+        await closeIssue(owner, repo, issueNum);
+        console.log(`[OK] Issue #${issueNum} closed`);
+      } else if (subCmd === 'comment') {
+        const issueNum = args[2];
+        const commentBody = args[3];
+        if (!issueNum || !commentBody) {
+          console.error('Usage: node github-actions.js issue comment <number> "Comment"');
+          process.exit(1);
+        }
+        await addComment(owner, repo, issueNum, commentBody);
+        console.log(`[OK] Comment added to #${issueNum}`);
+      } else {
+        console.error('Usage: node github-actions.js issue <create|close|comment> ...');
+      }
+      break;
+
+    // PR COMMANDS
+    case 'prs':
+      const prs = await listPRs(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
+      console.log('\n[GH] Pull Requests:');
+      console.log('='.repeat(60));
+      for (const pr of prs || []) {
+        const status = pr.draft ? '[DRAFT]' : (pr.merged ? '[MERGED]' : '');
+        console.log(`#${pr.number} | ${pr.title} | ${pr.head.ref} -> ${pr.base.ref} ${status}`);
+      }
+      break;
+
+    case 'pr':
+      const prCmd = args[1];
+      if (prCmd === 'create') {
+        const prTitle = args[2];
+        const head = args[3];
+        const base = args[4] || 'main';
+        const prBody = args[5] || '';
+        if (!prTitle || !head) {
+          console.error('Usage: node github-actions.js pr create "Title" head-branch [base-branch] ["Body"]');
+          process.exit(1);
+        }
+        const pr = await createPR(owner, repo, prTitle, head, base, prBody);
+        console.log(`[OK] PR created: ${pr.html_url}`);
+      } else if (prCmd === 'merge') {
+        const prNum = args[2];
+        if (!prNum) {
+          console.error('Usage: node github-actions.js pr merge <number>');
+          process.exit(1);
+        }
+        await mergePR(owner, repo, prNum);
+        console.log(`[OK] PR #${prNum} merged`);
+      } else {
+        console.error('Usage: node github-actions.js pr <create|merge> ...');
+      }
+      break;
+
     case 'token':
       const token = getToken();
       console.log(token ? '[OK] Token configured' : '[FAIL] No token found');
@@ -269,23 +463,37 @@ async function cli() {
 
     default:
       console.log(`
-MAIS+ GitHub Actions Helper v1.0
-================================
+MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
+==================================================
 
 Usage: node github-actions.js <command> [options]
 
-Commands:
-  runs, list       List recent workflow runs
-  workflows        List available workflows
-  view <run-id>    View run details
-  logs <run-id>    View jobs in a run
-  rerun <run-id>   Re-run a workflow
-  cancel <run-id>  Cancel a running workflow
-  token            Check if token is configured
+WORKFLOW COMMANDS:
+  runs, list [n]          List last n workflow runs (default: 10)
+  workflows               List available workflows
+  view <run-id>           View run details
+  logs <run-id> [--full]  View jobs in a run
+  rerun <run-id>          Re-run a workflow
+  cancel <run-id>         Cancel a running workflow
 
-Token Setup:
-  Set GITHUB_TOKEN env var OR
-  Create .claude/Framework/secrets/github-token.txt
+ISSUE COMMANDS:
+  issues [n] [state]      List issues (default: 20, open)
+  issue create "Title" "Body" [labels]   Create issue
+  issue close <number>                   Close issue
+  issue comment <number> "Comment"       Add comment
+
+PR COMMANDS:
+  prs [n] [state]         List PRs (default: 20, open)
+  pr create "Title" head [base] ["Body"] Create PR
+  pr merge <number>                      Merge PR
+
+OTHER:
+  token                   Check if token is configured
+
+Examples:
+  node github-actions.js runs 5
+  node github-actions.js issue create "Bug fix" "Description" "bug,urgent"
+  node github-actions.js pr create "Feature X" feature-x main "Description"
 `);
   }
 }
@@ -294,13 +502,24 @@ Token Setup:
 module.exports = {
   getToken,
   githubRequest,
+  // Workflows
   listWorkflows,
   listRuns,
   getRun,
   getRunJobs,
   getJobLogs,
   rerunWorkflow,
-  cancelRun
+  cancelRun,
+  // Issues
+  listIssues,
+  createIssue,
+  closeIssue,
+  addComment,
+  // PRs
+  listPRs,
+  createPR,
+  getPR,
+  mergePR
 };
 
 // Run CLI if called directly

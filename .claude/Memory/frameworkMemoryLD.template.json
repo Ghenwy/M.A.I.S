@@ -1,0 +1,8 @@
+{
+  "knowledge_base": {
+    "version": "1.0",
+    "description": "Long-term framework knowledge archive (no FIFO limit)",
+    "total_compactions": 0,
+    "entries": []
+  }
+}
