@@ -195,11 +195,10 @@ if (fs.existsSync(path.join(COMMANDS_DIR, 'CLAUDE.md'))) {
 console.log('\n[SECTION 5] Memory System');
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude/Memory');
 
+// Required memory files (always present in repo or created from templates)
 const memoryFiles = [
   'agentMemory.json',
-  'agentMemoryLD.json',
   'frameworkMemory.json',
-  'frameworkMemoryLD.json',
   'maisMemory.json'
 ];
 
@@ -214,6 +213,22 @@ for (const file of memoryFiles) {
     }
   } else {
     fail(`Memory file missing: ${file}`);
+  }
+}
+
+// LD files are optional (gitignored, generated at runtime)
+// Check for templates instead
+const ldTemplates = [
+  { template: 'agentMemoryLD.template.json', description: 'Agent LT template' },
+  { template: 'frameworkMemoryLD.template.json', description: 'Framework LT template' }
+];
+
+for (const item of ldTemplates) {
+  const templatePath = path.join(MEMORY_DIR, item.template);
+  if (fs.existsSync(templatePath)) {
+    pass(`${item.description} exists`);
+  } else {
+    fail(`${item.template} missing`);
   }
 }
 

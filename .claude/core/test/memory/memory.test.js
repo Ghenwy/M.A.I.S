@@ -317,24 +317,24 @@ try {
 }
 
 // Test 9: Long-term memory files (LD) for FIFO
-console.log('\n[TEST 9] Long-term memory files (FIFO archives)');
-const ldFiles = [
-  { file: 'agentMemoryLD.json', requiredFields: ['memory_bank'], description: 'Agent logs LT archive' },
-  { file: 'frameworkMemoryLD.json', requiredFields: ['knowledge_base'], description: 'Framework knowledge LT archive' },
-  { file: 'frameworkMemoryLD.template.json', requiredFields: ['knowledge_base'], description: 'Framework LT template' }
+// LD files are gitignored (generated at runtime), check for templates instead
+console.log('\n[TEST 9] Long-term memory templates (LD files are gitignored)');
+const ldTemplates = [
+  { file: 'agentMemoryLD.template.json', requiredFields: ['memory_bank'], description: 'Agent logs LT template' },
+  { file: 'frameworkMemoryLD.template.json', requiredFields: ['knowledge_base'], description: 'Framework knowledge LT template' }
 ];
 
-for (const config of ldFiles) {
+for (const config of ldTemplates) {
   const fullPath = path.join(MEMORY_DIR, config.file);
 
   if (!fs.existsSync(fullPath)) {
-    fail(`LT file missing: ${config.file}`);
+    fail(`LT template missing: ${config.file}`);
     continue;
   }
 
   try {
     const content = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-    pass(`LT file exists and valid JSON: ${config.file}`);
+    pass(`LT template exists and valid JSON: ${config.file}`);
 
     for (const field of config.requiredFields) {
       if (content[field] !== undefined) {
@@ -344,7 +344,7 @@ for (const config of ldFiles) {
       }
     }
   } catch (e) {
-    fail(`LT file invalid JSON: ${config.file} - ${e.message}`);
+    fail(`LT template invalid JSON: ${config.file} - ${e.message}`);
   }
 }
 
