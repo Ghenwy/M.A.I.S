@@ -1,6 +1,10 @@
 # Local settings with credentials
 .claude/settings.local.json
 
+# GitHub token (secrets)
+.claude/core/github/.env
+.claude/Framework/secrets/
+
 # Memory files (user-specific data, not shared)
 .claude/Memory/agentMemory.json
 .claude/Memory/agentMemoryLD.json
