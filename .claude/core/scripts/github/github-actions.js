@@ -9,7 +9,8 @@ const path = require('path');
 
 // Token storage paths (gitignored, priority order)
 const TOKEN_PATHS = [
-  path.join(__dirname, '..', '..', 'github', '.env'),        // .claude/core/github/.env
+  path.join(__dirname, '..', '..', 'playBook', 'github', '.env'),  // .claude/core/playBook/github/.env
+  path.join(__dirname, '..', '..', 'github', '.env'),               // fallback
   path.join(__dirname, '..', '..', 'Framework', 'secrets', 'github-token.txt')
 ];
 

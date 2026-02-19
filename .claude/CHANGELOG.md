@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-19 00:22 UTC                                                                    Total Commits: 96  
+|  Generated: 2026-02-19 01:33 UTC                                                                    Total Commits: 99  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 96 commits | 34 features | 7 fixes | Last: 18 feb 2026
+[R] 99 commits | 37 features | 7 fixes | Last: 19 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    96 commits  (13.7/day)
-|     Last 30d:   96 commits  (3.2/day)
-|     Last 90d:   96 commits  (1.1/day)
+|     Last 7d:    99 commits  (14.1/day)
+|     Last 30d:   99 commits  (3.3/day)
+|     Last 90d:   99 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (34)
+|   [*] NEW (37)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -62,6 +62,9 @@
 |   [20136598] 17/02 - feat(research-04): complete C1/C2/C3 implementation with skill and automation
 |   [786a4fb7] 18/02 - feat: Add new templates and enhance testing framework
 |   [d0f61367] 18/02 - feat: Add new component templates for forms, inputs, modals, navigation, progress, tables...
+|   [60cb4c5a] 19/02 - feat(docs): normalize IA-First Contract in skills and document hooks
+|   [cda2d4b7] 19/02 - feat(docs): normalize IA-First Contract in skills and document hooks
+|   [b4e473af] 19/02 - feat(github): add GitHub Actions monitoring helper
 |
 |   [!] FIX (7)
 |   ------------------------------------------------------------------------
@@ -146,7 +149,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 153/1000
+|                                   Auto-generated from git log | Lines: 156/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -2,7 +2,7 @@
 .claude/settings.local.json
 
 # GitHub token (secrets)
-.claude/core/github/.env
+.claude/core/playBook/github/.env
 .claude/Framework/secrets/
 
 # Memory files (user-specific data, not shared)
