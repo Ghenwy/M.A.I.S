@@ -19,73 +19,27 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 ---
 
-## Skills (33)
+## Skills Index
 
-### Frontend
-| Skill | Purpose |
-|-------|---------|
-| mais-frontend-design-patterns | React/Next.js |
-| mais-shadcn-compact | shadcn/ui |
-| mais-tailwind-complete | Tailwind v4 |
-| mais-frontend-slides | HTML slides |
+**Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
 
-### Backend
-| Skill | Purpose |
-|-------|---------|
-| mais-backend-mastery | API, DB, security |
-| senior-backend | Production review |
+Total skills: 33 (see JSON index for full details by category)
 
-### Languages
-| Skill | Purpose |
-|-------|---------|
-| mais-typescript | Advanced TS |
-| mais-python | Style, ruff, mypy |
-| mais-java | Spring Boot |
-| mais-js | Node.js |
+### Categories
+- Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns
+- Backend (2): API, database, security, microservices, architecture
+- Languages (4): TypeScript, Python, Java, JavaScript
+- Architecture (3): Design system, architecture assessment, a11y
+- Ops (3): SRE, observability, E2E testing
+- Research (5): Deep research, quick facts, ideation, planning
+- Automation (10): Git, testing, quality, security, context
+- Other (2): Astro framework, frontend review
 
-### Architecture & Design
-| Skill | Purpose |
-|-------|---------|
-| senior-architect | Architecture assessment |
-| mais-design-system-intelligence | Design system |
-| mais-ui-a11y-tools | A11y tools |
-
-### Ops
-| Skill | Purpose |
-|-------|---------|
-| mais-ops-reliability | SRE, observability |
-| mais-ops-tools | Ops automation |
-| mais-playwright | E2E testing |
-
-### Research & Planning
-| Skill | Purpose |
-|-------|---------|
-| mais-deepresearch | Deep research |
-| mais-deepresearchmicro | Quick facts |
-| mais-game-changing-features | 10x analysis |
-| mais-brainstorming | Ideation |
-| mais-planning-tools | Plan tracking |
-
-### Automation & Tooling
-| Skill | Purpose |
-|-------|---------|
-| mais-dispatching-parallel-agents | Parallel execution |
-| changelog | Git changelog |
-| mais-git-sync | Safe git operations |
-| mais-github-actions | GitHub API (workflows, issues, PRs) |
-| mais-enhance | MAIS-PROMPTS enhancement |
-| mais-learn | Session learning extraction |
-| mais-code-analysis | Dead code, leaks |
-| mais-quality-tools | Test generation |
-| mais-security-tools | Pentest, compliance |
-| mais-dashboard | Dashboard launcher |
-| mais-context | Context management |
-
-### Other
-| Skill | Purpose |
-|-------|---------|
-| mais-astro | Astro framework |
-| senior-frontend | Frontend review |
+### Quick Reference
+For detailed skill information, consult the JSON index at:
+```bash
+.claude/core/index/skills.json
+```
 
 ---
 *MAIS+ Framework v10.0.0 | Skills Module*

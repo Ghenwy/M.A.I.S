@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "executor_memory.json",
   "version": "1.0",
-  "sessions_analyzed": 20,
+  "sessions_analyzed": 29,
   "failure_patterns": [
     {
       "pattern_id": "FP-EXAMPLE-001",
@@ -232,12 +232,93 @@
       "errors_count": 0,
       "corrections_count": 0,
       "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T01:02:19.267Z",
+      "completed_at": "2026-02-19T01:02:19.268Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T09:31:00.205Z",
+      "completed_at": "2026-02-19T09:31:00.207Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T10:57:53.101Z",
+      "completed_at": "2026-02-19T10:57:53.102Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T11:04:48.787Z",
+      "completed_at": "2026-02-19T11:04:48.788Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T11:10:44.324Z",
+      "completed_at": "2026-02-19T11:10:44.325Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T11:11:43.067Z",
+      "completed_at": "2026-02-19T11:11:43.068Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T11:24:59.530Z",
+      "completed_at": "2026-02-19T11:24:59.531Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T11:37:55.235Z",
+      "completed_at": "2026-02-19T11:37:55.236Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-19T11:46:08.818Z",
+      "completed_at": "2026-02-19T11:46:08.820Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
     }
   ],
-  "last_sync_to_mais_memory": "2026-02-18T17:47:08.276Z",
-  "sessions_since_sync": 6,
+  "last_sync_to_mais_memory": "2026-02-19T11:04:49.839Z",
+  "sessions_since_sync": 5,
   "learning_stats": {
-    "syncs_to_mais_memory": 8,
+    "syncs_to_mais_memory": 11,
     "patterns_promoted": 0
   }
 }

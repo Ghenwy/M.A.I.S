@@ -23,79 +23,27 @@ Skills are invoked via:
 
 ---
 
-## Skills (32) by Category
+## Skills Index
 
-### Frontend (4)
+**Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
 
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-frontend-design-patterns` | React/Next.js patterns | Composition, hooks, state, performance, a11y |
-| `mais-shadcn-compact` | shadcn/ui integration | Component patterns, theming |
-| `mais-tailwind-complete` | Tailwind v4 mastery | @theme, tokens, responsive |
-| `mais-frontend-slides` | HTML presentations | Viewport fitting, animations |
+Total skills: 33 (see JSON index for full details by category)
 
-### Backend (2)
+### Categories
+- **Frontend** (4): React, Vue, Angular, CSS, Tailwind, component patterns
+- **Backend** (2): API, database, security, microservices, architecture
+- **Languages** (4): TypeScript, Python, Java, JavaScript
+- **Architecture** (3): Design system, architecture assessment, a11y
+- **Ops** (3): SRE, observability, E2E testing
+- **Research** (5): Deep research, quick facts, ideation, planning
+- **Automation** (10): Git, testing, quality, security, context
+- **Other** (2): Astro framework, frontend review
 
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-backend-mastery` | API, DB, security | OWASP 2025, patterns, reliability |
-| `senior-backend` | Production review | Architecture review, best practices |
-
-### Languages (4)
-
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-typescript` | Advanced TypeScript | Types, generics, patterns |
-| `mais-python` | Python mastery | ruff, mypy, style |
-| `mais-java` | Spring Boot | Enterprise patterns |
-| `mais-js` | Node.js | Modern JS, async |
-
-### Architecture & Design (3)
-
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `senior-architect` | Architecture assessment | C4 maps, debt tracking, ADRs, review bot |
-| `mais-design-system-intelligence` | Design system | Tokens, components |
-| `mais-ui-a11y-tools` | A11y tools | WCAG compliance, testing |
-
-### Ops (3)
-
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-ops-reliability` | SRE, observability | SLO/SLI, error budgets, runbooks |
-| `mais-ops-tools` | Ops automation | Deployment, monitoring |
-| `mais-playwright` | E2E testing | Browser automation, visual tests |
-
-### Research & Planning (5)
-
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-deepresearch` | Deep research | Multi-source, citations, consensus |
-| `mais-deepresearchmicro` | Quick facts | Fast research snippets |
-| `mais-game-changing-features` | 10x analysis | Innovation opportunities |
-| `mais-brainstorming` | Ideation | Creative exploration |
-| `mais-planning-tools` | Plan tracking | 5 tools: tracker, trends, mapper, cache, validator |
-
-### Automation & Tooling (9)
-
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-dispatching-parallel-agents` | Parallel execution | Load balancing, retry, synthesis |
-| `changelog` | Git changelog | Auto-generation, quality gates |
-| `mais-git-sync` | Safe git operations | Team-safe commits, fetch-before-push, conflict prevention |
-| `mais-enhance` | MAIS-PROMPTS enhancement | Linear/ToT modes, auto-detection, force flags |
-| `mais-learn` | Session learning | Memory extraction, K/P/N entries, heuristics engine |
-| `mais-code-analysis` | Code analysis | Dead code, leaks, complexity |
-| `mais-quality-tools` | Test generation | Coverage, quality gates |
-| `mais-security-tools` | Security | Pentest, compliance, SAST |
-| `mais-dashboard` | Dashboard launcher | Web/TUI mode selection, SSE |
-
-### Mobile & Other (2)
-
-| Skill | Purpose | Key Features |
-|-------|---------|--------------|
-| `mais-astro` | Astro framework | SSR, SSG, islands |
-| (mobile via agents) | Mobile development | React Native, Flutter |
+### Quick Reference
+For detailed skill information with keywords, descriptions, and categories, consult:
+```bash
+.claude/core/index/skills.json
+```
 
 ---
 
