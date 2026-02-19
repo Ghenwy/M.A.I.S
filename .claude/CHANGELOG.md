@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-19 11:37 UTC                                                                   Total Commits: 101  
+|  Generated: 2026-02-19 11:53 UTC                                                                   Total Commits: 103  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 101 commits | 39 features | 7 fixes | Last: 19 feb 2026
+[R] 103 commits | 40 features | 8 fixes | Last: 19 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   101 commits  (14.4/day)
-|     Last 30d:  101 commits  (3.4/day)
-|     Last 90d:  101 commits  (1.1/day)
+|     Last 7d:   103 commits  (14.7/day)
+|     Last 30d:  103 commits  (3.4/day)
+|     Last 90d:  103 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (39)
+|   [*] NEW (40)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -67,8 +67,9 @@
 |   [b4e473af] 19/02 - feat(github): add GitHub Actions monitoring helper
 |   [113a81e1] 19/02 - feat(github): migrate research to GitHub issues and add Actions helper
 |   [8026504d] 19/02 - feat(secrets): centralize all credentials in settings.local.json
+|   [67253c17] 19/02 - feat(memory): add FIFO for frameworkMemory and section-based maisMemory v2.0
 |
-|   [!] FIX (7)
+|   [!] FIX (8)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
@@ -77,6 +78,7 @@
 |   [92a6461e] 18/02 - fix(ci): initialize memory files and skip hooks tests in CI
 |   [dde33de8] 18/02 - fix(ci): add RESEARCH-06 hooks to settings template
 |   [00e96c5e] 18/02 - fix(ci): always skip hooks config tests in CI environment
+|   [04b8e58f] 19/02 - fix(ci): check for LD templates instead of gitignored runtime files
 |
 |   [?] REFACTOR (9)
 |   ------------------------------------------------------------------------
@@ -151,7 +153,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 158/1000
+|                                   Auto-generated from git log | Lines: 160/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
