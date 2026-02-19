@@ -41,7 +41,7 @@ Calculate project_name using this algorithm:
 **Print block format:**
 ```
 **PROJECT_CONTEXT**: <project_name>
-**FRAMEWORK_VERSION**: MAIS+ v9.9.1
+**FRAMEWORK_VERSION**: MAIS+ v10.0.0
 **SOT_PATH**: .claude/CLAUDE.md
 ```
 
@@ -77,4 +77,4 @@ node .claude/core/scripts/preflight/memory-check.js
 ```
 
 ---
-*MAIS+ Framework v9.9.1 | Preflight v1.1*
+*MAIS+ Framework v10.0.0 | Preflight v1.1*

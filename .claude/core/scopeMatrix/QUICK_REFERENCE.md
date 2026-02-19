@@ -1,6 +1,6 @@
 # Scope Matrix - Quick Reference
 
-**MAIS+ Framework v9.9.1** | Tabla rapida para planificadores
+**MAIS+ Framework v10.0.0** | Tabla rapida para planificadores
 
 ---
 
@@ -136,4 +136,4 @@ node .claude/core/scripts/scope/scope-calculator.js --scope mvp --est_h alto --o
 
 ---
 
-*MAIS+ Framework v9.9.1 | Scope Matrix Quick Reference*
+*MAIS+ Framework v10.0.0 | Scope Matrix Quick Reference*

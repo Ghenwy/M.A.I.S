@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-02-19T00:22:19.553Z",
+  "period": "daily",
+  "metrics": {
+    "total_sessions": 16,
+    "successful_sessions": 16,
+    "correction_success_rate": 1,
+    "first_iteration_fix_rate": 0,
+    "avg_iterations": 1,
+    "escalation_rate": 0,
+    "regression_rate": 0,
+    "avg_time_to_correction_ms": 1000,
+    "p50_time_ms": 1000,
+    "p95_time_ms": 1000,
+    "total_errors_before": 0,
+    "total_errors_after": 0,
+    "total_rollbacks": 0
+  },
+  "targets": {
+    "correction_success_rate": {
+      "description": "Percentage of errors that were auto-fixed",
+      "target": 0.8,
+      "unit": "percentage",
+      "calculation": "fixed_errors / total_errors"
+    },
+    "first_iteration_fix_rate": {
+      "description": "Percentage fixed on first attempt",
+      "target": 0.6,
+      "unit": "percentage",
+      "calculation": "first_try_fixed / total_corrections"
+    },
+    "average_iterations": {
+      "description": "Mean number of iterations until success",
+      "target": 3,
+      "unit": "count",
+      "calculation": "sum(iterations) / successful_sessions",
+      "comparison": "less_than"
+    },
+    "escalation_rate": {
+      "description": "Percentage requiring human intervention",
+      "target": 0.15,
+      "unit": "percentage",
+      "calculation": "escalations / total_sessions"
+    },
+    "regression_rate": {
+      "description": "Percentage of fixes that introduced new errors",
+      "target": 0.05,
+      "unit": "percentage",
+      "calculation": "regressions / total_corrections"
+    },
+    "time_to_correction": {
+      "description": "Average time per successful correction",
+      "target": 30000,
+      "unit": "milliseconds",
+      "calculation": "sum(correction_time) / corrections",
+      "comparison": "less_than"
+    }
+  }
+}

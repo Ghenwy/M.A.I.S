@@ -1,0 +1,408 @@
+<!--
+  SNIPPET: Dashboard Chart Area
+  SOURCE: dashboards/95-executive-overview.html
+  CATEGORY: dashboards
+  SIGNATURE: Chart container with header, filters, and visualization area
+
+  USAGE: Analytics dashboards, data visualization sections
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Chart Snippet</title>
+<style>
+/* MAIS+ Product UI Tokens */
+:root {
+  --mais-navy: #0B0B45;
+  --mais-blue: #1E90FF;
+  --mais-cyan: #00BFFF;
+  --mais-green: #32CD32;
+  --mais-ink: #333333;
+  --mais-white: #FFFFFF;
+  --bg-base: #F7FBFF;
+  --surface-card: #FFFFFF;
+  --text-primary: var(--mais-ink);
+  --text-secondary: #4A5568;
+  --text-muted: #718096;
+  --border-subtle: #E2E8F0;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-md: 1rem;
+  --font-lg: 1.125rem;
+  --transition-fast: 150ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg-base); padding: var(--space-lg); }
+:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+
+/* Chart Container */
+.chart-container {
+  background: var(--surface-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+/* Chart Header */
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.chart-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.chart-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--mais-navy);
+}
+
+.chart-subtitle {
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+}
+
+/* Chart Actions */
+.chart-actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.chart-filter-select {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  background: var(--surface-card);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.chart-filter-select:focus {
+  border-color: var(--mais-blue);
+}
+
+.chart-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chart-action-btn:hover {
+  background: var(--bg-base);
+  color: var(--mais-blue);
+  border-color: var(--mais-blue);
+}
+
+/* Chart Body */
+.chart-body {
+  padding: var(--space-lg);
+}
+
+/* Mock Chart Visualization - Area Chart */
+.chart-visualization {
+  position: relative;
+  height: 300px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-bottom: 30px;
+}
+
+.chart-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.chart-grid-line {
+  border-bottom: 1px dashed var(--border-subtle);
+  position: relative;
+}
+
+.chart-grid-label {
+  position: absolute;
+  left: -40px;
+  top: -8px;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  width: 35px;
+  text-align: right;
+}
+
+/* Chart Bars (Mock Data) */
+.chart-bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  position: relative;
+  z-index: 1;
+}
+
+.chart-bar {
+  width: 60%;
+  background: linear-gradient(180deg, var(--mais-blue) 0%, var(--mais-cyan) 100%);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: all var(--transition-fast);
+}
+
+.chart-bar:hover {
+  filter: brightness(1.1);
+  transform: scaleY(1.02);
+  transform-origin: bottom;
+}
+
+.chart-bar--secondary {
+  background: linear-gradient(180deg, var(--mais-green) 0%, #7FFF00 100%);
+}
+
+.chart-bar-label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Chart Legend */
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+  margin-top: var(--space-md);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.legend-color--primary {
+  background: linear-gradient(180deg, var(--mais-blue) 0%, var(--mais-cyan) 100%);
+}
+
+.legend-color--secondary {
+  background: linear-gradient(180deg, var(--mais-green) 0%, #7FFF00 100%);
+}
+
+/* Chart Footer */
+.chart-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--bg-base);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chart-summary {
+  display: flex;
+  gap: var(--space-xl);
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.summary-value {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--mais-navy);
+}
+
+.chart-updated {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chart-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .chart-visualization {
+    height: 200px;
+  }
+
+  .chart-legend {
+    flex-direction: column;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  .chart-footer {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="chart-container">
+  <!-- Header -->
+  <div class="chart-header">
+    <div class="chart-title-group">
+      <h3 class="chart-title">Ingresos vs Objetivos</h3>
+      <p class="chart-subtitle">Comparativa mensual del ano actual</p>
+    </div>
+    <div class="chart-actions">
+      <select class="chart-filter-select" aria-label="Seleccionar periodo">
+        <option value="7d">Ultimos 7 dias</option>
+        <option value="30d" selected>Ultimos 30 dias</option>
+        <option value="90d">Ultimos 90 dias</option>
+        <option value="1y">Este ano</option>
+      </select>
+      <button class="chart-action-btn" aria-label="Descargar datos" title="Descargar">
+        <span aria-hidden="true">&#8681;</span>
+      </button>
+      <button class="chart-action-btn" aria-label="Pantalla completa" title="Pantalla completa">
+        <span aria-hidden="true">&#9974;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chart Body -->
+  <div class="chart-body">
+    <div class="chart-visualization" role="img" aria-label="Grafico de barras comparando ingresos vs objetivos">
+      <!-- Grid Lines -->
+      <div class="chart-grid" aria-hidden="true">
+        <div class="chart-grid-line"><span class="chart-grid-label">100K</span></div>
+        <div class="chart-grid-line"><span class="chart-grid-label">75K</span></div>
+        <div class="chart-grid-line"><span class="chart-grid-label">50K</span></div>
+        <div class="chart-grid-line"><span class="chart-grid-label">25K</span></div>
+        <div class="chart-grid-line"><span class="chart-grid-label">0</span></div>
+      </div>
+
+      <!-- Bars -->
+      <div class="chart-bar-group">
+        <div class="chart-bar" style="height: 65%;"></div>
+        <div class="chart-bar chart-bar--secondary" style="height: 55%;"></div>
+        <span class="chart-bar-label">Ene</span>
+      </div>
+      <div class="chart-bar-group">
+        <div class="chart-bar" style="height: 75%;"></div>
+        <div class="chart-bar chart-bar--secondary" style="height: 70%;"></div>
+        <span class="chart-bar-label">Feb</span>
+      </div>
+      <div class="chart-bar-group">
+        <div class="chart-bar" style="height: 60%;"></div>
+        <div class="chart-bar chart-bar--secondary" style="height: 65%;"></div>
+        <span class="chart-bar-label">Mar</span>
+      </div>
+      <div class="chart-bar-group">
+        <div class="chart-bar" style="height: 85%;"></div>
+        <div class="chart-bar chart-bar--secondary" style="height: 80%;"></div>
+        <span class="chart-bar-label">Abr</span>
+      </div>
+      <div class="chart-bar-group">
+        <div class="chart-bar" style="height: 70%;"></div>
+        <div class="chart-bar chart-bar--secondary" style="height: 75%;"></div>
+        <span class="chart-bar-label">May</span>
+      </div>
+      <div class="chart-bar-group">
+        <div class="chart-bar" style="height: 90%;"></div>
+        <div class="chart-bar chart-bar--secondary" style="height: 85%;"></div>
+        <span class="chart-bar-label">Jun</span>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="chart-legend">
+      <div class="legend-item">
+        <div class="legend-color legend-color--primary"></div>
+        <span>Ingresos reales</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-color--secondary"></div>
+        <span>Objetivo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="chart-footer">
+    <div class="chart-summary">
+      <div class="summary-item">
+        <span class="summary-label">Total ingresos</span>
+        <span class="summary-value">425,000</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Objetivo</span>
+        <span class="summary-value">400,000</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Variacion</span>
+        <span class="summary-value" style="color: var(--mais-green);">+6.25%</span>
+      </div>
+    </div>
+    <span class="chart-updated">Actualizado: hace 5 min</span>
+  </div>
+</div>
+
+</body>
+</html>

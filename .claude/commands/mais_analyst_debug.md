@@ -300,4 +300,4 @@ MEMORY:
 
 ---
 
-*MAIS+ Framework v9.9.1 | Analyst Debug v1.0*
+*MAIS+ Framework v10.0.0 | Analyst Debug v1.0*

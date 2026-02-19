@@ -3,6 +3,15 @@ name: mais-design-system-intelligence
 description: "Design-system strategy and UI/UX QA skill for web/mobile interfaces. Use when a team needs component standards, accessibility review, visual consistency checks, or pre-release design validation. Typical cases: review this dashboard before launch, define typography and color rules for a new module. Use by invoking the skill and selecting one section (Guidelines, CSS Architecture, UX Rules, Compliance, Stack, Checklist). Capabilities include MAIS+ token alignment, BEM/SMACSS/CSS-in-JS patterns, anti-pattern detection, and release-ready validation checklists."
 ---
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Target files/patterns, review scope (A11y/Visual/Responsive/Perf), stack info |
+| **Outputs** | Compliance report with file:line findings, checklist validation |
+| **Quality Gates** | A11y non-negotiable, contrast 4.5:1 min, touch targets 44x44px min |
+| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+
 ## MAIS+ Brandbook Contract (Mandatory)
 
 1. Select `domain` first: `product_ui` for internal tools, `marketing` for public pages.

@@ -1,0 +1,493 @@
+<!--
+  SNIPPET: Form Feedback
+  CATEGORY: forms
+  SIGNATURE: Feedback form with rating, categories, and comment textarea
+
+  USAGE: User feedback collection, NPS surveys, product reviews
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Feedback Snippet</title>
+<style>
+/* MAIS+ Tokens */
+:root {
+  --primary-100: #E8F5E0;
+  --primary-500: #6DBE45;
+  --primary-600: #5DA539;
+  --secondary-500: #0E76BC;
+  --neutral-0: #FFFFFF;
+  --neutral-100: #F5F5F5;
+  --neutral-200: #E8E8E8;
+  --neutral-600: #757575;
+  --neutral-800: #424242;
+  --neutral-900: #212121;
+  --mkt-cta: #6DBE45;
+  --mkt-surface: #FFFFFF;
+  --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121;
+  --mkt-text-soft: #424242;
+  --mkt-text-mute: #757575;
+  --color-error: #DC2626;
+  --color-success: #6DBE45;
+  --color-warning: #F59E0B;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: 2rem; background: #FAFAFA; }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Feedback Form Container */
+.feedback-form {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  max-width: 520px;
+  box-shadow: var(--shadow-md);
+}
+
+.feedback-header {
+  text-align: center;
+  margin-bottom: var(--space-xl);
+}
+
+.feedback-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--mkt-text-main);
+  margin-bottom: var(--space-sm);
+}
+
+.feedback-subtitle {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+}
+
+/* Rating Section */
+.rating-section {
+  margin-bottom: var(--space-lg);
+}
+
+.rating-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--mkt-text-main);
+  margin-bottom: var(--space-md);
+  text-align: center;
+}
+
+/* Star Rating */
+.star-rating {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.star-rating input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.star-rating label {
+  cursor: pointer;
+  font-size: 2rem;
+  color: var(--neutral-200);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+  color: var(--color-warning);
+}
+
+.star-rating label:active {
+  transform: scale(0.95);
+}
+
+/* NPS Score Alternative */
+.nps-rating {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.nps-option {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--mkt-border);
+  border-radius: var(--radius-md);
+  background: var(--mkt-surface);
+  color: var(--mkt-text-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nps-option:hover {
+  border-color: var(--mkt-cta);
+  color: var(--mkt-cta);
+}
+
+.nps-option.selected {
+  background: var(--mkt-cta);
+  border-color: var(--mkt-cta);
+  color: var(--neutral-0);
+}
+
+.nps-option:nth-child(-n+6) { border-left-color: #EF4444; }
+.nps-option:nth-child(7),
+.nps-option:nth-child(8) { border-left-color: var(--color-warning); }
+.nps-option:nth-child(n+9) { border-left-color: var(--color-success); }
+
+.nps-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--mkt-text-mute);
+  margin-top: var(--space-sm);
+}
+
+/* Category Selection */
+.form-group {
+  margin-bottom: var(--space-lg);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--mkt-text-main);
+  margin-bottom: var(--space-sm);
+}
+
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.category-chip {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--mkt-border);
+  border-radius: 20px;
+  background: var(--mkt-surface);
+  color: var(--mkt-text-soft);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.category-chip:hover {
+  border-color: var(--mkt-cta);
+  color: var(--mkt-cta);
+}
+
+.category-chip.selected {
+  background: var(--primary-100);
+  border-color: var(--mkt-cta);
+  color: var(--primary-600);
+}
+
+.category-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Textarea */
+.feedback-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-md);
+  border: 2px solid var(--mkt-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.feedback-textarea:focus {
+  border-color: var(--mkt-cta);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.1);
+}
+
+.feedback-textarea::placeholder {
+  color: var(--mkt-text-mute);
+}
+
+.char-counter {
+  text-align: right;
+  font-size: var(--text-xs);
+  color: var(--mkt-text-mute);
+  margin-top: var(--space-xs);
+}
+
+/* Contact Permission */
+.contact-permission {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.contact-permission input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--mkt-cta);
+}
+
+.contact-permission label {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-soft);
+  cursor: pointer;
+}
+
+/* Submit Button */
+.btn-submit {
+  width: 100%;
+  padding: var(--space-md) var(--space-xl);
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-submit:hover {
+  background: var(--primary-600);
+}
+
+.btn-submit:active {
+  transform: scale(0.98);
+}
+
+.btn-submit:disabled {
+  background: var(--neutral-200);
+  cursor: not-allowed;
+}
+
+/* Success State */
+.feedback-success {
+  text-align: center;
+  padding: var(--space-xl);
+  display: none;
+}
+
+.feedback-success.show {
+  display: block;
+}
+
+.success-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--primary-100);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-lg);
+  font-size: 2rem;
+  color: var(--mkt-cta);
+}
+
+.success-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--mkt-text-main);
+  margin-bottom: var(--space-sm);
+}
+
+.success-text {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .feedback-form {
+    padding: var(--space-lg);
+  }
+
+  .nps-option {
+    width: 32px;
+    height: 32px;
+    font-size: var(--text-xs);
+  }
+
+  .category-chips {
+    gap: var(--space-xs);
+  }
+}
+</style>
+</head>
+<body>
+
+<form class="feedback-form" id="feedbackForm" action="#" method="post">
+  <div class="feedback-header">
+    <h3 class="feedback-title">Tu opinion nos importa</h3>
+    <p class="feedback-subtitle">Ayudanos a mejorar compartiendo tu experiencia</p>
+  </div>
+
+  <!-- NPS Rating -->
+  <div class="rating-section">
+    <label class="rating-label">Como valorarias tu experiencia?</label>
+    <div class="nps-rating" role="radiogroup" aria-label="Puntuacion de 0 a 10">
+      <button type="button" class="nps-option" data-value="0" role="radio" aria-checked="false">0</button>
+      <button type="button" class="nps-option" data-value="1" role="radio" aria-checked="false">1</button>
+      <button type="button" class="nps-option" data-value="2" role="radio" aria-checked="false">2</button>
+      <button type="button" class="nps-option" data-value="3" role="radio" aria-checked="false">3</button>
+      <button type="button" class="nps-option" data-value="4" role="radio" aria-checked="false">4</button>
+      <button type="button" class="nps-option" data-value="5" role="radio" aria-checked="false">5</button>
+      <button type="button" class="nps-option" data-value="6" role="radio" aria-checked="false">6</button>
+      <button type="button" class="nps-option" data-value="7" role="radio" aria-checked="false">7</button>
+      <button type="button" class="nps-option" data-value="8" role="radio" aria-checked="false">8</button>
+      <button type="button" class="nps-option" data-value="9" role="radio" aria-checked="false">9</button>
+      <button type="button" class="nps-option" data-value="10" role="radio" aria-checked="false">10</button>
+    </div>
+    <div class="nps-labels">
+      <span>Poco probable</span>
+      <span>Muy probable</span>
+    </div>
+  </div>
+
+  <!-- Category Selection -->
+  <div class="form-group">
+    <label class="form-label">Sobre que aspecto quieres comentar?</label>
+    <div class="category-chips" role="group" aria-label="Categorias de feedback">
+      <label class="category-chip">
+        <input type="checkbox" name="category" value="usability">
+        Usabilidad
+      </label>
+      <label class="category-chip">
+        <input type="checkbox" name="category" value="features">
+        Funcionalidades
+      </label>
+      <label class="category-chip">
+        <input type="checkbox" name="category" value="performance">
+        Rendimiento
+      </label>
+      <label class="category-chip">
+        <input type="checkbox" name="category" value="support">
+        Soporte
+      </label>
+      <label class="category-chip">
+        <input type="checkbox" name="category" value="pricing">
+        Precios
+      </label>
+      <label class="category-chip">
+        <input type="checkbox" name="category" value="other">
+        Otro
+      </label>
+    </div>
+  </div>
+
+  <!-- Comment -->
+  <div class="form-group">
+    <label class="form-label" for="feedback-comment">Comentarios adicionales</label>
+    <textarea
+      id="feedback-comment"
+      class="feedback-textarea"
+      name="comment"
+      placeholder="Cuentanos mas sobre tu experiencia..."
+      maxlength="1000"
+    ></textarea>
+    <div class="char-counter"><span id="charCount">0</span>/1000</div>
+  </div>
+
+  <!-- Contact Permission -->
+  <div class="contact-permission">
+    <input type="checkbox" id="contact-permission" name="can_contact">
+    <label for="contact-permission">Podeis contactarme para obtener mas detalles sobre mi feedback</label>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="btn-submit">Enviar feedback</button>
+
+  <!-- Success State -->
+  <div class="feedback-success" id="successMessage">
+    <div class="success-icon" aria-hidden="true">&#10003;</div>
+    <h4 class="success-title">Gracias por tu feedback</h4>
+    <p class="success-text">Tus comentarios nos ayudan a mejorar cada dia.</p>
+  </div>
+</form>
+
+<script>
+  // NPS Rating Selection
+  const npsOptions = document.querySelectorAll('.nps-option');
+  let selectedRating = null;
+
+  npsOptions.forEach(option => {
+    option.addEventListener('click', function() {
+      npsOptions.forEach(opt => {
+        opt.classList.remove('selected');
+        opt.setAttribute('aria-checked', 'false');
+      });
+      this.classList.add('selected');
+      this.setAttribute('aria-checked', 'true');
+      selectedRating = this.dataset.value;
+    });
+  });
+
+  // Category Chips
+  const categoryChips = document.querySelectorAll('.category-chip');
+  categoryChips.forEach(chip => {
+    chip.addEventListener('click', function() {
+      this.classList.toggle('selected');
+    });
+  });
+
+  // Character Counter
+  const textarea = document.getElementById('feedback-comment');
+  const charCount = document.getElementById('charCount');
+
+  textarea.addEventListener('input', function() {
+    charCount.textContent = this.value.length;
+  });
+
+  // Form Submission
+  const form = document.getElementById('feedbackForm');
+  const successMessage = document.getElementById('successMessage');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Hide form fields, show success
+    const formElements = form.querySelectorAll('.rating-section, .form-group, .contact-permission, .btn-submit, .feedback-header');
+    formElements.forEach(el => el.style.display = 'none');
+
+    successMessage.classList.add('show');
+  });
+</script>
+
+</body>
+</html>

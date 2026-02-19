@@ -19,7 +19,7 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 ---
 
-## Skills (30)
+## Skills (32)
 
 ### Frontend
 | Skill | Purpose |
@@ -73,14 +73,18 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 | changelog | Git changelog |
 | mais-git-sync | Safe git operations |
 | mais-enhance | MAIS-PROMPTS enhancement |
+| mais-learn | Session learning extraction |
 | mais-code-analysis | Dead code, leaks |
 | mais-quality-tools | Test generation |
 | mais-security-tools | Pentest, compliance |
+| mais-dashboard | Dashboard launcher |
+| mais-context | Context management |
 
-### Mobile & Other
+### Other
 | Skill | Purpose |
 |-------|---------|
 | mais-astro | Astro framework |
+| senior-frontend | Frontend review |
 
 ---
 *MAIS+ Framework v10.0.0 | Skills Module*

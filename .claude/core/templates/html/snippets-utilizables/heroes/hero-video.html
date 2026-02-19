@@ -1,0 +1,352 @@
+<!--
+  SNIPPET: Hero Video Background
+  CATEGORY: heroes
+  SIGNATURE: Full-screen hero with video background, overlay, and centered content
+
+  USAGE: Landing pages, product showcases, brand stories
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Video Background Snippet</title>
+<style>
+/* MAIS+ Marketing Tokens */
+:root {
+  --primary-500: #6DBE45;
+  --primary-600: #5DA539;
+  --primary-100: #E8F5E0;
+  --secondary-500: #0E76BC;
+  --neutral-0: #FFFFFF;
+  --neutral-900: #212121;
+  --neutral-800: #424242;
+  --mkt-cta: #6DBE45;
+  --mkt-text-main: #212121;
+  --mkt-text-soft: #424242;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.2);
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-4xl: 2.5rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Hero Section */
+.hero-video {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Video Background */
+.hero-video-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* Fallback Image */
+.hero-video-fallback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary-100) 0%, var(--secondary-500) 100%);
+  z-index: -3;
+}
+
+/* Overlay */
+.hero-video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: -1;
+}
+
+/* Content */
+.hero-video-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: var(--space-xl);
+  max-width: 800px;
+}
+
+.hero-video-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  padding: 0.5rem var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--neutral-0);
+  margin-bottom: var(--space-lg);
+}
+
+.hero-video-title {
+  font-family: 'Clash Display', 'DM Sans', sans-serif;
+  font-size: var(--text-4xl);
+  font-weight: 700;
+  color: var(--neutral-0);
+  line-height: 1.2;
+  margin-bottom: var(--space-lg);
+}
+
+.hero-video-subtitle {
+  font-size: var(--text-lg);
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  margin-bottom: var(--space-xl);
+}
+
+/* CTA Buttons */
+.hero-video-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  justify-content: center;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem var(--space-xl);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: all 0.3s;
+  min-width: 180px;
+}
+
+.hero-btn-primary {
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+}
+
+.hero-btn-primary:hover {
+  background: var(--primary-600);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-btn-secondary {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--neutral-0);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+}
+
+.hero-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Play Button */
+.hero-play-btn {
+  position: absolute;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: var(--neutral-0);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: all 0.3s;
+}
+
+.hero-play-btn:hover {
+  background: var(--mkt-cta);
+  border-color: var(--mkt-cta);
+  transform: scale(1.1);
+}
+
+/* Scroll Indicator */
+.hero-scroll {
+  position: absolute;
+  bottom: var(--space-xl);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--text-sm);
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+  40% { transform: translateX(-50%) translateY(-10px); }
+  60% { transform: translateX(-50%) translateY(-5px); }
+}
+
+.hero-scroll-icon {
+  width: 24px;
+  height: 40px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.hero-scroll-icon::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 2px;
+  animation: scroll-indicator 2s infinite;
+}
+
+@keyframes scroll-indicator {
+  0% { opacity: 1; top: 8px; }
+  100% { opacity: 0; top: 24px; }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll,
+  .hero-scroll-icon::after {
+    animation: none;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero-video-title {
+    font-size: var(--text-2xl);
+  }
+
+  .hero-video-subtitle {
+    font-size: var(--text-base);
+  }
+
+  .hero-video-cta {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .hero-play-btn {
+    width: 48px;
+    height: 48px;
+    right: var(--space-md);
+    bottom: 80px;
+  }
+
+  .hero-scroll {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<section class="hero-video" role="banner">
+  <!-- Video Background -->
+  <video
+    class="hero-video-bg"
+    autoplay
+    muted
+    loop
+    playsinline
+    poster="poster.jpg"
+    aria-hidden="true"
+  >
+    <source src="background.mp4" type="video/mp4">
+  </video>
+
+  <!-- Fallback Background -->
+  <div class="hero-video-fallback" aria-hidden="true"></div>
+
+  <!-- Overlay -->
+  <div class="hero-video-overlay" aria-hidden="true"></div>
+
+  <!-- Content -->
+  <div class="hero-video-content">
+    <span class="hero-video-badge">Nuevo lanzamiento</span>
+    <h1 class="hero-video-title">Transforma tu negocio con tecnologia</h1>
+    <p class="hero-video-subtitle">
+      Soluciones digitales que impulsan el crecimiento y conectan con tu audiencia de manera efectiva.
+    </p>
+    <div class="hero-video-cta">
+      <a href="#" class="hero-btn hero-btn-primary">Comenzar ahora</a>
+      <a href="#" class="hero-btn hero-btn-secondary">Ver demo</a>
+    </div>
+  </div>
+
+  <!-- Play/Pause Button -->
+  <button class="hero-play-btn" aria-label="Pausar video" id="video-toggle">
+    <span aria-hidden="true">&#9208;</span>
+  </button>
+
+  <!-- Scroll Indicator -->
+  <div class="hero-scroll" aria-hidden="true">
+    <div class="hero-scroll-icon"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<script>
+  const video = document.querySelector('.hero-video-bg');
+  const toggleBtn = document.getElementById('video-toggle');
+  let isPlaying = true;
+
+  toggleBtn.addEventListener('click', function() {
+    if (isPlaying) {
+      video.pause();
+      this.innerHTML = '<span aria-hidden="true">&#9654;</span>';
+      this.setAttribute('aria-label', 'Reproducir video');
+    } else {
+      video.play();
+      this.innerHTML = '<span aria-hidden="true">&#9208;</span>';
+      this.setAttribute('aria-label', 'Pausar video');
+    }
+    isPlaying = !isPlaying;
+  });
+</script>
+
+</body>
+</html>

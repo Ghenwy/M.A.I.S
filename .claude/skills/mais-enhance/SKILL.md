@@ -7,6 +7,15 @@ description: "Enhance a prompt using MAIS-PROMPTS framework. Analyzes prompt qua
 
 Enhances user prompts using the MAIS-PROMPTS framework for better AI interactions.
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | User prompt text, optional mode flag (--tot, --linear) |
+| **Outputs** | MAIS-PROMPTS formatted enhancement (Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths, Tests, Selection) |
+| **Quality Gates** | Mode detection accuracy >90%, prompt structure complete |
+| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+
 ## Usage
 
 ```bash

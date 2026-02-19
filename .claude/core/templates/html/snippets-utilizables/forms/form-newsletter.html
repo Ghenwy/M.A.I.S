@@ -1,0 +1,199 @@
+<!--
+  SNIPPET: Form Newsletter
+  CATEGORY: forms
+  SIGNATURE: Simple email capture with inline/stacked variants
+
+  USAGE: Footer newsletter, inline subscriptions
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Newsletter Snippet</title>
+<style>
+/* MAIS+ Tokens */
+:root {
+  --primary-500: #6DBE45;
+  --primary-600: #5DA539;
+  --neutral-0: #FFFFFF;
+  --neutral-100: #F5F5F5;
+  --neutral-200: #E8E8E8;
+  --neutral-600: #757575;
+  --neutral-900: #212121;
+  --mkt-cta: #6DBE45;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --radius-md: 0.5rem;
+  --radius-full: 9999px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: 2rem; background: #FAFAFA; }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Demo container */
+.demo { margin-bottom: 2rem; }
+.demo-label { font-weight: 600; margin-bottom: 0.5rem; color: var(--neutral-900); }
+
+/* Newsletter Form - Inline */
+.newsletter-form--inline {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 400px;
+}
+
+.newsletter-form--inline .newsletter-input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-family: inherit;
+}
+
+.newsletter-form--inline .newsletter-input:focus {
+  border-color: var(--mkt-cta);
+  outline: none;
+}
+
+.newsletter-form--inline .newsletter-btn {
+  padding: 0.75rem 1.5rem;
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.newsletter-form--inline .newsletter-btn:hover {
+  background: var(--primary-600);
+}
+
+/* Newsletter Form - Stacked */
+.newsletter-form--stacked {
+  max-width: 320px;
+}
+
+.newsletter-form--stacked .newsletter-input {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-family: inherit;
+  margin-bottom: 0.75rem;
+}
+
+.newsletter-form--stacked .newsletter-btn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.newsletter-form--stacked .newsletter-btn:hover {
+  background: var(--primary-600);
+}
+
+.newsletter-disclaimer {
+  font-size: 0.75rem;
+  color: var(--neutral-600);
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+/* Newsletter Form - Rounded */
+.newsletter-form--rounded {
+  display: flex;
+  max-width: 400px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.newsletter-form--rounded .newsletter-input {
+  flex: 1;
+  padding: 1rem 1.5rem;
+  border: none;
+  font-size: var(--text-base);
+  font-family: inherit;
+}
+
+.newsletter-form--rounded .newsletter-input:focus {
+  outline: none;
+}
+
+.newsletter-form--rounded .newsletter-btn {
+  padding: 1rem 2rem;
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+  border: none;
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.newsletter-form--rounded .newsletter-btn:hover {
+  background: var(--primary-600);
+}
+
+/* Visually hidden */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- Inline Variant -->
+<div class="demo">
+  <p class="demo-label">Inline</p>
+  <form class="newsletter-form--inline" action="#" method="post">
+    <label for="newsletter-inline" class="visually-hidden">Email</label>
+    <input type="email" id="newsletter-inline" class="newsletter-input" placeholder="Tu email" required>
+    <button type="submit" class="newsletter-btn">Suscribirse</button>
+  </form>
+</div>
+
+<!-- Stacked Variant -->
+<div class="demo">
+  <p class="demo-label">Stacked</p>
+  <form class="newsletter-form--stacked" action="#" method="post">
+    <label for="newsletter-stacked" class="visually-hidden">Email</label>
+    <input type="email" id="newsletter-stacked" class="newsletter-input" placeholder="Tu mejor email" required>
+    <button type="submit" class="newsletter-btn">Unirme al newsletter</button>
+    <p class="newsletter-disclaimer">Sin spam. Puedes darte de baja en cualquier momento.</p>
+  </form>
+</div>
+
+<!-- Rounded Variant -->
+<div class="demo">
+  <p class="demo-label">Rounded (Hero style)</p>
+  <form class="newsletter-form--rounded" action="#" method="post">
+    <label for="newsletter-rounded" class="visually-hidden">Email</label>
+    <input type="email" id="newsletter-rounded" class="newsletter-input" placeholder="Introduce tu email" required>
+    <button type="submit" class="newsletter-btn">Empezar</button>
+  </form>
+</div>
+
+</body>
+</html>

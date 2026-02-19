@@ -1,4 +1,4 @@
-# Scripts - MAIS+ Framework v9.9.1
+# Scripts - MAIS+ Framework v10.0.0
 
 Operational JavaScript tools for framework operations. Zero external dependencies.
 
@@ -9,7 +9,7 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 | Category | Scripts | Primary Use |
 |----------|---------|-------------|
 | Setup | 2 | Framework init, MCP config |
-| Operativa | 5 | Memory, session analysis |
+| Operativa | 6 | Memory, session analysis, auto-learn |
 | Changelog | 10 | Git hooks, release notes |
 | Preflight | 6 | Validation, certificates |
 | Executor | 2 | TUI monitoring |
@@ -110,6 +110,18 @@ node auto-memory-save.js   # Reads current session, writes to agentMemory
 ```
 
 **Output**: Writes to `.claude/Memory/agentMemory.json`. Used by hooks.
+
+---
+
+### mais-learn-auto.js
+**Purpose**: Automatic session learning extractor for PreCompact hook. Analyzes current session, filters high-confidence findings (>= 0.8), writes to memory.
+
+**Usage**:
+```bash
+node mais-learn-auto.js   # Auto-detects session, extracts learnings, writes to memory
+```
+
+**Output**: Writes to `frameworkMemory.json` (K-XXXXXX) and `maisMemory.json` (P/N-XXXXXX). Hook: PreCompact.
 
 ---
 
@@ -990,4 +1002,4 @@ All scripts follow MAIS+ quality standards:
 
 ---
 
-*MAIS+ Framework v9.9.1 | Core Scripts | 39 Total*
+*MAIS+ Framework v10.0.0 | Core Scripts | 39 Total*

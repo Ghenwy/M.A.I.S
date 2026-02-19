@@ -7,6 +7,15 @@ description: "Extract learnings from current session and write to MAIS+ memory s
 
 Extracts learnings from Claude Code sessions and writes them to the MAIS+ three-tier memory system for continuous self-improvement.
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Session JSONL file path (auto-detected or explicit), optional mode flag |
+| **Outputs** | Memory entries: K-XXXXXX (frameworkMemory), P/N-XXXXXX (maisMemory) |
+| **Quality Gates** | Confidence >= 0.7 required, heuristics validation, no duplicates |
+| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+
 ## When to Use
 
 | Trigger | Example |

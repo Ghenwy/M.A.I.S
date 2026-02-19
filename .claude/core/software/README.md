@@ -1,4 +1,4 @@
-# Software - MAIS+ Framework v9.9.1
+# Software - MAIS+ Framework v10.0.0
 
 Future location for packaged MAIS+ software components.
 
@@ -56,4 +56,4 @@ This directory is intentionally empty. Do not delete - it will be populated in f
 
 ---
 
-*MAIS+ Framework v9.9.1 | Software Module*
+*MAIS+ Framework v10.0.0 | Software Module*

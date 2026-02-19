@@ -1,10 +1,10 @@
 # INVENTARIO MAIS+ FRAMEWORK - Scripts Core
 
-**Fecha**: 2026-02-16
+**Fecha**: 2026-02-19
 
 ---
 
-## Scripts (34 archivos JS)
+## Scripts (72 archivos JS: 61 en scripts/ + 11 en context/)
 
 ### changelog/ (5 scripts)
 

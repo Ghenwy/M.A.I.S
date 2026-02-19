@@ -61,4 +61,4 @@ const analysis = analyze('REST vs GraphQL');
 
 ---
 
-*MAIS+ Framework v9.9.1*
+*MAIS+ Framework v10.0.0*

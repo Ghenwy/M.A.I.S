@@ -1,4 +1,4 @@
-# CleanCode - MAIS+ Framework v9.9.1
+# CleanCode - MAIS+ Framework v10.0.0
 
 Language-specific code quality rules with industry-standard limits.
 
@@ -219,4 +219,4 @@ scss: styles
 
 ---
 
-*MAIS+ Framework v9.9.1 | CleanCode Module*
+*MAIS+ Framework v10.0.0 | CleanCode Module*

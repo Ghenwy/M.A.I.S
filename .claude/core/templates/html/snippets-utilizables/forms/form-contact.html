@@ -1,0 +1,249 @@
+<!--
+  SNIPPET: Form Contact
+  SOURCE: portfolio/95-contact.html
+  CATEGORY: forms
+  SIGNATURE: Contact form with validation states
+
+  USAGE: Contact pages, lead capture
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Contact Snippet</title>
+<style>
+/* MAIS+ Marketing Tokens */
+:root {
+  --primary-100: #E8F5E0;
+  --primary-500: #6DBE45;
+  --primary-600: #5DA539;
+  --neutral-0: #FFFFFF;
+  --neutral-100: #F5F5F5;
+  --neutral-200: #E8E8E8;
+  --neutral-600: #757575;
+  --neutral-900: #212121;
+  --mkt-cta: #6DBE45;
+  --mkt-surface: #FFFFFF;
+  --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121;
+  --mkt-text-mute: #757575;
+  --color-error: #DC2626;
+  --color-success: #6DBE45;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; padding: 2rem; background: #FAFAFA; }
+:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+/* Form Container */
+.contact-form {
+  background: var(--mkt-surface);
+  border: 1px solid var(--mkt-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  max-width: 500px;
+}
+
+/* Form Group */
+.form-group {
+  margin-bottom: var(--space-lg);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+  color: var(--mkt-text-main);
+}
+
+.form-label .required {
+  color: var(--color-error);
+  margin-left: 0.25rem;
+}
+
+/* Form Inputs */
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: var(--space-md);
+  border: 2px solid var(--mkt-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: var(--mkt-surface);
+  color: var(--mkt-text-main);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  border-color: var(--mkt-cta);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.1);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--mkt-text-mute);
+}
+
+.form-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Validation States */
+.form-group--error .form-input,
+.form-group--error .form-textarea {
+  border-color: var(--color-error);
+}
+
+.form-group--error .form-input:focus,
+.form-group--error .form-textarea:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.form-group--success .form-input,
+.form-group--success .form-textarea {
+  border-color: var(--color-success);
+}
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: var(--space-sm);
+  font-size: var(--text-xs);
+  color: var(--color-error);
+}
+
+.form-hint {
+  margin-top: var(--space-sm);
+  font-size: var(--text-xs);
+  color: var(--mkt-text-mute);
+}
+
+/* Submit Button */
+.btn-submit {
+  width: 100%;
+  padding: var(--space-md) var(--space-xl);
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-submit:hover {
+  background: var(--primary-600);
+}
+
+.btn-submit:disabled {
+  background: var(--neutral-200);
+  cursor: not-allowed;
+}
+
+/* Success Message */
+.form-success {
+  background: rgba(109, 190, 69, 0.1);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--primary-600);
+}
+
+.form-success-icon {
+  font-size: 2rem;
+  margin-bottom: var(--space-sm);
+}
+
+.form-success-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.form-success-text {
+  font-size: var(--text-sm);
+  color: var(--mkt-text-mute);
+}
+</style>
+</head>
+<body>
+
+<form class="contact-form" action="#" method="post" novalidate>
+  <!-- Name Field -->
+  <div class="form-group">
+    <label class="form-label" for="contact-name">
+      Nombre completo <span class="required">*</span>
+    </label>
+    <input type="text" id="contact-name" name="name" class="form-input" placeholder="Tu nombre" required>
+  </div>
+
+  <!-- Email Field with Error -->
+  <div class="form-group form-group--error">
+    <label class="form-label" for="contact-email">
+      Email <span class="required">*</span>
+    </label>
+    <input type="email" id="contact-email" name="email" class="form-input" placeholder="tu@email.com" value="email-invalido" required>
+    <p class="form-error">
+      <span aria-hidden="true">!</span>
+      Por favor, introduce un email valido
+    </p>
+  </div>
+
+  <!-- Subject Field -->
+  <div class="form-group">
+    <label class="form-label" for="contact-subject">
+      Asunto <span class="required">*</span>
+    </label>
+    <select id="contact-subject" name="subject" class="form-select" required>
+      <option value="">Selecciona una opcion</option>
+      <option value="project">Proyecto nuevo</option>
+      <option value="collaboration">Colaboracion</option>
+      <option value="support">Soporte</option>
+      <option value="other">Otro</option>
+    </select>
+  </div>
+
+  <!-- Message Field -->
+  <div class="form-group">
+    <label class="form-label" for="contact-message">
+      Mensaje <span class="required">*</span>
+    </label>
+    <textarea id="contact-message" name="message" class="form-textarea" placeholder="Cuentame sobre tu proyecto..." required></textarea>
+    <p class="form-hint">Minimo 20 caracteres</p>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="btn-submit">Enviar mensaje</button>
+</form>
+
+<!-- Success State (hidden) -->
+<div class="contact-form" style="display: none;">
+  <div class="form-success">
+    <div class="form-success-icon" aria-hidden="true">&#10003;</div>
+    <p class="form-success-title">Mensaje enviado</p>
+    <p class="form-success-text">Te respondere en menos de 24 horas.</p>
+  </div>
+</div>
+
+</body>
+</html>

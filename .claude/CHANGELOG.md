@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-18 17:49 UTC                                                                    Total Commits: 93  
+|  Generated: 2026-02-19 00:22 UTC                                                                    Total Commits: 96  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 93 commits | 33 features | 6 fixes | Last: 18 feb 2026
+[R] 96 commits | 34 features | 7 fixes | Last: 18 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    93 commits  (13.3/day)
-|     Last 30d:   93 commits  (3.1/day)
-|     Last 90d:   93 commits  (1.0/day)
+|     Last 7d:    96 commits  (13.7/day)
+|     Last 30d:   96 commits  (3.2/day)
+|     Last 90d:   96 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (33)
+|   [*] NEW (34)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -61,8 +61,9 @@
 |   [f5a6e419] 17/02 - feat(context): implement RESEARCH-04 C1/C2/C3 - Context & Knowledge System
 |   [20136598] 17/02 - feat(research-04): complete C1/C2/C3 implementation with skill and automation
 |   [786a4fb7] 18/02 - feat: Add new templates and enhance testing framework
+|   [d0f61367] 18/02 - feat: Add new component templates for forms, inputs, modals, navigation, progress, tables...
 |
-|   [!] FIX (6)
+|   [!] FIX (7)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
@@ -70,6 +71,7 @@
 |   [0f363691] 17/02 - fix(prompt-enhancer): add --tot and --linear CLI flags support
 |   [92a6461e] 18/02 - fix(ci): initialize memory files and skip hooks tests in CI
 |   [dde33de8] 18/02 - fix(ci): add RESEARCH-06 hooks to settings template
+|   [00e96c5e] 18/02 - fix(ci): always skip hooks config tests in CI environment
 |
 |   [?] REFACTOR (9)
 |   ------------------------------------------------------------------------
@@ -83,7 +85,7 @@
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
 |
-|   [#] DOCS (16)
+|   [#] DOCS (17)
 |   ------------------------------------------------------------------------
 |   [815dd774] 12/02 - docs: add CLAUDE.md with framework architecture guide
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
@@ -101,6 +103,7 @@
 |   [efdf5d8c] 17/02 - docs(commands): add /enhance command documentation to all CLAUDE.md files
 |   [aac04391] 17/02 - docs(skills): add mais-git-sync and mais-enhance to CLAUDE.md and README.md
 |   [4a693060] 17/02 - docs(sot): add mais-git-sync and mais-enhance to main CLAUDE.md
+|   [1cd285c0] 18/02 - docs: update CHANGELOG with CI fixes
 |
 |   [+] TEST (1)
 |   ------------------------------------------------------------------------
@@ -143,7 +146,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 150/1000
+|                                   Auto-generated from git log | Lines: 153/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

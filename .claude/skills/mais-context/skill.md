@@ -1,6 +1,20 @@
+---
+name: mais-context
+description: "Context management skill for MAIS+ Framework. Orchestrates RESEARCH-04 C1/C2/C3 implementations for unified context management, memory compression, TF-IDF search, and context health monitoring. Use when managing memory files, compressing context, searching memory entries, or checking context health."
+---
+
 # mais-context - MAIS+ Context Management Skill
 
 Orchestrates RESEARCH-04 C1/C2/C3 implementations for unified context management.
+
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Command (status/compress/search/compact/health), optional query string |
+| **Outputs** | JSON status report, compressed memory files, search results |
+| **Quality Gates** | Memory files valid, compression ratio tracked, index fresh |
+| **Error Reference** | `.claude/core/templates/errors/errors.md` |
 
 ## Triggers
 - context management

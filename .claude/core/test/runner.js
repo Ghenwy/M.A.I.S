@@ -219,6 +219,11 @@ const TEST_SUITES = {
     name: 'Prompt Enhancer v1.1',
     path: 'prompt-enhancer/prompt-enhancer.test.js',
     critical: true  // v2.7 - RESEARCH-03 v1.1 Two-filter intent detection
+  },
+  skillsIndexer: {
+    name: 'Skills Indexer',
+    path: 'build/skills-indexer.test.js',
+    critical: true  // v2.8 - Index generation validation
   }
 };
 

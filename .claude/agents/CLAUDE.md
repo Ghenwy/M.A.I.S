@@ -21,7 +21,7 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 
 ## Agents (20)
 
-**Breakdown**: 3 orchestrators | 10 legion (parallel) | 7 specialists
+**Breakdown**: 2 orchestrators | 10 legion (parallel) | 8 specialists
 
 **Index**: `.claude/core/index/agents.json` - Machine-readable selection data with scope scores
 

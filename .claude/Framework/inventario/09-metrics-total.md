@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Metricas Totales
 
-**Fecha**: 2026-02-17
-**Version**: v9.9.1
+**Fecha**: 2026-02-19
+**Version**: v10.0.0
 
 ---
 
@@ -12,7 +12,7 @@
 | Tipo | Cantidad | % Total |
 |------|----------|---------|
 | Markdown (.md) | 208 | 40% |
-| JavaScript (.js) | 50 | 10% |
+| JavaScript (.js) | 72 | 12% |
 | YAML (.yaml) | 37 | 7% |
 | JSON (.json) | 106 | 20% |
 | SVG (.svg) | 69 | 13% |
@@ -29,11 +29,11 @@
 | .claude/agents/ | 21 | 20 agents + CLAUDE.md |
 | .claude/commands/ | 9 | 8 commands + CLAUDE.md |
 | .claude/skills/ | 62 | 30 skills + subdirs |
-| .claude/core/scripts/ | 50 | changelog, operativa, preflight... |
+| .claude/core/scripts/ | 61 | changelog, operativa, preflight... |
+| .claude/core/context/ | 11 | cascade system v2 |
 | .claude/core/cleanCode/ | 26 | 26 perfiles lenguaje |
 | .claude/Memory/ | 9 | 3 JSON + 3 templates + docs |
 | .claude/Framework/ | 100+ | inventario, docs, temp... |
-| patio/ | 4 | backlog research |
 
 ---
 
@@ -51,7 +51,7 @@
 
 | Categoria | Cantidad |
 |-----------|----------|
-| Frontend | 4 |
+| Frontend | 5 |
 | Backend | 2 |
 | Languages | 4 |
 | Architecture | 2 |
@@ -59,7 +59,7 @@
 | Ops | 3 |
 | Research/Planning | 5 |
 | Automation/Tooling | 9 |
-| **Total** | **30** |
+| **Total** | **32** |
 
 ### Commands
 
@@ -80,7 +80,8 @@
 | Categoria | Cantidad |
 |-----------|----------|
 | changelog | 5 |
-| operativa | 5 |
+| operativa | 6 |
+| context | 11 |
 | preflight | 6 |
 | executor | 3 |
 | setup | 2 |
@@ -90,7 +91,7 @@
 | learning | 1 |
 | validation | 1 |
 | Otros | 21 |
-| **Total** | **50** |
+| **Total** | **72** |
 
 ### CleanCode Profiles
 
@@ -111,35 +112,32 @@
 
 | Metrica | Valor |
 |---------|-------|
-| Entradas | 67 |
-| Entradas ok | 60+ |
-| Entradas warn | 5 |
-| Entradas fail | 0 |
-| Agentes unicos | 8+ |
+| Entradas | **164** |
+| Agentes unicos | 20+ |
 
 ### frameworkMemory.json
 
 | Metrica | Valor |
 |---------|-------|
-| Entradas | 22 |
+| Entradas | **31** |
 | Tipos | user, legacy, identity, init, knowledge |
 
 ### maisMemory.json
 
 | Metrica | Valor |
 |---------|-------|
-| Patrones positivos | 5 |
-| Patrones negativos | 4 |
-| **Total** | **9** |
+| Patrones positivos | 15 |
+| Patrones negativos | 16 |
+| **Total** | **31** |
 
 ### Total Memory Entries
 
 | Archivo | Entradas |
 |---------|----------|
-| agentMemory.json | 67 |
-| frameworkMemory.json | 22 |
-| maisMemory.json | 9 |
-| **Total** | **98** |
+| agentMemory.json | 164 |
+| frameworkMemory.json | 31 |
+| maisMemory.json | 31 |
+| **Total** | **226** |
 
 ---
 
@@ -147,15 +145,13 @@
 
 | Codigo | Fuentes | Confianza | Estado |
 |--------|---------|-----------|--------|
-| RESEARCH-02 | 20 | 85% | Completado |
-| RESEARCH-03 | 35 | 85% | Completado |
 | RESEARCH-04 | 45 | 85% | Completado |
-| RESEARCH-05 | - | - | Pendiente |
-| RESEARCH-06 | - | - | Pendiente |
 | RESEARCH-07 | 39 | 85% | Completado |
 | RESEARCH-08 | 25 | 82% | Completado |
 | RESEARCH-09 | 25 | 88% | Completado |
-| **Total completados** | **6/8** | **~85%** | **75%** |
+| **Total activos** | **4** | **~85%** | **100%** |
+
+**Nota**: RESEARCH-02, RESEARCH-03, RESEARCH-05, RESEARCH-06 fueron completados y archivados. |
 
 ---
 
@@ -194,14 +190,14 @@
 | **Total archivos** | 520+ | OK |
 | **Archivos MD** | 208 | EXCELENTE |
 | **Archivos JSON** | 106 | OK |
-| **Scripts JS** | 50 | OPTIMO |
+| **Scripts JS** | 72 | OPTIMO |
 | **Dependencias** | 2 | MINIMO |
 | **Agents** | 20 | COMPLETO |
-| **Skills** | 30 | COMPLETO |
+| **Skills** | 32 | COMPLETO |
 | **Commands** | 8 | COMPLETO |
 | **CleanCode profiles** | 26 | COMPLETO |
-| **Memory entries** | 98 | OPERATIVO |
-| **Research completado** | 78% | PROGRESO |
+| **Memory entries** | 226 | OPERATIVO |
+| **Research activos** | 4 | COMPLETADO |
 | **Quality score** | 9.2/10 | EXCELENTE |
 
 ---
@@ -223,15 +219,15 @@
 
 | Aspecto | Actual | Proyeccion v10 |
 |---------|--------|----------------|
-| Skills | 30 | 35+ |
+| Skills | 32 | 35+ |
 | Research tasks | 7/9 | 9/9 |
 | Quality score | 9.2/10 | 9.5/10 |
 | Testing coverage | 6/10 | 8/10 |
-| Memory entries | 98 | 200+ |
+| Memory entries | 226 | 300+ |
 
 ---
 
 *Generado por: mais_master_orchestrator*
 *Metodo: Analisis directo con evidencia*
 *Ubicacion: .claude/Framework/inventario/*
-*Actualizado: 2026-02-17*
+*Actualizado: 2026-02-19*

@@ -1,4 +1,4 @@
-# COMMANDS - MAIS+ Framework v9.9.1
+# COMMANDS - MAIS+ Framework v10.0.0
 
 Workflow commands for MAIS+ development cycle. IA-First contracts with deterministic execution.
 
@@ -315,4 +315,4 @@ P - Paths (ToT) | T - Tests        | S - Selection
 
 ---
 
-*MAIS+ Framework v9.9.1 | Commands Module*
+*MAIS+ Framework v10.0.0 | Commands Module*

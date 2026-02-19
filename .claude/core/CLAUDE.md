@@ -41,7 +41,7 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
 |   |-- setup/           # mcp-setup.js, mais-start.js
 |   `-- toon/            # toon-manager.js, toon-sync.js
 |-- templates/           # plans, progress, specs, errors
-`-- test/                # Test framework (12 suites)
+`-- test/                # Test framework (22 suites)
     |-- runner.js        # Master test runner
     |-- cascade/         # Cascade v2.0 tests
     |-- agents/          # Agent structure tests

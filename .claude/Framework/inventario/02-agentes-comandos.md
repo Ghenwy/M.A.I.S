@@ -1,6 +1,6 @@
 # INVENTARIO MAIS+ FRAMEWORK - Agentes y Comandos
 
-**Fecha**: 2026-02-16
+**Fecha**: 2026-02-19
 
 ---
 
@@ -71,7 +71,7 @@ mais_deep_researcher
 
 ---
 
-## Comandos (8)
+## Comandos (9)
 
 ### Lista de Comandos
 
@@ -84,6 +84,7 @@ mais_deep_researcher
 | /mais_executor | Execute plans | Plan JSON | Artefactos codigo |
 | /mais_analyst_debug | Analysis | Codigo | Findings report |
 | /mais_fixer | Fixes | Findings | Codigo corregido |
+| /mais_dev_team | Full pipeline | Requisitos | Codigo + Tests |
 | /tui | Dashboard | Ninguno | TUI monitoring |
 
 ### Workflow Principal

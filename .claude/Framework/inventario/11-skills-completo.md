@@ -1,8 +1,8 @@
 # MAIS+ Framework - Inventario Completo de Skills
 
-**Generado**: 2026-02-18
+**Generado**: 2026-02-19
 **Version Framework**: v10.0.0
-**Total Skills**: 30
+**Total Skills**: 32
 
 ---
 
@@ -330,6 +330,18 @@
 - Mode detection (Linear vs ToT)
 **Output**: MAIS-PROMPTS formatted enhancement
 
+### mais-learn
+**Tipo**: Automation
+**Invocacion**: /mais-learn
+**Proposito**: Extract learnings from current session and write to MAIS+ memory system. Analyzes session JSONL with heuristics engine (ES/EN patterns), categorizes findings (knowledge/positive/negative), and writes to frameworkMemory (K-XXXXXX) and maisMemory (P/N-XXXXXX).
+**Archivos**: SKILL.md
+**Casos de uso**:
+- Session ending with significant work done
+- User asks to 'save to memory'
+- After fixing bugs or successful implementations
+- When user says 'remember this'
+**Output**: Entries in frameworkMemory.json (K-XXXXXX) and maisMemory.json (P/N-XXXXXX)
+
 ---
 
 ## Other Skills
@@ -435,6 +447,7 @@
 | mais-git-sync | Automation | /mais-git-sync | Commit, push status |
 | changelog | Automation | /changelog | CHANGELOG.md |
 | mais-enhance | Automation | /mais-enhance | Enhanced prompts |
+| mais-learn | Automation | /mais-learn | Memory entries |
 | mais-astro | Other | /mais-astro | Astro project |
 | mais-context | Ops | /mais-context | Context status |
 | mais-code-analysis | Tooling | /mais-code-analysis | Code analysis reports |
@@ -456,7 +469,7 @@
 | Ops/SRE | mais-ops-reliability, mais-ops-tools, mais-playwright | 3 |
 | Research | mais-deepresearch, mais-deepresearchmicro | 2 |
 | Planning | mais-game-changing-features, mais-brainstorming, mais-planning-tools | 3 |
-| Automation | mais-dispatching-parallel-agents, mais-git-sync, changelog, mais-enhance | 4 |
+| Automation | mais-dispatching-parallel-agents, mais-git-sync, changelog, mais-enhance, mais-learn | 5 |
 | Other | mais-astro, mais-context, mais-code-analysis, mais-quality-tools, mais-security-tools, mais_dashboard | 6 |
 
 ---
@@ -465,13 +478,13 @@
 
 | Metrica | Valor |
 |---------|-------|
-| Total skills | 30 |
-| Con SKILL.md | 29 |
-| Con description | 30 |
+| Total skills | 32 |
+| Con SKILL.md | 30 |
+| Con description | 32 |
 | Con version | 8 |
-| Con IA-First Contract | 28 |
-| Con Quality Gates | 28 |
-| Con Error Codes | 28 |
+| Con IA-First Contract | 29 |
+| Con Quality Gates | 29 |
+| Con Error Codes | 29 |
 
 ---
 

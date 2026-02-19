@@ -1,6 +1,6 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
-**Fecha**: 2026-02-17
+**Fecha**: 2026-02-19
 **Version Framework**: v10.0.0
 **Agente**: mais_master_orchestrator
 
@@ -27,14 +27,14 @@
 - Protocolo F0-F8 implementado
 - DoD con evidencia obligatoria
 
-### Skills (30)
-- 4 Frontend (design-patterns, shadcn, tailwind, slides)
+### Skills (32)
+- 5 Frontend (design-patterns, shadcn, tailwind, slides, senior-frontend)
 - 2 Backend (mastery, senior-backend)
 - 4 Languages (typescript, python, java, js)
 - 2 Architecture (senior-architect, design-system)
-- 3 Ops (reliability, tools, playwright)
+- 4 Ops (reliability, tools, playwright, context)
 - 5 Research/Planning (deepresearch, brainstorming, planning-tools, game-changing, micro)
-- 10 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, astro, git-sync, enhance, dashboard)
+- 10 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, git-sync, enhance, dashboard, **mais-learn**)
 
 ### Commands (9)
 - /mais_start - Init framework
@@ -47,9 +47,9 @@
 - /mais_dev_team - Full pipeline
 - /tui - Dashboard monitoring
 
-### Core Scripts (50+)
+### Core Scripts (60+)
 - 5 changelog (generate, common, hooks, release-notes, install-hooks)
-- 5 operativa (memory-bank-writer, session-analyzer, status-line, auto-memory-save, contract-evolution)
+- 6 operativa (memory-bank-writer, session-analyzer, status-line, auto-memory-save, contract-evolution, **mais-learn-auto**)
 - 6 preflight (ucp, mws, memory-check, temp-enforcer, preflight-cert, preflight-escalate)
 - 3 executor (tui-dashboard, launch-tui, dashboard-server)
 - 2 setup (mais-start, mcp-setup)
@@ -67,9 +67,10 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Archivo | Proposito | Entradas |
 |---------|-----------|----------|
-| agentMemory.json | Logs de ejecucion | 67 |
-| frameworkMemory.json | Base de conocimiento | 22 |
-| maisMemory.json | Patrones de comportamiento | 9 |
+| agentMemory.json | Logs de ejecucion | **164** |
+| frameworkMemory.json | Base de conocimiento | **31** |
+| maisMemory.json | Patrones de comportamiento | **31** |
+| **Total** | **Memory System** | **226** |
 
 ---
 
@@ -77,9 +78,12 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Feature | Descripcion |
 |---------|-------------|
+| **mais-learn** | Skill para extraer learnings de sesiones y guardar en memoria (auto en PreCompact) |
+| **mais-learn-auto.js** | Script automatico para PreCompact hook con confidence >= 0.8 |
 | **mais-git-sync** | Skill para commits seguros con validacion JSON |
-| **mais-enhance** | Skill para enhancement de prompts MAIS-PROMPTS |
-| **JSON Validation** | Deteccion de JSONs corruptos y BOMs en pre-commit |
+| **mais-enhance v1.1** | Skill para enhancement de prompts MAIS-PROMPTS con two-filter intent |
+| **prompt-enhancer-hook** | UserPromptSubmit hook activo con two-filter intent detection |
+| **CI/CD Fixes** | Memory template initialization, hooks tests skip in CI |
 | **TOON Sync** | Optimizacion de tokens con conversion automatica |
 | **Dashboard Dual** | Web (SSE) + TUI (ASCII) para monitoring |
 | **Cascade v2** | Context retrieval con scenario detection |
@@ -88,12 +92,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ## Patio/Backlog
 
-| Propuesta | Estado |
-|-----------|--------|
-| 2m0rr0w.md | Research backlog ordenado por dificultad |
-| cascade-v2-proposal.md | Propuesta evolucion cascade |
-| scope-matrix-implementation-guide.md | Guia implementacion |
-| bootstrap-learning-data.json | Datos aprendizaje inicial |
+**Nota**: El directorio patio/ fue removido. Las propuestas fueron procesadas o archivadas.
 
 ---
 
@@ -101,14 +100,12 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Codigo | Tema | Fuentes | Confianza |
 |--------|------|---------|-----------|
-| RESEARCH-02 | Dashboard Architecture | 20 | 85% |
-| RESEARCH-03 | Prompt Enhancer | 35 | 85% |
 | RESEARCH-04 | Context Knowledge System | 45 | 85% |
-| RESEARCH-05 | Pipeline Command Router | - | - |
-| RESEARCH-06 | Self-Correction System | - | - |
 | RESEARCH-07 | RAG Graph Implementation | 39 | 85% |
 | RESEARCH-08 | Mini IDE Implementation | 25 | 82% |
 | RESEARCH-09 | Desktop App Wrapper | 25 | 88% |
+
+**Nota**: RESEARCH-02, RESEARCH-03, RESEARCH-05, RESEARCH-06 fueron completados y archivados.
 
 ---
 
@@ -129,9 +126,10 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 | Documentacion | EXCELENTE | 228 archivos MD, cobertura completa |
 | Estructura | EXCELENTE | Modular, jerarquica, Cascade v2 |
 | Scripts | EXCELENTE | Zero dependencies, Windows compatible |
-| Memoria | OPERATIVO | Three-tier activo con 98 entradas |
+| Memoria | OPERATIVO | Three-tier activo con 226 entradas |
 | CleanCode | COMPLETO | 26 perfiles lenguaje |
 | Validacion | NUEVO | JSON/BOM check en git-sync |
+| Auto-learning | NUEVO | mais-learn-auto en PreCompact hook |
 
 ---
 
@@ -147,4 +145,4 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 *Generado por: mais_master_orchestrator*
 *Metodo: Paralel dispatch + analisis directo*
 *Ubicacion: .claude/Framework/inventario/*
-*Actualizado: 2026-02-17*
+*Actualizado: 2026-02-19*

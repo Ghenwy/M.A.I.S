@@ -1,8 +1,8 @@
 # MAIS+ Framework - Inventario Completo de Scripts
 
-**Generado**: 2026-02-18
-**Total de Scripts**: 58
-**Directorios Analizados**: 18
+**Generado**: 2026-02-19
+**Total de Scripts**: 72 (61 en scripts/ + 11 en context/)
+**Directorios Analizados**: 19
 **Estado**: VERIFICADO - Solo informacion real
 
 ---
@@ -26,6 +26,7 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 ### PreCompact (Antes de compactar contexto)
 | Script | Comando | Proposito |
 |--------|---------|-----------|
+| mais-learn-auto.js | `node .claude/core/scripts/operativa/mais-learn-auto.js` | Auto-extrae learnings (confidence >= 0.8) |
 | pattern-extractor.js | `node .claude/core/scripts/learning/pattern-extractor.js --from-session` | Extrae patrones |
 | memory-sync.js | `node .claude/core/scripts/learning/memory-sync.js --auto` | Sincroniza memoria |
 
@@ -42,8 +43,12 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 | scheduled-metrics.js | `node .claude/core/scripts/metrics/scheduled-metrics.js` | Genera metricas |
 | scheduled-metrics.js | `node .claude/core/scripts/metrics/scheduled-metrics.js --alert` | Check alertas |
 
+### UserPromptSubmit (Cuando usuario envia prompt)
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| prompt-enhancer-hook.js | `node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js` | Auto-enhance con two-filter intent |
+
 ### Hooks VACIOS (No configurados)
-- **UserPromptSubmit**: `[]` - VACIO
 - **PreToolUse**: `[]` - VACIO
 - **PostToolUse**: `[]` - VACIO
 - **PostToolUseFailure**: `[]` - VACIO
@@ -118,6 +123,8 @@ node .claude/core/scripts/changelog/install-pre-push-hook.js
 | session-analyzer.js | --jsonl | `node session-analyzer.js "ruta.jsonl"` | Analiza sesion JSONL |
 | status-line.js | - | `node status-line.js` | Genera status line |
 | contract-evolution-tracker.js | --contract | `node contract-evolution-tracker.js --contract X` | Trackea evolucion |
+| mais-learn-auto.js | - | (hook automatico) | Auto-extrae learnings en PreCompact |
+| auto-memory-save.js | - | (hook automatico) | Guarda memoria en SubagentStop |
 
 ### preflight/
 | Script | Flags | Uso | Proposito |
@@ -235,12 +242,12 @@ node .claude/core/scripts/changelog/install-pre-push-hook.js
 
 | Categoria | Cantidad |
 |-----------|----------|
-| Hooks Claude Code ACTIVOS | 11 comandos |
-| Hooks Claude Code VACIOS | 6 eventos |
-| Scripts con diseNo para hooks | 4 (no activos) |
-| Scripts manuales (CLI) | 37 |
+| Hooks Claude Code ACTIVOS | 13 comandos |
+| Hooks Claude Code VACIOS | 5 eventos |
+| Scripts con diseNo para hooks | 2 (no activos) |
+| Scripts manuales (CLI) | 38 |
 | Modulos de libreria | 16 |
-| **Total scripts** | **58** |
+| **Total scripts** | **63** |
 
 ---
 
@@ -250,11 +257,14 @@ node .claude/core/scripts/changelog/install-pre-push-hook.js
 SessionStart:
   cascade-hook.js session_start -> toon-sync.js
 
+UserPromptSubmit:
+  prompt-enhancer-hook.js (two-filter intent: casual/simple -> skip, complex -> enhance)
+
 SubagentStart:
   cascade-hook.js tool_call:Task -> toon-sync.js
 
 PreCompact:
-  pattern-extractor.js --from-session -> memory-sync.js --auto
+  mais-learn-auto.js (confidence >= 0.8) -> pattern-extractor.js --from-session -> memory-sync.js --auto
 
 SubagentStop:
   auto-memory-save.js

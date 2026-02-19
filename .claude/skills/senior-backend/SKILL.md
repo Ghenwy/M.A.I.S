@@ -290,6 +290,8 @@ if architecture_analysis:
 - BE-NO-LOGS: Missing logs or metrics for analysis.
 - BE-NO-CONTRACTS: No API schema or contract found.
 
+**Full error reference**: `.claude/core/templates/errors/errors.md`
+
 ## Examples
 **Example 1**
 - Input: Audit backend for performance regressions.

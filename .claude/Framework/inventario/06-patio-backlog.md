@@ -1,10 +1,16 @@
 # INVENTARIO MAIS+ FRAMEWORK - Patio/Backlog
 
-**Fecha**: 2026-02-16
+**Fecha**: 2026-02-19
+
+**NOTA**: El directorio `patio/` fue removido del repositorio. Las propuestas listadas abajo fueron procesadas o archivadas en otros locations. Este archivo se mantiene por referencia historica.
 
 ---
 
-## Directorio Patio
+## Directorio Patio (REMOVIDO)
+
+**Estado**: El directorio `patio/` ya no existe en el repositorio.
+
+Contenido historico que se encontraba en `patio/`:
 
 ```
 patio/

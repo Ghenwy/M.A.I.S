@@ -60,7 +60,7 @@ Agents are specialized AI executors that perform domain-specific tasks within MA
 | `mais_z_legion1-10` | haiku | Multi-skill parallel executors |
 
 **Legion Capabilities:**
-- Full access to ALL 28 MAIS+ skills
+- Full access to ALL 32 MAIS+ skills
 - Auto-route to top 5 skills (SCORE >= 0.5)
 - Output: `legion-report.yaml` + `evidence.json`
 - Zero-friction inter-legion coordination
