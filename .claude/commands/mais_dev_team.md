@@ -5,11 +5,12 @@ agent: mais_master_orchestrator
 context: fork
 ---
 
-# MAIS+ Dev Team Pipeline v2.0 - Until It Works Edition
+# MAIS+ Dev Team Pipeline v2.2 - Until It Works Edition
 
 End-to-end autonomous development pipeline with **auto-correction loop**. Generates code, verifies build/tests, and iterates automatically until success or stagnation.
 
-**NEW in v2.0**: D5.5 Verify step + D4→D5→D5.5→D4 loop with 5 auto-recovery strategies.
+**v2.2 Changes**: Recovery strategies (RETRY/SKIP/SIMPLIFY/ROLLBACK/ESCALATE) via `--decide-recovery` script.
+**v2.1 Changes**: Full script integration for 100% deterministic operations.
 
 ## IA-First Contract
 
@@ -73,6 +74,22 @@ ON_LOOP:
 
 ---
 
+## External Scripts (v2.1)
+
+| Script | Phase | Purpose |
+|--------|-------|---------|
+| `pipeline-init.js` | D0 | Pipeline ID generation + sequence management + template init |
+| `pipeline-state.js` | All | Atomic state persistence (load/save/update-step/add-history) |
+| `pipeline-verify.js` | D5.5 | **CRITICAL** - V0-V5 verify protocol (stack, build, test, lint) |
+| `pipeline-convergence.js` | D5.5 | Stagnation detection + rollback triggers |
+| `pipeline-resume.js` | D0, D8 | Resume point detection + orphan finding |
+| `pipeline-artifacts.js` | D1-D5 | Artifact path detection (prd, plan, analysis, fix) |
+| `pipeline-finalize.js` | D6 | DoD check + summary generation |
+
+**Script Directory**: `.claude/core/scripts/script_dev_team/`
+
+---
+
 ## Pipeline Protocol (D0-D9)
 
 ### D0: Pre-Flight & Context Init
@@ -81,63 +98,56 @@ READ: rules.md, CLAUDE.md, agents.json, pipeline_context.json (if exists)
 
 # OPTION HANDLING
 IF --list:
-  SCAN: .claude/Framework/commands/mais_dev_team/PIPE-*/pipeline_context.json
-  FILTER: state.can_resume == true OR state.current_step NOT IN [IDLE, PIPELINE_COMPLETE, PIPELINE_FAILED, ABORTED]
-  PRINT: List of resumable pipelines with status
+  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-init.js --list --output json
+  SCRIPT OUTPUT: { success, pipelines, count }
+  PRINT: List of resumable pipelines
   EXIT
 
-# RESUME DETECTION
+# RESUME DETECTION (v2.1: Script-based)
 resume_mode = false
 IF --resume OR --resume=PIPE-ID:
   IF --resume=PIPE-ID:
-    LOAD: .claude/Framework/commands/mais_dev_team/{PIPE-ID}/pipeline_context.json
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-resume.js --validate-resumable --state-path ".claude/Framework/commands/mais_dev_team/{PIPE-ID}/pipeline_context.json" --output json
+    SCRIPT OUTPUT: { success, is_resumable, pipeline_id, current_state, issues }
   ELSE:
-    FIND most recent resumable pipeline (sorted by metadata.updated)
-  IF found:
-    VERIFY: state.can_resume OR state.current_step NOT terminal
-    IF valid: resume_mode = true, LOAD context
-    ELSE: ERROR PIPELINE-NOT-RESUMABLE
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-resume.js --find-latest --output json
+    SCRIPT OUTPUT: { success, latest, resumable_count }
 
-# AUTO-RESUME for orphaned pipelines (loop-aware)
+  IF found AND is_resumable:
+    resume_mode = true
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-resume.js --get-context --state-path "{state_path}" --output json
+    SCRIPT OUTPUT: { success, context: { resume_step, action, loop, artifacts } }
+    LOAD context -> resume_step = context.resume_step
+  ELSE IF issues:
+    ERROR PIPELINE-NOT-RESUMABLE: {issues}
+
+# AUTO-RESUME for orphaned pipelines (v2.1: Script-based)
 IF NOT resume_mode AND NOT --new:
-  SCAN: .claude/Framework/commands/mais_dev_team/PIPE-*/pipeline_context.json
-  FIND orphaned_pipeline WHERE:
-    state.current_step IN [RUNNING, PRD_RUNNING, PLAN_RUNNING, EXEC_RUNNING, ANALYST_RUNNING, FIXER_RUNNING, VERIFY_RUNNING, VERIFY_FAILED]
-    AND state.can_resume == true
-  IF orphaned_pipeline found:
-    PRINT: "{YELLOW}[AUTO-RESUME] Found orphaned pipeline: {pipeline_id}{RESET}"
-    PRINT: "  State: {state.current_step}, Loop iteration: {pipeline_loop_control.current_iteration}"
+  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-init.js --detect-orphans --output json
+  SCRIPT OUTPUT: { success, orphans, has_orphans }
+
+  IF has_orphans:
+    orphan = orphans[0]  # Take most recent
+    PRINT: "{YELLOW}[AUTO-RESUME] Found orphaned pipeline: {orphan.pipeline_id}{RESET}"
+    PRINT: "  State: {orphan.current_step}, Loop iteration: {orphan.iteration}"
     LOAD context -> resume_mode = true
-    # Loop-aware resume: preserve iteration count and stagnation state
-    PRESERVE: pipeline_loop_control.current_iteration, pipeline_loop_control.stagnation_count
 
-# INIT NEW PIPELINE (if not resume)
+# INIT NEW PIPELINE (v2.1: Script-based)
 IF NOT resume_mode:
-  CREATE pipeline_id: PIPE-{PROJECT_4CHARS}-{SEQUENCE}
-  WHERE:
-    PROJECT_4CHARS = first 4 alphanumeric chars of derived project name
-    SEQUENCE = next from .sequence file
-  # Sequence validation:
-    IF NOT exists(.claude/Framework/commands/mais_dev_team/.sequence):
-      INIT .sequence: {"last_sequence": 0, "by_project": {}, "updated": now()}
-    SEQUENCE = INCREMENT .sequence.last_sequence
+  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-init.js --init --project-name "{derived_name}" --scope "{scope}" --user-prompt "{user_input}" --output json
+  SCRIPT OUTPUT: { success, pipeline_id, state_path, is_resume, scope, created_at }
 
-  INIT pipeline_context.json from template:
-    pipeline_id: generated
-    metadata.created: now()
-    metadata.scope: from --scope or default MVP
-    metadata.user_prompt_original: user input
-    metadata.project_root: detected or cwd
-    state.current_step: IDLE
-    state.current_status: pending
+  IF NOT success:
+    ERROR PIPELINE-INIT-FAILED: {message}
 
-  CREATE output directory: .claude/Framework/commands/mais_dev_team/{pipeline_id}/
+  pipeline_id = SCRIPT OUTPUT pipeline_id
+  state_path = SCRIPT OUTPUT state_path
 
 # VALIDATE OPTIONS
 IF --skip_steps includes [prd, plan, exec]:
   ERROR PIPELINE-CORE-SKIP-NOT-ALLOWED
 
-PRINT: "{BOLD}=== MAIS+ Dev Team Pipeline ==={RESET}"
+PRINT: "{BOLD}=== MAIS+ Dev Team Pipeline v2.1 ==={RESET}"
 PRINT: "  Pipeline ID: {pipeline_id}"
 PRINT: "  Scope: {scope}"
 PRINT: "  Mode: {resume_mode ? 'RESUME from ' + resume_step : 'NEW'}"
@@ -420,94 +430,119 @@ ERROR HANDLING:
     retry -> fail -> PIPELINE-FIXER-FAILED
 ```
 
-### D5.5: Verify (Until It Works)
+### D5.5: Verify (Until It Works) - v2.1 Script Integration
 ```
 IF steps.verify.status == complete AND resume_mode: SKIP to D6
 IF "verify" IN skip_steps: SKIP to D6
 
-# Protocol V0-V5: See .claude/core/templates/executor/verify.md
+# v2.1: Script-based Verify Protocol (V0-V5)
 
 BEFORE:
   VERIFY: context.target_path exists
   IF not: ERROR PIPELINE-VERIFY-NO-TARGET
 
-  # Max iterations check handled in D4 BEFORE loop entry
-  iteration = context.pipeline_loop_control.current_iteration
-  max_iter = context.pipeline_loop_control.max_iterations
-
   UPDATE: state.current_step = VERIFY_RUNNING
-  WRITE: pipeline_context.json
+  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-state.js --update-step --path "{state_path}" --step verify --status running --output json
 
 EXECUTE:
   PRINT: "{CYAN}[STEP 5.5/6] Verifying Build and Tests...{RESET}"
 
-  # V0: Stack Detection (package.json -> nodejs, Cargo.toml -> rust, etc.)
-  # V1: Build Check (npm run build, cargo build, etc.)
-  # V2: Test Check (npm test, cargo test, etc.)
-  # V3: Lint Check (optional, non-blocking)
-  # See verify.md for full protocol
+  # V0-V5: Full verify protocol via script
+  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-verify.js --verify --target-path "{context.target_path}" --project-root "{project_root}" --output json
+  SCRIPT OUTPUT: { success, status, next_step, metrics: { build_passed, tests_passed, tests_total, tests_failed, lint_passed, stack }, loop_update: { stagnation_count, error_signature } }
 
-  EXECUTE verify.md protocol -> build_passed, tests_passed, lint_passed, build_stderr, test_stderr
+  IF SCRIPT OUTPUT success == false:
+    ERROR PIPELINE-VERIFY-FAILED: {message}
 
 AFTER:
-  overall_pass = build_passed AND tests_passed
-  stagnation = context.pipeline_loop_control.stagnation_count
-  threshold = context.pipeline_loop_control.stagnation_threshold
+  metrics = SCRIPT OUTPUT metrics
+  overall_pass = metrics.build_passed AND metrics.tests_passed
 
-  PRINT: "[VERIFY] Build: {build_passed ? 'PASS' : 'FAIL'} | Tests: {tests_passed ? 'PASS' : 'FAIL'}"
+  PRINT: "[VERIFY] Build: {metrics.build_passed ? 'PASS' : 'FAIL'} | Tests: {metrics.tests_passed ? 'PASS' : 'FAIL'} | Stack: {metrics.stack}"
 
   IF overall_pass:
-    UPDATE:
-      state.current_step = VERIFY_COMPLETE
-      steps.verify.status = complete
-      context.verify_results = {build_passed, tests_passed, lint_passed, timestamp: now()}
+    # SUCCESS - Update state and proceed to D6
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-state.js --update-step --path "{state_path}" --step verify --status complete --output json
+    UPDATE context.verify_results = metrics
     WRITE: pipeline_context.json
     GOTO D6
 
   ELSE:
-    # Stagnation Detection
-    current_signature = hash(build_passed, tests_passed, (build_stderr || test_stderr || "")[:200])
-    IF current_signature == context.pipeline_loop_control.last_error_signature:
-      stagnation++
-    ELSE:
-      stagnation = 0
+    # FAILURE - Check convergence before looping
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-convergence.js --check-convergence --state-path "{state_path}" --output json
+    CONVERGENCE OUTPUT: { success, action, should_stop, current_iteration, max_iterations, stagnation_count, stop_reasons }
 
-    # AUTO-RECOVERY (SC0-SC5): EN DESARROLLO - See reference.md#auto-recovery-strategies
-    IF stagnation >= threshold: ERROR PIPELINE-VERIFY-STAGNATION
-    IF iteration >= max_iter: ERROR PIPELINE-VERIFY-MAX-ITERATIONS
+    IF CONVERGENCE OUTPUT action == "ESCALATE":
+      IF stagnation >= threshold: ERROR PIPELINE-VERIFY-STAGNATION
+      IF iteration >= max_iter: ERROR PIPELINE-VERIFY-MAX-ITERATIONS
 
-    UPDATE: state.current_step = VERIFY_FAILED, pipeline_loop_control.stagnation_count = stagnation, pipeline_loop_control.last_error_signature = current_signature
-    WRITE: pipeline_context.json
+    # Decide recovery strategy
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-convergence.js --decide-recovery --state-path "{state_path}" --step fixer --output json
+    RECOVERY OUTPUT: { success, action, reason, strategies_tried, next_step }
+
+    # Handle recovery action
+    IF RECOVERY OUTPUT action == "RETRY":
+      PRINT: "[RECOVERY] Retrying step: {RECOVERY OUTPUT reason}"
+      # Continue to D4 for retry
+    ELIF RECOVERY OUTPUT action == "SKIP":
+      PRINT: "[RECOVERY] Skipping step: {RECOVERY OUTPUT reason}"
+      # Skip to next step based on RECOVERY OUTPUT next_step
+    ELIF RECOVERY OUTPUT action == "SIMPLIFY":
+      PRINT: "[RECOVERY] Simplifying scope: {RECOVERY OUTPUT reason}"
+      UPDATE metadata.scope = RECOVERY OUTPUT strategies_tried[new_scope]
+    ELIF RECOVERY OUTPUT action == "ROLLBACK":
+      PRINT: "[RECOVERY] Rolling back: {RECOVERY OUTPUT reason}"
+      # Rollback handled by pipeline state
+    ELIF RECOVERY OUTPUT action == "ESCALATE":
+      ERROR PIPELINE-RECOVERY-ESCALATE: {RECOVERY OUTPUT reason}
+
+    # Loop back to D4
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-state.js --update-step --path "{state_path}" --step verify --status failed --output json
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-state.js --update-loop --path "{state_path}" --increment --output json
+
+    iteration = CONVERGENCE OUTPUT current_iteration
+    max_iter = CONVERGENCE OUTPUT max_iterations
+    stagnation = CONVERGENCE OUTPUT stagnation_count
+    threshold = CONVERGENCE OUTPUT stagnation_threshold
 
     PRINT: "[LOOP {iteration}/{max_iter}] Stagnation: {stagnation}/{threshold} -> GOTO D4"
     GOTO D4
 ```
 
-### D6: Pipeline Complete
+### D6: Pipeline Complete - v2.1 Script Integration
 ```
-# MANDATORY DoD CHECK
-ALL_PHASES_COMPLETE: pipeline_context.json shows D0-D6 each with status=COMPLETED (auto-skip requires documented REASON in context.history)
+# v2.1: Script-based DoD Check and Finalization
 
-FINALIZE:
-  UPDATE:
-    state.current_step = PIPELINE_COMPLETE
-    state.current_status = complete
-    state.completed_at = now()
-    state.can_resume = false
-    state.completed_steps = 6
+# MANDATORY DoD CHECK via script
+EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-finalize.js --check-dod --state-path "{state_path}" --output json
+DOD OUTPUT: { success, dod_passed, checks, summary, failed_checks }
 
-  # Output summary available in pipeline_context.json (no separate file)
-  WRITE: pipeline_context.json
-  ADD history: {timestamp, event: "completed", step: "pipeline"}
+IF NOT DOD OUTPUT dod_passed:
+  PRINT: "{RED}DoD Check Failed:{RESET}"
+  FOR EACH failed IN failed_checks:
+    PRINT: "  - {failed.name}"
+  ERROR PIPELINE-DOD-NOT-MET
 
-  PRINT: "{GREEN}=== PIPELINE COMPLETED ==={RESET}"
-  PRINT: "  Pipeline ID: {pipeline_id}"
-  PRINT: "  Project ID: {project_id}"
-  PRINT: "  Duration: {total_duration}s"
-  PRINT: "  Steps: 6/6"
-  PRINT: "  Loop Iterations: {context.pipeline_loop_control.current_iteration}"
-  PRINT: "  Build: {context.verify_results.build_passed ? 'PASS' : 'SKIP'}"
-  PRINT: "  Tests: {context.verify_results.tests_passed ? 'PASS' : 'SKIP'}"
+# GENERATE SUMMARY
+EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-finalize.js --generate-summary --state-path "{state_path}" --output json
+SUMMARY OUTPUT: { success, summary: { pipeline_id, scope, status, timing, iterations, quality, steps, artifacts, dod } }
+
+# COMPLETE PIPELINE
+EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-finalize.js --complete-pipeline --state-path "{state_path}" --output json
+COMPLETE OUTPUT: { success, pipeline_id, status, completed_at, summary }
+
+IF NOT COMPLETE OUTPUT success:
+  ERROR PIPELINE-COMPLETE-FAILED: {message}
+
+PRINT: "{GREEN}=== PIPELINE COMPLETED ==={RESET}"
+PRINT: "  Pipeline ID: {summary.pipeline_id}"
+PRINT: "  Project ID: {summary.artifacts.project_id || 'N/A'}"
+PRINT: "  Duration: {summary.timing.duration_human}"
+PRINT: "  Steps: {summary.steps.filter(s => s.status == 'complete').length}/6"
+PRINT: "  Loop Iterations: {summary.iterations.total}"
+PRINT: "  Build: {summary.quality.build_passed ? 'PASS' : 'SKIP'}"
+PRINT: "  Tests: {summary.quality.tests_passed ? 'PASS' : 'SKIP'}"
+PRINT: "  Final Health: {summary.quality.final_health}"
 ```
 
 ### D7: Error Recovery
@@ -669,4 +704,4 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 
 ---
 
-*MAIS+ Framework - Dev Team Pipeline v2.0 - Until It Works Edition*
+*MAIS+ Framework - Dev Team Pipeline v2.1 - Until It Works Edition*

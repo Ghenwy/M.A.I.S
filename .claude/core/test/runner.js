@@ -13,10 +13,11 @@
  * v2.12: Added executor scripts test suite (plan-resolver, progress-init, snapshot-creator, plan-marker)
  * v2.13: Added fixer scripts test suite (analysis-resolver, fix-id-generator, findings-filter, fix-metrics)
  * v2.14: Added analyst scripts test suite (target-resolver, analysis-id-generator, findings-aggregator, health-scorer)
+ * v2.15: Added dev_team scripts test suite (pipeline-init, state, verify, convergence, resume, artifacts, finalize)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.14.0
+ * @version 2.15.0
  */
 
 const fs = require('fs');
@@ -228,6 +229,11 @@ const TEST_SUITES = {
   analystScripts: {
     name: 'Analyst Scripts',
     path: 'analyst/analyst-scripts.test.js',
+    critical: true
+  },
+  devTeamScripts: {
+    name: 'Dev Team Scripts',
+    path: 'dev_team/dev-team-scripts.test.js',
     critical: true
   }
 };
