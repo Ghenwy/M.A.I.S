@@ -9,23 +9,6 @@ context: fork
 
 Acceptance Test Driven Development approach to implementation planning. Tests before code, criteria before implementation, quality built-in from the start.
 
-## Scripts Reference
-
-| Script | Location | Purpose |
-|--------|----------|---------|
-| prd-detector.js | script_plan_creator/ | Auto-detect latest PRD spec |
-| complexity-analyzer.js | planning/ | Validate spec + calculate complexity |
-| atdd-cycle-tracker.js | script_plan_creator_atdd/ | Track RED/GREEN/REFACTOR cycle states |
-
-```
-# ATDD Cycle Tracker Commands:
-node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --init --project-id {id} --tests {count}
-node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --update --project-id {id} --test-id {id} --state {RED|GREEN|REFACTOR|BLOCKED|SKIP}
-node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --status --project-id {id}
-node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id {id}
-node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --add-test --project-id {id} --test-id {id} --type {E2E|INTEGRATION|UNIT}
-```
-
 ## IA-First Contract
 
 ### Inputs
@@ -110,11 +93,11 @@ INPUT RESOLUTION:
   IF user provides {prd_spec_path}:
     USE specified path
   ELSE:
-    AUTO-DETECT latest PRD spec:
-      SCAN: .claude/Framework/commands/mais_prd_gen/*.json
-      SORT: by modification time (descending)
-      SELECT: most recent file
-      IF none found: ERROR PLAN-NO-SOURCE
+    AUTO-DETECT via prd-detector script:
+      EXECUTE: node .claude/core/scripts/script_plan_creator/prd-detector.js --output json
+      SCRIPT OUTPUT: { found, path, project_id, scope, stack, source }
+      IF found === false: ERROR PLAN-NO-SOURCE
+      USE: path from script output
 
 EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 VALIDATE: spec_validated === true

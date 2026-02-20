@@ -9,36 +9,6 @@ context: fork
 
 Deterministic plan executor. Zero-early-exit guarantee. **Mandatory subphase marking.**
 
-## Scripts Reference
-
-| Script | Location | Purpose |
-|--------|----------|---------|
-| plan-resolver.js | script_executor/ | Auto-detect and validate implementation plan |
-| progress-init.js | script_executor/ | Initialize progress_executor.json |
-| snapshot-creator.js | script_executor/ | Create subphase completion snapshots |
-| plan-marker.js | script_executor/ | Mark subphase status in plan |
-
-```
-# Plan Resolver Commands (E0):
-node .claude/core/scripts/script_executor/plan-resolver.js --detect [--project-id <id>]
-node .claude/core/scripts/script_executor/plan-resolver.js --validate --path <plan_path>
-node .claude/core/scripts/script_executor/plan-resolver.js --resolve [--path <path>] [--project-id <id>]
-
-# Progress Init Commands (E1):
-node .claude/core/scripts/script_executor/progress-init.js --init --plan-path <path>
-node .claude/core/scripts/script_executor/progress-init.js --status
-
-# Snapshot Creator Commands (E4):
-node .claude/core/scripts/script_executor/snapshot-creator.js --create --project-id <id> --subphase-id <id> --agent <agent> [options]
-node .claude/core/scripts/script_executor/snapshot-creator.js --read --project-id <id> --subphase-id <id>
-node .claude/core/scripts/script_executor/snapshot-creator.js --list --project-id <id>
-
-# Plan Marker Commands (E9):
-node .claude/core/scripts/script_executor/plan-marker.js --mark --plan-path <path> --subphase-id <id> --status <status>
-node .claude/core/scripts/script_executor/plan-marker.js --status --plan-path <path> --subphase-id <id>
-node .claude/core/scripts/script_executor/plan-marker.js --stats --plan-path <path>
-```
-
 ## TOON Reading (Token Optimization)
 
 ```
@@ -420,4 +390,4 @@ ls .claude/Framework/commands/mais_executor/snapshots/*/                        
 
 ---
 
-*MAIS+ Framework - Executor v2.0*
+*MAIS+ Framework - Executor v2.1*

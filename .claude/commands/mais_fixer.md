@@ -84,17 +84,22 @@ SUPPORTED STACKS for cleanCode rules:
   typescript, python, javascript, java, go, rust, php, csharp, react, vue, svelte, angular, node, nextjs, nuxt, astro
 
 LOAD analysis_report.json:
-  IF path NOT provided OR --auto:
-    SCAN .claude/Framework/commands/mais_analyst_debug/
-    SORT by modified DESC
-    PICK latest analysis_report.json
-    CONFIRM "Using {path}" OR ERROR FIXER-NO-ANALYSIS
-  ELSE:
-    USE provided path
-  - Verify JSON schema
-  - Count findings by severity
-  - Filter by --priority (default: P0, P1)
-  - Sort: severity DESC, confidence DESC
+  EXECUTE: node .claude/core/scripts/script_fixer/analysis-resolver.js --detect
+  OUTPUT: { success, report_path, directory, detected_at } | { error: ANALYSIS-NOT-FOUND }
+
+  IF error == ANALYSIS-NOT-FOUND:
+    ERROR FIXER-NO-ANALYSIS "No analysis_report.json found"
+
+  EXECUTE: node .claude/core/scripts/script_fixer/analysis-resolver.js --validate --path {report_path}
+  OUTPUT: { valid, analysis_id, findings_count, severity_counts }
+
+GENERATE FIX-ID:
+  EXECUTE: node .claude/core/scripts/script_fixer/fix-id-generator.js --generate --project-path {project_path}
+  OUTPUT: { success, fix_id, hash, sequence }
+
+FILTER & SORT findings:
+  EXECUTE: node .claude/core/scripts/script_fixer/findings-filter.js --process --path {report_path} --priority {--priority|P1}
+  OUTPUT: { success, findings, counts, filtered_count, filters_applied }
 
 VALIDATE target project:
   - Check git status (warn if uncommitted)
@@ -104,9 +109,7 @@ VALIDATE target project:
   - CREATE backup: copy files CONTAINING FINDINGS to backup/ (not all project files)
 
 INITIALIZE:
-  - seq = next from .claude/Framework/commands/mais_fixer/.sequence (or timestamp % 10000)
-  - fix_id = FIX-{project_hash_from_analysis}-{seq}  # Stable reference across reentries
-  - Create output directory
+  - Create output directory: .claude/Framework/commands/mais_fixer/{fix_id}/
   - Load CleanCode rules for detected stack
   - Init reentry_data checkpoint
 ```
@@ -167,12 +170,31 @@ FAILED: revert if unsafe OR mark with reason + add to fixes_remaining
 
 ### F6: Metrics & Progress
 ```
-FIX RATE: overall = (fixed + remaining == 0) ? 100 : fixed/(fixed+remaining)*100
-BY_PRIORITY: {critical:%, high:%, medium:%, low:%}
-QUALITY: complexity_before/after, coverage_before/after, files_modified
-PROGRESS: fix_success (excellent|good|fair|poor), remaining_risk (low|high|critical)
+CALCULATE FIX METRICS:
+  EXECUTE: node .claude/core/scripts/script_fixer/fix-metrics.js --calculate
+           --severity-counts '{"critical":N,"high":N,"medium":N,"low":N}'
+           --fixes-applied '{"critical":N,"high":N,"medium":N,"low":N}'
+  OUTPUT: { success, rates: { critical, high, medium, low, overall }, assessment }
 
-CHECK: critical=100%, high>=90%, overall OK
+CHECK QUALITY GATES:
+  EXECUTE: node .claude/core/scripts/script_fixer/fix-metrics.js --check-gates
+           --rates '{"critical":N,"high":N,"medium":N,"low":N,"overall":N}'
+  OUTPUT: { success, passed, gates: [{name, required, actual, pass}] }
+
+QUALITY GATES:
+  - critical: 100% required
+  - high: >= 90% required
+  - overall: acceptable based on scope
+
+SUCCESS LEVELS:
+  - excellent: >= 95%
+  - good: >= 80%
+  - fair: >= 60%
+  - poor: < 60%
+
+EXIT IF gates NOT passed:
+  WARN: "Quality gates failed: {failed_gates}"
+  SUGGEST: additional fixes OR human review
 ```
 
 ### F7: Synthesis & Reentry
@@ -297,4 +319,4 @@ MEMORY:
 
 ---
 
-*MAIS+ Framework v10.0.0 | Fixer v1.0*
+*MAIS+ Framework v10.0.0 | Fixer v1.1*
