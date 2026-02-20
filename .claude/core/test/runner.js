@@ -12,10 +12,11 @@
  * v2.11: Added ATDD cycle tracker test suite
  * v2.12: Added executor scripts test suite (plan-resolver, progress-init, snapshot-creator, plan-marker)
  * v2.13: Added fixer scripts test suite (analysis-resolver, fix-id-generator, findings-filter, fix-metrics)
+ * v2.14: Added analyst scripts test suite (target-resolver, analysis-id-generator, findings-aggregator, health-scorer)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.13.0
+ * @version 2.14.0
  */
 
 const fs = require('fs');
@@ -222,6 +223,11 @@ const TEST_SUITES = {
   fixerScripts: {
     name: 'Fixer Scripts',
     path: 'fixer/fixer-scripts.test.js',
+    critical: true
+  },
+  analystScripts: {
+    name: 'Analyst Scripts',
+    path: 'analyst/analyst-scripts.test.js',
     critical: true
   }
 };

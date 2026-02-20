@@ -65,18 +65,28 @@ MANDATORY:
 READ: rules.md, CLAUDE.md, cleanCode/{stack}.yaml
 
 TARGET RESOLUTION:
-  IF "auto": detect project root (package.json | pom.xml | go.mod | cwd)
-  IF relative: resolve from project root
-  IF absolute: use as-is
+  EXECUTE: node .claude/core/scripts/script_analyst/target-resolver.js --detect --output json
+  SCRIPT OUTPUT: { success, target_path, target_type, project_root }
 
-VALIDATE: exists? readable? not empty?
-  IF fail: ERROR ANALYST-*
+  IF user provides explicit path:
+    EXECUTE: node .claude/core/scripts/script_analyst/target-resolver.js --resolve --path {target_path} --output json
+    SCRIPT OUTPUT: { success, target_path, target_type, project_root, relative_to_project }
+
+  VALIDATE:
+    EXECUTE: node .claude/core/scripts/script_analyst/target-resolver.js --validate --path {resolved_path} --output json
+    SCRIPT OUTPUT: { success, valid, validation: { exists, readable, empty, hasAnalyzable } }
+    IF validation.exists === false: ERROR ANALYST-INVALID-PATH
+    IF validation.readable === false: ERROR ANALYST-NO-ACCESS
+    IF validation.empty === true: ERROR ANALYST-EMPTY
+    IF validation.hasAnalyzable === false: ERROR ANALYST-EMPTY
 
 INITIALIZE:
-  - seq = next from .claude/Framework/commands/mais_analyst_debug/.sequence (or timestamp % 10000)
-  - project_hash = SHA256(project_path) [STABLE REFERENCE FOR REENTRY]
-  - analysis_id = ANALYST-{project}-{seq}
-  - create output dir
+  EXECUTE: node .claude/core/scripts/script_analyst/analysis-id-generator.js --generate --project-path {project_root} --output json
+  SCRIPT OUTPUT: { success, analysis_id, project_hash, project_slug, sequence }
+
+  - analysis_id = SCRIPT OUTPUT analysis_id
+  - project_hash = SCRIPT OUTPUT project_hash
+  - create output dir: .claude/Framework/commands/mais_analyst_debug/{analysis_id}/
   - init reentry_data checkpoint
 ```
 
@@ -166,10 +176,27 @@ LOOP IF --loops > 1: verify config matches templates
 
 ### P9: Synthesis & Recommendations
 ```
-AGGREGATE: all findings from all phases
-DEDUPLICATE: similar findings
-CALCULATE: metrics (avg complexity, duplication %, maintainability index, tech debt hours)
-GENERATE: recommendations (P0-P3, category, effort, impact)
+AGGREGATE FINDINGS:
+  EXECUTE: node .claude/core/scripts/script_analyst/findings-aggregator.js --aggregate --findings "{all_findings_json}" --output json
+  SCRIPT OUTPUT: { success, total, severity_counts, category_counts, phase_counts, high_risk_files, avg_confidence }
+
+DEDUPLICATE:
+  EXECUTE: node .claude/core/scripts/script_analyst/findings-aggregator.js --dedupe --findings "{all_findings_json}" --output json
+  SCRIPT OUTPUT: { success, findings, original_count, deduped_count, duplicates_removed }
+
+CATEGORIZE:
+  EXECUTE: node .claude/core/scripts/script_analyst/findings-aggregator.js --categorize --findings "{deduped_findings_json}" --output json
+  SCRIPT OUTPUT: { success, total, categories, phases, counts, phase_counts }
+
+CALCULATE HEALTH SCORE:
+  EXECUTE: node .claude/core/scripts/script_analyst/health-scorer.js --calculate --severity-counts "{severity_counts_json}" --output json
+  SCRIPT OUTPUT: { success, score, health, grade, total_findings, deductions, breakdown }
+
+FULL ASSESSMENT:
+  EXECUTE: node .claude/core/scripts/script_analyst/health-scorer.js --assess --severity-counts "{severity_counts_json}" --category-counts "{category_counts_json}" --output json
+  SCRIPT OUTPUT: { success, score, health, grade, strengths, weaknesses, recommendations, risk_level }
+
+GENERATE: recommendations (P0-P3, category, effort, impact) from assessment
 SUMMARY: health (excellent|good|fair|poor|critical), strengths (3-5), weaknesses (3-5), next steps (5-7)
 REENTRY: deep_dive_targets, pending_loops, checkpoint
 
