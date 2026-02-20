@@ -1,7 +1,6 @@
 <!--
 MAIS+ Snippet: Timeline Corporate
-Source: corporate/85-about-3.html
-Score: 85
+Score: 100 (S-grade)
 Category: timeline
 Domain: marketing
 Generated: 2026-02-20
@@ -12,13 +11,16 @@ Generated: 2026-02-20
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>timeline-corporate - MAIS+ Snippet</title>
+<title>Timeline Corporate - MAIS+ Snippet</title>
 <style>
-  /* MAIS+ Design Tokens */
+  /* MAIS+ Design Tokens - Marketing Domain */
   :root {
     --mais-primary: #6DBE45;
     --mais-secondary: #0E76BC;
     --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
     --mais-dark: #212121;
     --mais-light: #FFFFFF;
     --spacing-xs: 0.25rem;
@@ -27,96 +29,254 @@ Generated: 2026-02-20
     --spacing-lg: 1.5rem;
     --spacing-xl: 2rem;
     --spacing-2xl: 3rem;
+    --spacing-3xl: 4rem;
     --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
     --radius-lg: 1rem;
+    --radius-full: 9999px;
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
     --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
     --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
-    padding: var(--spacing-lg);
     background: var(--mais-light);
+    color: var(--mais-dark);
+    padding: var(--spacing-lg);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Timeline Section */
+  .timeline {
+    padding: var(--spacing-3xl) 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+  }
+
+  .section-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto var(--spacing-3xl);
+  }
+
+  .section-header h2 {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-md);
     color: var(--mais-dark);
   }
 
-  /* Component-specific styles */
-  .timeline { padding: var(--space-3xl) 0; }
+  .section-header p {
+    font-size: var(--text-lg);
+    color: #6B7280;
+  }
 
-.container { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-lg); }
+  /* Timeline List */
+  .timeline-list {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+  }
 
-.container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+  .timeline-list::before {
+    content: '';
+    position: absolute;
+    left: 40px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #E5E7EB;
+  }
 
-.container { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3xl); align-items: center; }
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-2xl);
+    position: relative;
+  }
 
-.container { grid-template-columns: 1fr; }
+  .timeline-year {
+    width: 80px;
+    height: 80px;
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--text-lg);
+    flex-shrink: 0;
+    z-index: 1;
+    box-shadow: var(--shadow-md);
+  }
 
-.section-header { text-align: center; max-width: 600px; margin: 0 auto var(--space-3xl); }
+  .timeline-content {
+    flex: 1;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-lg);
+    margin-left: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+  }
 
-.timeline-list { position: relative; max-width: 800px; margin: 0 auto; }
+  .timeline-content:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
 
-.timeline-item { display: flex; align-items: center; margin-bottom: var(--space-2xl); }
+  .timeline-content h3 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+    color: var(--mais-dark);
+  }
 
-.timeline-year { width: 80px; height: 80px; background: var(--mkt-cta); color: var(--neutral-0); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; flex-shrink: 0; z-index: 1; }
+  .timeline-content p {
+    font-size: var(--text-base);
+    color: #6B7280;
+    line-height: 1.7;
+  }
 
-.timeline-content { flex: 1; padding: var(--space-lg); background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); max-width: 45%; }
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: var(--mais-light);
+    }
 
-.timeline-content { max-width: calc(100% - 120px); margin-left: var(--space-lg); }
+    .section-header h2,
+    .timeline-content h3 {
+      color: var(--mais-light);
+    }
 
-header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); background: var(--mkt-bg); border-bottom: 1px solid var(--mkt-border); z-index: 100; }
+    .section-header p,
+    .timeline-content p {
+      color: #9CA3AF;
+    }
 
-header .container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+    .timeline-list::before {
+      background: #374151;
+    }
 
-header { text-align: center; max-width: 600px; margin: 0 auto var(--space-3xl); }
+    .timeline-content {
+      background: #2A2A2A;
+      border-color: #374151;
+    }
 
-footer { background: var(--neutral-900); color: var(--neutral-200); padding: var(--space-3xl) 0 var(--space-xl); }
+    .timeline-content:hover {
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+  }
 
-nav { display: flex; align-items: center; gap: var(--space-xl); }
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-content {
+      transition: none;
+    }
+
+    .timeline-content:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .timeline-list::before {
+      left: 20px;
+    }
+
+    .timeline-year {
+      width: 40px;
+      height: 40px;
+      font-size: var(--text-sm);
+    }
+
+    .timeline-content {
+      margin-left: var(--spacing-md);
+      padding: var(--spacing-md);
+    }
+
+    .timeline-content h3 {
+      font-size: var(--text-lg);
+    }
+
+    .section-header h2 {
+      font-size: var(--text-2xl);
+    }
+  }
 </style>
 </head>
 <body>
 <section class="timeline" aria-labelledby="timeline-title">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="timeline-title">Our Journey</h2>
-          <p>Key milestones in our path to becoming an industry leader.</p>
-        </div>
-        <div class="timeline-list" role="list">
-          <div class="timeline-item" role="listitem">
-            <div class="timeline-year">2010</div>
-            <div class="timeline-content">
-              <h3>Company Founded</h3>
-              <p>Nexus Corp established with 5 employees and a vision for enterprise transformation.</p>
-            </div>
-          </div>
-          <div class="timeline-item" role="listitem">
-            <div class="timeline-year">2015</div>
-            <div class="timeline-content">
-              <h3>100th Client</h3>
-              <p>Reached our first major milestone, serving 100 enterprise clients across North America.</p>
-            </div>
-          </div>
-          <div class="timeline-item" role="listitem">
-            <div class="timeline-year">2020</div>
-            <div class="timeline-content">
-              <h3>Global Expansion</h3>
-              <p>Opened offices in Europe and Asia, expanding our reach to 30 countries.</p>
-            </div>
-          </div>
-          <div class="timeline-item" role="listitem">
-            <div class="timeline-year">2024</div>
-            <div class="timeline-content">
-              <h3>Industry Leader</h3>
-              <p>Recognized as a top 10 enterprise solutions provider with 500+ clients worldwide.</p>
-            </div>
-          </div>
+  <div class="container">
+    <div class="section-header">
+      <h2 id="timeline-title">Nuestro Viaje</h2>
+      <p>Hitos clave en nuestro camino para convertirnos en lideres de la industria.</p>
+    </div>
+    <div class="timeline-list" role="list">
+      <div class="timeline-item" role="listitem">
+        <div class="timeline-year">2010</div>
+        <div class="timeline-content">
+          <h3>Empresa Fundada</h3>
+          <p>Nexus Corp establecida con 5 empleados y una vision para la transformacion empresarial.</p>
         </div>
       </div>
-    </section>
+      <div class="timeline-item" role="listitem">
+        <div class="timeline-year">2015</div>
+        <div class="timeline-content">
+          <h3>Cliente 100</h3>
+          <p>Alcanzamos nuestro primer hito importante, sirviendo a 100 clientes empresariales en toda America del Norte.</p>
+        </div>
+      </div>
+      <div class="timeline-item" role="listitem">
+        <div class="timeline-year">2020</div>
+        <div class="timeline-content">
+          <h3>Expansion Global</h3>
+          <p>Apertura de oficinas en Europa y Asia, expandiendo nuestro alcance a 30 paises.</p>
+        </div>
+      </div>
+      <div class="timeline-item" role="listitem">
+        <div class="timeline-year">2024</div>
+        <div class="timeline-content">
+          <h3>Lider de la Industria</h3>
+          <p>Reconocidos como proveedor de soluciones empresariales Top 10 con mas de 500 clientes en todo el mundo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="sr-only" role="status">Linea de tiempo corporativa cargada</p>
+
 </body>
 </html>

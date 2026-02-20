@@ -12,6 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 const { CASCADE_CONFIG } = require('./cascade-config.js');
+const ToonManager = require('../scripts/toon/toon-manager.js');
+const { encode } = require('@toon-format/toon');
+const logger = require('./cascade-logger.js');
 
 class PersistentCascadeCache {
   constructor(options = {}) {
@@ -30,33 +33,60 @@ class PersistentCascadeCache {
   }
 
   /**
-   * Load cache from file
+   * Load cache from file using ToonManager
+   * Prefers .toon over .json for automatic token optimization
    */
   load() {
-    const cachePath = path.resolve(this.cache_file);
-    if (fs.existsSync(cachePath)) {
-      try {
-        const content = fs.readFileSync(cachePath, 'utf8');
-        return JSON.parse(content);
-      } catch (e) {
-        console.error('CascadeCache: Error loading cache, starting fresh');
-        return {};
+    try {
+      // Use ToonManager - automatically prefers .toon over .json
+      const cache = ToonManager.read(this.cache_file);
+      if (cache && Object.keys(cache).length > 0) {
+        logger.debug(`Cache loaded from ToonManager: ${Object.keys(cache).length} entries`);
+        return cache;
       }
+      return {};
+    } catch (e) {
+      logger.error(`CascadeCache: Error loading cache, starting fresh: ${e.message}`);
+      return {};
     }
-    return {};
   }
 
   /**
-   * Save cache to file
+   * Save cache to file using ToonManager
+   * Automatically creates both .json and .toon for maximum compatibility
+   * Uses byte-based threshold instead of token estimation for accuracy
    */
   save() {
-    const cachePath = path.resolve(this.cache_file);
-    const cache_dir = path.dirname(cachePath);
+    try {
+      const cachePath = path.resolve(this.cache_file);
+      const cache_dir = path.dirname(cachePath);
 
-    if (!fs.existsSync(cache_dir)) {
-      fs.mkdirSync(cache_dir, { recursive: true });
+      if (!fs.existsSync(cache_dir)) {
+        fs.mkdirSync(cache_dir, { recursive: true });
+      }
+
+      // Write JSON (Source of Truth)
+      const jsonContent = JSON.stringify(this.cache, null, 2);
+      fs.writeFileSync(cachePath, jsonContent);
+
+      // Generate TOON if byte savings > 10%
+      try {
+        const toonContent = encode(this.cache);
+        const savings = 1 - (toonContent.length / jsonContent.length);
+
+        if (savings > 0.10) {
+          const toonPath = cachePath.replace('.json', '.toon');
+          fs.writeFileSync(toonPath, toonContent);
+          logger.debug(`Cache saved with TOON: ${Object.keys(this.cache).length} entries, ${Math.round(savings * 100)}% savings`);
+        } else {
+          logger.debug(`Cache saved JSON only: ${Object.keys(this.cache).length} entries (TOON savings ${Math.round(savings * 100)}% below threshold)`);
+        }
+      } catch (toonError) {
+        logger.warn(`TOON generation failed, JSON only: ${toonError.message}`);
+      }
+    } catch (e) {
+      logger.error(`Failed to save cache: ${e.message}`);
     }
-    fs.writeFileSync(cachePath, JSON.stringify(this.cache, null, 2));
   }
 
   /**

@@ -1,9 +1,10 @@
 <!--
 MAIS+ Snippet: FAQ Accordion
 Source: 100-pricing-tiers.html
-Score: 100
+Score: 98
 Category: faq
 Domain: marketing
+Generated: 2026-02-20
 -->
 
 <!DOCTYPE html>
@@ -11,206 +12,741 @@ Domain: marketing
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FAQ Accordion - MAIS+ Snippet</title>
+<title>faq-accordion - MAIS+ Snippet</title>
 <style>
   /* MAIS+ Design Tokens - Marketing Domain */
   :root {
-    --space-sm: 8px;
-    --space-md: 16px;
-    --space-lg: 24px;
-    --space-xl: 32px;
-    --radius-md: 12px;
-    --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
     --text-base: 1rem;
-    --text-sm: 0.9375rem;
-    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --mkt-surface: #FFFFFF;
-    --mkt-surface-soft: #F5F5F5;
-    --mkt-border: #E8E8E8;
-    --mkt-text-main: #212121;
-    --mkt-text-soft: #424242;
-    --secondary-500: #0E76BC;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
   }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: var(--font-body);
-    font-size: var(--text-base);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
-    color: var(--mkt-text-main);
-    background: var(--mkt-surface-soft);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-lg);
+    background: #FAFAFA;
+    color: var(--mais-dark);
+    padding: var(--spacing-lg);
   }
 
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Focus visible */
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Demo container */
+  .demo-section {
+    max-width: 900px;
+    margin: 0 auto var(--spacing-2xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  /* FAQ Container */
   .faq-container {
     width: 100%;
-    max-width: 800px;
   }
 
+  /* Section Header */
   .section-header {
     text-align: center;
-    margin-bottom: var(--space-xl);
+    margin-bottom: var(--spacing-xl);
   }
 
   .section-header h2 {
-    font-size: 2rem;
-    color: var(--mkt-text-main);
-    margin-bottom: var(--space-sm);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
   }
 
   .section-header p {
-    color: var(--mkt-text-soft);
+    font-size: var(--text-lg);
+    color: #757575;
+    max-width: 600px;
+    margin: 0 auto;
   }
 
+  /* FAQ Tabs (Categorized variant) */
+  .faq-tabs {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xl);
+    flex-wrap: wrap;
+  }
+
+  .faq-tab {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background: transparent;
+    border: 2px solid #E8E8E8;
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: #6B7280;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .faq-tab:hover {
+    border-color: var(--mais-primary);
+    color: var(--mais-primary);
+  }
+
+  .faq-tab.active {
+    background: var(--mais-primary);
+    border-color: var(--mais-primary);
+    color: var(--mais-light);
+  }
+
+  /* FAQ Grid */
   .faq-grid {
     display: grid;
-    gap: var(--space-md);
+    gap: var(--spacing-md);
   }
 
+  /* Two column variant */
+  .faq-grid--two-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* FAQ Item Base */
   .faq-item {
-    background: var(--mkt-surface);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-lg);
     overflow: hidden;
+    transition: all 0.2s ease;
   }
 
+  .faq-item:hover {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .faq-item.open {
+    border-color: var(--mais-primary);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* FAQ Question Button */
   .faq-question {
     width: 100%;
-    padding: var(--space-lg);
+    padding: var(--spacing-lg);
     background: none;
     border: none;
     text-align: left;
     font-size: var(--text-base);
     font-weight: 600;
-    color: var(--mkt-text-main);
+    color: var(--mais-dark);
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: background 0.2s;
-    font-family: var(--font-body);
+    gap: var(--spacing-md);
+    transition: background 0.2s ease;
+    font-family: inherit;
   }
 
   .faq-question:hover {
-    background: var(--mkt-surface-soft);
+    background: #FAFAFA;
   }
 
-  .faq-question:focus-visible {
-    outline: 2px solid var(--secondary-500);
-    outline-offset: -2px;
+  .faq-question .faq-question-text {
+    flex: 1;
+    padding-right: var(--spacing-sm);
   }
 
+  /* FAQ Icon */
   .faq-icon {
     width: 24px;
     height: 24px;
-    transition: transform 0.3s;
     flex-shrink: 0;
+    transition: transform 0.3s ease;
+    color: var(--mais-primary);
   }
 
   .faq-item.open .faq-icon {
     transform: rotate(45deg);
   }
 
+  /* FAQ Answer */
   .faq-answer {
-    padding: 0 var(--space-lg) var(--space-lg);
-    color: var(--mkt-text-soft);
-    font-size: var(--text-sm);
-    display: none;
-    line-height: 1.7;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
   }
 
   .faq-item.open .faq-answer {
-    display: block;
+    max-height: 500px;
+  }
+
+  .faq-answer-content {
+    padding: 0 var(--spacing-lg) var(--spacing-lg);
+    color: #757575;
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+
+  /* FAQ Answer with links */
+  .faq-answer-content a {
+    color: var(--mais-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .faq-answer-content a:hover {
+    text-decoration: underline;
+  }
+
+  /* FAQ Badge */
+  .faq-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: rgba(109, 190, 69, 0.1);
+    color: var(--mais-primary);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  /* FAQ Search */
+  .faq-search {
+    position: relative;
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .faq-search-input {
+    width: 100%;
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) var(--spacing-2xl);
+    border: 2px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-family: inherit;
+    transition: all 0.2s ease;
+  }
+
+  .faq-search-input:focus {
+    border-color: var(--mais-primary);
+    box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.1);
+    outline: none;
+  }
+
+  .faq-search-icon {
+    position: absolute;
+    left: var(--spacing-md);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: #9CA3AF;
+    pointer-events: none;
+  }
+
+  /* Compact variant */
+  .faq-item--compact .faq-question {
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+
+  .faq-item--compact .faq-answer-content {
+    padding: 0 var(--spacing-lg) var(--spacing-md);
+  }
+
+  /* Minimal variant */
+  .faq-item--minimal {
+    border: none;
+    border-bottom: 1px solid #E8E8E8;
+    border-radius: 0;
+  }
+
+  .faq-item--minimal:first-child {
+    border-top: 1px solid #E8E8E8;
+  }
+
+  .faq-item--minimal .faq-question {
+    padding: var(--spacing-md) 0;
+  }
+
+  .faq-item--minimal .faq-answer-content {
+    padding: 0 0 var(--spacing-md);
+  }
+
+  /* Category badge */
+  .faq-category {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: #E8E8E8;
+    color: #6B7280;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .faq-category--general { background: rgba(109, 190, 69, 0.1); color: var(--mais-primary); }
+  .faq-category--billing { background: rgba(14, 118, 188, 0.1); color: var(--mais-secondary); }
+  .faq-category--technical { background: rgba(236, 72, 153, 0.1); color: var(--mais-accent); }
+
+  /* Help link */
+  .faq-help-link {
+    text-align: center;
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid #E8E8E8;
+  }
+
+  .faq-help-link p {
+    color: #757575;
+    font-size: var(--text-sm);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .faq-help-link a {
+    color: var(--mais-primary);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  .faq-help-link a:hover {
+    text-decoration: underline;
+  }
+
+  .faq-help-link a svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #0F172A;
+    }
+
+    .section-header h2,
+    .faq-question {
+      color: #F1F5F9;
+    }
+
+    .section-header p,
+    .faq-answer-content,
+    .faq-help-link p {
+      color: #94A3B8;
+    }
+
+    .faq-item {
+      background: #1E293B;
+      border-color: #334155;
+    }
+
+    .faq-question:hover {
+      background: #334155;
+    }
+
+    .faq-tab {
+      border-color: #475569;
+      color: #94A3B8;
+    }
+
+    .faq-tab:hover {
+      border-color: var(--mais-primary);
+      color: var(--mais-primary);
+    }
+
+    .faq-search-input {
+      background: #1E293B;
+      border-color: #475569;
+      color: #F1F5F9;
+    }
+
+    .faq-search-input:focus {
+      border-color: var(--mais-primary);
+      background: #334155;
+    }
+
+    .faq-search-icon {
+      color: #64748B;
+    }
+
+    .faq-item--minimal {
+      border-color: #334155;
+    }
+
+    .faq-help-link {
+      border-color: #334155;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item,
+    .faq-question,
+    .faq-answer,
+    .faq-icon,
+    .faq-tab {
+      transition: none;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
   }
 
   /* Responsive */
-  @media (max-width: 480px) {
-    .faq-question {
-      padding: var(--space-md);
-      font-size: 0.9375rem;
+  @media (max-width: 768px) {
+    .faq-grid--two-col {
+      grid-template-columns: 1fr;
+    }
+
+    .faq-tabs {
+      flex-direction: column;
+    }
+
+    .faq-tab {
+      width: 100%;
+    }
+
+    .section-header h2 {
+      font-size: var(--text-2xl);
     }
   }
 </style>
 </head>
 <body>
-  <!-- FAQ Accordion -->
+
+<!-- Demo Section: Basic FAQ Accordion -->
+<div class="demo-section">
+  <h2 class="demo-title">Basic FAQ Accordion</h2>
   <div class="faq-container">
     <div class="section-header">
       <h2>Preguntas Frecuentes</h2>
       <p>Todo lo que necesitas saber sobre nuestros servicios</p>
     </div>
 
-    <div class="faq-grid">
-      <div class="faq-item open">
-        <button class="faq-question" aria-expanded="true">
-          <span>cual es el tiempo de implementacion?</span>
+    <div class="faq-grid" role="list">
+      <div class="faq-item open" role="listitem">
+        <button class="faq-question" aria-expanded="true" aria-controls="faq-1">
+          <span class="faq-question-text">¿Cuál es el tiempo de implementación?</span>
           <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-        <div class="faq-answer">
-          La implementacion inicial toma entre 2-4 semanas, dependiendo del tamaño del proyecto. Incluimos configuracion, migracion de datos y capacitacion del equipo.
+        <div class="faq-answer" id="faq-1">
+          <div class="faq-answer-content">
+            La implementación inicial toma entre 2-4 semanas, dependiendo del tamaño del proyecto. Incluimos configuración, migración de datos y capacitación del equipo. Nuestro proceso está estructurado para garantizar una transición fluida sin interrupciones en tus operaciones.
+          </div>
         </div>
       </div>
 
-      <div class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          <span>Ofrecen soporte tecnico?</span>
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-2">
+          <span class="faq-question-text">¿Ofrecen soporte técnico?</span>
           <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-        <div class="faq-answer">
-          Si, ofrecemos soporte 24/7 via chat, email y telefono. Los planes Premium incluyen acceso a un gerente de cuenta dedicado.
+        <div class="faq-answer" id="faq-2">
+          <div class="faq-answer-content">
+            Sí, ofrecemos soporte 24/7 vía chat, email y teléfono. Los planes Premium incluyen acceso a un gerente de cuenta dedicado. Nuestro equipo de soporte está altamente capacitado y tiene un tiempo de respuesta promedio de menos de 2 horas.
+          </div>
         </div>
       </div>
 
-      <div class="faq-item">
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-3">
+          <span class="faq-question-text">¿Puedo cambiar de plan más tarde?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer" id="faq-3">
+          <div class="faq-answer-content">
+            Absolutamente. Puedes subir o bajar de plan en cualquier momento. Los cambios se aplican prorrateadamente en tu siguiente factura. No hay penalizaciones por cambios de plan y puedes hacerlo directamente desde tu panel de control.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-4">
+          <span class="faq-question-text">¿Mis datos están seguros?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer" id="faq-4">
+          <div class="faq-answer-content">
+            Utilizamos encriptación de extremo a extremo y cumplimos con GDPR, SOC 2 y HIPAA. Nuestros servidores están ubicados en centros de datos de alta seguridad con redundancia geográfica. Realizamos auditorías de seguridad regulares y backups diarios.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-help-link">
+      <p>¿No encuentras lo que buscas?</p>
+      <a href="#">
+        Contactar soporte
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: Categorized FAQ with Search -->
+<div class="demo-section">
+  <h2 class="demo-title">Categorized FAQ with Search</h2>
+  <div class="faq-container">
+    <div class="section-header">
+      <h2>Centro de Ayuda</h2>
+      <p>Encuentra respuestas a tus preguntas por categoría</p>
+    </div>
+
+    <div class="faq-search">
+      <svg class="faq-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input type="search" class="faq-search-input" placeholder="Buscar en preguntas frecuentes..." aria-label="Buscar preguntas">
+    </div>
+
+    <div class="faq-tabs">
+      <button class="faq-tab active" data-category="all">Todas</button>
+      <button class="faq-tab" data-category="general">General</button>
+      <button class="faq-tab" data-category="billing">Facturación</button>
+      <button class="faq-tab" data-category="technical">Técnico</button>
+    </div>
+
+    <div class="faq-grid" role="list">
+      <div class="faq-item" data-category="billing" role="listitem">
         <button class="faq-question" aria-expanded="false">
-          <span>Puedo cambiar de plan mas tarde?</span>
+          <span class="faq-question-text">
+            <span class="faq-category faq-category--billing">Facturación</span>
+            ¿Qué métodos de pago aceptan?
+          </span>
           <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
         <div class="faq-answer">
-          Absolutamente. Puedes subir o bajar de plan en cualquier momento. Los cambios se aplican prorrateadamente en tu siguiente factura.
+          <div class="faq-answer-content">
+            Aceptamos todas las tarjetas de crédito y débito principales (Visa, Mastercard, American Express), PayPal, transferencias bancarias y para empresas, también ofrecemos pago con factura a 30 días.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-category="technical" role="listitem">
+        <button class="faq-question" aria-expanded="false">
+          <span class="faq-question-text">
+            <span class="faq-category faq-category--technical">Técnico</span>
+            ¿Cómo integro con mis sistemas existentes?
+          </span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-content">
+            Ofrecemos una <a href="#">API REST completa</a> con bibliotecas para los lenguajes más populares. También tenemos integraciones nativas con Salesforce, HubSpot, Zendesk y más de 100 aplicaciones a través de nuestro marketplace.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-category="general" role="listitem">
+        <button class="faq-question" aria-expanded="false">
+          <span class="faq-question-text">
+            <span class="faq-category faq-category--general">General</span>
+            ¿Hay una prueba gratuita disponible?
+          </span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-content">
+            Sí, ofrecemos una prueba gratuita de 14 días con acceso completo a todas las características del plan Professional. No se requiere tarjeta de crédito para comenzar.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-category="billing" role="listitem">
+        <button class="faq-question" aria-expanded="false">
+          <span class="faq-question-text">
+            <span class="faq-category faq-category--billing">Facturación</span>
+            ¿Ofrecen descuentos anuales?
+          </span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-content">
+            Sí, los planes anuales tienen un descuento del <strong>20%</strong>. Además, organizaciones sin fines de lucro y startups calificadas pueden aplicar a descuentos adicionales de hasta el 50%.
+          </div>
         </div>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    // Accordion functionality
-    document.querySelectorAll('.faq-question').forEach(button => {
-      button.addEventListener('click', () => {
-        const faqItem = button.parentElement;
-        const isOpen = faqItem.classList.contains('open');
+<!-- Demo Section: Minimal FAQ -->
+<div class="demo-section">
+  <h2 class="demo-title">Minimal FAQ (No borders)</h2>
+  <div class="faq-container">
+    <div class="faq-grid">
+      <div class="faq-item faq-item--minimal">
+        <button class="faq-question" aria-expanded="false">
+          <span class="faq-question-text">¿Cómo puedo cancelar mi suscripción?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-content">
+            Puedes cancelar en cualquier momento desde tu panel de cuenta. No hay penalizaciones y tendrás acceso hasta el final de tu período de facturación actual.
+          </div>
+        </div>
+      </div>
 
-        // Close all items
-        document.querySelectorAll('.faq-item').forEach(item => {
-          item.classList.remove('open');
-          item.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-        });
+      <div class="faq-item faq-item--minimal">
+        <button class="faq-question" aria-expanded="false">
+          <span class="faq-question-text">¿Hay límite de usuarios?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-content">
+            Cada plan tiene un número específico de usuarios incluidos, pero puedes agregar usuarios adicionales por un precio mensual fijo. Contacta a ventas para planes empresariales sin límite de usuarios.
+          </div>
+        </div>
+      </div>
 
-        // Open clicked item if it was closed
-        if (!isOpen) {
-          faqItem.classList.add('open');
-          button.setAttribute('aria-expanded', 'true');
-        }
+      <div class="faq-item faq-item--minimal">
+        <button class="faq-question" aria-expanded="false">
+          <span class="faq-question-text">¿Ofrecen capacitación?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-content">
+            Sí, ofrecemos webinars semanales gratuitos, documentación completa y videos de entrenamiento. Los planes Enterprise incluyen capacitación personalizada para tu equipo.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<span class="sr-only">Acordeon de preguntas frecuentes con busqueda, categorizacion y multiples variantes visuales</span>
+
+<script>
+// FAQ Accordion functionality
+document.querySelectorAll('.faq-question').forEach(button => {
+  button.addEventListener('click', () => {
+    const faqItem = button.closest('.faq-item');
+    const isOpen = faqItem.classList.contains('open');
+    const accordion = faqItem.closest('.faq-grid');
+    const isMultiOpen = accordion.classList.contains('faq-grid--multi-open');
+
+    if (!isMultiOpen) {
+      // Close all items in this accordion
+      accordion.querySelectorAll('.faq-item').forEach(item => {
+        item.classList.remove('open');
+        item.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
       });
+    }
+
+    // Toggle clicked item
+    if (!isOpen) {
+      faqItem.classList.add('open');
+      button.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+// FAQ Tabs functionality (for categorized variant)
+document.querySelectorAll('.faq-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const category = tab.dataset.category;
+
+    // Update active tab
+    document.querySelectorAll('.faq-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+
+    // Filter items
+    document.querySelectorAll('.faq-item[data-category]').forEach(item => {
+      if (category === 'all' || item.dataset.category === category) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
     });
-  </script>
+  });
+});
+</script>
+
 </body>
 </html>

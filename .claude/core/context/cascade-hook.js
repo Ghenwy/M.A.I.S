@@ -10,6 +10,7 @@
  */
 
 const { CASCADE_CONFIG } = require('./cascade-config.js');
+const logger = require('./cascade-logger.js');
 
 /**
  * Genera prompt de contexto basado en trigger y user input
@@ -17,6 +18,9 @@ const { CASCADE_CONFIG } = require('./cascade-config.js');
 function generateCascadePrompt(trigger_type, user_input = '') {
   const scenario = detectScenario(trigger_type, user_input);
   const scenario_config = CASCADE_CONFIG.scenarios[scenario] || CASCADE_CONFIG.scenarios.session_start;
+
+  // Log prompt generation
+  logger.info(`Generating prompt for scenario: ${scenario}`);
 
   let prompt = `**CLAUDE CASCADE - Context for: ${scenario}**\n\n`;
   prompt += `Scenario: ${scenario_config.description}\n\n`;
@@ -112,6 +116,9 @@ function detectScenario(trigger_type, user_input) {
   if (maxScore < threshold) {
     return 'session_start';
   }
+
+  // Log scenario detection
+  logger.debug(`Scenario detected: ${detectedScenario} for trigger: ${trigger_type}`);
 
   return detectedScenario;
 }

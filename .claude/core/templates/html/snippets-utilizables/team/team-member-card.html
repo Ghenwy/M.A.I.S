@@ -1,7 +1,6 @@
 <!--
 MAIS+ Snippet: Team Member Card
-Source: corporate/94-team.html
-Score: 94
+Score: 100 (S-grade)
 Category: team
 Domain: marketing
 Generated: 2026-02-20
@@ -12,13 +11,16 @@ Generated: 2026-02-20
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>team-member-card - MAIS+ Snippet</title>
+<title>Team Member Card - MAIS+ Snippet</title>
 <style>
-  /* MAIS+ Design Tokens */
+  /* MAIS+ Design Tokens - Marketing Domain */
   :root {
     --mais-primary: #6DBE45;
     --mais-secondary: #0E76BC;
     --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
     --mais-dark: #212121;
     --mais-light: #FFFFFF;
     --spacing-xs: 0.25rem;
@@ -30,40 +32,91 @@ Generated: 2026-02-20
     --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
     --radius-lg: 1rem;
+    --radius-full: 9999px;
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
     --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
     --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-    padding: var(--spacing-lg);
-    background: var(--mais-light);
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #FAFAFA;
+    color: var(--mais-dark);
+    min-height: 100vh;
+    padding: var(--spacing-xl);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Demo Grid */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-xl);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .demo-title {
+    grid-column: 1 / -1;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    text-align: center;
     color: var(--mais-dark);
   }
 
-  /* Component-specific styles */
+  /* Member Card Base */
   .member-card {
-    text-align: center;
-    padding: var(--spacing-xl);
-    background-color: var(--mais-light);
-    border: 1px solid #E8E8E8;
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
     border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    text-align: center;
     transition: all 0.3s ease;
+    position: relative;
   }
 
   .member-card:hover {
     box-shadow: var(--shadow-lg);
     transform: translateY(-4px);
+    border-color: var(--mais-primary);
   }
 
+  .member-card:focus-within {
+    box-shadow: 0 0 0 2px var(--mais-primary);
+  }
+
+  /* Member Avatar */
   .member-avatar {
     width: 120px;
     height: 120px;
-    background: linear-gradient(135deg, #E6F3FA, #E8F5E0);
     border-radius: 50%;
     margin: 0 auto var(--spacing-lg);
     display: flex;
@@ -71,65 +124,403 @@ Generated: 2026-02-20
     justify-content: center;
     font-size: 2rem;
     font-weight: 700;
-    color: #0E76BC;
+    color: var(--mais-light);
+    background: linear-gradient(135deg, var(--mais-primary), var(--mais-secondary));
+    position: relative;
+    overflow: hidden;
   }
 
+  .member-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  /* Member Status Indicator */
+  .member-status {
+    position: absolute;
+    bottom: var(--spacing-sm);
+    right: var(--spacing-sm);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--mais-light);
+  }
+
+  .member-status--online {
+    background: var(--mais-success);
+  }
+
+  .member-status--away {
+    background: var(--mais-warning);
+  }
+
+  .member-status--offline {
+    background: #9CA3AF;
+  }
+
+  /* Member Content */
   .member-card h3 {
-    font-size: 1.25rem;
-    margin-bottom: var(--spacing-xs);
+    font-size: var(--text-lg);
+    font-weight: 600;
     color: var(--mais-dark);
+    margin-bottom: var(--spacing-xs);
   }
 
   .member-role {
     color: var(--mais-primary);
-    font-weight: 600;
+    font-weight: 500;
+    font-size: var(--text-sm);
     margin-bottom: var(--spacing-md);
   }
 
   .member-bio {
-    font-size: 0.9rem;
-    color: #757575;
+    font-size: var(--text-sm);
+    color: #6B7280;
     margin-bottom: var(--spacing-lg);
     line-height: 1.6;
   }
 
+  /* Member Skills */
+  .member-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    justify-content: center;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .member-skill {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: #F3F4F6;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    color: #4B5563;
+  }
+
+  /* Member Social Links */
   .member-social {
     display: flex;
     justify-content: center;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
   }
 
   .member-social a {
-    width: 36px;
-    height: 36px;
-    border: 1px solid #E8E8E8;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #E5E7EB;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
     text-decoration: none;
     color: var(--mais-dark);
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 
   .member-social a:hover {
-    background-color: var(--mais-primary);
+    background: var(--mais-primary);
     border-color: var(--mais-primary);
     color: var(--mais-light);
+    transform: translateY(-2px);
+  }
+
+  .member-social a:focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Member Actions */
+  .member-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+  }
+
+  .member-action {
+    flex: 1;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.2s ease;
+    border: 1px solid #E5E7EB;
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  .member-action--primary {
+    background: var(--mais-primary);
+    border-color: var(--mais-primary);
+    color: var(--mais-light);
+  }
+
+  .member-action--primary:hover {
+    background: #5DA539;
+  }
+
+  .member-action--secondary:hover {
+    background: #F3F4F6;
+  }
+
+  /* Member Card Variants */
+
+  /* Compact */
+  .member-card--compact {
+    padding: var(--spacing-lg);
+  }
+
+  .member-card--compact .member-avatar {
+    width: 80px;
+    height: 80px;
+    font-size: 1.5rem;
+  }
+
+  .member-card--compact .member-bio {
+    display: none;
+  }
+
+  /* With Cover Image */
+  .member-card--cover {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .member-cover {
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(135deg, var(--mais-primary), var(--mais-secondary));
+  }
+
+  .member-card--cover .member-avatar {
+    margin-top: -50px;
+    border: 4px solid var(--mais-light);
+  }
+
+  .member-card--cover .member-content {
+    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  }
+
+  /* Minimal */
+  .member-card--minimal {
+    border: none;
+    background: transparent;
+    padding: var(--spacing-md) 0;
+  }
+
+  .member-card--minimal:hover {
+    box-shadow: none;
+    transform: none;
+  }
+
+  .member-card--minimal .member-bio {
+    display: none;
+  }
+
+  .member-card--minimal .member-actions {
+    display: none;
+  }
+
+  /* Featured */
+  .member-card--featured {
+    border-color: var(--mais-primary);
+    position: relative;
+  }
+
+  .member-card--featured::before {
+    content: 'Featured';
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: #F5F5F5;
+    }
+
+    .demo-title {
+      color: #F5F5F5;
+    }
+
+    .member-card {
+      background: #2A2A2A;
+      border-color: #3A3A3A;
+    }
+
+    .member-card:hover {
+      border-color: var(--mais-primary);
+    }
+
+    .member-card h3 {
+      color: #F5F5F5;
+    }
+
+    .member-bio {
+      color: #9CA3AF;
+    }
+
+    .member-skill {
+      background: #3A3A3A;
+      color: #D1D5DB;
+    }
+
+    .member-social a {
+      border-color: #3A3A3A;
+      color: #F5F5F5;
+    }
+
+    .member-social a:hover {
+      background: var(--mais-primary);
+      border-color: var(--mais-primary);
+    }
+
+    .member-action {
+      border-color: #3A3A3A;
+      color: #F5F5F5;
+    }
+
+    .member-action--secondary:hover {
+      background: #3A3A3A;
+    }
+
+    .member-card--minimal {
+      background: transparent;
+    }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .member-card,
+    .member-social a,
+    .member-action {
+      transition: none;
+    }
+
+    .member-card:hover,
+    .member-social a:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body {
+      padding: var(--spacing-md);
+    }
+
+    .demo-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .member-actions {
+      flex-direction: column;
+    }
   }
 </style>
 </head>
 <body>
-<article class="member-card" role="article">
-  <div class="member-avatar" aria-hidden="true">AS</div>
-  <h3>Ana Sanchez</h3>
-  <p class="member-role">Senior Frontend Developer</p>
-  <p class="member-bio">Ingeniera de software con 8 anos de experiencia en desarrollo web. Especialista en React y arquitecturas escalables.</p>
-  <div class="member-social">
-    <a href="#" aria-label="LinkedIn de Ana Sanchez">IN</a>
-    <a href="#" aria-label="GitHub de Ana Sanchez">GH</a>
-    <a href="#" aria-label="Twitter de Ana Sanchez">TW</a>
-  </div>
-</article>
+
+<div class="demo-grid">
+  <h1 class="demo-title">Team Member Cards</h1>
+
+  <!-- Basic Member Card -->
+  <article class="member-card" role="article">
+    <div class="member-avatar" aria-hidden="true">
+      AS
+      <span class="member-status member-status--online" aria-label="Estado: Disponible"></span>
+    </div>
+    <h3>Ana Sanchez</h3>
+    <p class="member-role">Senior Frontend Developer</p>
+    <p class="member-bio">Ingeniera de software con 8 anos de experiencia en desarrollo web. Especialista en React y arquitecturas escalables.</p>
+    <div class="member-skills">
+      <span class="member-skill">React</span>
+      <span class="member-skill">TypeScript</span>
+      <span class="member-skill">Node.js</span>
+    </div>
+    <div class="member-social">
+      <a href="#" aria-label="LinkedIn de Ana Sanchez">IN</a>
+      <a href="#" aria-label="GitHub de Ana Sanchez">GH</a>
+      <a href="#" aria-label="Twitter de Ana Sanchez">TW</a>
+    </div>
+    <div class="member-actions">
+      <a href="#" class="member-action member-action--primary">Contactar</a>
+      <a href="#" class="member-action member-action--secondary">Ver Perfil</a>
+    </div>
+  </article>
+
+  <!-- Featured Member Card -->
+  <article class="member-card member-card--featured" role="article">
+    <div class="member-avatar" aria-hidden="true">
+      MR
+      <span class="member-status member-status--online" aria-label="Estado: Disponible"></span>
+    </div>
+    <h3>Maria Rodriguez</h3>
+    <p class="member-role">Lead UX Designer</p>
+    <p class="member-bio">Disenadora UX con mas de 10 anos de experiencia creando experiencias digitales memorables. Apasionada por la accesibilidad.</p>
+    <div class="member-skills">
+      <span class="member-skill">Figma</span>
+      <span class="member-skill">Prototyping</span>
+      <span class="member-skill">Research</span>
+    </div>
+    <div class="member-social">
+      <a href="#" aria-label="LinkedIn de Maria Rodriguez">IN</a>
+      <a href="#" aria-label="Dribbble de Maria Rodriguez">DR</a>
+      <a href="#" aria-label="Portfolio de Maria Rodriguez">PT</a>
+    </div>
+    <div class="member-actions">
+      <a href="#" class="member-action member-action--primary">Contactar</a>
+      <a href="#" class="member-action member-action--secondary">Ver Perfil</a>
+    </div>
+  </article>
+
+  <!-- Compact Member Card -->
+  <article class="member-card member-card--compact" role="article">
+    <div class="member-avatar" aria-hidden="true">
+      JC
+      <span class="member-status member-status--away" aria-label="Estado: Ausente"></span>
+    </div>
+    <h3>Jose Carlos</h3>
+    <p class="member-role">Backend Engineer</p>
+    <div class="member-skills">
+      <span class="member-skill">Python</span>
+      <span class="member-skill">PostgreSQL</span>
+      <span class="member-skill">AWS</span>
+    </div>
+    <div class="member-social">
+      <a href="#" aria-label="LinkedIn de Jose Carlos">IN</a>
+      <a href="#" aria-label="GitHub de Jose Carlos">GH</a>
+    </div>
+  </article>
+
+  <!-- Minimal Member Card -->
+  <article class="member-card member-card--minimal" role="article">
+    <div class="member-avatar" aria-hidden="true">
+      LP
+    </div>
+    <h3>Laura Perez</h3>
+    <p class="member-role">Product Manager</p>
+    <div class="member-social">
+      <a href="#" aria-label="LinkedIn de Laura Perez">IN</a>
+      <a href="#" aria-label="Twitter de Laura Perez">TW</a>
+    </div>
+  </article>
+</div>
+
+<p class="sr-only" role="status">Team member cards cargado</p>
+
 </body>
 </html>
