@@ -56,23 +56,6 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
 
 ---
 
-# LEGION REGISTRY
-
-| Agent ID | Model | Status | Specialization Hint |
-|----------|-------|--------|---------------------|
-| mais_z_legion1 | haiku | STANDBY | primary receiver |
-| mais_z_legion2 | haiku | STANDBY | parallel capable |
-| mais_z_legion3 | haiku | STANDBY | parallel capable |
-| mais_z_legion4 | haiku | STANDBY | parallel capable |
-| mais_z_legion5 | haiku | STANDBY | parallel capable |
-| mais_z_legion6 | haiku | STANDBY | parallel capable |
-| mais_z_legion7 | haiku | STANDBY | parallel capable |
-| mais_z_legion8 | haiku | STANDBY | parallel capable |
-| mais_z_legion9 | haiku | ACTIVE | parallel capable |
-| mais_z_legion10 | haiku | STANDBY | parallel capable |
-
----
-
 # SKILL ROUTER MATRIX
 
 ## Domain Detection (Priority Order)

@@ -193,20 +193,22 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> D4 (loop on failure)
 | max_iterations (5) | ESCALATE (last resort) | 6 |
 | max_time_ms | ESCALATE | 7 |
 
-### Recovery Strategies (Auto-Desbloqueo)
+---
 
-| Order | Strategy | Trigger | Description |
-|-------|----------|---------|-------------|
-| 1 | Memory Lookup | stagnation >= 1 | Search frameworkMemory for known solutions |
-| 2 | Backtracing | stagnation >= 1 | Find causal node, rollback, re-plan |
-| 3 | Agent Switch | stagnation >= 2 | Try different agent perspective |
-| 4 | Simplification | stagnation >= 2 | Delete problematic code, regenerate |
-| 5 | Decomposition | stagnation >= threshold | Break into smaller sub-issues |
-| 6 | Escalate | ALL FAILED | Only after 5 strategies exhausted |
+## Auto-Recovery Strategies (SC0-SC5)
 
-### Reference
+> **STATUS**: EN DESARROLLO hasta v2.1 - Protocolos definidos arquitectonicamente pero no implementados.
 
-See: `.claude/core/templates/shared/convergence_config.json`
+| SC# | Strategy | Trigger | Description |
+|-----|----------|---------|-------------|
+| SC0 | Memory Lookup | stagnation >= 1 | Search frameworkMemory for known solutions |
+| SC1 | Backtracing | stagnation >= 1 | Rollback to last known good state |
+| SC2 | Agent Switch | stagnation >= 2 | Dispatch different agent |
+| SC3 | Simplification | stagnation >= 2 | Delete and regenerate problematic code |
+| SC4 | Decomposition | stagnation >= threshold-1 | Break into smaller sub-issues |
+| SC5 | Escalate | stagnation >= threshold | ERROR PIPELINE-VERIFY-STAGNATION |
+
+*Implementation tracked in: convergence_config.json*
 
 ---
 

@@ -11,33 +11,12 @@ End-to-end autonomous development pipeline with **auto-correction loop**. Genera
 
 **NEW in v2.0**: D5.5 Verify step + D4→D5→D5.5→D4 loop with 5 auto-recovery strategies.
 
-## TOON Reading (Token Optimization)
-
-```
-TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
-  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
-  ELSE: READ {file}.json
-
-APPLIES TO:
-  - pipeline_context.json -> pipeline_context.toon
-  - All PRD, plan, analysis, and fix report files
-  - All evidence and checkpoint files
-```
-
 ## IA-First Contract
 
 ### Inputs
 ```
 USER PROMPT: Natural language description of what to build
-OPTIONS:
-  --scope=PoC|MVP|MVP+|produccion|enterprise  (default: MVP)
-  --resume                : Resume most recent paused/incomplete pipeline
-  --resume=PIPE-ID        : Resume specific pipeline
-  --list                  : List resumable pipelines
-  --new                   : Force new pipeline (ignore existing)
-  --skip_steps=prd,plan   : Skip specific steps (comma-separated)
-  --max_retries=N         : Max retries per step (default: 3)
-  --timeout=N             : Timeout per step in minutes (default: 30)
+OPTIONS: `--scope=PoC|MVP|MVP+|produccion|enterprise` `--resume` `--resume=PIPE-ID` `--list` `--new` `--skip_steps=prd,plan` `--max_iterations=5` `--max_retries=3` `--timeout=30`
 ```
 
 ### Outputs
@@ -91,8 +70,6 @@ ON_LOOP:
 | Pipeline Context Example | `.claude/core/templates/pipeline/pipeline_context_template.json` | Example populated |
 | **Verify Protocol** | `.claude/core/templates/executor/verify.md` | V0-V5 build/test verification |
 | **Convergence Config** | `.claude/core/templates/shared/convergence_config.json` | Stop conditions, RATE_LIMIT=10 |
-| Trigger Mechanism | `.claude/Framework/docs/research/RESEARCH-05-GAP002-trigger-mechanism.md` | D0-D9 protocol |
-| Executor-Analyst Bridge | `.claude/Framework/docs/research/RESEARCH-05-GAP003-executor-analyst-bridge.md` | Output resolution |
 
 ---
 
@@ -140,6 +117,10 @@ IF NOT resume_mode:
   WHERE:
     PROJECT_4CHARS = first 4 alphanumeric chars of derived project name
     SEQUENCE = next from .sequence file
+  # Sequence validation:
+    IF NOT exists(.claude/Framework/commands/mais_dev_team/.sequence):
+      INIT .sequence: {"last_sequence": 0, "by_project": {}, "updated": now()}
+    SEQUENCE = INCREMENT .sequence.last_sequence
 
   INIT pipeline_context.json from template:
     pipeline_id: generated
@@ -173,7 +154,8 @@ BEFORE:
   ADD history: {timestamp, event: "started", step: "prd"}
 
 EXECUTE:
-  PRINT: "{CYAN}[STEP 1/5]{RESET} Generating PRD/Specs..."
+  PRINT: "{CYAN}[STEP 1/6]{RESET} Generating PRD/Specs..."
+  VERIFY command_exists: /mais_prd_gen ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
   INVOKE: /mais_prd_gen with user_requirements
 
   # Extract user requirements
@@ -184,7 +166,7 @@ EXECUTE:
   # This creates: .claude/Framework/commands/mais_prd_gen/{project_id}.json
 
 AFTER:
-  DETECT output: SCAN .claude/Framework/commands/mais_prd_gen/*.json (most recent)
+  DETECT output: context.last_prd_path OR SCAN .claude/Framework/commands/mais_prd_gen/{project_id}*.json (OR most recent)
   IF not found: ERROR PIPELINE-PRD-NO-OUTPUT
 
   EXTRACT from output:
@@ -239,7 +221,8 @@ BEFORE:
   ADD history: {timestamp, event: "started", step: "plan"}
 
 EXECUTE:
-  PRINT: "{CYAN}[STEP 2/5]{RESET} Creating Implementation Plan..."
+  PRINT: "{CYAN}[STEP 2/6]{RESET} Creating Implementation Plan..."
+  VERIFY command_exists: /mais_plan_creator ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
   INVOKE: /mais_plan_creator with artifacts.prd_path
 
   # The agent executes plan creation
@@ -282,7 +265,8 @@ BEFORE:
   ADD history: {timestamp, event: "started", step: "exec"}
 
 EXECUTE:
-  PRINT: "{CYAN}[STEP 3/5]{RESET} Executing Implementation..."
+  PRINT: "{CYAN}[STEP 3/6]{RESET} Executing Implementation..."
+  VERIFY command_exists: /mais_executor ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
   INVOKE: /mais_executor
 
   # The agent executes the implementation plan
@@ -296,7 +280,9 @@ AFTER:
   # BRIDGE: Executor -> Analyst (GAP-003)
   RESOLVE exec_output_dir:
     1. IF progress.execution_state.output_directory exists: USE it
-    2. ELSE: USE metadata.project_root
+    2. ELIF metadata.project_root exists: USE it
+    3. ELSE: USE cwd (fallback)
+  VERIFY exec_output_dir exists, ELSE ERROR PIPELINE-EXEC-NO-OUTPUT-DIR
 
   UPDATE:
     artifacts.exec_progress_path = detected path
@@ -324,7 +310,7 @@ IF steps.analyst.status == complete AND resume_mode: SKIP to D5
 IF "analyst" IN skip_steps: SKIP to D5.5
 
 # v2.0: Loop iteration increment
-INCREMENT: context.pipeline_loop_control.current_iteration
+current_iter = INCREMENT context.pipeline_loop_control.current_iteration
 
 BEFORE:
   VERIFY: context.target_path exists (directory to analyze)
@@ -339,13 +325,14 @@ EXECUTE:
   iteration = context.pipeline_loop_control.current_iteration
   max_iter = context.pipeline_loop_control.max_iterations
   PRINT: "{CYAN}[STEP 4/6]{RESET} Analyzing Code Quality... {YELLOW}[LOOP {iteration}/{max_iter}]{RESET}"
+  VERIFY command_exists: /mais_analyst_debug ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
   INVOKE: /mais_analyst_debug --target={context.target_path}
 
   # The agent analyzes the generated/modified code
   # This creates: .claude/Framework/commands/mais_analyst_debug/{ANALYSIS_ID}/analysis_report.json
 
 AFTER:
-  DETECT output: SCAN .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json (most recent)
+  DETECT output: context.last_analysis_path OR SCAN .claude/Framework/commands/mais_analyst_debug/*-{project_id}-*/analysis_report.json (OR most recent)
   IF not found: ERROR PIPELINE-ANALYST-NO-OUTPUT
 
   EXTRACT from output:
@@ -370,8 +357,11 @@ AFTER:
 
 BRANCH:
   IF critical_findings == 0 AND high_findings == 0:
-    PRINT: "{GREEN}No critical findings. Skipping fixer step.{RESET}"
-    SKIP to D5.5 (Verify)
+    PRINT: "{GREEN}No findings. D5 skipped, proceeding to D5.5...{RESET}"
+    steps.fixer.status = skipped
+    state.completed_steps = 5
+    WRITE: pipeline_context.json
+    GOTO D5.5
 
 ERROR HANDLING:
   ON error (same pattern as D1):
@@ -394,13 +384,15 @@ BEFORE:
 
 EXECUTE:
   PRINT: "{CYAN}[STEP 5/6]{RESET} Fixing Issues..."
+  # Mapping: analyst severity->fixer priority: critical->P0, high->P1, medium->P2, low->P3
+  VERIFY command_exists: /mais_fixer ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
   INVOKE: /mais_fixer --auto --priority=P1
 
   # The agent fixes issues from the analysis
   # This creates: .claude/Framework/commands/mais_fixer/{FIX_ID}/fix_report.json
 
 AFTER:
-  DETECT output: SCAN .claude/Framework/commands/mais_fixer/*/fix_report.json (most recent)
+  DETECT output: context.last_fix_path OR SCAN .claude/Framework/commands/mais_fixer/*-{project_id}-*/fix_report.json (OR most recent)
   IF not found: ERROR PIPELINE-FIXER-NO-OUTPUT
 
   EXTRACT from output:
@@ -439,9 +431,9 @@ BEFORE:
   VERIFY: context.target_path exists
   IF not: ERROR PIPELINE-VERIFY-NO-TARGET
 
+  # Max iterations check handled in D4 BEFORE loop entry
   iteration = context.pipeline_loop_control.current_iteration
   max_iter = context.pipeline_loop_control.max_iterations
-  IF iteration >= max_iter: ERROR PIPELINE-VERIFY-MAX-ITERATIONS
 
   UPDATE: state.current_step = VERIFY_RUNNING
   WRITE: pipeline_context.json
@@ -455,7 +447,7 @@ EXECUTE:
   # V3: Lint Check (optional, non-blocking)
   # See verify.md for full protocol
 
-  EXECUTE verify.md protocol -> build_passed, tests_passed, lint_passed
+  EXECUTE verify.md protocol -> build_passed, tests_passed, lint_passed, build_stderr, test_stderr
 
 AFTER:
   overall_pass = build_passed AND tests_passed
@@ -465,31 +457,26 @@ AFTER:
   PRINT: "[VERIFY] Build: {build_passed ? 'PASS' : 'FAIL'} | Tests: {tests_passed ? 'PASS' : 'FAIL'}"
 
   IF overall_pass:
-    UPDATE: state.current_step = VERIFY_COMPLETE, steps.verify.status = complete
+    UPDATE:
+      state.current_step = VERIFY_COMPLETE
+      steps.verify.status = complete
+      context.verify_results = {build_passed, tests_passed, lint_passed, timestamp: now()}
     WRITE: pipeline_context.json
-    PRINT: "{GREEN}[VERIFY] All checks passed. Proceeding to D6...{RESET}"
     GOTO D6
 
   ELSE:
     # Stagnation Detection
-    current_signature = hash(build_passed, tests_passed, stderr[:200])
+    current_signature = hash(build_passed, tests_passed, (build_stderr || test_stderr || "")[:200])
     IF current_signature == context.pipeline_loop_control.last_error_signature:
       stagnation++
     ELSE:
       stagnation = 0
 
-    # AUTO-RECOVERY (See reference.md#convergence-criteria for full strategies)
-    # Strategy order: Memory Lookup -> Backtracing -> Agent Switch -> Simplification -> Decomposition
-    # Only escalate to human after ALL 5 strategies exhausted
-
-    IF stagnation >= 1: APPLY Memory Lookup (search frameworkMemory)
-    IF stagnation >= 1: APPLY Backtracing (find causal node, rollback, re-plan)
-    IF stagnation >= 2: APPLY Agent Switch (try different agent perspective)
-    IF stagnation >= 2: APPLY Simplification (delete problematic code, regenerate)
-    IF stagnation >= threshold-1: APPLY Decomposition (break into sub-issues)
+    # AUTO-RECOVERY (SC0-SC5): EN DESARROLLO - See reference.md#auto-recovery-strategies
     IF stagnation >= threshold: ERROR PIPELINE-VERIFY-STAGNATION
+    IF iteration >= max_iter: ERROR PIPELINE-VERIFY-MAX-ITERATIONS
 
-    UPDATE: state.current_step = VERIFY_FAILED, pipeline_loop_control.stagnation_count = stagnation
+    UPDATE: state.current_step = VERIFY_FAILED, pipeline_loop_control.stagnation_count = stagnation, pipeline_loop_control.last_error_signature = current_signature
     WRITE: pipeline_context.json
 
     PRINT: "[LOOP {iteration}/{max_iter}] Stagnation: {stagnation}/{threshold} -> GOTO D4"
@@ -507,41 +494,10 @@ FINALIZE:
     state.current_status = complete
     state.completed_at = now()
     state.can_resume = false
-    state.completed_steps = 6  # v2.0: 6 steps (D1-D5.5)
+    state.completed_steps = 6
 
-  CALCULATE:
-    total_duration = completed_at - started_at
-
-  GENERATE pipeline_output.json:
-    {
-      "pipeline_id": pipeline_id,
-      "status": "COMPLETE",
-      "project_id": context.project_id,
-      "scope": metadata.scope,
-      "duration_seconds": total_duration,
-      "loop_iterations": context.pipeline_loop_control.current_iteration,
-      "artifacts": {
-        "prd": artifacts.prd_path,
-        "plan": artifacts.plan_path,
-        "exec_progress": artifacts.exec_progress_path,
-        "exec_output_dir": artifacts.exec_output_dir,
-        "analysis": artifacts.analysis_path,
-        "fixes": artifacts.fix_report_path
-      },
-      "verify_results": context.verify_results,
-      "summary": {
-        "prd_confidence": steps.prd.confidence_score,
-        "critical_findings": context.critical_findings_count,
-        "fixes_applied": context.fixes_applied_count,
-        "build_passed": context.verify_results.build_passed,
-        "tests_passed": context.verify_results.tests_passed
-      },
-      "completed_at": now()
-    }
-
+  # Output summary available in pipeline_context.json (no separate file)
   WRITE: pipeline_context.json
-  WRITE: pipeline_output.json
-
   ADD history: {timestamp, event: "completed", step: "pipeline"}
 
   PRINT: "{GREEN}=== PIPELINE COMPLETED ==={RESET}"
@@ -552,7 +508,6 @@ FINALIZE:
   PRINT: "  Loop Iterations: {context.pipeline_loop_control.current_iteration}"
   PRINT: "  Build: {context.verify_results.build_passed ? 'PASS' : 'SKIP'}"
   PRINT: "  Tests: {context.verify_results.tests_passed ? 'PASS' : 'SKIP'}"
-  PRINT: "  Artifacts: pipeline_output.json"
 ```
 
 ### D7: Error Recovery
@@ -610,6 +565,8 @@ RESUME:
     IF exec.status != complete: resume at D3
     IF analyst.status != complete: resume at D4
     IF fixer.status != complete: resume at D5
+    IF verify.status == failed: resume at D4 (loop recovery)
+    IF verify.status != complete: resume at D5.5
   ADD history: {timestamp, event: "resumed", step: resume_point}
   PRINT: "{CYAN}Resuming from step: {resume_point}{RESET}"
   GOTO resume_point

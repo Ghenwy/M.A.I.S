@@ -80,7 +80,7 @@
         "PoC": 60000,
         "MVP": 180000,
         "MVP+": 300000,
-        "Production": 600000,
+        "produccion": 600000,
         "Enterprise": 900000
       }
     }
