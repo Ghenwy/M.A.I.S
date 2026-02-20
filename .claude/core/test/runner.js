@@ -10,10 +10,11 @@
  * v2.9: Consolidated low-quality tests into structure-validator (agents, skills, commands, operativa, setup, planning)
  * v2.10: Added plan_creator scripts test suite
  * v2.11: Added ATDD cycle tracker test suite
+ * v2.12: Added executor scripts test suite (plan-resolver, progress-init, snapshot-creator, plan-marker)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.11.0
+ * @version 2.12.0
  */
 
 const fs = require('fs');
@@ -210,6 +211,11 @@ const TEST_SUITES = {
   atddTracker: {
     name: 'ATDD Cycle Tracker',
     path: 'plan_creator_atdd/atdd-cycle-tracker.test.js',
+    critical: true
+  },
+  executorScripts: {
+    name: 'Executor Scripts',
+    path: 'executor/executor-scripts.test.js',
     critical: true
   }
 };

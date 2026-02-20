@@ -5,9 +5,39 @@ agent: mais_master_orchestrator
 context: fork
 ---
 
-# MAIS+ Executor v2.0
+# MAIS+ Executor v2.1
 
 Deterministic plan executor. Zero-early-exit guarantee. **Mandatory subphase marking.**
+
+## Scripts Reference
+
+| Script | Location | Purpose |
+|--------|----------|---------|
+| plan-resolver.js | script_executor/ | Auto-detect and validate implementation plan |
+| progress-init.js | script_executor/ | Initialize progress_executor.json |
+| snapshot-creator.js | script_executor/ | Create subphase completion snapshots |
+| plan-marker.js | script_executor/ | Mark subphase status in plan |
+
+```
+# Plan Resolver Commands (E0):
+node .claude/core/scripts/script_executor/plan-resolver.js --detect [--project-id <id>]
+node .claude/core/scripts/script_executor/plan-resolver.js --validate --path <plan_path>
+node .claude/core/scripts/script_executor/plan-resolver.js --resolve [--path <path>] [--project-id <id>]
+
+# Progress Init Commands (E1):
+node .claude/core/scripts/script_executor/progress-init.js --init --plan-path <path>
+node .claude/core/scripts/script_executor/progress-init.js --status
+
+# Snapshot Creator Commands (E4):
+node .claude/core/scripts/script_executor/snapshot-creator.js --create --project-id <id> --subphase-id <id> --agent <agent> [options]
+node .claude/core/scripts/script_executor/snapshot-creator.js --read --project-id <id> --subphase-id <id>
+node .claude/core/scripts/script_executor/snapshot-creator.js --list --project-id <id>
+
+# Plan Marker Commands (E9):
+node .claude/core/scripts/script_executor/plan-marker.js --mark --plan-path <path> --subphase-id <id> --status <status>
+node .claude/core/scripts/script_executor/plan-marker.js --status --plan-path <path> --subphase-id <id>
+node .claude/core/scripts/script_executor/plan-marker.js --stats --plan-path <path>
+```
 
 ## TOON Reading (Token Optimization)
 
@@ -62,20 +92,11 @@ MANDATORY_WRITE: AFTER each subphase -> WRITE status/completed_at/completed_by/n
 READ: rules.md, CLAUDE.md, agents.json, .claude/Framework/commands/mais_executor/executor_memory.json
 
 # PLAN RESOLUTION (auto-detect if not specified)
-INPUT RESOLUTION:
-  IF user provides {plan_path}:
-    USE specified path
-  ELSE:
-    AUTO-DETECT latest implementation plan:
-      SCAN: .claude/Framework/commands/mais_plan_creator/*/implementation_plan.json
-            .claude/Framework/commands/mais_plan_creator_atdd/*/implementation_plan_atdd.json
-      SORT: by modification time (descending)
-      SELECT: most recent file
-      IF none found: ERROR EXEC-NO-PLAN
+EXECUTE: node .claude/core/scripts/script_executor/plan-resolver.js --resolve [--path {plan_path}] --output json
+  -> result: { plan_path, plan_type, project_id, valid }
 
-  DETECT plan_type from plan file:
-    IF filename contains "_atdd" OR plan.metadata.methodology === "ATDD": plan_type = ATDD
-    ELSE: plan_type = TRADITIONAL
+IF result.error === 'PLAN-NOT-FOUND': ERROR EXEC-NO-PLAN
+IF result.valid === false: ERROR EXEC-INVALID-PLAN
 
 # AGENT ASSIGNMENT PREVIEW
 PRINT: "{BOLD}=== Agent Assignment Preview ==={RESET}"
@@ -117,11 +138,10 @@ RESOLVE plan_path | VALIDATE JSON, project_id, subphases | IF FAIL: ERROR EXEC-I
 
 ### E1: Progress Init
 ```
-TEMPLATE: progress_executor.json (SEE: core/templates/progress/progress_executor.json)
+EXECUTE: node .claude/core/scripts/script_executor/progress-init.js --init --plan-path {plan_path} --output json
+  -> result: { executor_id, progress_path, plan_type, project_id, subphases_count }
 
-PLAN_TYPE DETECTION:
-  IF plan.metadata.methodology === "ATDD": plan_type = ATDD
-  ELSE: plan_type = TRADITIONAL
+TEMPLATE: progress_executor.json (SEE: core/templates/progress/progress_executor.json)
 
 FIELDS:
  executor_id: EXEC-{project_id}-{timestamp}
@@ -211,8 +231,17 @@ RETURN: IF critical_done AND dod_verified > 0: SUCCESS ELSE FAILED
 
 ### E4: Snapshot (MANDATORY)
 ```
+EXECUTE: node .claude/core/scripts/script_executor/snapshot-creator.js --create
+  --project-id {project_id} --subphase-id {subphase_id} --agent {agent}
+  --duration {seconds} --result {SUCCESS|FAILED}
+  [--dod-verified "item1,item2"] [--dod-missing "item1"]
+  [--evidence "path1,path2"] [--files "file1,file2"]
+  [--tests "test1"] [--notes "notes"]
+  --output json
+  -> result: { snapshot_path, subphase_id, timestamp, dod_complete }
+
 PATH: .claude/Framework/commands/mais_executor/snapshots/{project_id}/{subphase_id}.json
-CREATE snapshot file:
+SNAPSHOT STRUCTURE:
 { subphase_id, timestamp, phase, agent, duration_seconds, result, dod_verified, dod_missing, evidence_paths, files_modified, tests_affected, notes }
 APPEND reference to progress_executor.snapshots[]
 ```
@@ -281,11 +310,16 @@ ELSE: GOTO E1
 ### E9: Mark Plan Subphase (MANDATORY)
 ```
 INPUT: subphase_id, result_status
-READ: implementation_plan*.json
-FIND: phases[].subphases[] WHERE id == subphase_id
-UPDATE: status, completed_at, completed_by, notes, actual_time_minutes
+
+EXECUTE: node .claude/core/scripts/script_executor/plan-marker.js --mark
+  --plan-path {plan_path} --subphase-id {subphase_id} --status {status}
+  --completed-by {agent} --notes "{notes}" --actual-time {minutes}
+  --output json
+  -> result: { success, subphase_id, status, fields_updated, completed_at, plan_path }
+
+IF result.success == false: ERROR EXEC-PLAN-MARK-FAILED
 IF plan_type == ATDD: UPDATE test_inventory, acceptance_criteria
-WRITE: plan (atomic) | ADD plan_writes | WRITE progress_executor.json
+UPDATE: progress_executor.json plan_writes[] (automatic via script)
 ```
 
 ---

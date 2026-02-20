@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-20 14:09 UTC                                                                   Total Commits: 112  
+|  Generated: 2026-02-20 14:45 UTC                                                                   Total Commits: 113  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 112 commits | 45 features | 10 fixes | Last: 20 feb 2026
+[R] 113 commits | 46 features | 10 fixes | Last: 20 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   101 commits  (14.4/day)
-|     Last 30d:  112 commits  (3.7/day)
-|     Last 90d:  112 commits  (1.2/day)
+|     Last 7d:   102 commits  (14.6/day)
+|     Last 30d:  113 commits  (3.8/day)
+|     Last 90d:  113 commits  (1.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (45)
+|   [*] NEW (46)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -73,6 +73,7 @@
 |   [bcbe052c] 20/02 - feat(mais_dev_team): add mandatory sequence and recovery hard rules
 |   [4d54a3ed] 20/02 - feat(mais_dev_team): implement AUTO-RESUME for orphaned pipelines
 |   [f1652929] 20/02 - feat(skills): add Issue Sync capability to mais-git-sync v1.1
+|   [26becee4] 20/02 - feat(atdd): add atdd-cycle-tracker.js script for RED/GREEN/REFACTOR cycle tracking
 |
 |   [!] FIX (10)
 |   ------------------------------------------------------------------------
@@ -159,7 +160,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 166/1000
+|                                   Auto-generated from git log | Lines: 167/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
