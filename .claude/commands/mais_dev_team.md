@@ -56,6 +56,11 @@ RETRY_LIMIT: max_retries per step (default: 3)
 NO_SKIP_CORE: CANNOT skip prd, plan, or exec steps
 MANDATORY_CONTEXT_UPDATE: AFTER each step -> UPDATE artifacts, context, steps, history
 
+# v2.0 MANDATORY SEQUENCE & RECOVERY
+MANDATORY_SEQUENCE: D0->D1->D2->D3->D4->D5->D5.5->D6 EXECUTE ALL in order, NO skip, WRITE state after EACH step
+MANDATORY_LOOP_ORDER: D4->D5->D5.5->(D4|D6) EXECUTE ALL phases per iteration, NO shortcut, LOG iteration#
+MANDATORY_RECOVERY: ON ANY failure -> EXECUTE auto-fix strategy (memory lookup -> backtrace -> simplify), RETRY (max 3), LOG error+fix to context.history, CONTINUE pipeline
+
 # v2.0 MANDATORY_REFERENCE_READ
 ON_ERROR:
   IF ANY error occurs:
@@ -480,6 +485,9 @@ AFTER:
 
 ### D6: Pipeline Complete
 ```
+# MANDATORY DoD CHECK
+ALL_PHASES_COMPLETE: pipeline_context.json shows D0-D6 each with status=COMPLETED (auto-skip requires documented REASON in context.history)
+
 FINALIZE:
   UPDATE:
     state.current_step = PIPELINE_COMPLETE
