@@ -34,3 +34,8 @@ debug_*
 .claude/Framework/preflight/certificates/CERT-*.json
 .claude/Framework/preflight/escalations/ESC-*.json
 .claude/Framework/preflight/escalations/escalations.jsonl
+
+# Pipeline runtime data (test artifacts - auto-generated)
+.claude/Framework/commands/mais_dev_team/PIPE-TEST-*/
+.claude/Framework/commands/mais_dev_team/*/pipeline_context.json
+.claude/Framework/commands/mais_dev_team/.sequence
