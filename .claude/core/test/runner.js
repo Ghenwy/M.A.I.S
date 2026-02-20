@@ -9,10 +9,11 @@
  * v2.8: Added coverage threshold enforcement (90% minimum)
  * v2.9: Consolidated low-quality tests into structure-validator (agents, skills, commands, operativa, setup, planning)
  * v2.10: Added plan_creator scripts test suite
+ * v2.11: Added ATDD cycle tracker test suite
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.9.0
+ * @version 2.11.0
  */
 
 const fs = require('fs');
@@ -204,6 +205,11 @@ const TEST_SUITES = {
   planCreator: {
     name: 'Plan Creator Scripts',
     path: 'plan_creator/plan-creator-scripts.test.js',
+    critical: true
+  },
+  atddTracker: {
+    name: 'ATDD Cycle Tracker',
+    path: 'plan_creator_atdd/atdd-cycle-tracker.test.js',
     critical: true
   }
 };

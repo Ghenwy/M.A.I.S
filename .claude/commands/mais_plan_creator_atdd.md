@@ -5,9 +5,26 @@ agent: mais_technical_excellence
 context: fork
 ---
 
-# MAIS+ Plan Creator ATDD v1.3
+# MAIS+ Plan Creator ATDD v1.4
 
 Acceptance Test Driven Development approach to implementation planning. Tests before code, criteria before implementation, quality built-in from the start.
+
+## Scripts Reference
+
+| Script | Location | Purpose |
+|--------|----------|---------|
+| prd-detector.js | script_plan_creator/ | Auto-detect latest PRD spec |
+| complexity-analyzer.js | planning/ | Validate spec + calculate complexity |
+| atdd-cycle-tracker.js | script_plan_creator_atdd/ | Track RED/GREEN/REFACTOR cycle states |
+
+```
+# ATDD Cycle Tracker Commands:
+node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --init --project-id {id} --tests {count}
+node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --update --project-id {id} --test-id {id} --state {RED|GREEN|REFACTOR|BLOCKED|SKIP}
+node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --status --project-id {id}
+node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id {id}
+node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --add-test --project-id {id} --test-id {id} --type {E2E|INTEGRATION|UNIT}
+```
 
 ## IA-First Contract
 
@@ -139,6 +156,9 @@ EXAMPLE:
 
 ### F3: Test Scaffolding (RED Phase)
 ```
+INIT ATDD Tracking:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --init --project-id {project_id} --tests {test_count} --output json
+
 FOR each acceptance criterion:
   CREATE acceptance test that FAILS
 
@@ -154,6 +174,9 @@ TEST STRUCTURE:
   - acceptance_criterion: AC-{TYPE}-{NNN}
   - initial_state: RED (failing)
   - type: E2E|INTEGRATION|UNIT
+
+ADD TESTS TO TRACKER:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --add-test --project-id {project_id} --test-id {test_id} --type {type}
 
 CRITICAL: ALL tests must be RED before implementation starts
 ```
@@ -171,6 +194,9 @@ RULES:
 VERIFICATION:
   - Run test: MUST PASS (GREEN)
   - No regressions: Previous tests still pass
+
+UPDATE TRACKING:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --update --project-id {project_id} --test-id {test_id} --state GREEN --reason "Implementation complete"
 ```
 
 ### F5: Refactoring (REFACTOR Phase)
@@ -206,6 +232,14 @@ VALIDATE against ALL acceptance criteria:
   FOR each criterion:
     EXECUTE acceptance test
     VERIFY: test result is GREEN
+
+CHECK ATDD STATUS:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --status --project-id {project_id} --output json
+  VERIFY: all_green === true
+
+VALIDATE COMPLETION:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id {project_id} --output json
+  VERIFY: valid === true
 
 SIGN-OFF:
   [ ] 100% CORE acceptance tests GREEN
@@ -289,12 +323,17 @@ TEST SCAFFOLDING:
 [ ] ALL acceptance criteria have corresponding tests
 [ ] ALL tests initially RED
 [ ] Test files in correct locations
+[ ] ATDD cycle tracker initialized
 
 IMPLEMENTATION:
 [ ] ALL CORE features implemented
 [ ] ALL CORE tests GREEN
 [ ] No regressions
 [ ] CleanCode limits respected
+
+ATDD TRACKING:
+[ ] atdd-cycle-tracker.js --status shows all_green=true
+[ ] atdd-cycle-tracker.js --validate shows valid=true
 
 VALIDATION:
 [ ] 100% acceptance criteria validated
@@ -303,6 +342,8 @@ VALIDATION:
 
 VERIFICATION:
   node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path}
+  node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --status --project-id {project_id}
+  node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id {project_id}
   cat .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json | jq '.acceptance_criteria | length'
   npm test 2>&1 | grep -E "passing|failing"
 
@@ -331,4 +372,4 @@ REFERENCE: .claude/core/index/agents.json
 
 ---
 
-*MAIS+ Framework - Plan Creator ATDD v1.3*
+*MAIS+ Framework - Plan Creator ATDD v1.4*

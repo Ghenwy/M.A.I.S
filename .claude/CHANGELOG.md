@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-20 13:12 UTC                                                                   Total Commits: 111  
+|  Generated: 2026-02-20 14:09 UTC                                                                   Total Commits: 112  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 111 commits | 44 features | 10 fixes | Last: 20 feb 2026
+[R] 112 commits | 45 features | 10 fixes | Last: 20 feb 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   101 commits  (14.4/day)
-|     Last 30d:  111 commits  (3.7/day)
-|     Last 90d:  111 commits  (1.2/day)
+|     Last 30d:  112 commits  (3.7/day)
+|     Last 90d:  112 commits  (1.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (44)
+|   [*] NEW (45)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -72,6 +72,7 @@
 |   [d64a5101] 19/02 - feat(mais_dev_team): implement "Until It Works" v2.0 with auto-correction loop
 |   [bcbe052c] 20/02 - feat(mais_dev_team): add mandatory sequence and recovery hard rules
 |   [4d54a3ed] 20/02 - feat(mais_dev_team): implement AUTO-RESUME for orphaned pipelines
+|   [f1652929] 20/02 - feat(skills): add Issue Sync capability to mais-git-sync v1.1
 |
 |   [!] FIX (10)
 |   ------------------------------------------------------------------------
@@ -135,9 +136,8 @@
 |   [fb5d8651] 19/02 - chore: update changelog and remove misplaced removal-log.json
 |   [9587098c] 19/02 - chore: update runtime data (cache, metrics, indexes)
 |
-|   [=] OTHER (10)
+|   [=] OTHER (9)
 |   ------------------------------------------------------------------------
-|   [90b0b451] 12/02 - Add MAIS Java and MAIS JavaScript skills with comprehensive guidelines and examples
 |   [25ebf40c] 12/02 - legal: add proprietary LICENSE to all framework directories
 |   [d58e2375] 16/02 - ✨ feat(cascade): implement Claude Cascade v2.0 context retrieval system
 |   [cf4046fd] 16/02 - build(framework): setup framework infrastructure and dependencies
@@ -152,8 +152,8 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Feb 12 - 10 commit(s)
-|       [=] OTHER: 10
+|   [CAL] Thu, Feb 12 - 11 commit(s)
+|       [=] OTHER: 11
 |
 +----------------------------------------------------------------------------------------------------------------------
 
