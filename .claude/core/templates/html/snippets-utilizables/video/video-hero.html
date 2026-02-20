@@ -1,0 +1,274 @@
+<!--
+MAIS+ Snippet: Video Hero
+Source: snippets-utilizables/heroes/hero-video.html
+Score: 95
+Category: video
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>video-hero - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .hero-video {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-video-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.hero-video-fallback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary-100) 0%, var(--secondary-500) 100%);
+  z-index: -3;
+}
+
+.hero-video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: -1;
+}
+
+.hero-video-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: var(--space-xl);
+  max-width: 800px;
+}
+
+.hero-video-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  padding: 0.5rem var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--neutral-0);
+  margin-bottom: var(--space-lg);
+}
+
+.hero-video-title {
+  font-family: 'Clash Display', 'DM Sans', sans-serif;
+  font-size: var(--text-4xl);
+  font-weight: 700;
+  color: var(--neutral-0);
+  line-height: 1.2;
+  margin-bottom: var(--space-lg);
+}
+
+.hero-video-title {
+    font-size: var(--text-2xl);
+  }
+
+.hero-video-subtitle {
+  font-size: var(--text-lg);
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  margin-bottom: var(--space-xl);
+}
+
+.hero-video-subtitle {
+    font-size: var(--text-base);
+  }
+
+.hero-video-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  justify-content: center;
+}
+
+.hero-video-cta {
+    flex-direction: column;
+    align-items: center;
+  }
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem var(--space-xl);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: all 0.3s;
+  min-width: 180px;
+}
+
+.hero-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+
+.hero-btn-primary {
+  background: var(--mkt-cta);
+  color: var(--neutral-0);
+}
+
+.hero-btn-secondary {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--neutral-0);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+}
+
+.hero-play-btn {
+  position: absolute;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: var(--neutral-0);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: all 0.3s;
+}
+
+.hero-play-btn {
+    width: 48px;
+    height: 48px;
+    right: var(--space-md);
+    bottom: 80px;
+  }
+
+.hero-scroll {
+  position: absolute;
+  bottom: var(--space-xl);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--text-sm);
+  animation: bounce 2s infinite;
+}
+
+.hero-scroll {
+    display: none;
+  }
+
+.hero-scroll-icon {
+  width: 24px;
+  height: 40px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+</style>
+</head>
+<body>
+<section class="hero-video" role="banner">
+  <!-- Video Background -->
+  <video
+    class="hero-video-bg"
+    autoplay
+    muted
+    loop
+    playsinline
+    poster="poster.jpg"
+    aria-hidden="true"
+  >
+    <source src="background.mp4" type="video/mp4">
+  </video>
+
+  <!-- Fallback Background -->
+  <div class="hero-video-fallback" aria-hidden="true"></div>
+
+  <!-- Overlay -->
+  <div class="hero-video-overlay" aria-hidden="true"></div>
+
+  <!-- Content -->
+  <div class="hero-video-content">
+    <span class="hero-video-badge">Nuevo lanzamiento</span>
+    <h1 class="hero-video-title">Transforma tu negocio con tecnologia</h1>
+    <p class="hero-video-subtitle">
+      Soluciones digitales que impulsan el crecimiento y conectan con tu audiencia de manera efectiva.
+    </p>
+    <div class="hero-video-cta">
+      <a href="#" class="hero-btn hero-btn-primary">Comenzar ahora</a>
+      <a href="#" class="hero-btn hero-btn-secondary">Ver demo</a>
+    </div>
+  </div>
+
+  <!-- Play/Pause Button -->
+  <button class="hero-play-btn" aria-label="Pausar video" id="video-toggle">
+    <span aria-hidden="true">&#9208;</span>
+  </button>
+
+  <!-- Scroll Indicator -->
+  <div class="hero-scroll" aria-hidden="true">
+    <div class="hero-scroll-icon"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+</body>
+</html>

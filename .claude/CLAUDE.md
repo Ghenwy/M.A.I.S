@@ -15,7 +15,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | Component | Path | Content |
 |-----------|------|---------|
 | **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 9 commands |
+| **Commands** | `.claude/commands/CLAUDE.md` | 10 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
@@ -72,7 +72,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Commands (9)
+## Commands (10)
 
 | Command | Purpose |
 |---------|---------|
@@ -83,6 +83,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_executor | Execute plans |
 | /mais_analyst_debug | Analysis |
 | /mais_fixer | Fixes |
+| /mais_council | Multi-agent debate+implement |
 | /mais_dev_team | Full pipeline |
 | /tui | Dashboard |
 

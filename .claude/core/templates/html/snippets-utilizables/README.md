@@ -22,31 +22,54 @@
 
 | Category | Count | Snippets |
 |----------|-------|----------|
-| **heroes** | 4 | gradient-hero, hero-split, hero-minimal, hero-video |
-| **headers** | 3 | sticky, centered, mega-menu |
-| **footers** | 3 | corporate, minimal, newsletter |
-| **cards** | 4 | project, article, profile, stats |
-| **dashboards** | 3 | metric-grid, chart, sidebar |
-| **forms** | 3 | contact, newsletter, feedback |
-| **search** | 3 | bar, filter-panel, results |
-| **loaders** | 3 | spinner, skeleton, progress-bar |
-| **tables** | 2 | sortable, compact |
-| **modals** | 2 | confirmation, form |
-| **notifications** | 2 | center, toast |
-| **pricing** | 2 | tier-card, toggle |
-| **testimonials** | 1 | card |
-| **features** | 1 | card |
-| **cta** | 1 | banner |
-| **team** | 1 | member-card |
-| **stats** | 1 | counter |
-| **faq** | 1 | accordion |
-| **navigation** | 1 | header-nav |
-| **signup** | 1 | multi-step |
-| **contact** | 1 | form |
+| **testimonials** | 8 | testimonial-card, testimonial-featured, testimonial-hero, testimonial-quoted, testimonial-slider, testimonials-grid-corporate, testimonials-portfolio, testimonials-video |
+| **cards** | 7 | card-article, card-case-study, card-ecommerce-product, card-product, card-profile, card-project, card-stats |
+| **team** | 6 | team-grid-section, team-grid, team-hero-section, team-hero, team-member-card, team-member |
+| **dashboards** | 4 | dashboard-chart, dashboard-main, dashboard-metric-grid, dashboard-sidebar |
+| **heroes** | 4 | gradient-hero, hero-minimal, hero-split, hero-video |
+| **modals** | 4 | modal-confirmation, modal-detail-panel, modal-dialog, modal-form |
+| **faq** | 3 | faq-accordion, faq-categories, faq-categorized |
+| **features** | 3 | feature-card, features-hero, features-showcase |
+| **footers** | 3 | footer-corporate, footer-minimal, footer-newsletter |
+| **forms** | 3 | form-contact, form-feedback, form-newsletter |
+| **headers** | 3 | header-centered, header-mega-menu, header-sticky |
+| **loaders** | 3 | progress-bar, skeleton-loader, spinner-loader |
+| **notifications** | 3 | notification-activity-feed, notification-center, toast-notification |
+| **pricing** | 3 | pricing-section, pricing-tier-card, pricing-toggle |
+| **search** | 3 | filter-panel, search-bar, search-results |
+| **stats** | 3 | stat-card, stats-counter, stats-side-cards |
+| **tables** | 3 | data-table-compact, data-table-sortable, table-data |
+| **contact** | 2 | contact-form, contact-map |
+| **cta** | 2 | cta-banner-offer, cta-banner |
+| **navigation** | 2 | header-nav, nav-vertical |
+| **profile** | 2 | profile-header, profile-stats |
+| **signup** | 2 | signup-multi-step, signup-quick |
+| **wizard** | 2 | wizard-container, wizard-progress |
+| **badges** | 1 | badge-event |
+| **breadcrumbs** | 1 | breadcrumb-nav |
+| **calendar** | 1 | calendar-grid |
+| **cart** | 1 | cart-items |
+| **checkout** | 1 | checkout-form |
+| **comparison** | 1 | comparison-feature |
+| **countdown** | 1 | countdown-mini |
+| **events** | 1 | event-card |
+| **filters** | 1 | filter-chips |
+| **gallery** | 1 | gallery-grid |
+| **newsletter** | 1 | newsletter-inline |
+| **reviews** | 1 | review-card |
+| **social** | 1 | social-footer |
+| **tabs** | 1 | tabs-profile |
+| **timeline** | 1 | timeline-corporate |
+| **video** | 1 | video-hero |
+| **wishlist** | 1 | wishlist-items |
+| **location** | 0 |  |
+| **maps** | 0 |  |
+| **pagination** | 0 |  |
+| **ratings** | 0 |  |
+| **tracking** | 0 |  |
 
----
 
-## Usage
+**Total: 95 snippets in 45 categories**## Usage
 
 ```bash
 # Copy a snippet to your project

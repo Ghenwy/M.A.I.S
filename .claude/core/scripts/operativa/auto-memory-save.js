@@ -137,8 +137,9 @@ function writeMemory(memory) {
 
 // FIFO Compaction Settings (synced with memory-bank-writer.js)
 const FIFO_CONFIG = {
-    maxEntries: 100,
-    compactRatio: 0.75
+    maxEntries: 50,            // Synced with memory-bank-writer.js
+    compactRatio: 0.75,
+    maxAgeDays: 30             // NEW: Time-based compaction
 };
 
 // Check and trigger FIFO compaction if needed

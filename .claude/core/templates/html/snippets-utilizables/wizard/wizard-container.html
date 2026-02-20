@@ -1,0 +1,661 @@
+<!--
+MAIS+ Snippet: Wizard Container
+Source: webapp/96-form-wizard.html
+Score: 96
+Category: wizard
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wizard-container - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .wizard-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wizard-header {
+    background: var(--mais-light);
+    border-bottom: 1px solid #E8E8E8;
+    padding: var(--spacing-md) var(--spacing-xl);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--mais-secondary), var(--mais-dark));
+    color: white;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .logo-text {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--mais-secondary);
+  }
+
+  .theme-toggle {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.25rem;
+    color: #757575;
+  }
+
+  .wizard-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl);
+  }
+
+  .wizard-card {
+    background: var(--mais-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid #E8E8E8;
+    width: 100%;
+    max-width: 700px;
+    overflow: hidden;
+  }
+
+  .wizard-progress {
+    background: #F8FAFC;
+    padding: var(--spacing-xl);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .step.active .step-circle {
+    background: var(--mais-secondary);
+    color: white;
+    border-color: var(--mais-secondary);
+    box-shadow: 0 0 0 4px rgba(14, 118, 188, 0.2);
+  }
+
+  .step.active .step-label {
+    color: var(--mais-secondary);
+    font-weight: 600;
+  }
+
+  .step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+    background: var(--mais-light);
+    color: #757575;
+    border: 2px solid #E8E8E8;
+    transition: all 0.3s ease;
+  }
+
+  .step-circle.completed {
+    background: var(--mais-primary);
+    color: white;
+    border-color: var(--mais-primary);
+  }
+
+  .step-label {
+    font-size: 0.75rem;
+    color: #757575;
+    margin-top: var(--spacing-xs);
+    text-align: center;
+  }
+
+  .step-connector {
+    width: 80px;
+    height: 2px;
+    background: #E8E8E8;
+    margin: 0 var(--spacing-sm);
+    position: relative;
+    top: -12px;
+  }
+
+  .step-connector.completed {
+    background: var(--mais-primary);
+  }
+
+  @media (max-width: 640px) {
+    .step-connector {
+      width: 40px;
+    }
+  }
+
+  .progress-bar-container {
+    margin-top: var(--spacing-lg);
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: #E8E8E8;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--mais-secondary);
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #757575;
+    margin-top: var(--spacing-xs);
+  }
+
+  .form-step {
+    display: none;
+  }
+
+  .form-step.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .wizard-content {
+    padding: var(--spacing-2xl);
+  }
+
+  .step-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .step-description {
+    color: #757575;
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .form-group {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  @media (min-width: 640px) {
+    .form-row {
+      display: flex;
+      gap: var(--spacing-md);
+    }
+  }
+
+  .form-row .form-group {
+    flex: 1;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+    font-size: 0.875rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: var(--mais-secondary);
+    box-shadow: 0 0 0 3px rgba(14, 118, 188, 0.1);
+  }
+
+  .form-input[aria-invalid="true"],
+  .form-select[aria-invalid="true"] {
+    border-color: #E53E3E;
+  }
+
+  .form-error {
+    display: block;
+    color: #E53E3E;
+    font-size: 0.75rem;
+    margin-top: var(--spacing-xs);
+    min-height: 1rem;
+  }
+
+  .form-textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .form-hint {
+    color: #757575;
+    font-size: 0.75rem;
+    margin-top: var(--spacing-xs);
+  }
+
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--mais-secondary);
+  }
+
+  .summary-section {
+    background: #F8FAFC;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .summary-title {
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #757575;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--spacing-xs) 0;
+    font-size: 0.875rem;
+  }
+
+  .summary-label {
+    color: #757575;
+  }
+
+  .summary-value {
+    font-weight: 500;
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(109, 190, 69, 0.1);
+    color: var(--mais-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto var(--spacing-lg);
+  }
+
+  .wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--spacing-lg) var(--spacing-2xl);
+    border-top: 1px solid #E8E8E8;
+    background: #F8FAFC;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-xl);
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: #757575;
+    border: 1px solid #E8E8E8;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: #F5F5F5;
+  }
+
+  .btn-primary {
+    background: var(--mais-secondary);
+    color: white;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #0B5A9F;
+  }
+</style>
+</head>
+<body>
+<div class="wizard-container">
+    <header class="wizard-header">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon">DA</span>
+          <span class="logo-text">DashboardAdmin</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">&#9790;</button>
+      </div>
+    </header>
+
+    <main class="wizard-main" id="main-content" role="main">
+      <div class="wizard-card">
+        <div class="wizard-progress">
+          <div class="stepper" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4">
+            <div class="step active" data-step="1">
+              <div class="step-circle">1</div>
+              <span class="step-label">Datos</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="2">
+              <div class="step-circle">2</div>
+              <span class="step-label">Contacto</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="3">
+              <div class="step-circle">3</div>
+              <span class="step-label">Preferencias</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="4">
+              <div class="step-circle">4</div>
+              <span class="step-label">Confirmar</span>
+            </div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+            </div>
+            <p class="progress-text">Paso <span id="currentStepText">1</span> de 4</p>
+          </div>
+        </div>
+
+        <form id="wizardForm" novalidate>
+          <!-- Step 1: Basic Info -->
+          <div class="form-step active" id="step1">
+            <div class="wizard-content">
+              <h2 class="step-title">Informacion Basica</h2>
+              <p class="step-description">Ingresa los datos principales del nuevo proyecto</p>
+
+              <div class="form-group">
+                <label for="projectName" class="form-label">Nombre del Proyecto *</label>
+                <input type="text" id="projectName" class="form-input" placeholder="Ej: Sistema de Gestion ERP" required aria-describedby="projectName-error">
+                <span class="form-error" id="projectName-error" role="alert"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="projectType" class="form-label">Tipo de Proyecto *</label>
+                  <select id="projectType" class="form-select" required aria-describedby="projectType-error">
+                    <option value="">Selecciona un tipo</option>
+                    <option value="web">Aplicacion Web</option>
+                    <option value="mobile">Aplicacion Movil</option>
+                    <option value="api">API/Backend</option>
+                    <option value="integration">Integracion</option>
+                  </select>
+                  <span class="form-error" id="projectType-error" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="priority" class="form-label">Prioridad *</label>
+                  <select id="priority" class="form-select" required>
+                    <option value="high">Alta</option>
+                    <option value="medium" selected>Media</option>
+                    <option value="low">Baja</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="description" class="form-label">Descripcion</label>
+                <textarea id="description" class="form-textarea" placeholder="Describe brevemente el proyecto..."></textarea>
+                <span class="form-hint">Maximo 500 caracteres</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Contact -->
+          <div class="form-step" id="step2">
+            <div class="wizard-content">
+              <h2 class="step-title">Informacion de Contacto</h2>
+              <p class="step-description">Datos del responsable y equipo del proyecto</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ownerName" class="form-label">Responsable *</label>
+                  <input type="text" id="ownerName" class="form-input" placeholder="Nombre completo" required aria-describedby="ownerName-error">
+                  <span class="form-error" id="ownerName-error" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="ownerEmail" class="form-label">Email del Responsable *</label>
+                  <input type="email" id="ownerEmail" class="form-input" placeholder="email@empresa.com" required aria-describedby="ownerEmail-error">
+                  <span class="form-error" id="ownerEmail-error" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="department" class="form-label">Departamento</label>
+                  <select id="department" class="form-select">
+                    <option value="">Selecciona departamento</option>
+                    <option value="it">IT / Tecnologia</option>
+                    <option value="marketing">Marketing</option>
+                    <option value="sales">Ventas</option>
+                    <option value="operations">Operaciones</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="budget" class="form-label">Presupuesto Estimado</label>
+                  <input type="text" id="budget" class="form-input" placeholder="Ej: $50,000">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="teamMembers" class="form-label">Miembros del Equipo</label>
+                <input type="text" id="teamMembers" class="form-input" placeholder="Nombres separados por coma">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Preferences -->
+          <div class="form-step" id="step3">
+            <div class="wizard-content">
+              <h2 class="step-title">Preferencias del Proyecto</h2>
+              <p class="step-description">Configura las opciones y notificaciones</p>
+
+              <div class="form-group">
+                <label for="startDate" class="form-label">Fecha de Inicio *</label>
+                <input type="date" id="startDate" class="form-input" required aria-describedby="startDate-error">
+                <span class="form-error" id="startDate-error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="endDate" class="form-label">Fecha de Entrega Estimada</label>
+                <input type="date" id="endDate" class="form-input">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Notificaciones</label>
+                <div class="checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="notifyEmail" checked>
+                    <span>Recibir notificaciones por email</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="notifySlack">
+                    <span>Notificaciones en Slack</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="notifyWeekly" checked>
+                    <span>Resumen semanal de progreso</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Integraciones</label>
+                <div class="checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="intGit" checked>
+                    <span>GitHub / GitLab</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="intJira">
+                    <span>Jira</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="intFigma">
+                    <span>Figma</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Confirmation -->
+          <div class="form-step" id="step4">
+            <div class="wizard-content">
+              <h2 class="step-title">Confirmacion</h2>
+              <p class="step-description">Revisa los datos antes de crear el proyecto</p>
+
+              <div class="summary-section">
+                <h3 class="summary-title">Informacion del Proyecto</h3>
+                <div class="summary-item"><span class="summary-label">Nombre:</span><span class="summary-value" id="sumName">-</span></div>
+                <div class="summary-item"><span class="summary-label">Tipo:</span><span class="summary-value" id="sumType">-</span></div>
+                <div class="summary-item"><span class="summary-label">Prioridad:</span><span class="summary-value" id="sumPriority">-</span></div>
+                <div class="summary-item"><span class="summary-label">Descripcion:</span><span class="summary-value" id="sumDesc">-</span></div>
+              </div>
+
+              <div class="summary-section">
+                <h3 class="summary-title">Contacto</h3>
+                <div class="summary-item"><span class="summary-label">Responsable:</span><span class="summary-value" id="sumOwner">-</span></div>
+                <div class="summary-item"><span class="summary-label">Email:</span><span class="summary-value" id="sumEmail">-</span></div>
+                <div class="summary-item"><span class="summary-label">Departamento:</span><span class="summary-value" id="sumDept">-</span></div>
+              </div>
+
+              <div class="summary-section">
+                <h3 class="summary-title">Cronograma</h3>
+                <div class="summary-item"><span class="summary-label">Inicio:</span><span class="summary-value" id="sumStart">-</span></div>
+                <div class="summary-item"><span class="summary-label">Fin estimado:</span><span class="summary-value" id="sumEnd">-</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Success Step -->
+          <div class="form-step" id="stepSuccess">
+            <div class="wizard-content" style="text-align: center;">
+              <div class="success-icon">&#10003;</div>
+              <h2 class="step-title">Proyecto Creado Exitosamente</h2>
+              <p class="step-description">El proyecto ha sido creado y esta listo para comenzar. Recibiras un email de confirmacion con los detalles.</p>
+            </div>
+          </div>
+        </form>
+
+        <div class="wizard-actions" id="wizardActions">
+          <button type="button" class="btn btn-secondary" id="prevBtn" style="visibility: hidden;">Anterior</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">Siguiente</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

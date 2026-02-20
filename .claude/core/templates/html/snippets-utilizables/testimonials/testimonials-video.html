@@ -1,0 +1,108 @@
+<!--
+MAIS+ Snippet: Testimonials Video
+Source: corporate/95-testimonials.html
+Score: 95
+Category: testimonials
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>testimonials-video - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .video-testimonials { padding: var(--space-4xl) 0; background-color: var(--mkt-bg-alt); }
+
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+.section-header { text-align: center; max-width: 640px; margin: 0 auto var(--space-3xl); }
+
+.section-title { margin-bottom: var(--space-md); }
+
+.section-subtitle { font-size: var(--text-lg); color: var(--mkt-text-soft); }
+
+.video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-xl); }
+
+.video-grid { grid-template-columns: 1fr; }
+
+.video-card { position: relative; aspect-ratio: 16/9; background-color: var(--neutral-900); border-radius: var(--radius-xl); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+.video-play { width: 80px; height: 80px; background-color: var(--mkt-cta); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; }
+
+.video-info { position: absolute; bottom: 0; left: 0; right: 0; padding: var(--space-lg); background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: var(--neutral-0); }
+
+section { padding: var(--space-4xl) 0; }
+
+header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background-color: var(--neutral-0); border-bottom: 1px solid var(--mkt-border); }
+
+header { text-align: center; max-width: 640px; margin: 0 auto var(--space-3xl); }
+
+footer { background-color: var(--neutral-900); color: var(--neutral-0); padding: var(--space-3xl) 0 var(--space-xl); }
+</style>
+</head>
+<body>
+<section class="video-testimonials" aria-labelledby="video-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="video-title" class="section-title">Testimonios en video</h2>
+                    <p class="section-subtitle">Escucha directamente de nuestros clientes.</p>
+                </div>
+                <div class="video-grid">
+                    <div class="video-card">
+                        <div class="video-play" role="button" tabindex="0" aria-label="Reproducir video testimonial">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        </div>
+                        <div class="video-info">
+                            <h3>Maria Gonzalez - LogiTransport</h3>
+                            <p>Transformacion digital de la gestion logistica</p>
+                        </div>
+                    </div>
+                    <div class="video-card">
+                        <div class="video-play" role="button" tabindex="0" aria-label="Reproducir video testimonial">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        </div>
+                        <div class="video-info">
+                            <h3>Carlos Ruiz - RetailPlus</h3>
+                            <p>App movil e-commerce con 100K+ descargas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+</body>
+</html>

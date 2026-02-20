@@ -1,0 +1,103 @@
+<!--
+MAIS+ Snippet: Countdown Mini
+Source: landing/83-cta-banner.html
+Score: 83
+Category: countdown
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>countdown-mini - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .countdown-mini {
+    display: flex;
+    gap: var(--spacing-md);
+    background: var(--mais-light);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .countdown-mini-item {
+    text-align: center;
+    min-width: 50px;
+  }
+
+  .countdown-mini-number {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--mais-primary);
+    display: block;
+  }
+
+  .countdown-mini-label {
+    font-size: var(--text-xs);
+    color: #757575;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="countdown-mini" role="timer" aria-label="Tiempo restante para la oferta">
+  <div class="countdown-mini-item">
+    <span class="countdown-mini-number" id="days">07</span>
+    <span class="countdown-mini-label">Dias</span>
+  </div>
+  <div class="countdown-mini-item">
+    <span class="countdown-mini-number" id="hours">23</span>
+    <span class="countdown-mini-label">Horas</span>
+  </div>
+  <div class="countdown-mini-item">
+    <span class="countdown-mini-number" id="minutes">45</span>
+    <span class="countdown-mini-label">Min</span>
+  </div>
+  <div class="countdown-mini-item">
+    <span class="countdown-mini-number" id="seconds">12</span>
+    <span class="countdown-mini-label">Seg</span>
+  </div>
+</div>
+</body>
+</html>

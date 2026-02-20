@@ -1,9 +1,10 @@
 <!--
 MAIS+ Snippet: Testimonial Card
-Source: 95-testimonials.html
-Score: 95
+Source: landing/90-testimonial-slider.html
+Score: 90
 Category: testimonials
 Domain: marketing
+Generated: 2026-02-20
 -->
 
 <!DOCTYPE html>
@@ -11,170 +12,92 @@ Domain: marketing
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Testimonial Card - MAIS+ Snippet</title>
+<title>testimonial-card - MAIS+ Snippet</title>
 <style>
-  /* MAIS+ Design Tokens - Marketing Domain */
+  /* MAIS+ Design Tokens */
   :root {
-    --space-sm: 0.5rem;
-    --space-md: 1rem;
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
     --radius-lg: 1rem;
-    --radius-xl: 1.5rem;
-    --radius-full: 9999px;
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
-    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
-    --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-xl: 1.25rem;
-    --font-display: 'Clash Display', sans-serif;
-    --font-body: 'DM Sans', sans-serif;
-    --primary-100: #E8F5E0;
-    --primary-500: #6DBE45;
-    --secondary-100: #E6F3FA;
-    --secondary-400: #3B95D9;
-    --secondary-500: #0E76BC;
-    --mkt-bg: #FFFFFF;
-    --mkt-bg-alt: #FAFAFA;
-    --mkt-surface: #FFFFFF;
-    --mkt-border: #E8E8E8;
-    --mkt-text-main: #212121;
-    --mkt-text-soft: #424242;
-    --mkt-text-mute: #757575;
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
   }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: var(--font-body);
-    font-size: var(--text-base);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
-    color: var(--mkt-text-main);
-    background-color: var(--mkt-bg-alt);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-lg);
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
   }
 
+  /* Component-specific styles */
   .testimonial-card {
-    padding: var(--space-xl);
-    background-color: var(--mkt-surface);
-    border: 1px solid var(--mkt-border);
-    border-radius: var(--radius-xl);
-    transition: all 0.3s ease;
-    max-width: 420px;
-    width: 100%;
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
   }
 
-  .testimonial-card:hover {
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-4px);
-  }
-
-  .testimonial-stars {
-    display: flex;
-    gap: 0.25rem;
-    margin-bottom: var(--space-md);
-  }
-
-  .testimonial-stars svg {
-    width: 20px;
-    height: 20px;
-    fill: #F59E0B;
-    stroke: #F59E0B;
-  }
-
-  .testimonial-quote {
+  .testimonial-text {
     font-style: italic;
-    color: var(--mkt-text-soft);
-    margin-bottom: var(--space-lg);
-    line-height: 1.7;
+    color: #424242;
+    margin-bottom: var(--spacing-md);
   }
 
   .testimonial-author {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: var(--spacing-md);
   }
 
-  .author-avatar {
+  .testimonial-avatar {
     width: 48px;
     height: 48px;
-    background-color: var(--secondary-100);
-    border-radius: var(--radius-full);
+    border-radius: 50%;
+    background: #E6F3FA;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    color: var(--secondary-500);
-    flex-shrink: 0;
+    color: #0E76BC;
+    font-weight: 600;
   }
 
-  .author-info h4 {
-    font-size: var(--text-base);
-    margin-bottom: 0.25rem;
-    color: var(--mkt-text-main);
+  .testimonial-name {
+    font-weight: 600;
+    color: #212121;
   }
 
-  .author-info p {
-    font-size: var(--text-sm);
-    color: var(--mkt-text-mute);
-  }
-
-  /* Responsive */
-  @media (max-width: 480px) {
-    .testimonial-card {
-      padding: var(--space-lg);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+  .testimonial-role {
+    font-size: 0.875rem;
+    color: #757575;
   }
 </style>
 </head>
 <body>
-  <!-- Testimonial Card -->
-  <article class="testimonial-card" role="article">
-    <div class="testimonial-stars" aria-label="5 de 5 estrellas">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
+<article class="testimonial-card" role="article">
+  <p class="testimonial-text">"Increible herramienta. Nuestro equipo aumento la productividad un 40% desde que la implementamos."</p>
+  <div class="testimonial-author">
+    <div class="testimonial-avatar" aria-hidden="true">CR</div>
+    <div>
+      <div class="testimonial-name">Carlos Ruiz</div>
+      <div class="testimonial-role">CTO, Digital Agency</div>
     </div>
-
-    <blockquote class="testimonial-quote">
-      "La app movil aumento nuestras ventas un 40%. El equipo fue profesional y supero todas nuestras expectativas desde el primer dia."
-    </blockquote>
-
-    <div class="testimonial-author">
-      <div class="author-avatar" aria-hidden="true">CR</div>
-      <div class="author-info">
-        <h4>Carlos Ruiz</h4>
-        <p>Director Digital, RetailPlus</p>
-      </div>
-    </div>
-  </article>
+  </div>
+</article>
 </body>
 </html>

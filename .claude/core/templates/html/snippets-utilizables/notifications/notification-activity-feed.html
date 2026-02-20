@@ -1,0 +1,310 @@
+<!--
+MAIS+ Snippet: Notification Activity Feed
+Source: community/85-activity-feed.html
+Score: 85
+Category: notifications
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>notification-activity-feed - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .feed { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); }
+
+.feed__composer { padding: var(--space-lg); margin-bottom: var(--space-md); }
+
+.feed__composer-header { display: flex; gap: var(--space-md); margin-bottom: var(--space-md); }
+
+.feed__composer-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary-100); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--secondary-700); flex-shrink: 0; }
+
+.feed__composer-input { flex: 1; display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.feed__composer-textarea { width: 100%; min-height: 80px; padding: var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: var(--text-base); resize: vertical; font-family: inherit; }
+
+.feed__composer-actions { display: flex; justify-content: space-between; align-items: center; }
+
+.feed__composer-tools { display: flex; gap: var(--space-sm); }
+
+.feed__composer-tool { width: 32px; height: 32px; border: none; background: transparent; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--mkt-text-mute); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: none; border-radius: var(--radius-md); font-size: var(--text-base); font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+
+.btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+
+.activity { padding: var(--space-lg); }
+
+.activity__header { display: flex; gap: var(--space-md); margin-bottom: var(--space-md); }
+
+.activity__avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--primary-100); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--primary-700); flex-shrink: 0; }
+
+.activity__meta { flex: 1; min-width: 0; }
+
+.activity__author { font-weight: 600; }
+
+.activity__action { color: var(--mkt-text-mute); font-size: var(--text-sm); }
+
+.activity__time { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+.activity__content { margin-left: calc(48px + var(--space-md)); }
+
+.activity__text { margin-bottom: var(--space-md); line-height: 1.7; }
+
+.activity__link-preview { display: flex; gap: var(--space-md); padding: var(--space-md); background: var(--mkt-surface-soft); border-radius: var(--radius-md); margin-bottom: var(--space-md); }
+
+.activity__link-image { width: 100px; height: 70px; background: var(--neutral-200); border-radius: var(--radius-sm); flex-shrink: 0; }
+
+.activity__link-info { flex: 1; min-width: 0; }
+
+.activity__link-title { font-weight: 600; font-size: var(--text-sm); margin-bottom: var(--space-xs); }
+
+.activity__link-desc { font-size: var(--text-xs); color: var(--mkt-text-mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.activity__tags { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
+
+.activity__tag { padding: 2px 8px; background: var(--secondary-100); color: var(--secondary-700); border-radius: var(--radius-sm); font-size: var(--text-xs); text-decoration: none; }
+
+.activity__actions { display: flex; gap: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--mkt-border); }
+
+.activity__action-btn { display: flex; align-items: center; gap: var(--space-xs); background: none; border: none; color: var(--mkt-text-mute); font-size: var(--text-sm); cursor: pointer; padding: var(--space-xs) 0; transition: color 0.2s; }
+
+.activity__comments { margin-top: var(--space-md); margin-left: calc(48px + var(--space-md)); padding-top: var(--space-md); border-top: 1px solid var(--mkt-border); }
+
+.comment { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); }
+
+.comment__avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--secondary-100); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: 600; color: var(--secondary-700); flex-shrink: 0; }
+
+.comment__content { flex: 1; background: var(--mkt-surface-soft); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); }
+
+.comment__author { font-weight: 600; font-size: var(--text-sm); }
+
+.comment__text { font-size: var(--text-sm); color: var(--mkt-text-soft); margin-top: var(--space-xs); }
+
+.comment__time { font-size: var(--text-xs); color: var(--mkt-text-mute); margin-top: var(--space-xs); }
+
+.activity__action-btn--liked { color: #EF4444; }
+
+header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); position: sticky; top: 0; z-index: 100; }
+
+header { display: flex; gap: var(--space-md); margin-bottom: var(--space-md); }
+
+header { display: flex; gap: var(--space-md); margin-bottom: var(--space-md); }
+
+footer { background: var(--neutral-900); color: var(--neutral-50); padding: var(--space-2xl) var(--space-lg); }
+
+nav { display: flex; gap: var(--space-lg); }
+
+main { max-width: 1280px; margin: 0 auto; padding: var(--space-xl) var(--space-lg); display: grid; grid-template-columns: 250px 1fr 280px; gap: var(--space-xl); }
+
+main { grid-template-columns: 1fr 280px; }
+
+main { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+<section class="feed" aria-labelledby="feed-title">
+            <h1 id="feed-title" class="visually-hidden">Feed de actividad</h1>
+
+            <!-- COMPOSER -->
+            <div class="card feed__composer">
+                <div class="feed__composer-header">
+                    <div class="feed__composer-avatar">TU</div>
+                    <div class="feed__composer-input">
+                        <label for="post-content" class="visually-hidden">Escribe tu publicacion</label>
+                        <textarea id="post-content" class="feed__composer-textarea" placeholder="Que estas pensando?"></textarea>
+                    </div>
+                </div>
+                <div class="feed__composer-actions">
+                    <div class="feed__composer-tools">
+                        <button class="feed__composer-tool" aria-label="Adjuntar imagen">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        </button>
+                        <button class="feed__composer-tool" aria-label="Adjuntar video">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                        </button>
+                        <button class="feed__composer-tool" aria-label="Insertar codigo">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        </button>
+                        <button class="feed__composer-tool" aria-label="Crear encuesta">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary">Publicar</button>
+                </div>
+            </div>
+
+            <!-- ACTIVITY 1 -->
+            <article class="card activity">
+                <div class="activity__header">
+                    <div class="activity__avatar">ML</div>
+                    <div class="activity__meta">
+                        <div>
+                            <span class="activity__author"><a href="#">Maria Lopez</a></span>
+                            <span class="activity__action">compartio un articulo</span>
+                        </div>
+                        <div class="activity__time">hace 2 horas</div>
+                    </div>
+                </div>
+                <div class="activity__content">
+                    <p class="activity__text">Acabo de terminar este articulo sobre arquitectura de microservicios. Creo que es una lectura obligada para cualquier equipo que este considerando esta transicion. Los puntos sobre comunicacion entre servicios son especialmente relevantes.</p>
+                    <a href="#" class="activity__link-preview">
+                        <div class="activity__link-image"></div>
+                        <div class="activity__link-info">
+                            <div class="activity__link-title">Microservicios en 2026: Patrones y Anti-patrones</div>
+                            <div class="activity__link-desc">Una guia completa sobre como disenar, implementar y mantener arquitecturas de microservicios escalables...</div>
+                        </div>
+                    </a>
+                    <div class="activity__tags">
+                        <a href="#" class="activity__tag">arquitectura</a>
+                        <a href="#" class="activity__tag">microservicios</a>
+                        <a href="#" class="activity__tag">backend</a>
+                    </div>
+                </div>
+                <div class="activity__actions">
+                    <button class="activity__action-btn" aria-label="Me gusta">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        47 Me gusta
+                    </button>
+                    <button class="activity__action-btn" aria-label="Comentar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        12 Comentarios
+                    </button>
+                    <button class="activity__action-btn" aria-label="Compartir">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                        Compartir
+                    </button>
+                </div>
+                <div class="activity__comments">
+                    <div class="comment">
+                        <div class="comment__avatar">JG</div>
+                        <div class="comment__content">
+                            <div class="comment__author">Juan Garcia</div>
+                            <div class="comment__text">Excelente articulo! Estoy de acuerdo especialmente con la parte de event sourcing.</div>
+                            <div class="comment__time">hace 1 hora</div>
+                        </div>
+                    </div>
+                    <div class="comment">
+                        <div class="comment__avatar">AR</div>
+                        <div class="comment__content">
+                            <div class="comment__author">Ana Rodriguez</div>
+                            <div class="comment__text">Gracias por compartir. Lo voy a leer este finde.</div>
+                            <div class="comment__time">hace 45 min</div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ACTIVITY 2 -->
+            <article class="card activity">
+                <div class="activity__header">
+                    <div class="activity__avatar">CP</div>
+                    <div class="activity__meta">
+                        <div>
+                            <span class="activity__author"><a href="#">Carlos Perez</a></span>
+                            <span class="activity__action">hizo una pregunta</span>
+                        </div>
+                        <div class="activity__time">hace 4 horas</div>
+                    </div>
+                </div>
+                <div class="activity__content">
+                    <p class="activity__text">Alguien ha implementado rate limiting en GraphQL con Apollo Server? Estoy teniendo problemas con la configuracion de plugins y me gustaria ver ejemplos practicos.</p>
+                    <div class="activity__tags">
+                        <a href="#" class="activity__tag">graphql</a>
+                        <a href="#" class="activity__tag">apollo</a>
+                        <a href="#" class="activity__tag">rate-limiting</a>
+                    </div>
+                </div>
+                <div class="activity__actions">
+                    <button class="activity__action-btn activity__action-btn--liked" aria-label="Te gusta esto">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        23 Me gusta
+                    </button>
+                    <button class="activity__action-btn" aria-label="Comentar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        8 Comentarios
+                    </button>
+                    <button class="activity__action-btn" aria-label="Compartir">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                        Compartir
+                    </button>
+                </div>
+            </article>
+
+            <!-- ACTIVITY 3 -->
+            <article class="card activity">
+                <div class="activity__header">
+                    <div class="activity__avatar">LM</div>
+                    <div class="activity__meta">
+                        <div>
+                            <span class="activity__author"><a href="#">Laura Martinez</a></span>
+                            <span class="activity__action">completo un logro</span>
+                        </div>
+                        <div class="activity__time">hace 6 horas</div>
+                    </div>
+                </div>
+                <div class="activity__content">
+                    <p class="activity__text">Acabo de alcanzar los 1000 puntos en la comunidad! Gracias a todos por el apoyo. He aprendido muchisimo en estos meses participando activamente.</p>
+                    <div style="background: var(--primary-100); padding: var(--space-md); border-radius: var(--radius-md); display: flex; align-items: center; gap: var(--space-md);">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--primary-500)" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                        <div>
+                            <div style="font-weight: 600; color: var(--primary-700);">Colaborador Destacado</div>
+                            <div style="font-size: var(--text-sm); color: var(--mkt-text-soft);">Alcanzo 1000 puntos de reputacion</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="activity__actions">
+                    <button class="activity__action-btn" aria-label="Me gusta">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        89 Me gusta
+                    </button>
+                    <button class="activity__action-btn" aria-label="Comentar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        24 Comentarios
+                    </button>
+                    <button class="activity__action-btn" aria-label="Compartir">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                        Compartir
+                    </button>
+                </div>
+            </article>
+        </section>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!--
+MAIS+ Snippet: Faq Categories
+Source: corporate/95-faq.html
+Score: 95
+Category: faq
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>faq-categories - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .faq-categories { padding: var(--space-xl) 0; }
+
+.container { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+.category-tabs { display: flex; gap: var(--space-sm); justify-content: center; flex-wrap: wrap; margin-bottom: var(--space-2xl); }
+
+.category-tab { padding: var(--space-sm) var(--space-lg); background-color: var(--mkt-bg-alt); border: 1px solid var(--mkt-border); border-radius: var(--radius-full); font-size: var(--text-sm); cursor: pointer; transition: all 0.2s; }
+
+.category-tab.active { background-color: var(--primary-500); border-color: var(--primary-500); color: var(--neutral-0); }
+
+.active { background-color: var(--primary-500); border-color: var(--primary-500); color: var(--neutral-0); }
+
+section { padding: var(--space-2xl) 0; }
+
+header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background-color: var(--neutral-0); border-bottom: 1px solid var(--mkt-border); }
+
+footer { background-color: var(--neutral-900); color: var(--neutral-0); padding: var(--space-3xl) 0 var(--space-xl); }
+</style>
+</head>
+<body>
+<section class="faq-categories" aria-label="Categorias de preguntas">
+            <div class="container">
+                <div class="category-tabs" role="tablist">
+                    <button class="category-tab active" role="tab" aria-selected="true">Todas</button>
+                    <button class="category-tab" role="tab" aria-selected="false">Proyectos</button>
+                    <button class="category-tab" role="tab" aria-selected="false">Precios</button>
+                    <button class="category-tab" role="tab" aria-selected="false">Metodologia</button>
+                    <button class="category-tab" role="tab" aria-selected="false">Soporte</button>
+                </div>
+            </div>
+        </section>
+</body>
+</html>

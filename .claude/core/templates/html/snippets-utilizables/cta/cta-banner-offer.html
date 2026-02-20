@@ -1,0 +1,173 @@
+<!--
+MAIS+ Snippet: Cta Banner Offer
+Source: landing/83-cta-banner.html
+Score: 83
+Category: cta
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cta-banner-offer - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .offer-info {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+.offer-info {
+                flex-direction: column;
+                align-items: center;
+            }
+
+.countdown-mini {
+            display: flex;
+            gap: var(--space-md);
+            background: var(--mkt-surface);
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+.countdown-mini-item {
+            text-align: center;
+            min-width: 50px;
+        }
+
+.countdown-mini-number {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--mkt-cta);
+            display: block;
+        }
+
+.countdown-mini-label {
+            font-size: 0.75rem;
+            color: var(--mkt-text-mute);
+            text-transform: uppercase;
+        }
+
+.savings-badge {
+            background: var(--primary-100);
+            border: 2px solid var(--mkt-cta);
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+.savings-label {
+            font-size: 0.875rem;
+            color: var(--mkt-text-soft);
+            display: block;
+        }
+
+.savings-value {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--mkt-cta);
+        }
+
+.savings-original {
+            font-size: 1rem;
+            color: var(--mkt-text-mute);
+            text-decoration: line-through;
+        }
+
+section {
+            padding: var(--space-3xl) 0;
+        }
+
+header {
+            position: sticky;
+            top: 0;
+            background: var(--mkt-bg);
+            border-bottom: 1px solid var(--mkt-border);
+            z-index: 100;
+            padding: var(--space-md) 0;
+        }
+
+footer {
+            background: var(--neutral-900);
+            color: var(--neutral-200);
+            padding: var(--space-xl) 0;
+        }
+
+nav {
+            display: flex;
+            gap: var(--space-lg);
+        }
+
+nav {
+                display: none;
+            }
+</style>
+</head>
+<body>
+<div class="offer-info">
+                    <div class="countdown-mini" role="timer" aria-label="Tiempo restante para la oferta">
+                        <div class="countdown-mini-item">
+                            <span class="countdown-mini-number" id="days">07</span>
+                            <span class="countdown-mini-label">Dias</span>
+                        </div>
+                        <div class="countdown-mini-item">
+                            <span class="countdown-mini-number" id="hours">23</span>
+                            <span class="countdown-mini-label">Horas</span>
+                        </div>
+                        <div class="countdown-mini-item">
+                            <span class="countdown-mini-number" id="minutes">45</span>
+                            <span class="countdown-mini-label">Min</span>
+                        </div>
+                        <div class="countdown-mini-item">
+                            <span class="countdown-mini-number" id="seconds">12</span>
+                            <span class="countdown-mini-label">Seg</span>
+                        </div>
+                    </div>
+                    <div class="savings-badge">
+                        <span class="savings-label">Ahorras hasta</span>
+                        <span class="savings-value">480 EUR</span>
+                        <span class="savings-original">Original: 1,200 EUR</span>
+                    </div>
+                </div>
+</body>
+</html>

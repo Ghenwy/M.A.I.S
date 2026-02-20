@@ -1,0 +1,311 @@
+<!--
+MAIS+ Snippet: Pricing Section
+Source: saas/100-pricing-tiers.html
+Score: 100
+Category: pricing
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pricing-section - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .pricing-section {
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--mkt-bg-alt);
+        }
+
+.pricing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-lg);
+            align-items: start;
+        }
+
+.pricing-container { grid-template-columns: 1fr; }
+
+.pricing-card {
+            background: var(--mkt-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-sm);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+.pricing-card.featured {
+            border-color: var(--primary-500);
+            box-shadow: var(--shadow-lg);
+        }
+
+.plan-header {
+            text-align: center;
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--mkt-border);
+            margin-bottom: var(--space-lg);
+        }
+
+.plan-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--mkt-text-main);
+            margin-bottom: var(--space-sm);
+        }
+
+.plan-description {
+            font-size: 0.875rem;
+            color: var(--mkt-text-mute);
+        }
+
+.plan-price {
+            text-align: center;
+            margin-bottom: var(--space-lg);
+        }
+
+.price-amount {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--mkt-text-main);
+            line-height: 1;
+        }
+
+.price-amount .currency { font-size: 1.5rem; vertical-align: super; }
+
+.price-amount .period { font-size: 1rem; color: var(--mkt-text-mute); font-weight: 400; }
+
+.currency { font-size: 1.5rem; vertical-align: super; }
+
+.period { font-size: 1rem; color: var(--mkt-text-mute); font-weight: 400; }
+
+.price-note {
+            font-size: 0.8125rem;
+            color: var(--mkt-text-mute);
+            margin-top: var(--space-sm);
+        }
+
+.features-list {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+.feature-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            color: var(--primary-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.75rem;
+        }
+
+.feature-icon.disabled {
+            background: var(--neutral-100);
+            color: var(--neutral-500);
+        }
+
+.disabled {
+            background: var(--neutral-100);
+            color: var(--neutral-500);
+        }
+
+.cta-button {
+            display: block;
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: var(--space-lg);
+            border: 2px solid transparent;
+        }
+
+.cta-button {
+            background: var(--neutral-0);
+            color: var(--neutral-900);
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+.cta-button.secondary {
+            background: var(--neutral-0);
+            color: var(--mkt-text-main);
+            border-color: var(--mkt-border);
+        }
+
+.cta-button.primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+.secondary {
+            background: var(--neutral-0);
+            color: var(--mkt-text-main);
+            border-color: var(--mkt-border);
+        }
+
+.featured {
+            border-color: var(--primary-500);
+            box-shadow: var(--shadow-lg);
+        }
+
+.primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+section {
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--mkt-bg-alt);
+        }
+
+section {
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--mkt-bg);
+        }
+
+header {
+            background: var(--mkt-bg);
+            border-bottom: 1px solid var(--mkt-border);
+            padding: var(--space-md) var(--space-xl);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+header {
+            text-align: center;
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--mkt-border);
+            margin-bottom: var(--space-lg);
+        }
+
+header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+footer {
+            background: var(--mkt-bg-alt);
+            padding: var(--space-2xl) var(--space-xl);
+            border-top: 1px solid var(--mkt-border);
+        }
+</style>
+</head>
+<body>
+<section class="pricing-section" aria-labelledby="pricing-title">
+            <h2 id="pricing-title" class="visually-hidden">Planes y precios</h2>
+            <div class="pricing-container">
+                <!-- Starter Plan -->
+                <article class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">Starter</h3>
+                        <p class="plan-description">Para equipos pequenos que inician</p>
+                    </div>
+                    <div class="plan-price">
+                        <span class="price-amount"><span class="currency">$</span>0<span class="period">/mes</span></span>
+                        <p class="price-note">Siempre gratis</p>
+                    </div>
+                    <ul class="features-list" aria-label="Caracteristicas del plan Starter">
+                        <li><span class="feature-icon">+</span> Hasta 3 proyectos activos</li>
+                        <li><span class="feature-icon">+</span> 5 GB de almacenamiento</li>
+                        <li><span class="feature-icon">+</span> Soporte por email</li>
+                        <li><span class="feature-icon">+</span> Integraciones basicas</li>
+                        <li><span class="feature-icon disabled">-</span> Analisis avanzado</li>
+                        <li><span class="feature-icon disabled">-</span> Soporte prioritario</li>
+                    </ul>
+                    <a href="#" class="cta-button secondary">Comenzar gratis</a>
+                </article>
+
+                <!-- Professional Plan -->
+                <article class="pricing-card featured">
+                    <div class="plan-header">
+                        <h3 class="plan-name">Professional</h3>
+                        <p class="plan-description">Para equipos en crecimiento</p>
+                    </div>
+                    <div class="plan-price" data-monthly="29" data-annual="23">
+                        <span class="price-amount"><span class="currency">$</span>29<span class="period">/mes</span></span>
+                        <p class="price-note">Por usuario, facturado mensualmente</p>
+                    </div>
+                    <ul class="features-list" aria-label="Caracteristicas del plan Professional">
+                        <li><span class="feature-icon">+</span> Proyectos ilimitados</li>
+                        <li><span class="feature-icon">+</span> 100 GB de almacenamiento</li>
+                        <li><span class="feature-icon">+</span> Soporte prioritario 24/7</li>
+                        <li><span class="feature-icon">+</span> Todas las integraciones</li>
+                        <li><span class="feature-icon">+</span> Analisis avanzado</li>
+                        <li><span class="feature-icon">+</span> API access completo</li>
+                    </ul>
+                    <a href="#" class="cta-button primary">Comenzar prueba gratis</a>
+                </article>
+
+                <!-- Enterprise Plan -->
+                <article class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">Enterprise</h3>
+                        <p class="plan-description">Para organizaciones grandes</p>
+                    </div>
+                    <div class="plan-price">
+                        <span class="price-amount">Custom</span>
+                        <p class="price-note">Precios personalizados</p>
+                    </div>
+                    <ul class="features-list" aria-label="Caracteristicas del plan Enterprise">
+                        <li><span class="feature-icon">+</span> Todo en Professional</li>
+                        <li><span class="feature-icon">+</span> Almacenamiento ilimitado</li>
+                        <li><span class="feature-icon">+</span> SSO y SAML</li>
+                        <li><span class="feature-icon">+</span> SLA garantizado 99.99%</li>
+                        <li><span class="feature-icon">+</span> Manager dedicado</li>
+                        <li><span class="feature-icon">+</span> Capacitacion personalizada</li>
+                    </ul>
+                    <a href="#" class="cta-button secondary">Contactar ventas</a>
+                </article>
+            </div>
+        </section>
+</body>
+</html>

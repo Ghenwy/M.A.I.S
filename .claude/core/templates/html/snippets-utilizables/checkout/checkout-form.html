@@ -1,0 +1,267 @@
+<!--
+MAIS+ Snippet: Checkout Form
+Source: ecommerce/93-checkout-3.html
+Score: 93
+Category: checkout
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>checkout-form - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .checkout { display: grid; gap: var(--space-lg); padding: var(--space-lg) 0; }
+
+.checkout { grid-template-columns: 1fr 380px; gap: var(--space-xl); }
+
+.form-card { background: var(--color-bg); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); }
+
+.form-card__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-sm); }
+
+.payment-methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-sm); margin-bottom: var(--space-md); }
+
+.payment-method { padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all var(--transition-fast); }
+
+.payment-method--selected { border-color: var(--color-primary); background: rgba(109,190,69,0.05); }
+
+.form-group { margin-bottom: var(--space-md); }
+
+.form-label { display: block; font-weight: 500; margin-bottom: var(--space-xs); font-size: 0.9375rem; }
+
+.form-input { width: 100%; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 1rem; font-family: inherit; transition: border-color var(--transition-fast); }
+
+.form-hint { color: var(--color-text-muted); font-size: 0.8125rem; margin-top: var(--space-xs); }
+
+.form-row { display: grid; gap: var(--space-md); }
+
+.form-row--2 { grid-template-columns: repeat(2, 1fr); }
+
+.radio-group { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.radio-option { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast); }
+
+.radio-option--selected { border-color: var(--color-primary); background: rgba(109,190,69,0.05); }
+
+.radio-option__content { flex: 1; }
+
+.radio-option__title { font-weight: 500; display: flex; justify-content: space-between; }
+
+.radio-option__desc { font-size: 0.875rem; color: var(--color-text-muted); }
+
+.actions { display: flex; gap: var(--space-md); margin-top: var(--space-lg); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); font-family: inherit; font-size: 1rem; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; text-decoration: none; transition: all var(--transition-fast); border: none; }
+
+.btn--secondary { background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); }
+
+.btn--primary { background: var(--color-primary); color: #fff; width: 100%; }
+
+.btn--lg { padding: var(--space-md) var(--space-xl); }
+
+.order-summary { background: var(--color-bg); border-radius: var(--radius-lg); padding: var(--space-lg); position: sticky; top: var(--space-lg); box-shadow: var(--shadow-sm); }
+
+.order-summary__title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; margin-bottom: var(--space-md); }
+
+.order-summary__items { max-height: 200px; overflow-y: auto; margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-border); }
+
+.order-item { display: flex; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+
+.order-item__image { width: 48px; height: 48px; background: var(--color-bg-alt); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 0.625rem; color: var(--color-text-muted); flex-shrink: 0; }
+
+.order-item__info { flex: 1; min-width: 0; }
+
+.order-item__title { font-size: 0.875rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.order-item__qty { font-size: 0.75rem; color: var(--color-text-muted); }
+
+.order-item__price { font-size: 0.875rem; font-weight: 600; }
+
+.order-summary__row { display: flex; justify-content: space-between; padding: var(--space-xs) 0; font-size: 0.9375rem; }
+
+.order-summary__row--total { border-top: 1px solid var(--color-border); margin-top: var(--space-md); padding-top: var(--space-md); font-weight: 600; font-size: 1.125rem; }
+
+.security-badge { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: 0.8125rem; color: var(--color-text-muted); }
+
+header { background: var(--color-bg); border-bottom: 1px solid var(--color-border); padding: var(--space-md) 0; }
+
+footer { background: var(--color-bg); padding: var(--space-lg) 0; margin-top: var(--space-xl); text-align: center; font-size: 0.8125rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border); }
+</style>
+</head>
+<body>
+<div class="checkout">
+        <!-- Form Section -->
+        <section class="checkout__form">
+          <!-- Payment Form -->
+          <div class="form-card">
+            <h2 class="form-card__title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+              Metodo de pago
+            </h2>
+
+            <!-- Payment Methods -->
+            <div class="payment-methods" role="radiogroup" aria-label="Seleccionar metodo de pago">
+              <button class="payment-method payment-method--selected" role="radio" aria-checked="true" aria-label="Tarjeta de credito">
+                <span>Tarjeta</span>
+              </button>
+              <button class="payment-method" role="radio" aria-checked="false" aria-label="PayPal">
+                <span>PayPal</span>
+              </button>
+              <button class="payment-method" role="radio" aria-checked="false" aria-label="Apple Pay">
+                <span>Apple Pay</span>
+              </button>
+              <button class="payment-method" role="radio" aria-checked="false" aria-label="Google Pay">
+                <span>G Pay</span>
+              </button>
+            </div>
+
+            <!-- Card Form -->
+            <form novalidate>
+              <div class="form-group">
+                <label class="form-label form-label--required" for="card-number">Numero de tarjeta</label>
+                <input type="text" id="card-number" class="form-input" placeholder="1234 5678 9012 3456" autocomplete="cc-number" aria-describedby="card-hint">
+                <span id="card-hint" class="form-hint">Aceptar Visa, Mastercard, American Express</span>
+              </div>
+
+              <div class="form-row form-row--2">
+                <div class="form-group">
+                  <label class="form-label form-label--required" for="expiry">Fecha de caducidad</label>
+                  <input type="text" id="expiry" class="form-input" placeholder="MM/AA" autocomplete="cc-exp">
+                </div>
+                <div class="form-group">
+                  <label class="form-label form-label--required" for="cvv">CVV</label>
+                  <input type="text" id="cvv" class="form-input" placeholder="123" autocomplete="cc-csc" aria-describedby="cvv-hint">
+                  <span id="cvv-hint" class="form-hint">3 o 4 digitos</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label form-label--required" for="card-name">Nombre en la tarjeta</label>
+                <input type="text" id="card-name" class="form-input" placeholder="JUAN GARCIA LOPEZ" autocomplete="cc-name">
+              </div>
+            </form>
+          </div>
+
+          <!-- Billing Address -->
+          <div class="form-card" style="margin-top: var(--space-lg);">
+            <h2 class="form-card__title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              Direccion de facturacion
+            </h2>
+
+            <div class="radio-group">
+              <label class="radio-option radio-option--selected">
+                <input type="radio" name="billing" checked>
+                <div class="radio-option__content">
+                  <span class="radio-option__title">Misma que envio</span>
+                  <span class="radio-option__desc">Calle Mayor 123, 28001 Madrid</span>
+                </div>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="billing">
+                <div class="radio-option__content">
+                  <span class="radio-option__title">Direccion diferente</span>
+                  <span class="radio-option__desc">Introduce una nueva direccion</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="actions">
+            <button class="btn btn--secondary" type="button">Volver a envio</button>
+            <button class="btn btn--primary btn--lg" type="submit">Continuar a revision</button>
+          </div>
+        </section>
+
+        <!-- Order Summary -->
+        <aside class="order-summary" aria-label="Resumen del pedido">
+          <h3 class="order-summary__title">Tu pedido (3 productos)</h3>
+
+          <div class="order-summary__items">
+            <div class="order-item">
+              <div class="order-item__image">IMG</div>
+              <div class="order-item__info">
+                <p class="order-item__title">Auriculares ProSound X500</p>
+                <p class="order-item__qty">Cantidad: 1</p>
+              </div>
+              <span class="order-item__price">159,99 EUR</span>
+            </div>
+            <div class="order-item">
+              <div class="order-item__image">IMG</div>
+              <div class="order-item__info">
+                <p class="order-item__title">Altavoz AudioMax Pro</p>
+                <p class="order-item__qty">Cantidad: 2</p>
+              </div>
+              <span class="order-item__price">179,98 EUR</span>
+            </div>
+            <div class="order-item">
+              <div class="order-item__image">IMG</div>
+              <div class="order-item__info">
+                <p class="order-item__title">Funda Premium X500</p>
+                <p class="order-item__qty">Cantidad: 1</p>
+              </div>
+              <span class="order-item__price">24,99 EUR</span>
+            </div>
+          </div>
+
+          <div class="order-summary__row">
+            <span>Subtotal</span>
+            <span>404,95 EUR</span>
+          </div>
+          <div class="order-summary__row">
+            <span>Envio</span>
+            <span>Gratis</span>
+          </div>
+          <div class="order-summary__row" style="color: var(--color-success);">
+            <span>Descuento (SAVE10)</span>
+            <span>-40,50 EUR</span>
+          </div>
+          <div class="order-summary__row order-summary__row--total">
+            <span>Total</span>
+            <span>364,45 EUR</span>
+          </div>
+
+          <div class="security-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Transaccion protegida con encriptacion SSL
+          </div>
+        </aside>
+      </div>
+</body>
+</html>

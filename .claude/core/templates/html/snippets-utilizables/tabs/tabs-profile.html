@@ -1,0 +1,149 @@
+<!--
+MAIS+ Snippet: Tabs Profile
+Source: community/87-user-profile.html
+Score: 87
+Category: tabs
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tabs-profile - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .tabs {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .tabs__list {
+    display: flex;
+    gap: var(--spacing-xs);
+    background: #F5F5F5;
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+  }
+
+  .tabs__tab {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #424242;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tabs__tab:hover {
+    color: #212121;
+  }
+
+  .tabs__tab[aria-selected="true"] {
+    background: var(--mais-light);
+    box-shadow: var(--shadow-sm);
+    color: #212121;
+  }
+
+  .tabs__panel {
+    display: none;
+  }
+
+  .tabs__panel[aria-hidden="false"] {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div class="tabs__list" role="tablist" aria-label="Pestañas de perfil">
+    <button class="tabs__tab" role="tab" aria-selected="false" aria-controls="panel-publicaciones" id="tab-publicaciones">
+      Publicaciones
+    </button>
+    <button class="tabs__tab" role="tab" aria-selected="true" aria-controls="panel-respuestas" id="tab-respuestas">
+      Respuestas
+    </button>
+    <button class="tabs__tab" role="tab" aria-selected="false" aria-controls="panel-preguntas" id="tab-preguntas">
+      Preguntas
+    </button>
+    <button class="tabs__tab" role="tab" aria-selected="false" aria-controls="panel-favoritos" id="tab-favoritos">
+      Favoritos
+    </button>
+  </div>
+  <div class="tabs__panel" id="panel-publicaciones" role="tabpanel" aria-labelledby="tab-publicaciones" aria-hidden="true">
+    <p>Contenido de Publicaciones</p>
+  </div>
+  <div class="tabs__panel" id="panel-respuestas" role="tabpanel" aria-labelledby="tab-respuestas" aria-hidden="false">
+    <p>Contenido de Respuestas</p>
+  </div>
+  <div class="tabs__panel" id="panel-preguntas" role="tabpanel" aria-labelledby="tab-preguntas" aria-hidden="true">
+    <p>Contenido de Preguntas</p>
+  </div>
+  <div class="tabs__panel" id="panel-favoritos" role="tabpanel" aria-labelledby="tab-favoritos" aria-hidden="true">
+    <p>Contenido de Favoritos</p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const tabs = document.querySelectorAll('.tabs__tab');
+  const panels = document.querySelectorAll('.tabs__panel');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetId = tab.getAttribute('aria-controls');
+
+      // Update tabs
+      tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+      tab.setAttribute('aria-selected', 'true');
+
+      // Update panels
+      panels.forEach(panel => {
+        if (panel.id === targetId) {
+          panel.setAttribute('aria-hidden', 'false');
+        } else {
+          panel.setAttribute('aria-hidden', 'true');
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

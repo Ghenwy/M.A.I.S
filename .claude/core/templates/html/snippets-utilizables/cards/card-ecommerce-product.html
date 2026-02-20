@@ -1,0 +1,464 @@
+<!--
+MAIS+ Snippet: Card Ecommerce Product
+Source: ecommerce/95-product-page.html
+Score: 95
+Category: cards
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>card-ecommerce-product - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+.product-badges {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+.badge {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+.badge-new {
+            background: var(--primary-100);
+            color: var(--primary-600);
+        }
+
+.badge-sale {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+.product-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+.product-rating {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+.stars {
+            display: flex;
+            gap: 2px;
+            color: #FBBF24;
+        }
+
+.rating-count {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+.product-price {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-md);
+        }
+
+.price-current {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+.price-original {
+            font-size: 1.125rem;
+            color: var(--neutral-500);
+            text-decoration: line-through;
+        }
+
+.price-savings {
+            font-size: 0.875rem;
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+.product-description {
+            color: var(--neutral-700);
+        }
+
+.option-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+.option-label {
+            font-weight: 600;
+        }
+
+.color-options {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+.color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+.color-option.active {
+            border-color: var(--neutral-900);
+        }
+
+.active {
+            border-color: var(--primary-500);
+        }
+
+.active {
+            border-color: var(--neutral-900);
+        }
+
+.active {
+            background: var(--neutral-900);
+            color: white;
+            border-color: var(--neutral-900);
+        }
+
+.size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+.size-option {
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            background: var(--neutral-0);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+.size-option.active {
+            background: var(--neutral-900);
+            color: white;
+            border-color: var(--neutral-900);
+        }
+
+.quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+.quantity-controls {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+        }
+
+.qty-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            color: var(--neutral-700);
+        }
+
+.qty-input {
+            width: 60px;
+            text-align: center;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+.stock-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--primary-500);
+            font-weight: 500;
+        }
+
+.product-actions {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+.product-actions {
+                flex-direction: column;
+            }
+
+.btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            border: 2px solid transparent;
+        }
+
+.btn-primary {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+.btn-large {
+            padding: var(--space-lg) var(--space-2xl);
+            font-size: 1.125rem;
+        }
+
+.btn-full {
+            width: 100%;
+        }
+
+.btn-outline {
+            background: transparent;
+            color: var(--neutral-900);
+            border-color: var(--neutral-200);
+        }
+
+.features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            padding: var(--space-xl) 0;
+            border-top: 1px solid var(--neutral-200);
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+.features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+.features-grid {
+                grid-template-columns: 1fr;
+            }
+
+.feature-item {
+            text-align: center;
+            padding: var(--space-md);
+        }
+
+.feature-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto var(--space-sm);
+            color: var(--secondary-500);
+        }
+
+.feature-text {
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+        }
+
+section {
+            padding: var(--space-2xl) 0;
+        }
+
+section {
+            padding: var(--space-3xl) 0;
+            background: var(--neutral-50);
+        }
+
+header {
+            background: var(--neutral-0);
+            border-bottom: 1px solid var(--neutral-200);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+footer {
+            background: var(--neutral-900);
+            color: var(--neutral-0);
+            padding: var(--space-3xl) 0 var(--space-xl);
+        }
+
+nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+            gap: var(--space-lg);
+        }
+</style>
+</head>
+<body>
+<div class="product-info">
+                        <div class="product-badges">
+                            <span class="badge badge-new">Nuevo</span>
+                            <span class="badge badge-sale">-15%</span>
+                        </div>
+
+                        <h1 id="product-title" class="product-title">Smartphone Pro Max 15 - 256GB Negro Espacial</h1>
+
+                        <div class="product-rating">
+                            <div class="stars" aria-label="4.8 de 5 estrellas">
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            </div>
+                            <span class="rating-count">(247 valoraciones)</span>
+                        </div>
+
+                        <div class="product-price">
+                            <span class="price-current">1.099 EUR</span>
+                            <span class="price-original">1.299 EUR</span>
+                            <span class="price-savings">Ahorras 200 EUR</span>
+                        </div>
+
+                        <p class="product-description">
+                            El Smartphone Pro Max 15 redefine la experiencia movil con su pantalla Super Retina XDR de 6.7 pulgadas,
+                            chip A17 Pro y sistema de camara pro de 48MP. Resistencia al agua IP68 y hasta 29 horas de reproduccion de video.
+                        </p>
+
+                        <!-- Color Selector -->
+                        <div class="option-group">
+                            <label class="option-label">Color: <span>Negro Espacial</span></label>
+                            <div class="color-options" role="radiogroup" aria-label="Seleccionar color">
+                                <button class="color-option active" style="background: #1a1a1a;" aria-label="Negro Espacial" aria-checked="true" role="radio"></button>
+                                <button class="color-option" style="background: #F5F5F7;" aria-label="Blanco Estelar" aria-checked="false" role="radio"></button>
+                                <button class="color-option" style="background: #394867;" aria-label="Azul Titanio" aria-checked="false" role="radio"></button>
+                                <button class="color-option" style="background: #8B7355;" aria-label="Beige Natural" aria-checked="false" role="radio"></button>
+                            </div>
+                        </div>
+
+                        <!-- Storage Selector -->
+                        <div class="option-group">
+                            <label class="option-label">Almacenamiento: <span>256GB</span></label>
+                            <div class="size-options" role="radiogroup" aria-label="Seleccionar almacenamiento">
+                                <button class="size-option" aria-label="128GB" aria-checked="false" role="radio">128GB</button>
+                                <button class="size-option active" aria-label="256GB seleccionado" aria-checked="true" role="radio">256GB</button>
+                                <button class="size-option" aria-label="512GB" aria-checked="false" role="radio">512GB</button>
+                                <button class="size-option" aria-label="1TB" aria-checked="false" role="radio">1TB</button>
+                            </div>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="option-group">
+                            <label class="option-label" for="quantity">Cantidad</label>
+                            <div class="quantity-selector">
+                                <div class="quantity-controls">
+                                    <button class="qty-btn" aria-label="Reducir cantidad" type="button">-</button>
+                                    <input type="number" id="quantity" class="qty-input" value="1" min="1" max="10" aria-label="Cantidad de productos">
+                                    <button class="qty-btn" aria-label="Aumentar cantidad" type="button">+</button>
+                                </div>
+                                <span class="stock-info">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                                    En stock (23 unidades)
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="product-actions">
+                            <button class="btn btn-primary btn-large btn-full" type="button">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                                Anadir al carrito
+                            </button>
+                            <button class="btn btn-outline btn-large" type="button" aria-label="Anadir a lista de deseos">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Features -->
+                        <div class="features-grid">
+                            <div class="feature-item">
+                                <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="1" y="3" width="15" height="13"></rect>
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                </svg>
+                                <p class="feature-text">Envio gratis 24h</p>
+                            </div>
+                            <div class="feature-item">
+                                <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                                <p class="feature-text">2 anos de garantia</p>
+                            </div>
+                            <div class="feature-item">
+                                <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                                </svg>
+                                <p class="feature-text">Devolucion 30 dias</p>
+                            </div>
+                            <div class="feature-item">
+                                <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg>
+                                <p class="feature-text">Pago seguro</p>
+                            </div>
+                        </div>
+                    </div>
+</body>
+</html>

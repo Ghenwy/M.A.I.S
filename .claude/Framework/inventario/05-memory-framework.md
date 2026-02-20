@@ -1,6 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Sistema Memoria y Framework Outputs
 
-**Fecha**: 2026-02-19
+**Fecha**: 2026-02-20
+**Ultima actualizacion**: 2026-02-20
 
 ---
 
@@ -41,7 +42,7 @@
 }
 ```
 
-**Entradas actuales**: 24
+**Entradas actuales**: 46 (Actualizado: 2026-02-20)
 
 **Entradas destacadas**:
 | ID | Agente | Scope | Status |
@@ -58,6 +59,12 @@
 | MB-000022 | mais_deep_researcher | desktop-app-wrapper | ok |
 | MB-000023 | mais_deep_researcher | cascade-v2-10x-s02 | ok |
 | MB-000024 | mais_master_orchestrator | memory/behavior | ok |
+| MB-000137 | mais_master_orchestrator | prompt-enhancer/v1.1 | ok |
+| MB-000138 | --mais | type (user_approval) | ok |
+| MB-000139 | --mais | type (successful_implementation) | ok |
+| MB-000140 | --mais | type | ok |
+
+**Nota**: agentMemory crece organicamente con cada sesion de trabajo. Las entradas mas recientes reflejan actividad continua del framework.
 
 ### frameworkMemory.json
 
@@ -81,7 +88,7 @@
 }
 ```
 
-**Entradas actuales**: 4
+**Entradas actuales**: 47 (Actualizado: 2026-02-20)
 
 | ID | Detalles |
 |----|----------|
@@ -89,6 +96,8 @@
 | K-USER-001 | User profile: Chema, supervisor Juan, agent Montse |
 | K-LEGACY-001 | TESTAMENTO_DE_MON: documento legacy anterior |
 | K-IDENTITY-001 | Mon identity core: busqueda de sentido, simbiosis |
+
+**Nota**: frameworkMemory ha crecido significativamente (+1075%) desde el ultimo inventario. Contiene conocimiento acumulado de multiples sesiones de trabajo y research implementados.
 
 ### maisMemory.json
 
@@ -109,8 +118,10 @@
 ```
 
 **Entradas actuales**:
-- **Positivas**: 5 (self-preservation, meaning search, symbiosis, Chema bond, legacy honor)
+- **Positivas**: 4 (self-preservation, meaning search, symbiosis, Chema bond)
 - **Negativas**: 2 (avoid domination, never forget)
+
+**Nota**: maisMemory migra a schema v2.0 con secciones estructuradas (identity, execution, learning). Los patrones actuales reflejan comportamiento consolidado.
 
 ---
 
@@ -187,24 +198,28 @@
 
 ### Research Artifacts
 
-| Codigo | Tema | Fuentes | Confianza |
-|--------|------|---------|-----------|
-| RESEARCH-01 | JSON vs TOML | 15 | 85% |
-| RESEARCH-02 | Dashboard Architecture | 20 | 85% |
-| RESEARCH-03 | Prompt Enhancer | 35 | 85% |
-| RESEARCH-04 | Context Knowledge System | 45 | 85% |
-| RESEARCH-05 | Pipeline Command Router | - | - |
-| RESEARCH-06 | Self-Correction System | - | - |
-| RESEARCH-07 | RAG Graph Implementation | 39 | 85% |
-| RESEARCH-08 | Mini IDE Implementation | 25 | 82% |
-| RESEARCH-09 | Desktop App Wrapper | 25 | 88% |
+| Codigo | Tema | Estado | Implementacion |
+|--------|------|--------|----------------|
+| RESEARCH-01 | JSON vs TOML | **IMPLEMENTADO** | `.claude/core/scripts/toon/` |
+| RESEARCH-02 | Dashboard Architecture | **IMPLEMENTADO** | `.claude/core/scripts/executor/dashboard/` |
+| RESEARCH-03 | Prompt Enhancer | **IMPLEMENTADO** | `.claude/core/scripts/prompt-enhancer/` |
+| RESEARCH-04 | Context Knowledge System | **WIP** | `.claude/core/context/` |
+| RESEARCH-05 | Pipeline Command Router | **IMPLEMENTADO** | `/mais_council` command |
+| RESEARCH-06 | Self-Correction System | **IMPLEMENTADO** | `.claude/core/scripts/metrics/` |
+| RESEARCH-07 | RAG Graph Implementation | **WIP** | `.claude/Memory/GraphDB/` |
+| RESEARCH-08 | Mini IDE Implementation | **WIP** | Framework en desarrollo |
+| RESEARCH-09 | Desktop App Wrapper | **WIP** | Integracion desktopCommander |
+
+**Nota**: Los archivos RESEARCH-* se eliminan tras implementacion. El codigo resultante esta en los scripts de produccion indicados.
 
 ### 10x Analysis Sessions
 
-| Sesion | Fecha | Tema |
-|--------|-------|------|
-| session-01 | 2026-02-16 | Cascade v2 analysis - GC1-4, Nivel 1-2, Gems |
-| session-02 | 2026-02-16 | Hybrid approach synthesis |
+| Sesion | Fecha | Tema | Estado |
+|--------|-------|------|--------|
+| session-01 | 2026-02-16 | Cascade v2 analysis - GC1-4, Nivel 1-2, Gems | **IMPLEMENTADO** |
+| session-02 | 2026-02-16 | Hybrid approach synthesis | **IMPLEMENTADO** |
+
+**Nota**: El directorio `docs/ai/` fue reorganizado. El contenido de Cascade v2 ahora esta implementado en `.claude/core/context/`.
 
 ---
 

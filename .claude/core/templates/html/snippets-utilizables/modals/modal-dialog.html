@@ -1,0 +1,121 @@
+<!--
+MAIS+ Snippet: Modal Dialog
+Source: webapp/95-modal-dialogs.html
+Score: 95
+Category: modals
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>modal-dialog - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #1E90FF;
+    --mais-secondary: #0B0B45;
+    --mais-accent: #00D9FF;
+    --mais-dark: #0B0B45;
+    --mais-light: #F8FAFC;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: var(--space-md); opacity: 0; transition: opacity 0.2s; }
+
+.modal { background: var(--surface-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); max-width: 480px; width: 100%; max-height: 90vh; overflow: hidden; transform: scale(0.95); transition: transform 0.2s; }
+
+.modal { transform: scale(1); }
+
+.modal-sm { max-width: 360px; }
+
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+
+.modal-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; }
+
+.modal-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: var(--color-muted); cursor: pointer; border-radius: var(--radius-sm); font-size: 1.5rem; }
+
+.modal-body { padding: var(--space-lg); overflow-y: auto; max-height: 60vh; }
+
+.modal-text-center { text-align: center; }
+
+.modal-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-lg); font-size: 1.75rem; }
+
+.modal-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+
+.danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+
+.modal-footer { display: flex; justify-content: flex-end; gap: var(--space-sm); padding: var(--space-lg); border-top: 1px solid var(--color-border); background: var(--surface-elevated); }
+
+.modal-footer { flex-direction: column; }
+
+.modal-footer .btn { width: 100%; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+
+.btn { width: 100%; }
+
+.btn-secondary { background: var(--surface-elevated); color: var(--color-fg); border: 1px solid var(--color-border); }
+
+.btn-danger { background: var(--color-danger); color: white; }
+
+section { margin-bottom: var(--space-2xl); }
+
+header { background: var(--surface-card); border-bottom: 1px solid var(--color-border); padding: var(--space-lg) var(--space-2xl); display: flex; align-items: center; justify-content: space-between; }
+
+header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+
+footer { display: flex; justify-content: flex-end; gap: var(--space-sm); padding: var(--space-lg); border-top: 1px solid var(--color-border); background: var(--surface-elevated); }
+
+footer { flex-direction: column; }
+
+footer .btn { width: 100%; }
+
+main { padding: var(--space-2xl); max-width: 1000px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div class="modal-overlay" id="modalDelete" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteTitle">Confirmar eliminacion</h3>
+        <button class="modal-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body modal-text-center">
+        <div class="modal-icon danger">&#9888;</div>
+        <p>Estas seguro de que deseas eliminar este elemento?</p>
+        <p style="color: var(--color-muted); font-size: 0.875rem;">Esta accion no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary modal-cancel">Cancelar</button>
+        <button class="btn btn-danger" id="confirmDelete">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -51,8 +51,9 @@ const CONFIG = {
         }
     },
     // FIFO Compaction Settings
-    maxEntries: 100,           // Sweet spot: entries before compaction triggers
+    maxEntries: 50,            // Reduced from 100 - FIFO trigger threshold
     compactRatio: 0.75,        // Compact 75% of oldest entries
+    maxAgeDays: 30,            // NEW: Time-based compaction (entries older than 30 days)
     defaultLastN: 100,
     // Analysis Settings
     minAnalysisConfidence: 0.7, // Minimum confidence for batch writes
@@ -510,6 +511,42 @@ function generateFrameworkSummary(entries) {
 }
 
 /**
+ * Check if time-based compaction needed
+ * Compacts entries older than maxAgeDays
+ *
+ * @param {object} memory - Framework memory object
+ * @param {object} config - Configuration object
+ * @returns {object} - { compacted: boolean, toCompact: array, reason: string }
+ */
+function checkTimeBasedCompaction(memory, config) {
+    if (!CONFIG.maxAgeDays) return { compacted: false };
+
+    const entries = memory.knowledge_base.entries;
+    if (entries.length < CONFIG.maxEntries * 0.5) return { compacted: false };
+
+    // Calculate cutoff time (maxAgeDays ago)
+    const cutoffTime = new Date(Date.now() - CONFIG.maxAgeDays * 24 * 60 * 60 * 1000);
+
+    // Find entries older than cutoff
+    const oldEntries = entries.filter(e => {
+        if (!e.timestamp) return false;
+        const entryTime = new Date(e.timestamp);
+        return entryTime < cutoffTime;
+    });
+
+    // Only compact if we have enough old entries (>= compactRatio)
+    if (oldEntries.length < entries.length * CONFIG.compactRatio) {
+        return { compacted: false };
+    }
+
+    return {
+        compacted: true,
+        toCompact: oldEntries,
+        reason: 'time_based'
+    };
+}
+
+/**
  * Compact oldest frameworkMemory entries and move to LT archive
  * - ST (frameworkMemory.json): ONLY K-XXXXXX entries (max 100)
  * - LT (frameworkMemoryLD.json): ONLY CMPCT-K-XXXXXX batches (detailed summary)
@@ -778,10 +815,18 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
 
     memory.knowledge_base.entries.push(entry);
 
-    // Check if FIFO compaction needed
+    // Check if FIFO compaction needed (count-based OR time-based)
     let compactResult = null;
     if (memory.knowledge_base.entries.length >= CONFIG.maxEntries) {
+        // Count-based FIFO trigger
         compactResult = compactFrameworkMemory(root, memory, config);
+    } else {
+        // Time-based FIFO trigger
+        const timeCheck = checkTimeBasedCompaction(memory, config);
+        if (timeCheck.compacted) {
+            console.log('INFO: Time-based compaction triggered (' + timeCheck.reason + ')');
+            compactResult = compactFrameworkMemory(root, memory, config);
+        }
     }
 
     // Update top-level fields

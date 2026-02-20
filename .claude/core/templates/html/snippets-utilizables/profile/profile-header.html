@@ -1,0 +1,158 @@
+<!--
+MAIS+ Snippet: Profile Header
+Source: community/87-user-profile.html
+Score: 87
+Category: profile
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>profile-header - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .profile-header {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--secondary-500) 100%);
+            padding: var(--space-3xl) var(--space-lg) var(--space-xl);
+        }
+
+.profile-header__container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: var(--space-xl);
+            align-items: end;
+        }
+
+.profile-header__container { grid-template-columns: 1fr; text-align: center; }
+
+.profile-header__avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--neutral-0);
+            border: 4px solid var(--neutral-0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-500);
+            box-shadow: var(--shadow-lg);
+        }
+
+.profile-header__avatar { margin: 0 auto; }
+
+.profile-header__info { color: var(--neutral-0); }
+
+.profile-header__name { font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-xs); }
+
+.profile-header__handle { font-size: var(--text-lg); opacity: 0.9; margin-bottom: var(--space-md); }
+
+.profile-header__meta { display: flex; gap: var(--space-lg); flex-wrap: wrap; font-size: var(--text-sm); }
+
+.profile-header__meta { justify-content: center; }
+
+.profile-header__meta-item { display: flex; align-items: center; gap: var(--space-xs); opacity: 0.9; }
+
+.profile-header__actions { justify-content: center; }
+
+.profile-header__actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: none; border-radius: var(--radius-md); font-size: var(--text-base); font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+
+.btn-secondary { background: transparent; color: var(--mkt-link); border: 2px solid var(--mkt-link); }
+
+.btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+
+header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); position: sticky; top: 0; z-index: 100; }
+
+header {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--secondary-500) 100%);
+            padding: var(--space-3xl) var(--space-lg) var(--space-xl);
+        }
+
+header { display: flex; gap: var(--space-md); margin-bottom: var(--space-sm); }
+
+footer { background: var(--neutral-900); color: var(--neutral-50); padding: var(--space-2xl) var(--space-lg); }
+
+nav { display: flex; gap: var(--space-lg); }
+
+main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: var(--space-xl) var(--space-lg);
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: var(--space-xl);
+        }
+
+main { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+<section class="profile-header" role="banner" aria-label="Perfil de usuario">
+        <div class="profile-header__container">
+            <div class="profile-header__avatar" aria-hidden="true">ML</div>
+            <div class="profile-header__info">
+                <h1 class="profile-header__name">Maria Lopez</h1>
+                <p class="profile-header__handle">@marialopez - Senior Full Stack Developer</p>
+                <div class="profile-header__meta">
+                    <span class="profile-header__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        Madrid, Espana
+                    </span>
+                    <span class="profile-header__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                        Miembro desde Enero 2023
+                    </span>
+                    <span class="profile-header__meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        Activa hace 2 horas
+                    </span>
+                </div>
+            </div>
+            <div class="profile-header__actions">
+                <button class="btn btn-secondary" style="border-color: white; color: white;">Seguir</button>
+                <button class="btn btn-primary">Mensaje</button>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

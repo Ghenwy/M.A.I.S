@@ -1,0 +1,117 @@
+<!--
+MAIS+ Snippet: Review Card
+Source: ecommerce/89-product-reviews.html
+Score: 89
+Category: reviews
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>review-card - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .review-card { background: var(--neutral-0); border: 1px solid var(--neutral-200); border-radius: var(--radius-lg); padding: var(--space-lg); }
+
+.review-header { display: flex; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md); }
+
+.reviewer-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--secondary-100); color: var(--secondary-500); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+
+.reviewer-info { flex: 1; }
+
+.reviewer-name { font-weight: 600; }
+
+.reviewer-badge { display: inline-flex; align-items: center; gap: var(--space-xs); padding: 2px 8px; background: var(--primary-100); color: var(--primary-600); font-size: 0.625rem; font-weight: 600; text-transform: uppercase; border-radius: var(--radius-sm); margin-left: var(--space-sm); }
+
+.review-date { font-size: 0.875rem; color: var(--neutral-500); }
+
+.review-rating { color: #FBBF24; font-size: 0.875rem; }
+
+.review-title { font-weight: 600; margin-bottom: var(--space-sm); }
+
+.review-text { color: var(--neutral-700); margin-bottom: var(--space-md); line-height: 1.7; }
+
+.review-photos { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); }
+
+.review-photo { width: 80px; height: 80px; border-radius: var(--radius-md); background: var(--neutral-100); cursor: pointer; object-fit: cover; }
+
+.review-actions { display: flex; align-items: center; gap: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--neutral-200); }
+
+.helpful-btn { display: inline-flex; align-items: center; gap: var(--space-xs); background: none; border: 1px solid var(--neutral-200); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; color: var(--neutral-700); transition: all 0.2s; }
+
+.report-btn { background: none; border: none; color: var(--neutral-500); font-size: 0.75rem; cursor: pointer; }
+
+header { background: var(--neutral-0); border-bottom: 1px solid var(--neutral-200); position: sticky; top: 0; z-index: 100; }
+
+header { display: flex; gap: var(--space-xl); padding: var(--space-2xl) 0; background: var(--neutral-0); border-bottom: 1px solid var(--neutral-200); margin-bottom: var(--space-xl); }
+
+header { display: flex; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md); }
+
+header { flex-direction: column; align-items: center; text-align: center; }
+
+footer { background: var(--neutral-900); color: var(--neutral-0); padding: var(--space-xl) 0; margin-top: var(--space-3xl); }
+
+nav { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) var(--space-lg); }
+</style>
+</head>
+<body>
+<article class="review-card" role="listitem">
+                    <div class="review-header">
+                        <div class="reviewer-avatar">MG</div>
+                        <div class="reviewer-info">
+                            <p class="reviewer-name">Maria Garcia <span class="reviewer-badge">Compra verificada</span></p>
+                            <p class="review-date">12 Feb 2026</p>
+                            <p class="review-rating" aria-label="5 de 5 estrellas">*****</p>
+                        </div>
+                    </div>
+                    <h3 class="review-title">Increible telefono, merece la pena cada euro</h3>
+                    <p class="review-text">Despues de usarlo durante 2 semanas, puedo decir que es el mejor smartphone que he tenido. La camara es espectacular, especialmente en condiciones de poca luz. La bateria me dura tranquilamente todo el dia con uso intensivo. El tamano es perfecto para mi, no demasiado grande pero con pantalla suficiente para ver contenido. El unico pero es que tendras que comprar el cargador por separado, pero entiendo que es por temas medioambientales.</p>
+                    <div class="review-photos">
+                        <img class="review-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect fill='%23333' x='20' y='10' width='40' height='60' rx='4'/%3E%3C/svg%3E" alt="Foto de valoracion 1">
+                        <img class="review-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect fill='%23444' x='25' y='15' width='30' height='50' rx='3'/%3E%3C/svg%3E" alt="Foto de valoracion 2">
+                    </div>
+                    <div class="review-actions">
+                        <button class="helpful-btn" type="button" aria-pressed="false">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                            Util (47)
+                        </button>
+                        <button class="report-btn" type="button">Reportar</button>
+                    </div>
+                </article>
+</body>
+</html>

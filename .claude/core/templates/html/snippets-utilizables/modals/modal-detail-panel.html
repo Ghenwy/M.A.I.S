@@ -1,0 +1,106 @@
+<!--
+MAIS+ Snippet: Modal Detail Panel
+Source: dashboards/96-product-analytics-2.html
+Score: 96
+Category: modals
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>modal-detail-panel - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #1E90FF;
+    --mais-secondary: #0B0B45;
+    --mais-accent: #00D9FF;
+    --mais-dark: #0B0B45;
+    --mais-light: #F8FAFC;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .detail-panel {
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    min-height: 200px;
+  }
+
+  .detail-header {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid #E8E8E8;
+  }
+
+  .detail-panel p {
+    font-size: 0.875rem;
+    color: #757575;
+    line-height: 1.6;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .detail-panel strong {
+    color: var(--mais-dark);
+    font-weight: 600;
+  }
+
+  #detail-content {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: #F8FAFC;
+    border-radius: var(--radius-md);
+  }
+
+  #detail-content:not([hidden]) {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="detail-panel" id="detail-panel">
+                    <div class="detail-header">Detalle de Metrica</div>
+                    <p>Selecciona una barra del grafico para ver el detalle.</p>
+                    <div id="detail-content" hidden>
+                        <p><strong>Semana:</strong> <span id="detail-week"></span></p>
+                        <p><strong>Engagement:</strong> <span id="detail-value"></span></p>
+                        <p><strong>Usuarios:</strong> <span id="detail-users"></span></p>
+                    </div>
+</body>
+</html>

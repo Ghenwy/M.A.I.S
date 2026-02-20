@@ -1,0 +1,108 @@
+<!--
+MAIS+ Snippet: Faq Categorized
+Source: corporate/95-faq.html
+Score: 95
+Category: faq
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>faq-categorized - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .faq-section { padding: var(--space-2xl) 0; }
+
+.container { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+.faq-category-title { margin-bottom: var(--space-xl); padding-bottom: var(--space-md); border-bottom: 2px solid var(--primary-500); }
+
+.faq-list { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.faq-item { background-color: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); overflow: hidden; }
+
+.faq-question { width: 100%; padding: var(--space-lg); background: none; border: none; font-family: var(--font-body); font-size: var(--text-base); font-weight: 500; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); }
+
+.faq-answer { display: none; padding: 0 var(--space-lg) var(--space-lg); color: var(--mkt-text-soft); line-height: 1.7; }
+
+.faq-answer { display: block; }
+
+section { padding: var(--space-2xl) 0; }
+
+header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background-color: var(--neutral-0); border-bottom: 1px solid var(--mkt-border); }
+
+footer { background-color: var(--neutral-900); color: var(--neutral-0); padding: var(--space-3xl) 0 var(--space-xl); }
+</style>
+</head>
+<body>
+<section class="faq-section" aria-labelledby="general-title">
+            <div class="container">
+                <h2 id="general-title" class="faq-category-title">General</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question" aria-expanded="false">
+                            <span>Cuanto cuesta desarrollar un proyecto a medida?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>El coste varia segun la complejidad y alcance del proyecto. Proyectos pequenos pueden empezar desde 15.000 EUR, mientras que plataformas empresariales pueden requerir inversiones de 100.000 EUR o mas. Ofrecemos presupuestos gratuitos y detallados tras una reunion de descubrimiento.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" aria-expanded="false">
+                            <span>Cuanto tiempo tarda un proyecto tipico?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>Los plazos dependen del alcance: un MVP puede estar listo en 8-12 semanas, una aplicacion completa en 4-6 meses, y sistemas empresariales complejos en 6-12 meses. Trabajamos con sprints de 2 semanas para que veas progreso constante.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" aria-expanded="false">
+                            <span>Ofrecen mantenimiento post-lanzamiento?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>Si, ofrecemos planes de mantenimiento que incluyen correccion de errores, actualizaciones de seguridad, pequeñas mejoras y soporte tecnico. Recomendamos un minimo de 6 meses de soporte post-lanzamiento para garantizar la estabilidad del producto.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+</body>
+</html>

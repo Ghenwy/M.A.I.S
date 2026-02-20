@@ -1,182 +1,235 @@
 <!--
-  SNIPPET: Card Article
-  CATEGORY: cards
-  SIGNATURE: Blog/article card with image, category, date, excerpt
-
-  USAGE: Blog grids, article listings
+MAIS+ Snippet: Card Article
+Source: blog/90-article-grid.html
+Score: 90
+Category: cards
+Domain: marketing
+Generated: 2026-02-20
 -->
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Card Article Snippet</title>
+<title>card-article - MAIS+ Snippet</title>
 <style>
-/* MAIS+ Marketing Tokens */
-:root {
-  --primary-500: #6DBE45;
-  --neutral-0: #FFFFFF;
-  --neutral-100: #F5F5F5;
-  --neutral-200: #E8E8E8;
-  --neutral-600: #757575;
-  --neutral-900: #212121;
-  --mkt-cta: #6DBE45;
-  --mkt-surface: #FFFFFF;
-  --mkt-text-mute: #757575;
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --radius-sm: 0.25rem;
-  --radius-lg: 1rem;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .article-card {
+    background: var(--mkt-surface);
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all 0.3s;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'DM Sans', system-ui, sans-serif; padding: 2rem; background: #FAFAFA; }
-:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
-
-/* Article Card */
-.article-card {
-  background: var(--mkt-surface);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s, box-shadow 0.2s;
-  max-width: 380px;
+.article-card.featured {
+    grid-column: span 2;
 }
 
-.article-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+.article-card.featured { grid-column: span 1; }
+
+.featured {
+    grid-column: span 2;
 }
 
-/* Article Image */
-.article-image {
-  height: 180px;
-  background: linear-gradient(135deg, var(--neutral-100) 0%, var(--neutral-200) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+.featured { grid-column: span 1; }
+
+.featured .card-image { aspect-ratio: 21/9; }
+
+.featured .card-title { font-size: var(--text-2xl); }
+
+.featured .card-title { font-size: var(--text-lg); }
+
+.card-image {
+    aspect-ratio: 16/9;
+    background: var(--secondary-100);
+    position: relative;
+    overflow: hidden;
 }
 
-.article-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.card-image { aspect-ratio: 21/9; }
+
+.card-category {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
 }
 
-/* Article Content */
-.article-content {
-  padding: var(--space-lg);
+.card-content { padding: var(--space-lg); }
+
+.card-meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+    margin-bottom: var(--space-sm);
 }
 
-.article-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-sm);
-  font-size: var(--text-xs);
-  color: var(--mkt-text-mute);
+.card-title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-sm);
 }
 
-.article-category {
-  color: var(--mkt-cta);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.card-title { font-size: var(--text-2xl); }
+
+.card-title { font-size: var(--text-lg); }
+
+.card-excerpt {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-md);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.article-title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  margin-bottom: var(--space-sm);
-  color: var(--neutral-900);
-  line-height: 1.3;
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--mkt-border);
 }
 
-.article-title a {
-  color: inherit;
-  text-decoration: none;
+.card-author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
 }
 
-.article-title a:hover {
-  color: var(--mkt-cta);
+.author-avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--primary-700);
 }
 
-.article-excerpt {
-  font-size: var(--text-sm);
-  color: var(--mkt-text-mute);
-  line-height: 1.6;
-  margin-bottom: var(--space-md);
+.author-name { font-size: var(--text-sm); font-weight: 500; }
+
+.read-time { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md);
 }
 
-/* Article Footer */
-.article-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+section {
+    background: var(--neutral-900);
+    padding: var(--space-3xl) var(--space-lg);
+    text-align: center;
 }
 
-.article-author {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+section { flex-direction: column; align-items: stretch; }
+
+header {
+    background: var(--mkt-bg);
+    border-bottom: 1px solid var(--mkt-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
-.author-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--neutral-200);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--mkt-text-mute);
+footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--mkt-border);
 }
 
-.author-name {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--neutral-900);
+footer {
+    background: var(--neutral-900);
+    border-top: 1px solid var(--neutral-800);
+    color: var(--neutral-500);
+    padding: var(--space-xl) var(--space-lg);
+    text-align: center;
 }
 
-.article-read-time {
-  font-size: var(--text-xs);
-  color: var(--mkt-text-mute);
+nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
+
+nav { flex-direction: column; gap: var(--space-md); }
 </style>
 </head>
 <body>
-
-<article class="article-card">
-  <div class="article-image">
-    <img src="https://via.placeholder.com/380x180" alt="" loading="lazy">
-  </div>
-  <div class="article-content">
-    <div class="article-meta">
-      <span class="article-category">Desarrollo</span>
-      <time datetime="2025-02-18">18 Feb 2025</time>
-    </div>
-    <h3 class="article-title"><a href="#">Como construir APIs REST escalables con Node.js</a></h3>
-    <p class="article-excerpt">Una guia completa sobre las mejores practicas para disenar y construir APIs que escalan.</p>
-    <div class="article-footer">
-      <div class="article-author">
-        <div class="author-avatar">AR</div>
-        <span class="author-name">Alex Rivera</span>
-      </div>
-      <span class="article-read-time">8 min lectura</span>
-    </div>
-  </div>
-</article>
-
+<article class="article-card featured">
+                <div class="card-image">
+                    <img src="https://placehold.co/800x350/0E76BC/FFFFFF?text=Featured+Article" alt="Ilustracion del articulo destacado sobre arquitectura de microservicios" loading="lazy">
+                    <span class="card-category">Destacado</span>
+                </div>
+                <div class="card-content">
+                    <div class="card-meta">
+                        <span>Arquitectura</span>
+                        <span>15 febrero 2026</span>
+                    </div>
+                    <h2 class="card-title"><a href="#">Guia completa de arquitectura de microservicios en 2026</a></h2>
+                    <p class="card-excerpt">Descubre como disenar, implementar y mantener sistemas distribuidos escalables siguiendo las mejores practicas de la industria actual.</p>
+                    <div class="card-footer">
+                        <div class="card-author">
+                            <span class="author-avatar-sm">CM</span>
+                            <span class="author-name">Carlos Martinez</span>
+                        </div>
+                        <span class="read-time">12 min</span>
+                    </div>
+                </div>
+            </article>
 </body>
 </html>

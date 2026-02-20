@@ -1,0 +1,110 @@
+<!--
+MAIS+ Snippet: Card Case Study
+Source: corporate/92-case-studies.html
+Score: 92
+Category: cards
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>card-case-study - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .case-card { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3xl); align-items: center; margin-bottom: var(--space-4xl); padding: var(--space-2xl); background-color: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-xl); }
+
+.case-card { grid-template-columns: 1fr; }
+
+.case-image { aspect-ratio: 4/3; background: linear-gradient(135deg, var(--secondary-100), var(--primary-100)); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: var(--mkt-text-mute); }
+
+.case-client { display: inline-block; padding: var(--space-xs) var(--space-md); background-color: var(--primary-100); color: var(--primary-700); font-size: var(--text-sm); border-radius: var(--radius-full); margin-bottom: var(--space-md); }
+
+.case-desc { color: var(--mkt-text-soft); margin-bottom: var(--space-lg); }
+
+.case-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); margin-bottom: var(--space-lg); }
+
+.case-stats { grid-template-columns: 1fr; }
+
+.stat-item { text-align: center; padding: var(--space-md); background-color: var(--mkt-bg-alt); border-radius: var(--radius-md); }
+
+.stat-number { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; color: var(--mkt-cta); }
+
+.stat-label { font-size: var(--text-xs); color: var(--mkt-text-mute); }
+
+.case-tags { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+
+.case-tag { padding: var(--space-xs) var(--space-sm); background-color: var(--secondary-100); color: var(--secondary-500); font-size: var(--text-xs); border-radius: var(--radius-sm); }
+
+header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background-color: var(--neutral-0); border-bottom: 1px solid var(--mkt-border); }
+
+header { text-align: center; max-width: 640px; margin: 0 auto var(--space-3xl); }
+
+footer { background-color: var(--neutral-900); color: var(--neutral-0); padding: var(--space-3xl) 0 var(--space-xl); }
+</style>
+</head>
+<body>
+<article class="case-card">
+                    <div class="case-image" role="img" aria-label="LogiTransport Platform">LogiTransport</div>
+                    <div class="case-content">
+                        <span class="case-client">Logistica</span>
+                        <h3>Plataforma de gestion logistica</h3>
+                        <p class="case-desc">Desarrollamos un sistema integral de gestion de flotas y rutas que redujo los costes operativos en un 35% y mejoro los tiempos de entrega.</p>
+                        <div class="case-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">-35%</div>
+                                <div class="stat-label">Costes operativos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">+40%</div>
+                                <div class="stat-label">Eficiencia</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">6 meses</div>
+                                <div class="stat-label">Time to market</div>
+                            </div>
+                        </div>
+                        <div class="case-tags">
+                            <span class="case-tag">React</span>
+                            <span class="case-tag">Node.js</span>
+                            <span class="case-tag">PostgreSQL</span>
+                            <span class="case-tag">Google Maps API</span>
+                        </div>
+                    </div>
+                </article>
+</body>
+</html>

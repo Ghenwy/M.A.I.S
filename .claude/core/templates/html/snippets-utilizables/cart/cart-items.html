@@ -1,0 +1,520 @@
+<!--
+MAIS+ Snippet: Cart Items
+Source: ecommerce/85-shopping-cart-3.html
+Score: 85
+Category: cart
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cart-items - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .cart {
+    display: grid;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xl) 0;
+  }
+
+  @media (min-width: 1024px) {
+    .cart {
+      grid-template-columns: 1fr 380px;
+      gap: var(--spacing-2xl);
+    }
+  }
+
+  .cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .cart-item {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 768px) {
+    .cart-item {
+      grid-template-columns: 120px 1fr auto auto;
+    }
+  }
+
+  .cart-item__image {
+    aspect-ratio: 1;
+    background: #F5F5F5;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .cart-item__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-item__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .cart-item__brand {
+    font-size: 0.75rem;
+    color: #757575;
+    text-transform: uppercase;
+  }
+
+  .cart-item__title {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .cart-item__variant {
+    font-size: 0.8125rem;
+    color: #757575;
+  }
+
+  .cart-item__stock {
+    font-size: 0.8125rem;
+    color: var(--mais-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  .cart-item__stock--low {
+    color: #F59E0B;
+  }
+
+  .quantity {
+    display: inline-flex;
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    align-items: center;
+  }
+
+  .quantity__btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    color: #757575;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+  }
+
+  .quantity__btn:hover {
+    color: var(--mais-primary);
+  }
+
+  .quantity__input {
+    width: 48px;
+    height: 32px;
+    border: none;
+    border-left: 1px solid #E8E8E8;
+    border-right: 1px solid #E8E8E8;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-family: inherit;
+    -moz-appearance: textfield;
+  }
+
+  .quantity__input::-webkit-outer-spin-button,
+  .quantity__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .cart-item__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--spacing-xs);
+    min-width: 100px;
+  }
+
+  .cart-item__price-current {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--mais-dark);
+  }
+
+  .cart-item__price-old {
+    font-size: 0.875rem;
+    color: #757575;
+    text-decoration: line-through;
+  }
+
+  .cart-item__remove {
+    padding: var(--spacing-xs);
+    background: transparent;
+    border: none;
+    color: #757575;
+    cursor: pointer;
+    font-size: 0.875rem;
+    align-self: flex-start;
+    text-decoration: underline;
+  }
+
+  .cart-item__remove:hover {
+    color: #E53E3E;
+  }
+
+  .cart-summary {
+    background: #F8FAFC;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    position: sticky;
+    top: 80px;
+    height: fit-content;
+  }
+
+  .cart-summary__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .cart-summary__savings {
+    background: rgba(109, 190, 69, 0.1);
+    color: var(--mais-primary);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .cart-summary__row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--spacing-sm) 0;
+    font-size: 0.9375rem;
+  }
+
+  .cart-summary__row--discount {
+    color: var(--mais-primary);
+  }
+
+  .cart-summary__row--total {
+    border-top: 1px solid #E8E8E8;
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+
+  .coupon {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .coupon__label {
+    font-weight: 500;
+    margin-bottom: var(--spacing-sm);
+    display: block;
+  }
+
+  .coupon__input-group {
+    display: flex;
+    gap: var(--spacing-sm);
+  }
+
+  .coupon__input {
+    flex: 1;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+  }
+
+  .coupon__btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--mais-dark);
+    border: 1px solid var(--mais-dark);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--mais-light);
+    transition: all 0.2s;
+  }
+
+  .coupon__btn:hover {
+    background: #424242;
+  }
+
+  .coupon__applied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(109, 190, 69, 0.1);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    margin-top: var(--spacing-sm);
+  }
+
+  .coupon__applied-code {
+    font-weight: 600;
+    color: var(--mais-primary);
+  }
+
+  .coupon__applied-remove {
+    background: transparent;
+    border: none;
+    color: #757575;
+    cursor: pointer;
+  }
+
+  .cart-summary__cta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn--primary {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    border: none;
+    width: 100%;
+  }
+
+  .btn--primary:hover {
+    background: #5DA539;
+  }
+
+  .btn--lg {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: 1.125rem;
+  }
+
+  .btn--outline {
+    background: transparent;
+    color: var(--mais-dark);
+    border: 2px solid #E8E8E8;
+  }
+
+  .btn--outline:hover {
+    border-color: var(--mais-dark);
+  }
+
+  .cart-trust {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid #E8E8E8;
+  }
+
+  .cart-trust__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 0.8125rem;
+    color: #757575;
+  }
+
+  @media (max-width: 640px) {
+    .cart-trust {
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="cart">
+        <!-- Cart Items -->
+        <section class="cart-items" aria-label="Productos en el carrito">
+          <!-- Item 1 -->
+          <article class="cart-item">
+            <div class="cart-item__image">
+              <img src="https://placehold.co/120x120/E8F5E0/212121?text=X500" alt="Auriculares ProSound X500">
+            </div>
+            <div class="cart-item__info">
+              <span class="cart-item__brand">ProSound</span>
+              <a href="#" class="cart-item__title">Auriculares Inalambricos ProSound X500</a>
+              <span class="cart-item__variant">Color: Negro</span>
+              <span class="cart-item__stock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> En stock</span>
+            </div>
+            <div class="quantity" role="group" aria-label="Cantidad">
+              <button class="quantity__btn" aria-label="Reducir cantidad">-</button>
+              <input type="number" class="quantity__input" value="1" min="1" max="5" aria-label="Cantidad">
+              <button class="quantity__btn" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div class="cart-item__price">
+              <span class="cart-item__price-current">159,99 EUR</span>
+              <span class="cart-item__price-old">199,99 EUR</span>
+              <button class="cart-item__remove" aria-label="Eliminar producto">Eliminar</button>
+            </div>
+          </article>
+
+          <!-- Item 2 -->
+          <article class="cart-item">
+            <div class="cart-item__image">
+              <img src="https://placehold.co/120x120/E6F3FA/212121?text=AudioMax" alt="Altavoz AudioMax Pro">
+            </div>
+            <div class="cart-item__info">
+              <span class="cart-item__brand">AudioMax</span>
+              <a href="#" class="cart-item__title">Altavoz Bluetooth Portable AudioMax Pro</a>
+              <span class="cart-item__variant">Color: Gris</span>
+              <span class="cart-item__stock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> En stock</span>
+            </div>
+            <div class="quantity" role="group" aria-label="Cantidad">
+              <button class="quantity__btn" aria-label="Reducir cantidad">-</button>
+              <input type="number" class="quantity__input" value="2" min="1" max="10" aria-label="Cantidad">
+              <button class="quantity__btn" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div class="cart-item__price">
+              <span class="cart-item__price-current">179,98 EUR</span>
+              <span style="font-size: 0.8125rem; color: var(--color-text-muted);">89,99 EUR x 2</span>
+              <button class="cart-item__remove" aria-label="Eliminar producto">Eliminar</button>
+            </div>
+          </article>
+
+          <!-- Item 3 -->
+          <article class="cart-item">
+            <div class="cart-item__image">
+              <img src="https://placehold.co/120x120/F4FBEE/212121?text=Funda" alt="Funda Premium X500">
+            </div>
+            <div class="cart-item__info">
+              <span class="cart-item__brand">ProSound</span>
+              <a href="#" class="cart-item__title">Funda Premium para ProSound X500</a>
+              <span class="cart-item__variant">Color: Negro</span>
+              <span class="cart-item__stock cart-item__stock--low"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg> Quedan 3</span>
+            </div>
+            <div class="quantity" role="group" aria-label="Cantidad">
+              <button class="quantity__btn" aria-label="Reducir cantidad">-</button>
+              <input type="number" class="quantity__input" value="1" min="1" max="3" aria-label="Cantidad">
+              <button class="quantity__btn" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div class="cart-item__price">
+              <span class="cart-item__price-current">24,99 EUR</span>
+              <button class="cart-item__remove" aria-label="Eliminar producto">Eliminar</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Cart Summary -->
+        <aside class="cart-summary" aria-label="Resumen del pedido">
+          <h2 class="cart-summary__title">Resumen del pedido</h2>
+
+          <div class="cart-summary__savings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+            Estás ahorrando 40,00 EUR en esta compra
+          </div>
+
+          <div class="cart-summary__row">
+            <span>Subtotal (4 productos)</span>
+            <span>404,95 EUR</span>
+          </div>
+          <div class="cart-summary__row">
+            <span>Envio estandar</span>
+            <span>Gratis</span>
+          </div>
+          <div class="cart-summary__row cart-summary__row--discount">
+            <span>Descuento (SAVE10)</span>
+            <span>-40,50 EUR</span>
+          </div>
+          <div class="cart-summary__row cart-summary__row--total">
+            <span>Total</span>
+            <span>364,45 EUR</span>
+          </div>
+
+          <!-- Coupon -->
+          <div class="coupon">
+            <label class="coupon__label" for="coupon">Codigo promocional</label>
+            <div class="coupon__input-group">
+              <input type="text" id="coupon" class="coupon__input" placeholder="Introduce tu codigo" aria-describedby="coupon-hint">
+              <button class="coupon__btn" type="button">Aplicar</button>
+            </div>
+            <div class="coupon__applied">
+              <span class="coupon__applied-code">SAVE10 aplicado</span>
+              <button class="coupon__applied-remove" aria-label="Eliminar codigo promocional">X</button>
+            </div>
+          </div>
+
+          <div class="cart-summary__cta">
+            <a href="#" class="btn btn--primary btn--lg">Proceder al pago</a>
+            <button class="btn btn--outline" type="button">Calcular envio</button>
+          </div>
+
+          <div class="cart-trust">
+            <div class="cart-trust__item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Pago seguro
+            </div>
+            <div class="cart-trust__item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              Devolucion gratis
+            </div>
+          </div>
+        </aside>
+      </div>
+</body>
+</html>

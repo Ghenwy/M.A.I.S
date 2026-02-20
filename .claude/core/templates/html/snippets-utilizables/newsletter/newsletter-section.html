@@ -1,0 +1,228 @@
+<!--
+MAIS+ Snippet: Newsletter Section
+Source: General pattern
+Score: 88
+Category: newsletter
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>newsletter-section - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: 0;
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .newsletter-section {
+    background: linear-gradient(135deg, #E6F8E6 0%, #E6F3FA 100%);
+    padding: var(--spacing-2xl) var(--spacing-xl);
+    border-radius: var(--radius-lg);
+  }
+
+  .newsletter-content {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .newsletter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: #6DBE45;
+    color: white;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .newsletter-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+    color: var(--mais-dark);
+  }
+
+  .newsletter-description {
+    font-size: 1rem;
+    color: #424242;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .newsletter-form {
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-direction: column;
+  }
+
+  .newsletter-input-group {
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-direction: column;
+  }
+
+  .newsletter-input {
+    flex: 1;
+    padding: var(--spacing-md);
+    border: 2px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .newsletter-input:focus {
+    outline: none;
+    border-color: var(--mais-secondary);
+  }
+
+  .newsletter-input::placeholder {
+    color: #9E9E9E;
+  }
+
+  .newsletter-button {
+    padding: var(--spacing-md) var(--spacing-xl);
+    background: var(--mais-dark);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .newsletter-button:hover {
+    background: #424242;
+    transform: translateY(-1px);
+  }
+
+  .newsletter-benefits {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+    flex-wrap: wrap;
+  }
+
+  .newsletter-benefit {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 0.875rem;
+    color: #424242;
+  }
+
+  .newsletter-benefit-icon {
+    color: #6DBE45;
+  }
+
+  .newsletter-disclaimer {
+    font-size: 0.75rem;
+    color: #757575;
+    margin-top: var(--spacing-md);
+  }
+
+  @media (min-width: 640px) {
+    .newsletter-form {
+      flex-direction: row;
+    }
+
+    .newsletter-input-group {
+      flex-direction: row;
+      flex: 1;
+    }
+
+    .newsletter-section {
+      padding: var(--spacing-3xl) var(--spacing-2xl);
+    }
+  }
+</style>
+</head>
+<body>
+<section class="newsletter-section" aria-labelledby="newsletter-title">
+  <div class="newsletter-content">
+    <span class="newsletter-badge">Boletin Semanal</span>
+    <h2 id="newsletter-title" class="newsletter-title">Recibe lo mejor de MAIS+</h2>
+    <p class="newsletter-description">
+        Articulos, tutoriales y recursos exclusivos directamente en tu bandeja de entrada. Sin spam, solo contenido de valor.
+    </p>
+
+    <form class="newsletter-form" aria-label="Suscripcion al boletin">
+      <div class="newsletter-input-group">
+        <input
+          type="email"
+          class="newsletter-input"
+          placeholder="tu@email.com"
+          required
+          aria-label="Correo electronico"
+        >
+      </div>
+      <button type="submit" class="newsletter-button">Suscribirme Gratis</button>
+    </form>
+
+    <div class="newsletter-benefits">
+      <span class="newsletter-benefit">
+        <svg class="newsletter-benefit-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Contenido curado
+      </span>
+      <span class="newsletter-benefit">
+        <svg class="newsletter-benefit-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Lectura de 5 min
+      </span>
+      <span class="newsletter-benefit">
+        <svg class="newsletter-benefit-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M5 13l4 4L19 7"/>
+        </svg>
+        100% Gratis
+      </span>
+    </div>
+
+    <p class="newsletter-disclaimer">
+      Respetamos tu privacidad. Puedes darte de baja en cualquier momento.
+    </p>
+  </div>
+</section>
+</body>
+</html>

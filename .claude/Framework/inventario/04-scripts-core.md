@@ -1,12 +1,22 @@
 # INVENTARIO MAIS+ FRAMEWORK - Scripts Core
 
-**Fecha**: 2026-02-19
+**Fecha**: 2026-02-20
+**Ultima actualizacion**: 2026-02-20
 
 ---
 
-## Scripts (72 archivos JS: 61 en scripts/ + 11 en context/)
+## Scripts (76 archivos JS en .claude/core/scripts/)
 
-### changelog/ (5 scripts)
+**Resumen por categoria**:
+- a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 2 | github: 1
+- learning: 3 | legion: 1 | memory: 1 | metrics: 2 | operativa: 6 | planning: 2
+- preflight: 6 | prompt-enhancer: 12 | quality: 1 | research: 1 | scope: 1
+- script_executor: 4 | script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
+- script_prd_gen: 3 | setup: 2 | snippets: 1 | toon: 2 | validation: 1
+
+**Nota**: executor/ tiene subdirectorio dashboard/ con 4 scripts adicionales.
+
+### changelog/ (10 scripts)
 
 | Script | Proposito | Lineas |
 |--------|-----------|--------|
@@ -15,6 +25,11 @@
 | commit-quality-gate.js | Validador mensajes commit | ~60 |
 | install-hook.js | Instalador/desinstalador hooks | ~80 |
 | release-notes.js | Generador release notes | ~180 |
+| compact.js | Compresion de changelog | ~50 |
+| formatter.js | Formateador salida | ~100 |
+| git-runner.js | Runner comandos git | ~80 |
+| parser.js | Parser commits | ~150 |
+| validator.js | Validador formato | ~60 |
 
 **Features**:
 - Zero dependencies (Node.js puro)
@@ -62,6 +77,9 @@ node .claude/core/scripts/operativa/memory-bank-writer.js "agent_name" "scope" "
 |--------|-----------|
 | tui-dashboard.js | Dashboard TUI real-time |
 | launch-tui.js | Launcher dashboard |
+
+**Subdirectorios**:
+- `executor/dashboard/` (3 scripts) - dashboard-events.js, dashboard-metrics.js, dashboard-server.js, dashboard-state.js
 
 **Uso**:
 ```bash
@@ -125,9 +143,116 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 |--------|-----------|
 | parallel-aggregator.js | Agregacion research paralelo |
 
+### context/ (2 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| compressor.js | Compresion de contexto para cascade |
+| tfidf-search.js | Busqueda TF-IDF en memoria |
+
+### learning/ (3 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| evidence-collector.js | Colector de evidencia para aprendizaje |
+| memory-sync.js | Sincronizacion entre memoria y aprendizajes |
+| pattern-extractor.js | Extraccion de patrones de comportamiento |
+
+### metrics/ (2 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| correction-metrics.js | Metricas de autocorrecion |
+| scheduled-metrics.js | Metricas programadas |
+
+### prompt-enhancer/ (12 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| cli.js | CLI para prompt-enhancer |
+| component-templates.js | Templates de componentes |
+| enhancement-matrix.js | Matriz de mejora |
+| environment-detector.js | Deteccion de entorno |
+| enhance-suggestion-hook.js | Hook para sugerencias |
+| index.js | Entry point |
+| intent-filter.js | Filtrado de intenciones |
+| mais-prompt-enhancer.js | Core del prompt enhancer |
+| mode-detector.js | Deteccion de modo (Linear/ToT) |
+| prompt-enhancer-hook.js | Hook principal |
+| task-classifier.js | Clasificacion de tareas |
+| test.js | Tests del prompt enhancer |
+
+### scope/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| scope-calculator.js | Calculadora de scope (PoC/MVP/etc) |
+
+### validation/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| gate-runner.js | Runner de quality gates |
+
+### script_executor/ (4 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts para ejecucion de planes | Plan execution |
+
+### script_fixer/ (4 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts para reparacion de issues | Issue fixing |
+
+### script_plan_creator/ (4 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts para creacion de planes | Plan creation |
+
+### script_plan_creator_atdd/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts para creacion de planes ATDD | ATDD plan creation |
+
+### script_prd_gen/ (3 scripts)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts para generacion de PRD | PRD generation |
+
+### github/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| github-actions.js | Helper para GitHub Actions API |
+
+### quality/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts de calidad | Quality automation |
+
+### snippets/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| Scripts de snippets | Snippet management |
+
+### memory/ (1 script)
+
+| Script | Proposito |
+|--------|-----------|
+| incremental-updater.js | Actualizacion incremental de memoria |
+
 ---
 
 ## CleanCode Profiles (26 YAML)
+
+**Nota**: Lista completa sin duplicados. Se elimino duplicado de vue.yaml.
 
 | Perfil | Dominio |
 |--------|---------|

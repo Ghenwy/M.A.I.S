@@ -1,0 +1,83 @@
+<!--
+MAIS+ Snippet: Testimonial Quoted
+Source: corporate/95-testimonials.html
+Score: 95
+Category: testimonials
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>testimonial-quoted - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .testimonial-quote {
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--mais-dark);
+    padding: var(--spacing-lg) var(--spacing-xl);
+    border-left: 4px solid var(--mais-secondary);
+    background: var(--mais-light);
+    border-radius: var(--radius-md);
+    max-width: 800px;
+    margin: var(--spacing-lg) auto;
+  }
+
+  .testimonial-quote::before {
+    content: "\"";
+    font-size: 3rem;
+    color: var(--mais-secondary);
+    line-height: 0;
+    margin-right: var(--spacing-sm);
+  }
+
+  .testimonial-author {
+    margin-top: var(--spacing-md);
+    font-size: 0.9rem;
+    color: var(--mais-secondary);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <blockquote class="testimonial-quote" cite="https://example.com/testimonials">
+    La app movil aumento nuestras ventas un 40%. El equipo fue profesional y supero expectativas.
+    <footer class="testimonial-author">- Maria Garcia, CEO TechStartup</footer>
+  </blockquote>
+</body>
+</html>

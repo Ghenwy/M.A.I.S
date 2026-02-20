@@ -1,0 +1,92 @@
+<!--
+MAIS+ Snippet: Nav Vertical
+Source: dashboards/87-finance-pl.html
+Score: 87
+Category: navigation
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nav-vertical - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .sidebar-nav {
+    list-style: none;
+  }
+
+  .nav-item {
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--mais-dark);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: background 0.2s;
+    font-size: var(--text-sm);
+  }
+
+  .nav-link:hover {
+    background: #E8E8E8;
+  }
+
+  .nav-link[aria-current="page"] {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+  }
+</style>
+</head>
+<body>
+<ul class="sidebar-nav">
+  <li class="nav-item"><a href="#" class="nav-link">Overview</a></li>
+  <li class="nav-item"><a href="#" class="nav-link" aria-current="page">P&L</a></li>
+  <li class="nav-item"><a href="#" class="nav-link">Balance</a></li>
+  <li class="nav-item"><a href="#" class="nav-link">Cash Flow</a></li>
+  <li class="nav-item"><a href="#" class="nav-link">Budget</a></li>
+  <li class="nav-item"><a href="#" class="nav-link">Forecast</a></li>
+</ul>
+</body>
+</html>
