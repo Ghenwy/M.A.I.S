@@ -121,6 +121,19 @@ IF --resume OR --resume=PIPE-ID:
     IF valid: resume_mode = true, LOAD context
     ELSE: ERROR PIPELINE-NOT-RESUMABLE
 
+# AUTO-RESUME for orphaned pipelines (loop-aware)
+IF NOT resume_mode AND NOT --new:
+  SCAN: .claude/Framework/commands/mais_dev_team/PIPE-*/pipeline_context.json
+  FIND orphaned_pipeline WHERE:
+    state.current_step IN [RUNNING, PRD_RUNNING, PLAN_RUNNING, EXEC_RUNNING, ANALYST_RUNNING, FIXER_RUNNING, VERIFY_RUNNING, VERIFY_FAILED]
+    AND state.can_resume == true
+  IF orphaned_pipeline found:
+    PRINT: "{YELLOW}[AUTO-RESUME] Found orphaned pipeline: {pipeline_id}{RESET}"
+    PRINT: "  State: {state.current_step}, Loop iteration: {pipeline_loop_control.current_iteration}"
+    LOAD context -> resume_mode = true
+    # Loop-aware resume: preserve iteration count and stagnation state
+    PRESERVE: pipeline_loop_control.current_iteration, pipeline_loop_control.stagnation_count
+
 # INIT NEW PIPELINE (if not resume)
 IF NOT resume_mode:
   CREATE pipeline_id: PIPE-{PROJECT_4CHARS}-{SEQUENCE}
