@@ -5,7 +5,7 @@ agent: mais_technical_excellence
 context: fork
 ---
 
-# MAIS+ Plan Creator v1.2
+# MAIS+ Plan Creator v1.3
 
 Takes PRD specs (from mais_prd_gen) as Source of Truth and creates highly detailed implementation plans structured in phases and subphases for AI agents.
 
@@ -102,11 +102,11 @@ INPUT RESOLUTION:
   IF user provides {prd_spec_path}:
     USE specified path
   ELSE:
-    AUTO-DETECT latest PRD spec:
-      SCAN: .claude/Framework/commands/mais_prd_gen/*.json
-      SORT: by modification time (descending)
-      SELECT: most recent file
-      IF none found: ERROR PLAN-NO-SOURCE
+    AUTO-DETECT via prd-detector script:
+      EXECUTE: node .claude/core/scripts/script_plan_creator/prd-detector.js --output json
+      SCRIPT OUTPUT: { found, path, project_id, scope, stack, source }
+      IF found === false: ERROR PLAN-NO-SOURCE
+      USE: path from script output
 
 EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 VALIDATE: spec_validated === true
@@ -131,8 +131,11 @@ USE script output as SOT - NO manual calculation
 
 ### F2: CleanCode Rules Loading
 ```
-FOR each stack in prd_spec.metadata.stack:
-  MAP -> cleanCode profile
+DETECT PROFILES via stack-to-cleancode script:
+  EXECUTE: node .claude/core/scripts/script_plan_creator/stack-to-cleancode.js --stack "{stack_comma_separated}" --output json
+  SCRIPT OUTPUT: { profiles[], domains[], load_order[], missing_stacks[] }
+
+FOR each profile in load_order:
   READ: .claude/core/cleanCode/{profile}.yaml
   STORE: rules for subphase task generation
 
@@ -181,6 +184,11 @@ BUILD:
   - Subphase dependencies within phases
   - Parallel execution opportunities
 
+VALIDATE via dag-validator script:
+  EXECUTE: node .claude/core/scripts/script_plan_creator/dag-validator.js --file {dependencies_path} --output json
+  SCRIPT OUTPUT: { valid, cycles[], topological_order[], parallel_groups[], critical_path[], max_depth }
+  IF valid === false: ERROR PLAN-CYCLIC-DEPENDENCIES (report cycles)
+
 IDENTIFY:
   - Critical path (longest dependency chain)
   - Parallel groups (can execute simultaneously)
@@ -190,6 +198,13 @@ OUTPUT: execution_order, parallel_groups, critical_path
 
 ### F5: Agent Assignment
 ```
+DETECT AGENT via agent-mapper script:
+  EXECUTE: node .claude/core/scripts/script_plan_creator/agent-mapper.js --stack "{stack_comma_separated}" --output json
+  SCRIPT OUTPUT: { primary_agent, secondary_agent, domains[], multi_domain }
+
+  Alternative for explicit domain:
+  EXECUTE: node .claude/core/scripts/script_plan_creator/agent-mapper.js --domain {domain} --output json
+
 REFERENCE: .claude/core/index/agents.json
 
 DOMAIN MAPPING:
@@ -229,7 +244,15 @@ CREATE FILES:
 
 ### F7: Progress Tracking
 ```
-CREATE .progress.json with structure:
+INIT via dag-validator script:
+  EXECUTE: node .claude/core/scripts/script_plan_creator/dag-validator.js --init-progress --project-id {project_id} --subphases {total_count} --output json --write
+
+  With phases:
+  EXECUTE: node .claude/core/scripts/script_plan_creator/dag-validator.js --init-progress --project-id {project_id} --phases @{phases_file} --subphases {total_count} --output json --write
+
+SCRIPT OUTPUT: .claude/Framework/commands/mais_plan_creator/{project_id}/.progress.json
+
+PROGRESS STRUCTURE:
 {
   "project_id": "{project_id}",
   "started": "{timestamp}",

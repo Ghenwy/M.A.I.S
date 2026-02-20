@@ -141,6 +141,20 @@ node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "<
 
 ---
 
+## GitHub Operations
+
+**RULE**: ALL GitHub operations (commit, push, issue comments, PRs) MUST use `/mais-git-sync` skill.
+
+| Operation | Skill | Script |
+|-----------|-------|--------|
+| Commit + Push | `/mais-git-sync` | - |
+| Issue comment | `/mais-git-sync --issue=N` | `github-actions.js` |
+| PR create | `/mais-git-sync` | `github-actions.js` |
+
+**Playbook**: `.claude/core/playBooks/github.md`
+
+---
+
 ## File Locations
 
 | Purpose | Path |

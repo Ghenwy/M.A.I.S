@@ -1,5 +1,5 @@
 {
-  "generated": "2026-02-19T17:37:00.437Z",
+  "generated": "2026-02-20T13:12:13.628Z",
   "version": "1.0.0",
   "totalSkills": 33,
   "summary": {
@@ -724,7 +724,7 @@
       "name": "mais-git-sync",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Git synchronization skill for safe commits and push. Use when committing code, pushing changes, or synchronizing with remote. Ensures team collaboration safety: fetches before push, detects remote changes, prevents overwriting teammates' work. Typical cases: commit with quality descriptions, safe push, conflict prevention. Capabilities include Conventional Commits with detailed body, remote change...",
+      "description": "Git synchronization + GitHub issue sync. Use for commit, push, issue comments. Auto-detects issue from branch, posts progress comments. Capabilities: Conventional Commits, remote change detection, team-safe workflow, GitHub API integration.",
       "purpose": "Git synchronization skill for safe commits and push",
       "useCases": [
         "committing code",
@@ -738,7 +738,10 @@
         "Conventional Commits with detailed body",
         "remote change detection",
         "auto-pull before push",
-        "team-safe workflow with MAIS+ quality."
+        "team-safe workflow",
+        "GitHub issue auto-detection from branch",
+        "Progress comments to linked issues",
+        "MAIS+ quality standards."
       ],
       "invocation": {
         "cli": "/mais-git-sync",

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-19 17:36 UTC                                                                   Total Commits: 108  
+|  Generated: 2026-02-20 13:12 UTC                                                                   Total Commits: 111  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 108 commits | 42 features | 9 fixes | Last: 19 feb 2026
+[R] 111 commits | 44 features | 10 fixes | Last: 20 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   108 commits  (15.4/day)
-|     Last 30d:  108 commits  (3.6/day)
-|     Last 90d:  108 commits  (1.2/day)
+|     Last 7d:   101 commits  (14.4/day)
+|     Last 30d:  111 commits  (3.7/day)
+|     Last 90d:  111 commits  (1.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (42)
+|   [*] NEW (44)
 |   ------------------------------------------------------------------------
 |   [d47b8526] 12/02 - feat(skills): upgrade to MAIS+ v2.0 format and add new skills
 |   [ce1a428b] 12/02 - feat(framework): enhance maisui_ux_visual agent and infrastructure
@@ -70,8 +70,10 @@
 |   [67253c17] 19/02 - feat(memory): add FIFO for frameworkMemory and section-based maisMemory v2.0
 |   [a1daa189] 19/02 - feat(preflight): add auto-cleanup and gitignore for runtime data
 |   [d64a5101] 19/02 - feat(mais_dev_team): implement "Until It Works" v2.0 with auto-correction loop
+|   [bcbe052c] 20/02 - feat(mais_dev_team): add mandatory sequence and recovery hard rules
+|   [4d54a3ed] 20/02 - feat(mais_dev_team): implement AUTO-RESUME for orphaned pipelines
 |
-|   [!] FIX (9)
+|   [!] FIX (10)
 |   ------------------------------------------------------------------------
 |   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
 |   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
@@ -82,6 +84,7 @@
 |   [00e96c5e] 18/02 - fix(ci): always skip hooks config tests in CI environment
 |   [04b8e58f] 19/02 - fix(ci): check for LD templates instead of gitignored runtime files
 |   [bce03270] 19/02 - fix(ci): add LD memory files to CI initialization
+|   [8c01bc7f] 20/02 - fix(mais_dev_team): resolve 14 forensic audit findings with 11 fixes
 |
 |   [?] REFACTOR (9)
 |   ------------------------------------------------------------------------
@@ -132,18 +135,8 @@
 |   [fb5d8651] 19/02 - chore: update changelog and remove misplaced removal-log.json
 |   [9587098c] 19/02 - chore: update runtime data (cache, metrics, indexes)
 |
-|   [=] OTHER (20)
+|   [=] OTHER (10)
 |   ------------------------------------------------------------------------
-|   [4668e232] 12/02 - Initial commit
-|   [cffad1c1] 12/02 - Add README.md file
-|   [3ff0720f] 12/02 - Initial commit: Add Claude Code configuration
-|   [dc3aa50d] 12/02 - Rename skills with mais+ prefix
-|   [0abe515a] 12/02 - Clean duplicate content and fix frontmatter
-|   [8f7939a0] 12/02 - Eliminar licencia y versión de los archivos SKILL.md para frontend-design-patterns, front...
-|   [6a404cd6] 12/02 - Merge branch 'master' of https://github.com/Ghenwy/M.A.I.S
-|   [779e6071] 12/02 - Actualizar SKILL.md para integrar la biblioteca de componentes shadcn/ui, incluyendo nuev...
-|   [e9a5eebb] 12/02 - Refactor MAIS+ skills documentation: - Updated descriptions for mais-shadcn-compact and m...
-|   [c7ae65b9] 12/02 - Actualizar SKILL.md para mejorar descripciones de habilidades y agregar contratos de marc...
 |   [90b0b451] 12/02 - Add MAIS Java and MAIS JavaScript skills with comprehensive guidelines and examples
 |   [25ebf40c] 12/02 - legal: add proprietary LICENSE to all framework directories
 |   [d58e2375] 16/02 - ✨ feat(cascade): implement Claude Cascade v2.0 context retrieval system
@@ -157,8 +150,16 @@
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
+|   [GRAPH] RECENT HISTORY - Last 30 Days
++----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Thu, Feb 12 - 10 commit(s)
+|       [=] OTHER: 10
 |
-|                                   Auto-generated from git log | Lines: 165/1000
++----------------------------------------------------------------------------------------------------------------------
+
++----------------------------------------------------------------------------------------------------------------------
+|
+|                                   Auto-generated from git log | Lines: 166/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

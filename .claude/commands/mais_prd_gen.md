@@ -92,18 +92,17 @@ CONFIDENCE PROGRESS BAR (Gem 9):
 
 ### F1.5: Stack Compatibility Check (MR5)
 ```
-USE: .claude/core/templates/specs/stack-compatibility-matrix.json
+SCRIPT: node .claude/core/scripts/script_prd_gen/stack-compatibility.js --stack "{stack_detected}" --output json
 
-VALIDATE stack_detected:
-  - CHECK pairwise compatibility
-  - WARN if conflicts detected
-  - SUGGEST alternatives if incompatible
-  - PROCEED with warnings (not blocks)
-
-EXAMPLE CONFLICTS:
-  - React + Django (frontend/backend OK)
-  - React Native + Flutter (CONFLICT - mobile frameworks)
-  - Node.js + Python backend (CONFLICT - pick one)
+EXECUTE script -> validation_result
+IF validation_result.valid === false:
+  - WARN: validation_result.errors
+  - SUGGEST alternatives from validation_result.suggestions
+IF validation_result.warnings.length > 0:
+  - DISPLAY warnings
+IF validation_result.suggestions.length > 0:
+  - CONSIDER suggestions for enhancement
+PROCEED (warnings do not block)
 ```
 
 ### F2: Scope Matrix Validation
@@ -130,31 +129,18 @@ VALIDATE: features vs functional_scope, stack vs cleanCode profiles, constraints
 
 ### F2.3: QA Gates Mapping (MANDATORY from scope-matrix Table 2)
 ```
-MAP {scope} -> qa_min gates:
+SCRIPT: node .claude/core/scripts/script_prd_gen/qa-gates-mapper.js --scope {scope} [--stack {primary_stack}] --output json
 
-| Scope | REQUIRED Gates |
-|-------|----------------|
-| PoC | GATE_LINT, GATE_BUILD, GATE_TEST (smoke or unit on core) |
-| MVP | ALL PoC + GATE_UNIT (criticos) |
-| MVP+ | ALL MVP + GATE_E2E + GATE_VISUAL (if UI) |
-| produccion | ALL MVP+ + GATE_MANUAL + GATE_LOG + GATE_A11Y (if UI) |
-| enterprise | SAME as produccion (maximum) |
+EXECUTE script -> qa_result
+VALIDATE qa_result.valid === true
 
-GATE COMMANDS BY STACK:
-| Gate | Node/JS | Python | General |
-|------|---------|--------|---------|
-| GATE_LINT | `npm run lint` | `ruff check .` | linter command |
-| GATE_BUILD | `npm run build` | `pip install -e .` | build command |
-| GATE_TEST | `npm test` | `pytest` | test runner |
-| GATE_TYPES | `tsc --noEmit` | `mypy .` | type checker |
-| GATE_E2E | `npx playwright test` | `pytest tests/e2e` | e2e runner |
-| GATE_VISUAL | `npx playwright test --grep visual` | visual regression | visual tests |
-| GATE_A11Y | `axe-core` or `pa11y` | `axe-selenium-python` | a11y scanner |
-| GATE_SEC | `npm audit` | `bandit -r .` | security scanner |
+OUTPUT FIELDS (from script):
+  - qa.gates[] = qa_result.gates (array of {gate, required, command, expected, timeout_sec})
+  - qa.success_criteria[] = qa_result.success_criteria
+  - qa.coverage = qa_result.coverage
 
-GENERATE for output:
-  qa.gates[] = MAP each gate from scope -> { gate, required: true, command, expected: "exit_code=0" }
-  qa.success_criteria[] = MAP each gate -> { gate, command, expected, timeout_sec: 60, retry: 1 }
+FALLBACK (if script unavailable):
+  REFERENCE scope -> gates table in .claude/core/scopeMatrix/scope-matrix.md
 ```
 
 ### F2.5: Learning Engine Query (GC2)
@@ -219,19 +205,17 @@ INTEGRATE results into spec
 
 ### F5: Naming & ID Generation
 ```
-PREFIX MAP:
-  web <- HTML/CSS/JS, React, Vue, Astro
-  api <- Node.js, Express, FastAPI, GraphQL
-  mobile <- React Native, Flutter
-  desktop <- Electron, Tauri
-  cli <- Command line tools
-  lib <- Libraries, packages
-  plugin <- Extensions
+SCRIPT: node .claude/core/scripts/script_prd_gen/id-generator.js --stack "{stack_detected}" --feature "{primary_feature}" --output json
 
-SUBPREFIX: primary feature/domain, max 3 words, kebab-case
+EXECUTE script -> id_result
+SET project_id = id_result.project_id
+SET prefix = id_result.prefix
+SET subprefix = id_result.subprefix
 
-ID: READ .last_id -> increment -> WRITE -> FORMAT NNNN
-RESULT: {PREFIX}-{SUBPREFIX}-{NNNN}
+OUTPUT FORMAT: {PREFIX}-{SUBPREFIX}-{NNNN}
+  PREFIX: auto-detected from stack (web|api|mobile|desktop|cli|lib|plugin)
+  SUBPREFIX: max 3 words from feature, kebab-case
+  NNNN: 4-digit incremental ID
 
 TECH STACK BADGE (Gem 5):
   - GENERATE visual badge identifier

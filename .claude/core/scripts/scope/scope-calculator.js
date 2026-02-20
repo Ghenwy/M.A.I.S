@@ -42,7 +42,7 @@ const SCOPE_DATA = {
     coverage: { min: 40, focus: 'core' },
     description: 'Beta cerrada, pulido, <21 dias'
   },
-  production: {
+  produccion: {
     name: 'Production',
     base_hours: { ia: 20, human: 360 },
     qa_minimal: ['LINT', 'BUILD', 'SMOKE', 'UNIT', 'FUNC', 'E2E', 'VISUAL', 'A11Y', 'MANUAL', 'LOG'],
@@ -77,7 +77,7 @@ function parseArgs() {
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--scope' && args[i + 1]) {
-      params.scope = args[++i].toLowerCase().replace('+', '_plus').replace('-', '_');
+      params.scope = args[++i].toLowerCase().replace('+', '_plus').replace('-', '_').replace('produccion', 'produccion');
     } else if (args[i] === '--est_h' && args[i + 1]) {
       params.est_h = args[++i].toLowerCase();
     } else if (args[i] === '--output' && args[i + 1]) {

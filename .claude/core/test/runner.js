@@ -8,6 +8,7 @@
  * v2.6: Added learning-scripts and hooks-integration test suites
  * v2.8: Added coverage threshold enforcement (90% minimum)
  * v2.9: Consolidated low-quality tests into structure-validator (agents, skills, commands, operativa, setup, planning)
+ * v2.10: Added plan_creator scripts test suite
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
@@ -193,6 +194,16 @@ const TEST_SUITES = {
   skillsIndexer: {
     name: 'Skills Indexer',
     path: 'build/skills-indexer.test.js',
+    critical: true
+  },
+  prdGen: {
+    name: 'PRD Gen Scripts',
+    path: 'prd_gen/prd-gen-scripts.test.js',
+    critical: true
+  },
+  planCreator: {
+    name: 'Plan Creator Scripts',
+    path: 'plan_creator/plan-creator-scripts.test.js',
     critical: true
   }
 };

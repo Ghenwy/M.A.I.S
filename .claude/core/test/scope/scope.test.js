@@ -101,17 +101,17 @@ try {
     fail(`MVP alto expected 10h, got ${mvpAlto.duration_hours}h`);
   }
 
-  // Test Production bajo = 10h
-  const prodBajoJson = execSync(`node "${path.join(SCOPE_DIR, 'scope-calculator.js')}" --scope production --est_h bajo --output json`, {
+  // Test produccion bajo = 10h
+  const prodBajoJson = execSync(`node "${path.join(SCOPE_DIR, 'scope-calculator.js')}" --scope produccion --est_h bajo --output json`, {
     encoding: 'utf8',
     timeout: 10000
   });
   const prodBajo = JSON.parse(prodBajoJson);
 
   if (prodBajo.duration_hours === 10) {
-    pass('Production bajo = 10h (20h x 0.5)');
+    pass('produccion bajo = 10h (20h x 0.5)');
   } else {
-    fail(`Production bajo expected 10h, got ${prodBajo.duration_hours}h`);
+    fail(`produccion bajo expected 10h, got ${prodBajo.duration_hours}h`);
   }
 
   // Test PoC medio = 2.5h

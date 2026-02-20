@@ -3,14 +3,14 @@ name: mais-git-sync
 description: "Git synchronization skill for safe commits and push. Use when committing code, pushing changes, or synchronizing with remote. Ensures team collaboration safety: fetches before push, detects remote changes, prevents overwriting teammates' work. Typical cases: commit with quality descriptions, safe push, conflict prevention. Capabilities include Conventional Commits with detailed body, remote change detection, auto-pull before push, team-safe workflow with MAIS+ quality."
 ---
 
-# MAIS+ Git Sync v1.0
+# MAIS+ Git Sync v1.1
 
-> Safe git operations with team collaboration protection.
-> **Never overwrite teammates' work. Always sync before push.**
+> Safe git operations with team collaboration protection + Issue tracking integration.
+> **Never overwrite teammates' work. Always sync before push. Keep issues updated.**
 
 ## Purpose
 
-This skill ensures safe git operations when working in a team environment. It generates high-quality commit messages and guarantees that no teammate's work (Juan, Maria, etc.) is ever lost.
+This skill ensures safe git operations when working in a team environment. It generates high-quality commit messages, guarantees that no teammate's work (Juan, Maria, etc.) is ever lost, and automatically updates GitHub issues with progress comments.
 
 ---
 
@@ -22,6 +22,9 @@ This skill ensures safe git operations when working in a team environment. It ge
 - `type` (optional): Commit type override (feat, fix, refactor, etc.)
 - `no_verify` (optional): Skip pre-commit checks (default: false)
 - `dry_run` (optional): Show what would happen without executing
+- `issue` (optional): Issue number to update with progress comment (e.g., `5` or `#5`)
+- `issue_comment` (optional): Custom progress comment. If not provided, auto-generates from changes.
+- `no_issue` (optional): Skip issue detection even if branch matches (default: false)
 
 **Constraints**:
 - NEVER push without fetching first
@@ -29,11 +32,14 @@ This skill ensures safe git operations when working in a team environment. It ge
 - NEVER overwrite unmerged remote commits
 - ALWAYS generate Conventional Commits format
 - ALWAYS include Co-Authored-By when AI-assisted
+- ALWAYS detect linked issue from branch name pattern
+- ALWAYS post progress comment if issue detected or specified
 
 **Outputs**:
 - Commit hash
 - Push status (success/conflict-blocked)
 - Sync report (local vs remote state)
+- Issue comment status (posted/skipped/failed)
 
 **Quality Gates**:
 - [ ] Memory health check passed (MAIS+ projects)
@@ -232,6 +238,200 @@ fi
 [CHANGELOG] Updated - staging for commit
   +5 features, +2 fixes, +1 chore
 ```
+
+---
+
+### Phase 2.6: Issue Sync (GitHub Integration)
+
+Automatically detect and update linked GitHub issues with progress comments.
+
+#### Issue Detection Patterns
+
+| Branch Pattern | Issue Extracted | Example |
+|----------------|-----------------|---------|
+| `feature/issue-5-*` | #5 | feature/issue-5-add-auth |
+| `feature/#5-*` | #5 | feature/#5-add-auth |
+| `fix/issue-5-*` | #5 | fix/issue-5-token-bug |
+| `fix/#5-*` | #5 | fix/#5-token-bug |
+| `feature/5-*` | #5 | feature/5-dashboard |
+| `bugfix/5-*` | #5 | bugfix/5-login-crash |
+| `hotfix/5-*` | #5 | hotfix/5-critical-leak |
+
+#### Commit Message Patterns (Fallback)
+
+| Commit Message Pattern | Issue Extracted | Example |
+|------------------------|-----------------|---------|
+| `Closes: #5` | #5 | `feat: add feature Closes: #5` |
+| `Fixes: #5` | #5 | `fix: bug Fixes: #5` |
+| `Refs: #5` | #5 | `docs: update Refs: #5` |
+| `Issue: #5` | #5 | `feat: feature Issue: #5` |
+| `[#5]` | #5 | `[#5] feat: add feature` |
+
+#### Detection Script
+
+```bash
+# Extract issue number from branch name OR commit message
+BRANCH=$(git branch --show-current)
+ISSUE_NUM=""
+
+# PRIORITY 1: Manual override via parameter
+if [ -n "$ISSUE_PARAM" ]; then
+  ISSUE_NUM="$ISSUE_PARAM"
+fi
+
+# PRIORITY 2: Branch name patterns
+if [ -z "$ISSUE_NUM" ]; then
+  if [[ "$BRANCH" =~ issue-([0-9]+) ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  elif [[ "$BRANCH" =~ \#([0-9]+) ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  elif [[ "$BRANCH" =~ ^[^/]+/([0-9]+)- ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  fi
+fi
+
+# PRIORITY 3: Commit message patterns (fallback)
+# Extract from staged commit message or last commit
+if [ -z "$ISSUE_NUM" ]; then
+  COMMIT_MSG=""
+  if [ -n "$(git diff --cached)" ]; then
+    # Staged changes - use MERGE_MSG or prepared commit
+    COMMIT_MSG=$(cat .git/MERGE_MSG 2>/dev/null || cat .git/COMMIT_EDITMSG 2>/dev/null || "")
+  else
+    # Use last commit message
+    COMMIT_MSG=$(git log -1 --format="%s %b" 2>/dev/null || "")
+  fi
+
+  # Pattern matching on commit message
+  if [[ "$COMMIT_MSG" =~ [Cc]loses:[[:space:]]*#([0-9]+) ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  elif [[ "$COMMIT_MSG" =~ [Ff]ixes:[[:space:]]*#([0-9]+) ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  elif [[ "$COMMIT_MSG" =~ [Rr]efs:[[:space:]]*#([0-9]+) ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  elif [[ "$COMMIT_MSG" =~ [Ii]ssue:[[:space:]]*#([0-9]+) ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  elif [[ "$COMMIT_MSG" =~ \[([0-9]+)\] ]]; then
+    ISSUE_NUM="${BASH_REMATCH[1]}"
+  fi
+fi
+
+# Skip if explicitly disabled
+if [ "$NO_ISSUE" = "true" ]; then
+  ISSUE_NUM=""
+fi
+```
+
+#### Progress Comment Generation
+
+**Auto-Generated Comment Template**:
+```markdown
+## Progress Update
+
+**Commit**: `{commit_hash}` | **Branch**: `{branch}`
+
+### Changes Made
+{bullet_list_from_diff}
+
+### Files Modified
+{files_list}
+
+---
+*Auto-generated by MAIS+ Git Sync*
+```
+
+**Comment Generation Script**:
+
+```bash
+# Generate progress comment from git diff
+generate_progress_comment() {
+  local COMMIT_HASH="$1"
+  local BRANCH="$2"
+
+  # Get commit message
+  local COMMIT_MSG=$(git log -1 --format="%s" $COMMIT_HASH)
+
+  # Get changed files
+  local FILES=$(git diff-tree --no-commit-id --name-status -r $COMMIT_HASH | \
+    awk '{printf "- %s %s\n", $1, $2}')
+
+  # Get diff summary
+  local SUMMARY=$(git diff-tree --no-commit-id --stat -r $COMMIT_HASH | tail -1)
+
+  # Build comment
+  cat << EOF
+## Progress Update
+
+**Commit**: \`$COMMIT_HASH\` | **Branch**: \`$BRANCH\`
+
+### Commit Message
+$COMMIT_MSG
+
+### Files Changed
+$FILES
+
+### Summary
+$SUMMARY
+
+---
+*Auto-generated by MAIS+ Git Sync*
+EOF
+}
+```
+
+#### GitHub API Integration
+
+```bash
+# Post comment using github-actions.js helper
+post_issue_comment() {
+  local ISSUE_NUM="$1"
+  local COMMENT="$2"
+
+  # Use MAIS+ GitHub helper with stored token
+  node .claude/core/scripts/github/github-actions.js issue comment "$ISSUE_NUM" "$COMMENT"
+
+  if [ $? -eq 0 ]; then
+    echo "[ISSUE SYNC] Comment posted to #$ISSUE_NUM"
+  else
+    echo "[ISSUE SYNC] WARN: Failed to post comment to #$ISSUE_NUM"
+  fi
+}
+```
+
+#### Issue Sync Workflow
+
+```
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│   DETECT     │────▶│   GENERATE   │────▶│    POST      │
+│Issue from    │     │Progress      │     │Comment to    │
+│Branch/Param  │     │Comment       │     │GitHub        │
+└──────────────┘     └──────────────┘     └──────────────┘
+       │                    │                    │
+       ▼                    ▼                    ▼
+  [issue #5]        [bullets from          [comment URL]
+  or NONE           diff + commit]
+```
+
+**Decision Gate**:
+- IF issue detected AND `no_issue` != true -> Generate and post comment
+- IF `issue` parameter provided -> Override detection, post to specified issue
+- IF `issue_comment` provided -> Use custom comment instead of auto-generated
+- IF no issue detected AND no `issue` param -> Skip (WARN in verbose mode)
+
+**Output Format**:
+```
+[ISSUE SYNC] Detected issue #5 from branch: feature/issue-5-scripts
+[ISSUE SYNC] Generating progress comment...
+[ISSUE SYNC] Posting to GitHub...
+[ISSUE SYNC] OK - Comment posted to #5
+```
+
+**Error Codes**:
+| Code | Description | Action |
+|------|-------------|--------|
+| `GIT-ISSUE-NOT-FOUND` | Issue number does not exist | Check issue exists on GitHub |
+| `GIT-ISSUE-TOKEN-FAIL` | GitHub token invalid/missing | Check settings.local.json |
+| `GIT-ISSUE-API-FAIL` | GitHub API error | Check network/rate limits |
 
 ---
 
@@ -521,7 +721,93 @@ Push: SUCCESS
 Done! Your changes are merged with Juan's work.
 ```
 
-### Example 3: Conflict Detected
+### Example 4: Issue Sync - Auto-detected from Branch
+
+```
+User: /mais-git-sync
+
+Montse: Analyzing repository state...
+
+[PRE-FLIGHT]
+Branch: feature/issue-5-script-extraction
+Remote: origin/feature/issue-5-script-extraction
+Status: 4 modified files
+
+[SYNC CHECK]
+Fetching origin...
+Local: a1b2c3d
+Remote: a1b2c3d (up to date)
+
+[ISSUE SYNC]
+Detected issue #5 from branch pattern: feature/issue-5-*
+Generating progress comment...
+
+[ANALYSIS]
+Modified files:
+ M  .claude/commands/mais_plan_creator.md
+ M  .claude/core/scripts/script_plan_creator/dag-validator.js
+ A  .claude/core/test/plan_creator/plan-creator-scripts.test.js
+ M  .claude/core/test/runner.js
+
+Detected type: feat
+Detected scope: plan-creator
+
+[CHANGELOG]
+Generating CHANGELOG...
+Updated: +1 feature
+Staging .claude/CHANGELOG.md
+
+[COMMIT MESSAGE]
+feat(plan-creator): integrate scripts into command protocols
+
+- Add prd-detector.js to F0 PRD Detection
+- Add stack-to-cleancode.js to F2 CleanCode Rules
+- Add dag-validator.js to F4 Dependency Graph
+- Add agent-mapper.js to F5 Agent Assignment
+- Update command version v1.2 -> v1.3
+
+Closes: #5
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+
+[EXECUTE]
+Commit: b4c5d6e
+Push: SUCCESS
+
+[ISSUE SYNC]
+Posting progress comment to GitHub...
+OK - Comment posted to #5
+URL: https://github.com/Ghenwy/M.A.I.S/issues/5#issuecomment-...
+
+Done! Your changes are now on origin/feature/issue-5-script-extraction
+Issue #5 has been updated with progress.
+```
+
+### Example 5: Issue Sync - Manual Override
+
+```
+User: /mais-git-sync --issue=5 --issue_comment="Completed phase 1 of script extraction"
+
+Montse: Analyzing repository state...
+
+[PRE-FLIGHT]
+Branch: feature/scripts-refactor
+Remote: origin/feature/scripts-refactor
+Status: 2 modified files
+
+[ISSUE SYNC]
+Manual issue override: #5
+Using custom comment: "Completed phase 1 of script extraction"
+
+[... rest of workflow ...]
+
+[ISSUE SYNC]
+Posting custom comment to GitHub...
+OK - Comment posted to #5
+
+Done! Your changes are now on origin/feature/scripts-refactor
+```
+
+### Example 6: Conflict Detected
 
 ```
 User: /mais-git-sync
@@ -566,6 +852,8 @@ Aborted. Your changes are preserved.
 - ALWAYS include Co-Authored-By for AI work
 - ALWAYS warn about teammate commits
 - ALWAYS pull/rebase before push if remote ahead
+- ALWAYS detect linked issue from branch name
+- ALWAYS post progress comment if issue detected (unless --no_issue)
 
 ## MUST NOT DO
 
@@ -577,6 +865,8 @@ Aborted. Your changes are preserved.
 - NEVER commit without message
 - NEVER push with unresolved conflicts
 - NEVER assume you're the only one working
+- NEVER post to issues without valid token
+- NEVER fail silently on issue comment errors (WARN instead)
 
 ---
 
@@ -622,5 +912,5 @@ When in doubt:
 
 ---
 
-*mais-git-sync v1.0 - MAIS+ Framework*
-*Team-Safe Git Operations*
+*mais-git-sync v1.1 - MAIS+ Framework*
+*Team-Safe Git Operations + GitHub Issue Sync*
