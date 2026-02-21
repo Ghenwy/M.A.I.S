@@ -235,8 +235,9 @@ class PersistentCascadeCache {
    * P2.1: Pre-flight cache operations
    * Cache pre-flight context for repeated command executions
    */
-  const PREFLIGHT_CACHE_KEY = 'preflight_context';
-  const PREFLIGHT_CACHE_TTL = 3600000; // 1 hour
+  // Preflight cache constants (class properties)
+  static PREFLIGHT_CACHE_KEY = 'preflight_context';
+  static PREFLIGHT_CACHE_TTL = 3600000; // 1 hour
 
   /**
    * Get pre-flight context from cache
@@ -244,7 +245,7 @@ class PersistentCascadeCache {
    * @returns {Object|null} Cached pre-flight context or null
    */
   getPreflightContext(commandType) {
-    const entry = this.get(PREFLIGHT_CACHE_KEY, 'preflight');
+    const entry = this.get(PersistentCascadeCache.PREFLIGHT_CACHE_KEY, 'preflight');
 
     if (!entry || !entry.value) {
       return null;
@@ -256,7 +257,7 @@ class PersistentCascadeCache {
 
       // Check age
       const age = Date.now() - new Date(cmdEntry.timestamp).getTime();
-      if (age < PREFLIGHT_CACHE_TTL) {
+      if (age < PersistentCascadeCache.PREFLIGHT_CACHE_TTL) {
         return cmdEntry.context;
       }
     }
@@ -271,7 +272,7 @@ class PersistentCascadeCache {
    * @returns {void}
    */
   setPreflightContext(commandType, context) {
-    let entry = this.get(PREFLIGHT_CACHE_KEY, 'preflight') || {
+    let entry = this.get(PersistentCascadeCache.PREFLIGHT_CACHE_KEY, 'preflight') || {
       value: {},
       timestamp: Date.now()
     };
@@ -286,7 +287,7 @@ class PersistentCascadeCache {
     };
 
     entry.timestamp = Date.now();
-    this.cache[PREFLIGHT_CACHE_KEY] = entry;
+    this.cache[PersistentCascadeCache.PREFLIGHT_CACHE_KEY] = entry;
     this.save();
   }
 
@@ -296,7 +297,7 @@ class PersistentCascadeCache {
    * @returns {void}
    */
   invalidatePreflightCache(commandType = null) {
-    const entry = this.get(PREFLIGHT_CACHE_KEY, 'preflight');
+    const entry = this.get(PersistentCascadeCache.PREFLIGHT_CACHE_KEY, 'preflight');
 
     if (!entry || !entry.value) {
       return;
@@ -310,7 +311,7 @@ class PersistentCascadeCache {
       entry.value = {};
     }
 
-    this.cache[PREFLIGHT_CACHE_KEY] = entry;
+    this.cache[PersistentCascadeCache.PREFLIGHT_CACHE_KEY] = entry;
     this.save();
   }
 }
