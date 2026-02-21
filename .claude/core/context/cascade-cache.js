@@ -230,6 +230,89 @@ class PersistentCascadeCache {
         age: Math.floor((Date.now() - entry.timestamp) / 1000 / 60) + 'min'
       }));
   }
+
+  /**
+   * P2.1: Pre-flight cache operations
+   * Cache pre-flight context for repeated command executions
+   */
+  const PREFLIGHT_CACHE_KEY = 'preflight_context';
+  const PREFLIGHT_CACHE_TTL = 3600000; // 1 hour
+
+  /**
+   * Get pre-flight context from cache
+   * @param {string} commandType - Command type (mais_prd_gen, mais_plan_creator, etc.)
+   * @returns {Object|null} Cached pre-flight context or null
+   */
+  getPreflightContext(commandType) {
+    const entry = this.get(PREFLIGHT_CACHE_KEY, 'preflight');
+
+    if (!entry || !entry.value) {
+      return null;
+    }
+
+    // Check if command-specific context exists
+    if (entry.value[commandType]) {
+      const cmdEntry = entry.value[commandType];
+
+      // Check age
+      const age = Date.now() - new Date(cmdEntry.timestamp).getTime();
+      if (age < PREFLIGHT_CACHE_TTL) {
+        return cmdEntry.context;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Set pre-flight context in cache
+   * @param {string} commandType - Command type
+   * @param {Object} context - Pre-flight context to cache
+   * @returns {void}
+   */
+  setPreflightContext(commandType, context) {
+    let entry = this.get(PREFLIGHT_CACHE_KEY, 'preflight') || {
+      value: {},
+      timestamp: Date.now()
+    };
+
+    if (!entry.value) {
+      entry.value = {};
+    }
+
+    entry.value[commandType] = {
+      context,
+      timestamp: new Date().toISOString()
+    };
+
+    entry.timestamp = Date.now();
+    this.cache[PREFLIGHT_CACHE_KEY] = entry;
+    this.save();
+  }
+
+  /**
+   * Invalidate pre-flight cache for specific command or all
+   * @param {string} [commandType] - Command type to invalidate, or all if null
+   * @returns {void}
+   */
+  invalidatePreflightCache(commandType = null) {
+    const entry = this.get(PREFLIGHT_CACHE_KEY, 'preflight');
+
+    if (!entry || !entry.value) {
+      return;
+    }
+
+    if (commandType) {
+      // Invalidate specific command
+      delete entry.value[commandType];
+    } else {
+      // Invalidate all pre-flight cache
+      entry.value = {};
+    }
+
+    this.cache[PREFLIGHT_CACHE_KEY] = entry;
+    this.save();
+  }
 }
 
 // Singleton instance

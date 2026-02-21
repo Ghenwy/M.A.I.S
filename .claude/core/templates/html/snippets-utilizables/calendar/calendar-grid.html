@@ -64,14 +64,14 @@ Generated: 2026-02-20
                     </div>
 
                     <!-- Month Navigation -->
-                    <div class="calendar-nav" role="navigation" aria-label="Navegacion de meses">
-                        <button class="calendar-nav__btn calendar-nav__btn--prev" id="prevMonth" aria-label="Mes anterior" disabled>
+                    <div class="calendar-nav" role="navigation" aria-label="Navegacion de meses" data-min-date="2026-02-20" data-max-date="2026-12-31">
+                        <button class="calendar-nav__btn calendar-nav__btn--prev" id="prevMonth" aria-label="Mes anterior" data-nav="prev" disabled>
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <polyline points="15 18 9 12 15 6"/>
                             </svg>
                         </button>
                         <h2 class="calendar-nav__month" id="currentMonth" aria-live="polite">Febrero 2026</h2>
-                        <button class="calendar-nav__btn calendar-nav__btn--next" id="nextMonth" aria-label="Mes siguiente">
+                        <button class="calendar-nav__btn calendar-nav__btn--next" id="nextMonth" aria-label="Mes siguiente" data-nav="next">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <polyline points="9 18 15 12 9 6"/>
                             </svg>
@@ -135,5 +135,86 @@ Generated: 2026-02-20
                         </div>
                     </div>
                 </section>
+
+<script>
+/**
+ * Calendar Date Validation (Tier A Enhancement)
+ * Validates date selection against min/max constraints
+ */
+(function() {
+  const calendarSection = document.querySelector('.calendar-section');
+  const calendarNav = document.querySelector('.calendar-nav');
+
+  if (!calendarNav) return;
+
+  const minDateStr = calendarNav.getAttribute('data-min-date');
+  const maxDateStr = calendarNav.getAttribute('data-max-date');
+
+  const minDate = minDateStr ? new Date(minDateStr + 'T00:00:00') : null;
+  const maxDate = maxDateStr ? new Date(maxDateStr + 'T00:00:00') : null;
+
+  /**
+   * Validate if a date is within the allowed range
+   * @param {Date} date - The date to validate
+   * @returns {Object} - { valid: boolean, reason: string|null }
+   */
+  function validateDate(date) {
+    if (!minDate && !maxDate) {
+      return { valid: true, reason: null };
+    }
+
+    const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    if (minDate && dateOnly < minDate) {
+      return {
+        valid: false,
+        reason: 'La fecha seleccionada es anterior a la fecha minima permitida (' + minDateStr + ')'
+      };
+    }
+
+    if (maxDate && dateOnly > maxDate) {
+      return {
+        valid: false,
+        reason: 'La fecha seleccionada es posterior a la fecha maxima permitida (' + maxDateStr + ')'
+      };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
+   * Update navigation button states based on current view
+   * @param {Date} currentMonth - Currently displayed month
+   */
+  function updateNavButtons(currentMonth) {
+    const prevBtn = document.querySelector('[data-nav="prev"]');
+    const nextBtn = document.querySelector('[data-nav="next"]');
+
+    if (prevBtn && minDate) {
+      const prevMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+      prevBtn.disabled = prevMonth.getFullYear() < minDate.getFullYear() ||
+                         (prevMonth.getFullYear() === minDate.getFullYear() && prevMonth.getMonth() < minDate.getMonth());
+    }
+
+    if (nextBtn && maxDate) {
+      const nextMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+      nextBtn.disabled = nextMonth.getFullYear() > maxDate.getFullYear() ||
+                         (nextMonth.getFullYear() === maxDate.getFullYear() && nextMonth.getMonth() > maxDate.getMonth());
+    }
+  }
+
+  // Expose validation function globally
+  window.MAISCalendar = {
+    validateDate: validateDate,
+    updateNavButtons: updateNavButtons,
+    getMinDate: function() { return minDate; },
+    getMaxDate: function() { return maxDate; }
+  };
+
+  // Initialize navigation button states
+  const currentMonth = new Date(2026, 1, 1); // February 2026
+  updateNavButtons(currentMonth);
+})();
+</script>
 </body>
 </html>

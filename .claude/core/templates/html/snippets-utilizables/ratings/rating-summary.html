@@ -114,6 +114,72 @@ Generated: 2026-02-20
     width: 40px;
   }
 
+  /* Rating Bar Tooltip (Tier A Enhancement) */
+  .rating-bar-track {
+    position: relative;
+  }
+
+  .rating-bar-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: var(--mais-dark);
+    color: var(--mais-light);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .rating-bar-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--mais-dark);
+  }
+
+  .rating-bar-track:hover .rating-bar-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) scale(1);
+  }
+
+  /* Rating Trend Indicator (Tier A Enhancement) */
+  .rating-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 0.75rem;
+    margin-top: var(--spacing-xs);
+  }
+
+  .rating-trend--up {
+    color: var(--mais-primary);
+  }
+
+  .rating-trend--down {
+    color: #EF4444;
+  }
+
+  .rating-trend--stable {
+    color: #757575;
+  }
+
+  .rating-trend svg {
+    width: 14px;
+    height: 14px;
+  }
+
   @media (max-width: 640px) {
     .rating-summary {
       flex-direction: column;
@@ -133,12 +199,17 @@ Generated: 2026-02-20
     <span class="score-number">4.8</span>
     <span class="score-stars" aria-label="4.8 de 5 estrellas">*****</span>
     <span class="score-count">de 5</span>
+    <div class="rating-trend rating-trend--up" aria-label="Tendencia al alza">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+      <span>+0.2 este mes</span>
+    </div>
   </div>
   <div class="rating-bars" role="presentation">
     <div class="rating-bar">
       <span class="rating-bar-label">5</span>
       <div class="rating-bar-track">
         <div class="rating-bar-fill" style="width: 78%;" role="presentation"></div>
+        <span class="rating-bar-tooltip">193 valoraciones (78%)</span>
       </div>
       <span class="rating-bar-count" aria-label="193 valoraciones">193</span>
     </div>
@@ -146,6 +217,7 @@ Generated: 2026-02-20
       <span class="rating-bar-label">4</span>
       <div class="rating-bar-track">
         <div class="rating-bar-fill" style="width: 15%;" role="presentation"></div>
+        <span class="rating-bar-tooltip">37 valoraciones (15%)</span>
       </div>
       <span class="rating-bar-count" aria-label="37 valoraciones">37</span>
     </div>
@@ -153,6 +225,7 @@ Generated: 2026-02-20
       <span class="rating-bar-label">3</span>
       <div class="rating-bar-track">
         <div class="rating-bar-fill" style="width: 5%;" role="presentation"></div>
+        <span class="rating-bar-tooltip">12 valoraciones (5%)</span>
       </div>
       <span class="rating-bar-count" aria-label="12 valoraciones">12</span>
     </div>
@@ -160,6 +233,7 @@ Generated: 2026-02-20
       <span class="rating-bar-label">2</span>
       <div class="rating-bar-track">
         <div class="rating-bar-fill" style="width: 1%;" role="presentation"></div>
+        <span class="rating-bar-tooltip">3 valoraciones (1%)</span>
       </div>
       <span class="rating-bar-count" aria-label="3 valoraciones">3</span>
     </div>
@@ -167,6 +241,7 @@ Generated: 2026-02-20
       <span class="rating-bar-label">1</span>
       <div class="rating-bar-track">
         <div class="rating-bar-fill" style="width: 1%;" role="presentation"></div>
+        <span class="rating-bar-tooltip">2 valoraciones (1%)</span>
       </div>
       <span class="rating-bar-count" aria-label="2 valoraciones">2</span>
     </div>

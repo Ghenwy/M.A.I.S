@@ -12,6 +12,10 @@
 const fs = require('fs');
 const path = require('path');
 
+// Import shared utilities
+const { resolveInput, validateJson, fileExists } = require('../shared/resolver-base');
+const { readJson } = require('../shared/file-utils');
+
 // Project root detection
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 
@@ -100,7 +104,7 @@ function detectLatestPlan(options = {}) {
 }
 
 /**
- * Validate plan structure
+ * Validate plan structure using shared utilities
  * @param {string} planPath - Path to plan file
  * @returns {Object} Validation result
  */
@@ -109,7 +113,7 @@ function validatePlan(planPath) {
     ? planPath
     : path.join(PROJECT_ROOT, planPath);
 
-  if (!fs.existsSync(fullPath)) {
+  if (!fileExists(fullPath)) {
     return {
       valid: false,
       error: 'PLAN-FILE-NOT-FOUND',
@@ -119,8 +123,7 @@ function validatePlan(planPath) {
 
   let planContent;
   try {
-    const rawContent = fs.readFileSync(fullPath, 'utf8');
-    planContent = JSON.parse(rawContent);
+    planContent = readJson(fullPath);
   } catch (e) {
     return {
       valid: false,

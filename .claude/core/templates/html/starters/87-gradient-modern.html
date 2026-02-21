@@ -153,6 +153,23 @@
             z-index: -2;
         }
 
+        /* Gradient Overlay for improved contrast */
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.3) 0%,
+                rgba(0, 0, 0, 0.1) 50%,
+                rgba(0, 0, 0, 0.4) 100%
+            );
+            z-index: -1;
+            pointer-events: none;
+        }
+
         @keyframes gradientShift {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -351,6 +368,7 @@
             font-weight: 800;
             margin-bottom: var(--space-lg);
             line-height: 1;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
         }
 
         .gradient-text {
@@ -638,6 +656,7 @@
 <body>
     <!-- Animated Background -->
     <div class="gradient-bg" aria-hidden="true"></div>
+    <div class="gradient-overlay" aria-hidden="true"></div>
 
     <!-- Floating Shapes -->
     <div class="floating-shapes" aria-hidden="true">

@@ -59,14 +59,25 @@ MANDATORY_WRITE: AFTER each subphase -> WRITE status/completed_at/completed_by/n
 
 ### E0: Pre-Flight, Reentry & Agent Preview (Gem 9)
 ```
-READ: rules.md, CLAUDE.md, agents.json, .claude/Framework/commands/mais_executor/executor_memory.json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_executor --memory --agents --templates implementation_plan.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR EXEC-PREFLIGHT-FAILED
 
 # PLAN RESOLUTION (auto-detect if not specified)
 EXECUTE: node .claude/core/scripts/script_executor/plan-resolver.js --resolve [--path {plan_path}] --output json
   -> result: { plan_path, plan_type, project_id, valid }
 
 IF result.error === 'PLAN-NOT-FOUND': ERROR EXEC-NO-PLAN
-IF result.valid === false: ERROR EXEC-INVALID-PLAN
+
+# PLAN VALIDATION
+EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec plan --path {plan_path} --output json
+VALIDATE: valid === true
+IF valid === false: ERROR EXEC-INVALID-PLAN {errors}
+
+# COMPATIBILITY CHECK
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {plan_path} --output json
+VALIDATE: score >= 0.70
+IF score < 0.70: WARN "Plan may not be fully compatible with Executor"
 
 # AGENT ASSIGNMENT PREVIEW
 PRINT: "{BOLD}=== Agent Assignment Preview ==={RESET}"
@@ -102,8 +113,6 @@ IF user provides --tui:
 IF user provides --tui-inline:
   RUN TUI inline:
     COMMAND: MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
-
-RESOLVE plan_path | VALIDATE JSON, project_id, subphases | IF FAIL: ERROR EXEC-INVALID-PLAN
 ```
 
 ### E1: Progress Init

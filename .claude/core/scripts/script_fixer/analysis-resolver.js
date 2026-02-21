@@ -12,6 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 
+// Import shared utilities
+const { readJson, fileExists } = require('../shared/file-utils');
+
 // Project root detection
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 
@@ -88,7 +91,7 @@ function detectLatestAnalysis(options = {}) {
 }
 
 /**
- * Validate analysis report structure
+ * Validate analysis report structure using shared utilities
  * @param {string} reportPath - Path to analysis report
  * @returns {Object} Validation result
  */
@@ -97,7 +100,7 @@ function validateAnalysisReport(reportPath) {
     ? reportPath
     : path.join(PROJECT_ROOT, reportPath);
 
-  if (!fs.existsSync(fullPath)) {
+  if (!fileExists(fullPath)) {
     return {
       valid: false,
       error: 'REPORT-FILE-NOT-FOUND',
@@ -107,8 +110,7 @@ function validateAnalysisReport(reportPath) {
 
   let reportContent;
   try {
-    const rawContent = fs.readFileSync(fullPath, 'utf8');
-    reportContent = JSON.parse(rawContent);
+    reportContent = readJson(fullPath);
   } catch (e) {
     return {
       valid: false,

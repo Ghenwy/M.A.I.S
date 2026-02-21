@@ -62,7 +62,9 @@ MANDATORY:
 
 ### P0: Pre-Flight
 ```
-READ: rules.md, CLAUDE.md, cleanCode/{stack}.yaml
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_analyst_debug --memory --agents --templates analysis_report.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR ANALYST-PREFLIGHT-FAILED
 
 TARGET RESOLUTION:
   EXECUTE: node .claude/core/scripts/script_analyst/target-resolver.js --detect --output json

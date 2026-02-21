@@ -404,7 +404,7 @@ Generated: 2026-02-20
             </div>
             <div class="quantity" role="group" aria-label="Cantidad">
               <button class="quantity__btn" aria-label="Reducir cantidad">-</button>
-              <input type="number" class="quantity__input" value="1" min="1" max="5" aria-label="Cantidad">
+              <input type="number" class="quantity__input" value="1" min="1" max="99" step="1" data-stock="50" aria-label="Cantidad">
               <button class="quantity__btn" aria-label="Aumentar cantidad">+</button>
             </div>
             <div class="cart-item__price">
@@ -427,7 +427,7 @@ Generated: 2026-02-20
             </div>
             <div class="quantity" role="group" aria-label="Cantidad">
               <button class="quantity__btn" aria-label="Reducir cantidad">-</button>
-              <input type="number" class="quantity__input" value="2" min="1" max="10" aria-label="Cantidad">
+              <input type="number" class="quantity__input" value="2" min="1" max="99" step="1" data-stock="25" aria-label="Cantidad">
               <button class="quantity__btn" aria-label="Aumentar cantidad">+</button>
             </div>
             <div class="cart-item__price">
@@ -450,7 +450,7 @@ Generated: 2026-02-20
             </div>
             <div class="quantity" role="group" aria-label="Cantidad">
               <button class="quantity__btn" aria-label="Reducir cantidad">-</button>
-              <input type="number" class="quantity__input" value="1" min="1" max="3" aria-label="Cantidad">
+              <input type="number" class="quantity__input" value="1" min="1" max="99" step="1" data-stock="3" aria-label="Cantidad">
               <button class="quantity__btn" aria-label="Aumentar cantidad">+</button>
             </div>
             <div class="cart-item__price">
@@ -516,5 +516,141 @@ Generated: 2026-02-20
           </div>
         </aside>
       </div>
+
+<script>
+/**
+ * Cart Quantity Validation (Tier A Enhancement)
+ * Validates quantity input against min/max/stock constraints
+ */
+(function() {
+  const quantityInputs = document.querySelectorAll('.quantity__input');
+
+  /**
+   * Validate quantity input value
+   * @param {HTMLInputElement} input - The quantity input element
+   * @returns {Object} - { valid: boolean, value: number, message: string|null }
+   */
+  function validateQuantity(input) {
+    const min = parseInt(input.getAttribute('min'), 10) || 1;
+    const max = parseInt(input.getAttribute('max'), 10) || 99;
+    const stock = parseInt(input.getAttribute('data-stock'), 10) || max;
+    const effectiveMax = Math.min(max, stock);
+    let value = parseInt(input.value, 10);
+
+    // Handle non-numeric or empty input
+    if (isNaN(value) || input.value.trim() === '') {
+      input.value = min;
+      return {
+        valid: false,
+        value: min,
+        message: 'Cantidad invalida. Se ha establecido el valor minimo.'
+      };
+    }
+
+    // Enforce step constraint (integers only)
+    value = Math.round(value);
+
+    // Enforce min constraint
+    if (value < min) {
+      input.value = min;
+      return {
+        valid: false,
+        value: min,
+        message: 'La cantidad minima es ' + min
+      };
+    }
+
+    // Enforce effective max constraint (considering stock)
+    if (value > effectiveMax) {
+      input.value = effectiveMax;
+      if (stock < max) {
+        return {
+          valid: false,
+          value: effectiveMax,
+          message: 'Solo hay ' + stock + ' unidades disponibles en stock'
+        };
+      }
+      return {
+        valid: false,
+        value: effectiveMax,
+        message: 'La cantidad maxima es ' + effectiveMax
+      };
+    }
+
+    return { valid: true, value: value, message: null };
+  }
+
+  /**
+   * Update quantity button states
+   * @param {HTMLElement} quantityGroup - The quantity group container
+   */
+  function updateButtonStates(quantityGroup) {
+    const input = quantityGroup.querySelector('.quantity__input');
+    const decrementBtn = quantityGroup.querySelector('.quantity__btn:first-child');
+    const incrementBtn = quantityGroup.querySelector('.quantity__btn:last-child');
+
+    if (!input || !decrementBtn || !incrementBtn) return;
+
+    const min = parseInt(input.getAttribute('min'), 10) || 1;
+    const max = parseInt(input.getAttribute('max'), 10) || 99;
+    const stock = parseInt(input.getAttribute('data-stock'), 10) || max;
+    const effectiveMax = Math.min(max, stock);
+    const value = parseInt(input.value, 10) || min;
+
+    decrementBtn.disabled = value <= min;
+    incrementBtn.disabled = value >= effectiveMax;
+  }
+
+  // Attach event listeners to all quantity inputs
+  quantityInputs.forEach(function(input) {
+    const quantityGroup = input.closest('.quantity');
+
+    // Validate on change
+    input.addEventListener('change', function() {
+      const result = validateQuantity(input);
+      if (!result.valid && result.message) {
+        console.log('Validacion de cantidad:', result.message);
+        // Could show a toast notification here
+      }
+      updateButtonStates(quantityGroup);
+    });
+
+    // Validate on input (real-time)
+    input.addEventListener('input', function() {
+      // Allow typing, but validate on blur/change
+    });
+
+    // Handle button clicks
+    if (quantityGroup) {
+      const buttons = quantityGroup.querySelectorAll('.quantity__btn');
+      buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const isDecrement = btn.getAttribute('aria-label').includes('Reducir');
+          let value = parseInt(input.value, 10) || 1;
+
+          if (isDecrement) {
+            value = Math.max(1, value - 1);
+          } else {
+            value = value + 1;
+          }
+
+          input.value = value;
+          validateQuantity(input);
+          updateButtonStates(quantityGroup);
+        });
+      });
+
+      // Initialize button states
+      updateButtonStates(quantityGroup);
+    }
+  });
+
+  // Expose validation function globally
+  window.MAISCart = {
+    validateQuantity: validateQuantity,
+    updateButtonStates: updateButtonStates
+  };
+})();
+</script>
 </body>
 </html>

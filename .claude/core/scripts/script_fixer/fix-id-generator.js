@@ -11,60 +11,34 @@
 
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+
+// Import shared utilities
+const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
+const { generateHash } = require('../shared/sequence-manager');
 
 // Project root detection
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_fixer/.sequence');
 
 /**
- * Generate hash from project path or string
- * @param {string} input - Input string to hash
- * @returns {string} 8-character hash
- */
-function generateHash(input) {
-  if (!input) {
-    return 'default';
-  }
-  return crypto.createHash('md5').update(input).digest('hex').substring(0, 8);
-}
-
-/**
- * Read sequence file
+ * Read sequence file using shared utilities
  * @returns {Object} Sequence data
  */
 function readSequence() {
-  if (!fs.existsSync(SEQUENCE_FILE)) {
-    return {
-      last_sequence: 0,
-      by_project: {},
-      updated: null
-    };
-  }
-
-  try {
-    const content = fs.readFileSync(SEQUENCE_FILE, 'utf8');
-    return JSON.parse(content);
-  } catch (e) {
-    return {
-      last_sequence: 0,
-      by_project: {},
-      updated: null
-    };
-  }
+  return readJson(SEQUENCE_FILE, {
+    last_sequence: 0,
+    by_project: {},
+    updated: null
+  });
 }
 
 /**
- * Write sequence file
+ * Write sequence file using shared utilities
  * @param {Object} data - Sequence data to write
  */
 function writeSequence(data) {
-  const dir = path.dirname(SEQUENCE_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-
-  fs.writeFileSync(SEQUENCE_FILE, JSON.stringify(data, null, 2));
+  ensureDir(path.dirname(SEQUENCE_FILE));
+  writeJson(SEQUENCE_FILE, data);
 }
 
 /**
@@ -134,10 +108,7 @@ function getSequenceStatus() {
  * @returns {Object} Initialization result
  */
 function initSequence() {
-  const dir = path.dirname(SEQUENCE_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
+  ensureDir(path.dirname(SEQUENCE_FILE));
 
   const initialData = {
     last_sequence: 0,
@@ -145,7 +116,7 @@ function initSequence() {
     updated: new Date().toISOString()
   };
 
-  fs.writeFileSync(SEQUENCE_FILE, JSON.stringify(initialData, null, 2));
+  writeJson(SEQUENCE_FILE, initialData);
 
   return {
     success: true,

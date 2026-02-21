@@ -15,6 +15,10 @@
 const fs = require('fs');
 const path = require('path');
 
+// Import shared utilities
+const { fileExists, writeFile } = require('../shared/file-utils');
+const { getNextSequence, generateHash } = require('../shared/sequence-manager');
+
 const LAST_ID_PATH = path.join(__dirname, '../../../Framework/commands/mais_prd_gen/.last_id');
 
 /**
@@ -131,32 +135,22 @@ function generateSubprefix(feature) {
 
 /**
  * Get next ID number
+ * @deprecated Use getNextSequence from sequence-manager.js
  */
 function getNextId() {
-  try {
-    if (fs.existsSync(LAST_ID_PATH)) {
-      const content = fs.readFileSync(LAST_ID_PATH, 'utf8').trim();
-      const lastId = parseInt(content, 10);
-      if (!isNaN(lastId)) {
-        return lastId + 1;
-      }
-    }
-  } catch (e) {
-    // Ignore errors, start from 1
-  }
-  return 1;
+  // Legacy wrapper for compatibility
+  return getNextSequence(LAST_ID_PATH);
 }
 
 /**
  * Save last ID
+ * @deprecated Use sequence-manager.js directly
  */
 function saveLastId(id) {
+  // Legacy wrapper - now handled by sequence-manager
+  // This is called after the sequence is already incremented
   try {
-    const dir = path.dirname(LAST_ID_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(LAST_ID_PATH, String(id));
+    writeFile(LAST_ID_PATH, String(id));
   } catch (e) {
     console.error('Warning: Could not save .last_id:', e.message);
   }
@@ -169,7 +163,9 @@ function generateId(stacks, feature, dryRun = false) {
   const stackArray = stacks.split(',').map(s => s.trim()).filter(Boolean);
   const prefix = detectPrefix(stackArray);
   const subprefix = generateSubprefix(feature);
-  const idNum = getNextId();
+
+  // Use sequence-manager for ID generation
+  const idNum = getNextSequence(LAST_ID_PATH);
   const formattedNum = String(idNum).padStart(4, '0');
 
   const projectId = `${prefix}-${subprefix}-${formattedNum}`;

@@ -78,7 +78,9 @@ MANDATORY:
 
 ### F0: Pre-Fix & Load
 ```
-READ: rules.md, CLAUDE.md, cleanCode/{stack}.yaml
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_fixer --memory --agents --templates fix_report.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR FIXER-PREFLIGHT-FAILED
 
 SUPPORTED STACKS for cleanCode rules:
   typescript, python, javascript, java, go, rust, php, csharp, react, vue, svelte, angular, node, nextjs, nuxt, astro

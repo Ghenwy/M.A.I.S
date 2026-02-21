@@ -52,12 +52,12 @@ NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
 
 ### F0: Pre-Flight
 ```
-READ:
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_prd_gen --memory --agents --templates spec_plan.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR PRD-PREFLIGHT-FAILED
+
+READ (from context):
   - .claude/core/scopeMatrix/scope-matrix.md
-  - .claude/rules/rules.md
-  - .claude/CLAUDE.md
-  - .claude/core/templates/specs/spec_plan.json
-  - .claude/Memory/frameworkMemory.json (historical patterns)
   - .claude/core/templates/specs/stack-compatibility-matrix.json
 
 VERIFY: MCP tools available (desktopCommander, playwright)
@@ -299,6 +299,13 @@ VALIDATION RESULT:
   - PASS: spec ready
   - WARN: issues noted, proceed with caution
   - FAIL: critical issues, requires revision
+```
+
+### F8.5: Output Compatibility Check (NEW)
+```
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {output_path} --output json
+VALIDATE: score >= 0.80
+IF score < 0.80: WARN "PRD may not be compatible with Plan Creator"
 ```
 
 ### F8: Validation & Output

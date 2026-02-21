@@ -47,57 +47,126 @@ Generated: 2026-02-20
 
   /* Component-specific styles */
   .breadcrumb {
-            padding: var(--space-md) 0;
-            font-size: 0.875rem;
-        }
+    padding: var(--spacing-md) 0;
+    font-size: 0.875rem;
+  }
 
-.breadcrumb-list {
-            display: flex;
-            gap: var(--space-sm);
-            list-style: none;
-            flex-wrap: wrap;
-        }
+  .breadcrumb-list {
+    display: flex;
+    gap: var(--spacing-sm);
+    list-style: none;
+    flex-wrap: wrap;
+    align-items: center;
+  }
 
-section {
-            padding: var(--space-2xl) 0;
-        }
+  .breadcrumb-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
 
-section {
-            padding: var(--space-3xl) 0;
-            background: var(--neutral-50);
-        }
+  .breadcrumb-item:not(:last-child)::after {
+    content: '/';
+    color: #9CA3AF;
+    margin-left: var(--spacing-sm);
+  }
 
-header {
-            background: var(--neutral-0);
-            border-bottom: 1px solid var(--neutral-200);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+  .breadcrumb-item a {
+    color: var(--mais-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
 
-footer {
-            background: var(--neutral-900);
-            color: var(--neutral-0);
-            padding: var(--space-3xl) 0 var(--space-xl);
-        }
+  .breadcrumb-item a:hover {
+    color: var(--mais-primary);
+    text-decoration: underline;
+  }
 
-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: var(--space-md) var(--space-lg);
-            gap: var(--space-lg);
-        }
+  .breadcrumb-item[aria-current="page"] {
+    color: #6B7280;
+    font-weight: 500;
+  }
+
+  section {
+    padding: var(--spacing-2xl) 0;
+  }
+
+  header {
+    background: var(--mais-light);
+    border-bottom: 1px solid #E5E7EB;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  footer {
+    background: #1A1A1A;
+    color: var(--mais-light);
+    padding: var(--spacing-2xl) 0 var(--spacing-lg);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-lg);
+    gap: var(--spacing-lg);
+  }
 </style>
+
+<!-- JSON-LD Schema for BreadcrumbList (Tier A Enhancement) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://example.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Moviles",
+      "item": "https://example.com/moviles"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smartphones",
+      "item": "https://example.com/moviles/smartphones"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Pro Max 15"
+    }
+  ]
+}
+</script>
 </head>
 <body>
-<nav class="breadcrumb" aria-label="Migas de pan">
-                <ol class="breadcrumb-list">
-                    <li><a href="#">Inicio</a></li>
-                    <li><a href="#">Moviles</a></li>
-                    <li><a href="#">Smartphones</a></li>
-                    <li aria-current="page">Pro Max 15</li>
-                </ol>
-            </nav>
+<nav class="breadcrumb" aria-label="Migas de pan" itemscope itemtype="https://schema.org/BreadcrumbList">
+  <ol class="breadcrumb-list">
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="#" itemprop="item"><span itemprop="name">Inicio</span></a>
+      <meta itemprop="position" content="1" />
+    </li>
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="#" itemprop="item"><span itemprop="name">Moviles</span></a>
+      <meta itemprop="position" content="2" />
+    </li>
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="#" itemprop="item"><span itemprop="name">Smartphones</span></a>
+      <meta itemprop="position" content="3" />
+    </li>
+    <li class="breadcrumb-item" aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <span itemprop="name">Pro Max 15</span>
+      <meta itemprop="position" content="4" />
+    </li>
+  </ol>
+</nav>
 </body>
 </html>

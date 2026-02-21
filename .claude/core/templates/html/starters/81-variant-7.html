@@ -5,10 +5,297 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proximamente | NextGen App - MAIS+ Framework</title>
     <meta name="description" content="Algo grande esta en camino. Registrate para ser el primero en enterarte.">
-    <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* MAIS+ Design Tokens - Product UI */
+        :root {
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-blue-hover: #0077CC;
+            --mais-surface: #FFFFFF;
+            --mais-surface-soft: #F5F7FA;
+            --mais-border: #E2E8F0;
+            --mais-text-main: #1A1A2E;
+            --mais-text-soft: #4A5568;
+            --mais-text-mute: #718096;
+            --mais-success: #48BB78;
+            --mais-gradient: linear-gradient(135deg, var(--mais-navy) 0%, #1a1a4e 100%);
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --transition-fast: 150ms ease;
+            --transition-normal: 300ms ease;
+        }
+
+        /* Reset */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* Base */
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--mais-gradient);
+            min-height: 100vh;
+            color: var(--mais-surface);
+            line-height: 1.6;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--mais-blue);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            z-index: 1000;
+            transition: top var(--transition-fast);
+        }
+        .skip-link:focus { top: var(--space-md); }
+
+        /* Main Center */
+        .main-center {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+        }
+
+        /* Container */
+        .coming-soon-container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Brand */
+        .brand { margin-bottom: var(--space-2xl); }
+        .logo-text {
+            font-family: 'Clash Display', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--mais-surface), var(--mais-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hero Content */
+        .hero-content { position: relative; z-index: 1; }
+
+        /* Coming Badge */
+        .coming-badge {
+            display: inline-block;
+            background: rgba(30, 144, 255, 0.2);
+            color: var(--mais-blue);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: var(--space-lg);
+            border: 1px solid rgba(30, 144, 255, 0.3);
+        }
+
+        /* Headings */
+        h1 {
+            font-family: 'Clash Display', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: var(--space-2xl);
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Progress Section */
+        .progress-section { margin-bottom: var(--space-2xl); }
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-bottom: var(--space-sm);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--mais-blue), var(--mais-success));
+            border-radius: var(--radius-full);
+            transition: width 1s ease;
+        }
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Form */
+        .notify-form { margin-bottom: var(--space-xl); }
+        .form-group {
+            display: flex;
+            gap: var(--space-sm);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+        input[type="email"] {
+            flex: 1;
+            padding: var(--space-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--mais-surface);
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        input[type="email"]::placeholder { color: rgba(255, 255, 255, 0.5); }
+        input[type="email"]:focus {
+            outline: none;
+            border-color: var(--mais-blue);
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.3);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md) var(--space-lg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+        .btn:focus-visible {
+            outline: 2px solid var(--mais-surface);
+            outline-offset: 2px;
+        }
+        .btn-primary {
+            background: var(--mais-blue);
+            color: white;
+            white-space: nowrap;
+        }
+        .btn-primary:hover { background: var(--mais-blue-hover); transform: translateY(-2px); }
+
+        /* Form Note */
+        .form-note {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: var(--space-md);
+        }
+
+        /* Success Message */
+        .success-message {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            color: var(--mais-success);
+            font-weight: 500;
+        }
+
+        /* Social Links */
+        .social-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-md);
+        }
+        .social-links span {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: var(--mais-surface);
+            transition: all var(--transition-fast);
+        }
+        .social-links a:hover {
+            background: var(--mais-blue);
+            transform: translateY(-3px);
+        }
+
+        /* Visual Elements */
+        .visual-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(30, 144, 255, 0.3) 0%, transparent 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+        .shape-1 { width: 400px; height: 400px; top: -100px; right: -100px; animation-delay: 0s; }
+        .shape-2 { width: 300px; height: 300px; bottom: -50px; left: -50px; animation-delay: -7s; }
+        .shape-3 { width: 200px; height: 200px; top: 50%; left: 20%; animation-delay: -14s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -30px) scale(1.05); }
+            50% { transform: translate(-10px, 20px) scale(0.95); }
+            75% { transform: translate(15px, 10px) scale(1.02); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .form-group { flex-direction: column; }
+            h1 { font-size: 1.75rem; }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Ir al contenido principal</a>

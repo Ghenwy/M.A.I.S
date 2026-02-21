@@ -34,9 +34,11 @@
     body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); padding: var(--space-md); }
     :focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
 
-    .compact-table-wrapper { background: var(--surface-card); border-radius: var(--radius-md); border: 1px solid var(--color-border); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .compact-table-wrapper { background: var(--surface-card); border-radius: var(--radius-md); border: 1px solid var(--color-border); overflow: hidden; box-shadow: var(--shadow-sm); max-height: 400px; overflow-y: auto; }
     .compact-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-    .compact-table thead { background: var(--surface-elevated); }
+    .compact-table thead { background: var(--surface-elevated); position: sticky; top: 0; z-index: 10; }
+    .compact-table thead::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: linear-gradient(to bottom, rgba(0,0,0,0.08), transparent); pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+    .compact-table thead.is-stuck::after { opacity: 1; }
     .compact-table th { padding: var(--space-sm) var(--space-md); text-align: left; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); border-bottom: 1px solid var(--color-border); white-space: nowrap; }
     .compact-table td { padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--color-border); }
     .compact-table tbody tr:hover { background: var(--surface-elevated); }

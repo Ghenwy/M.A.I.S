@@ -84,10 +84,9 @@ CRITERIA FIRST -> TESTS BEFORE CODE -> IMPLEMENTATION -> VALIDATION
 
 ### F0: Pre-Flight
 ```
-READ (REQUIRED):
-  - .claude/rules/rules.md
-  - .claude/CLAUDE.md
-  - .claude/core/templates/plans/implementation_plan_atdd.json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator_atdd --memory --agents --templates implementation_plan_atdd.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR PLAN-ATDD-PREFLIGHT-FAILED
 
 INPUT RESOLUTION:
   IF user provides {prd_spec_path}:

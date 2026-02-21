@@ -93,10 +93,9 @@ IF validation FAILS:
 
 ### F0: Pre-Flight
 ```
-READ (REQUIRED):
-  - .claude/rules/rules.md
-  - .claude/CLAUDE.md
-  - .claude/core/templates/plans/implementation_plan.json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator --memory --agents --templates implementation_plan.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR PLAN-PREFLIGHT-FAILED
 
 INPUT RESOLUTION:
   IF user provides {prd_spec_path}:
@@ -108,9 +107,13 @@ INPUT RESOLUTION:
       IF found === false: ERROR PLAN-NO-SOURCE
       USE: path from script output
 
-EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
-VALIDATE: spec_validated === true
-INIT: complexity_score from analyzer output
+EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec prd --path {resolved_path} --output json
+VALIDATE: valid === true
+IF valid === false: ERROR PLAN-INVALID-SPEC {errors}
+
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {resolved_path} --output json
+VALIDATE: score >= 0.75
+IF score < 0.75: WARN "PRD may not be fully compatible with Plan Creator"
 ```
 
 ### F1: Complexity Analysis
@@ -263,6 +266,13 @@ PROGRESS STRUCTURE:
   "completion_percentage": 0,
   "phase_progress": { PHASE: { "total": N, "completed": 0 } }
 }
+```
+
+### F8.5: Output Compatibility Check (NEW)
+```
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path}/implementation_plan.json --output json
+VALIDATE: score >= 0.75
+IF score < 0.75: WARN "Plan may not be compatible with Executor"
 ```
 
 ### F8: Validation & Output

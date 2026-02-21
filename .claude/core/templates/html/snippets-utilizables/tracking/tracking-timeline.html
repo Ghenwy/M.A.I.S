@@ -94,11 +94,25 @@ Generated: 2026-02-20
     background: #E8E8E8;
     border: 2px solid var(--mais-light);
     box-shadow: 0 0 0 2px #E8E8E8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timeline-dot svg {
+    width: 10px;
+    height: 10px;
+    opacity: 0;
   }
 
   .timeline-item.completed .timeline-dot {
     background: #6DBE45;
     box-shadow: 0 0 0 2px #6DBE45;
+  }
+
+  .timeline-item.completed .timeline-dot svg {
+    opacity: 1;
+    color: var(--mais-light);
   }
 
   .timeline-item.active .timeline-dot {
@@ -107,8 +121,18 @@ Generated: 2026-02-20
     animation: pulse 2s infinite;
   }
 
+  .timeline-item.active .timeline-dot svg {
+    opacity: 1;
+    color: var(--mais-light);
+  }
+
   .timeline-item.pending .timeline-dot {
     background: #E8E8E8;
+  }
+
+  .timeline-item.pending .timeline-dot svg {
+    opacity: 0.5;
+    color: #757575;
   }
 
   @keyframes pulse {
@@ -171,7 +195,9 @@ Generated: 2026-02-20
   <h2 class="timeline-title">Estado del pedido</h2>
   <div class="timeline" role="list">
     <div class="timeline-item completed" role="listitem">
-      <div class="timeline-dot" aria-hidden="true"></div>
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
       <div class="timeline-content">
         <div class="timeline-info">
           <div class="timeline-status">Pedido confirmado</div>
@@ -181,7 +207,9 @@ Generated: 2026-02-20
       </div>
     </div>
     <div class="timeline-item active" role="listitem">
-      <div class="timeline-dot" aria-hidden="true"></div>
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </div>
       <div class="timeline-content">
         <div class="timeline-info">
           <div class="timeline-status">En preparacion</div>
@@ -191,7 +219,9 @@ Generated: 2026-02-20
       </div>
     </div>
     <div class="timeline-item pending" role="listitem">
-      <div class="timeline-dot" aria-hidden="true"></div>
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
       <div class="timeline-content">
         <div class="timeline-info">
           <div class="timeline-status">Listo para entrega</div>
@@ -201,7 +231,9 @@ Generated: 2026-02-20
       </div>
     </div>
     <div class="timeline-item pending" role="listitem">
-      <div class="timeline-dot" aria-hidden="true"></div>
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
       <div class="timeline-content">
         <div class="timeline-info">
           <div class="timeline-status">En camino</div>
@@ -211,7 +243,9 @@ Generated: 2026-02-20
       </div>
     </div>
     <div class="timeline-item pending" role="listitem">
-      <div class="timeline-dot" aria-hidden="true"></div>
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
       <div class="timeline-content">
         <div class="timeline-info">
           <div class="timeline-status">Entregado</div>

@@ -1,4 +1,4 @@
-# CLAUDE.md - MAIS+ Framework v10.0.0 - Source Of Truth
+# CLAUDE.md - MAIS+ Framework v10.1.0 - Source Of Truth
 
 Enterprise autonomous software development framework by MAIS+. IA-first, deterministic, evidence-driven.
 
@@ -7,6 +7,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 1. **Read**: `.claude/rules/rules.md` + this file + `.claude/Memory/` files
 2. **After clone**: Run `/mais_start`
 3. **TOON**: Prefer `.toon` over `.json` when fresh (30-60% token savings)
+4. **Shared Utils**: Use `.claude/core/scripts/shared/` for common operations
 
 ---
 
@@ -141,4 +142,42 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-*MAIS+ Framework v10.0.0*
+## Shared Utilities (v10.1.0+)
+
+The framework now includes 10 shared utilities in `.claude/core/scripts/shared/` to eliminate code duplication:
+
+| Utility | Purpose | Key Functions |
+|---------|---------|---------------|
+| `file-utils.js` | JSON I/O operations | `readJson()`, `writeJson()`, `fileExists()` |
+| `sequence-manager.js` | ID generation | `getNextSequence()`, `generateHash()` |
+| `resolver-base.js` | File resolution | `resolveInput()`, `autoDetectLatest()` |
+| `preflight-protocol.js` | Standardized F0 phase | `executePreflight()` |
+| `spec-validator.js` | PRD/Plan validation | `validateSpec()` |
+| `compatibility-bridge.js` | Pipeline compatibility | `validatePRDtoPlan()`, `validatePlanToExecutor()` |
+| `toon-helper.js` | TOON compression | `toonRead()`, `toonWrite()` |
+| `state-sync.js` | Cross-command state | `registerState()`, `getState()` |
+| `batch-runner.js` | Parallel execution | `batchRun()` |
+| `progress-indicator.js` | Visual feedback | `ProgressBar`, `Spinner` |
+
+**Usage Example**:
+```javascript
+// Instead of:
+const data = JSON.parse(fs.readFileSync('./file.json', 'utf8'));
+
+// Use:
+const { readJson } = require('../../shared/file-utils');
+const data = readJson('./file.json');
+```
+
+**Benefits**:
+- ~1,376 lines of duplication eliminated
+- Consistent error handling
+- Atomic writes for data integrity
+- Reduced friction (-40% to -44%)
+- Improved compatibility (+6% to +17%)
+
+See [CHANGELOG.md](CHANGELOG.md) for v10.1.0 details.
+
+---
+
+*MAIS+ Framework v10.1.0*

@@ -1,6 +1,6 @@
-# CORE - MAIS+ Framework v10.0.0
+# CORE - MAIS+ Framework v10.1.0
 
-Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
+Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared utilities.
 
 ---
 
@@ -32,6 +32,17 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
+|   |-- shared/          # SHARED UTILITIES (v10.1.0+) ⭐
+|   |   |-- file-utils.js           # JSON I/O operations
+|   |   |-- sequence-manager.js     # ID generation
+|   |   |-- resolver-base.js        # File resolution
+|   |   |-- preflight-protocol.js   # Standardized F0
+|   |   |-- spec-validator.js       # PRD/Plan validation
+|   |   |-- compatibility-bridge.js # Pipeline compatibility
+|   |   |-- toon-helper.js          # TOON compression
+|   |   |-- state-sync.js           # Cross-command state
+|   |   |-- batch-runner.js         # Parallel execution
+|   |   `-- progress-indicator.js   # Visual feedback
 |   |-- a11y/            # a11y-quick-checks.js
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
@@ -42,17 +53,21 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix.
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
 |   |-- research/        # parallel-aggregator.js
+|   |-- script_*/        # Command-specific scripts
 |   |-- setup/           # mcp-setup.js, mais-start.js
 |   `-- toon/            # toon-manager.js, toon-sync.js
 |-- templates/           # plans, progress, specs, errors
-`-- test/                # Test framework (22 suites)
+`-- test/                # Test framework (22+ suites)
     |-- runner.js        # Master test runner
+    |-- integration/     # Integration tests (v10.1.0+) ⭐
+    |   |-- test-full-pipeline.js
+    |   |-- test-prd-to-plan.js
+    |   `-- test-plan-to-executor.js
     |-- cascade/         # Cascade v2.0 tests
     |-- agents/          # Agent structure tests
     |-- skills/          # Skill structure tests
     |-- commands/        # Command structure tests
-    |-- integration/     # End-to-end tests
-    `-- ...              # 7 more suites
+    `-- ...              # More suites
 ```
 
 ---

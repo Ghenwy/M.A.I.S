@@ -14,6 +14,9 @@
 const fs = require('fs');
 const path = require('path');
 
+// Import shared utilities
+const { fileExists } = require('../shared/file-utils');
+
 // Project root indicators (in priority order)
 const ROOT_INDICATORS = [
   'package.json',
@@ -87,7 +90,7 @@ function parseArgs() {
 }
 
 /**
- * Find project root by looking for root indicators
+ * Find project root by looking for root indicators using shared utilities
  */
 function findProjectRoot(startPath) {
   let currentPath = path.resolve(startPath);
@@ -95,7 +98,7 @@ function findProjectRoot(startPath) {
   while (currentPath !== path.dirname(currentPath)) {
     for (const indicator of ROOT_INDICATORS) {
       const indicatorPath = path.join(currentPath, indicator);
-      if (fs.existsSync(indicatorPath)) {
+      if (fileExists(indicatorPath)) {
         return currentPath;
       }
     }
@@ -105,7 +108,7 @@ function findProjectRoot(startPath) {
   // Check root itself
   for (const indicator of ROOT_INDICATORS) {
     const indicatorPath = path.join(currentPath, indicator);
-    if (fs.existsSync(indicatorPath)) {
+    if (fileExists(indicatorPath)) {
       return currentPath;
     }
   }
@@ -114,10 +117,10 @@ function findProjectRoot(startPath) {
 }
 
 /**
- * Detect target type
+ * Detect target type using shared utilities
  */
 function detectTargetType(targetPath) {
-  if (!fs.existsSync(targetPath)) {
+  if (!fileExists(targetPath)) {
     return 'not_found';
   }
 
@@ -137,7 +140,7 @@ function detectTargetType(targetPath) {
   if (stats.isDirectory()) {
     // Check if it's a project root
     for (const indicator of ROOT_INDICATORS) {
-      if (fs.existsSync(path.join(targetPath, indicator))) {
+      if (fileExists(path.join(targetPath, indicator))) {
         return 'project_root';
       }
     }
@@ -186,7 +189,7 @@ function countAnalyzableFiles(dirPath, maxDepth = 10, currentDepth = 0) {
 }
 
 /**
- * Validate target path
+ * Validate target path using shared utilities
  */
 function validateTarget(targetPath) {
   const result = {
@@ -197,7 +200,7 @@ function validateTarget(targetPath) {
     error: null
   };
 
-  if (!fs.existsSync(targetPath)) {
+  if (!fileExists(targetPath)) {
     result.error = 'TARGET-NOT-FOUND';
     return result;
   }

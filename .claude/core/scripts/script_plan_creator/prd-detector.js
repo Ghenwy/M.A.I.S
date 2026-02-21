@@ -17,14 +17,17 @@
 const fs = require('fs');
 const path = require('path');
 
+// Import shared utilities
+const { readJson, fileExists } = require('../shared/file-utils');
+
 const PRD_DIR = path.resolve(__dirname, '../../../Framework/commands/mais_prd_gen');
 const PROJECT_ID_PATTERN = /^[a-z]+-[a-z0-9-]+-[0-9]{4}$/;
 
 /**
- * Get all PRD specs in the directory
+ * Get all PRD specs in the directory using shared utilities
  */
 function getPrdSpecs() {
-  if (!fs.existsSync(PRD_DIR)) {
+  if (!fileExists(PRD_DIR)) {
     return [];
   }
 
@@ -41,11 +44,11 @@ function getPrdSpecs() {
 }
 
 /**
- * Validate a PRD spec has required fields
+ * Validate a PRD spec has required fields using shared utilities
  */
 function validateSpec(specPath) {
   try {
-    const data = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+    const data = readJson(specPath);
 
     const required = ['metadata', 'objective', 'useCases', 'architecture'];
     const missing = required.filter(f => !data[f]);
@@ -87,10 +90,10 @@ function detectPrd(options = {}) {
     };
   }
 
-  // If project_id provided, search for matching file
+  // If project_id provided, search for matching file using shared utilities
   if (options.projectId) {
     const specPath = path.join(PRD_DIR, `${options.projectId}.json`);
-    if (fs.existsSync(specPath)) {
+    if (fileExists(specPath)) {
       const validation = validateSpec(specPath);
       if (validation.valid) {
         return {

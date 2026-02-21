@@ -94,7 +94,9 @@ ON_LOOP:
 
 ### D0: Pre-Flight & Context Init
 ```
-READ: rules.md, CLAUDE.md, agents.json, pipeline_context.json (if exists)
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_dev_team --memory --agents --templates pipeline_context.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR DEV-TEAM-PREFLIGHT-FAILED
 
 # OPTION HANDLING
 IF --list:
