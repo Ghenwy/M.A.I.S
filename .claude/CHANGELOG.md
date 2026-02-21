@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-20 17:50 UTC                                                                   Total Commits: 117  
+|  Generated: 2026-02-21 02:58 UTC                                                                   Total Commits: 121  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 117 commits | 49 features | 10 fixes | Last: 20 feb 2026
+[R] 121 commits | 52 features | 10 fixes | Last: 21 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   103 commits  (14.7/day)
-|     Last 30d:  117 commits  (3.9/day)
-|     Last 90d:  117 commits  (1.3/day)
+|     Last 7d:   102 commits  (14.6/day)
+|     Last 30d:  121 commits  (4.0/day)
+|     Last 90d:  121 commits  (1.3/day)
 |
 +======================================================================================================================
 
@@ -26,10 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (46)
+|   [*] NEW (47)
 |   ------------------------------------------------------------------------
-|   [077b0eea] 12/02 - feat(security): remove credentials from git tracking
-|   [2933c71f] 12/02 - feat(config): add Anthropic API proxy configuration
 |   [f2a1edc1] 13/02 - feat(agents): add deep research and mobile platform specialists
 |   [689b7c00] 13/02 - feat(agents): add mandatory preconditions to mais_back_api_platform
 |   [6bce7680] 13/02 - feat(agents): assign skills and unify PRECONDITION across all agents
@@ -74,6 +72,9 @@
 |   [4abff3ab] 20/02 - feat(executor): add deterministic executor scripts (E0, E1, E4, E9)
 |   [8bc4a53e] 20/02 - feat(fixer): add deterministic fixer scripts (F0, F6)
 |   [940af6d9] 20/02 - feat(analyst): add deterministic analyst scripts (P0, P9)
+|   [579822d3] 20/02 - feat(dev_team): implement v2.2 "Until It Works" with 5 recovery strategies
+|   [85269dfe] 20/02 - feat(framework): comprehensive MAIS+ Framework enhancement suite
+|   [7c0e4ab2] 21/02 - feat: Add MAIS+ Command Protocol Template and Shared Utilities
 |
 |   [!] FIX (10)
 |   ------------------------------------------------------------------------
@@ -88,9 +89,8 @@
 |   [bce03270] 19/02 - fix(ci): add LD memory files to CI initialization
 |   [8c01bc7f] 20/02 - fix(mais_dev_team): resolve 14 forensic audit findings with 11 fixes
 |
-|   [?] REFACTOR (9)
+|   [?] REFACTOR (8)
 |   ------------------------------------------------------------------------
-|   [fc09b1d8] 12/02 - refactor(scripts): move sync-settings.ps1 to core/scripts/setup
 |   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
 |   [c9501cf7] 13/02 - refactor(changelog): migrate Python scripts to JavaScript
 |   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
@@ -100,9 +100,8 @@
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
 |
-|   [#] DOCS (17)
+|   [#] DOCS (16)
 |   ------------------------------------------------------------------------
-|   [815dd774] 12/02 - docs: add CLAUDE.md with framework architecture guide
 |   [6d250448] 13/02 - docs: add enterprise README and brand assets
 |   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
 |   [5488b858] 15/02 - docs(changelog): update statistics and counts to reflect current repository state
@@ -124,7 +123,7 @@
 |   ------------------------------------------------------------------------
 |   [8ad5cab1] 17/02 - test(prompt-enhancer): add comprehensive tests for forceMode and edge cases
 |
-|   [~] CHORE (10)
+|   [~] CHORE (11)
 |   ------------------------------------------------------------------------
 |   [8ff4ffbf] 13/02 - chore: update changelog
 |   [40b2b2b8] 13/02 - chore: update changelog
@@ -136,10 +135,10 @@
 |   [f8889d3e] 17/02 - chore(config): sync settings.template.json with local settings
 |   [fb5d8651] 19/02 - chore: update changelog and remove misplaced removal-log.json
 |   [9587098c] 19/02 - chore: update runtime data (cache, metrics, indexes)
+|   [477f4c20] 20/02 - chore: add pipeline test artifacts to gitignore
 |
-|   [=] OTHER (10)
+|   [=] OTHER (9)
 |   ------------------------------------------------------------------------
-|   [25ebf40c] 12/02 - legal: add proprietary LICENSE to all framework directories
 |   [d58e2375] 16/02 - ✨ feat(cascade): implement Claude Cascade v2.0 context retrieval system
 |   [cf4046fd] 16/02 - build(framework): setup framework infrastructure and dependencies
 |   [0296cb2b] 17/02 - Add landing page for MAIS+ lead magnet with HTML and CSS styles
@@ -154,15 +153,17 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Feb 12 - 14 commit(s)
-|       [=] OTHER: 11
-|       [*] NEW: 3
+|   [CAL] Thu, Feb 12 - 19 commit(s)
+|       [=] OTHER: 12
+|       [*] NEW: 5
+|       [?] REFACTOR: 1
+|       [#] DOCS: 1
 |
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 169/1000
+|                                   Auto-generated from git log | Lines: 170/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

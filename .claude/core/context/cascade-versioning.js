@@ -118,20 +118,22 @@ class CascadeVersioning {
 
   /**
    * Get current config from cascade-config.js
+   * SECURITY FIXED: Replaced eval() with dynamic require() to eliminate CWE-95 vulnerability
+   *
+   * Why this approach:
+   * - The file is a JavaScript module with CASCADE_CONFIG as a const
+   * - Using require() is safer than eval() and properly parses JS modules
+   * - This is the intended way to load JavaScript modules in Node.js
    */
   getCurrentConfig() {
     const configPath = path.resolve('.claude/core/context/cascade-config.js');
-    const content = fs.readFileSync(configPath, 'utf8');
 
-    // Extract CASCADE_CONFIG object
-    const match = content.match(/CASCADE_CONFIG\s*=\s*(\{[\s\S]*?\});?\s*module\.exports/);
-    if (!match) {
-      throw new Error('Could not extract CASCADE_CONFIG');
-    }
+    // Clear require cache to ensure we get the latest version
+    delete require.cache[require.resolve(configPath)];
 
-    // Safe eval in controlled context
-    const config = eval(`(${match[1]})`);
-    return config;
+    // SAFE: Use Node.js require() to load the module (eliminates eval() risk)
+    const module = require(configPath);
+    return module.CASCADE_CONFIG;
   }
 
   /**
