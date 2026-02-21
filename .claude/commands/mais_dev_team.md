@@ -12,6 +12,23 @@ End-to-end autonomous development pipeline with **auto-correction loop**. Genera
 **v2.2 Changes**: Recovery strategies (RETRY/SKIP/SIMPLIFY/ROLLBACK/ESCALATE) via `--decide-recovery` script.
 **v2.1 Changes**: Full script integration for 100% deterministic operations.
 
+---
+
+## CRITICAL: COMPLETE EXECUTION RULE
+
+```
+FULL_EXECUTION_MANDATORY: Este pipeline DEBE ejecutarse COMPLETO (D0->D1->D2->D3->D4->D5->D5.5->D6).
+STOP_CONDITIONS (UNICOS):
+  - D6 PIPELINE_COMPLETE con status=success
+  - CONVERGENCE_LIMIT alcanzado (stagnation tras max_iterations)
+  - CRITICAL_BLOCKER sin workaround posible (requiere ESCALATE con evidencia)
+
+NO_STOP: Fallos en subfases -> AUTO-RECOVERY (RETRY/SKIP/SIMPLIFY/ROLLBACK) -> CONTINUAR.
+ABORT_ONLY: 3+ reintentos fallidos + todas las estrategias agotadas + ESCALATE sin respuesta.
+```
+
+---
+
 ## IA-First Contract
 
 ### Inputs

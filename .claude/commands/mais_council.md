@@ -1,177 +1,404 @@
 ---
 name: mais_council
-description: "Convoca agentes especializados para debatir, consensuar e implementar cualquier topic. Debate iterativo MIN 3 - MAX 15 rondas, consenso con CleanCode rules, implementacion paralela y review loop hasta cero blockers."
-argument-hint: "<descripcion de lo que quieres construir>"
+description: "Multi-agent council: debate(3-15 rounds) + consensus + parallel implementation + review loop. Autonomous execution."
+argument-hint: "<topic>"
 allowed-tools: Task, Read, Write, Edit, Bash
 ---
 
 # Council: $ARGUMENTS
 
-## Setup
-
-AUTONOMY_MANDATORY: Ejecucion 100% autonoma sin interrupcion humana. Solo STOP si critical blocker sin workaround posible.
-FULL_EXECUTION: Comando debe completar todas las fases sin paradas. Reintentar automaticamente en fallos recuperables.
-
-1. Crea `.claude/Framework/commands/mais_council/` si no existe
-2. Escribe `.claude/Framework/commands/mais_council/discussion.md`:
-
-```markdown
-# Council Topic: $ARGUMENTS
+## CRITICAL RULES
 
 ```
-
-3. Escribe `.claude/Framework/commands/mais_council/state.md`:
-
-```yaml
-rounds_completed: 0
-phase: debate
-status: in_progress
+FULL_EXECUTION_MANDATORY: C0+C1+C2+C3+C4+C5+C6 complete execution
+STOP_CONDITIONS (ONLY):
+  - DoD completed with all checkboxes [X]
+  - CRITICAL_BLOCKER without workaround after 3 iterations
+NO_STOP: Blockers -> AUTO-FIX via review loop -> CONTINUE
+ABORT_ONLY: Infinite loop (15 rounds no progress) + user confirms
 ```
 
 ---
 
-## Protocolo Global
+## C0: Pre-Flight & Council Init
 
-Todos los agentes invocados en este council pueden usar cualquier skill disponible en su contexto si mejora la calidad o velocidad de su output. No necesitan autorizacion explicita: el uso de skills es automatico cuando el agente lo considere beneficioso.
+### C0.1: Preflight Protocol
+
+```
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js \
+  --command mais_council --memory --agents \
+  --templates spec_plan.json,implementation_plan.json --output json
+
+IF errors.length > 0: ERROR COUNCIL-PREFLIGHT-FAILED
+```
+
+### C0.2: Council ID & Directories
+
+```
+EXECUTE: node .claude/core/scripts/shared/sequence-manager.js --type council --output json
+council_id = OUTPUT.council_id
+WRITE: .claude/Framework/commands/mais_council/latest.json { council_id, status: "in_progress" }
+
+CREATE: .claude/Framework/commands/mais_council/{council_id}/{snapshots,outputs,reports}
+```
+
+### C0.3: State Initialization (ATOMIC)
+
+```
+WRITE: council_state.json.tmp
+{
+  council_id, topic: "$ARGUMENTS", started_at: "NOW", phase: "debate",
+  rounds_completed: 0, status: "in_progress",
+  convergence_metrics: { pass_count: 0, total_agents: 5, convergence_ratio: 0.0, last_progress_round: 0 },
+  checkpoints: []
+}
+ATOMIC_RENAME: council_state.json.tmp -> council_state.json
+```
+
+### C0.4: Resume Detection
+
+```
+IF latest.json EXISTS AND (status == "in_progress" OR "blocked"):
+  PROMPT "Council {council_id} in progress. Resume? (Y/N)"
+  IF Y: LOAD council_state.json; SET resume_mode = true; GOTO resume_phase
+  ELSE: CREATE new council_id
+```
+
+### C0.5: HTML Snippets Discovery
+
+```
+GLOB: .claude/core/templates/html/snippets-utilizables/*.md -> snippets_catalog
+REFERENCE: .claude/core/templates/html/analysis/master-index.md
+```
 
 ---
 
-## Fase 1 -- Debate (MIN 3 rondas - MAX 15)
+## C1: Debate Loop (MIN 3 - MAX 15)
 
-**Protocolo**: invoca los agentes UNO A UNO por ronda. Cada uno lee `.claude/Framework/commands/mais_council/discussion.md` completo antes de escribir.
+**Protocol**: Agents ONE BY ONE per round, EXPLICIT IDs.
+**Pass signal**: No new input AND `rounds_completed >= 3` → `[PASS]`
+**Exit**: All `[PASS]` OR `rounds_completed == 15` OR stagnation
 
-**Senal de cierre**: si un agente no tiene nada nuevo que aportar Y `rounds_completed >= 3`, escribe exactamente `[PASS]` como unica contribucion en su seccion.
-
-**Condicion de salida**: todos los agentes emiten `[PASS]` en la misma ronda -> avanza a Fase 2. Si se alcanza ronda 15 sin consenso universal, avanza igualmente.
-
-Repite el bloque siguiente incrementando N hasta condicion de salida:
+### C1.1: Round Start & Agents
 
 ```
-Task(mais_technical_excellence, "Lee .claude/Framework/commands/mais_council/discussion.md y .claude/Framework/commands/mais_council/state.md. Agrega '## Architect - R{N}'. Perspectiva tecnico-arquitectonica: riesgos, estructura base, responde a puntos previos. Si rounds_completed >= 3 y no tienes nada nuevo: [PASS].")
+WHILE rounds_completed < 15:
+  PRINT "=== ROUND {rounds_completed+1} | Council: {council_id} | Pass: {pass_count}/5 ==="
 
-Task(mais_frontend_ui_platform, "Lee .claude/Framework/commands/mais_council/discussion.md y .claude/Framework/commands/mais_council/state.md. Agrega '## Frontend - R{N}'. UI/UX, stack, component architecture. Responde a architect. Referencias e inspiracion disponibles en: .claude/core/templates/html y .claude/core/templates/html/snippets-utilizables. Consultalas para alinear propuestas con patrones existentes. Si rounds_completed >= 3 y no tienes nada nuevo: [PASS].")
-
-Task(mais_back_api_platform, "Lee .claude/Framework/commands/mais_council/discussion.md y .claude/Framework/commands/mais_council/state.md. Agrega '## Backend - R{N}'. API design, modelo de datos, servicios. Responde a frontend y architect. Si rounds_completed >= 3 y sin aporte nuevo: [PASS].")
-
-Task(mais_quality_assurance, "Lee .claude/Framework/commands/mais_council/discussion.md y .claude/Framework/commands/mais_council/state.md. Agrega '## QA - R{N}'. Edge cases, riesgos de calidad, estrategia de testing. Responde a los demas. Si rounds_completed >= 3 y sin aporte nuevo: [PASS].")
-
-Task(mais_security_specialist, "Lee .claude/Framework/commands/mais_council/discussion.md y .claude/Framework/commands/mais_council/state.md. Agrega '## Security - R{N}'. Vectores de ataque, superficie de exposicion, contramedidas. Responde a los demas. Si rounds_completed >= 3 y sin aporte nuevo: [PASS].")
+  Task(mais_technical_excellence, "READ discussion.md + council_state.json. AGREGA '## Architect - R{N}'. Technical perspective. IF rounds_completed >= 3 AND no new: [PASS].")
+  Task(mais_frontend_ui_platform, "READ discussion.md + council_state.json. AGREGA '## Frontend - R{N}'. REFERENCIA snippets_catalog. IF rounds_completed >= 3 AND no new: [PASS].")
+  Task(mais_back_api_platform, "READ discussion.md + council_state.json. AGREGA '## Backend - R{N}'. IF rounds_completed >= 3 AND no new: [PASS].")
+  Task(mais_quality_assurance, "READ discussion.md + council_state.json. AGREGA '## QA - R{N}'. IF rounds_completed >= 3 AND no new: [PASS].")
+  Task(mais_security_specialist, "READ discussion.md + council_state.json. AGREGA '## Security - R{N}'. IF rounds_completed >= 3 AND no new: [PASS].")
 ```
 
-Al final de cada ronda, actualiza `.claude/Framework/commands/mais_council/state.md`:
-- Incrementa `rounds_completed` en 1
-
----
-
-## Fase 2 -- Consenso
-
-Actualiza `.claude/Framework/commands/mais_council/state.md`: `phase: consensus`
-
-Task(mais_technical_excellence, "Lee .claude/Framework/commands/mais_council/discussion.md completo. Lee las CleanCode rules en: .claude/core/cleanCode/{stack}.yaml. GENERA .claude/Framework/commands/mais_council/plan.md con las secciones OBLIGATORIAS: ## Decisiones Tecnicas (acuerdos irrevocables del debate), ## Arquitectura Acordada (diagrama textual ASCII + justificacion), ## Riesgos Abiertos (sin consenso -> como se gestionan en implementacion), ## Tareas por Agente (Formato: Responsable | Ficheros | Dependencias | Criterio de done). Aplica CleanCode rules en todos los criterios. El plan debe ser autosuficiente: ningun agente necesitara preguntar nada durante la implementacion.")
-
-PRINT .claude/Framework/commands/mais_council/plan.md
-
-# AUTONOMY_MANDATORY: Continuar a Fase 3 sin interrupcion humana
-CONTINUE directly to Fase 3
-
----
-
-## Fase 3 -- Implementacion y Review Loop
-
-AUTONOMY_REMINDER: Ejecucion autonoma obligatoria. Completar todas las fases sin interrupcion.
-
-Actualiza `.claude/Framework/commands/mais_council/state.md`: `phase: implementation`
-
-### 3.1 -- Implementacion paralela
-
-Lanza EN PARALELO (bloque unico, sin esperas intermedias):
+### C1.2: Convergence & Snapshot
 
 ```
-Task(mais_frontend_ui_platform, "Lee .claude/Framework/commands/mais_council/plan.md. Implementa tu seccion. Scope estricto: solo ficheros de frontend. Referencias obligatorias antes de implementar: .claude/core/templates/html y .claude/core/templates/html/snippets-utilizables. Reutiliza snippets existentes antes de crear componentes nuevos. Solo crea nuevo si no existe equivalente.")
+  PARSE discussion.md -> COUNT [PASS]; convergence_ratio = pass_count / 5
+  IF pass_count INCREASED: last_progress_round = rounds_completed
 
-Task(mais_back_api_platform, "Lee .claude/Framework/commands/mais_council/plan.md. Implementa tu seccion. Scope estricto: solo ficheros de backend.")
-
-Task(mais_quality_assurance, "Lee .claude/Framework/commands/mais_council/plan.md. Escribe los tests de tu seccion. Documenta cobertura y casos en .claude/Framework/commands/mais_council/qa-report.md.")
-
-Task(mais_security_specialist, "Lee .claude/Framework/commands/mais_council/plan.md. Implementa hardening, validaciones y controles de seguridad de tu seccion. Documenta en .claude/Framework/commands/mais_council/security-report.md.")
+  ATOMIC_UPDATE council_state.json (file-utils.js): rounds_completed++, convergence_metrics, checkpoints.append({round, timestamp, pass_count, ratio})
+  WRITE snapshots/round-{N}.json { round, timestamp, pass_count, convergence_ratio, discussion_hash: SHA256(discussion.md) }
 ```
 
-Espera a que los 4 terminen antes de continuar.
+### C1.3: Exit Conditions
 
-### 3.2 -- Review con Legion
-
-Task(mais_technical_excellence, "Lee .claude/Framework/commands/mais_council/plan.md y todo el codigo generado. Para cada area que requiera verificacion profunda, lanza agentes legion con instrucciones especificas. Ejemplos: Task(legion, 'Verifica consistencia de tipos y contratos entre frontend y backend. Reporta en .claude/Framework/commands/mais_council/legion-contracts.md'), Task(legion, 'Audita el codigo contra los vectores identificados en .claude/Framework/commands/mais_council/discussion.md. Reporta en .claude/Framework/commands/mais_council/legion-security.md'), Task(legion, 'Analiza hot paths y memory leaks. Reporta en .claude/Framework/commands/mais_council/legion-perf.md'). Espera todos los findings de legion. Valida cuales son correctos vs falsos positivos. ESCRIBE .claude/Framework/commands/mais_council/review.md con formato EXACTO: ## [OK] Correcto (lista de lo que cumple el plan), ## [WARN] Mejoras no bloqueantes (lista de sugerencias sin impacto en done), ## [BLOCK] Blockers (- [B1] Responsable: <agente> | <descripcion precisa> - [B2] Responsable: <agente> | <descripcion precisa>). Si no hay blockers, escribe la seccion exactamente asi: ## [BLOCK] Blockers _ninguno_")
-
-### 3.3 -- Loop hasta cero blockers
-
-WHILE .claude/Framework/commands/mais_council/review.md contiene lineas bajo [BLOCK] distintas de 'ninguno':
-
-1. Extrae los [Bx] y sus agentes responsables de review.md
-2. Lanza EN PARALELO solo los agentes implicados: `Task(<agente>, "Resuelve [Bx]: <descripcion exacta del blocker>. Lee .claude/Framework/commands/mais_council/plan.md para contexto.")`
-3. Espera que terminen
-4. Ejecuta 3.2 completo de nuevo
-5. Sobreescribe .claude/Framework/commands/mais_council/review.md con el nuevo estado
-
+```
+  IF (rounds_completed - last_progress_round) >= 3: BREAK  # Stagnation
+  IF convergence_ratio >= 0.80 AND rounds_completed >= 3: BREAK  # Consensus
+  IF rounds_completed >= 15: BREAK  # Max rounds
 END WHILE
+```
 
-Actualiza `.claude/Framework/commands/mais_council/state.md`: `phase: done`
+---
+
+## C2: Consensus & Plan
+
+### C2.1: Stack Detection
+
+```
+PARSE discussion.md -> DETECT keywords:
+  "typescript"|"react"|"nextjs" -> stack=typescript
+  "python"|"django"|"fastapi" -> stack=python
+  "javascript"|"node"|"express" -> stack=javascript
+  DEFAULT -> stack=general
+
+CLEANCODE_PATH = .claude/core/cleanCode/{stack}.yaml
+```
+
+### C2.2: Plan Generation
+
+```
+ATOMIC_UPDATE council_state.json: phase = "consensus"
+
+Task(mais_technical_excellence, "READ discussion.md + CleanCode({CLEANCODE_PATH}). GENERA plan.md with MANDATORY: ## Decisiones Tecnicas, ## Arquitectura (ASCII), ## Riesgos, ## Tareas (Agent|Files|Deps|DoD). WRITE plan.md.")
+```
+
+### C2.3: Verification
+
+```
+VERIFY plan.md:
+  - [ ] 4 sections present
+  - [ ] Decisiones >=3 items
+  - [ ] Arquitectura has ASCII diagram
+  - [ ] Tareas complete for 5 agents
+  - [ ] CleanCode referenced
+
+IF NOT verified: ERROR COUNCIL-PLAN-INCOMPLETE
+```
+
+---
+
+## C3: Implementation (PARALLEL)
+
+### C3.1: Conflict Detection
+
+```
+EXECUTE: node .claude/core/scripts/shared/batch-runner.js \
+  --analyze-conflicts --agents frontend,backend,qa,security --scope plan.md
+
+IF conflicts.length > 0: ERROR COUNCIL-SCOPE-OVERLAP {conflicts}
+```
+
+### C3.2: Parallel Execution
+
+```
+ATOMIC_UPDATE council_state.json: phase = "implementation"
+
+Task(mais_frontend_ui_platform, "READ plan.md. OUTPUT_DIR: outputs/frontend/. REFERENCIA snippets_catalog. REUTILIZA existing snippets. Time: 30min.")
+Task(mais_back_api_platform, "READ plan.md. OUTPUT_DIR: outputs/backend/. Time: 30min.")
+Task(mais_quality_assurance, "READ plan.md. OUTPUT_DIR: outputs/tests/. WRITE qa-report.md. Time: 30min.")
+Task(mais_security_specialist, "READ plan.md. OUTPUT_DIR: outputs/security/. WRITE security-report.md. Time: 30min.")
+
+WAIT: All 4 complete (TIMEOUT: 15min)
+```
+
+### C3.3: Verification
+
+```
+VERIFY outputs/: [ ] frontend/, [ ] backend/, [ ] tests/qa-report.md, [ ] security/security-report.md
+
+EXECUTE: node .claude/core/scripts/shared/batch-runner.js --verify-cleancode --path outputs/ --stack {stack}
+IF violations > threshold: PRINT "WARNING: {violations} CleanCode violations"
+```
+
+---
+
+## C4: Legion Review
+
+### C4.1: Explicit Legion Dispatch
+
+```
+ATOMIC_UPDATE council_state.json: phase = "legion_review"
+
+Task(mais_z_legion1, "VERIFY types/contracts (outputs/frontend/ + backend/). WRITE reports/legion-contracts.md. Format: ## Findings, ## Severity, ## Files. Time: 10min.")
+Task(mais_z_legion2, "AUDIT vs discussion.md vectors + CleanCode({CLEANCODE_PATH}). READ all outputs/. WRITE reports/legion-security.md. Time: 10min.")
+Task(mais_z_legion3, "ANALYZE hot paths/memory leaks. READ outputs/. WRITE reports/legion-perf.md. Format: ## Hot Paths, ## Concerns, ## Files. Time: 10min.")
+
+WAIT: All 3 complete (TIMEOUT: 15min)
+```
+
+### C4.2: Finding Aggregation
+
+```
+Task(mais_technical_excellence, "READ reports/legion-*.md. WRITE review.md EXACT format:
+
+## [OK] Correcto
+- List of compliant elements
+
+## [WARN] Mejoras no bloqueantes
+- List of non-blocking suggestions
+
+## [BLOCK] Blockers
+- [B1] Responsible: <agent> | <description>
+- [B2] Responsible: <agent> | <description>
+
+IF NONE: '## [BLOCK] Blockers _ninguno_'")
+```
+
+---
+
+## C5: Blocker Resolution Loop
+
+### C5.1: Loop Configuration
+
+```
+MAX_ITERATIONS = 5
+STAGNATION_THRESHOLD = 3
+iteration = 0
+stagnation_count = 0
+last_error_signature = null
+
+WHILE review.md contains blockers UNDER [BLOCK]:
+  iteration++
+  PRINT "=== BLOCKER ITERATION {iteration}/5 ==="
+
+  IF iteration > MAX_ITERATIONS: ERROR COUNCIL-MAX-ITERATIONS
+```
+
+### C5.2: Stagnation & Strategy
+
+```
+  # Stagnation detection
+  error_signature = SHA256(all blockers)
+  IF error_signature == last_error_signature: stagnation_count++
+  ELSE: stagnation_count = 0; last_error_signature = error_signature
+  IF stagnation_count >= STAGNATION_THRESHOLD: ERROR COUNCIL-STAGNATION-DETECTED
+
+  # Strategy selection
+  IF iteration == 1: strategy = RETRY
+  ELIF iteration == 2: strategy = SIMPLIFY
+  ELSE: strategy = ESCALATE
+```
+
+### C5.3: Strategy Execution
+
+```
+  CASE strategy:
+    WHEN RETRY:
+      FOR EACH blocker: LAUNCH Task(agent, "RESOLVE [B{N}]: {desc}. READ plan.md.")
+
+    WHEN SIMPLIFY:
+      FOR EACH blocker WHERE severity != CRITICAL:
+        MARK deferred; ADD to plan.md risks
+      IF remaining == 0: BREAK
+
+    WHEN ESCALATE:
+      Task(mais_technical_excellence, "DECIDE: MANUAL_INTERVENTION / ACCEPT_DEBT / ALTERNATIVE. WRITE reports/escalation-decision.md")
+      READ decision
+      IF "MANUAL_INTERVENTION": ERROR COUNCIL-ESCALATE-REQUIRED
+      ELSE: APPLY decision
+
+  # Re-review
+  GOTO C4.1
+END WHILE
+```
+
+---
+
+## C6: Finalization & Memory
+
+### C6.1: DoD Verification (Programmatic)
+
+```
+EXECUTE: node .claude/core/scripts/script_council/dod-verify.js \
+  --council-id {council_id} \
+  --state-path council_state.json \
+  --plan-path plan.md \
+  --review-path review.md
+
+IF passed == false: ERROR COUNCIL-DOD-FAILED {missing}
+```
+
+### C6.2: State Finalization
+
+```
+ATOMIC_UPDATE council_state.json:
+{
+  status: "completed", phase: "done", completed_at: "NOW",
+  final_metrics: { total_rounds, blockers_resolved, iterations, duration_seconds }
+}
+```
+
+### C6.3: Memory & Artifacts
+
+```
+EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js \
+  "mais_council" "council/{council_id}" \
+  "status:completed,rounds:{rounds},blockers:{count},agents:5+legion,stack:{stack}" \
+  ".claude/Framework/commands/mais_council/{council_id}/" \
+  "Council completed: {topic}"
+
+WRITE summary.md { topic, duration, rounds, agents, stack, decisions, outputs, blockers_resolved, artifacts }
+WRITE artifacts.json { council_id, discussion, plan, summary, outputs: [frontend/,backend/,tests/,security/], reports: [qa-report.md,security-report.md,review.md,legion-*.md], snapshots, state, artifacts }
+```
+
+---
+
+## Error Handling Reference
+
+| Code | Severity | Description | Action |
+|------|----------|-------------|--------|
+| COUNCIL-PREFLIGHT-FAILED | CRITICAL | C0 validation failed | STOP, report errors |
+| COUNCIL-PLAN-INCOMPLETE | HIGH | Plan missing sections | Retry with enhanced prompt |
+| COUNCIL-SCOPE-OVERLAP | HIGH | Agent file conflicts | STOP, re-scope plan |
+| COUNCIL-STAGNATION-DETECTED | CRITICAL | 3 iters no progress | ESCALATE or abort |
+| COUNCIL-MAX-ITERATIONS | HIGH | 5 blocker iters reached | ESCALATE required |
+| COUNCIL-ESCALATE-REQUIRED | CRITICAL | Manual intervention needed | STOP for human input |
+| COUNCIL-DOD-FAILED | HIGH | DoD verification failed | Fix missing items |
+| COUNCIL-TIMEOUT | MEDIUM | Agent timeout | Retry or continue |
+
+### Recovery Patterns
+
+**Pattern 1: RETRY** (iteration 1) - Direct fix, no scope changes, full C4 re-run
+**Pattern 2: SIMPLIFY** (iteration 2) - Defer non-critical to risks, continue if =0
+**Pattern 3: ESCALATE** (iteration 3+) - Technical excellence decides: MANUAL/ACCEPT_DEBT/ALTERNATIVE
+
+### Timeout Configuration
+
+```
+AGENT_TIMEOUT: 30min (specialist)
+LEGION_TIMEOUT: 10min (legion)
+ROUND_TIMEOUT: 15min (total)
+COUNCIL_TIMEOUT: 4hr (total)
+```
 
 ---
 
 ## Definition of Done
 
-El council se considera completado UNICAMENTE cuando el architect verifica y marca [X] cada item antes de escribir el resumen final. El architect incluye esta checklist completada en `.claude/Framework/commands/mais_council/review.md`.
+Council completed ONLY when architect verifies and marks [X] all items.
 
 ### Debate
-- [ ] Minimo 3 rondas completadas con participacion de todos los agentes
-- [ ] Cada agente ha respondido explicitamente a al menos un punto de otro agente
-- [ ] Todos los riesgos levantados en debate tienen respuesta o mitigacion registrada
+- [ ] Minimum 3 rounds with all agents participation
+- [ ] Each agent responded to at least one other agent
+- [ ] All risks have response or mitigation
 
 ### Plan
-- [ ] `.claude/Framework/commands/mais_council/plan.md` contiene las 4 secciones obligatorias sin omisiones
-- [ ] Cada tarea tiene: responsable, ficheros, dependencias y criterio de done propio
-- [ ] CleanCode rules aplicadas y referenciadas en los criterios de implementacion
-- [ ] Usuario ha visto el plan explicitamente
+- [ ] plan.md contains 4 mandatory sections
+- [ ] Each task has: responsible, files, dependencies, DoD
+- [ ] CleanCode rules applied and referenced
+- [ ] User has seen plan explicitly
 
-### Implementacion
-- [ ] Todos los ficheros listados en el plan existen y no estan vacios
-- [ ] Ningun agente ha tocado ficheros fuera de su scope declarado
-- [ ] No hay imports, variables ni funciones sin usar
-- [ ] No hay TODO, FIXME, console.log ni codigo comentado en produccion
-- [ ] Nomenclatura consistente con el stack acordado en plan.md
+### Implementation
+- [ ] All files in plan exist and not empty
+- [ ] No agent touched files outside scope
+- [ ] No unused imports, variables, functions
+- [ ] No TODO, FIXME, console.log, commented code
+- [ ] Nomenclature consistent with stack
 
-### Calidad
-- [ ] `.claude/Framework/commands/mais_council/qa-report.md` cubre todos los criterios de done del plan
-- [ ] Tests ejecutan sin errores
-- [ ] Todos los edge cases identificados en debate tienen test correspondiente
+### Quality
+- [ ] qa-report.md covers all DoD criteria
+- [ ] Tests execute without errors
+- [ ] All edge cases have corresponding test
 
-### Seguridad
-- [ ] `.claude/Framework/commands/mais_council/security-report.md` cubre los vectores identificados en debate
-- [ ] Ningun finding de severidad ALTA o CRITICA sin resolver
-- [ ] Inputs sanitizados, outputs escapados, secretos fuera del codigo
+### Security
+- [ ] security-report.md covers identified vectors
+- [ ] No HIGH or CRITICAL findings unresolved
+- [ ] Inputs sanitized, outputs escaped, secrets out of code
 
 ### Review
-- [ ] Seccion [BLOCK] de `.claude/Framework/commands/mais_council/review.md` contiene exactamente `_ninguno_`
-- [ ] Todos los findings de legion evaluados y documentados como validos o falsos positivos
-- [ ] Si hubo blockers en primera iteracion: segunda ronda completada y verificada
+- [ ] [BLOCK] section contains exactly `_ninguno_`
+- [ ] All legion findings evaluated (valid/false positive)
+- [ ] If blockers in first iteration: second round completed
 
-### Entregables presentes
-- [ ] `.claude/Framework/commands/mais_council/discussion.md`
-- [ ] `.claude/Framework/commands/mais_council/plan.md`
-- [ ] `.claude/Framework/commands/mais_council/qa-report.md`
-- [ ] `.claude/Framework/commands/mais_council/security-report.md`
-- [ ] `.claude/Framework/commands/mais_council/review.md` con DoD marcado
-
-Si algun item no puede marcarse [X], el council NO esta done. El architect documenta el motivo en review.md y relanza el agente responsable.
+### Deliverables Present
+- [ ] discussion.md, plan.md, qa-report.md, security-report.md, review.md
 
 ---
 
 ## Outputs
 
-STATE: `.claude/Framework/commands/mais_council/state.md` (rounds, phase, status)
-DISCUSSION: `.claude/Framework/commands/mais_council/discussion.md` (debate completo)
-PLAN: `.claude/Framework/commands/mais_council/plan.md` (arquitectura, tareas, DoD)
-IMPLEMENTATION: Codigo generado segun stack
-REPORTS: `.claude/Framework/commands/mais_council/qa-report.md`, `.claude/Framework/commands/mais_council/security-report.md`, `.claude/Framework/commands/mais_council/review.md`
+```
+STATE:       council_state.json
+DISCUSSION:  discussion.md
+PLAN:        plan.md
+CODE:        outputs/{frontend/,backend/,tests/,security/}
+REPORTS:     reports/{qa-report.md,security-report.md,review.md,legion-*.md}
+SNAPSHOTS:   snapshots/round-*.json
+SUMMARY:     summary.md
+ARTIFACTS:   artifacts.json
+```
 
-[DONE] Council completado. Muestra resumen al usuario con todos los outputs generados.
+[DONE] Print summary with all outputs

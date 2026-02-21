@@ -9,6 +9,20 @@ context: fork
 
 Deterministic plan executor. Zero-early-exit guarantee. **Mandatory subphase marking.**
 
+---
+
+## CRITICAL: COMPLETE EXECUTION RULE
+
+```
+FULL_EXECUTION_MANDATORY: Este comando DEBE ejecutarse COMPLETO sin interrupciones.
+STOP_CONDITIONS (UNICO): E7 Final Validation completada EXITOSAMENTE.
+NO_STOP: Errores recuperables -> AUTO-RETRY (E11 Self-Healing) -> CONTINUAR.
+ABORT_ONLY: Critical blocker insolucionable tras 3 reintentos + E11 agotado.
+
+```
+
+---
+
 ## TOON Reading (Token Optimization)
 
 ```
