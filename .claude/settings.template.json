@@ -6,12 +6,12 @@
     "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
     "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "80",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "77",
     "USE_BUILTIN_RIPGREP": "1",
     "RIPGREP_CONFIG_PATH": "dummy",
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
     "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000",
-    "ENABLE_TOOL_SEARCH": "auto:5",
+    "ENABLE_TOOL_SEARCH": "auto:7",
     "BASH_DEFAULT_TIMEOUT_MS": "60000",
     "BASH_MAX_TIMEOUT_MS": "600000",
     "BASH_MAX_OUTPUT_LENGTH": "12000",
@@ -34,7 +34,7 @@
     "defaultMode": "default"
   },
   "secrets": {
-    "_comment": "API keys and tokens - Copy to settings.local.json with real values",
+    "_comment": "API keys and tokens - Copy to settings.local.json with real values (this file is gitignored)",
     "github_token": {
       "value": "__GITHUB_TOKEN_FROM_ENV__",
       "description": "GitHub Personal Access Token - scopes: repo, workflow, admin:org"
@@ -54,11 +54,11 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "",
+        "matcher": "startup|resume|clear",
         "hooks": [
           {
             "type": "command",
-            "comment": "CASCADE: Load context rules, SOT, and memory at session start",
+            "comment": "CASCADE: Context injection for session initialization",
             "command": "node .claude/core/context/cascade-hook.js session_start"
           },
           {
@@ -150,6 +150,11 @@
             "type": "command",
             "comment": "MEMORY: Auto-save subagent execution to agentMemory",
             "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
+          },
+          {
+            "type": "command",
+            "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health after each subagent",
+            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
           }
         ]
       }
@@ -158,6 +163,11 @@
       {
         "matcher": "clear|logout",
         "hooks": [
+          {
+            "type": "command",
+            "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health at session end",
+            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end"
+          },
           {
             "type": "command",
             "comment": "C2: Compactar deltas de memoria si aplica",
@@ -177,6 +187,11 @@
             "type": "command",
             "comment": "RESEARCH-06: Check alert thresholds",
             "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
+          },
+          {
+            "type": "command",
+            "comment": "CASCADE: Cleanup stale cache entries at session end",
+            "command": "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent"
           }
         ]
       }
@@ -201,7 +216,7 @@
   "minimumVersion": "2.1.0",
   "prefersReducedMotion": true,
   "_mais_metadata": {
-    "framework_version": "10.0.0",
+    "framework_version": "10.1.0",
     "preflight_scripts": [
       ".claude/core/scripts/preflight/ucp.js",
       ".claude/core/scripts/preflight/mws.js",
@@ -212,7 +227,7 @@
     ],
     "toon_sync_script": ".claude/core/scripts/toon/toon-sync.js",
     "sot_path": ".claude/CLAUDE.md",
-    "preflight_playbook": ".claude/core/playBook/agentsPreflight.md",
+    "preflight_playbook": ".claude/core/playBooks/github.md",
     "memory_dir": ".claude/Memory/",
     "temp_dir": ".claude/Framework/temp/agents/",
     "features": {
@@ -234,7 +249,8 @@
       "correction_metrics": "RESEARCH-06 GAP-010 - 6 metrics with targets and alert thresholds",
       "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
       "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
-      "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement"
+      "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
+      "shared_utilities": "v10.1.0 - 10 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
     }
   }
 }

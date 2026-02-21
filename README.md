@@ -211,7 +211,6 @@ Full development lifecycle automation:
 | `/mais_plan_creator` | Create implementation plan from PRD |
 | `/mais_plan_creator_atdd` | Create ATDD plan (tests first) |
 | `/mais_executor` | Execute plan with agent dispatch |
-| `/mais_council` | Multi-agent debate, consensus & implementation |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security) |
 | `/mais_fixer` | Automated fixer for analysis findings |
 | `/mais_dev_team` | **Full pipeline** - PRD to Fix automatically |

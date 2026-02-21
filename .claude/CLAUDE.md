@@ -73,7 +73,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Commands (10)
+## Commands (9)
 
 | Command | Purpose |
 |---------|---------|
@@ -84,7 +84,6 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_executor | Execute plans |
 | /mais_analyst_debug | Analysis |
 | /mais_fixer | Fixes |
-| /mais_council | Multi-agent debate+implement |
 | /mais_dev_team | Full pipeline |
 | /tui | Dashboard |
 
