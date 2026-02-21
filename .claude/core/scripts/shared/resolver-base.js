@@ -173,5 +173,6 @@ module.exports = {
   resolveFile,
   autoDetectLatest,
   validateJson,
-  resolveInput
+  resolveInput,
+  fileExists
 };

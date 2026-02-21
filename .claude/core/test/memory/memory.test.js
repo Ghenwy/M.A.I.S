@@ -362,7 +362,7 @@ try {
       { name: 'compactFrameworkMemory function', pattern: /function compactFrameworkMemory/ },
       { name: 'generateFrameworkSummary function', pattern: /function generateFrameworkSummary/ },
       { name: 'generateExpandedSummary function', pattern: /function generateExpandedSummary/ },
-      { name: 'maxEntries config (100)', pattern: /maxEntries:\s*100/ },
+      { name: 'maxEntries config (50)', pattern: /maxEntries:\s*50/ },
       { name: 'compactRatio config (0.75)', pattern: /compactRatio:\s*0\.75/ },
       { name: 'Framework longTermPath config', pattern: /longTermPath.*frameworkMemoryLD/ },
       { name: 'Framework compactPrefix config', pattern: /compactPrefix.*CMPCT-K/ }

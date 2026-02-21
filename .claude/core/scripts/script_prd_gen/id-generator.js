@@ -164,16 +164,11 @@ function generateId(stacks, feature, dryRun = false) {
   const prefix = detectPrefix(stackArray);
   const subprefix = generateSubprefix(feature);
 
-  // Use sequence-manager for ID generation
-  const idNum = getNextSequence(LAST_ID_PATH);
+  // Use sequence-manager for ID generation (pass dryRun to prevent increment)
+  const idNum = getNextSequence(LAST_ID_PATH, dryRun);
   const formattedNum = String(idNum).padStart(4, '0');
 
   const projectId = `${prefix}-${subprefix}-${formattedNum}`;
-
-  // Save if not dry run
-  if (!dryRun) {
-    saveLastId(idNum);
-  }
 
   return {
     project_id: projectId,

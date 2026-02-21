@@ -65,13 +65,18 @@ function generateHash(name) {
  * Get next sequence number
  *
  * @param {string} sequenceFile - Path to sequence JSON file
+ * @param {boolean} dryRun - If true, don't increment the sequence
  * @returns {number} Next sequence number
  */
-function getNextSequence(sequenceFile) {
+function getNextSequence(sequenceFile, dryRun = false) {
   const seq = loadSequence(sequenceFile);
   const next = seq.next;
-  seq.next++;
-  saveSequence(sequenceFile, seq);
+
+  if (!dryRun) {
+    seq.next++;
+    saveSequence(sequenceFile, seq);
+  }
+
   return next;
 }
 
