@@ -222,10 +222,22 @@ MEMORY WRITE (MANDATORY):
   EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
            "mais_fixer" "fixer/{fix_id}" "status:ok,fixed:{fixed_count},remaining:{remaining_count},rate:{fix_rate}%" "{output_path}/fix_report.json" "Fix session completed"
 
-LOOP DECISION:
-  IF --loops not exhausted AND critical_fixes_remaining:
-    SUGGEST reentry with same analysis
+# F-022 FIX: AUTO-REENTRY UNTIL COVERAGE MET
+AUTO_REENTRY_DECISION:
+  CALCULATE: coverage = (fixed_count / total_findings) * 100
+  CALCULATE: open_blockers = P0_remaining + P1_remaining
+
+  IF open_blockers > 0 AND loops_completed < max_loops:
+    PRINT: "{YELLOW}[AUTO-REENTRY]{RESET} {open_blockers} blockers remaining, coverage at {coverage}%"
+    PRINT: "  Auto-invoking --reentry (loop {loops_completed + 1}/{max_loops})"
+    EXECUTE: node .claude/core/scripts/script_fixer/fix-metrics.js --auto-reentry --fix-id {fix_id}
+    -> This triggers automatic re-entry via state-bridge
+  ELSE IF coverage < 80 AND loops_completed < max_loops AND fixable_remaining > 0:
+    PRINT: "{YELLOW}[AUTO-REENTRY]{RESET} Coverage at {coverage}% (< 80%), continuing..."
+    EXECUTE: node .claude/core/scripts/script_fixer/fix-metrics.js --auto-reentry --fix-id {fix_id}
   ELSE:
+    PRINT: "{GREEN}[COMPLETE]{RESET} Fix session finished"
+    PRINT: "  Coverage: {coverage}% | Blockers: {open_blockers} | Loops: {loops_completed}"
     MARK complete, recommend next actions
 ```
 
@@ -236,9 +248,15 @@ LOOP DECISION:
 ```
 LOOPS (--loops=N, default 3):
   Loop 1: Fix P0, P1 (mandatory) | Loop 2+: Remaining + P2 attempts
-  EXIT: max loops | coverage OK | no fixable findings
+  EXIT: max loops | coverage >= 80% | no fixable findings | no blockers
 
-REENTRY (--reentry):
+AUTO-REENTRY (F-022 Fix):
+  IF open_blockers > 0 (P0/P1 remaining) AND loops < max:
+    AUTO-INVOKE --reentry (no manual intervention needed)
+  COVERAGE_TARGET: 80% minimum (configurable via --target-coverage)
+  MAX_AUTO_LOOPS: 5 (safety limit)
+
+MANUAL REENTRY (--reentry):
   LOAD fix_report.json -> RETRY failed -> FIX pending -> VERIFY previous
   TRACK: metadata.loops_completed, metadata.reentry_count++
 ```

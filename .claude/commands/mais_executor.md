@@ -248,6 +248,28 @@ IF all_criteria_met: ADD passed, PRINT "{GREEN}[CHK]{RESET} PASSED", RETURN PASS
 ELSE: ADD failed, PRINT "{RED}[CHK]{RESET} FAILED", RETURN FAIL
 ```
 
+### E5.5: Verify Loop (F-019 Fix)
+```
+# RUNNABILITY_GAP RULE - CRITICAL
+# If verification requires browser/runtime that CANNOT be performed in current context:
+#   DO NOT mark PASS
+#   DECLARE: status=RUNNABILITY_GAP, reason="Cannot verify without [browser/runtime]"
+#   LOG: gap_type, required_tools, suggested_action
+#
+# Examples of RUNNABILITY_GAP scenarios:
+#   - E2E tests requiring Playwright (browser automation)
+#   - Visual regression tests (screenshot comparison)
+#   - Performance tests (Lighthouse/DevTools)
+#   - Accessibility tests with screen reader
+#
+# WHEN RUNNABILITY_GAP detected:
+#   PRINT: "{YELLOW}[RUNNABILITY-GAP]{RESET} Cannot verify {criterion} in current execution context"
+#   PRINT: "  Required: {required_tool}"
+#   PRINT: "  Suggested: Run verification separately with /mais_playwright or manual verification"
+#   SET: checkpoint_status = GAP (not PASS, not FAIL)
+#   CONTINUE to next checkpoint
+```
+
 ### E6: Handle Blocker
 ```
 UPDATE: status=BLOCKED, ADD blocked_subphases
@@ -349,6 +371,7 @@ SEE: `templates/executor/error_codes.md`
 | EXEC-DEP-NOT-MET | Complete deps |
 | EXEC-MINIMUM-NOT-MET | Continue or override |
 | EXEC-CHECKPOINT-FAILED | Fix or skip |
+| EXEC-RUNNABILITY-GAP | Declare GAP, continue (F-019) |
 | EXEC-AGENT-FAIL | Retry secondary |
 | EXEC-INCOMPLETE | Continue |
 | EXEC-INFINITE-LOOP | User intervention |

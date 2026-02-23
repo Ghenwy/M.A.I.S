@@ -1,7 +1,7 @@
 ---
 name: mais_prd_gen
 description: "PRD/Specs generator for development projects. Creates high-quality implementation specs from user requirements. Integrates with scope-matrix for time/QA constraints."
-agent: mais_ops_guardian
+agent: mais_technical_excellence
 context: fork
 ---
 
@@ -34,9 +34,9 @@ EXTRACTED:
   - constraints: [list from prompt]
 ```
 
-### Outputs
+### Outputs (MANDATORY)
 ```
-PRIMARY:  .claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.json
+PRIMARY:  .claude/Framework/commands/mais_prd_gen/{project_id}.json
 OPTIONAL: .claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.md
 TEMPLATE: .claude/core/templates/specs/spec_plan.json
 

@@ -236,6 +236,81 @@ function generateMetricsReport(options) {
   };
 }
 
+/**
+ * Prepare auto-reentry for fixer loop (F-022 fix)
+ * @param {Object} options - Reentry options
+ * @param {string} options.fixId - Current fix ID
+ * @param {number} options.loopsCompleted - Loops completed so far
+ * @param {number} options.maxLoops - Maximum loops allowed
+ * @param {number} options.coverage - Current coverage percentage
+ * @param {number} options.targetCoverage - Target coverage (default 80)
+ * @param {Object} options.remainingCounts - Remaining findings by severity
+ * @returns {Object} Reentry decision and state
+ */
+function prepareAutoReentry(options) {
+  const {
+    fixId,
+    loopsCompleted = 0,
+    maxLoops = 5,
+    coverage = 0,
+    targetCoverage = 80,
+    remainingCounts = { critical: 0, high: 0, medium: 0, low: 0 }
+  } = options;
+
+  const openBlockers = remainingCounts.critical + remainingCounts.high;
+  const shouldReentry = openBlockers > 0 || coverage < targetCoverage;
+  const canReentry = loopsCompleted < maxLoops;
+
+  const decision = {
+    fix_id: fixId,
+    timestamp: new Date().toISOString(),
+    coverage: coverage,
+    target_coverage: targetCoverage,
+    open_blockers: openBlockers,
+    loops_completed: loopsCompleted,
+    max_loops: maxLoops,
+    should_reentry: shouldReentry && canReentry,
+    can_reentry: canReentry,
+    reason: null,
+    next_command: null
+  };
+
+  if (!canReentry) {
+    decision.reason = 'MAX_LOOPS_REACHED';
+    decision.should_reentry = false;
+  } else if (openBlockers > 0) {
+    decision.reason = 'BLOCKERS_REMAINING';
+    decision.next_command = `/mais_fixer --reentry --fix-id=${fixId}`;
+  } else if (coverage < targetCoverage) {
+    decision.reason = 'COVERAGE_BELOW_TARGET';
+    decision.next_command = `/mais_fixer --reentry --fix-id=${fixId}`;
+  } else {
+    decision.reason = 'COVERAGE_TARGET_MET';
+    decision.should_reentry = false;
+  }
+
+  // Write reentry state file
+  const statePath = path.join(
+    PROJECT_ROOT,
+    '.claude/Framework/commands/mais_fixer',
+    fixId,
+    'reentry_state.json'
+  );
+
+  const dir = path.dirname(statePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+
+  fs.writeFileSync(statePath, JSON.stringify(decision, null, 2));
+
+  return {
+    success: true,
+    decision: decision,
+    state_path: path.relative(PROJECT_ROOT, statePath).replace(/\\/g, '/')
+  };
+}
+
 // CLI Interface
 function printUsage() {
   console.log(`
@@ -279,7 +354,12 @@ function parseArgs(args) {
     outputPath: null,
     metricsJson: null,
     ratesJson: null,
-    output: 'json'
+    output: 'json',
+    // Auto-reentry options (F-022)
+    loopsCompleted: 0,
+    maxLoops: 5,
+    coverage: 0,
+    targetCoverage: 80
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -293,6 +373,9 @@ function parseArgs(args) {
         break;
       case '--report':
         result.command = 'report';
+        break;
+      case '--auto-reentry':
+        result.command = 'auto-reentry';
         break;
       case '--severity-counts':
         try {
@@ -327,6 +410,18 @@ function parseArgs(args) {
         try {
           result.ratesJson = JSON.parse(args[++i]);
         } catch (e) {}
+        break;
+      case '--loops-completed':
+        result.loopsCompleted = parseInt(args[++i], 10) || 0;
+        break;
+      case '--max-loops':
+        result.maxLoops = parseInt(args[++i], 10) || 5;
+        break;
+      case '--coverage':
+        result.coverage = parseInt(args[++i], 10) || 0;
+        break;
+      case '--target-coverage':
+        result.targetCoverage = parseInt(args[++i], 10) || 80;
         break;
       case '--output':
         result.output = args[++i];
@@ -378,6 +473,22 @@ if (require.main === module) {
       }
       break;
 
+    case 'auto-reentry':
+      // F-022: Auto-reentry until coverage met
+      if (!args.fixId) {
+        result = { success: false, error: 'MISSING_FIX_ID', message: '--fix-id required for auto-reentry' };
+      } else {
+        result = prepareAutoReentry({
+          fixId: args.fixId,
+          loopsCompleted: args.loopsCompleted,
+          maxLoops: args.maxLoops,
+          coverage: args.coverage,
+          targetCoverage: args.targetCoverage,
+          remainingCounts: args.fixesRemaining || { critical: 0, high: 0, medium: 0, low: 0 }
+        });
+      }
+      break;
+
     case 'calculate':
     default:
       result = calculateMetrics({
@@ -415,5 +526,6 @@ module.exports = {
   determineSuccessLevel,
   determineRemainingRisk,
   checkQualityGates,
-  generateMetricsReport
+  generateMetricsReport,
+  prepareAutoReentry
 };

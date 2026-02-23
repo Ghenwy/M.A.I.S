@@ -261,6 +261,92 @@ function initProgress(options) {
 }
 
 /**
+ * Auto-detect latest plan file (F-018 fix)
+ * Searches for implementation_plan.json in standard locations
+ * @returns {Object} Detection result with plan path or error
+ */
+function autoDetectPlan() {
+  const searchPaths = [
+    '.claude/Framework/commands/mais_plan_creator/implementation_plan.json',
+    '.claude/Framework/commands/mais_plan_creator/plans/implementation_plan.json',
+    '.claude/Framework/commands/mais_plan_creator/latest/implementation_plan.json',
+    '.claude/Framework/temp/implementation_plan.json'
+  ];
+
+  // Also search for ATDD plans
+  const atddPaths = searchPaths.map(p => p.replace('implementation_plan.json', 'implementation_plan_atdd.json'));
+
+  const allPaths = [...searchPaths, ...atddPaths];
+
+  let latestPlan = null;
+  let latestMtime = 0;
+
+  for (const searchPath of allPaths) {
+    const fullPath = path.join(PROJECT_ROOT, searchPath);
+    if (fs.existsSync(fullPath)) {
+      const stat = fs.statSync(fullPath);
+      if (stat.mtimeMs > latestMtime) {
+        latestMtime = stat.mtimeMs;
+        latestPlan = searchPath;
+      }
+    }
+  }
+
+  if (latestPlan) {
+    return {
+      found: true,
+      plan_path: latestPlan,
+      mtime: new Date(latestMtime).toISOString()
+    };
+  }
+
+  return {
+    found: false,
+    message: 'No implementation_plan.json found in standard locations',
+    searched: allPaths
+  };
+}
+
+/**
+ * Ensure progress is initialized (F-018 fix)
+ * Auto-creates progress file if missing
+ * @param {Object} options - Options
+ * @returns {Object} Initialization or existing status result
+ */
+function ensureProgressInitialized(options = {}) {
+  const { force = false } = options;
+
+  // Check existing progress
+  const status = getProgressStatus();
+
+  if (status.exists && !status.error && status.status !== 'COMPLETED' && status.status !== 'ABORTED' && !force) {
+    return {
+      success: true,
+      already_exists: true,
+      ...status
+    };
+  }
+
+  // Auto-detect plan
+  const detection = autoDetectPlan();
+
+  if (!detection.found) {
+    return {
+      success: false,
+      error: 'NO-PLAN-FOUND',
+      message: detection.message,
+      hint: 'Run /mais_plan_creator first to generate an implementation plan'
+    };
+  }
+
+  // Initialize progress
+  return initProgress({
+    planPath: detection.plan_path,
+    force: force
+  });
+}
+
+/**
  * Get current progress status
  * @returns {Object} Current progress or null
  */
@@ -340,6 +426,13 @@ function parseArgs(args) {
         break;
       case '--status':
         result.command = 'status';
+        break;
+      case '--auto':
+      case '--ensure':
+        result.command = 'ensure';
+        break;
+      case '--detect':
+        result.command = 'detect';
         break;
       case '--plan-path':
         result.planPath = args[++i];

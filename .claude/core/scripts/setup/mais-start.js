@@ -15,6 +15,9 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const PROJECT_ROOT = process.cwd();
+
+// Required npm packages for framework operation
+const REQUIRED_PACKAGES = ['@toon-format/toon', 'glob'];
 const CLAUDE_DIR = path.join(PROJECT_ROOT, '.claude');
 
 // Required directories
@@ -150,6 +153,7 @@ const SETTINGS_TEMPLATE = {
 class MaisInitializer {
   constructor() {
     this.results = {
+      npm: { installed: [], skipped: [], failed: [] },
       dirs: { created: [], existing: [], failed: [] },
       files: { created: [], existing: [], failed: [] },
       checks: { passed: [], warnings: [], errors: [] }
@@ -165,6 +169,70 @@ class MaisInitializer {
       create: '[CREATE] '
     }[type] || '   ';
     console.log(`${prefix}${msg}`);
+  }
+
+  /**
+   * PASO 0: Ensure npm dependencies are installed
+   * Critical for: SessionStart hooks, PreCompact hooks, toon-sync
+   * Fixes: F-001, F-013
+   */
+  ensureNpmDependencies() {
+    this.log('Checking npm dependencies...');
+    const packageJsonPath = path.join(PROJECT_ROOT, 'package.json');
+    const nodeModulesPath = path.join(PROJECT_ROOT, 'node_modules');
+
+    // Check if package.json exists
+    if (!fs.existsSync(packageJsonPath)) {
+      this.results.npm.failed.push({ pkg: 'package.json', error: 'package.json not found' });
+      this.results.checks.errors.push('package.json missing - cannot install dependencies');
+      return false;
+    }
+
+    // Check if node_modules exists
+    const needsInstall = !fs.existsSync(nodeModulesPath);
+
+    if (needsInstall) {
+      this.log('node_modules not found - running npm install...', 'warn');
+      try {
+        execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT });
+        this.log('npm install completed successfully', 'ok');
+        this.results.npm.installed.push('all');
+        this.results.checks.passed.push('npm dependencies: INSTALLED');
+      } catch (error) {
+        this.results.npm.failed.push({ pkg: 'npm install', error: error.message });
+        this.results.checks.errors.push(`npm install failed: ${error.message}`);
+        return false;
+      }
+    } else {
+      // Verify each required package exists
+      let missingPackages = [];
+      for (const pkg of REQUIRED_PACKAGES) {
+        const pkgPath = path.join(nodeModulesPath, pkg);
+        if (!fs.existsSync(pkgPath)) {
+          missingPackages.push(pkg);
+        }
+      }
+
+      if (missingPackages.length > 0) {
+        this.log(`Missing packages: ${missingPackages.join(', ')} - running npm install...`, 'warn');
+        try {
+          execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT });
+          this.log('npm install completed successfully', 'ok');
+          this.results.npm.installed.push(...missingPackages);
+          this.results.checks.passed.push(`npm dependencies: INSTALLED (${missingPackages.join(', ')})`);
+        } catch (error) {
+          this.results.npm.failed.push({ pkg: missingPackages.join(','), error: error.message });
+          this.results.checks.errors.push(`npm install failed: ${error.message}`);
+          return false;
+        }
+      } else {
+        this.results.npm.skipped.push('all (already installed)');
+        this.results.checks.passed.push('npm dependencies: OK');
+      }
+    }
+
+    this.log(`npm: ${this.results.npm.installed.length} installed, ${this.results.npm.skipped.length} skipped`, 'ok');
+    return true;
   }
 
   ensureDirectories() {
@@ -387,10 +455,19 @@ class MaisInitializer {
     console.log('');
     console.log('=== MAIS+ FRAMEWORK INITIALIZATION COMPLETE ===');
     console.log('');
+    console.log(`npm deps: ${this.results.npm.installed.length} installed, ${this.results.npm.skipped.length} skipped, ${this.results.npm.failed.length} failed`);
     console.log(`Directories: ${this.results.dirs.created.length} created, ${this.results.dirs.existing.length} existing`);
     console.log(`Files: ${this.results.files.created.length} created, ${this.results.files.existing.length} existing`);
     console.log(`Checks: ${this.results.checks.passed.length} passed, ${this.results.checks.warnings.length} warnings, ${this.results.checks.errors.length} errors`);
     console.log('');
+
+    if (this.results.npm.failed.length > 0) {
+      console.log('npm Failures:');
+      for (const f of this.results.npm.failed) {
+        console.log(`  - ${f.pkg}: ${f.error}`);
+      }
+      console.log('');
+    }
 
     if (this.results.checks.warnings.length > 0) {
       console.log('Warnings:');
@@ -409,7 +486,7 @@ class MaisInitializer {
     }
 
     // Final status
-    const status = this.results.checks.errors.length === 0 ? 'READY' : 'DEGRADED';
+    const status = this.results.checks.errors.length === 0 && this.results.npm.failed.length === 0 ? 'READY' : 'DEGRADED';
     console.log(`Status: ${status}`);
     console.log('');
 
@@ -427,10 +504,13 @@ class MaisInitializer {
 
   run(mode = 'full') {
     console.log('');
-    console.log('=== MAIS+ FRAMEWORK INITIALIZER v10.0.0 ===');
+    console.log('=== MAIS+ FRAMEWORK INITIALIZER v10.1.0 ===');
     console.log(`Mode: ${mode}`);
     console.log(`Project: ${PROJECT_ROOT}`);
     console.log('');
+
+    // PASO 0: Ensure npm dependencies (CRITICAL for hooks)
+    this.ensureNpmDependencies();
 
     this.ensureDirectories();
     this.ensureMemoryFiles();

@@ -155,8 +155,16 @@ function main() {
     console.log(`  Positive: ${highConfidence.positive.length}`);
     console.log(`  Negative: ${highConfidence.negative.length}`);
 
-    // Load memory bank writer
-    const MemoryWriter = require('./memory-bank-writer.js');
+    // Load memory bank writer with graceful fallback (F-013 fix)
+    let MemoryWriter;
+    try {
+        MemoryWriter = require('./memory-bank-writer.js');
+    } catch (e) {
+        console.log('\n[WARN] memory-bank-writer.js not available - skipping auto-write');
+        console.log(`  Reason: ${e.message}`);
+        console.log('  Hint: Run /mais_start to install npm dependencies');
+        return;
+    }
 
     const results = {
         frameworkMemory: 0,

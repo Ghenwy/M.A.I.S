@@ -18,6 +18,37 @@ NO_STOP: Blockers -> AUTO-FIX via review loop -> CONTINUE
 ABORT_ONLY: Infinite loop (15 rounds no progress) + user confirms
 ```
 
+### HARD RULES: Build & Test Verification
+
+```
+RULE_1: NO_PROJECT_DELIVERY_WITHOUT_EXECUTION
+  - PROJECT MUST: INSTALL dependencies -> BUILD/COMPILE -> RUN -> TEST
+  - Commands vary by stack (npm/pip/cargo/go/make/etc) - detect from project
+  - IF cannot execute: ERROR COUNCIL-NOT-EXECUTABLE -> DO NOT mark completed
+
+RULE_2: SMOKE_TEST_MANDATORY
+  - After C3.3, MUST execute project and verify it starts without errors
+  - Evidence REQUIRED: command + cwd + output showing successful startup
+  - RUNNABILITY_GAP declaration NOT acceptable for delivery
+
+RULE_3: TEST_VERIFICATION_REQUIRED
+  - IF tests exist in project: MUST run and pass
+  - IF tests fail: BLOCK delivery until fixed or explicitly waived by user
+  - Zero-test projects: document why + risk acceptance
+```
+
+### Critical Delivery Gate
+
+```
+BEFORE status="completed":
+  1. [ ] Project INSTALLED successfully (evidence: lock file or install output)
+  2. [ ] Project BUILT successfully (evidence: build output or dist/ folder)
+  3. [ ] Project RUNS successfully (evidence: dev server start or main exec)
+  4. [ ] Tests PASS or waiver documented (evidence: test output)
+
+IF ANY checkbox unchecked: ERROR COUNCIL-DELIVERY-BLOCKED
+```
+
 ---
 
 ## C0: Pre-Flight & Council Init
@@ -183,6 +214,69 @@ EXECUTE: node .claude/core/scripts/shared/batch-runner.js --verify-cleancode --p
 IF violations > threshold: PRINT "WARNING: {violations} CleanCode violations"
 ```
 
+### C3.4: Build & Test Verification (MANDATORY)
+
+```
+# Detect project location and stack from plan.md
+PROJECT_DIR = EXTRACT from plan.md (e.g., "pokedex-javier/")
+STACK = EXTRACT from plan.md (e.g., "typescript" -> npm, "python" -> pip, "rust" -> cargo)
+
+# Phase 1: Install dependencies
+CHDIR: {PROJECT_DIR}
+DETECT_INSTALL_CMD:
+  package.json -> "npm install"
+  requirements.txt -> "pip install -r requirements.txt"
+  Cargo.toml -> "cargo build"
+  go.mod -> "go mod download"
+  pom.xml -> "mvn install"
+  build.gradle -> "./gradlew build"
+  Makefile -> "make deps" or "make"
+EXECUTE: {INSTALL_CMD}
+IF exit_code != 0: ERROR COUNCIL-INSTALL-FAILED
+
+# Phase 2: Build/Compile
+DETECT_BUILD_CMD:
+  package.json -> "npm run build"
+  Cargo.toml -> "cargo build --release"
+  go.mod -> "go build ./..."
+  pom.xml -> "mvn compile"
+  Makefile -> "make build"
+EXECUTE: {BUILD_CMD}
+IF exit_code != 0: ERROR COUNCIL-BUILD-FAILED
+
+# Phase 3: Run/Smoke Test (non-blocking warning if no run command)
+DETECT_RUN_CMD:
+  package.json -> "npm run dev" (background, kill after 10s if http not responsive)
+  Python -> "python main.py" or "uvicorn app:app"
+  Rust -> "./target/release/{binary}"
+  Go -> "./{binary}"
+TRY: {RUN_CMD} with timeout
+IF success: PRINT "Smoke test passed"
+IF fail: WARN "Could not verify runtime - manual testing required"
+
+# Phase 4: Test Execution
+DETECT_TEST_CMD:
+  package.json (vitest) -> "npm run test"
+  package.json (jest) -> "npm test"
+  pytest.ini -> "pytest"
+  Cargo.toml -> "cargo test"
+  go.mod -> "go test ./..."
+  pom.xml -> "mvn test"
+IF test_cmd exists:
+  EXECUTE: {TEST_CMD}
+  IF exit_code != 0: ERROR COUNCIL-TESTS-FAILED
+ELSE:
+  WARN "No test framework detected - document risk"
+
+# Record evidence
+WRITE: outputs/build-evidence.json {
+  install: {cmd, exit_code, output_snippet},
+  build: {cmd, exit_code, output_snippet},
+  run: {cmd, status, notes},
+  test: {cmd, exit_code, output_snippet} | "no_tests"
+}
+```
+
 ---
 
 ## C4: Legion Review
@@ -328,6 +422,11 @@ WRITE artifacts.json { council_id, discussion, plan, summary, outputs: [frontend
 | COUNCIL-ESCALATE-REQUIRED | CRITICAL | Manual intervention needed | STOP for human input |
 | COUNCIL-DOD-FAILED | HIGH | DoD verification failed | Fix missing items |
 | COUNCIL-TIMEOUT | MEDIUM | Agent timeout | Retry or continue |
+| COUNCIL-INSTALL-FAILED | CRITICAL | Dependencies install failed | Debug + retry or ESCALATE |
+| COUNCIL-BUILD-FAILED | CRITICAL | Project build failed | Fix build errors |
+| COUNCIL-TESTS-FAILED | HIGH | Tests failing | Fix tests or document waiver |
+| COUNCIL-NOT-EXECUTABLE | CRITICAL | Cannot detect/run commands | Manual setup required |
+| COUNCIL-DELIVERY-BLOCKED | CRITICAL | Build/Test verification incomplete | Complete C3.4 before delivery |
 
 ### Recovery Patterns
 
@@ -372,6 +471,15 @@ Council completed ONLY when architect verifies and marks [X] all items.
 - [ ] qa-report.md covers all DoD criteria
 - [ ] Tests execute without errors
 - [ ] All edge cases have corresponding test
+
+### CRITICAL: Build & Test Verification (BLOCKING)
+- [ ] Dependencies INSTALLED: {install_cmd} executed successfully (evidence: lock file or output)
+- [ ] Project BUILDS: {build_cmd} exit_code=0 (evidence: build output)
+- [ ] Project RUNS: Smoke test passed OR manual waiver documented
+- [ ] Tests PASS: {test_cmd} exit_code=0 OR no tests + risk documented
+- [ ] build-evidence.json created with all 4 phases documented
+
+**IF ANY unchecked: CANNOT mark status="completed" - ERROR COUNCIL-DELIVERY-BLOCKED**
 
 ### Security
 - [ ] security-report.md covers identified vectors
