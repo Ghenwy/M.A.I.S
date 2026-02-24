@@ -27,24 +27,26 @@
 - Protocolo F0-F8 implementado
 - DoD con evidencia obligatoria
 
-### Skills (32)
+### Skills (34)
 - 5 Frontend (design-patterns, shadcn, tailwind, slides, senior-frontend)
 - 2 Backend (mastery, senior-backend)
 - 4 Languages (typescript, python, java, js)
 - 2 Architecture (senior-architect, design-system)
-- 4 Ops (reliability, tools, playwright, context)
+- 4 Ops (reliability, tools, playwright, dashboard)
 - 5 Research/Planning (deepresearch, brainstorming, planning-tools, game-changing, micro)
-- 10 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, git-sync, enhance, dashboard, **mais-learn**)
+- 11 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, git-sync, enhance, context, dashboard, **mais-learn**)
 
-### Commands (9)
+### Commands (11)
 - /mais_start - Init framework
 - /mais_prd_gen - PRD/Specs
 - /mais_plan_creator - Implementation plan
 - /mais_plan_creator_atdd - ATDD plan
+- /mais_plan_mode - Interactive plan mode (Claude Code pattern)
 - /mais_executor - Execute plans
 - /mais_analyst_debug - Analysis
 - /mais_fixer - Fixes
 - /mais_dev_team - Full pipeline
+- /mais_council - Multi-agent council (debate + consensus)
 - /tui - Dashboard monitoring
 
 ### Core Scripts (60+)

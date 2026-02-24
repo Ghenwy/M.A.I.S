@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -146,7 +147,7 @@ function loadState(statePath) {
   }
 
   try {
-    return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    return readJson(fullPath);
   } catch (e) {
     return null;
   }
@@ -258,7 +259,7 @@ function findLatest() {
     if (!fs.existsSync(statePath)) continue;
 
     try {
-      const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+      const state = readJson(statePath);
       const currentState = state.state?.current_step || 'UNKNOWN';
       const isResumable = RESUMABLE_STATES.includes(currentState);
       const isTerminal = TERMINAL_STATES.includes(currentState);

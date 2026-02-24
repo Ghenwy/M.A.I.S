@@ -23,12 +23,15 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 |-- mais_executor.md             # Plan executor
 |-- mais_analyst_debug.md        # Deep project analysis
 |-- mais_fixer.md                # Automated fixer
+|-- mais_dev_team.md             # Full pipeline (end-to-end)
+|-- mais_council.md              # Multi-agent council
+|-- mais_plan_mode.md            # Interactive plan mode
 |-- tui.md                       # TUI Dashboard
 ```
 
 ---
 
-## Commands (8)
+## Commands (11)
 
 | Command | Purpose | When to Use |
 |---------|---------|-------------|
@@ -36,9 +39,12 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 | `/mais_prd_gen` | PRD/Specs | From requirements, new project |
 | `/mais_plan_creator` | Plan | From PRD, implementation planning |
 | `/mais_plan_creator_atdd` | ATDD plan | Tests-first methodology |
+| `/mais_plan_mode` | Interactive plan | Claude Code pattern with MAIS+ |
 | `/mais_executor` | Execute | Implementation, runs subphases |
 | `/mais_analyst_debug` | Analysis | Bugs, smells, code review |
 | `/mais_fixer` | Fixes | From findings, automated remediation |
+| `/mais_dev_team` | Full pipeline | End-to-end: PRD -> Plan -> Exec -> Fix |
+| `/mais_council` | Multi-agent council | Debate, consensus, parallel impl |
 | `/tui` | Dashboard | Monitor execution in real-time |
 
 ---

@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../shared/file-utils');
 
 // Use process.cwd() to get actual working directory
 const PROJECT_ROOT = process.cwd();
@@ -34,7 +35,7 @@ function loadMemory(filePath) {
         return null;
     }
     try {
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        return readJson(filePath);
     } catch (e) {
         console.error('ERROR: Failed to parse', filePath);
         return null;

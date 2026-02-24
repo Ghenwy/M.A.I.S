@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 // Paths
 const PROJECT_ROOT = process.cwd();
@@ -58,7 +59,7 @@ function runSilentMaintenance(trigger) {
     function loadMemory(filePath) {
         if (!fs.existsSync(filePath)) return null;
         try {
-            return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            return readJson(filePath);
         } catch (e) {
             log(`ERROR: Failed to load ${filePath}`);
             return null;

@@ -393,17 +393,23 @@ function parseArgs(args) {
       case '--severity-counts':
         try {
           result.severityCounts = JSON.parse(args[++i]);
-        } catch (e) {}
+        } catch (e) {
+          console.error('[fix-metrics] Failed to parse --severity-counts JSON:', e.message);
+        }
         break;
       case '--fixes-applied':
         try {
           result.fixesApplied = JSON.parse(args[++i]);
-        } catch (e) {}
+        } catch (e) {
+          console.error('[fix-metrics] Failed to parse --fixes-applied JSON:', e.message);
+        }
         break;
       case '--fixes-remaining':
         try {
           result.fixesRemaining = JSON.parse(args[++i]);
-        } catch (e) {}
+        } catch (e) {
+          console.error('[fix-metrics] Failed to parse --fixes-remaining JSON:', e.message);
+        }
         break;
       case '--files-modified':
         result.filesModified = parseInt(args[++i], 10) || 0;
@@ -417,12 +423,16 @@ function parseArgs(args) {
       case '--metrics-json':
         try {
           result.metricsJson = JSON.parse(args[++i]);
-        } catch (e) {}
+        } catch (e) {
+          console.error('[fix-metrics] Failed to parse --metrics-json JSON:', e.message);
+        }
         break;
       case '--rates':
         try {
           result.ratesJson = JSON.parse(args[++i]);
-        } catch (e) {}
+        } catch (e) {
+          console.error('[fix-metrics] Failed to parse --rates JSON:', e.message);
+        }
         break;
       case '--loops-completed':
         result.loopsCompleted = parseInt(args[++i], 10) || 0;

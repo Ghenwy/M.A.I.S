@@ -24,6 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 const PromptEnhancer = require('./index');
 const { shouldEvaluateForEnhancement } = require('./intent-filter');
 const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
@@ -54,7 +55,7 @@ function loadContext() {
 
   if (fs.existsSync(contextPath)) {
     try {
-      return JSON.parse(fs.readFileSync(contextPath, 'utf8'));
+      return readJson(contextPath);
     } catch (e) {
       return {};
     }

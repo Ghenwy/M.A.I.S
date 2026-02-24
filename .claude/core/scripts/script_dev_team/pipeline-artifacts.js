@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -434,7 +435,7 @@ function loadState(statePath) {
   if (!fs.existsSync(fullPath)) return null;
 
   try {
-    return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    return readJson(fullPath);
   } catch (e) {
     return null;
   }

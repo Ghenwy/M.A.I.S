@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -107,7 +108,7 @@ function initProgress(options) {
   // Read and parse plan
   let plan;
   try {
-    plan = JSON.parse(fs.readFileSync(fullPlanPath, 'utf8'));
+    plan = readJson(fullPlanPath);
   } catch (e) {
     return {
       success: false,
@@ -141,7 +142,7 @@ function initProgress(options) {
   if (fs.existsSync(progressPath) && !force) {
     let existingProgress;
     try {
-      existingProgress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+      existingProgress = readJson(progressPath);
     } catch (e) {
       // Ignore parse errors, will overwrite
     }
@@ -368,7 +369,7 @@ function getProgressStatus() {
   }
 
   try {
-    const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+    const progress = readJson(progressPath);
     return {
       exists: true,
       executor_id: progress.executor_id,

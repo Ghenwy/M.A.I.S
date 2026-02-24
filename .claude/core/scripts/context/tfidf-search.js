@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -158,7 +159,7 @@ function loadMemoryEntries(type = null) {
     if (!fs.existsSync(filePath)) continue;
 
     try {
-      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const data = readJson(filePath);
 
       let typeEntries = [];
       if (t === 'agent') {
@@ -268,7 +269,7 @@ function loadIndex() {
   }
 
   try {
-    return JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
+    return readJson(INDEX_PATH);
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 # SKILLS - MAIS+ Framework v10.0.0
 
-Domain-specific capabilities invoked via `/skill-name` or Skill tool. 32 skills across 8 categories.
+Domain-specific capabilities invoked via `/skill-name` or Skill tool. 34 skills across 8 categories.
 
 ---
 
@@ -27,16 +27,16 @@ Skills are invoked via:
 
 **Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
 
-Total skills: 33 (see JSON index for full details by category)
+Total skills: 34 (see JSON index for full details by category)
 
 ### Categories
 - **Frontend** (4): React, Vue, Angular, CSS, Tailwind, component patterns
 - **Backend** (2): API, database, security, microservices, architecture
 - **Languages** (4): TypeScript, Python, Java, JavaScript
 - **Architecture** (3): Design system, architecture assessment, a11y
-- **Ops** (3): SRE, observability, E2E testing
+- **Ops** (4): SRE, observability, E2E testing, dashboard
 - **Research** (5): Deep research, quick facts, ideation, planning
-- **Automation** (10): Git, testing, quality, security, context
+- **Automation** (11): Git, testing, quality, security, context, dashboard
 - **Other** (2): Astro framework, frontend review
 
 ### Quick Reference

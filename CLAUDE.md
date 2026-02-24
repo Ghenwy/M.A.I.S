@@ -26,7 +26,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## MAIS+ Framework
 
-AI-first development system: **Skills** (33), **Agents** (20), **Commands** (9), **Memory** (3-tier).
+AI-first development system: **Skills** (34), **Agents** (20), **Commands** (11), **Memory** (3-tier).
 
 **Structure**: `.claude/` → SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | Framework/
 
@@ -34,11 +34,11 @@ AI-first development system: **Skills** (33), **Agents** (20), **Commands** (9),
 
 ---
 
-## Skills (33)
+## Skills (34)
 
 See `.claude/core/index/skills.json` for complete index.
 
-**Categories**: Frontend(4) Backend(2) Languages(4) Architecture(3) Ops(3) Research(5) Automation(10) Other(2)
+**Categories**: Frontend(4) Backend(2) Languages(4) Architecture(3) Ops(3) Research(5) Automation(11) Other(2)
 
 Invoke via `/skill-name` or `Skill` tool.
 
@@ -56,7 +56,7 @@ Outputs: `.claude/Framework/agents/[AGENT]/reports/`
 
 ---
 
-## Commands (10)
+## Commands (11)
 
 | Command | Purpose |
 |---------|---------|
@@ -187,4 +187,4 @@ Default: `.claude/output-styles/mais-montse.md` (Spanish → Valenciano → Engl
 
 ---
 
-*MAIS+ Framework v10.0.0*
+*MAIS+ Framework v10.1.0*

@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const METRICS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
@@ -145,7 +146,7 @@ function calculateAggregateMetrics(metrics) {
  */
 function loadTargets() {
   try {
-    const schema = JSON.parse(fs.readFileSync(METRICS_SCHEMA_PATH, 'utf8'));
+    const schema = readJson(METRICS_SCHEMA_PATH);
     return schema.targets || {};
   } catch (e) {
     return {

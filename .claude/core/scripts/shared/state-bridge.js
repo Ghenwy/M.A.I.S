@@ -29,6 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('./file-utils');
 const { getProjectRoot } = require('./project-root');
 
 const PROJECT_ROOT = getProjectRoot();
@@ -187,7 +188,7 @@ function executeManifest(manifestPath, options = {}) {
             results.error = `Manifest not found: ${manifestPath}`;
             return results;
         }
-        manifest = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+        manifest = readJson(fullPath);
         results.metadata = manifest.metadata || null;
     } catch (e) {
         results.error = `Failed to read manifest: ${e.message}`;

@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -114,7 +115,7 @@ function markSubphase(options) {
 
   let plan;
   try {
-    plan = JSON.parse(fs.readFileSync(fullPlanPath, 'utf8'));
+    plan = readJson(fullPlanPath);
   } catch (e) {
     return {
       success: false,
@@ -188,7 +189,7 @@ function markSubphase(options) {
 
   if (fs.existsSync(progressPath)) {
     try {
-      const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+      const progress = readJson(progressPath);
 
       if (!progress.plan_writes) {
         progress.plan_writes = [];
@@ -246,7 +247,7 @@ function getSubphaseStatus(planPath, subphaseId) {
 
   let plan;
   try {
-    plan = JSON.parse(fs.readFileSync(fullPlanPath, 'utf8'));
+    plan = readJson(fullPlanPath);
   } catch (e) {
     return {
       success: false,
@@ -295,7 +296,7 @@ function getCompletionStats(planPath) {
 
   let plan;
   try {
-    plan = JSON.parse(fs.readFileSync(fullPlanPath, 'utf8'));
+    plan = readJson(fullPlanPath);
   } catch (e) {
     return {
       success: false,

@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = process.cwd();
 const ESCALATION_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'escalations');
@@ -178,7 +179,7 @@ function cleanEscalations(days = 3) {
   for (const file of files) {
     const filePath = path.join(ESCALATION_DIR, file);
     try {
-      const content = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const content = readJson(filePath);
       if (new Date(content.timestamp).getTime() < cutoff) {
         fs.unlinkSync(filePath);
         cleaned++;

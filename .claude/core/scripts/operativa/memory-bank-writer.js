@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const ToonManager = require('../toon/toon-manager.js');
+const { readJson } = require('../shared/file-utils');
 
 // ============================================================================
 // Configuration
@@ -224,7 +225,7 @@ function loadTemplate(root, templatePath) {
         return null;
     }
     try {
-        return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+        return readJson(fullPath);
     } catch (err) {
         console.error(`ERROR: Failed to parse template: ${err.message}`);
         return null;
@@ -240,7 +241,7 @@ function loadMemory(root, memoryPath) {
         return null;
     }
     try {
-        return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+        return readJson(fullPath);
     } catch (err) {
         console.error(`ERROR: Failed to parse memory: ${err.message}`);
         return null;

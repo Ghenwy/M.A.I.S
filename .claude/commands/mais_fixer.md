@@ -11,16 +11,7 @@ Automated fixing of issues from mais_analyst_debug. Prioritizes P0/P1. Loops unt
 
 ## TOON Reading (Token Optimization)
 
-```
-TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
-  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
-  ELSE: READ {file}.json
-
-APPLIES TO:
-  - analysis_report.json -> analysis_report.toon (input from analyst)
-  - fix_report.json -> fix_report.toon (output)
-  - All evidence files
-```
+See shared template: .claude/core/templates/shared/toon-pattern.md
 
 ## IA-First Contract
 
@@ -77,89 +68,24 @@ MANDATORY:
 ## Fix Protocol (F0-F7)
 
 ### F0: Pre-Fix & Load
-```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_fixer --memory --agents --templates mais_fixer/fix_report.json --output json
-OUTPUT: { context, errors, warnings }
-IF errors.length > 0: ERROR FIXER-PREFLIGHT-FAILED
+- PRE-FLIGHT: node .claude/core/scripts/shared/preflight-protocol.js --command mais_fixer --memory --agents --templates mais_fixer/fix_report.json --output json
+- LOAD analysis_report.json: node .claude/core/scripts/script_fixer/analysis-resolver.js --detect (returns {success, report_path, directory})
+- VALIDATE: node .claude/core/scripts/script_fixer/analysis-resolver.js --validate --path {report_path}
+- GENERATE FIX-ID: node .claude/core/scripts/script_fixer/fix-id-generator.js --generate --project-path {project_path}
+- FILTER & SORT: node .claude/core/scripts/script_fixer/findings-filter.js --process --path {report_path} --priority {--priority|P1}
+- INITIALIZE: create output directory for fix, load stack rules, init reentry_data
 
-SUPPORTED STACKS for cleanCode rules:
-  typescript, python, javascript, java, go, rust, php, csharp, react, vue, svelte, angular, node, nextjs, nuxt, astro
-
-LOAD analysis_report.json:
-  EXECUTE: node .claude/core/scripts/script_fixer/analysis-resolver.js --detect
-  OUTPUT: { success, report_path, directory, detected_at } | { error: ANALYSIS-NOT-FOUND }
-
-  IF error == ANALYSIS-NOT-FOUND:
-    ERROR FIXER-NO-ANALYSIS "No analysis_report.json found"
-
-  EXECUTE: node .claude/core/scripts/script_fixer/analysis-resolver.js --validate --path {report_path}
-  OUTPUT: { valid, analysis_id, findings_count, severity_counts }
-
-GENERATE FIX-ID:
-  EXECUTE: node .claude/core/scripts/script_fixer/fix-id-generator.js --generate --project-path {project_path}
-  OUTPUT: { success, fix_id, hash, sequence }
-
-FILTER & SORT findings:
-  EXECUTE: node .claude/core/scripts/script_fixer/findings-filter.js --process --path {report_path} --priority {--priority|P1}
-  OUTPUT: { success, findings, counts, filtered_count, filters_applied }
-
-VALIDATE target project:
-  - Check git status (warn if uncommitted)
-  - Verify write permissions
-  - CHECK backup/ EXISTS:
-    IF YES: ERROR FIXER-BACKUP-EXISTS "Backup already exists. Move/delete or use --force-backup"
-  - CREATE backup: copy files CONTAINING FINDINGS to backup/ (not all project files)
-
-INITIALIZE:
-  - Create output directory: .claude/Framework/commands/mais_fixer/{fix_id}/
-  - Load CleanCode rules for detected stack
-  - Init reentry_data checkpoint
-```
-
-### F1: Critical Fixes (severity="critical")
-```
-TARGET: All severity="critical" findings | RATE: 100%
-
-PATTERNS:
-  Security: secrets→env, SQLi→parameterized, CMDi→escape, XSS→sanitize, auth→add check
-  Bugs: null→check, leak→cleanup, race→sync
-
-APPROACH: APPLY → VERIFY (lint/compile) → MARK (applied|failed|blocked)
-EXIT: all processed OR 10 consecutive failures (resets on success/phase change)
-```
-
-### F2: High Priority Fixes (severity="high")
-```
-TARGET: All severity="high" findings | RATE: >=90%
-
-PATTERNS:
-  Security: weak-crypto→strong, validation→add, config→secure
-  Bugs: error→try/catch, type→fix, async→await, leak→cleanup
-  Perf: O(n²)→O(n log n), N+1→batch, cache→add
+### F1-F4 Consolidated (Priority Table)
+PRIORITY PATTERNS (F1-F4)
+| Priority | Severity | Patterns |
+|---|---|---|
+| F1 | critical | Security: secrets→env; SQLi→parameterized; CMDi→escape; XSS→sanitize; auth→add check; Bugs: null→check; leak→cleanup; race→sync |
+| F2 | high | Security: weak-crypto→strong; validation→add; config→secure; Bugs: error→try/catch; type→fix; async→await; leak→cleanup; Perf: O(n²)→O(n log n); N+1→batch; cache→add |
+| F3 | medium | Smells: long-func→extract; CCN>15→refactor; nesting→flatten; params→object; dup→extract; Perf: memoization→add; bundle→split; images→compress |
+| F4 | low | Style: naming→rename; docs→add; magic#→const; commented-code→remove |
 
 APPROACH: Same as F1
-```
-
-### F3: Medium Priority Fixes (severity="medium")
-```
-TARGET: severity="medium" findings (if --loops allows) | RATE: >=70%
-
-PATTERNS:
-  Smells: long-func→extract, CCN>15→refactor, nesting→flatten, params→object, dup→extract
-  Perf: memoization→add, bundle→split, images→compress
-
-APPROACH: Same as F1, skip if risky
-```
-
-### F4: Low Priority Fixes (severity="low")
-```
-TARGET: severity="low" findings (if --loops allows) | RATE: >=50%
-
-PATTERNS:
-  Style: naming→rename, docs→add, magic#→const, commented-code→remove
-
-APPROACH: Same as F1, skip if subjective
-```
+EXIT: all processed OR 10 consecutive failures (resets on success/phase change)
 
 ### F5: Verification & Testing
 ```
@@ -221,25 +147,6 @@ OUTPUT:
 MEMORY WRITE (MANDATORY):
   EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
            "mais_fixer" "fixer/{fix_id}" "status:ok,fixed:{fixed_count},remaining:{remaining_count},rate:{fix_rate}%" "{output_path}/fix_report.json" "Fix session completed"
-
-# F-022 FIX: AUTO-REENTRY UNTIL COVERAGE MET
-AUTO_REENTRY_DECISION:
-  CALCULATE: coverage = (fixed_count / total_findings) * 100
-  CALCULATE: open_blockers = P0_remaining + P1_remaining
-
-  IF open_blockers > 0 AND loops_completed < max_loops:
-    PRINT: "{YELLOW}[AUTO-REENTRY]{RESET} {open_blockers} blockers remaining, coverage at {coverage}%"
-    PRINT: "  Auto-invoking --reentry (loop {loops_completed + 1}/{max_loops})"
-    EXECUTE: node .claude/core/scripts/script_fixer/fix-metrics.js --auto-reentry --fix-id {fix_id}
-    -> This triggers automatic re-entry via state-bridge
-  ELSE IF coverage < 80 AND loops_completed < max_loops AND fixable_remaining > 0:
-    PRINT: "{YELLOW}[AUTO-REENTRY]{RESET} Coverage at {coverage}% (< 80%), continuing..."
-    EXECUTE: node .claude/core/scripts/script_fixer/fix-metrics.js --auto-reentry --fix-id {fix_id}
-  ELSE:
-    PRINT: "{GREEN}[COMPLETE]{RESET} Fix session finished"
-    PRINT: "  Coverage: {coverage}% | Blockers: {open_blockers} | Loops: {loops_completed}"
-    MARK complete, recommend next actions
-```
 
 ---
 

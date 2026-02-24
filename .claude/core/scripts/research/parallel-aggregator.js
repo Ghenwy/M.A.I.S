@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 // Minimum sample sizes from agent spec
 const MINIMUM_SAMPLES = {
@@ -47,7 +48,7 @@ function aggregateResults(inputPath) {
       [];
 
     for (const file of files) {
-      const data = JSON.parse(fs.readFileSync(path.join(inputPath, file), 'utf8'));
+      const data = readJson(path.join(inputPath, file));
       if (data.sources) {
         results.sources.push(...data.sources);
         results.totalSources += data.sources.length;
@@ -75,7 +76,7 @@ function aggregateResults(inputPath) {
  */
 function detectContradictions(findingsPath) {
   try {
-    const findings = JSON.parse(fs.readFileSync(findingsPath, 'utf8'));
+    const findings = readJson(findingsPath);
     const contradictions = [];
 
     // Group findings by topic

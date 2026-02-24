@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { readJson } = require('../shared/file-utils');
 
 // Paths
 const PROJECT_ROOT = process.cwd();
@@ -119,14 +120,7 @@ function extractAgentInfo(sessionPath) {
 
 // Read current memory
 function readMemory() {
-    if (fs.existsSync(MEMORY_FILE)) {
-        try {
-            return JSON.parse(fs.readFileSync(MEMORY_FILE, 'utf8'));
-        } catch (e) {
-            return { memory_bank: { version: '1.0', entries: [] } };
-        }
-    }
-    return { memory_bank: { version: '1.0', entries: [] } };
+    return readJson(MEMORY_FILE, { memory_bank: { version: '1.0', entries: [] } });
 }
 
 // Write to memory
@@ -162,9 +156,7 @@ function checkAndCompact(memory) {
     let ltMemory = { memory_bank: { version: '1.0', total_compactions: 0, entries: [] } };
 
     if (fs.existsSync(LT_FILE)) {
-        try {
-            ltMemory = JSON.parse(fs.readFileSync(LT_FILE, 'utf8'));
-        } catch (e) { /* use default */ }
+        ltMemory = readJson(LT_FILE, { memory_bank: { version: '1.0', total_compactions: 0, entries: [] } });
     }
 
     if (!ltMemory.memory_bank) ltMemory.memory_bank = { entries: [] };

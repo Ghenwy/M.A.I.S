@@ -16,11 +16,11 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | Component | Path | Content |
 |-----------|------|---------|
 | **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 10 commands |
+| **Commands** | `.claude/commands/CLAUDE.md` | 11 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 33 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 34 skills |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
 ---
@@ -67,13 +67,13 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ## Agents (20)
 
-**Breakdown**: 2 orchestrators | 10 legion | 8 specialists
+**Breakdown**: 3 orchestrators | 10 legion | 7 specialists
 
 Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_platform`, `mais_frontend_ui_platform`, `mais_quality_assurance`, `mais_security_specialist`, `mais_z_legion[1-10]`
 
 ---
 
-## Commands (10)
+## Commands (11)
 
 | Command | Purpose |
 |---------|---------|
@@ -86,13 +86,14 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_analyst_debug | Analysis |
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
+| /mais_council | Multi-agent council (debate + consensus) |
 | /tui | Dashboard |
 
 **Workflow**: Start -> PRD -> Plan (or Plan Mode) -> Executor -> Analyst -> Fixer
 
 ---
 
-## Skills (33)
+## Skills (34)
 
 **Lista completa de skills y funciones**: [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
@@ -168,19 +169,6 @@ The framework includes shared utilities in `.claude/core/scripts/shared/` to eli
 | `reentry-detector.js` | Re-entry detection | `--plan-id <ID>` |
 | `hash-validator.js` | Plan integrity | `--plan-path <path>` |
 | `executor-bridge.js` | Executor compatibility | `--plan-id <ID> --validate` |
-
-| Utility | Purpose | Key Functions |
-|---------|---------|---------------|
-| `file-utils.js` | JSON I/O operations | `readJson()`, `writeJson()`, `fileExists()` |
-| `sequence-manager.js` | ID generation | `getNextSequence()`, `generateHash()` |
-| `resolver-base.js` | File resolution | `resolveInput()`, `autoDetectLatest()` |
-| `preflight-protocol.js` | Standardized F0 phase | `executePreflight()` |
-| `spec-validator.js` | PRD/Plan validation | `validateSpec()` |
-| `compatibility-bridge.js` | Pipeline compatibility | `validatePRDtoPlan()`, `validatePlanToExecutor()` |
-| `toon-helper.js` | TOON compression | `toonRead()`, `toonWrite()` |
-| `state-sync.js` | Cross-command state | `registerState()`, `getState()` |
-| `batch-runner.js` | Parallel execution | `batchRun()` |
-| `progress-indicator.js` | Visual feedback | `ProgressBar`, `Spinner` |
 
 **Usage Example**:
 ```javascript

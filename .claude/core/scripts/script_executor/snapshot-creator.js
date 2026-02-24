@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -130,7 +131,7 @@ function createSnapshot(options) {
 
   if (fs.existsSync(progressPath)) {
     try {
-      const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+      const progress = readJson(progressPath);
 
       // Add snapshot reference
       if (!progress.snapshots) {
@@ -190,7 +191,7 @@ function readSnapshot(projectId, subphaseId) {
   }
 
   try {
-    const snapshot = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+    const snapshot = readJson(snapshotPath);
     return {
       success: true,
       snapshot: snapshot,
@@ -231,7 +232,7 @@ function listSnapshots(projectId) {
 
   const snapshots = files.map(file => {
     try {
-      const content = JSON.parse(fs.readFileSync(path.join(snapshotsDir, file), 'utf8'));
+      const content = readJson(path.join(snapshotsDir, file));
       return {
         subphase_id: content.subphase_id,
         timestamp: content.timestamp,

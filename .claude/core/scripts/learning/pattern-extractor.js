@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
@@ -183,7 +184,7 @@ function runExtraction() {
 
   let memory;
   try {
-    memory = JSON.parse(fs.readFileSync(EXECUTOR_MEMORY_PATH, 'utf8'));
+    memory = readJson(EXECUTOR_MEMORY_PATH);
   } catch (e) {
     console.error('ERROR: Could not read executor_memory.json');
     console.error('Creating new memory file...');
@@ -199,7 +200,7 @@ function runExtraction() {
 
   if (sessionFile) {
     // Single session
-    const session = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+    const session = readJson(sessionFile);
     const patterns = extractPatternsFromSession(session);
 
     for (const pattern of patterns) {
@@ -294,7 +295,7 @@ function runExtraction() {
       const files = fs.readdirSync(SESSIONS_DIR).filter(f => f.endsWith('.json'));
       for (const file of files) {
         try {
-          const session = JSON.parse(fs.readFileSync(path.join(SESSIONS_DIR, file), 'utf8'));
+          const session = readJson(path.join(SESSIONS_DIR, file));
           const patterns = extractPatternsFromSession(session);
           for (const pattern of patterns) {
             mergePattern(memory, pattern);

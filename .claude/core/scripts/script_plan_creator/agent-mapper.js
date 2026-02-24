@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 const AGENTS_PATH = path.resolve(__dirname, '../../index/agents.json');
 
@@ -124,7 +125,7 @@ const STACK_DOMAIN_MAP = {
 function loadAgents() {
   try {
     if (fs.existsSync(AGENTS_PATH)) {
-      const data = JSON.parse(fs.readFileSync(AGENTS_PATH, 'utf8'));
+      const data = readJson(AGENTS_PATH);
       return data.agents || [];
     }
   } catch (e) {

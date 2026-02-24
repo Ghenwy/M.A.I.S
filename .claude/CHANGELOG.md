@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-24 15:36 UTC                                                                   Total Commits: 130  
+|  Generated: 2026-02-24 18:16 UTC                                                                   Total Commits: 133  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 130 commits | 56 features | 12 fixes | Last: 24 feb 2026
+[R] 133 commits | 58 features | 12 fixes | Last: 24 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    67 commits  (9.6/day)
-|     Last 30d:  130 commits  (4.3/day)
-|     Last 90d:  130 commits  (1.4/day)
+|     Last 7d:    66 commits  (9.4/day)
+|     Last 30d:  133 commits  (4.4/day)
+|     Last 90d:  133 commits  (1.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (32)
+|   [*] NEW (34)
 |   ------------------------------------------------------------------------
 |   [28480103] 17/02 - feat(framework): comprehensive enhancement with TOON optimization, scope matrix v2.0, and...
 |   [b661bad8] 17/02 - feat(dashboard): add dual Web/TUI dashboard with SSE and real-time metrics
@@ -60,6 +60,8 @@
 |   [ff119b8e] 21/02 - feat(pipeline): enhance mais_council and mais_dev_team with critical execution rules and ...
 |   [27ee098b] 24/02 - feat(framework): add build verification, auto-reentry, and dependency management
 |   [64b895ae] 24/02 - feat(framework): add checkpoint integration, constraint validator and multiple fixes
+|   [13b040ec] 24/02 - feat(executor): implement dynamic minimum subphases calculation and state bridge enhancem...
+|   [de4f4436] 24/02 - feat(framework): add interactive plan mode and output chunking support
 |
 |   [!] FIX (9)
 |   ------------------------------------------------------------------------
@@ -79,15 +81,14 @@
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
 |
-|   [#] DOCS (7)
+|   [#] DOCS (6)
 |   ------------------------------------------------------------------------
-|   [b0a96434] 16/02 - docs: add comprehensive documentation and fix hallucinations
-|   [e8fc9372] 16/02 - docs: update CHANGELOG and core structure references
 |   [efdf5d8c] 17/02 - docs(commands): add /enhance command documentation to all CLAUDE.md files
 |   [aac04391] 17/02 - docs(skills): add mais-git-sync and mais-enhance to CLAUDE.md and README.md
 |   [4a693060] 17/02 - docs(sot): add mais-git-sync and mais-enhance to main CLAUDE.md
 |   [1cd285c0] 18/02 - docs: update CHANGELOG with CI fixes
 |   [41c1cda3] 24/02 - docs(commands): update command count to 10, add mais_council
+|   [1c5e6408] 24/02 - docs(commands): add mais plan creator command
 |
 |   [+] TEST (1)
 |   ------------------------------------------------------------------------
@@ -100,10 +101,8 @@
 |   [9587098c] 19/02 - chore: update runtime data (cache, metrics, indexes)
 |   [477f4c20] 20/02 - chore: add pipeline test artifacts to gitignore
 |
-|   [=] OTHER (11)
+|   [=] OTHER (9)
 |   ------------------------------------------------------------------------
-|   [d58e2375] 16/02 - ✨ feat(cascade): implement Claude Cascade v2.0 context retrieval system
-|   [cf4046fd] 16/02 - build(framework): setup framework infrastructure and dependencies
 |   [0296cb2b] 17/02 - Add landing page for MAIS+ lead magnet with HTML and CSS styles
 |   [6ec06220] 17/02 - Add MAIS+ Portfolio Templates: m1-m10 with detailed descriptions and accessibility features
 |   [2f340e1c] 17/02 - Add thank you page template and styles for MAIS+ Framework; create sales page template an...
@@ -118,12 +117,13 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Feb 16 - 14 commit(s)
+|   [CAL] Mon, Feb 16 - 18 commit(s)
 |       [*] NEW: 4
 |       [!] FIX: 1
 |       [~] CHORE: 1
 |       [?] REFACTOR: 1
-|       [#] DOCS: 7
+|       [#] DOCS: 9
+|       [=] OTHER: 2
 |
 |   [CAL] Sun, Feb 15 - 7 commit(s)
 |       [*] NEW: 5

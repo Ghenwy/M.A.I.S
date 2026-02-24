@@ -1,4 +1,4 @@
-# FRAMEWORK - MAIS+ Framework v10.0.0
+# FRAMEWORK - MAIS+ Framework v10.1.0
 
 Runtime outputs and generated artifacts. NOT for source files.
 
@@ -91,4 +91,4 @@ Runtime outputs and generated artifacts. NOT for source files.
 | preflight/certificates/CERT-*.json | Completion certs |
 
 ---
-*MAIS+ Framework v10.0.0 | Framework Runtime*
+*MAIS+ Framework v10.1.0 | Framework Runtime*

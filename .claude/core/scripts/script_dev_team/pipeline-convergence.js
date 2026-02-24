@@ -23,6 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -269,7 +270,7 @@ function parseJsonInput(input) {
   // Check if it's a file path
   const resolvedPath = resolvePath(input);
   if (fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isFile()) {
-    return JSON.parse(fs.readFileSync(resolvedPath, 'utf8'));
+    return readJson(resolvedPath);
   }
 
   // Parse as JSON string
@@ -371,7 +372,7 @@ function loadState(statePath) {
   }
 
   try {
-    return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    return readJson(fullPath);
   } catch (e) {
     return null;
   }

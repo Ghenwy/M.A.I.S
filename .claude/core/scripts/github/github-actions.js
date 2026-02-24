@@ -12,6 +12,7 @@
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 // Token from settings.local.json (gitignored)
 const SETTINGS_PATH = path.join(__dirname, '..', '..', '..', 'settings.local.json');
@@ -28,11 +29,13 @@ function getToken() {
   // 2. Try settings.local.json (secrets.github_token.value)
   if (fs.existsSync(SETTINGS_PATH)) {
     try {
-      const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf-8'));
+      const settings = readJson(SETTINGS_PATH);
       if (settings.secrets && settings.secrets.github_token && settings.secrets.github_token.value) {
         return settings.secrets.github_token.value;
       }
-    } catch (e) {}
+    } catch (e) {
+      console.error('[github-actions] Failed to read settings.local.json:', e.message);
+    }
   }
 
   return null;
@@ -291,7 +294,9 @@ async function cli() {
       owner = match[1];
       repo = match[2].replace(/\.git$/, '');
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error('[github-actions] Failed to parse .git/config:', e.message);
+  }
 
   switch (command) {
     // WORKFLOW COMMANDS

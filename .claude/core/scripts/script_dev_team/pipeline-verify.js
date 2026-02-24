@@ -23,6 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -446,7 +447,7 @@ function checkBuild(stack, targetPath) {
     const pkgPath = path.join(targetPath, 'package.json');
     if (fs.existsSync(pkgPath)) {
       try {
-        pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+        pkg = readJson(pkgPath);
       } catch (e) {}
     }
   }
@@ -498,7 +499,7 @@ function checkTests(stack, targetPath) {
     const pkgPath = path.join(targetPath, 'package.json');
     if (fs.existsSync(pkgPath)) {
       try {
-        pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+        pkg = readJson(pkgPath);
       } catch (e) {}
     }
   }
@@ -558,7 +559,7 @@ function checkLint(stack, targetPath) {
     const pkgPath = path.join(targetPath, 'package.json');
     if (fs.existsSync(pkgPath)) {
       try {
-        pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+        pkg = readJson(pkgPath);
       } catch (e) {}
     }
   }

@@ -11,16 +11,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const EVOLUTION_FILE = path.join(__dirname, '../../../Framework/temp/contracts/evolution.json');
 
 function loadEvolution() {
-  try {
-    if (fs.existsSync(EVOLUTION_FILE)) {
-      return JSON.parse(fs.readFileSync(EVOLUTION_FILE, 'utf8'));
-    }
-  } catch {}
-  return { version: '1.0', entries: [] };
+  return readJson(EVOLUTION_FILE, { version: '1.0', entries: [] });
 }
 
 function saveEvolution(data) {

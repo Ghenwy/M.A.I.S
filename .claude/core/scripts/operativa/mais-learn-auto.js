@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { readJson } = require('../shared/file-utils');
 
 // Configuration
 const CONFIG = {
@@ -130,7 +131,7 @@ function main() {
     // Load analysis
     let analysis;
     try {
-        analysis = JSON.parse(fs.readFileSync(analysisPath, 'utf8'));
+        analysis = readJson(analysisPath);
     } catch (e) {
         console.log('Failed to parse analysis. Skipping.');
         return;

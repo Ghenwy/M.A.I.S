@@ -1,3 +1,9 @@
+---
+name: mais-dashboard
+description: MAIS+ Dashboard launcher with dynamic mode selection. Prompts user to choose between Web or TUI dashboard for real-time executor monitoring.
+user-invokable: true
+---
+
 # Skill: mais_dashboard
 
 ## Description

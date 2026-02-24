@@ -9,8 +9,7 @@ context: fork
 
 End-to-end autonomous development pipeline with **auto-correction loop**. Generates code, verifies build/tests, and iterates automatically until success or stagnation.
 
-**v2.2 Changes**: Recovery strategies (RETRY/SKIP/SIMPLIFY/ROLLBACK/ESCALATE) via `--decide-recovery` script.
-**v2.1 Changes**: Full script integration for 100% deterministic operations.
+<!-- Version changelog removed; keeping only latest version content. -->
 
 ---
 
@@ -86,6 +85,7 @@ ON_LOOP:
 ---
 
 ## External Templates
+Reference: Shared Dod-base templates at `.claude/core/templates/shared/dod-base.md`
 
 | Template | Path | Purpose |
 |----------|------|---------|
@@ -98,6 +98,7 @@ ON_LOOP:
 ---
 
 ## External Scripts (v2.1)
+Reference: Shared Dod-base templates at `.claude/core/templates/shared/dod-base.md`
 
 | Script | Phase | Purpose |
 |--------|-------|---------|

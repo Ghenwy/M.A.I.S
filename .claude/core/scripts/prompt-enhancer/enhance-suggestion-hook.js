@@ -18,6 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 // Only import if available
 let PromptEnhancer = null;
@@ -52,7 +53,7 @@ function logAnalysis(prompt, analysis) {
   try {
     let log = [];
     if (fs.existsSync(CONFIG.logFile)) {
-      log = JSON.parse(fs.readFileSync(CONFIG.logFile, 'utf8'));
+      log = readJson(CONFIG.logFile, []);
     }
     log.push(entry);
     // Keep last 100 entries

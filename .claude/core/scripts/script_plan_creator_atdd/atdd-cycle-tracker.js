@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 const FRAMEWORK_ROOT = path.join(__dirname, '..', '..', '..', '..', '.claude', 'Framework');
 const OUTPUT_DIR = path.join(FRAMEWORK_ROOT, 'commands', 'mais_plan_creator_atdd');
@@ -106,7 +107,7 @@ function updateTestState(projectId, testId, newState, reason = '') {
     return { success: false, error: 'NOT_INITIALIZED', message: 'Project not initialized. Run --init first.' };
   }
 
-  const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+  const progress = readJson(progressPath);
 
   // Validate state
   if (!STATES[newState]) {
@@ -176,7 +177,7 @@ function getStatus(projectId) {
     return { success: false, error: 'NOT_INITIALIZED' };
   }
 
-  const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+  const progress = readJson(progressPath);
 
   // Calculate percentages
   const total = progress.cycle.total_tests;
@@ -211,7 +212,7 @@ function validateCompletion(projectId) {
     return { valid: false, error: 'NOT_INITIALIZED' };
   }
 
-  const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+  const progress = readJson(progressPath);
   const total = progress.cycle.total_tests;
 
   const issues = [];
@@ -258,7 +259,7 @@ function addTest(projectId, testId, options = {}) {
     return { success: false, error: 'NOT_INITIALIZED' };
   }
 
-  const progress = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+  const progress = readJson(progressPath);
 
   if (progress.tests[testId]) {
     return { success: false, error: 'TEST_EXISTS', message: `Test already exists: ${testId}` };
@@ -328,7 +329,7 @@ function cli() {
         // Load tests from JSON file
         const testsFile = args[++i];
         if (fs.existsSync(testsFile)) {
-          tests = JSON.parse(fs.readFileSync(testsFile, 'utf8'));
+          tests = readJson(testsFile);
         }
         break;
     }

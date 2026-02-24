@@ -1,7 +1,7 @@
 {
-  "generated": "2026-02-24T15:36:31.753Z",
+  "generated": "2026-02-24T18:18:45.993Z",
   "version": "1.0.0",
-  "totalSkills": 33,
+  "totalSkills": 34,
   "summary": {
     "byCategory": {
       "frontend": 4,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 3,
       "research": 5,
-      "automation": 10,
+      "automation": 11,
       "other": 2
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 10
+      "count": 11
     },
     {
       "id": "other",
@@ -680,6 +680,20 @@
         "cli": "/mais-context",
         "tool": "Skill",
         "args": "skill: \"mais-context\""
+      }
+    },
+    {
+      "name": "mais-dashboard",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "MAIS+ Dashboard launcher with dynamic mode selection. Prompts user to choose between Web or TUI dashboard for real-time executor monitoring.",
+      "purpose": "MAIS+ Dashboard launcher with dynamic mode selection",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-dashboard",
+        "tool": "Skill",
+        "args": "skill: \"mais-dashboard\""
       }
     },
     {

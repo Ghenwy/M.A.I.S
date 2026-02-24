@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const ToonManager = require('../toon/toon-manager.js');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -334,7 +335,7 @@ function getCompressionStats() {
     if (!fs.existsSync(filePath)) continue;
 
     try {
-      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const data = readJson(filePath);
       let entries = [];
       let lastCompressed = null;
 
@@ -378,7 +379,7 @@ function getSearchIndexStatus() {
   }
 
   try {
-    const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+    const index = readJson(indexPath);
     return {
       exists: true,
       version: index.version,

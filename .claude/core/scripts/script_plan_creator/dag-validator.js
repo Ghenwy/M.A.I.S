@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 const FRAMEWORK_DIR = path.resolve(__dirname, '../../../Framework/commands/mais_plan_creator');
 
@@ -314,7 +315,7 @@ EXIT CODES:
       if (phasesArg.startsWith('@')) {
         // Load from file
         try {
-          phasesData = JSON.parse(fs.readFileSync(phasesArg.slice(1), 'utf8'));
+          phasesData = readJson(phasesArg.slice(1));
         } catch (e) {
           // Ignore parse errors
         }
@@ -354,7 +355,7 @@ EXIT CODES:
   else if (fileIndex !== -1 && args[fileIndex + 1]) {
     try {
       const filePath = args[fileIndex + 1];
-      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const data = readJson(filePath);
       result = validateDag(data);
     } catch (e) {
       result = { valid: false, error: e.message };

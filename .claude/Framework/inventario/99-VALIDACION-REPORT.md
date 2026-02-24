@@ -82,7 +82,7 @@
 
 | Item | Inventario (Antes) | Inventario (Ahora) | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total commands | 9 | **10** | 10 | **OK** |
+| Total commands | 9 | **11** | 11 | **OK** |
 
 **Agregado**: /mais_council (multi-agent debate+implement)
 
@@ -90,7 +90,7 @@
 
 | Item | Inventario | Real | Estado |
 |------|------------|------|--------|
-| Total skills | 33 | 33 | OK |
+| Total skills | 33 | **34** | 34 | **OK** |
 
 ### Memory System
 

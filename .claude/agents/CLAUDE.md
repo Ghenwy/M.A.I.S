@@ -1,4 +1,4 @@
-# AGENTS - MAIS+ Framework v10.0.0
+# AGENTS - MAIS+ Framework v10.1.0
 
 Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decision | Fix
 
@@ -21,7 +21,7 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 
 ## Agents (20)
 
-**Breakdown**: 2 orchestrators | 10 legion (parallel) | 8 specialists
+**Breakdown**: 3 orchestrators | 10 legion (parallel) | 7 specialists
 
 **Index**: `.claude/core/index/agents.json` - Machine-readable selection data with scope scores
 
@@ -58,4 +58,4 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 Via Task tool with `subagent_type` parameter.
 
 ---
-*MAIS+ Framework v10.0.0 | Agents Module*
+*MAIS+ Framework v10.1.0 | Agents Module*

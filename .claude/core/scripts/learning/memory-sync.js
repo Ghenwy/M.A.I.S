@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
@@ -30,12 +31,11 @@ const autoMode = process.argv.includes('--auto'); // NEW: Silent mode for hooks
  * Load JSON file safely
  */
 function loadJson(filePath, defaultContent = {}) {
-  try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (e) {
+  const result = readJson(filePath, defaultContent);
+  if (result === defaultContent) {
     if (verbose) console.log(`[CREATE] ${path.basename(filePath)}`);
-    return defaultContent;
   }
+  return result;
 }
 
 /**

@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -130,8 +131,7 @@ function loadSequence() {
   }
 
   try {
-    const content = fs.readFileSync(SEQUENCE_FILE, 'utf8');
-    return JSON.parse(content);
+    return readJson(SEQUENCE_FILE, DEFAULT_SEQUENCE);
   } catch (e) {
     return { ...DEFAULT_SEQUENCE };
   }
@@ -208,7 +208,7 @@ function loadTemplate(pipelineId, scope, userPrompt) {
 
   if (fs.existsSync(TEMPLATE_FILE)) {
     try {
-      template = JSON.parse(fs.readFileSync(TEMPLATE_FILE, 'utf8'));
+      template = readJson(TEMPLATE_FILE);
     } catch (e) {
       template = createDefaultTemplate();
     }
@@ -356,7 +356,7 @@ function listPipelines() {
     if (!fs.existsSync(statePath)) continue;
 
     try {
-      const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+      const state = readJson(statePath);
       const canResume = state.state?.can_resume !== false &&
         RESUMABLE_STATES.includes(state.state?.current_step);
 

@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = process.cwd();
 const CERT_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'certificates');
@@ -119,7 +120,7 @@ function verifyCertificate(certId) {
   }
 
   try {
-    const cert = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const cert = readJson(filePath);
 
     // Verify signature
     const savedSig = cert.signature;
@@ -161,7 +162,7 @@ function listCertificates(limit = 20) {
 
   return files.map(filename => {
     try {
-      const cert = JSON.parse(fs.readFileSync(path.join(CERT_DIR, filename), 'utf8'));
+      const cert = readJson(path.join(CERT_DIR, filename));
       return {
         id: cert.id,
         agent: cert.agent,

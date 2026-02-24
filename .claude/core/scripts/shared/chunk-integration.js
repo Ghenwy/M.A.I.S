@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('./file-utils');
 const { OutputChunker, ChunkResumer } = require('./output-chunker');
 
 // Parse CLI args
@@ -163,7 +164,7 @@ async function main() {
         if (!fs.existsSync(manifestPath)) return null;
         
         try {
-          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          const manifest = readJson(manifestPath);
           return {
             sessionId,
             command: manifest.command,

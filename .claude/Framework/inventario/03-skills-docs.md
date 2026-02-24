@@ -4,7 +4,7 @@
 
 ---
 
-## Skills (32)
+## Skills (34)
 
 ### Frontend (4)
 

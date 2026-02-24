@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>30 Specialized Skills + 20 Expert Agents + 10 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>34 Specialized Skills + 20 Expert Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -87,7 +87,7 @@ No built-in standards or architecture rules
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="48">
 
-### 30 Domain Skills
+### 34 Domain Skills
 
 Specialized capabilities invoked with `/skill-name`
 
@@ -109,7 +109,7 @@ Multi-domain, Frontend, Backend, Mobile, Security, QA, Research
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg" width="48">
 
-### 10 Workflow Commands
+### 11 Workflow Commands
 
 Init - PRD - Plan - Execute - Council - Analyze - Fix
 
@@ -214,6 +214,7 @@ Full development lifecycle automation:
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security) |
 | `/mais_fixer` | Automated fixer for analysis findings |
 | `/mais_dev_team` | **Full pipeline** - PRD to Fix automatically |
+| `/mais_council` | **Multi-agent council** - Debate + consensus + implementation |
 | `/tui` | Open TUI Dashboard for executor monitoring |
 
 <br>
@@ -337,7 +338,7 @@ Full development lifecycle automation:
 ├── CHANGELOG.md         # Framework change history
 ├── agents/              # 20 Specialist agents (F0-F8 protocols)
 │   └── CLAUDE.md        # Claude Cascade - Agents module
-├── commands/            # 10 Workflow commands
+├── commands/            # 11 Workflow commands
 │   └── CLAUDE.md        # Claude Cascade - Commands module
 ├── core/
 │   ├── brandBook/       # MAIS+ design system tokens
@@ -358,7 +359,7 @@ Full development lifecycle automation:
 │   ├── frameworkMemory.json
 │   └── maisMemory.json
 ├── rules/               # Base rules (rules.md)
-├── skills/              # 28 domain-specific skills
+├── skills/              # 34 domain-specific skills
 │   └── CLAUDE.md        # Claude Cascade - Skills module
 └── output-styles/       # Output format definitions
 ```
@@ -375,7 +376,7 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 | Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
 | Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier memory |
-| Skills | `.claude/skills/CLAUDE.md` | 28 skills catalog |
+| Skills | `.claude/skills/CLAUDE.md` | 34 skills catalog |
 
 <br>
 
@@ -444,9 +445,9 @@ MAIS+ Framework is proprietary software. See [LICENSE](LICENSE) for terms. Educa
 
 - **Claude Cascade**: Native RAG-like system for efficient token usage
 - **Persistent Memory**: 3-tier system remembers across sessions
-- **Specialized Skills**: 28 domain-specific capabilities, not generic coding
+- **Specialized Skills**: 34 domain-specific capabilities, not generic coding
 - **Specialist Agents**: 20 autonomous agents with F0-F8 protocols
-- **Workflow Commands**: 10 commands for full development lifecycle
+- **Workflow Commands**: 11 commands for full development lifecycle
 - **Quality Gates**: Built-in validation from PoC to Enterprise
 - **Zero Dependencies**: Pure Node.js/Python, no external services
 </details>

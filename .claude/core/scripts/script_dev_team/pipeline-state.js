@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('../../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -203,7 +204,7 @@ function saveState(statePath, data) {
       const dataPath = resolvePath(data);
       if (fs.existsSync(dataPath) && fs.statSync(dataPath).isFile()) {
         // Read from file
-        state = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+        state = readJson(dataPath);
       } else {
         // Parse as JSON string
         state = JSON.parse(data);

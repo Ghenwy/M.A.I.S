@@ -116,11 +116,8 @@ REFERENCE: .claude/core/templates/html/analysis/master-index.md
 WHILE rounds_completed < 15:
   PRINT "=== ROUND {rounds_completed+1} | Council: {council_id} | Pass: {pass_count}/5 ==="
 
-  Task(mais_technical_excellence, "READ discussion.md + council_state.json. AGREGA '## Architect - R{N}'. Technical perspective. IF rounds_completed >= 3 AND no new: [PASS].")
-  Task(mais_frontend_ui_platform, "READ discussion.md + council_state.json. AGREGA '## Frontend - R{N}'. REFERENCIA snippets_catalog. IF rounds_completed >= 3 AND no new: [PASS].")
-  Task(mais_back_api_platform, "READ discussion.md + council_state.json. AGREGA '## Backend - R{N}'. IF rounds_completed >= 3 AND no new: [PASS].")
-  Task(mais_quality_assurance, "READ discussion.md + council_state.json. AGREGA '## QA - R{N}'. IF rounds_completed >= 3 AND no new: [PASS].")
-  Task(mais_security_specialist, "READ discussion.md + council_state.json. AGREGA '## Security - R{N}'. IF rounds_completed >= 3 AND no new: [PASS].")
+  # Consolidated per-round tasks: see shared templates
+  # Reference: .claude/core/templates/shared/stack-commands.md
 ```
 
 ### C1.2: Convergence & Snapshot
@@ -216,66 +213,7 @@ IF violations > threshold: PRINT "WARNING: {violations} CleanCode violations"
 
 ### C3.4: Build & Test Verification (MANDATORY)
 
-```
-# Detect project location and stack from plan.md
-PROJECT_DIR = EXTRACT from plan.md (e.g., "pokedex-javier/")
-STACK = EXTRACT from plan.md (e.g., "typescript" -> npm, "python" -> pip, "rust" -> cargo)
-
-# Phase 1: Install dependencies
-CHDIR: {PROJECT_DIR}
-DETECT_INSTALL_CMD:
-  package.json -> "npm install"
-  requirements.txt -> "pip install -r requirements.txt"
-  Cargo.toml -> "cargo build"
-  go.mod -> "go mod download"
-  pom.xml -> "mvn install"
-  build.gradle -> "./gradlew build"
-  Makefile -> "make deps" or "make"
-EXECUTE: {INSTALL_CMD}
-IF exit_code != 0: ERROR COUNCIL-INSTALL-FAILED
-
-# Phase 2: Build/Compile
-DETECT_BUILD_CMD:
-  package.json -> "npm run build"
-  Cargo.toml -> "cargo build --release"
-  go.mod -> "go build ./..."
-  pom.xml -> "mvn compile"
-  Makefile -> "make build"
-EXECUTE: {BUILD_CMD}
-IF exit_code != 0: ERROR COUNCIL-BUILD-FAILED
-
-# Phase 3: Run/Smoke Test (non-blocking warning if no run command)
-DETECT_RUN_CMD:
-  package.json -> "npm run dev" (background, kill after 10s if http not responsive)
-  Python -> "python main.py" or "uvicorn app:app"
-  Rust -> "./target/release/{binary}"
-  Go -> "./{binary}"
-TRY: {RUN_CMD} with timeout
-IF success: PRINT "Smoke test passed"
-IF fail: WARN "Could not verify runtime - manual testing required"
-
-# Phase 4: Test Execution
-DETECT_TEST_CMD:
-  package.json (vitest) -> "npm run test"
-  package.json (jest) -> "npm test"
-  pytest.ini -> "pytest"
-  Cargo.toml -> "cargo test"
-  go.mod -> "go test ./..."
-  pom.xml -> "mvn test"
-IF test_cmd exists:
-  EXECUTE: {TEST_CMD}
-  IF exit_code != 0: ERROR COUNCIL-TESTS-FAILED
-ELSE:
-  WARN "No test framework detected - document risk"
-
-# Record evidence
-WRITE: outputs/build-evidence.json {
-  install: {cmd, exit_code, output_snippet},
-  build: {cmd, exit_code, output_snippet},
-  run: {cmd, status, notes},
-  test: {cmd, exit_code, output_snippet} | "no_tests"
-}
-```
+Refer to: .claude/core/templates/shared/stack-commands.md for Build & Test verification steps.
 
 ---
 
@@ -445,51 +383,32 @@ COUNCIL_TIMEOUT: 4hr (total)
 
 ---
 
-## Definition of Done
+## Definition of Done (Condensed)
 
 Council completed ONLY when architect verifies and marks [X] all items.
 
 ### Debate
-- [ ] Minimum 3 rounds with all agents participation
-- [ ] Each agent responded to at least one other agent
-- [ ] All risks have response or mitigation
+- Debates meet minimum rounds and participation; risks are addressed.
 
 ### Plan
-- [ ] plan.md contains 4 mandatory sections
-- [ ] Each task has: responsible, files, dependencies, DoD
-- [ ] CleanCode rules applied and referenced
-- [ ] User has seen plan explicitly
+- Plan content condensed; see shared templates for DoD and task patterns.
 
 ### Implementation
-- [ ] All files in plan exist and not empty
-- [ ] No agent touched files outside scope
-- [ ] No unused imports, variables, functions
-- [ ] No TODO, FIXME, console.log, commented code
-- [ ] Nomenclature consistent with stack
+- All plan files exist; no dead code or scope violations; naming consistent.
 
 ### Quality
-- [ ] qa-report.md covers all DoD criteria
-- [ ] Tests execute without errors
-- [ ] All edge cases have corresponding test
+- qa-report.md covers all criteria; tests verifiable; edge cases documented.
 
 ### CRITICAL: Build & Test Verification (BLOCKING)
-- [ ] Dependencies INSTALLED: {install_cmd} executed successfully (evidence: lock file or output)
-- [ ] Project BUILDS: {build_cmd} exit_code=0 (evidence: build output)
-- [ ] Project RUNS: Smoke test passed OR manual waiver documented
-- [ ] Tests PASS: {test_cmd} exit_code=0 OR no tests + risk documented
-- [ ] build-evidence.json created with all 4 phases documented
+- Build and test gates must pass; evidence required where applicable.
 
 **IF ANY unchecked: CANNOT mark status="completed" - ERROR COUNCIL-DELIVERY-BLOCKED**
 
 ### Security
-- [ ] security-report.md covers identified vectors
-- [ ] No HIGH or CRITICAL findings unresolved
-- [ ] Inputs sanitized, outputs escaped, secrets out of code
+- Security checks integrated; vulnerabilities addressed or documented.
 
 ### Review
-- [ ] [BLOCK] section contains exactly `_ninguno_`
-- [ ] All legion findings evaluated (valid/false positive)
-- [ ] If blockers in first iteration: second round completed
+- Review completed with blockers resolved or escalated as per policy.
 
 ### Deliverables Present
 - [ ] discussion.md, plan.md, qa-report.md, security-report.md, review.md

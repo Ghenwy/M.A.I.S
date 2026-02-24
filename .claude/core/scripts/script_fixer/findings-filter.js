@@ -14,6 +14,7 @@ const path = require('path');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
+const { readJson } = require('../shared/file-utils');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
@@ -54,7 +55,7 @@ function loadFindings(reportPath) {
 
   let report;
   try {
-    report = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    report = readJson(fullPath);
   } catch (e) {
     return {
       success: false,

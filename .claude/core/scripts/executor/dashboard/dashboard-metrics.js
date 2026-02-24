@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../../shared/file-utils');
 
 /**
  * Metrics Collector Class
@@ -93,7 +94,7 @@ class MetricsCollector {
       try {
         if (fs.existsSync(filePath)) {
           const stats = fs.statSync(filePath);
-          const content = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+          const content = readJson(filePath);
 
           metrics[name] = {
             exists: true,
@@ -172,7 +173,7 @@ class MetricsCollector {
 
     try {
       if (fs.existsSync(agentMemoryPath)) {
-        const content = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
+        const content = readJson(agentMemoryPath);
         const entries = content.memory_bank?.entries || [];
 
         metrics.totalExecutions = entries.length;
@@ -225,7 +226,7 @@ class MetricsCollector {
 
     try {
       if (fs.existsSync(progressPath)) {
-        const content = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+        const content = readJson(progressPath);
 
         metrics.currentExecution = {
           pipelineId: content.pipeline_id,

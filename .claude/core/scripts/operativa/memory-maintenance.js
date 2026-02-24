@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = process.cwd();
 
@@ -41,7 +42,7 @@ function loadMemory(filePath) {
         return null;
     }
     try {
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        return readJson(filePath);
     } catch (e) {
         return null;
     }

@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 // Paths
 const FRAMEWORK_MEMORY_PATH = path.join(__dirname, '../../../Memory/frameworkMemory.json');
@@ -22,8 +23,7 @@ const CURATED_TEMPLATES_DIR = path.join(__dirname, '../templates/specs/curated_t
  */
 function loadMemory() {
   try {
-    const data = fs.readFileSync(FRAMEWORK_MEMORY_PATH, 'utf8');
-    return JSON.parse(data);
+    return readJson(FRAMEWORK_MEMORY_PATH, { Knowledge: [] });
   } catch (e) {
     return { Knowledge: [] };
   }
@@ -46,7 +46,7 @@ function loadExistingSpecs() {
     for (const file of files) {
       if (file.endsWith('.json') && file !== '.last_id') {
         const specPath = path.join(SPECS_DIR, file);
-        const data = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+        const data = readJson(specPath);
         specs.push({
           file,
           id: data.metadata?.project_id || file,
@@ -205,7 +205,7 @@ function recordSpec(specPath) {
   const memory = loadMemory();
 
   try {
-    const specData = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+    const specData = readJson(specPath);
     const projectId = specData.metadata?.project_id || 'unknown';
 
     // Extract knowledge from spec

@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readJson } = require('./file-utils');
 
 // Configuration
 const DEFAULT_MAX_TOKENS = 12000;  // Leave 4k margin from 16k limit
@@ -320,7 +321,7 @@ class ChunkResumer {
     if (!fs.existsSync(manifestPath)) return false;
     
     try {
-      this.manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      this.manifest = readJson(manifestPath);
       return this.manifest.status === 'IN_PROGRESS';
     } catch {
       return false;
@@ -362,7 +363,7 @@ class ChunkResumer {
     if (!this.manifest) {
       const manifestPath = path.join(this.sessionDir, 'manifest.json');
       if (!fs.existsSync(manifestPath)) return [];
-      this.manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      this.manifest = readJson(manifestPath);
     }
     
     const completedChunks = this.manifest.chunks

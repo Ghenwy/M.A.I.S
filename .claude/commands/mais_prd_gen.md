@@ -9,18 +9,9 @@ context: fork
 
 Generates implementation specs (PRD) from user requirements with scope-matrix integration, CleanCode rules, brainstorming enhancement, and learning from historical projects.
 
-## TOON Reading (Token Optimization)
+## TOON Reading — reference
 
-```
-TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
-  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
-  ELSE: READ {file}.json
-
-APPLIES TO:
-  - spec_plan.json -> spec_plan.toon (PRD output, 50-150KB)
-  - All historical PRDs for learning
-  - Evidence and research files
-```
+TOON Reading has been externalized to a shared template: `.claude/core/templates/shared/toon-pattern.md`
 
 ## IA-First Contract
 
@@ -372,7 +363,7 @@ OUTPUT:
 
 ---
 
-## Reference: Stack -> CleanCode Mapping
+Externalized: Stack -> CleanCode Mapping (see shared template: .claude/core/templates/shared/stack-commands.md)
 
 | Stack | Profile(s) |
 |-------|------------|
@@ -388,7 +379,7 @@ OUTPUT:
 
 ---
 
-## Reference: Stack Compatibility Matrix
+Externalized: Stack Compatibility Matrix (see stack-compatibility-matrix.json)
 
 | Stack A | Stack B | Compatible | Notes |
 |---------|---------|------------|-------|
@@ -421,7 +412,7 @@ Full matrix: `.claude/core/templates/specs/stack-compatibility-matrix.json`
 
 ---
 
-## Quality Score Dimensions (MR4)
+Externalized: Quality Score Dimensions (see dod-base.md)
 
 | Dimension | Weight | Criteria |
 |-----------|--------|----------|
@@ -439,42 +430,7 @@ Score interpretation:
 
 ---
 
-## DoD
-
-```
-[ ] Pre-Flight executed
-[ ] confidence_score >= 0.70 (with documented assumptions)
-[ ] scope-matrix values extracted
-[ ] QA gates mapped from scope-matrix (F2.3)
-[ ] CleanCode profiles READ
-[ ] Stack compatibility checked
-[ ] Learning Engine queried (GC2)
-[ ] Template matched if available (MR2)
-[ ] Skill mais-brainstorming invoked
-[ ] JSON created, schema valid
-[ ] Quality score calculated (MR4)
-[ ] Visual diagrams generated (GC3)
-[ ] Validation passed (GC4)
-[ ] NO placeholders
-[ ] Summary card present (Gem 1)
-[ ] Timeline estimated (Gem 4)
-[ ] Tech badge generated (Gem 5)
-[ ] Top risks highlighted
-[ ] Terminal output printed
-[ ] "MAIS+ Command finished" displayed
-[ ] Learning recorded to Memory (GC2)
-[ ] agentMemory.json updated (memory-bank-writer.js executed)
-
-VALIDATE:
-  - EXIST: {project_id}.json
-  - EXIST: .last_id updated
-  - VALID: JSON schema
-  - VALID: Quality score >= 50
-  - VALID: qa.gates[] populated from scope-matrix
-  - VALID: qa.success_criteria[] populated
-  - VALID: CleanCode section present
-  - VALID: Assumptions documented if any
-```
+Externalized: DoD (see dod-base.md)
 
 ---
 *MAIS+ Framework - PRD Generator v3.0*

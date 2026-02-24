@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = process.cwd();
 
@@ -266,7 +267,7 @@ class MaisInitializer {
       try {
         if (fs.existsSync(filePath)) {
           // Validate existing file
-          const content = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+          const content = readJson(filePath);
           if (content.knowledge_base || content.behaviors || content.memory_bank) {
             this.results.files.existing.push(filename);
           } else {
@@ -311,7 +312,7 @@ class MaisInitializer {
         this.results.checks.warnings.push('settings.local.json needs API credentials');
       } else {
         // Validate local settings has credentials
-        const local = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+        const local = readJson(localPath);
         if (local.env?.ANTHROPIC_BASE_URL?.includes('__')) {
           this.results.checks.warnings.push('ANTHROPIC_BASE_URL needs configuration');
         }

@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../..');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
@@ -38,11 +39,7 @@ if (!fs.existsSync(METRICS_DIR)) {
  * Load JSON safely
  */
 function loadJson(filePath, defaultContent = {}) {
-  try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (e) {
-    return defaultContent;
-  }
+  return readJson(filePath, defaultContent);
 }
 
 /**
