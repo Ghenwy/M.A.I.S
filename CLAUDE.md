@@ -56,7 +56,7 @@ Outputs: `.claude/Framework/agents/[AGENT]/reports/`
 
 ---
 
-## Commands (9)
+## Commands (10)
 
 | Command | Purpose |
 |---------|---------|
@@ -68,6 +68,7 @@ Outputs: `.claude/Framework/agents/[AGENT]/reports/`
 | `/mais_analyst_debug` | Analysis (bugs, smells) |
 | `/mais_fixer` | Fixes from findings |
 | `/mais_dev_team` | Full pipeline (end-to-end dev) |
+| `/mais_council` | Multi-agent council (debate + consensus) |
 | `/tui` | Dashboard (monitor) |
 
 **Workflow**: Start → PRD → Plan → Executor → Analyst → Fixer
