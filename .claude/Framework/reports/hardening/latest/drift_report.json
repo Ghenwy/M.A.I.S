@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "generated_at": "2026-02-24T19:29:53.093Z",
+    "generated_at": "2026-02-24T23:22:56.016Z",
     "source": ".claude/commands",
     "runtime": ".claude/core/scripts",
     "project_root": "C:/Proyectos/Mais+Framework"
   },
   "summary": {
     "command_files": 11,
-    "runtime_scripts": 122,
-    "total_issues": 121,
+    "runtime_scripts": 124,
+    "total_issues": 127,
     "by_severity": {
       "CRITICAL": 0,
       "HIGH": 0,
-      "MEDIUM": 41,
-      "LOW": 80
+      "MEDIUM": 43,
+      "LOW": 84
     }
   },
   "issues": [
@@ -27,6 +27,18 @@
       "details": {
         "resolved_path": ".claude/hooks/post-execution.js"
       }
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/remote-sync.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/remote-sync.js",
+      "message": "Runtime script has no direct reference in test suites"
     },
     {
       "severity": "LOW",
@@ -200,6 +212,18 @@
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/script_executor/plan-resolver.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/script_dev_team/pipeline-init.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
       "message": "Runtime script not directly referenced in command specs"
     },
     {
@@ -494,6 +518,18 @@
       "severity": "MEDIUM",
       "code": "DRIFT-UNTESTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/operativa/status-line.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
       "message": "Runtime script has no direct reference in test suites"
     },
     {

@@ -1,20 +1,23 @@
 {
   "metadata": {
-    "generated_at": "2026-02-24T19:28:58.464Z",
+    "generated_at": "2026-02-24T23:22:55.815Z",
     "project_root": "C:/Proyectos/Mais+Framework",
     "source": "script-usage-audit"
   },
   "summary": {
-    "total_scripts": 122,
+    "total_scripts": 124,
     "by_status": {
-      "ACTIVE": 65,
+      "ACTIVE": 63,
       "LEGACY": 1,
-      "ORPHAN": 36,
+      "ORPHAN": 40,
       "INTERNAL": 20
     },
-    "unknown_owner_count": 0
+    "unknown_owner_count": 2
   },
-  "unknown_owner": [],
+  "unknown_owner": [
+    ".claude/core/scripts/monitoring/remote-monitor.js",
+    ".claude/core/scripts/remote-sync.js"
+  ],
   "scripts": [
     {
       "path": ".claude/core/scripts/a11y/a11y-quick-checks.js",
@@ -304,6 +307,13 @@
         ".claude/settings.local.json",
         ".claude/settings.template.json"
       ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/monitoring/remote-monitor.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
       "imported_by": []
     },
     {
@@ -628,6 +638,13 @@
       "imported_by": []
     },
     {
+      "path": ".claude/core/scripts/remote-sync.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
       "path": ".claude/core/scripts/research/parallel-aggregator.js",
       "status": "ORPHAN",
       "owner": "mais_deep_researcher",
@@ -718,20 +735,16 @@
     },
     {
       "path": ".claude/core/scripts/script_dev_team/pipeline-init.js",
-      "status": "ACTIVE",
+      "status": "ORPHAN",
       "owner": "mais_master_orchestrator",
-      "direct_references": [
-        ".claude/commands/mais_dev_team.md"
-      ],
+      "direct_references": [],
       "imported_by": []
     },
     {
       "path": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
-      "status": "ACTIVE",
+      "status": "ORPHAN",
       "owner": "mais_master_orchestrator",
-      "direct_references": [
-        ".claude/commands/mais_dev_team.md"
-      ],
+      "direct_references": [],
       "imported_by": []
     },
     {

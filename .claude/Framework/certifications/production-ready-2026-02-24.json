@@ -1,15 +1,21 @@
 {
   "metadata": {
-    "generated_at": "2026-02-24T19:28:58.782Z",
+    "generated_at": "2026-02-24T23:22:56.229Z",
     "version": "2026-02-24",
     "project_root": "C:/Proyectos/Mais+Framework"
   },
   "certification": {
     "name": "production-ready",
-    "status": "CERTIFIED",
+    "status": "NOT_CERTIFIED",
     "profile": "production",
-    "gate_status": "PASS",
-    "reason": "All blocking controls passed"
+    "gate_status": "BLOCK",
+    "reason": "Blocking controls failed"
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "code": "GATE-P0-P1-OPEN",
+      "message": "Blocking findings present: P0=0, P1=1"
+    }
+  ]
 }

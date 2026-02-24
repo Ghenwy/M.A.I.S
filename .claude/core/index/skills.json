@@ -1,7 +1,7 @@
 {
-  "generated": "2026-02-24T19:28:32.910Z",
+  "generated": "2026-02-24T23:22:22.326Z",
   "version": "1.0.0",
-  "totalSkills": 34,
+  "totalSkills": 35,
   "summary": {
     "byCategory": {
       "frontend": 4,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 3,
       "research": 5,
-      "automation": 11,
+      "automation": 12,
       "other": 2
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 11
+      "count": 12
     },
     {
       "id": "other",
@@ -825,6 +825,20 @@
         "cli": "/mais-security-tools",
         "tool": "Skill",
         "args": "skill: \"mais-security-tools\""
+      }
+    },
+    {
+      "name": "remote-sync",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Sincroniza el framework MAIS+ local con el servidor develop2. Triggers: \"/remote-sync\" o \"actualiza remoto\"",
+      "purpose": "Sincroniza el framework MAIS+ local con el servidor develop2",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/remote-sync",
+        "tool": "Skill",
+        "args": "skill: \"remote-sync\""
       }
     },
     {

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "executor_memory.json",
   "version": "1.0",
-  "sessions_analyzed": 64,
+  "sessions_analyzed": 66,
   "failure_patterns": [
     {
       "pattern_id": "FP-EXAMPLE-001",
@@ -628,12 +628,30 @@
       "errors_count": 0,
       "corrections_count": 0,
       "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T23:21:02.401Z",
+      "completed_at": "2026-02-24T23:21:02.404Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T23:22:19.463Z",
+      "completed_at": "2026-02-24T23:22:19.465Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
     }
   ],
-  "last_sync_to_mais_memory": "2026-02-24T19:28:32.488Z",
-  "sessions_since_sync": 0,
+  "last_sync_to_mais_memory": "2026-02-24T23:03:38.492Z",
+  "sessions_since_sync": 2,
   "learning_stats": {
-    "syncs_to_mais_memory": 30,
+    "syncs_to_mais_memory": 36,
     "patterns_promoted": 0
   }
 }

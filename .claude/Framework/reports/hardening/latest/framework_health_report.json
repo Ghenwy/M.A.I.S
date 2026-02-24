@@ -1,13 +1,12 @@
 {
   "metadata": {
-    "generated_at": "2026-02-24T19:28:58.829Z",
+    "generated_at": "2026-02-24T23:22:56.045Z",
     "project_root": "C:/Proyectos/Mais+Framework",
     "checks": [
       "hooks",
       "scripts",
       "drift",
-      "security",
-      "tests"
+      "security"
     ]
   },
   "taxonomy": {
@@ -25,29 +24,29 @@
     ]
   },
   "summary": {
-    "total": 122,
+    "total": 129,
     "by_priority": {
       "P0": 0,
-      "P1": 0,
-      "P2": 42,
-      "P3": 80
+      "P1": 1,
+      "P2": 44,
+      "P3": 84
     },
     "by_severity": {
       "CRITICAL": 0,
-      "HIGH": 0,
-      "MEDIUM": 42,
-      "LOW": 80
+      "HIGH": 1,
+      "MEDIUM": 44,
+      "LOW": 84
     }
   },
   "gate": {
-    "status": "PASS",
-    "reason": "No P0/P1 findings"
+    "status": "BLOCK",
+    "reason": "P0/P1 findings present"
   },
   "results": {
     "hooks": {
       "success": true,
       "metadata": {
-        "generated_at": "2026-02-24T19:28:16.697Z",
+        "generated_at": "2026-02-24T23:22:55.674Z",
         "project_root": "C:/Proyectos/Mais+Framework",
         "settings_path": ".claude/settings.template.json"
       },
@@ -66,21 +65,24 @@
     },
     "scripts": {
       "metadata": {
-        "generated_at": "2026-02-24T19:28:16.829Z",
+        "generated_at": "2026-02-24T23:22:55.815Z",
         "project_root": "C:/Proyectos/Mais+Framework",
         "source": "script-usage-audit"
       },
       "summary": {
-        "total_scripts": 122,
+        "total_scripts": 124,
         "by_status": {
-          "ACTIVE": 65,
+          "ACTIVE": 63,
           "LEGACY": 1,
-          "ORPHAN": 36,
+          "ORPHAN": 40,
           "INTERNAL": 20
         },
-        "unknown_owner_count": 0
+        "unknown_owner_count": 2
       },
-      "unknown_owner": [],
+      "unknown_owner": [
+        ".claude/core/scripts/monitoring/remote-monitor.js",
+        ".claude/core/scripts/remote-sync.js"
+      ],
       "scripts": [
         {
           "path": ".claude/core/scripts/a11y/a11y-quick-checks.js",
@@ -370,6 +372,13 @@
             ".claude/settings.local.json",
             ".claude/settings.template.json"
           ],
+          "imported_by": []
+        },
+        {
+          "path": ".claude/core/scripts/monitoring/remote-monitor.js",
+          "status": "ORPHAN",
+          "owner": null,
+          "direct_references": [],
           "imported_by": []
         },
         {
@@ -694,6 +703,13 @@
           "imported_by": []
         },
         {
+          "path": ".claude/core/scripts/remote-sync.js",
+          "status": "ORPHAN",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": []
+        },
+        {
           "path": ".claude/core/scripts/research/parallel-aggregator.js",
           "status": "ORPHAN",
           "owner": "mais_deep_researcher",
@@ -784,20 +800,16 @@
         },
         {
           "path": ".claude/core/scripts/script_dev_team/pipeline-init.js",
-          "status": "ACTIVE",
+          "status": "ORPHAN",
           "owner": "mais_master_orchestrator",
-          "direct_references": [
-            ".claude/commands/mais_dev_team.md"
-          ],
+          "direct_references": [],
           "imported_by": []
         },
         {
           "path": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
-          "status": "ACTIVE",
+          "status": "ORPHAN",
           "owner": "mais_master_orchestrator",
-          "direct_references": [
-            ".claude/commands/mais_dev_team.md"
-          ],
+          "direct_references": [],
           "imported_by": []
         },
         {
@@ -1270,20 +1282,20 @@
     },
     "drift": {
       "metadata": {
-        "generated_at": "2026-02-24T19:28:16.992Z",
+        "generated_at": "2026-02-24T23:22:56.016Z",
         "source": ".claude/commands",
         "runtime": ".claude/core/scripts",
         "project_root": "C:/Proyectos/Mais+Framework"
       },
       "summary": {
         "command_files": 11,
-        "runtime_scripts": 122,
-        "total_issues": 121,
+        "runtime_scripts": 124,
+        "total_issues": 127,
         "by_severity": {
           "CRITICAL": 0,
           "HIGH": 0,
-          "MEDIUM": 41,
-          "LOW": 80
+          "MEDIUM": 43,
+          "LOW": 84
         }
       },
       "issues": [
@@ -1297,6 +1309,18 @@
           "details": {
             "resolved_path": ".claude/hooks/post-execution.js"
           }
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/remote-sync.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "MEDIUM",
+          "code": "DRIFT-UNTESTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/remote-sync.js",
+          "message": "Runtime script has no direct reference in test suites"
         },
         {
           "severity": "LOW",
@@ -1470,6 +1494,18 @@
           "severity": "LOW",
           "code": "DRIFT-UNDOCUMENTED-SCRIPT",
           "runtime_script": ".claude/core/scripts/script_executor/plan-resolver.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/script_dev_team/pipeline-init.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
           "message": "Runtime script not directly referenced in command specs"
         },
         {
@@ -1769,6 +1805,18 @@
         {
           "severity": "LOW",
           "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "MEDIUM",
+          "code": "DRIFT-UNTESTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
+          "message": "Runtime script has no direct reference in test suites"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
           "runtime_script": ".claude/core/scripts/metrics/correction-metrics.js",
           "message": "Runtime script not directly referenced in command specs"
         },
@@ -2033,21 +2081,30 @@
       },
       "outdated_count": 0,
       "findings": []
-    },
-    "tests": {
-      "success": true,
-      "exit_code": 0
     }
   },
   "findings": [
     {
       "source": "script-usage-audit",
+      "code": "SCRIPTS-UNKNOWN-OWNER",
+      "severity": "HIGH",
+      "priority": "P1",
+      "message": "2 scripts without owner",
+      "details": {
+        "paths": [
+          ".claude/core/scripts/monitoring/remote-monitor.js",
+          ".claude/core/scripts/remote-sync.js"
+        ]
+      }
+    },
+    {
+      "source": "script-usage-audit",
       "code": "SCRIPTS-ORPHAN-DETECTED",
       "severity": "MEDIUM",
       "priority": "P2",
-      "message": "36 orphan scripts detected",
+      "message": "40 orphan scripts detected",
       "details": {
-        "orphan_count": 36
+        "orphan_count": 40
       }
     },
     {
@@ -2066,6 +2123,32 @@
         "details": {
           "resolved_path": ".claude/hooks/post-execution.js"
         }
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/remote-sync.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "message": "Runtime script has no direct reference in test suites",
+      "details": {
+        "severity": "MEDIUM",
+        "code": "DRIFT-UNTESTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/remote-sync.js",
+        "message": "Runtime script has no direct reference in test suites"
       }
     },
     {
@@ -2442,6 +2525,32 @@
         "severity": "LOW",
         "code": "DRIFT-UNDOCUMENTED-SCRIPT",
         "runtime_script": ".claude/core/scripts/script_executor/plan-resolver.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/script_dev_team/pipeline-init.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
         "message": "Runtime script not directly referenced in command specs"
       }
     },
@@ -3079,6 +3188,32 @@
         "severity": "MEDIUM",
         "code": "DRIFT-UNTESTED-SCRIPT",
         "runtime_script": ".claude/core/scripts/operativa/status-line.js",
+        "message": "Runtime script has no direct reference in test suites"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "message": "Runtime script has no direct reference in test suites",
+      "details": {
+        "severity": "MEDIUM",
+        "code": "DRIFT-UNTESTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
         "message": "Runtime script has no direct reference in test suites"
       }
     },

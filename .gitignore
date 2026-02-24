@@ -50,3 +50,8 @@ debug_*
 .claude/Framework/docs/
 .claude/Framework/plans/
 .claude/Framework/reports/
+
+# Remote workspace configuration (server-specific credentials)
+.claude/core/playBooks/remote-workspace-setup.md
+.claude/Framework/temp/develop2-*
+

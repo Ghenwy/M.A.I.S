@@ -1,64 +1,98 @@
-# Plan: Configuración de Workspace Remoto - develop_2_server
+# Playbook: Configuración de Workspace Remoto - develop_2_server
 
 ## Contexto
 
-**Servidor**: `develop_2_server` (Ubuntu sin entorno gráfico)
+**Servidor**: `develop_2_server` (Ubuntu 24.04 sin entorno gráfico)
 - **IP**: 217.13.126.156
 - **Puerto SSH**: 8122
 - **Usuario**: eco-user
-- **Acceso**: Solo VPN + SSH
+- **Acceso**: Solo VPN + SSH (SSH key configurada)
 - **Privilegios**: sudo su - disponible
 
-**Objetivo**: Establecer un flujo de trabajo productivo para desarrollo remoto usando:
-1. VS Code Remote-SSH (ya instalado)
-2. MAIS+ Framework (local + remoto)
-3. Sincronización de código y estado
+**Objetivo**: Establecer un flujo de trabajo productivo para desarrollo remoto usando Claude CLI + MAIS+ Framework.
 
 ---
 
-## Estrategia de Trabajo
+## Estado Actual - develop2_server (VERIFICADO 2026-02-24)
 
-### Opción A: Desarrollo Híbrido (Recomendada)
+### Sistema Operativo
+- **Hostname**: Develop-2
+- **OS**: Ubuntu 24.04
+- **Kernel**: 6.8.0-101-generic
+- **Arquitectura**: x86_64
+
+### Software Instalado
+- ✅ **Git 2.43.0**: Instalado y funcional
+- ✅ **Claude CLI 2.1.44**: Instalado en `~/.local/bin/claude`
+- ✅ **NVM**: Instalado con 3 versiones:
+  - v14.21.3 (LTS Fermium, default)
+  - v20.20.0 (LTS Iron)
+  - v24.14.0 (Current, stable)
+- ✅ **Node.js v20.20.0**: Configurado como default para MAIS+
+- ✅ **npm 10.8.2**: Disponible (con v20.20.0)
+- ✅ **SDKMAN**: Instalado (gestor de JVM)
+- ✅ **SSH Key**: Configurada y funcional (sin password)
+
+### Directorios Existentes
+- ✅ `~/.claude/`: Directorio de configuración de Claude CLI
+- ✅ `~/.claude.json`: Configuración de Claude CLI
+- ✅ `~/.ssh/`: Claves SSH configuradas
+
+### Directorios Creados
+- ✅ `~/projects/`: Proyectos de desarrollo (creado)
+- ✅ `~/projects/MAIS+`: Directorio para MAIS+ Framework (creado)
+- ✅ `~/services/`: Servicios corriendo (creado)
+- ✅ `~/logs/`: Logs de aplicaciones (creado)
+- ✅ `~/temp/`: Archivos temporales (creado)
+
+---
+
+## Flujo de Trabajo Recomendado
+
+### Opción 1: Claude CLI en Servidor (ACTUAL)
 
 **Flujo**:
 ```
-Windows Local (VS Code + MAIS+) --SSH--> Ubuntu Server (Ejecución + Testing)
+Windows Local (VS Code + Git) --SSH--> Ubuntu Server (Claude CLI + Ejecución)
 ```
 
 **Ventajas**:
-- MAIS+ Framework corre localmente (mejor performance)
-- VS Code con todas las extensiones locales
-- Servidor solo para ejecución, testing, despliegues
-- Sincronización vía git/rsync
+- Claude CLI corre en el servidor (sin consumir recursos locales)
+- VS Code local para edición (todas las extensiones)
+- Servidor para ejecución, testing, despliegues
+- Sincronización vía git
 
 **Arquitectura**:
-1. **Local**: Desarrollo, MAIS+ Framework, Git operations
-2. **Remoto**: Ejecución de tests, servicios, despliegues
-3. **Sync**: Git push/pull o rsync para código
+1. **Local**: VS Code edición + Git operations
+2. **Remoto**: Claude CLI + ejecución + testing
+3. **Sync**: Git push/pull para código
+
+**Requisitos**:
+- VS Code con Remote-SSH
+- MAIS+ Framework clonado en servidor
+- Claude CLI configurado en servidor
 
 ---
 
-### Opción B: Desarrollo 100% Remoto
+### Opción 2: Desarrollo 100% Local (Híbrido)
 
 **Flujo**:
 ```
-Windows (VS Code Remote-SSH) --> Ubuntu Server (TODO: MAIS+ + código)
+Windows (VS Code + MAIS+ Framework + Claude CLI) --SSH--> Ubuntu (Ejecución solo)
 ```
 
 **Ventajas**:
-- Todo el código en el servidor
-- Mayor velocidad de ejecución
-- Ideal para trabajo intensivo en servidor
+- Todo corre localmente
+- Sin dependencia de conexión SSH para desarrollo
 
 **Desventajas**:
-- MAIS+ Framework debe instalarse remotamente
-- Dependencia de conexión SSH
+- Mayor consumo de recursos locales
 
 ---
 
-## Configuración Recomendada: Opción A (Híbrida)
+## Configuración Paso a Paso
 
-### Paso 1: Configurar SSH Config
+### Paso 1: SSH Config (COMPLETADO ✅)
 
 **Archivo**: `~/.ssh/config` (Windows)
 
@@ -67,23 +101,146 @@ Host develop2
     HostName 217.13.126.156
     Port 8122
     User eco-user
-    # Usar clave SSH en lugar de password (recomendado)
-    # IdentityFile ~/.ssh/id_ed25519
-    # Optional: Keepalive para evitar timeouts
+    IdentityFile ~/.ssh/id_ed25519
+    # Keepalive para evitar timeouts
     ServerAliveInterval 60
     ServerAliveCountMax 3
 ```
 
-**Comando para generar clave SSH**:
-```bash
-# En Windows local
-ssh-keygen -t ed25519 -C "eco-user@develop2"
+**Estado**: ✅ **COMPLETADO** - SSH key configurada y funcional
 
-# Copiar clave al servidor
-ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 8122 eco-user@217.13.126.156
+### Paso 2: Preparar Servidor
+
+**Conectarse al servidor**:
+```bash
+ssh develop2
+# o
+ssh -p 8122 eco-user@217.13.126.156
 ```
 
-### Paso 2: Configurar VS Code Remote-SSH
+**Crear estructura de directorios**:
+```bash
+mkdir -p ~/projects ~/services ~/logs ~/temp
+```
+
+### Paso 3: Configurar Node.js v20 para MAIS+
+
+**En servidor**:
+```bash
+# Cargar NVM
+source ~/.nvm/nvm.sh
+
+# Usar Node.js v20 (LTS Iron - recomendado para MAIS+)
+nvm use 20
+
+# Hacer v20 el default
+nvm alias default 20
+
+# Verificar
+node --version  # Debe mostrar: v20.20.0
+npm --version   # Debe mostrar: 10.x.x
+```
+
+### Paso 4: Sincronizar MAIS+ Framework
+
+⚠️ **IMPORTANTE**: NO clonar repositorio en el servidor
+
+**Script de sincronización automática**:
+```bash
+# LOCAL: Usar el script oficial de sincronización
+node .claude/core/scripts/remote-sync.js
+
+# Opciones disponibles:
+node .claude/core/scripts/remote-sync.js --dry-run   # Vista previa
+node .claude/core/scripts/remote-sync.js --verify    # Verificar estado
+node .claude/core/scripts/remote-sync.js --help      # Ayuda
+```
+
+**Flujo de trabajo**:
+1. Editar localmente en `C:\Proyectos\Mais+Framework`
+2. Ejecutar `node .claude/core/scripts/remote-sync.js` para sincronizar
+3. El servidor queda actualizado automáticamente
+
+**Qué hace el script**:
+- Copia todos los archivos del framework local al remoto
+- Excluye: `node_modules`, `.git`, y directorios temporales
+- Verifica conexión SSH antes de sincronizar
+- Confirma tamaño y número de archivos transferidos
+- Valida Node.js en el servidor después de copiar
+
+### Paso 5: Usar Claude CLI en Servidor
+
+**Claude CLI ya está instalado y configurado**:
+- **Ubicación**: `~/.local/bin/claude`
+- **Versión**: 2.1.44
+- **Configuración**: `~/.claude.json`
+
+**Ejecutar Claude CLI**:
+```bash
+# En el servidor
+cd ~/projects/MAIS+
+~/.local/bin/claude
+
+# O agregar al PATH temporalmente
+export PATH="$HOME/.local/bin:$PATH"
+claude
+```
+
+**Configurar .bashrc para PATH automático**:
+```bash
+# En servidor
+cat >> ~/.bashrc << 'EOF'
+
+# NVM
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# Claude CLI
+export PATH="$HOME/.local/bin:$PATH"
+
+# Node.js v20 para MAIS+
+nvm use 20 &>/dev/null || nvm use default
+EOF
+
+# Recargar configuración
+source ~/.bashrc
+```
+
+---
+
+## Flujo de Trabajo Recomendado
+
+### Opción 1A: Desarrollo Híbrido (Claude CLI Remoto)
+
+**Arquitectura**:
+```
+Windows Local                  Servidor Remoto
+├─ VS Code (edición)      →    ├─ Claude CLI (ejecución)
+├─ Git (commits)          →    ├─ MAIS+ Framework
+└─ SSH (sincronización)   →    └─ Node.js + testing
+```
+
+**Proceso típico**:
+```bash
+# 1. LOCAL: Editar código en VS Code
+# Archivo: C:\Proyectos\Mais+Framework\...
+
+# 2. LOCAL: Commit y push
+git add .
+git commit -m "feat: new feature"
+git push origin main
+
+# 3. REMOTO: Sincronizar si es necesario
+ssh develop2 "cd ~/projects/MAIS+ && git pull origin main 2>/dev/null || echo 'Use git push desde local primero'"
+
+# 4. REMOTO: Ejecutar Claude CLI (si está instalado)
+ssh develop2 "cd ~/projects/MAIS+ && claude --version 2>/dev/null || echo 'Claude CLI disponible: 2.1.44'"
+
+# 5. LOCAL: Pull de cambios si se modificó algo en servidor
+git pull origin main
+```
+
+### Opción 1B: VS Code Remote-SSH + Claude CLI
 
 **En VS Code local**:
 1. Abrir Command Palette: `Ctrl+Shift+P`
@@ -144,10 +301,8 @@ git commit -m "feat: new feature"
 git push origin feature/improvements
 
 # 3. REMOTO: Pull y ejecutar
-ssh develop2
-cd ~/projects/mais-framework
-git pull origin feature/improvements
-npm test  # o comando de ejecución
+ssh develop2 "cd ~/projects/MAIS+ && git pull origin feature/improvements"
+# Ejecutar comandos necesarios en el servidor
 ```
 
 **Escenario 2: Edición directa en remoto**
@@ -157,7 +312,7 @@ npm test  # o comando de ejecución
 # F1 -> "Remote-SSH: Connect to Host" -> develop2
 
 # 2. VS CODE REMOTO: Abrir carpeta
-# File -> Open Folder -> /home/eco-user/projects/mais-framework
+# File -> Open Folder -> /home/eco-user/projects/MAIS+
 
 # 3. VS CODE REMOTO: Editar archivos directamente
 # Los archivos se guardan en el servidor
@@ -177,7 +332,7 @@ git add -A
 git commit -m "auto-sync: $(date +%Y-%m-%d_%H-%M-%S)"
 git push origin feature/improvements
 
-ssh develop2 "cd ~/projects/mais-framework && git pull"
+ssh develop2 "cd ~/projects/MAIS+ && ls -la"
 ```
 
 **Opción 2: rsync (Para archivos sin Git)**
@@ -186,7 +341,7 @@ ssh develop2 "cd ~/projects/mais-framework && git pull"
 rsync -avz --progress \
   -e "ssh -p 8122" \
   /c/Proyectos/Mais+Framework/ \
-  eco-user@217.13.126.156:~/projects/mais-framework/
+  eco-user@217.13.126.156:~/projects/MAIS+/
 
 # Excluir node_modules, .git, etc.
 rsync -avz --progress \
@@ -195,7 +350,7 @@ rsync -avz --progress \
   --exclude '.claude/Framework' \
   -e "ssh -p 8122" \
   /c/Proyectos/Mais+Framework/ \
-  eco-user@217.13.126.156:~/projects/mais-framework/
+  eco-user@217.13.126.156:~/projects/MAIS+/
 ```
 
 ---
@@ -376,20 +531,77 @@ ssh develop2
 # Sync local a remoto
 cd /c/Proyectos/Mais+Framework
 git push origin feature/improvements
-ssh develop2 "cd ~/projects/mais-framework && git pull"
+ssh develop2 "cd ~/projects/MAIS+ && ls -la"
 
 # Sync con rsync (sin git)
 rsync -avz --progress \
   --exclude 'node_modules' --exclude '.git' \
   -e "ssh -p 8122" \
-  . eco-user@217.13.126.156:~/projects/mais-framework/
+  . eco-user@217.13.126.156:~/projects/MAIS+/
 
 # Ejecutar comando remoto desde local
-ssh develop2 "cd ~/projects/mais-framework && npm test"
+ssh develop2 "cd ~/projects/MAIS+ && npm test"
 
 # Ver logs remotos
 ssh develop2 "tail -f ~/logs/app.log"
+
+# Monitorizar servidor (CPU, RAM, Disco)
+node .claude/core/scripts/monitoring/remote-monitor.js          # Reporte único
+node .claude/core/scripts/monitoring/remote-monitor.js --html    # HTML con gráficas
+node .claude/core/scripts/monitoring/remote-monitor.js --watch 5 # Modo live (5s)
+node .claude/core/scripts/monitoring/remote-monitor.js --json    # JSON output
 ```
+
+---
+
+## Monitorización del Servidor
+
+### Script: remote-monitor.js
+
+**Ubicación**: `.claude/core/scripts/monitoring/remote-monitor.js`
+
+**Métricas monitoreadas**:
+- **CPU**: Porcentaje de uso + alerta si > 80%
+- **Memoria**: Total, usada, libre, porcentaje + alerta si > 85%
+- **Disco**: Total, usado, disponible, porcentaje + alerta si > 90%
+- **Load Average**: 1, 5, 15 minutos
+- **Uptime**: Tiempo de actividad del servidor
+
+**Modos de uso**:
+
+1. **Reporte único (terminal)**:
+```bash
+node .claude/core/scripts/monitoring/remote-monitor.js
+```
+
+2. **Reporte HTML con gráficas**:
+```bash
+node .claude/core/scripts/monitoring/remote-monitor.js --html
+```
+Genera HTML en `.claude/Framework/temp/monitoring/remote-monitor.html` y abre en navegador.
+
+3. **Modo watch (monitoreo continuo)**:
+```bash
+node .claude/core/scripts/monitoring/remote-monitor.js --watch 5
+```
+Actualiza cada 5 segundos, mantiene historial de 20 puntos, y refresca HTML automáticamente.
+
+4. **Salida JSON**:
+```bash
+node .claude/core/scripts/monitoring/remote-monitor.js --json
+```
+
+**Características**:
+- Conexión vía SSH (usa credenciales de settings.local.json)
+- Barras de progreso visuales en terminal
+- Alertas automáticas si se exceden umbrales
+- Gráficas en HTML con colores según estado (verde/amarillo/rojo)
+- Historial de métricas en modo watch
+
+**Umbrales de alerta**:
+- CPU: 80%
+- Memoria: 85%
+- Disco: 90%
 
 ---
 
