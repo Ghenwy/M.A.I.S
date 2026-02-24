@@ -6,7 +6,7 @@
  * Este hook analiza el prompt del usuario y genera sugerencias de mejora.
  * NO modifica el prompt directamente (Claude Code hooks no lo permiten).
  *
- * En su lugar, muestra al usuario si el prompt podría beneficiarse de enhancement.
+ * En su lugar, muestra al usuario si el prompt podrÃ­a beneficiarse de enhancement.
  *
  * Modes (via environment variable MAIS_PROMPT_ENHANCER_MODE):
  * - 'suggest' (default): Muestra sugerencia pero permite continuar
@@ -18,7 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 
 // Only import if available
 let PromptEnhancer = null;
@@ -113,14 +113,14 @@ async function main() {
     if (analysis.mode.mode === 'tot') {
       // ToT mode detected - always useful to mention
       console.error('');
-      console.error('┌─────────────────────────────────────────────────────────┐');
-      console.error('│ [MAIS-PROMPTS] Tree-of-Thought mode detected           │');
-      console.error('│                                                         │');
-      console.error(`│ Task: ${analysis.taskType.padEnd(47)}│`);
-      console.error(`│ Confidence: ${(analysis.mode.confidence * 100).toFixed(0)}%`.padEnd(57) + '│');
-      console.error('│                                                         │');
-      console.error('│ Use /enhance to get structured exploration paths        │');
-      console.error('└─────────────────────────────────────────────────────────┘');
+      console.error('â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”');
+      console.error('â”‚ [MAIS-PROMPTS] Tree-of-Thought mode detected           â”‚');
+      console.error('â”‚                                                         â”‚');
+      console.error(`â”‚ Task: ${analysis.taskType.padEnd(47)}â”‚`);
+      console.error(`â”‚ Confidence: ${(analysis.mode.confidence * 100).toFixed(0)}%`.padEnd(57) + 'â”‚');
+      console.error('â”‚                                                         â”‚');
+      console.error('â”‚ Use /enhance to get structured exploration paths        â”‚');
+      console.error('â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜');
       console.error('');
     }
 
@@ -136,3 +136,4 @@ async function main() {
 }
 
 main();
+

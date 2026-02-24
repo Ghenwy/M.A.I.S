@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-24 18:16 UTC                                                                   Total Commits: 133  
+|  Generated: 2026-02-24 19:28 UTC                                                                   Total Commits: 134  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 133 commits | 58 features | 12 fixes | Last: 24 feb 2026
+[R] 134 commits | 58 features | 12 fixes | Last: 24 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    66 commits  (9.4/day)
-|     Last 30d:  133 commits  (4.4/day)
-|     Last 90d:  133 commits  (1.5/day)
+|     Last 7d:    67 commits  (9.6/day)
+|     Last 30d:  134 commits  (4.5/day)
+|     Last 90d:  134 commits  (1.5/day)
 |
 +======================================================================================================================
 
@@ -75,11 +75,12 @@
 |   [a4768768] 21/02 - fix(cascade): correct class syntax error in cascade-cache.js
 |   [10dd9eb2] 21/02 - fix(tests): resolve all failing tests for CI pipeline
 |
-|   [?] REFACTOR (3)
+|   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
 |   [5806e1e9] 17/02 - refactor(templates): restructure template system with frontmatter prompts
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
+|   [823c42a8] 24/02 - refactor(framework): consolidate shared templates and cleanup codebase
 |
 |   [#] DOCS (6)
 |   ------------------------------------------------------------------------
@@ -150,7 +151,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 157/1000
+|                                   Auto-generated from git log | Lines: 158/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

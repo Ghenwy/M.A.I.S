@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -543,3 +543,4 @@ module.exports = {
   extractCheckpoints,
   calculateMinimumSubphases
 };
+

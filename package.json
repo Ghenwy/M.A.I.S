@@ -1,6 +1,9 @@
 {
   "dependencies": {
     "@toon-format/toon": "^2.1.0",
-    "glob": "^13.0.3"
+    "glob": "^13.0.6"
+  },
+  "overrides": {
+    "minimatch": "^10.2.1"
   }
 }

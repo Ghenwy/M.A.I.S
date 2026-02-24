@@ -16,7 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 
 const FRAMEWORK_DIR = path.resolve(__dirname, '../../../Framework/commands/mais_plan_creator');
 
@@ -403,3 +403,4 @@ module.exports = {
   validatePlanStructure,
   initProgress
 };
+

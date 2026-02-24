@@ -173,7 +173,7 @@ Full reference: `.claude/core/templates/errors/errors.md`
 
 **Agent**: `mais_master_orchestrator`
 
-**Protocol**: E0-E9 execution loop
+**Protocol**: E0-E14 execution loop
 
 **Key Features**:
 - Deterministic execution (no early exit)
@@ -181,6 +181,7 @@ Full reference: `.claude/core/templates/errors/errors.md`
 - Self-healing (E11)
 - Predictive risk detection (E10)
 - TUI dashboard support (E13)
+- Post-execution learning hook (E14)
 
 **Hard Rules**:
 - MINIMUM_SUBPHASES = max(ceil(total_subphases * 0.80), 5) (capped at total)
@@ -321,4 +322,4 @@ P - Paths (ToT) | T - Tests        | S - Selection
 
 ---
 
-*MAIS+ Framework v10.0.0 | Commands Module*
+*MAIS+ Framework v10.1.0 | Commands Module*

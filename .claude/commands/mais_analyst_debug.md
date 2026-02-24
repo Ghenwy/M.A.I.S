@@ -9,17 +9,7 @@ context: fork
 
 Deep project analysis with loop capability and reentry support.
 
-## TOON Reading (Token Optimization)
-
-```
-TOON_PATTERN: When reading JSON files, prefer .toon with .json fallback
-  IF {file}.toon exists AND is fresh (mtime >= {file}.json): READ {file}.toon
-  ELSE: READ {file}.json
-
-APPLIES TO:
-  - analysis_report.json -> analysis_report.toon
-  - All evidence and findings files
-```
+> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
 
 ## IA-First Contract
 
@@ -315,38 +305,12 @@ MAIS+ Command finished successfully.
 
 ## DoD (Hard)
 
-```
-PRE-CONDITIONS:
-[ ] rules.md leido
-[ ] CLAUDE.md leido
-[ ] cleanCode/{stack}.yaml cargado si aplica
-[ ] target_path resuelto (auto o explicito)
-
-EXECUTION:
-[ ] P0-P9 ejecutados o saltados con razon documentada
-[ ] Min 1 loop completado (salvo --quick)
-[ ] project_hash calculado (SHA256 estable)
-[ ] analysis_id generado: ANALYST-{project}-{NNNN}
-
-OUTPUT FILES:
-[ ] analysis_report.json existe y parsea como JSON valido
-[ ] analysis.log existe con registro de ejecucion
-[ ] reentry_data poblado en report
-
-FINDINGS QUALITY:
-[ ] Todas las findings tienen location (file + line)
-[ ] Critical findings tienen confidence >= 0.7
-[ ] JSON valida contra schema template
-
-VERIFICATION COMMANDS:
-  jq '.metadata.analysis_id' .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json
-  jq '.findings | length' .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json
-  jq '.summary.health' .claude/Framework/commands/mais_analyst_debug/*/analysis_report.json
-  ls .claude/Framework/commands/mais_analyst_debug/*/
-
-MEMORY:
-[ ] agentMemory.json actualizado (memory-bank-writer.js ejecutado)
-```
+> See `.claude/core/templates/shared/dod-base.md` for base DoD criteria
+>
+> Command-specific additions:
+> - Analysis ID generated: ANALYST-{project}-{NNNN}
+> - All findings have location (file + line)
+> - Critical findings have confidence >= 0.7
 
 ---
 

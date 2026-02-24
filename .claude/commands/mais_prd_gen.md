@@ -363,53 +363,26 @@ OUTPUT:
 
 ---
 
-Externalized: Stack -> CleanCode Mapping (see shared template: .claude/core/templates/shared/stack-commands.md)
+## External References
 
-| Stack | Profile(s) |
-|-------|------------|
-| html5, css, js | html5.yaml |
-| typescript, react | typescript.yaml, react.yaml |
-| vue | vue.yaml |
-| nodejs, express | nodejs.yaml, express.yaml |
-| python, fastapi | python.yaml, fastapi.yaml |
-| python, django | python.yaml, django.yaml |
-| java, springboot | java.yaml, springboot.yaml |
-| go | go.yaml |
-| rust | rust.yaml |
-
----
-
-Externalized: Stack Compatibility Matrix (see stack-compatibility-matrix.json)
-
-| Stack A | Stack B | Compatible | Notes |
-|---------|---------|------------|-------|
-| React | Node.js | YES | Classic fullstack |
-| React | Python | YES | Frontend + Backend API |
-| React Native | Flutter | NO | Mobile conflict |
-| Node.js | Python | NO | Backend conflict |
-| Vue | React | NO | Frontend conflict |
-| PostgreSQL | MySQL | NO | DB conflict |
-| MongoDB | PostgreSQL | NO | DB conflict |
-
-Full matrix: `.claude/core/templates/specs/stack-compatibility-matrix.json`
+- Stack -> CleanCode Mapping: `.claude/core/templates/shared/stack-commands.md`
+- Stack Compatibility Matrix: `.claude/core/templates/specs/stack-compatibility-matrix.json`
+- Quality Score Dimensions: `.claude/core/templates/shared/dod-base.md`
+- DoD: `.claude/core/templates/shared/dod-base.md`
 
 ---
 
 ## Error Codes
 
-| Code | Condition | Action |
-|------|-----------|--------|
-| PRD-NO-CONFIDENCE | score < 0.70 | STOP, list critical gaps |
-| PRD-SCOPE-MISSING | scope-matrix.md not found | Check installation |
-| PRD-STACK-UNKNOWN | Cannot determine stack | STOP |
-| PRD-STACK-CONFLICT | Incompatible stacks | WARN, suggest alternatives |
-| PRD-CLEANCODE-MISSING | Profile not found | general.yaml fallback |
-| PRD-NAMING-CONFLICT | ID exists | Increment ID |
-| PRD-BRAINSTORM-FAIL | Skill unavailable | Continue without |
-| PRD-VALIDATION-FAIL | Quality check failed | WARN, list issues |
-| PRD-CONSTRAINT-CONFLICT | Mutually exclusive constraints | Resolve conflict, choose one | F-014 |
-| PRD-TEMPLATE-NONE | No matching template | Generate from scratch |
+> See `.claude/core/templates/errors/errors.md` for full error codes reference
 
+| Code | Condition |
+|------|-----------|
+| PRD-NO-CONFIDENCE | score < 0.70 |
+| PRD-SCOPE-MISSING | scope-matrix.md not found |
+| PRD-STACK-UNKNOWN | Cannot determine stack |
+| PRD-STACK-CONFLICT | Incompatible stacks |
+| PRD-CONSTRAINT-CONFLICT | Mutually exclusive constraints | F-014 |
 ---
 
 Externalized: Quality Score Dimensions (see dod-base.md)
@@ -430,7 +403,5 @@ Score interpretation:
 
 ---
 
-Externalized: DoD (see dod-base.md)
-
----
+*MAIS+ Framework - PRD Generator v3.0*
 *MAIS+ Framework - PRD Generator v3.0*

@@ -1,0 +1,1204 @@
+{
+  "metadata": {
+    "generated_at": "2026-02-24T19:28:58.464Z",
+    "project_root": "C:/Proyectos/Mais+Framework",
+    "source": "script-usage-audit"
+  },
+  "summary": {
+    "total_scripts": 122,
+    "by_status": {
+      "ACTIVE": 65,
+      "LEGACY": 1,
+      "ORPHAN": 36,
+      "INTERNAL": 20
+    },
+    "unknown_owner_count": 0
+  },
+  "unknown_owner": [],
+  "scripts": [
+    {
+      "path": ".claude/core/scripts/a11y/a11y-quick-checks.js",
+      "status": "ORPHAN",
+      "owner": "mais_frontend_ui_platform",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/build/agent-indexer.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/build/skills-indexer.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/core/test/build/skills-indexer.test.js"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/commit-quality-gate.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/common.js",
+      "status": "INTERNAL",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/changelog/commit-quality-gate.js",
+        ".claude/core/scripts/changelog/generate.js",
+        ".claude/core/scripts/changelog/release-notes.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/changelog/diagnose-hook.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/generate.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/install-hook.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/install-pre-push-hook.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/pre-push-wrapper.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/release-notes.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/test-hook-interactive.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/changelog/test-hook.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/context/compressor.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/context/tfidf-search.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/executor/dashboard/dashboard-server.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/executor/dashboard/dashboard-server.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/executor/dashboard/dashboard-server.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/executor/dashboard/dashboard-state.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/executor/dashboard/dashboard-server.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/executor/launch-tui.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/tui.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/executor/tui-dashboard.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/README.md",
+        ".claude/commands/tui.md",
+        ".claude/core/test/dashboard/dashboard.test.js"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/github/github-actions.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/hardening/drift-detector.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".github/workflows/drift.yml"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/hardening/framework-health.js",
+      "status": "ORPHAN",
+      "owner": "mais_technical_excellence",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/hardening/hardening-utils.js",
+      "status": "INTERNAL",
+      "owner": "mais_technical_excellence",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/hardening/drift-detector.js",
+        ".claude/core/scripts/hardening/framework-health.js",
+        ".claude/core/scripts/hardening/hook-health.js",
+        ".claude/core/scripts/hardening/release-gate.js",
+        ".claude/core/scripts/hardening/script-usage-audit.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/hardening/hook-health.js",
+      "status": "ORPHAN",
+      "owner": "mais_technical_excellence",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/hardening/release-gate.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".github/workflows/compat.yml",
+        ".github/workflows/release-gate.yml"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/hardening/script-usage-audit.js",
+      "status": "ORPHAN",
+      "owner": "mais_technical_excellence",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/learning/evidence-collector.js",
+      "status": "ORPHAN",
+      "owner": "mais_deep_researcher",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/learning/memory-sync.js",
+      "status": "ACTIVE",
+      "owner": "mais_deep_researcher",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/learning/pattern-extractor.js",
+      "status": "ACTIVE",
+      "owner": "mais_deep_researcher",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/legion/sync-legion-agents.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/memory/incremental-updater.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/metrics/correction-metrics.js",
+      "status": "ORPHAN",
+      "owner": "mais_quality_assurance",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/metrics/scheduled-metrics.js",
+      "status": "ACTIVE",
+      "owner": "mais_quality_assurance",
+      "direct_references": [
+        ".claude/core/test/selfcorrection/automation.test.js",
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/auto-memory-save.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/compact-framework-memory.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/contract-evolution-tracker.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/mais-learn-auto.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/memory-bank-writer.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/commands/mais_analyst_debug.md",
+        ".claude/commands/mais_council.md",
+        ".claude/commands/mais_fixer.md",
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_plan_creator_atdd.md",
+        ".claude/commands/mais_plan_mode.md",
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": [
+        ".claude/core/scripts/operativa/mais-learn-auto.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/operativa/memory-maintenance-hook.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/memory-maintenance.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/session-analyzer.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/operativa/status-line.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/plan-mode/executor-bridge.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/plan-mode/exit-plan-mode.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_mode.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/plan-mode/hash-validator.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_mode.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/plan-mode/reentry-detector.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_mode.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/planning/complexity-analyzer.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_plan_creator_atdd.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/planning/learning-prd-engine.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/preflight/memory-check.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/preflight/mws.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/preflight/preflight-cert.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/preflight/preflight-escalate.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/preflight/temp-enforcer.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/preflight/ucp.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/cli.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/component-templates.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/index.js",
+        ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/enhance-suggestion-hook.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/enhancement-matrix.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/index.js",
+        ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js",
+        ".claude/core/scripts/prompt-enhancer/test.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/environment-detector.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
+        ".claude/core/scripts/prompt-enhancer/test.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/index.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/cli.js",
+        ".claude/core/scripts/prompt-enhancer/enhance-suggestion-hook.js",
+        ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
+        ".claude/core/scripts/prompt-enhancer/test.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/intent-filter.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/index.js",
+        ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
+        ".claude/core/scripts/prompt-enhancer/test.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/index.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/mode-detector.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/index.js",
+        ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js",
+        ".claude/core/scripts/prompt-enhancer/test.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/task-classifier.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/prompt-enhancer/index.js",
+        ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js",
+        ".claude/core/scripts/prompt-enhancer/test.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/prompt-enhancer/test.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/quality/snippet-quality-scorer.js",
+      "status": "LEGACY",
+      "owner": "mais_quality_assurance",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/research/parallel-aggregator.js",
+      "status": "ORPHAN",
+      "owner": "mais_deep_researcher",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/scope/scope-calculator.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_analyst/analysis-id-generator.js",
+      "status": "ACTIVE",
+      "owner": "mais_quality_assurance",
+      "direct_references": [
+        ".claude/commands/mais_analyst_debug.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_analyst/findings-aggregator.js",
+      "status": "ACTIVE",
+      "owner": "mais_quality_assurance",
+      "direct_references": [
+        ".claude/commands/mais_analyst_debug.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_analyst/health-scorer.js",
+      "status": "ACTIVE",
+      "owner": "mais_quality_assurance",
+      "direct_references": [
+        ".claude/commands/mais_analyst_debug.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_analyst/target-resolver.js",
+      "status": "ACTIVE",
+      "owner": "mais_quality_assurance",
+      "direct_references": [
+        ".claude/commands/mais_analyst_debug.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_council/dod-verify.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_council.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-init.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-state.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_dev_team/pipeline-verify.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_dev_team.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_executor/plan-marker.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_executor/plan-resolver.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_executor/progress-init.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_executor.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_executor/snapshot-creator.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_executor.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_fixer/analysis-resolver.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_fixer.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_fixer/findings-filter.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_fixer.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_fixer/fix-id-generator.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_fixer.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_fixer/fix-metrics.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_fixer.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_plan_creator/agent-mapper.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_plan_creator/dag-validator.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_plan_creator/prd-detector.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_plan_creator_atdd.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_plan_creator/stack-to-cleancode.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
+      "status": "ACTIVE",
+      "owner": "mais_technical_excellence",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator_atdd.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_prd_gen/id-generator.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_prd_gen/qa-gates-mapper.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/script_prd_gen/stack-compatibility.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/setup/mais-start.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/commands/mais_start.md",
+        ".claude/core/test/integration/integration.test.js"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/setup/mcp-setup.js",
+      "status": "ACTIVE",
+      "owner": "mais_ops_guardian",
+      "direct_references": [
+        ".claude/core/test/integration/integration.test.js"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/batch-runner.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_council.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/chunk-integration.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/compatibility-bridge.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_plan_creator_atdd.md",
+        ".claude/commands/mais_prd_gen.md",
+        ".claude/core/test/integration/test-full-pipeline.js",
+        ".claude/core/test/integration/test-plan-to-executor.js",
+        ".claude/core/test/integration/test-prd-to-plan.js"
+      ],
+      "imported_by": [
+        ".claude/core/scripts/plan-mode/executor-bridge.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/constraint-validator.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/file-utils.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/context/tfidf-search.js",
+        ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
+        ".claude/core/scripts/github/github-actions.js",
+        ".claude/core/scripts/hardening/hardening-utils.js",
+        ".claude/core/scripts/learning/memory-sync.js",
+        ".claude/core/scripts/learning/pattern-extractor.js",
+        ".claude/core/scripts/metrics/correction-metrics.js",
+        ".claude/core/scripts/metrics/scheduled-metrics.js",
+        ".claude/core/scripts/operativa/auto-memory-save.js",
+        ".claude/core/scripts/operativa/compact-framework-memory.js",
+        ".claude/core/scripts/operativa/contract-evolution-tracker.js",
+        ".claude/core/scripts/operativa/mais-learn-auto.js",
+        ".claude/core/scripts/operativa/memory-bank-writer.js",
+        ".claude/core/scripts/operativa/memory-maintenance-hook.js",
+        ".claude/core/scripts/operativa/memory-maintenance.js",
+        ".claude/core/scripts/plan-mode/executor-bridge.js",
+        ".claude/core/scripts/plan-mode/exit-plan-mode.js",
+        ".claude/core/scripts/plan-mode/hash-validator.js",
+        ".claude/core/scripts/plan-mode/reentry-detector.js",
+        ".claude/core/scripts/planning/complexity-analyzer.js",
+        ".claude/core/scripts/planning/learning-prd-engine.js",
+        ".claude/core/scripts/preflight/mws.js",
+        ".claude/core/scripts/preflight/preflight-cert.js",
+        ".claude/core/scripts/preflight/preflight-escalate.js",
+        ".claude/core/scripts/prompt-enhancer/enhance-suggestion-hook.js",
+        ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
+        ".claude/core/scripts/research/parallel-aggregator.js",
+        ".claude/core/scripts/script_analyst/analysis-id-generator.js",
+        ".claude/core/scripts/script_analyst/target-resolver.js",
+        ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+        ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
+        ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
+        ".claude/core/scripts/script_dev_team/pipeline-init.js",
+        ".claude/core/scripts/script_dev_team/pipeline-resume.js",
+        ".claude/core/scripts/script_dev_team/pipeline-state.js",
+        ".claude/core/scripts/script_dev_team/pipeline-verify.js",
+        ".claude/core/scripts/script_executor/plan-marker.js",
+        ".claude/core/scripts/script_executor/plan-resolver.js",
+        ".claude/core/scripts/script_executor/progress-init.js",
+        ".claude/core/scripts/script_executor/snapshot-creator.js",
+        ".claude/core/scripts/script_fixer/analysis-resolver.js",
+        ".claude/core/scripts/script_fixer/findings-filter.js",
+        ".claude/core/scripts/script_fixer/fix-id-generator.js",
+        ".claude/core/scripts/script_plan_creator/agent-mapper.js",
+        ".claude/core/scripts/script_plan_creator/dag-validator.js",
+        ".claude/core/scripts/script_plan_creator/prd-detector.js",
+        ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
+        ".claude/core/scripts/script_prd_gen/id-generator.js",
+        ".claude/core/scripts/setup/mais-start.js",
+        ".claude/core/scripts/shared/chunk-integration.js",
+        ".claude/core/scripts/shared/compatibility-bridge.js",
+        ".claude/core/scripts/shared/output-chunker.js",
+        ".claude/core/scripts/shared/phase-checkpoint.js",
+        ".claude/core/scripts/shared/preflight-protocol.js",
+        ".claude/core/scripts/shared/resolver-base.js",
+        ".claude/core/scripts/shared/spec-validator.js",
+        ".claude/core/scripts/shared/state-bridge.js",
+        ".claude/core/scripts/shared/state-sync.js",
+        ".claude/core/scripts/shared/toon-helper.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/minimum-subphases.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/script_executor/plan-resolver.js",
+        ".claude/core/scripts/script_executor/progress-init.js",
+        ".claude/core/scripts/shared/compatibility-bridge.js",
+        ".claude/core/scripts/shared/spec-validator.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/output-chunker.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/shared/chunk-integration.js",
+        ".claude/core/scripts/shared/output-chunker.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/phase-checkpoint.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/preflight-protocol.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_analyst_debug.md",
+        ".claude/commands/mais_council.md",
+        ".claude/commands/mais_dev_team.md",
+        ".claude/commands/mais_fixer.md",
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_plan_creator_atdd.md",
+        ".claude/commands/mais_plan_mode.md",
+        ".claude/commands/mais_prd_gen.md",
+        ".claude/core/test/integration/test-full-pipeline.js"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/progress-indicator.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/project-root.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/hardening/hardening-utils.js",
+        ".claude/core/scripts/plan-mode/executor-bridge.js",
+        ".claude/core/scripts/plan-mode/exit-plan-mode.js",
+        ".claude/core/scripts/plan-mode/reentry-detector.js",
+        ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+        ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
+        ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
+        ".claude/core/scripts/script_dev_team/pipeline-init.js",
+        ".claude/core/scripts/script_dev_team/pipeline-resume.js",
+        ".claude/core/scripts/script_dev_team/pipeline-state.js",
+        ".claude/core/scripts/script_dev_team/pipeline-verify.js",
+        ".claude/core/scripts/script_executor/plan-marker.js",
+        ".claude/core/scripts/script_executor/plan-resolver.js",
+        ".claude/core/scripts/script_executor/progress-init.js",
+        ".claude/core/scripts/script_executor/snapshot-creator.js",
+        ".claude/core/scripts/script_fixer/analysis-resolver.js",
+        ".claude/core/scripts/script_fixer/findings-filter.js",
+        ".claude/core/scripts/script_fixer/fix-id-generator.js",
+        ".claude/core/scripts/script_fixer/fix-metrics.js",
+        ".claude/core/scripts/shared/phase-checkpoint.js",
+        ".claude/core/scripts/shared/project-root.js",
+        ".claude/core/scripts/shared/state-bridge.js",
+        ".claude/core/scripts/shared/state-sync.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/resolver-base.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/script_executor/plan-resolver.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/sequence-manager.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_council.md"
+      ],
+      "imported_by": [
+        ".claude/core/scripts/script_fixer/fix-id-generator.js",
+        ".claude/core/scripts/script_prd_gen/id-generator.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/spec-validator.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md",
+        ".claude/commands/mais_plan_creator_atdd.md",
+        ".claude/core/test/integration/test-full-pipeline.js",
+        ".claude/core/test/integration/test-plan-to-executor.js",
+        ".claude/core/test/integration/test-prd-to-plan.js"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/state-bridge.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/script_dev_team/pipeline-artifacts.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/state-sync.js",
+      "status": "ORPHAN",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/shared/toon-helper.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/snippets/snippet-quality-scorer.js",
+      "status": "ORPHAN",
+      "owner": "mais_quality_assurance",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/toon/toon-manager.js",
+      "status": "INTERNAL",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/operativa/memory-bank-writer.js",
+        ".claude/core/scripts/preflight/mws.js",
+        ".claude/core/scripts/toon/toon-manager.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/toon/toon-sync.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/settings.local.json",
+        ".claude/settings.template.json"
+      ],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/validation/gate-runner.js",
+      "status": "ORPHAN",
+      "owner": "mais_quality_assurance",
+      "direct_references": [],
+      "imported_by": []
+    }
+  ]
+}

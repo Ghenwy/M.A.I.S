@@ -85,32 +85,13 @@ ON_LOOP:
 ---
 
 ## External Templates
-Reference: Shared Dod-base templates at `.claude/core/templates/shared/dod-base.md`
 
-| Template | Path | Purpose |
-|----------|------|---------|
-| **Reference (v2.0)** | `.claude/core/templates/pipeline/mais_dev_team_reference.md` | States, errors, loop format, DoD |
-| Pipeline Context Schema | `.claude/core/templates/pipeline/pipeline_context.json` | State schema |
-| Pipeline Context Example | `.claude/core/templates/pipeline/pipeline_context_template.json` | Example populated |
-| **Verify Protocol** | `.claude/core/templates/executor/verify.md` | V0-V5 build/test verification |
-| **Convergence Config** | `.claude/core/templates/shared/convergence_config.json` | Stop conditions, RATE_LIMIT=10 |
-
+> See `.claude/core/templates/pipeline/mais_dev_team_reference.md` for templates reference
 ---
 
-## External Scripts (v2.1)
-Reference: Shared Dod-base templates at `.claude/core/templates/shared/dod-base.md`
+## External Scripts
 
-| Script | Phase | Purpose |
-|--------|-------|---------|
-| `pipeline-init.js` | D0 | Pipeline ID generation + sequence management + template init |
-| `pipeline-state.js` | All | Atomic state persistence (load/save/update-step/add-history) |
-| `pipeline-verify.js` | D5.5 | **CRITICAL** - V0-V5 verify protocol (stack, build, test, lint) |
-| `pipeline-convergence.js` | D5.5 | Stagnation detection + rollback triggers |
-| `pipeline-resume.js` | D0, D8 | Resume point detection + orphan finding |
-| `pipeline-artifacts.js` | D1-D5 | Artifact path detection + state-bridge apply (`--apply-state-bridge`) |
-| `pipeline-finalize.js` | D6 | DoD check + summary generation |
-
-**Script Directory**: `.claude/core/scripts/script_dev_team/`
+> See `.claude/core/templates/pipeline/mais_dev_team_reference.md` for scripts reference
 
 ---
 
@@ -140,134 +121,34 @@ scripts to persist state. The scripts in script_dev_team/ own the execution flow
 ```
 
 ---
-
 ## Pipeline Protocol (D0-D9)
 
 ### D0: Pre-Flight & Context Init
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_dev_team --memory --agents --templates pipeline/pipeline_context.json --output json
-OUTPUT: { context, errors, warnings }
-IF errors.length > 0: ERROR DEV-TEAM-PREFLIGHT-FAILED
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_dev_team --output json
+IF errors: ERROR DEV-TEAM-PREFLIGHT-FAILED
+OPTION HANDLING:
+  --list: List resumable pipelines then EXIT
+  --resume: Resume from latest or specific PIPE-ID
+  --new: Force new pipeline
 
-# OPTION HANDLING
-IF --list:
-  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-init.js --list --output json
-  SCRIPT OUTPUT: { success, pipelines, count }
-  PRINT: List of resumable pipelines
-  EXIT
-
-# RESUME DETECTION (v2.1: Script-based)
-resume_mode = false
-IF --resume OR --resume=PIPE-ID:
-  IF --resume=PIPE-ID:
-    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-resume.js --validate-resumable --state-path ".claude/Framework/commands/mais_dev_team/{PIPE-ID}/pipeline_context.json" --output json
-    SCRIPT OUTPUT: { success, is_resumable, pipeline_id, current_state, issues }
-  ELSE:
-    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-resume.js --find-latest --output json
-    SCRIPT OUTPUT: { success, latest, resumable_count }
-
-  IF found AND is_resumable:
-    resume_mode = true
-    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-resume.js --get-context --state-path "{state_path}" --output json
-    SCRIPT OUTPUT: { success, context: { resume_step, action, loop, artifacts } }
-    LOAD context -> resume_step = context.resume_step
-  ELSE IF issues:
-    ERROR PIPELINE-NOT-RESUMABLE: {issues}
-
-# AUTO-RESUME for orphaned pipelines (v2.1: Script-based)
-IF NOT resume_mode AND NOT --new:
-  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-init.js --detect-orphans --output json
-  SCRIPT OUTPUT: { success, orphans, has_orphans }
-
-  IF has_orphans:
-    orphan = orphans[0]  # Take most recent
-    PRINT: "{YELLOW}[AUTO-RESUME] Found orphaned pipeline: {orphan.pipeline_id}{RESET}"
-    PRINT: "  State: {orphan.current_step}, Loop iteration: {orphan.iteration}"
-    LOAD context -> resume_mode = true
-
-# INIT NEW PIPELINE (v2.1: Script-based)
-IF NOT resume_mode:
-  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-init.js --init --project-name "{derived_name}" --scope "{scope}" --user-prompt "{user_input}" --output json
-  SCRIPT OUTPUT: { success, pipeline_id, state_path, is_resume, scope, created_at }
-
-  IF NOT success:
-    ERROR PIPELINE-INIT-FAILED: {message}
-
-  pipeline_id = SCRIPT OUTPUT pipeline_id
-  state_path = SCRIPT OUTPUT state_path
-
-# VALIDATE OPTIONS
-IF --skip_steps includes [prd, plan, exec]:
-  ERROR PIPELINE-CORE-SKIP-NOT-ALLOWED
-
-PRINT: "{BOLD}=== MAIS+ Dev Team Pipeline v2.1 ==={RESET}"
-PRINT: "  Pipeline ID: {pipeline_id}"
-PRINT: "  Scope: {scope}"
-PRINT: "  Mode: {resume_mode ? 'RESUME from ' + resume_step : 'NEW'}"
+AUTO-RESUME: Detect orphaned pipelines, auto-resume most recent
+INIT NEW: Generate pipeline_id, create context, print banner
+VALIDATE: Cannot skip prd, plan, or exec steps
 ```
 
 ### D1: PRD Generation
 ```
 IF steps.prd.status == complete AND resume_mode: SKIP to D2
 
-BEFORE:
-  UPDATE: state.current_step = PRD_RUNNING, state.current_status = running
-  UPDATE: steps.prd.status = running, steps.prd.started_at = now()
-  WRITE: pipeline_context.json
-  ADD history: {timestamp, event: "started", step: "prd"}
-
 EXECUTE:
-  PRINT: "{CYAN}[STEP 1/6]{RESET} Generating PRD/Specs..."
-  VERIFY command_exists: /mais_prd_gen ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
   INVOKE: /mais_prd_gen with user_requirements
-
-  # Extract user requirements
-  prompt = metadata.user_prompt_original
-  scope = metadata.scope
-
-  # The agent executes the PRD generation
-  # This creates: .claude/Framework/commands/mais_prd_gen/{project_id}.json
-
-AFTER:
-  DETECT output: context.last_prd_path OR SCAN .claude/Framework/commands/mais_prd_gen/{project_id}*.json (OR most recent)
-  IF not found: ERROR PIPELINE-PRD-NO-OUTPUT
-
-  EXTRACT from output:
-    project_id = output.metadata.project_id
-    confidence_score = output.metadata.confidence_score
-    quality_score = output.metadata.quality_score
-
-  UPDATE:
-    artifacts.prd_path = detected path
-    context.project_id = project_id
-    steps.prd.status = complete
-    steps.prd.completed_at = now()
-    steps.prd.duration_seconds = calculated
-    steps.prd.confidence_score = confidence_score
-    steps.prd.quality_score = quality_score
-    steps.prd.output_path = artifacts.prd_path
-    state.current_step = PRD_COMPLETE
-    state.completed_steps = 1
-
+  DETECT output: .claude/Framework/commands/mais_prd_gen/{project_id}.json
+  UPDATE: artifacts.prd_path, context.project_id, steps.prd.status = complete
   WRITE: pipeline_context.json
-  ADD history: {timestamp, event: "completed", step: "prd", message: "project_id: {project_id}"}
-
-  SAVE checkpoint: checkpoints/prd_checkpoint.json
 
 ERROR HANDLING:
-  ON error:
-    retry_count++
-    IF retry_count < max_retries:
-      ADD history: {timestamp, event: "retrying", step: "prd", retry_attempt: retry_count}
-      WAIT: exponential backoff (1s, 2s, 4s...)
-      RETRY D1
-    ELSE:
-      UPDATE: steps.prd.status = failed, steps.prd.error_code = error.code
-      UPDATE: state.current_step = PIPELINE_FAILED
-      ADD errors: {timestamp, step: "prd", error_code, message, fatal: true}
-      ADD history: {timestamp, event: "failed", step: "prd"}
-      WRITE: pipeline_context.json
-      ERROR PIPELINE-PRD-FAILED
+  ON error: retry (max 3) -> fail -> ERROR PIPELINE-PRD-FAILED
 ```
 
 ### D2: Plan Creation
@@ -601,75 +482,39 @@ PRINT: "  Final Health: {summary.quality.final_health}"
 ### D7: Error Recovery
 ```
 ON ANY ERROR:
-  CLASSIFY error:
-    | Error Type | Retryable | Max Retries |
-    |------------|-----------|-------------|
-    | Rate Limit | YES | Unlimited |
-    | Network | YES | 3 |
-    | Timeout | YES | 2 |
-    | Invalid Spec | NO | 0 |
-    | User Abort | NO | 0 |
-    | Agent Fail | YES | 3 |
-    | Missing Output | YES | 2 |
-
+  CLASSIFY: Rate Limit (unlimited retry), Network (3), Timeout (2), Agent Fail (3), Missing Output (2)
   IF retryable AND retry_count < max_retries:
     INCREMENT retry_count
     CALCULATE backoff: base_delay * (2 ^ retry_count) * jitter
-    ADD history: {timestamp, event: "retrying", step: current, retry_attempt: retry_count}
     WAIT: backoff
     RETRY current step
-
-  IF NOT retryable OR retries exhausted:
-    UPDATE:
-      state.current_step = PIPELINE_FAILED
-      state.current_status = failed
+  ELSE:
+    UPDATE: state.current_step = PIPELINE_FAILED, state.current_status = failed
     ADD errors: {timestamp, step, error_code, message, fatal: true}
-    ADD history: {timestamp, event: "failed", step, error_code}
     WRITE: pipeline_context.json
-    PRINT: "{RED}=== PIPELINE FAILED ==={RESET}"
-    PRINT: "  Step: {step}"
-    PRINT: "  Error: {error_code} - {message}"
-    PRINT: "  Resume with: /mais_dev_team --resume={pipeline_id}"
     ERROR PIPELINE-FAILED
 ```
 
 ### D8: Pause/Resume
 ```
-PAUSE (user interrupt):
-  UPDATE:
-    state.current_step = PAUSED
-    state.paused_at = now()
-    state.can_resume = true
-  ADD history: {timestamp, event: "paused", step: current}
+PAUSE:
+  UPDATE: state.current_step = PAUSED, state.paused_at = now(), state.can_resume = true
   WRITE: pipeline_context.json
-  PRINT: "{YELLOW}Pipeline paused. Resume with: /mais_dev_team --resume={pipeline_id}{RESET}"
+  PRINT: "Pipeline paused. Resume with: /mais_dev_team --resume={pipeline_id}"
 
 RESUME:
   READ: pipeline_context.json
-  FIND: last incomplete step (steps.*.status != complete)
-  DETERMINE resume_point:
-    IF prd.status != complete: resume at D1
-    IF plan.status != complete: resume at D2
-    IF exec.status != complete: resume at D3
-    IF analyst.status != complete: resume at D4
-    IF fixer.status != complete: resume at D5
-    IF verify.status == failed: resume at D4 (loop recovery)
-    IF verify.status != complete: resume at D5.5
-  ADD history: {timestamp, event: "resumed", step: resume_point}
-  PRINT: "{CYAN}Resuming from step: {resume_point}{RESET}"
+  FIND: last incomplete step
+  DETERMINE resume_point based on step status
   GOTO resume_point
 ```
 
 ### D9: Abort
 ```
-ABORT (user request):
-  UPDATE:
-    state.current_step = ABORTED
-    state.current_status = aborted
-    state.can_resume = false
-  ADD history: {timestamp, event: "aborted", step: current}
+ABORT:
+  UPDATE: state.current_step = ABORTED, state.current_status = aborted, state.can_resume = false
   WRITE: pipeline_context.json
-  PRINT: "{RED}Pipeline aborted. Cannot resume.{RESET}"
+  PRINT: "Pipeline aborted. Cannot resume."
 ```
 
 ---
@@ -719,20 +564,22 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 
 > **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#dod-checklist`
 
-### Pre-Flight (D0)
-- [ ] `rules.md` leído / `CLAUDE.md` leído / `agents.json` accesible
-- [ ] Pipeline ID generado O resumido / `pipeline_context.json` creado/cargado
-
-### Verify Step (D5.5) - v2.0
-- [ ] Stack detectado correctamente / Build ejecutado (si aplica)
-- [ ] Tests ejecutados (si aplica) / Resultados capturados en `context.verify_results`
-- [ ] Loop logic evaluada (iteration < max AND not stagnated)
-
-### Finalization (D6)
-- [ ] `state.current_step = PIPELINE_COMPLETE` / `pipeline_output.json` generado
-- [ ] `verify_results` populados / All 6 steps completed
+- [ ] D0: rules.md, CLAUDE.md read / Pipeline ID generated / context.json loaded
+- [ ] D5.5: Stack detected, Build & Tests executed, verify_results captured
+- [ ] D6: state.current_step = PIPELINE_COMPLETE / All 6 steps completed
 
 ---
+
+## Usage Examples
+
+> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#usage-examples`
+
+```bash
+/mais_dev_team "Build a REST API" --scope=MVP+
+/mais_dev_team --resume                    # Resume most recent
+/mais_dev_team --list                      # List resumable
+/mais_dev_team "..." --max_iterations=3    # Reduce max loops
+```
 
 ## Usage Examples
 

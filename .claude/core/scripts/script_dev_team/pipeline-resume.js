@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -505,3 +505,4 @@ function main() {
 }
 
 main();
+

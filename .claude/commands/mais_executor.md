@@ -39,6 +39,8 @@ Deterministic plan executor. Zero-early-exit guarantee. Mandatory subphase marki
 - Self-Healing: .claude/core/templates/executor/self_healing.md
 - Predictive: .claude/core/templates/executor/predictive.md
 - TUI Dashboard: .claude/core/templates/executor/tui_dashboard.md
+- Post-Execution Hook: .claude/core/templates/executor/post_execution_hook.md
+- Hook Script: .claude/hooks/post-execution.js
 - Error Codes: See error_codes.md reference
 - Verify: .claude/core/templates/executor/verify.md
 
@@ -146,6 +148,14 @@ PROMPT: WAIT|RETRY|SKIP|ABORT
 - EXECUTE: plan-marker.js --mark
 - UPDATE: progress_executor.json plan_writes[]
 - OUTPUT: { success, subphase_id, status, fields_updated, completed_at, plan_path }
+
+---
+
+## E14: Post-Execution Learning Hook
+- Goal: persist execution learnings in non-blocking mode after E7.
+- EXECUTE: node .claude/hooks/post-execution.js --session-id {executor_id}
+- TEMPLATE: .claude/core/templates/executor/post_execution_hook.md
+- RULE: if hook fails, register warning and continue finalization (do not rollback completed execution).
 
 ---
 

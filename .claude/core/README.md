@@ -37,12 +37,19 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |   |-- operativa/         # memory-bank-writer.js, session-analyzer.js
 |   |-- planning/          # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/         # ucp.js, mws.js, memory-check.js
+|   |-- hardening/         # framework-health.js, release-gate.js, drift-detector.js
 |   |-- research/          # parallel-aggregator.js
 |   |-- setup/             # mcp-setup.js, mais-start.js
 |   |-- toon/              # toon-manager.js, toon-sync.js
+|-- contracts/
+|   |-- script-registry.json
+|   |-- hook-registry.json
+|   |-- deprecations.json
+|   `-- compat-window.json
 |-- templates/
 |   |-- errors/            # errors.md (error code definitions)
 |   |-- executor/          # predictive.md, self_healing.md, tui_dashboard.md
+|   |-- hardening/         # framework_health_report.schema.json
 |   |-- plans/             # Plan templates
 |   |-- progress/          # progress_executor.json template
 |   |-- specs/             # spec_plan.json, stack-compatibility-matrix.json
@@ -139,6 +146,11 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 |--------|---------|
 | `setup/mais-start.js` | Framework initialization after clone |
 | `setup/mcp-setup.js` | MCP configuration (desktopCommander, playwright) |
+| `hardening/framework-health.js` | Consolidated health report + P0/P1 gate |
+| `hardening/release-gate.js` | Final production PASS/BLOCK decision |
+| `hardening/drift-detector.js` | Spec/runtime/template drift matrix |
+| `hardening/hook-health.js` | Hook integrity and registry validation |
+| `hardening/script-usage-audit.js` | ACTIVE/LEGACY/ORPHAN/INTERNAL inventory |
 
 ### Operativa
 
@@ -184,6 +196,19 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 |--------|---------|
 | `toon/toon-manager.js` | TOON file management |
 | `toon/toon-sync.js` | Sync TOON with JSON |
+
+---
+
+## Hardening Outputs
+
+| Artifact | Path |
+|----------|------|
+| Framework health report | `.claude/Framework/reports/hardening/latest/framework_health_report.json` |
+| Drift report | `.claude/Framework/reports/hardening/latest/drift_report.json` |
+| Script usage audit | `.claude/Framework/reports/hardening/latest/script_usage_audit.json` |
+| Hook health report | `.claude/Framework/reports/hardening/latest/hook_health_report.json` |
+| Release gate report | `.claude/Framework/reports/hardening/latest/release_gate_report.json` |
+| Production certification | `.claude/Framework/certifications/production-ready-YYYY-MM-DD.json` |
 
 ---
 
@@ -304,4 +329,4 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 
 ---
 
-*MAIS+ Framework v10.0.0 | Core Module*
+*MAIS+ Framework v10.1.0 | Core Module | Hardening-enabled*

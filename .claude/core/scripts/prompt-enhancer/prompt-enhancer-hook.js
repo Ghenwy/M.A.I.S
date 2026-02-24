@@ -3,7 +3,7 @@
 /**
  * MAIS+ Prompt Enhancer Hook
  *
- * Hook para UserPromptSubmit que integra el enhancer en el flujo automático.
+ * Hook para UserPromptSubmit que integra el enhancer en el flujo automÃ¡tico.
  * Este script se ejecuta ANTES de que el prompt del usuario llegue al modelo.
  *
  * Usage (from settings.local.json):
@@ -24,7 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 const PromptEnhancer = require('./index');
 const { shouldEvaluateForEnhancement } = require('./intent-filter');
 const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
@@ -118,9 +118,9 @@ function formatOutput(result) {
     console.log(`  Environment: ${isCI ? 'CI/CD' : 'interactive'}`);
     if (missingInfo.length > 0) {
       console.log(`  Missing: [${missingInfo.join(', ')}]`);
-      console.log(`  → ${missingInfoInstruction}`);
+      console.log(`  â†’ ${missingInfoInstruction}`);
     }
-    console.log(`  → ${actionInstruction}`);
+    console.log(`  â†’ ${actionInstruction}`);
     console.log('');
 
     // Exit without modifying - user's original prompt proceeds
@@ -233,3 +233,4 @@ async function main() {
 
 // Run the hook
 main();
+

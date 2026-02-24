@@ -398,6 +398,31 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 
 <br>
 
+## Hardening & Release Gates
+
+Production hardening is now scriptable and evidence-based:
+
+```bash
+node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
+node .claude/core/scripts/hardening/drift-detector.js --source .claude/commands --runtime .claude/core/scripts --output json --strict
+node .claude/core/scripts/hardening/script-usage-audit.js --output json
+node .claude/core/scripts/hardening/hook-health.js --settings .claude/settings.template.json --output json
+node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+```
+
+Evidence outputs:
+- `.claude/Framework/reports/hardening/latest/*.json`
+- `.claude/Framework/certifications/production-ready-YYYY-MM-DD.json`
+
+CI coverage includes:
+- `test.yml` (Windows + Linux matrix)
+- `security.yml`
+- `drift.yml`
+- `compat.yml`
+- `release-gate.yml`
+
+<br>
+
 ## Design System
 
 <p align="center">

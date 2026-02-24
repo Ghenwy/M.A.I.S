@@ -12,7 +12,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout repository
@@ -25,15 +30,15 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run MAIS+ Test Suite
-        run: node .claude/core/test/runner.js
+        run: node .claude/core/test/runner.js --all
 
       - name: Upload test report (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
+          name: test-report-${{ matrix.os }}
           path: .claude/Framework/temp/test-report.html
           retention-days: 7

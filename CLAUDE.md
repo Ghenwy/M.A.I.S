@@ -138,6 +138,10 @@ MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
 
 # Memory Bank
 node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "<metrics>" "<output_path>" "<notes>"
+
+# Hardening and release gates
+node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
+node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
 ```
 
 ---

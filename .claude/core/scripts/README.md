@@ -9,6 +9,7 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 | Category | Scripts | Primary Use |
 |----------|---------|-------------|
 | Setup | 2 | Framework init, MCP config |
+| Hardening | 5 | Health, drift, hooks, usage audit, release gate |
 | Operativa | 6 | Memory, session analysis, auto-learn |
 | Changelog | 10 | Git hooks, release notes |
 | Preflight | 6 | Validation, certificates |
@@ -55,6 +56,60 @@ node mcp-setup.js --check      # Check only
 ```
 
 **Output**: Colored console output with installation status.
+
+---
+
+## Hardening (hardening/)
+
+### framework-health.js
+**Purpose**: Consolidated health report with priority mapping (`P0..P3`) and PASS/BLOCK gate logic.
+
+**Usage**:
+```bash
+node framework-health.js --check all --output json
+node framework-health.js --check hooks,scripts,drift,security,tests --output json --strict
+```
+
+---
+
+### drift-detector.js
+**Purpose**: Detect drift between command specs, runtime scripts, templates, and tests.
+
+**Usage**:
+```bash
+node drift-detector.js --source .claude/commands --runtime .claude/core/scripts --output json --strict
+```
+
+---
+
+### script-usage-audit.js
+**Purpose**: Classify runtime scripts as `ACTIVE | LEGACY | ORPHAN | INTERNAL` using executable references.
+
+**Usage**:
+```bash
+node script-usage-audit.js --output json
+node script-usage-audit.js --output json --strict
+```
+
+---
+
+### hook-health.js
+**Purpose**: Validate hook integrity against registry and configured settings.
+
+**Usage**:
+```bash
+node hook-health.js --settings .claude/settings.template.json --output json
+```
+
+---
+
+### release-gate.js
+**Purpose**: Aggregate health + compatibility contracts and decide production `PASS|BLOCK`.
+
+**Usage**:
+```bash
+node release-gate.js --profile production --output json --strict
+```
 
 ---
 
@@ -1002,4 +1057,4 @@ All scripts follow MAIS+ quality standards:
 
 ---
 
-*MAIS+ Framework v10.0.0 | Core Scripts | 39 Total*
+*MAIS+ Framework v10.1.0 | Core Scripts | Includes hardening and release-gate tooling*

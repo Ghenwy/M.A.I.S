@@ -12,7 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 
 const FRAMEWORK_ROOT = path.join(__dirname, '..', '..', '..', '..', '.claude', 'Framework');
 const OUTPUT_DIR = path.join(FRAMEWORK_ROOT, 'commands', 'mais_plan_creator_atdd');
@@ -476,3 +476,4 @@ module.exports = {
 if (require.main === module) {
   cli();
 }
+

@@ -14,10 +14,11 @@
  * v2.13: Added fixer scripts test suite (analysis-resolver, fix-id-generator, findings-filter, fix-metrics)
  * v2.14: Added analyst scripts test suite (target-resolver, analysis-id-generator, findings-aggregator, health-scorer)
  * v2.15: Added dev_team scripts test suite (pipeline-init, state, verify, convergence, resume, artifacts, finalize)
+ * v2.16: Added hardening scripts test suite (framework-health, drift-detector, usage-audit, hook-health, release-gate)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.15.0
+ * @version 2.16.0
  */
 
 const fs = require('fs');
@@ -234,6 +235,11 @@ const TEST_SUITES = {
   devTeamScripts: {
     name: 'Dev Team Scripts',
     path: 'dev_team/dev-team-scripts.test.js',
+    critical: true
+  },
+  hardeningScripts: {
+    name: 'Hardening Scripts',
+    path: 'hardening/hardening-scripts.test.js',
     critical: true
   }
 };

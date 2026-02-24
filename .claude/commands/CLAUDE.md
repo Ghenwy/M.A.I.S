@@ -65,6 +65,7 @@ Templates compartidos entre comandos. Cada comando referencia los que necesita.
 | `self_healing.md` | E11 auto-retry, patches | mais_executor |
 | `predictive.md` | E10 risk detection | mais_executor |
 | `tui_dashboard.md` | E13 terminal UI | mais_executor |
+| `post_execution_hook.md` | E14 post-execution learning hook contract | mais_executor |
 | `error_codes.md` | EXEC-* codes reference | mais_executor |
 | `verify.md` | V0-V5 build/test protocol | **mais_dev_team only** |
 

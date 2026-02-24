@@ -47,6 +47,7 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared u
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
 |   |-- github/          # github-actions.js (CLI helper)
+|   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js
 |   |-- executor/        # tui-dashboard.js
 |   |-- legion/          # sync-legion-agents.js
 |   |-- operativa/       # memory-bank-writer.js
@@ -105,6 +106,8 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared u
 |--------|---------|
 | setup/mais-start.js | Framework init |
 | setup/mcp-setup.js | MCP config |
+| hardening/framework-health.js | Consolidated framework health |
+| hardening/release-gate.js | Production PASS/BLOCK decision |
 | operativa/memory-bank-writer.js | Session logging |
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
@@ -124,4 +127,4 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared u
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
 
 ---
-*MAIS+ Framework v10.0.0 | Core Module*
+*MAIS+ Framework v10.1.0 | Core Module*

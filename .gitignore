@@ -21,6 +21,7 @@ Thumbs.db
 # AI Tools
 .sisyphus/
 .opencode/
+.github/
 
 # Node modules (for TOON sync script dependencies)
 node_modules/

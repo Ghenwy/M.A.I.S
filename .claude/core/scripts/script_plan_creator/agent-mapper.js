@@ -15,7 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../../shared/file-utils');
+const { readJson } = require('../shared/file-utils');
 
 const AGENTS_PATH = path.resolve(__dirname, '../../index/agents.json');
 
@@ -359,3 +359,4 @@ module.exports = {
   DOMAIN_AGENT_MAP,
   STACK_DOMAIN_MAP
 };
+

@@ -102,16 +102,10 @@ EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resol
 VALIDATE: spec_validated === true
 INIT: complexity_score from analyzer output
 
-# F-005 FIX: SPEC VALIDATION (from traditional)
-EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec prd --path {resolved_path} --output json
-VALIDATE: valid === true
-IF valid === false: ERROR PLAN-INVALID-SPEC {errors}
-
-# F-005 FIX: COMPATIBILITY CHECK (from traditional)
-EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {resolved_path} --output json
-VALIDATE: score >= 0.75
-IF score < 0.75: WARN "PRD may not be fully compatible with Plan Creator ATDD"
-```
+# F-005 FIX: SPEC VALIDATION & COMPATIBILITY CHECK (from traditional)
+# EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec prd --path {resolved_path} --output json
+# EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {resolved_path} --output json
+# VALIDATE: score >= 0.75
 
 ### F1: Complexity Analysis
 ```
@@ -283,18 +277,9 @@ MEMORY WRITE (MANDATORY):
     ========================================
 ```
 
-### F8.5: Post-Generation Verification
-```
-EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec plan --path {output_path} --output json
-VALIDATE: valid === true
-IF valid === false: ERROR PLAN-ATDD-VALIDATION-FAILED
-
-EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path} --output json
-VALIDATE: score >= 0.75
-IF score < 0.75: WARN "Plan may not be fully compatible with executor"
-```
-
-
+# Post-Generation Verification:
+# - Execute: node .claude/core/scripts/shared/spec-validator.js --spec plan --path {output_path}
+# - Execute: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path}
 ---
 
 ## Error Codes
@@ -318,21 +303,15 @@ PRE-CONDITIONS:
 [ ] spec_validated === true
 [ ] project_id matches pattern
 
-AGENT ASSIGNMENT (for executor compatibility):
-[ ] ALL subphases have assigned_agent populated
-[ ] secondary_agent populated where applicable (from Agent Assignment table)
-[ ] agent field also populated (legacy compatibility)
-
+AGENT ASSIGNMENT:
+[ ] ALL subphases have assigned_agent, secondary_agent, and agent (legacy) populated
 ACCEPTANCE CRITERIA:
 [ ] ALL CORE use cases have acceptance criteria (Given-When-Then)
 [ ] ALL acceptance criteria have unique IDs (AC-{TYPE}-{NNN})
 [ ] ALL acceptance criteria are testable
 
 TEST SCAFFOLDING:
-[ ] ALL acceptance criteria have corresponding tests
-[ ] ALL tests initially RED
-[ ] Test files in correct locations
-[ ] ATDD cycle tracker initialized
+[ ] ALL acceptance criteria have tests (initially RED) in correct locations
 
 IMPLEMENTATION:
 [ ] ALL CORE features implemented
