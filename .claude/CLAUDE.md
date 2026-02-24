@@ -73,7 +73,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Commands (9)
+## Commands (10)
 
 | Command | Purpose |
 |---------|---------|
@@ -81,13 +81,14 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_prd_gen | PRD/Specs |
 | /mais_plan_creator | Implementation plan |
 | /mais_plan_creator_atdd | ATDD plan |
+| /mais_plan_mode | Interactive plan mode (Claude Code pattern) |
 | /mais_executor | Execute plans |
 | /mais_analyst_debug | Analysis |
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
 | /tui | Dashboard |
 
-**Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
+**Workflow**: Start -> PRD -> Plan (or Plan Mode) -> Executor -> Analyst -> Fixer
 
 ---
 
@@ -144,7 +145,29 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ## Shared Utilities (v10.1.0+)
 
-The framework now includes 10 shared utilities in `.claude/core/scripts/shared/` to eliminate code duplication:
+The framework includes shared utilities in `.claude/core/scripts/shared/` to eliminate code duplication:
+
+| Utility | Purpose | Key Functions |
+|---------|---------|---------------|
+| `file-utils.js` | JSON I/O operations | `readJson()`, `writeJson()`, `fileExists()` |
+| `sequence-manager.js` | ID generation | `getNextSequence()`, `generateHash()` |
+| `resolver-base.js` | File resolution | `resolveInput()`, `autoDetectLatest()` |
+| `preflight-protocol.js` | Standardized F0 phase | `executePreflight()` |
+| `spec-validator.js` | PRD/Plan validation | `validateSpec()` |
+| `compatibility-bridge.js` | Pipeline compatibility | `validatePRDtoPlan()`, `validatePlanToExecutor()` |
+| `toon-helper.js` | TOON compression | `toonRead()`, `toonWrite()` |
+| `state-sync.js` | Cross-command state | `registerState()`, `getState()` |
+| `batch-runner.js` | Parallel execution | `batchRun()` |
+| `progress-indicator.js` | Visual feedback | `ProgressBar`, `Spinner` |
+
+**Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`:
+
+| Utility | Purpose | Usage |
+|---------|---------|-------|
+| `exit-plan-mode.js` | Exit survey handler | `--plan-id <ID> --survey` |
+| `reentry-detector.js` | Re-entry detection | `--plan-id <ID>` |
+| `hash-validator.js` | Plan integrity | `--plan-path <path>` |
+| `executor-bridge.js` | Executor compatibility | `--plan-id <ID> --validate` |
 
 | Utility | Purpose | Key Functions |
 |---------|---------|---------------|

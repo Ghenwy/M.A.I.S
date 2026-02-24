@@ -450,15 +450,49 @@ SEE: `templates/executor/error_codes.md`
 - [ ] Summary impreso (time, subphases, agents, self_healing_stats)
 - [ ] agentMemory.json actualizado (memory-bank-writer.js ejecutado)
 
-### Verification Commands
-```bash
-jq '.status' .claude/Framework/commands/mais_executor/progress_executor.json                    # debe ser COMPLETED
-jq '.hard_rules.minimum_met' .claude/Framework/commands/mais_executor/progress_executor.json    # debe ser true
-jq '.execution_state.completed_subphases | length' .claude/Framework/commands/mais_executor/progress_executor.json  # >= .hard_rules.minimum_subphases
-jq '.failure_patterns | length' .claude/Framework/commands/mais_executor/executor_memory.json   # actualizado
-jq '.plan_writes | length' .claude/Framework/commands/mais_executor/progress_executor.json      # debe ser >= subphases
-ls .claude/Framework/commands/mais_executor/snapshots/*/                                       # debe tener N archivos
 ```
+
+---
+
+## Output Chunking (16k Token Limit Protection)
+
+Large execution outputs (snapshots, progress updates, agent reports) can exceed the 16k token limit. The executor implements chunking to prevent failures.
+
+### Chunk Protocol
+```
+# CHECK if output needs chunking
+EXECUTE: node .claude/core/scripts/shared/chunk-integration.js --check --command mais_executor --input {progress_file}
+
+IF needsChunking === true:
+  # Chunk the progress output
+  EXECUTE: node .claude/core/scripts/shared/chunk-integration.js --command mais_executor --project {project_id} --input {progress_file}
+  
+  PRINT: "[EXECUTOR] Progress output chunked into {totalChunks} parts"
+  PRINT: "[EXECUTOR] Session ID: {sessionId}"
+  PRINT: "[EXECUTOR] Resume with: /mais_executor --resume {sessionId}"
+
+# SNAPSHOT CHUNKING (per subphase)
+IF snapshot_size > 10k tokens:
+  CHUNK snapshot into parts
+  WRITE: snapshots/{project_id}/SP-{PHASE}-{NN}/chunk-001.md
+  APPEND: chunk-002.md, chunk-003.md as needed
+  MANIFEST: snapshots/{project_id}/SP-{PHASE}-{NN}/manifest.json
+
+### Resume from Chunk
+```
+IF --resume {sessionId} provided:
+  1. READ: .claude/Framework/chunks/{sessionId}/manifest.json
+  2. FIND: last completed chunk
+  3. READ: resume_token from last chunk
+  4. CONTINUE: execution from resume point
+  5. APPEND: new chunks to same session
+
+### Safety Guarantees
+```
+- NO DATA LOSS: All execution state preserved in chunks
+- CHUNK AWARENESS: Each chunk marked with N/M and resume_token
+- AUTO-RESUME: Can continue from any interrupted point
+- CONSOLIDATE: Full output available via --consolidate flag
 
 ---
 
