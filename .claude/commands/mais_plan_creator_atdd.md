@@ -84,7 +84,7 @@ CRITERIA FIRST -> TESTS BEFORE CODE -> IMPLEMENTATION -> VALIDATION
 
 ### F0: Pre-Flight
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator_atdd --memory --agents --templates implementation_plan_atdd.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator_atdd --memory --agents --templates plans/implementation_plan_atdd.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR PLAN-ATDD-PREFLIGHT-FAILED
 
@@ -101,6 +101,16 @@ INPUT RESOLUTION:
 EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 VALIDATE: spec_validated === true
 INIT: complexity_score from analyzer output
+
+# F-005 FIX: SPEC VALIDATION (from traditional)
+EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec prd --path {resolved_path} --output json
+VALIDATE: valid === true
+IF valid === false: ERROR PLAN-INVALID-SPEC {errors}
+
+# F-005 FIX: COMPATIBILITY CHECK (from traditional)
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {resolved_path} --output json
+VALIDATE: score >= 0.75
+IF score < 0.75: WARN "PRD may not be fully compatible with Plan Creator ATDD"
 ```
 
 ### F1: Complexity Analysis
@@ -248,6 +258,11 @@ POPULATE:
 CREATE FILES:
   - .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
   - .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
+
+# F-004 FIX: OUTPUT COMPATIBILITY CHECK (from traditional)
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path}/implementation_plan_atdd.json --output json
+VALIDATE: score >= 0.75
+IF score < 0.75: WARN "ATDD Plan may not be compatible with Executor"
 
 OUTPUT:
     ========================================

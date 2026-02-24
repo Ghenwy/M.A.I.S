@@ -14,9 +14,10 @@ const path = require('path');
 
 // Import shared utilities
 const { readJson, fileExists } = require('../shared/file-utils');
+const { getProjectRoot } = require('../shared/project-root');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 
 /**
  * Detect latest analysis report from mais_analyst_debug output

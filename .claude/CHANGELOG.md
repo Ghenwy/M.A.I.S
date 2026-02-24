@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-21 03:21 UTC                                                                   Total Commits: 125  
+|  Generated: 2026-02-24 14:13 UTC                                                                   Total Commits: 128  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 125 commits | 52 features | 12 fixes | Last: 21 feb 2026
+[R] 128 commits | 55 features | 12 fixes | Last: 24 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   106 commits  (15.1/day)
-|     Last 30d:  125 commits  (4.2/day)
-|     Last 90d:  125 commits  (1.4/day)
+|     Last 7d:    66 commits  (9.4/day)
+|     Last 30d:  128 commits  (4.3/day)
+|     Last 90d:  128 commits  (1.4/day)
 |
 +======================================================================================================================
 
@@ -26,26 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (47)
+|   [*] NEW (32)
 |   ------------------------------------------------------------------------
-|   [f2a1edc1] 13/02 - feat(agents): add deep research and mobile platform specialists
-|   [689b7c00] 13/02 - feat(agents): add mandatory preconditions to mais_back_api_platform
-|   [6bce7680] 13/02 - feat(agents): assign skills and unify PRECONDITION across all agents
-|   [b053c6a6] 13/02 - feat(preflight): add agent starting notification to validation output
-|   [62d6606c] 13/02 - feat(core): add assetsGraficos directory
-|   [5874d102] 13/02 - feat(temp): centralize all temporary files in Framework/temp
-|   [aae3019a] 13/02 - feat(memory): enhance memory bank system with structured format and auto-save
-|   [1aa066b6] 13/02 - feat(memory): activate full memory system with session analysis
-|   [39ffa2e4] 13/02 - feat(agents): integrate mandatory memory bank system and add legion swarm parallel execution
-|   [4c8f8f5d] 14/02 - feat(agents): enhance master orchestrator with reporting
-|   [783dc1e0] 15/02 - feat(agents): standardize agent rules and add mandatory validation gates
-|   [9e18e6e1] 15/02 - feat(framework): standardize agent checks and add MCP support
-|   [c5ceddf0] 15/02 - feat(planning): enhance agent assignment with domain mapping and add ATDD templates
-|   [3570556e] 15/02 - feat(commands): add mandatory memory writes and QA gates
-|   [50f13698] 15/02 - feat(agents,executor): enforce plan execution compliance and enhance TUI capabilities
-|   [010ca87d] 16/02 - feat(changelog): add auto-commit pre-push hook with test suite
-|   [52e27eaa] 16/02 - feat(commands): add mais_analyst_debug and mais_fixer with QA validation
-|   [e2be27e4] 16/02 - feat(cascade): implement Claude Cascade system with full cross-references
 |   [85835098] 16/02 - feat(toon): add TOON token optimization and research docs - Add TOON Reading to CLAUDE.md...
 |   [28480103] 17/02 - feat(framework): comprehensive enhancement with TOON optimization, scope matrix v2.0, and...
 |   [b661bad8] 17/02 - feat(dashboard): add dual Web/TUI dashboard with SSE and real-time metrics
@@ -75,12 +57,12 @@
 |   [579822d3] 20/02 - feat(dev_team): implement v2.2 "Until It Works" with 5 recovery strategies
 |   [85269dfe] 20/02 - feat(framework): comprehensive MAIS+ Framework enhancement suite
 |   [7c0e4ab2] 21/02 - feat: Add MAIS+ Command Protocol Template and Shared Utilities
+|   [1455367f] 21/02 - feat(council): introduce mais_council command for multi-agent debate and implementation c...
+|   [ff119b8e] 21/02 - feat(pipeline): enhance mais_council and mais_dev_team with critical execution rules and ...
+|   [27ee098b] 24/02 - feat(framework): add build verification, auto-reentry, and dependency management
 |
-|   [!] FIX (12)
+|   [!] FIX (9)
 |   ------------------------------------------------------------------------
-|   [697deebd] 13/02 - fix(changelog): increase width to 120 and remove separate compact file
-|   [b64299c4] 13/02 - fix(changelog): use Spanish date format (DD/MM)
-|   [c8c6723d] 16/02 - fix(changelog): add Windows-compatible wrapper and diagnostics
 |   [0f363691] 17/02 - fix(prompt-enhancer): add --tot and --linear CLI flags support
 |   [92a6461e] 18/02 - fix(ci): initialize memory files and skip hooks tests in CI
 |   [dde33de8] 18/02 - fix(ci): add RESEARCH-06 hooks to settings template
@@ -91,29 +73,14 @@
 |   [a4768768] 21/02 - fix(cascade): correct class syntax error in cascade-cache.js
 |   [10dd9eb2] 21/02 - fix(tests): resolve all failing tests for CI pipeline
 |
-|   [?] REFACTOR (8)
+|   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
-|   [0992f690] 13/02 - refactor(agents): split UI/UX agent into specialized domain agents
-|   [c9501cf7] 13/02 - refactor(changelog): migrate Python scripts to JavaScript
-|   [de8de318] 13/02 - refactor(hooks): centralize agent preflight via SubagentStart hook
-|   [b41d074a] 15/02 - refactor(commands): restructure command system and templates
-|   [48c8ea3b] 16/02 - refactor(agents): centralize error codes in single reference doc
 |   [5806e1e9] 17/02 - refactor(templates): restructure template system with frontmatter prompts
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
 |
-|   [#] DOCS (16)
+|   [#] DOCS (6)
 |   ------------------------------------------------------------------------
-|   [6d250448] 13/02 - docs: add enterprise README and brand assets
-|   [c0ecdea8] 13/02 - docs: redesign README as viral landing page
-|   [5488b858] 15/02 - docs(changelog): update statistics and counts to reflect current repository state
-|   [dc6fa55a] 16/02 - docs(backlog): add comprehensive research backlog for v10.x roadmap
-|   [b47a35e8] 16/02 - docs(backlog): clarify mini IDE must be LOCAL PC, not web-based
-|   [f6a8006f] 16/02 - docs(backlog): add WebOS hybrid approach for mini IDE
-|   [59f96683] 16/02 - docs(backlog): expand Task 6 to Claude Code wrapper research
-|   [1f6a84a7] 16/02 - docs(backlog): add difficulty-ordered research backlog and session artifacts
-|   [b374c746] 16/02 - docs(backlog): update difficulty-ordered research backlog
-|   [40940eb7] 16/02 - docs(cascade): add Claude Cascade v2.0 proposal and 10x analysis
 |   [b0a96434] 16/02 - docs: add comprehensive documentation and fix hallucinations
 |   [e8fc9372] 16/02 - docs: update CHANGELOG and core structure references
 |   [efdf5d8c] 17/02 - docs(commands): add /enhance command documentation to all CLAUDE.md files
@@ -125,15 +92,8 @@
 |   ------------------------------------------------------------------------
 |   [8ad5cab1] 17/02 - test(prompt-enhancer): add comprehensive tests for forceMode and edge cases
 |
-|   [~] CHORE (11)
+|   [~] CHORE (4)
 |   ------------------------------------------------------------------------
-|   [8ff4ffbf] 13/02 - chore: update changelog
-|   [40b2b2b8] 13/02 - chore: update changelog
-|   [699d9c30] 13/02 - chore: update changelog
-|   [d6b5046b] 13/02 - chore: update changelog
-|   [4d7a59df] 13/02 - chore(settings): add SubagentStart hook to template
-|   [f1efce60] 13/02 - chore(memory): remove legacy memory files
-|   [1eb8fcd6] 16/02 - chore: update changelog [auto-generated]\n\nCo-Authored-By: MAIS+ Framework <noreply@mais...
 |   [f8889d3e] 17/02 - chore(config): sync settings.template.json with local settings
 |   [fb5d8651] 19/02 - chore: update changelog and remove misplaced removal-log.json
 |   [9587098c] 19/02 - chore: update runtime data (cache, metrics, indexes)
@@ -157,6 +117,28 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Mon, Feb 16 - 13 commit(s)
+|       [*] NEW: 3
+|       [!] FIX: 1
+|       [~] CHORE: 1
+|       [?] REFACTOR: 1
+|       [#] DOCS: 7
+|
+|   [CAL] Sun, Feb 15 - 7 commit(s)
+|       [*] NEW: 5
+|       [?] REFACTOR: 1
+|       [#] DOCS: 1
+|
+|   [CAL] Sat, Feb 14 - 1 commit(s)
+|       [*] NEW: 1
+|
+|   [CAL] Fri, Feb 13 - 22 commit(s)
+|       [?] REFACTOR: 3
+|       [*] NEW: 9
+|       [!] FIX: 2
+|       [#] DOCS: 2
+|       [~] CHORE: 6
+|
 |   [CAL] Thu, Feb 12 - 19 commit(s)
 |       [=] OTHER: 12
 |       [*] NEW: 5
@@ -167,7 +149,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 174/1000
+|                                   Auto-generated from git log | Lines: 156/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

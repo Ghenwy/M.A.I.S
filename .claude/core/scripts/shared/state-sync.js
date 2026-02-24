@@ -11,8 +11,11 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson, writeJson, ensureDir } = require('./file-utils');
+const { getProjectRoot } = require('./project-root');
 
-const STATE_FILE = path.join('.claude', 'Framework', 'temp', 'state-sync.json');
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
+const STATE_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'state-sync.json');
 
 /**
  * Read all states from state file
@@ -126,6 +129,83 @@ function deleteState(command) {
 function listCommands() {
   const allStates = readAllStates();
   return Object.keys(allStates);
+}
+
+/**
+ * Sync state to checkpoint (F-012 fix)
+ * Persists current state to checkpoint after phase completion
+ * @param {string} pipelineId - Pipeline identifier
+ * @param {string} phase - Current phase (D0-D6)
+ * @param {Object} state - Current state object
+ * @returns {Object} Sync result
+ */
+function syncToCheckpoint(pipelineId, phase, state) {
+  // Register state
+  const commandState = registerState(`pipeline_${pipelineId}`, {
+    ...state,
+    phase: phase,
+    synced_at: new Date().toISOString()
+  });
+
+  // Also update phase-checkpoint
+  const checkpoint = {
+    pipeline_id: pipelineId,
+    phase: phase,
+    state: state,
+    synced_at: new Date().toISOString()
+  };
+
+  const checkpointDir = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team', pipelineId, 'checkpoints');
+  ensureDir(checkpointDir);
+
+  const checkpointPath = path.join(checkpointDir, `phase_${phase}_checkpoint.json`);
+  writeJson(checkpointPath, checkpoint);
+
+  return {
+    checkpoint_path: checkpointPath,
+    pipeline_id: pipelineId,
+    phase: phase
+  };
+}
+
+/**
+ * Restore from checkpoint (F-012 fix)
+ * Restores state from checkpoint file
+ * @param {string} pipelineId - Pipeline identifier
+ * @returns {Object|null} Restored state or null if checkpoint not found
+ */
+function restoreFromCheckpoint(pipelineId) {
+  // Try to find latest checkpoint
+  const checkpointDir = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team', pipelineId, 'checkpoints');
+
+  if (!fs.existsSync(checkpointDir)) {
+    return null;
+  }
+
+  // Find latest checkpoint
+  const files = fs.readdirSync(checkpointDir)
+    .filter(f => f.startsWith('phase_') && f.endsWith('_checkpoint.json'));
+  let latest = null;
+  let latestTime = 0;
+
+  for (const file of files) {
+    const filePath = path.join(checkpointDir, file);
+    try {
+      const stat = fs.statSync(filePath);
+      if (stat.mtimeMs > latestTime) {
+        latestTime = stat.mtimeMs;
+        latest = filePath;
+      }
+    } catch (e) {
+      // Ignore errors
+    }
+  }
+
+  if (!latest) {
+    return null;
+  }
+
+  return readJson(latest);
 }
 
 /**

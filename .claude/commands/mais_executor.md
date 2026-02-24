@@ -48,7 +48,15 @@ MANDATORY: UPDATE plan after EACH subphase (E9)
 
 ### Hard Rules (NON-NEGOTIABLE)
 ```
-MINIMUM_SUBPHASES: 35
+# F-002 FIX: DYNAMIC MINIMUM SUBPHASES
+MINIMUM_SUBPHASES: CALCULATED = MAX(plan.total_subphases * 0.80, 5)
+  # Examples: 50 subphases -> 40 minimum | 10 subphases -> 8 minimum | 5 subphases -> 5 minimum
+  # Scope-based defaults: PoC=5, MVP=15, MVP+=25, Production=35
+  IF scope == "PoC": MINIMUM_SUBPHASES = 5
+  IF scope == "MVP": MINIMUM_SUBPHASES = 15
+  IF scope == "MVP+": MINIMUM_SUBPHASES = 25
+  IF scope IN ["Production", "Enterprise"]: MINIMUM_SUBPHASES = MAX(plan.total_subphases * 0.80, 35)
+
 LOOP: WHILE completed < total CONTINUE | BREAK: ALL done OR USER_ABORT
 NO_ESCAPE: CANNOT exit without E7 | CANNOT skip without log+approval
 MANDATORY_WRITE: AFTER each subphase -> WRITE status/completed_at/completed_by/notes
@@ -73,7 +81,7 @@ MANDATORY_WRITE: AFTER each subphase -> WRITE status/completed_at/completed_by/n
 
 ### E0: Pre-Flight, Reentry & Agent Preview (Gem 9)
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_executor --memory --agents --templates implementation_plan.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_executor --memory --agents --templates plans/implementation_plan.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR EXEC-PREFLIGHT-FAILED
 
@@ -142,7 +150,7 @@ FIELDS:
  plan_path: path to implementation_plan*.json
  started: now() ISO8601
  status: RUNNING
- hard_rules: { minimum_subphases: 35, completed_count: 0, minimum_met: false, loop_iterations: 0 }
+ hard_rules: { minimum_subphases: CALCULATED_FROM_SCOPE, completed_count: 0, minimum_met: false, loop_iterations: 0 }
  execution_state: { current_phase, current_subphase, execution_order (FROM plan.dependency_graph.execution_order), completed/failed/skipped/blocked_subphases: [] }
  timing: { started_at: now(), eta_seconds: null, avg_subphase_seconds: null }
  checkpoints: { passed: [], failed: [], pending: [] }
@@ -220,6 +228,27 @@ CATCH: IF secondary_agent: RETRY with secondary ELSE RETURN FAILED
 # DoD VERIFY
 FOR item IN dod: IF NOT evidence_found: LOG missing
 RETURN: IF critical_done AND dod_verified > 0: SUCCESS ELSE FAILED
+
+# F-020 FIX: CSP/SECURITY FOR UI TASKS
+IF subphase_type IN [skeleton, core] AND stack IN [html, react, vue, angular]:
+  # CSP Header Requirements for Google Fonts (MAIS+ brand fonts)
+  CSP_TEMPLATE = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'"
+
+  # Check if HTML uses external fonts
+  IF file_contains("fonts.googleapis.com") OR file_contains("fonts.gstatic.com"):
+    ENSURE: CSP meta tag present with font-src https://fonts.gstatic.com
+    ENSURE: CSP meta tag present with style-src https://fonts.googleapis.com
+    IF CSP missing OR incorrect:
+      ADD: <meta http-equiv="Content-Security-Policy" content="{CSP_TEMPLATE}">
+
+# F-011 FIX: ES MODULES CORS VALIDATION
+IF file_contains('type="module"') OR file_contains("type='module'"):
+  # ES Modules require HTTP/HTTPS server, cannot run from file://
+  IF deployment_context == "file://" OR project_constraints CONTAINS "zero_server":
+    WARN: "ES Modules detected but file:// context will cause CORS errors"
+    SUGGEST: "Either: (1) Use local server (npx serve, python -m http.server), OR (2) Convert to classic scripts (no type=module)"
+    ADD_TO_RISKS: "CORS_ERROR_RISK: ES Modules require HTTP server"
+    DO NOT MARK: PASS if browser-based test needed and no server available
 ```
 
 ### E4: Snapshot (MANDATORY)

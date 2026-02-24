@@ -12,8 +12,11 @@
 const fs = require('fs');
 const path = require('path');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
+// Import shared utilities
+const { getProjectRoot } = require('../shared/project-root');
+
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 
 /**
  * Calculate fix rate percentage
@@ -320,11 +323,13 @@ Usage:
   node fix-metrics.js --calculate [options]
   node fix-metrics.js --check-gates --rates <json>
   node fix-metrics.js --report --fix-id <id> [options]
+  node fix-metrics.js --auto-reentry --fix-id <id> [options]  # F-022
 
 Commands:
   --calculate      Calculate metrics from counts
   --check-gates    Check quality gates against rates
   --report         Generate full metrics report
+  --auto-reentry   Prepare auto-reentry decision (F-022 fix)
 
 Options for --calculate:
   --severity-counts    JSON with {critical, high, medium, low}
@@ -336,6 +341,14 @@ Options for --report:
   --fix-id             Fix ID for report
   --output-path        Path to write report JSON
   --metrics-json       Pre-calculated metrics as JSON
+
+Options for --auto-reentry:
+  --fix-id             Fix ID (required)
+  --loops-completed    Number of loops completed (default: 0)
+  --max-loops          Maximum loops allowed (default: 5)
+  --coverage           Current coverage percentage (default: 0)
+  --target-coverage    Target coverage percentage (default: 80)
+  --fixes-remaining    JSON with remaining counts by severity
 
 Exit Codes:
   0 - Success

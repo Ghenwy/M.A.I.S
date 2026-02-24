@@ -24,8 +24,11 @@ const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+// Import shared utilities
+const { getProjectRoot } = require('../shared/project-root');
+
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 
 // Stack detection patterns
 const STACK_PATTERNS = {

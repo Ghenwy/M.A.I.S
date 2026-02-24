@@ -78,7 +78,7 @@ MANDATORY:
 
 ### F0: Pre-Fix & Load
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_fixer --memory --agents --templates fix_report.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_fixer --memory --agents --templates mais_fixer/fix_report.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR FIXER-PREFLIGHT-FAILED
 
@@ -267,7 +267,7 @@ MANUAL REENTRY (--reentry):
 
 | Code | Condition | Action |
 |------|-----------|--------|
-| FIXER-NO-INPUT | No analysis_report.json found | Run mais_analyst_debug first |
+| FIXER-NO-ANALYSIS | No analysis_report.json found | Run mais_analyst_debug first |
 | FIXER-INVALID-INPUT | analysis_report.json fails schema validation | Re-run analysis or check JSON |
 | FIXER-BACKUP-FAIL | Cannot create backup directory | Check permissions |
 | FIXER-BACKUP-EXISTS | Backup already exists | Move/delete or use --force-backup |

@@ -15,9 +15,10 @@ const path = require('path');
 // Import shared utilities
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 const { generateHash } = require('../shared/sequence-manager');
+const { getProjectRoot } = require('../shared/project-root');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_fixer/.sequence');
 
 /**

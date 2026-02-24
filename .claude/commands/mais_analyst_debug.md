@@ -62,7 +62,7 @@ MANDATORY:
 
 ### P0: Pre-Flight
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_analyst_debug --memory --agents --templates analysis_report.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_analyst_debug --memory --agents --templates mais_analyst_debug/analysis_report.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR ANALYST-PREFLIGHT-FAILED
 
@@ -140,6 +140,27 @@ LOOP IF --loops > 1: verify critical findings
 ALGORITHMIC: O(n²)+ in critical paths, nested loops, repeated expensive ops, missing memoization
 DATABASE: N+1 queries, missing indexes, unoptimized, fetching all
 FRONTEND: large bundles, missing split, unoptimized images, missing lazy, excessive re-renders
+
+# F-021 FIX: ES MODULES CORS DETECTION
+ES_MODULES_CORS:
+  # Detect ES Modules usage
+  FOR each HTML file:
+    IF file_contains('type="module"') OR file_contains("type='module'"):
+      # Check deployment context
+      IF deployment_context == "file://" OR project_constraints CONTAINS "zero_server":
+        ADD_FINDING:
+          category: "security"
+          severity: "high"
+          type: "ES_MODULES_CORS_ERROR"
+          message: "ES Modules require HTTP server, will fail with CORS error on file:// protocol"
+          location: { file, line }
+          suggestion: "Use local server (npx serve, python -m http.server) or convert to classic scripts"
+          confidence: 0.95
+      ELSE IF PRD exists:
+        # Cross-reference PRD risks
+        IF PRD.risks CONTAINS "file://" OR PRD.constraints CONTAINS "zero_server":
+          IMPORT_PRD_RISK as FINDING
+
 MEMORY: leaks, large objects retained, missing cleanup
 I/O: sync I/O in async, missing cache, redundant requests
 

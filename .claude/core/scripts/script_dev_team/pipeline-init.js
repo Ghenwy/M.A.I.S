@@ -16,8 +16,11 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+// Import shared utilities
+const { getProjectRoot } = require('../shared/project-root');
+
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team', '.sequence');
 const TEMPLATE_FILE = path.join(PROJECT_ROOT, '.claude', 'core', 'templates', 'pipeline', 'pipeline_context_template.json');
 const PIPELINE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team');

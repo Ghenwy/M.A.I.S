@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "executor_memory.json",
   "version": "1.0",
-  "sessions_analyzed": 47,
+  "sessions_analyzed": 53,
   "failure_patterns": [
     {
       "pattern_id": "FP-EXAMPLE-001",
@@ -475,10 +475,64 @@
       "errors_count": 0,
       "corrections_count": 0,
       "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T10:29:33.245Z",
+      "completed_at": "2026-02-24T10:29:33.247Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T11:29:39.313Z",
+      "completed_at": "2026-02-24T11:29:39.314Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T11:31:51.160Z",
+      "completed_at": "2026-02-24T11:31:51.161Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T13:47:58.865Z",
+      "completed_at": "2026-02-24T13:47:58.866Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T13:52:02.936Z",
+      "completed_at": "2026-02-24T13:52:02.937Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
+    },
+    {
+      "session_id": "TEST-AUTO-001",
+      "started_at": "2026-02-24T14:13:46.188Z",
+      "completed_at": "2026-02-24T14:13:46.189Z",
+      "status": "COMPLETED",
+      "errors_count": 0,
+      "corrections_count": 0,
+      "iterations": 1
     }
   ],
   "last_sync_to_mais_memory": "2026-02-21T03:09:18.529Z",
-  "sessions_since_sync": 3,
+  "sessions_since_sync": 9,
   "learning_stats": {
     "syncs_to_mais_memory": 22,
     "patterns_promoted": 0

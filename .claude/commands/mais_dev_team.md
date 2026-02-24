@@ -35,6 +35,7 @@ ABORT_ONLY: 3+ reintentos fallidos + todas las estrategias agotadas + ESCALATE s
 ```
 USER PROMPT: Natural language description of what to build
 OPTIONS: `--scope=PoC|MVP|MVP+|produccion|enterprise` `--resume` `--resume=PIPE-ID` `--list` `--new` `--skip_steps=prd,plan` `--max_iterations=5` `--max_retries=3` `--timeout=30`
+  `--plan_mode=traditional|atdd` (default: traditional) - F-007: Choose plan creator methodology
 ```
 
 ### Outputs
@@ -107,11 +108,38 @@ ON_LOOP:
 
 ---
 
+## Canonical Runtime Architecture (S-004 Fix)
+
+```
+ORCHESTRATOR MODEL:
+  CANONICAL: script_dev_team/*.js scripts are the authoritative orchestrators
+  HELPER:    phase-checkpoint.js is a STATE UTILITY, not an orchestrator
+
+EXECUTION AUTHORITY:
+  pipeline-init.js      -> D0 (Initialization)
+  pipeline-prd.js       -> D1 (PRD Generation)
+  pipeline-plan.js      -> D2 (Plan Creation)
+  pipeline-exec.js      -> D3-D5 (Execution Loop)
+  pipeline-analyst.js   -> D5 (Analysis)
+  pipeline-fixer.js     -> D5 (Fix Application)
+  pipeline-verify.js    -> D5.5 (Verification)
+  pipeline-finalize.js  -> D6 (Completion)
+
+STATE MANAGEMENT:
+  phase-checkpoint.js   -> Helper for checkpoint persistence (CALLED BY orchestrators)
+  pipeline-state.js     -> Atomic state reads/writes
+
+CLARITY: phase-checkpoint.js does NOT drive execution. It is called BY the pipeline
+scripts to persist state. The scripts in script_dev_team/ own the execution flow.
+```
+
+---
+
 ## Pipeline Protocol (D0-D9)
 
 ### D0: Pre-Flight & Context Init
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_dev_team --memory --agents --templates pipeline_context.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_dev_team --memory --agents --templates pipeline/pipeline_context.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR DEV-TEAM-PREFLIGHT-FAILED
 

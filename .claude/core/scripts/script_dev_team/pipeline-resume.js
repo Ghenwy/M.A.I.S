@@ -15,8 +15,11 @@
 const fs = require('fs');
 const path = require('path');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+// Import shared utilities
+const { getProjectRoot } = require('../shared/project-root');
+
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 const PIPELINE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team');
 
 // Step sequence for pipeline

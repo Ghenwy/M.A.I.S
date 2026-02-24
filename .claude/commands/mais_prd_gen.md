@@ -52,7 +52,7 @@ NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
 
 ### F0: Pre-Flight
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_prd_gen --memory --agents --templates spec_plan.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_prd_gen --memory --agents --templates specs/spec_plan.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR PRD-PREFLIGHT-FAILED
 
@@ -291,6 +291,24 @@ RISK CHECK:
   - HIGHLIGHT top 3 risks
   - ENSURE mitigation strategies
 
+# F-014 FIX: CONSTRAINT CHECK
+CONSTRAINT CHECK:
+  EXECUTE: node .claude/core/scripts/shared/constraint-validator.js --spec {output_path} --output json
+  SCRIPT OUTPUT: { valid, constraints_detected[], conflicts[], recommendation }
+
+  IF valid === false:
+    ERROR PRD-CONSTRAINT-CONFLICT
+    PRINT: "{RED}[CONFLICT]{RESET} Mutually exclusive constraints detected:"
+    FOR each conflict in conflicts:
+      PRINT: "  - {constraint1_name} vs {constraint2_name}"
+      PRINT: "    Reason: {reason}"
+      PRINT: "    Suggestion: {suggestion}"
+    HALT: Resolve conflicts before proceeding
+
+  IF constraints_detected.length > 0:
+    PRINT: "{CYAN}[INFO]{RESET} Constraints validated: {constraints_detected.join(', ')}"
+    PRINT: "  No conflicts found"
+
 CONFIDENCE CHECK:
   - VERIFY all assumptions documented
   - FLAG low-confidence areas
@@ -398,6 +416,7 @@ Full matrix: `.claude/core/templates/specs/stack-compatibility-matrix.json`
 | PRD-NAMING-CONFLICT | ID exists | Increment ID |
 | PRD-BRAINSTORM-FAIL | Skill unavailable | Continue without |
 | PRD-VALIDATION-FAIL | Quality check failed | WARN, list issues |
+| PRD-CONSTRAINT-CONFLICT | Mutually exclusive constraints | Resolve conflict, choose one | F-014 |
 | PRD-TEMPLATE-NONE | No matching template | Generate from scratch |
 
 ---

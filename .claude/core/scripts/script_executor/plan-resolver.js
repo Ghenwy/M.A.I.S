@@ -15,9 +15,10 @@ const path = require('path');
 // Import shared utilities
 const { resolveInput, validateJson, fileExists } = require('../shared/resolver-base');
 const { readJson } = require('../shared/file-utils');
+const { getProjectRoot } = require('../shared/project-root');
 
-// Project root detection
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
+// Project root detection (using centralized resolver)
+const PROJECT_ROOT = getProjectRoot();
 
 /**
  * Detect latest implementation plan from framework directories

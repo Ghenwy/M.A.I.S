@@ -93,7 +93,7 @@ IF validation FAILS:
 
 ### F0: Pre-Flight
 ```
-EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator --memory --agents --templates implementation_plan.json --output json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator --memory --agents --templates plans/implementation_plan.json --output json
 OUTPUT: { context, errors, warnings }
 IF errors.length > 0: ERROR PLAN-PREFLIGHT-FAILED
 
@@ -104,8 +104,24 @@ INPUT RESOLUTION:
     AUTO-DETECT via prd-detector script:
       EXECUTE: node .claude/core/scripts/script_plan_creator/prd-detector.js --output json
       SCRIPT OUTPUT: { found, path, project_id, scope, stack, source }
-      IF found === false: ERROR PLAN-NO-SOURCE
-      USE: path from script output
+
+      # F-015 FIX: MANDATORY ERROR IF NO PRD FOUND
+      IF found === false:
+        ERROR PLAN-NO-INPUT
+        MESSAGE: "No PRD spec found. Run /mais_prd_gen first or provide --prd-path"
+        HALT: Do not proceed, do not execute any analysis
+
+      # F-015 FIX: AUTO-CONFIRM DETECTED PRD
+      PRINT: "{CYAN}[DETECTED]{RESET} Found PRD: {path}"
+      PRINT: "  Project: {project_id} | Scope: {scope} | Stack: {stack}"
+      PRINT: "  Source: {source}"
+      PROMPT: "Use this PRD? [Y/n]"
+      IF user responds 'n' or 'N':
+        ERROR PLAN-USER-CANCEL
+        MESSAGE: "User cancelled. Provide explicit --prd-path to use different PRD"
+        HALT
+      ELSE:
+        USE: path from script output (default Y)
 
 EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec prd --path {resolved_path} --output json
 VALIDATE: valid === true
@@ -114,6 +130,18 @@ IF valid === false: ERROR PLAN-INVALID-SPEC {errors}
 EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {resolved_path} --output json
 VALIDATE: score >= 0.75
 IF score < 0.75: WARN "PRD may not be fully compatible with Plan Creator"
+
+# F-017 FIX: PHASE CHECKPOINT INITIALIZATION
+CHECKPOINT INIT:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --init --project-id {project_id} --context "plan_creator" --output json
+  SCRIPT OUTPUT: { success, checkpoint_path, status }
+
+REENTRY DETECTION:
+  IF --reentry flag OR checkpoint exists with status "in_progress":
+    EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --status --project-id {project_id} --output json
+    OUTPUT: { current_phase, completed_phases[], pending_phases[] }
+    PRINT: "{YELLOW}[REENTRY]{RESET} Resuming from phase: {current_phase}"
+    SKIP TO: {current_phase} phase (phases before already completed)
 ```
 
 ### F1: Complexity Analysis
@@ -130,6 +158,11 @@ SCRIPT OUTPUT provides:
   - plan_structure.adjustments (phase removals/modifications)
 
 USE script output as SOT - NO manual calculation
+
+# F-017: Checkpoint after F1
+CHECKPOINT SAVE:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --checkpoint --project-id {project_id} --phase F1 --status completed --output json
+  ON TOKEN LIMIT NEAR: Generate reentry command and HALT gracefully
 ```
 
 ### F2: CleanCode Rules Loading
@@ -147,6 +180,10 @@ RULES TO APPLY:
   - naming_conventions
   - patterns_required
   - forbidden_patterns
+
+# F-017: Checkpoint after F2
+CHECKPOINT SAVE:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --checkpoint --project-id {project_id} --phase F2 --status completed --output json
 ```
 
 ### F3: Phase & Subphase Definition
@@ -178,6 +215,11 @@ QA: unit test setup, integration tests, E2E, coverage, lint/format
 PRERELEASE: docs, env config, staging, release notes (if complexity >= 30)
 HARDENING: error handling, edge cases, perf, security, a11y (if complexity >= 25)
 FINALQA: full E2E validation, success criteria check, sign-off prep
+
+# F-017: Checkpoint after F3 (usually longest phase)
+CHECKPOINT SAVE:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --checkpoint --project-id {project_id} --phase F3 --status completed --output json
+  ON TOKEN LIMIT NEAR: Generate reentry command and HALT gracefully
 ```
 
 ### F4: Dependency Graph
@@ -197,6 +239,10 @@ IDENTIFY:
   - Parallel groups (can execute simultaneously)
 
 OUTPUT: execution_order, parallel_groups, critical_path
+
+# F-017: Checkpoint after F4
+CHECKPOINT SAVE:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --checkpoint --project-id {project_id} --phase F4 --status completed --output json
 ```
 
 ### F5: Agent Assignment
@@ -228,6 +274,10 @@ RULES:
   - If subphase touches 3+ domains -> orchestrator
   - Secondary used if primary unavailable or domain overlap
   - ALL agents must exist in agents.json
+
+# F-017: Checkpoint after F5
+CHECKPOINT SAVE:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --checkpoint --project-id {project_id} --phase F5 --status completed --output json
 ```
 
 ### F6: Plan Generation
@@ -243,6 +293,10 @@ VALIDATE before write:
 CREATE FILES:
   - .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json
   - .claude/Framework/commands/mais_plan_creator/{project_id}/.progress.json
+
+# F-017: Checkpoint after F6 (plan created, final phases remaining)
+CHECKPOINT SAVE:
+  EXECUTE: node .claude/core/scripts/shared/phase-checkpoint.js --checkpoint --project-id {project_id} --phase F6 --status completed --output json
 ```
 
 ### F7: Progress Tracking
@@ -296,6 +350,22 @@ OUTPUT:
 
     Output: .claude/Framework/commands/mais_plan_creator/{project_id}/
     ========================================
+
+# F-016 FIX: TOON OUTPUT FOR TOKEN SAVINGS (30-60% reduction)
+TOON GENERATION:
+  EXECUTE: node .claude/core/scripts/shared/toon-helper.js --stats {output_path}/implementation_plan.json
+  SCRIPT OUTPUT: { jsonExists: true, jsonSize: N, toonExists: false }
+
+  NOTE: toon-helper.js automatically creates .toon when writing via toonWrite()
+  For manual TOON generation or refresh:
+    - The implementation_plan.json is already written
+    - Future reads will prefer .toon if fresh (mtime >= .json)
+    - TOON provides 30-60% token savings for large plans
+
+  TOON USAGE IN OTHER COMMANDS:
+    - mais_executor: Uses TOON pattern in E0 preflight
+    - mais_analyst_debug: Uses TOON pattern for analysis reports
+    - All commands with TOON_PATTERN section benefit from .toon files
 
 MEMORY WRITE (MANDATORY):
   EXECUTE: node .claude/core/scripts/operativa/memory-bank-writer.js
@@ -368,4 +438,4 @@ MEMORY:
 ```
 
 ---
-*MAIS+ Framework - Plan Creator v1.2*
+*MAIS+ Framework - Plan Creator v1.3*
