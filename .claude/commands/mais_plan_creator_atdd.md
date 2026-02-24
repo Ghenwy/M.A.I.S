@@ -8,6 +8,7 @@ context: fork
 # MAIS+ Plan Creator ATDD v1.4
 
 Acceptance Test Driven Development approach to implementation planning. Tests before code, criteria before implementation, quality built-in from the start.
+> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
 
 ## IA-First Contract
 

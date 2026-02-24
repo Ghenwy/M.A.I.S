@@ -9,7 +9,7 @@ context: fork
 
 End-to-end autonomous development pipeline with **auto-correction loop**. Generates code, verifies build/tests, and iterates automatically until success or stagnation.
 
-<!-- Version changelog removed; keeping only latest version content. -->
+> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
 
 ---
 

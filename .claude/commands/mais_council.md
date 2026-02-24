@@ -9,6 +9,8 @@ allowed-tools: Task, Read, Write, Edit, Bash
 
 ## CRITICAL RULES
 
+> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
+
 ```
 FULL_EXECUTION_MANDATORY: C0+C1+C2+C3+C4+C5+C6 complete execution
 STOP_CONDITIONS (ONLY):

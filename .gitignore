@@ -44,3 +44,9 @@ debug_*
 .claude/Framework/commands/mais_dev_team/PIPE-TEST-*/
 .claude/Framework/commands/mais_dev_team/*/pipeline_context.json
 .claude/Framework/commands/mais_dev_team/.sequence
+
+# Framework runtime outputs (auto-generated reports, analysis, plans)
+.claude/Framework/architecture-analysis/
+.claude/Framework/docs/
+.claude/Framework/plans/
+.claude/Framework/reports/
