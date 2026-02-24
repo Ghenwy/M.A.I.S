@@ -77,6 +77,22 @@ Agents:           `.claude/agents/`
 - **Never multiply** variants of same module/script (e.g., `*-original`, `*-fixed`, `*-refactored`).
 - **If refactor**: single evolution line (the official file) + validation. If needed, use branch/commit, not duplicate files.
 
+## 5. Directory Creation Verification (MANDATORY)
+- **ALWAYS verify existing structure** before creating new directories or folders.
+- **NEVER create directories blindly** without searching the project for appropriate existing locations.
+- **MANDATORY steps before directory creation**:
+  1. Search project: `find . -type d -name "*keyword*"` or equivalent
+  2. Check canonical locations: `.claude/core/`, `.claude/Framework/`, `.claude/docs/`, etc.
+  3. Use established patterns: if documentation goes in `.claude/core/playBooks/`, do NOT create `/docs/` at root
+  4. Confirm with user if multiple valid locations exist
+- **Valid canonical locations in MAIS+ Framework**:
+  - Playbooks/guides: `.claude/core/playBooks/`
+  - Documentation: `.claude/docs/`, `.claude/Framework/docs/`
+  - Plans: `.claude/Framework/plans/`
+  - Temporary: `.claude/Framework/temp/`
+  - Reports: `.claude/Framework/reports/`
+- **FAILURE to verify** results in garbage accumulation and violates Root Garbage Prevention rule.
+
 ---
 
 # Spec Maintenance Rules
