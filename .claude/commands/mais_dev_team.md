@@ -53,6 +53,11 @@ ATOMIC_WRITES: temp file + rename for all state updates
 RETRY_LIMIT: max_retries per step (default: 3)
 NO_SKIP_CORE: CANNOT skip prd, plan, or exec steps
 MANDATORY_CONTEXT_UPDATE: AFTER each step -> UPDATE artifacts, context, steps, history
+FORK_PERSISTENCE_BRIDGE:
+  AFTER each forked command invocation (/mais_prd_gen, /mais_plan_creator, /mais_executor, /mais_analyst_debug, /mais_fixer):
+    EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-artifacts.js --apply-state-bridge --output json
+    IF output.success == false: ERROR PIPELINE-STATE-BRIDGE-FAILED
+    IF output.applied == false: CONTINUE (no pending manifest)
 
 # v2.0 MANDATORY SEQUENCE & RECOVERY
 MANDATORY_SEQUENCE: D0->D1->D2->D3->D4->D5->D5.5->D6 EXECUTE ALL in order, NO skip, WRITE state after EACH step
@@ -101,7 +106,7 @@ ON_LOOP:
 | `pipeline-verify.js` | D5.5 | **CRITICAL** - V0-V5 verify protocol (stack, build, test, lint) |
 | `pipeline-convergence.js` | D5.5 | Stagnation detection + rollback triggers |
 | `pipeline-resume.js` | D0, D8 | Resume point detection + orphan finding |
-| `pipeline-artifacts.js` | D1-D5 | Artifact path detection (prd, plan, analysis, fix) |
+| `pipeline-artifacts.js` | D1-D5 | Artifact path detection + state-bridge apply (`--apply-state-bridge`) |
 | `pipeline-finalize.js` | D6 | DoD check + summary generation |
 
 **Script Directory**: `.claude/core/scripts/script_dev_team/`
@@ -280,7 +285,7 @@ BEFORE:
 EXECUTE:
   PRINT: "{CYAN}[STEP 2/6]{RESET} Creating Implementation Plan..."
   VERIFY command_exists: /mais_plan_creator ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
-  INVOKE: /mais_plan_creator with artifacts.prd_path
+  INVOKE: /mais_plan_creator with artifacts.prd_path --plan_mode={options.plan_mode|traditional}
 
   # The agent executes plan creation
   # This creates: .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json

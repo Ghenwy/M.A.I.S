@@ -283,6 +283,18 @@ MEMORY WRITE (MANDATORY):
     ========================================
 ```
 
+### F8.5: Post-Generation Verification
+```
+EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec plan --path {output_path} --output json
+VALIDATE: valid === true
+IF valid === false: ERROR PLAN-ATDD-VALIDATION-FAILED
+
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path} --output json
+VALIDATE: score >= 0.75
+IF score < 0.75: WARN "Plan may not be fully compatible with executor"
+```
+
+
 ---
 
 ## Error Codes

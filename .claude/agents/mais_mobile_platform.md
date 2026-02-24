@@ -1,11 +1,10 @@
 ---
 name: mais_mobile_platform
 description: "Mobile Platform specialist for MAIS+ Framework. MOBILE-FIRST (70%): device matrices, touch UX, responsive layouts, mobile performance (3G/4G/offline), app store compliance, native/hybrid patterns. SUPPORTING (30%): UI components, code review, planning validation. IDEAL FOR: React Native, Flutter, PWA, responsive web, and hybrid mobile development. CAPABILITIES: device/viewport testing, touch target validation, offline resilience, app bundle optimization, store compliance (iOS/Android), mobile-first code review, and mobile project planning. Replaces maisMobile + maisUI + maisCodeReviewer + maisplaner."
-model: opus
+model: sonnet
 color: green
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-permissionMode: none
 skills: [senior-frontend, mais-frontend-design-patterns, mais-design-system-intelligence, mais-tailwind-complete, mais-playwright, mais-ops-reliability]
 ---
 

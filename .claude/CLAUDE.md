@@ -138,6 +138,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 3. **Root Garbage Prevention** - Use `.claude/Framework/temp/`
 4. **ASCII 7-bit** - No emojis in operational output
 5. **Evidence Required** - Attach command, cwd, output
+6. **Slash Priority** - Apply HR-001/HR-002/HR-003 from `.claude/rules/rules.md`
 
 ---
 

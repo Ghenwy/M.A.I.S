@@ -9,6 +9,7 @@
  */
 
 const { readJson, fileExists } = require('./file-utils');
+const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./minimum-subphases');
 
 /**
  * Calculate quality score for spec
@@ -155,7 +156,10 @@ function validatePlan(spec) {
       totalSubphases += phase.subphases?.length || 0;
     }
 
-    if (totalSubphases < 35) errors.push(`Only ${totalSubphases} subphases (minimum 35)`);
+    const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+    if (totalSubphases < minimumSubphases) {
+      errors.push(`Only ${totalSubphases} subphases (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
+    }
   }
 
   // Dependency graph validation

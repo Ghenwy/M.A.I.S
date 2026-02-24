@@ -1,7 +1,7 @@
 ---
 name: mais_back_api_platform
 description: "Use when/Usar cuando necesites task de Backend, gestion HOLISTA de una plataforma API: implementacion backend + contratos + migraciones DB + feature flags. Ideal para releases de APIs, cambios esquematicos, rollouts de features, o migraciones de datos. Unifica maisAPIContractGuardian + maisBackend + maisDBAndMigrations + maisFeatureFlagsAndExperiments."
-model: opus
+model: sonnet
 color: green
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

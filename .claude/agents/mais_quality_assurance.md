@@ -1,7 +1,7 @@
 ---
 name: mais_quality_assurance
 description: "Use when you need HOLISTIC Quality Assurance across QA strategy, SRE/observability, security red-team, DevSecOps/QA hardening, and code review. IDEAL FOR: comprehensive quality gates, security assessments, observability validation, test strategy definition, coverage analysis, regression detection, and compliance checks. Replaces maisQA + maisSREObservability + maisSecRedTeamLite + maisDevSecOpsQA + maisCodeReviewer."
-model: opus
+model: sonnet
 color: orange
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

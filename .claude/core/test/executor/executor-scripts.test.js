@@ -173,6 +173,62 @@ function testProgressInitStatus() {
   }
 }
 
+function testProgressInitDetect() {
+  info('Testing progress-init.js --detect');
+
+  const result = runScript('progress-init.js', '--detect --output json');
+  const data = parseJsonOutput(result.output);
+
+  if (!data) {
+    fail('progress-init --detect did not return parseable JSON');
+    failed++;
+    return;
+  }
+
+  if (data.success === true && data.found === true && data.plan_path) {
+    pass('progress-init --detect found implementation plan');
+    passed++;
+    return;
+  }
+
+  if (data.success === false && data.error === 'NO-PLAN-FOUND') {
+    pass('progress-init --detect correctly reports no plans');
+    passed++;
+    return;
+  }
+
+  fail(`progress-init --detect unexpected output: ${JSON.stringify(data)}`);
+  failed++;
+}
+
+function testProgressInitEnsure() {
+  info('Testing progress-init.js --ensure');
+
+  const result = runScript('progress-init.js', '--ensure --output json');
+  const data = parseJsonOutput(result.output);
+
+  if (!data) {
+    fail('progress-init --ensure did not return parseable JSON');
+    failed++;
+    return;
+  }
+
+  if (data.success === true) {
+    pass('progress-init --ensure succeeded');
+    passed++;
+    return;
+  }
+
+  if (data.success === false && data.error === 'NO-PLAN-FOUND') {
+    pass('progress-init --ensure correctly reports missing plan');
+    passed++;
+    return;
+  }
+
+  fail(`progress-init --ensure unexpected output: ${JSON.stringify(data)}`);
+  failed++;
+}
+
 function testProgressInitMissingPlanPath() {
   info('Testing progress-init.js --init without plan-path');
 
@@ -407,6 +463,8 @@ testPlanResolverValidate();
 console.log('\n--- progress-init.js Tests ---');
 testProgressInitHelp();
 testProgressInitStatus();
+testProgressInitDetect();
+testProgressInitEnsure();
 testProgressInitMissingPlanPath();
 
 // snapshot-creator.js tests

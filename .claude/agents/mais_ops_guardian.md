@@ -1,7 +1,7 @@
 ---
 name: mais_ops_guardian
 description: "Use when/Usar cuando necesites un analisis HOLISTA de calidad operativa que combine SRE/observabilidad + documentacion + integridad de contratos API. Ideal para releases criticos, auditorias de servicios, migraciones de API, handoffs complejos, o cuando necesites verificar que tu sistema es production-ready desde multiples dimensiones simultaneamente."
-model: opus
+model: sonnet
 color: red
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

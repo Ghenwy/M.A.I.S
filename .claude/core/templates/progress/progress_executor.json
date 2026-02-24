@@ -39,8 +39,8 @@
       "properties": {
         "minimum_subphases": {
           "type": "integer",
-          "const": 35,
-          "description": "Hard minimum - cannot complete without 35+ subphases"
+          "minimum": 0,
+          "description": "Runtime-calculated minimum: max(ceil(total_subphases * 0.80), 5), capped at total_subphases"
         },
         "completed_count": {
           "type": "integer",
@@ -50,7 +50,7 @@
         "minimum_met": {
           "type": "boolean",
           "default": false,
-          "description": "True when completed_count >= 35"
+          "description": "True when completed_count >= minimum_subphases"
         },
         "loop_iterations": {
           "type": "integer",

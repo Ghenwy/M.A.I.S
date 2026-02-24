@@ -145,7 +145,20 @@ IF MCP tool NOT available:
 
 # Slash Command Rules
 
-## 1. HR-002: Skill Tool Mandatory Invocation
+## 1. HR-001: Command Recognition Priority
+```
+IF user_input contains slash command token:
+  PRIORITY_1: Treat input as command invocation, not free-form chat
+  PRIORITY_2: Parse command + args exactly as written
+  PRIORITY_3: Route to matching skill/command contract immediately
+
+FORBIDDEN:
+  - Rewriting slash command into generic assistant narrative
+  - Dropping flags/args without explicit reason
+  - Ignoring slash command when command exists in inventory
+```
+
+## 2. HR-002: Skill Tool Mandatory Invocation
 ```
 IF slash command detected:
   MANDATORY: Call Skill tool with correct parameters
@@ -160,7 +173,7 @@ EXAMPLE:
     "I'll help you create a PRD for a button..."
 ```
 
-## 2. HR-003: No Simulation of Commands
+## 3. HR-003: No Simulation of Commands
 ```
 NEVER simulate command execution output.
 IF skill invocation fails:

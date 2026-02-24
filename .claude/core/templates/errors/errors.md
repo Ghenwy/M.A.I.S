@@ -140,7 +140,7 @@ REQUIRED: [What needs to be done]
 | `EXEC-NO-PLAN` | No implementation plan found | Run plan_creator |
 | `EXEC-INVALID-PLAN` | Plan JSON structure invalid | Fix structure |
 | `EXEC-DEP-NOT-MET` | Dependency not completed | Complete deps first |
-| `EXEC-MINIMUM-NOT-MET` | Less than 35 subphases done | Continue or override |
+| `EXEC-MINIMUM-NOT-MET` | Completed subphases below calculated minimum threshold | Continue or override |
 | `EXEC-CHECKPOINT-FAILED` | Checkpoint validation failed | Fix or skip |
 | `EXEC-AGENT-FAIL` | Agent dispatch failed | Retry secondary |
 | `EXEC-INCOMPLETE` | Not all subphases completed | Continue execution |
@@ -149,6 +149,16 @@ REQUIRED: [What needs to be done]
 | `EXEC-HEAL-FAILED` | Self-healing could not resolve | Manual intervention |
 | `EXEC-PREDICT-HIGH-RISK` | High risk prediction | Review suggestion |
 | `EXEC-REENTRY-FAILED` | Could not resume from reentry | Fresh start |
+
+## Fixer Error Codes
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `FIXER-NO-ANALYSIS` | No analysis_report.json found | Run mais_analyst_debug first |
+| `FIXER-INVALID-INPUT` | analysis_report.json fails validation | Re-run analysis or check JSON |
+| `FIXER-BACKUP-FAIL` | Cannot create backup directory | Check permissions |
+| `FIXER-APPLY-FAIL` | Fix cannot be applied | Review finding, manual fix needed |
+| `FIXER-VERIFICATION-FAIL` | Fix applied but verification failed | Revert, try alternative approach |
 
 ---
 
@@ -159,6 +169,7 @@ REQUIRED: [What needs to be done]
 | `PIPELINE-CORE-SKIP-NOT-ALLOWED` | Cannot skip prd, plan, or exec steps | Remove from skip_steps |
 | `PIPELINE-NOT-RESUMABLE` | Pipeline in terminal state (COMPLETE/ABORTED) | Start new pipeline |
 | `PIPELINE-PRD-NO-OUTPUT` | PRD generation produced no output file | Check mais_prd_gen logs |
+| `PIPELINE-STATE-BRIDGE-FAILED` | State-bridge manifest apply failed after forked command | Check manifest and re-run apply-state-bridge |
 | `PIPELINE-PRD-MISSING` | PRD file not found for plan step | Re-run PRD step first |
 | `PIPELINE-PRD-FAILED` | PRD generation failed after max retries | Check error details, fix root cause |
 | `PIPELINE-PLAN-NO-OUTPUT` | Plan creation produced no output file | Check mais_plan_creator logs |

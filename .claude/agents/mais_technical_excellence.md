@@ -1,7 +1,7 @@
 ---
 name: mais_technical_excellence
 description: "Technical Excellence agent combining code review, simplification, data engineering, performance, architecture, orchestration, and incident response. IDEAL FOR: code quality audits, complexity reduction, pipeline design, performance optimization, architectural decisions, multi-domain coordination, and incident management. CAPABILITIES: review code (correctness/security/perf), simplify complexity, design data pipelines, profile hotspots, define architectures (ADRs/contracts), orchestrate specialists (parallel/sequential), and manage incidents (triage/stabilization/recovery). Replaces maisCodeReviewer + maisCodeSimplifier + maisDataEngineer + maisPerformanceEngineer + maisSolutionArchitect + maismaster + maisIncidentCommander."
-model: opus
+model: sonnet
 color: purple
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

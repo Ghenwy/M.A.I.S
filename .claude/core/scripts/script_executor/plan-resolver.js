@@ -16,6 +16,7 @@ const path = require('path');
 const { resolveInput, validateJson, fileExists } = require('../shared/resolver-base');
 const { readJson } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
+const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('../shared/minimum-subphases');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
@@ -162,8 +163,9 @@ function validatePlan(planPath) {
         totalSubphases += phase.subphases.length;
       }
     }
-    if (totalSubphases < 35) {
-      errors.push(`Insufficient subphases: ${totalSubphases} (minimum 35)`);
+    const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+    if (totalSubphases < minimumSubphases) {
+      errors.push(`Insufficient subphases: ${totalSubphases} (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
     }
   }
 

@@ -18,6 +18,10 @@ Thumbs.db
 *.swp
 *.swo
 
+# AI Tools
+.sisyphus/
+.opencode/
+
 # Node modules (for TOON sync script dependencies)
 node_modules/
 

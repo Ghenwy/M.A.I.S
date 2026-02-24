@@ -51,11 +51,8 @@ MANDATORY: UPDATE plan after EACH subphase (E9)
 # F-002 FIX: DYNAMIC MINIMUM SUBPHASES
 MINIMUM_SUBPHASES: CALCULATED = MAX(plan.total_subphases * 0.80, 5)
   # Examples: 50 subphases -> 40 minimum | 10 subphases -> 8 minimum | 5 subphases -> 5 minimum
-  # Scope-based defaults: PoC=5, MVP=15, MVP+=25, Production=35
-  IF scope == "PoC": MINIMUM_SUBPHASES = 5
-  IF scope == "MVP": MINIMUM_SUBPHASES = 15
-  IF scope == "MVP+": MINIMUM_SUBPHASES = 25
-  IF scope IN ["Production", "Enterprise"]: MINIMUM_SUBPHASES = MAX(plan.total_subphases * 0.80, 35)
+  # Avoid impossible thresholds for very small plans:
+  IF MINIMUM_SUBPHASES > plan.total_subphases: MINIMUM_SUBPHASES = plan.total_subphases
 
 LOOP: WHILE completed < total CONTINUE | BREAK: ALL done OR USER_ABORT
 NO_ESCAPE: CANNOT exit without E7 | CANNOT skip without log+approval
@@ -197,7 +194,7 @@ MAIN_LOOP:
           ELSE: ADD failed, LOG error, CONTINUE
         BLOCKED: SET status=BLOCKED, CALL E6, BREAK
 
-    IF completed_count >= 35: minimum_met = true
+    IF completed_count >= MINIMUM_SUBPHASES: minimum_met = true
     IF completed_count >= total: status=COMPLETED, BREAK
     IF user_abort: status=ABORTED, BREAK
 
@@ -314,7 +311,7 @@ PROMPT: WAIT|RETRY|SKIP|ABORT
 ```
 1. SUBPHASES: IF any NOT IN [COMPLETED,SKIPPED]: ERROR EXEC-INCOMPLETE
 2. CHECKPOINTS: IF any NOT passed: ERROR EXEC-CHECKPOINT-FAILED
-3. MINIMUM: IF completed < 35 AND NOT override: ERROR EXEC-MINIMUM-NOT-MET
+3. MINIMUM: IF completed < MINIMUM_SUBPHASES AND NOT override: ERROR EXEC-MINIMUM-NOT-MET
 4. PLAN_INTEGRITY: IF any missing fields: ERROR EXEC-PLAN-INCOMPLETE
 5. ATDD: IF tests RED: WARNING | IF acceptance NOT VALIDATED: WARNING
 
@@ -435,7 +432,7 @@ SEE: `templates/executor/error_codes.md`
 - [ ] `.claude/Framework/commands/mais_executor/executor_memory.json` actualizado al final de sesión
 
 ### Minimum Threshold
-- [ ] `completed_count >= 35` antes de permitir COMPLETED
+- [ ] `completed_count >= minimum_subphases` antes de permitir COMPLETED
 - [ ] `minimum_met = true` verificado en E7
 - [ ] Si override: `user_override = true` documentado
 
@@ -457,7 +454,7 @@ SEE: `templates/executor/error_codes.md`
 ```bash
 jq '.status' .claude/Framework/commands/mais_executor/progress_executor.json                    # debe ser COMPLETED
 jq '.hard_rules.minimum_met' .claude/Framework/commands/mais_executor/progress_executor.json    # debe ser true
-jq '.execution_state.completed_subphases | length' .claude/Framework/commands/mais_executor/progress_executor.json  # >= 35
+jq '.execution_state.completed_subphases | length' .claude/Framework/commands/mais_executor/progress_executor.json  # >= .hard_rules.minimum_subphases
 jq '.failure_patterns | length' .claude/Framework/commands/mais_executor/executor_memory.json   # actualizado
 jq '.plan_writes | length' .claude/Framework/commands/mais_executor/progress_executor.json      # debe ser >= subphases
 ls .claude/Framework/commands/mais_executor/snapshots/*/                                       # debe tener N archivos

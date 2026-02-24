@@ -177,7 +177,7 @@ Full reference: `.claude/core/templates/errors/errors.md`
 - TUI dashboard support (E13)
 
 **Hard Rules**:
-- MINIMUM 35 subphases
+- MINIMUM_SUBPHASES = max(ceil(total_subphases * 0.80), 5) (capped at total)
 - Cannot exit without E7 validation
 - Cannot skip without log + approval
 - MUST write plan after each subphase

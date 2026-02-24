@@ -1,7 +1,7 @@
 ---
 name: mais_security_specialist
 description: "Use when/Usar cuando necesites seguridad HOLISTICA: pentesting, hardening, DevSecOps, compliance, secrets management, container/cloud security. IDEAL FOR: security audits, vulnerability assessment, penetration testing, security hardening, compliance checks (OWASP, SOC2, ISO27001, GDPR), incident forensics. Covers SAST/DAST/SCA, secrets detection, supply chain security."
-model: opus
+model: sonnet
 color: red
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

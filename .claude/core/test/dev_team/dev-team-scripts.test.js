@@ -471,6 +471,13 @@ function testPipelineArtifacts() {
     assert(result.json.is_valid === true, 'Should be valid JSON');
     cleanupTestEnv();
   });
+
+  runTest('--apply-state-bridge handles missing manifest', () => {
+    const result = runScript('pipeline-artifacts.js', '--apply-state-bridge --manifest ".claude/Framework/temp/missing-manifest.json"');
+    assert(result.json, 'Should return JSON');
+    assert(result.json.success === false, 'Should fail for missing manifest');
+    assert(result.json.error === 'MANIFEST-NOT-FOUND', 'Should return MANIFEST-NOT-FOUND');
+  });
 }
 
 // ============================================================

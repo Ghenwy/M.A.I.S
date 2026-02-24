@@ -1,7 +1,7 @@
 ---
 name: mais_ui_ux_visual
 description: "Use this agent for UI/UX design, Design System validation, WCAG 2.1 AA accessibility audits, and i18n/L10n preparation. Use this agent by invoking it with project_slug, scope_slug, flows_p0, and locales to execute the F0-F8 protocol that generates 4 YAML reports (UI, Design System, A11y, i18n) plus evidence.json. This agent is the definitive fusion of UI contracts, Design System enforcement, A11y compliance, and localization readiness into one production-ready agent with integrated Memory-bank."
-model: opus
+model: sonnet
 color: cyan
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch

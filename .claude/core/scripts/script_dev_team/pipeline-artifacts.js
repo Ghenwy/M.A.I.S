@@ -19,6 +19,7 @@ const path = require('path');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
+const { executeManifest, executeLatestManifest } = require('../shared/state-bridge');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
@@ -44,6 +45,8 @@ function parseArgs() {
     statePath: null,
     artifactPath: null,
     artifactType: null,
+    manifestPath: null,
+    manifestDir: null,
     output: 'json'
   };
 
@@ -68,6 +71,9 @@ function parseArgs() {
       case '--validate-artifact':
         result.command = 'validate-artifact';
         break;
+      case '--apply-state-bridge':
+        result.command = 'apply-state-bridge';
+        break;
       case '--project-id':
         result.projectId = args[++i];
         break;
@@ -85,6 +91,12 @@ function parseArgs() {
         break;
       case '--type':
         result.artifactType = args[++i];
+        break;
+      case '--manifest':
+        result.manifestPath = args[++i];
+        break;
+      case '--manifest-dir':
+        result.manifestDir = args[++i];
         break;
       case '--output':
         result.output = args[++i];
@@ -113,6 +125,7 @@ Usage:
   node pipeline-artifacts.js --detect-fix --fix-id <id>
   node pipeline-artifacts.js --detect-all --state-path <path>
   node pipeline-artifacts.js --validate-artifact --path <path> --type <type>
+  node pipeline-artifacts.js --apply-state-bridge [--manifest <path>]
 
 Commands:
   --detect-prd         Find PRD artifact by project ID
@@ -121,6 +134,7 @@ Commands:
   --detect-fix         Find Fix artifact by fix ID
   --detect-all         Find all artifacts from state file
   --validate-artifact  Validate artifact exists and is valid
+  --apply-state-bridge Execute pending state-bridge manifest (F-012)
 
 Options:
   --project-id         Project identifier (e.g., api-taskmgr-0001)
@@ -129,6 +143,8 @@ Options:
   --state-path         Path to pipeline_context.json
   --path               Artifact path to validate
   --type               Artifact type (prd, plan, analysis, fix)
+  --manifest           Explicit path to state-bridge manifest
+  --manifest-dir       Directory for auto manifest detection
   --output json        Output as JSON (default)
   --help, -h           Show this help
 
@@ -574,6 +590,69 @@ function validateArtifact(artifactPath, artifactType) {
 }
 
 /**
+ * Execute state-bridge manifest to persist forked file operations (F-012).
+ * If --manifest is omitted, auto-detect latest manifest in default/custom directory.
+ */
+function applyStateBridge(manifestPath, manifestDir) {
+  let result;
+
+  if (manifestPath) {
+    const fullManifestPath = resolvePath(manifestPath);
+    if (!fs.existsSync(fullManifestPath)) {
+      return {
+        success: false,
+        error: 'MANIFEST-NOT-FOUND',
+        message: `Manifest not found: ${manifestPath}`
+      };
+    }
+    result = executeManifest(fullManifestPath);
+  } else {
+    const options = {};
+    if (manifestDir) {
+      options.manifestDir = resolvePath(manifestDir);
+    }
+    result = executeLatestManifest(options);
+
+    if (result.success === false && result.error === 'MANIFEST-NOT-FOUND') {
+      return {
+        success: true,
+        applied: false,
+        message: result.message || 'No pending state-bridge manifest found',
+        manifest_dir: result.manifest_dir || options.manifestDir || null
+      };
+    }
+  }
+
+  if (result.error) {
+    return {
+      success: false,
+      error: 'STATE-BRIDGE-FAILED',
+      message: result.error,
+      details: result
+    };
+  }
+
+  if ((result.failed || 0) > 0) {
+    return {
+      success: false,
+      error: 'STATE-BRIDGE-PARTIAL',
+      message: `${result.failed} operation(s) failed`,
+      details: result
+    };
+  }
+
+  return {
+    success: true,
+    applied: true,
+    successful: result.successful || 0,
+    failed: result.failed || 0,
+    total_operations: result.totalOperations || 0,
+    manifest: result.manifest_path || result.manifest || manifestPath || null,
+    manifest_dir: result.manifest_dir || (manifestDir ? resolvePath(manifestDir) : null)
+  };
+}
+
+/**
  * Main execution
  */
 function main() {
@@ -620,11 +699,15 @@ function main() {
         output = validateArtifact(args.artifactPath, args.artifactType);
         break;
 
+      case 'apply-state-bridge':
+        output = applyStateBridge(args.manifestPath, args.manifestDir);
+        break;
+
       default:
         output = {
           success: false,
           error: 'INVALID-COMMAND',
-          message: 'Command required: --detect-prd, --detect-plan, --detect-analysis, --detect-fix, --detect-all, or --validate-artifact'
+          message: 'Command required: --detect-prd, --detect-plan, --detect-analysis, --detect-fix, --detect-all, --validate-artifact, or --apply-state-bridge'
         };
     }
 

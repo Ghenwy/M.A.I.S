@@ -9,6 +9,7 @@
  */
 
 const { readJson, fileExists } = require('./file-utils');
+const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./minimum-subphases');
 
 /**
  * Calculate compatibility score between source and target
@@ -64,7 +65,8 @@ function calculateCompatibilityScore(source, target, data) {
         totalSubphases += (phase.subphases || []).length;
       }
 
-      if (totalSubphases >= 35) score += 20; // Minimum subphases
+      const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+      if (totalSubphases >= minimumSubphases) score += 20; // Dynamic minimum threshold
     }
 
     // Dependency Graph (30 points)
@@ -204,7 +206,10 @@ function validatePlanToExecutor(planPath) {
       totalSubphases += (phase.subphases || []).length;
     }
 
-    if (totalSubphases < 35) errors.push(`Only ${totalSubphases} subphases (minimum 35)`);
+    const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+    if (totalSubphases < minimumSubphases) {
+      errors.push(`Only ${totalSubphases} subphases (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
+    }
   }
 
   // Dependency graph validation

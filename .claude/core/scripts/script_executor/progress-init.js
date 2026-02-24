@@ -15,6 +15,7 @@ const crypto = require('crypto');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
+const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('../shared/minimum-subphases');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
@@ -166,6 +167,7 @@ function initProgress(options) {
 
   // Extract execution order
   const executionOrder = extractExecutionOrder(plan);
+  const minimumSubphases = calculateMinimumSubphases(executionOrder.length);
 
   // Extract checkpoints
   const checkpoints = extractCheckpoints(plan);
@@ -179,9 +181,11 @@ function initProgress(options) {
     started: now,
     status: 'INITIALIZING',
     hard_rules: {
-      minimum_subphases: 35,
+      minimum_subphases: minimumSubphases,
       completed_count: 0,
       minimum_met: false,
+      minimum_rule: getMinimumSubphasesRuleText(),
+      minimum_basis_total_subphases: executionOrder.length,
       loop_iterations: 0,
       user_override: false
     },
@@ -393,11 +397,16 @@ MAIS+ Progress Init - Initialize progress_executor.json
 Usage:
   node progress-init.js --init --plan-path <path>
   node progress-init.js --status
+  node progress-init.js --detect
+  node progress-init.js --ensure
   node progress-init.js --init --plan-path <path> --force
 
 Commands:
   --init          Initialize new progress file
   --status        Get current progress status
+  --detect        Auto-detect latest implementation plan
+  --ensure        Ensure progress exists (auto-detect and init if missing)
+  --auto          Alias for --ensure
 
 Options:
   --plan-path     Path to implementation plan (required for --init)
@@ -473,6 +482,21 @@ if (require.main === module) {
       result = getProgressStatus();
       break;
 
+    case 'detect': {
+      result = autoDetectPlan();
+      if (result.found) {
+        result.success = true;
+      } else {
+        result.success = false;
+        result.error = 'NO-PLAN-FOUND';
+      }
+      break;
+    }
+
+    case 'ensure':
+      result = ensureProgressInitialized({ force: args.force });
+      break;
+
     case 'init':
       if (!args.planPath) {
         result = { success: false, error: 'MISSING_PLAN_PATH', message: '--plan-path required for init' };
@@ -511,7 +535,10 @@ if (require.main === module) {
 module.exports = {
   initProgress,
   getProgressStatus,
+  autoDetectPlan,
+  ensureProgressInitialized,
   generateExecutorId,
   extractExecutionOrder,
-  extractCheckpoints
+  extractCheckpoints,
+  calculateMinimumSubphases
 };

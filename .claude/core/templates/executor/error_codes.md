@@ -7,7 +7,7 @@
 | EXEC-NO-PLAN | No implementation plan found | Run plan_creator |
 | EXEC-INVALID-PLAN | Plan JSON structure invalid | Fix structure |
 | EXEC-DEP-NOT-MET | Dependency not completed | Complete deps first |
-| EXEC-MINIMUM-NOT-MET | Less than 35 subphases done | Continue or override |
+| EXEC-MINIMUM-NOT-MET | Completed subphases below calculated minimum threshold | Continue or override |
 | EXEC-CHECKPOINT-FAILED | Checkpoint validation failed | Fix or skip |
 | EXEC-AGENT-FAIL | Agent dispatch failed | Retry secondary |
 | EXEC-INCOMPLETE | Not all subphases completed | Continue execution |

@@ -10,6 +10,7 @@
  *   node state-bridge.js <manifest.json>
  *   node state-bridge.js --check <manifest.json>
  *   node state-bridge.js --dry-run <manifest.json>
+ *   node state-bridge.js --auto [--manifest-dir <dir>]
  *
  * Manifest format:
  * {
@@ -28,8 +29,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getProjectRoot } = require('./project-root');
 
-const PROJECT_ROOT = process.cwd();
+const PROJECT_ROOT = getProjectRoot();
+const DEFAULT_MANIFEST_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'state-bridge');
 
 /**
  * Validate manifest structure
@@ -224,6 +227,92 @@ function executeManifest(manifestPath, options = {}) {
 }
 
 /**
+ * Recursively collect manifest files from directory.
+ */
+function collectManifestFiles(dir, results = []) {
+    if (!fs.existsSync(dir)) {
+        return results;
+    }
+
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+        const entryPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            collectManifestFiles(entryPath, results);
+            continue;
+        }
+        if (entry.isFile() && entry.name.endsWith('.json')) {
+            results.push(entryPath);
+        }
+    }
+
+    return results;
+}
+
+/**
+ * Find latest manifest from known directory.
+ */
+function findLatestManifest(manifestDir = DEFAULT_MANIFEST_DIR) {
+    const resolvedDir = path.isAbsolute(manifestDir)
+        ? manifestDir
+        : path.join(PROJECT_ROOT, manifestDir);
+
+    if (!fs.existsSync(resolvedDir)) {
+        return {
+            found: false,
+            message: `Manifest directory not found: ${manifestDir}`,
+            manifest_dir: resolvedDir
+        };
+    }
+
+    const files = collectManifestFiles(resolvedDir);
+    if (files.length === 0) {
+        return {
+            found: false,
+            message: 'No manifest files found',
+            manifest_dir: resolvedDir
+        };
+    }
+
+    const latest = files
+        .map(file => ({ file, mtime: fs.statSync(file).mtimeMs }))
+        .sort((a, b) => b.mtime - a.mtime)[0];
+
+    return {
+        found: true,
+        manifest_path: latest.file,
+        manifest_dir: resolvedDir,
+        mtime: new Date(latest.mtime).toISOString()
+    };
+}
+
+/**
+ * Execute latest available manifest.
+ */
+function executeLatestManifest(options = {}) {
+    const { dryRun = false, checkOnly = false, manifestDir = DEFAULT_MANIFEST_DIR } = options;
+
+    const detection = findLatestManifest(manifestDir);
+    if (!detection.found) {
+        return {
+            success: false,
+            error: 'MANIFEST-NOT-FOUND',
+            message: detection.message,
+            manifest_dir: detection.manifest_dir
+        };
+    }
+
+    const execution = executeManifest(detection.manifest_path, { dryRun, checkOnly });
+    return {
+        ...execution,
+        success: !execution.error && (execution.failed || 0) === 0,
+        auto_mode: true,
+        manifest_path: detection.manifest_path,
+        manifest_dir: detection.manifest_dir
+    };
+}
+
+/**
  * Generate a manifest template for subagents
  */
 function generateTemplate() {
@@ -268,6 +357,8 @@ Usage:
   node state-bridge.js <manifest.json>       Execute all operations
   node state-bridge.js --check <manifest>    Validate manifest only
   node state-bridge.js --dry-run <manifest>  Show what would be done
+  node state-bridge.js --auto                Execute latest manifest in default temp dir
+  node state-bridge.js --auto --manifest-dir <dir>
   node state-bridge.js --template            Generate manifest template
 
 This script bridges the gap between forked execution (Skill tool) and
@@ -290,15 +381,31 @@ Exit codes:
     // Parse options
     const dryRun = args.includes('--dry-run');
     const checkOnly = args.includes('--check');
-    const manifestPath = args.find(a => !a.startsWith('--'));
+    const autoMode = args.includes('--auto');
 
-    if (!manifestPath) {
+    let manifestDir = DEFAULT_MANIFEST_DIR;
+    let manifestPath = null;
+
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (arg === '--manifest-dir') {
+            manifestDir = args[++i] || manifestDir;
+            continue;
+        }
+        if (!arg.startsWith('--') && !manifestPath) {
+            manifestPath = arg;
+        }
+    }
+
+    if (!autoMode && !manifestPath) {
         console.error('Error: No manifest path specified');
         process.exit(2);
     }
 
     // Execute
-    const results = executeManifest(manifestPath, { dryRun, checkOnly });
+    const results = autoMode
+        ? executeLatestManifest({ dryRun, checkOnly, manifestDir })
+        : executeManifest(manifestPath, { dryRun, checkOnly });
 
     // Output
     console.log(JSON.stringify(results, null, 2));
@@ -323,5 +430,8 @@ module.exports = {
     validateManifest,
     executeOperation,
     executeManifest,
+    collectManifestFiles,
+    findLatestManifest,
+    executeLatestManifest,
     generateTemplate
 };
