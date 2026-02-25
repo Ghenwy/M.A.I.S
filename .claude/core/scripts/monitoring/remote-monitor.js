@@ -2,32 +2,46 @@
 
 /**
  * MAIS+ Remote Server Monitor
- * Monitores develop2 server: CPU, RAM, Disk, Network
+ * Monitors develop2 server: CPU, RAM, Disk, Swap, Load
+ *
+ * @module monitoring/remote-monitor
+ * @version 2.0.0
  *
  * Usage:
- *   node remote-monitor.js              # One-time report
- *   node remote-monitor.js --watch 5    # Watch mode (5s interval)
+ *   node remote-monitor.js              # Watch mode (default)
+ *   node remote-monitor.js --watch 5    # Custom interval
+ *   node remote-monitor.js --once       # Single report
+ *   node remote-monitor.js --html       # HTML dashboard
  *   node remote-monitor.js --json       # JSON output
- *   node remote-monitor.js --html       # HTML report with charts
+ *
+ * @requires settings.local.json - Configuration and credentials
  */
 
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
-// Configuración
+// Load configuration from settings.local.json
+const { readJson, writeJson, fileExists } = require('../shared/file-utils');
+
+// Find project root by going up from __dirname
+const projectRoot = path.resolve(__dirname, '../../../../');
+const settingsPath = path.join(projectRoot, '.claude/settings.local.json');
+const settings = readJson(settingsPath);
+
+// Configuración from settings
 const CONFIG = {
   remote: {
-    host: '217.13.126.156',
-    port: '8122',
-    user: 'eco-user'
+    host: settings.secrets.develop2_monitoring.ssh_host.value,
+    port: settings.secrets.develop2_monitoring.ssh_port.value,
+    user: settings.secrets.develop2_monitoring.ssh_user.value
   },
-  sshKey: '~/.ssh/id_ed25519',
-  thresholds: {
-    cpu: 80,      // Alert if CPU > 80%
-    memory: 85,   // Alert if Memory > 85%
-    disk: 90      // Alert if Disk > 90%
-  }
+  sshKey: path.join(os.homedir(), '.ssh', settings.secrets.develop2_monitoring.ssh_key_filename.value),
+  thresholds: settings.monitoring.thresholds,
+  watchInterval: settings.monitoring.watch_interval,
+  sshTimeout: settings.monitoring.ssh_timeout,
+  retryDelays: settings.monitoring.retry_delays
 };
 
 // Colores
@@ -41,10 +55,22 @@ const colors = {
   magenta: '\x1b[35m'
 };
 
+/**
+ * Logs colored message to console
+ * @param {string} message - Message to log
+ * @param {string} color - Color name (reset, green, yellow, red, blue, cyan, magenta)
+ */
 function log(message, color = 'reset') {
   console.log(`${colors[color]}${message}${colors.reset}`);
 }
 
+/**
+ * Executes SSH command with custom retry logic
+ * @param {string} command - SSH command to execute
+ * @param {number} retries - Number of retry attempts (default: 5)
+ * @returns {string} Command output
+ * @throws {Error} If all retries fail
+ */
 function exec(command, retries = 5) {
   let lastError;
   // Custom retry sequence: 10s, 5s, 5s, 5s, 15s
@@ -69,6 +95,11 @@ function exec(command, retries = 5) {
   throw new Error(`SSH command failed after ${retries} retries: ${lastError.message}`);
 }
 
+/**
+ * Formats bytes to human-readable string
+ * @param {number} bytes - Number of bytes
+ * @returns {string} Formatted string (e.g., "1.5 GB")
+ */
 function formatBytes(bytes) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let size = bytes;
@@ -155,6 +186,139 @@ function getLoadAverage() {
   return { load1, load5, load15 };
 }
 
+/**
+ * Unified SSH metric collector - executes all commands in a single connection
+ * @returns {Object} All metrics: cpu, memory, swap, disk, load, uptime
+ * @throws {Error} If SSH command fails or parsing fails
+ */
+function getAllMetrics() {
+  const sshCmd = `ssh -p ${CONFIG.remote.port} -i ${CONFIG.sshKey} ${CONFIG.remote.user}@${CONFIG.remote.host} '
+top -bn1 | grep "Cpu(s)" | awk "{print \\\\$2}" | cut -d"%" -f1
+free -b | grep Mem
+free -b | grep Swap
+df -h / | tail -1
+cat /proc/loadavg | awk "{print \\\\$1 " " \\\\$2 " " \\\\$3}"
+uptime -p
+'`;
+
+  const output = exec(sshCmd);
+  const lines = output.trim().split('\n');
+
+  if (lines.length < 6) {
+    throw new Error(`Unexpected SSH output format: expected 6 lines, got ${lines.length}`);
+  }
+
+  // Parse CPU (line 0)
+  const cpuUsage = parseFloat(lines[0].trim());
+  const cpu = {
+    usage: isNaN(cpuUsage) ? 0 : cpuUsage,
+    alert: cpuUsage > CONFIG.thresholds.cpu
+  };
+
+  // Parse Memory (line 1)
+  const memParts = lines[1].trim().split(/\s+/);
+  const memTotal = parseInt(memParts[1]);
+  const memUsed = parseInt(memParts[2]);
+  const memUsage = (memUsed / memTotal) * 100;
+  const memory = {
+    total: formatBytes(memTotal),
+    used: formatBytes(memUsed),
+    free: formatBytes(memTotal - memUsed),
+    usage: memUsage.toFixed(1),
+    alert: memUsage > CONFIG.thresholds.memory
+  };
+
+  // Parse Swap (line 2)
+  const swapParts = lines[2].trim().split(/\s+/);
+  const swapTotal = parseInt(swapParts[1]);
+  const swapUsed = parseInt(swapParts[2]);
+  const swapUsage = swapTotal > 0 ? (swapUsed / swapTotal) * 100 : 0;
+  const swap = {
+    total: formatBytes(swapTotal),
+    used: formatBytes(swapUsed),
+    free: formatBytes(swapTotal - swapUsed),
+    usage: swapUsage.toFixed(1),
+    alert: swapUsage > CONFIG.thresholds.swap
+  };
+
+  // Parse Disk (line 3)
+  const diskParts = lines[3].trim().split(/\s+/);
+  const disk = {
+    total: diskParts[1],
+    used: diskParts[2],
+    avail: diskParts[3],
+    usage: parseInt(diskParts[4]),
+    alert: parseInt(diskParts[4]) > CONFIG.thresholds.disk
+  };
+
+  // Parse Load Average (line 4)
+  const loadParts = lines[4].trim().split(/\s+/);
+  const load = {
+    load1: loadParts[0],
+    load5: loadParts[1],
+    load15: loadParts[2]
+  };
+
+  // Parse Uptime (line 5)
+  const uptime = lines[5].trim();
+
+  return { cpu, memory, swap, disk, load, uptime };
+}
+
+/**
+ * Validates metrics object structure and values
+ * @param {Object} metrics - Metrics object to validate
+ * @throws {Error} If validation fails
+ */
+function validateMetrics(metrics) {
+  const requiredFields = ['cpu', 'memory', 'swap', 'disk', 'load', 'uptime'];
+  for (const field of requiredFields) {
+    if (!metrics[field]) {
+      throw new Error(`Missing required metric: ${field}`);
+    }
+  }
+
+  // Validate CPU
+  if (typeof metrics.cpu.usage !== 'number' || metrics.cpu.usage < 0 || metrics.cpu.usage > 100) {
+    throw new Error(`Invalid CPU usage: ${metrics.cpu.usage}`);
+  }
+
+  // Validate Memory
+  const memUsage = parseFloat(metrics.memory.usage);
+  if (isNaN(memUsage) || memUsage < 0 || memUsage > 100) {
+    throw new Error(`Invalid Memory usage: ${metrics.memory.usage}`);
+  }
+
+  // Validate Disk
+  if (typeof metrics.disk.usage !== 'number' || metrics.disk.usage < 0 || metrics.disk.usage > 100) {
+    throw new Error(`Invalid Disk usage: ${metrics.disk.usage}`);
+  }
+
+  // Validate Swap
+  const swapUsage = parseFloat(metrics.swap.usage);
+  if (isNaN(swapUsage) || swapUsage < 0 || swapUsage > 100) {
+    throw new Error(`Invalid Swap usage: ${metrics.swap.usage}`);
+  }
+
+  // Validate Load
+  if (!metrics.load.load1 || !metrics.load.load5 || !metrics.load.load15) {
+    throw new Error('Invalid Load Average values');
+  }
+
+  // Validate Uptime
+  if (typeof metrics.uptime !== 'string' || metrics.uptime.length === 0) {
+    throw new Error('Invalid Uptime value');
+  }
+}
+
+
+/**
+ * Displays progress bar in terminal
+ * @param {number} value - Current value
+ * @param {number} max - Maximum value (default: 100)
+ * @param {number} width - Bar width in characters (default: 30)
+ * @returns {string} Progress bar string
+ */
 function displayBar(value, max = 100, width = 30) {
   const filled = Math.round((value / max) * width);
   const empty = width - filled;
@@ -162,6 +326,11 @@ function displayBar(value, max = 100, width = 30) {
   return `[${bar}] ${value.toFixed(1)}%`;
 }
 
+/**
+ * Prints terminal report with metrics and history
+ * @param {Object} metrics - Metrics object from getAllMetrics()
+ * @param {Object} maxMinHistory - History object with max/min values
+ */
 function printReport(metrics, maxMinHistory = null) {
   console.clear();
   const hist = maxMinHistory || loadHistory();
@@ -171,48 +340,48 @@ function printReport(metrics, maxMinHistory = null) {
   log('╚══════════════════════════════════════════════════════════════╝', 'cyan');
 
   // CPU
-  log('\n▶ CPU', 'blue');
+  log('\n> CPU', 'blue');
   const cpuColor = metrics.cpu.alert ? 'red' : (metrics.cpu.usage > 50 ? 'yellow' : 'green');
-  log(`  Usage: ${displayBar(metrics.cpu.usage)} ${metrics.cpu.alert ? '⚠ ALERT' : ''}`, cpuColor);
+  log(`  Usage: ${displayBar(metrics.cpu.usage)} ${metrics.cpu.alert ? '[ALERT]' : ''}`, cpuColor);
   log(`  Global: Max ${hist.cpu.max.toFixed(1)}% | Min ${hist.cpu.min.toFixed(1)}%`, 'reset');
 
   // Memory
-  log('\n▶ MEMORY', 'blue');
+  log('\n> MEMORY', 'blue');
   const memColor = metrics.memory.alert ? 'red' : (metrics.memory.usage > 60 ? 'yellow' : 'green');
   log(`  Total:  ${metrics.memory.total}`, 'reset');
-  log(`  Used:   ${metrics.memory.used} (${metrics.memory.usage}%) ${metrics.memory.alert ? '⚠ ALERT' : ''}`, memColor);
+  log(`  Used:   ${metrics.memory.used} (${metrics.memory.usage}%) ${metrics.memory.alert ? '[ALERT]' : ''}`, memColor);
   log(`  Free:   ${metrics.memory.free}`, 'reset');
   log(`  Usage:  ${displayBar(parseFloat(metrics.memory.usage))}`, memColor);
   log(`  Global: Max ${hist.memory.max.toFixed(1)}% | Min ${hist.memory.min.toFixed(1)}%`, 'reset');
 
   // Swap
   if (metrics.swap) {
-    log('\n▶ SWAP', 'blue');
+    log('\n> SWAP', 'blue');
     const swapColor = metrics.swap.alert ? 'red' : (metrics.swap.usage > 50 ? 'yellow' : 'green');
     log(`  Total:  ${metrics.swap.total}`, 'reset');
-    log(`  Used:   ${metrics.swap.used} (${metrics.swap.usage}%) ${metrics.swap.alert ? '⚠ ALERT' : ''}`, swapColor);
+    log(`  Used:   ${metrics.swap.used} (${metrics.swap.usage}%) ${metrics.swap.alert ? '[ALERT]' : ''}`, swapColor);
     log(`  Free:   ${metrics.swap.free}`, 'reset');
     log(`  Usage:  ${displayBar(parseFloat(metrics.swap.usage))}`, swapColor);
     log(`  Global: Max ${hist.swap.max.toFixed(1)}% | Min ${hist.swap.min.toFixed(1)}%`, 'reset');
   }
 
   // Disk
-  log('\n▶ DISK (/)', 'blue');
+  log('\n> DISK (/)', 'blue');
   const diskColor = metrics.disk.alert ? 'red' : (metrics.disk.usage > 70 ? 'yellow' : 'green');
   log(`  Total:  ${metrics.disk.total}`, 'reset');
-  log(`  Used:   ${metrics.disk.used} (${metrics.disk.usage}%) ${metrics.disk.alert ? '⚠ ALERT' : ''}`, diskColor);
+  log(`  Used:   ${metrics.disk.used} (${metrics.disk.usage}%) ${metrics.disk.alert ? '[ALERT]' : ''}`, diskColor);
   log(`  Avail:  ${metrics.disk.avail}`, 'reset');
   log(`  Usage:  ${displayBar(metrics.disk.usage)}`, diskColor);
   log(`  Global: Max ${hist.disk.max}% | Min ${hist.disk.min}%`, 'reset');
 
   // Load Average
-  log('\n▶ LOAD AVERAGE', 'blue');
+  log('\n> LOAD AVERAGE', 'blue');
   log(`  1 min:  ${metrics.load.load1}`, 'reset');
   log(`  5 min:  ${metrics.load.load5}`, 'reset');
   log(`  15 min: ${metrics.load.load15}`, 'reset');
 
   // Uptime
-  log('\n▶ UPTIME', 'blue');
+  log('\n> UPTIME', 'blue');
   log(`  ${metrics.uptime}`, 'reset');
 
   // Global History Summary
@@ -233,16 +402,20 @@ function printReport(metrics, maxMinHistory = null) {
 }
 
 // History storage for max/min values
-const dataBaseDir = path.join(__dirname, 'dataBase');
+const dataBaseDir = path.join(__dirname, '../../Framework/temp/monitoring');
 const historyFile = path.join(dataBaseDir, 'remote-monitor-history.json');
 
+/**
+ * Loads history from JSON file
+ * @returns {Object} History object with max/min values for each metric
+ */
 function loadHistory() {
   try {
-    if (fs.existsSync(historyFile)) {
-      return JSON.parse(fs.readFileSync(historyFile, 'utf8'));
+    if (fileExists(historyFile)) {
+      return readJson(historyFile);
     }
   } catch (e) {
-    // Ignore, return default
+    log(`Warning: Could not load history: ${e.message}`, 'yellow');
   }
   return {
     cpu: { max: 0, min: 100 },
@@ -252,13 +425,19 @@ function loadHistory() {
   };
 }
 
+/**
+ * Saves history to JSON file using atomic write
+ * @param {Object} history - History object to save
+ */
 function saveHistory(history) {
-  if (!fs.existsSync(dataBaseDir)) {
-    fs.mkdirSync(dataBaseDir, { recursive: true });
-  }
-  fs.writeFileSync(historyFile, JSON.stringify(history, null, 2));
+  writeJson(historyFile, history);
 }
 
+/**
+ * Updates history with new metrics and saves to file
+ * @param {Object} metrics - New metrics object
+ * @returns {Object} Updated history object
+ */
 function updateHistory(metrics) {
   const hist = loadHistory();
 
@@ -537,7 +716,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
         <div class="bar-bg">
           <div class="bar-fill" style="width: ${Math.min(metrics.cpu.usage, 100)}%; background: ${cpuColor};"></div>
         </div>
-        ${metrics.cpu.alert ? '<div class="alert">⚠ HIGH CPU USAGE</div>' : '<div class="metric-label">✓ Load normal</div>'}
+        ${metrics.cpu.alert ? '<div class="alert">[ALERT] HIGH CPU USAGE</div>' : '<div class="metric-label">[OK] Load normal</div>'}
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
@@ -561,7 +740,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
         <div class="bar-bg">
           <div class="bar-fill" style="width: ${metrics.memory.usage}%; background: ${memColor};"></div>
         </div>
-        ${metrics.memory.alert ? '<div class="alert">⚠ HIGH MEMORY USAGE</div>' : '<div class="metric-label">✓ ' + metrics.memory.free + ' free</div>'}
+        ${metrics.memory.alert ? '<div class="alert">[ALERT] HIGH MEMORY USAGE</div>' : '<div class="metric-label">[OK] ' + metrics.memory.free + ' free</div>'}
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
@@ -585,7 +764,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
         <div class="bar-bg">
           <div class="bar-fill" style="width: ${metrics.disk.usage}%; background: ${diskColor};"></div>
         </div>
-        ${metrics.disk.alert ? '<div class="alert">⚠ HIGH DISK USAGE</div>' : '<div class="metric-label">✓ ' + metrics.disk.avail + ' available</div>'}
+        ${metrics.disk.alert ? '<div class="alert">[ALERT] HIGH DISK USAGE</div>' : '<div class="metric-label">[OK] ' + metrics.disk.avail + ' available</div>'}
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
@@ -609,7 +788,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
         <div class="bar-bg">
           <div class="bar-fill" style="width: ${Math.min(metrics.swap.usage, 100)}%; background: ${swapColor};"></div>
         </div>
-        ${metrics.swap.alert ? '<div class="alert">⚠ HIGH SWAP USAGE</div>' : '<div class="metric-label">✓ ' + metrics.swap.free + ' free</div>'}
+        ${metrics.swap.alert ? '<div class="alert">[ALERT] HIGH SWAP USAGE</div>' : '<div class="metric-label">[OK] ' + metrics.swap.free + ' free</div>'}
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
@@ -691,14 +870,14 @@ function saveHTML(html) {
 }
 
 async function startWatchMode(interval = 30) {
-  log(`\n🔍 Watch mode: Updating every ${interval}s (Ctrl+C to exit)`, 'cyan');
+  log(`\n[*] Watch mode: Updating every ${interval}s (Ctrl+C to exit)`, 'cyan');
   log(`   Opening HTML report in browser...`, 'cyan');
 
   let history = [];
   let maxMinHistory = loadHistory();
 
   // Generate initial HTML
-  const metrics = { cpu: getCPU(), memory: getMemory(), swap: getSwap(), disk: getDisk(), load: getLoadAverage(), uptime: getUptime() };
+  const metrics = getAllMetrics();
   metrics.timestamp = Date.now();
   history.push(metrics);
   maxMinHistory = updateHistory(metrics);
@@ -719,15 +898,8 @@ async function startWatchMode(interval = 30) {
 
   const intervalId = setInterval(() => {
     try {
-      const newMetrics = {
-        cpu: getCPU(),
-        memory: getMemory(),
-        swap: getSwap(),
-        disk: getDisk(),
-        load: getLoadAverage(),
-        uptime: getUptime(),
-        timestamp: Date.now()
-      };
+      const newMetrics = getAllMetrics();
+      newMetrics.timestamp = Date.now();
 
       history.push(newMetrics);
       if (history.length > 20) history.shift(); // Keep last 20 data points
@@ -735,7 +907,7 @@ async function startWatchMode(interval = 30) {
       maxMinHistory = updateHistory(newMetrics);
 
       printReport(newMetrics, maxMinHistory);
-      log(`\n🔍 Watching... (Ctrl+C to exit)`, 'cyan');
+      log(`\n[*] Watching... (Ctrl+C to exit)`, 'cyan');
 
       const newHtml = generateHTML(newMetrics, history, maxMinHistory);
       fs.writeFileSync(htmlPath, newHtml);
@@ -745,10 +917,10 @@ async function startWatchMode(interval = 30) {
 
     } catch (error) {
       consecutiveErrors++;
-      log(`\n⚠ Connection error (${consecutiveErrors}/${maxErrors}): ${error.message.replace(/\.*/, '').split('\n')[0]}`, 'yellow');
+      log(`\n[!] Connection error (${consecutiveErrors}/${maxErrors}): ${error.message.replace(/\.*/, '').split('\n')[0]}`, 'yellow');
 
       if (consecutiveErrors >= maxErrors) {
-        log(`\n✗ Too many consecutive errors. Stopping monitor.`, 'red');
+        log(`\n[X] Too many consecutive errors. Stopping monitor.`, 'red');
         log(`  Check VPN/SSH connection and try again.`, 'yellow');
         clearInterval(intervalId);
         process.exit(1);
@@ -759,7 +931,7 @@ async function startWatchMode(interval = 30) {
   // Handle exit
   process.on('SIGINT', () => {
     clearInterval(intervalId);
-    log('\n\n✓ Monitor stopped', 'green');
+    log('\n\n[OK] Monitor stopped', 'green');
     process.exit(0);
   });
 }
@@ -770,9 +942,18 @@ function main() {
   const jsonMode = args.includes('--json');
   const htmlMode = args.includes('--html');
   const onceMode = args.includes('--once');
-  const watchInterval = args.indexOf('--watch') !== -1 && args[args.indexOf('--watch') + 1]
-    ? parseInt(args[args.indexOf('--watch') + 1])
-    : 30;
+  const watchIntervalArg = args.indexOf('--watch') !== -1 && args[args.indexOf('--watch') + 1]
+    ? args[args.indexOf('--watch') + 1]
+    : null;
+
+  let watchInterval = 30;
+  if (watchIntervalArg !== null) {
+    watchInterval = parseInt(watchIntervalArg);
+    if (isNaN(watchInterval) || watchInterval < 1) {
+      log('Error: --watch interval must be a positive number (seconds)', 'red');
+      process.exit(1);
+    }
+  }
 
   // Default behavior: watch mode (unless --json, --html, or --once specified)
   if (!jsonMode && !htmlMode && !onceMode) {
@@ -786,14 +967,7 @@ function main() {
   }
 
   // Single report
-  const metrics = {
-    cpu: getCPU(),
-    memory: getMemory(),
-    swap: getSwap(),
-    disk: getDisk(),
-    load: getLoadAverage(),
-    uptime: getUptime()
-  };
+  const metrics = getAllMetrics();
 
   // Always update history
   const maxMinHistory = updateHistory(metrics);
@@ -803,7 +977,7 @@ function main() {
   } else if (htmlMode) {
     const html = generateHTML(metrics, [], maxMinHistory);
     const htmlPath = saveHTML(html);
-    log(`\n✓ HTML report generated: ${htmlPath}`, 'green');
+    log(`\n[OK] HTML report generated: ${htmlPath}`, 'green');
     try {
       exec(`start ${htmlPath}`);
     } catch (e) {
@@ -818,4 +992,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { getCPU, getMemory, getDisk, getLoadAverage, getUptime };
+module.exports = { getAllMetrics };
