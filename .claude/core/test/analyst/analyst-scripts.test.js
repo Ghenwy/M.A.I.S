@@ -1,0 +1,280 @@
+/**
+ * MAIS+ Framework - Analyst Scripts Test Suite
+ *
+ * Tests for script_analyst scripts: target-resolver, analysis-id-generator,
+ * findings-aggregator, health-scorer.
+ *
+ * @created 2026-02-20
+ * @version 1.0.0
+ */
+
+const { execSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/script_analyst');
+
+// Test runner state
+let passed = 0;
+let failed = 0;
+const results = [];
+
+/**
+ * Run a single test
+ */
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    results.push({ name, status: 'PASS' });
+    console.log(`  [PASS] ${name}`);
+  } catch (error) {
+    failed++;
+    results.push({ name, status: 'FAIL', error: error.message });
+    console.log(`  [FAIL] ${name}`);
+    console.log(`         Error: ${error.message}`);
+  }
+}
+
+/**
+ * Execute script and return output (handles non-zero exit codes)
+ */
+function runScript(scriptName, args) {
+  const scriptPath = path.join(SCRIPTS_DIR, scriptName);
+  const command = `node "${scriptPath}" ${args} 2>&1`;
+  try {
+    return execSync(command, { encoding: 'utf8', cwd: PROJECT_ROOT });
+  } catch (error) {
+    // Return stdout/stderr even on non-zero exit code
+    return error.stdout || error.stderr || error.message;
+  }
+}
+
+/**
+ * Execute script and parse JSON output
+ */
+function runScriptJSON(scriptName, args) {
+  const output = runScript(scriptName, args);
+  try {
+    return JSON.parse(output);
+  } catch (e) {
+    throw new Error(`Failed to parse JSON output: ${output.substring(0, 200)}`);
+  }
+}
+
+/**
+ * Assert condition
+ */
+function assertEqual(actual, expected, message) {
+  if (actual !== expected) {
+    throw new Error(`${message}: expected '${expected}', got '${actual}'`);
+  }
+}
+
+/**
+ * Assert condition is true
+ */
+function assertTrue(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+// ========================================
+// TARGET-RESOLVER TESTS
+// ========================================
+
+console.log('\n========================================');
+console.log('TARGET-RESOLVER TESTS');
+console.log('========================================\n');
+
+test('--detect returns project root', () => {
+  const result = runScriptJSON('target-resolver.js', '--detect --output json');
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(result.target_path, 'Expected target_path to exist');
+  assertEqual(result.target_type, 'project_root', 'Expected target_type=project_root');
+});
+
+test('--resolve with relative path', () => {
+  const result = runScriptJSON('target-resolver.js', '--resolve --path .claude --output json');
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(result.target_path.includes('.claude'), 'Expected target_path to contain .claude');
+});
+
+test('--validate existing file', () => {
+  const result = runScriptJSON('target-resolver.js', '--validate --path CLAUDE.md --output json');
+  assertTrue(result.success, 'Expected success=true for existing file');
+  assertTrue(result.validation.exists, 'Expected validation.exists=true');
+});
+
+test('--validate nonexistent path returns failure', () => {
+  const result = runScriptJSON('target-resolver.js', '--validate --path /nonexistent/path/file.js --output json');
+  assertTrue(result.success === false, 'Expected success=false for nonexistent path');
+  assertTrue(result.validation.exists === false, 'Expected validation.exists=false');
+});
+
+// ========================================
+// ANALYSIS-ID-GENERATOR TESTS
+// ========================================
+
+console.log('\n========================================');
+console.log('ANALYSIS-ID-GENERATOR TESTS');
+console.log('========================================\n');
+
+test('--generate returns valid ANALYST ID', () => {
+  const result = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(result.analysis_id.startsWith('ANALYST-'), 'Expected analysis_id to start with ANALYST-');
+  assertTrue(result.project_hash, 'Expected project_hash to exist');
+  assertTrue(result.project_slug, 'Expected project_slug to exist');
+  assertTrue(typeof result.sequence === 'number', 'Expected sequence to be a number');
+});
+
+test('--status returns sequence info', () => {
+  const result = runScriptJSON('analysis-id-generator.js', '--status --output json');
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(typeof result.last_sequence === 'number', 'Expected last_sequence to be a number');
+  assertTrue(typeof result.projects_count === 'number', 'Expected projects_count to be a number');
+});
+
+test('project_slug is lowercase alphanumeric', () => {
+  const result = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
+  assertTrue(/^[a-z0-9-]+$/.test(result.project_slug), 'Expected project_slug to be lowercase alphanumeric');
+});
+
+test('sequence increments on each call', () => {
+  const result1 = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
+  const result2 = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
+  assertEqual(result2.sequence, result1.sequence + 1, 'Expected sequence to increment by 1');
+});
+
+// ========================================
+// FINDINGS-AGGREGATOR TESTS
+// ========================================
+
+console.log('\n========================================');
+console.log('FINDINGS-AGGREGATOR TESTS');
+console.log('========================================\n');
+
+const sampleFindings = JSON.stringify([
+  { severity: 'critical', category: 'security', phase: 'P4', message: 'SQL injection' },
+  { severity: 'high', category: 'bugs', phase: 'P2', message: 'Null pointer' },
+  { severity: 'medium', category: 'smells', phase: 'P3', message: 'Long method' },
+  { severity: 'low', category: 'config', phase: 'P8', message: 'Missing env' },
+  { severity: 'critical', category: 'security', phase: 'P4', message: 'XSS vulnerability' }
+]);
+
+test('--aggregate counts findings correctly', () => {
+  const args = `--aggregate --findings "${sampleFindings.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertTrue(result.success, 'Expected success=true');
+  assertEqual(result.total, 5, 'Expected total=5');
+  assertEqual(result.severity_counts.critical, 2, 'Expected 2 critical findings');
+  assertEqual(result.severity_counts.high, 1, 'Expected 1 high finding');
+  assertEqual(result.severity_counts.medium, 1, 'Expected 1 medium finding');
+  assertEqual(result.severity_counts.low, 1, 'Expected 1 low finding');
+});
+
+const duplicateFindings = JSON.stringify([
+  { severity: 'high', category: 'bugs', type: 'null-check', file: 'test.js', line: 10, message: 'Null pointer', confidence: 0.9 },
+  { severity: 'high', category: 'bugs', type: 'null-check', file: 'test.js', line: 10, message: 'Null pointer', confidence: 0.7 },
+  { severity: 'high', category: 'bugs', type: 'null-check', file: 'test.js', line: 10, message: 'Null pointer', confidence: 0.8 }
+]);
+
+test('--dedupe removes duplicate findings', () => {
+  const args = `--dedupe --findings "${duplicateFindings.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertTrue(result.success, 'Expected success=true');
+  assertEqual(result.original_count, 3, 'Expected original_count=3');
+  assertEqual(result.deduped_count, 1, 'Expected deduped_count=1');
+  assertEqual(result.duplicates_removed, 2, 'Expected duplicates_removed=2');
+});
+
+const categorizeFindings = JSON.stringify([
+  { severity: 'critical', category: 'security', phase: 'P4' },
+  { severity: 'high', category: 'bugs', phase: 'P2' },
+  { severity: 'medium', category: 'smells', phase: 'P3' }
+]);
+
+test('--categorize groups findings correctly', () => {
+  const args = `--categorize --findings "${categorizeFindings.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(result.categories.security, 'Expected security category to exist');
+  assertTrue(result.categories.bugs, 'Expected bugs category to exist');
+  assertTrue(result.categories.smells, 'Expected smells category to exist');
+  assertEqual(result.categories.security.length, 1, 'Expected 1 security finding');
+  assertEqual(result.categories.bugs.length, 1, 'Expected 1 bugs finding');
+});
+
+// ========================================
+// HEALTH-SCORER TESTS
+// ========================================
+
+console.log('\n========================================');
+console.log('HEALTH-SCORER TESTS');
+console.log('========================================\n');
+
+const severityCounts = JSON.stringify({ critical: 2, high: 5, medium: 10, low: 8, info: 3 });
+
+test('--calculate returns valid health score', () => {
+  const args = `--calculate --severity-counts "${severityCounts.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(typeof result.score === 'number', 'Expected score to be a number');
+  assertTrue(result.score >= 0 && result.score <= 100, 'Expected score between 0-100');
+  assertTrue(['excellent', 'good', 'fair', 'poor', 'critical'].includes(result.health), 'Expected valid health status');
+  assertTrue(/^[A-F]$/.test(result.grade), 'Expected grade A-F');
+  assertTrue(result.breakdown, 'Expected breakdown to exist');
+});
+
+test('--assess returns full assessment', () => {
+  const catCounts = JSON.stringify({ security: 1, bugs: 3, smells: 5, performance: 2, config: 8 });
+  const args = `--assess --severity-counts "${severityCounts.replace(/"/g, '\\"')}" --category-counts "${catCounts.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.success, 'Expected success=true');
+  assertTrue(Array.isArray(result.strengths), 'Expected strengths to be an array');
+  assertTrue(Array.isArray(result.weaknesses), 'Expected weaknesses to be an array');
+  assertTrue(Array.isArray(result.recommendations), 'Expected recommendations to be an array');
+  assertTrue(['low', 'medium', 'high', 'critical'].includes(result.risk_level), 'Expected valid risk_level');
+});
+
+const excellentCounts = JSON.stringify({ critical: 0, high: 0, medium: 0, low: 1, info: 5 });
+
+test('minimal findings gives excellent or good health', () => {
+  const args = `--calculate --severity-counts "${excellentCounts.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.health === 'excellent' || result.health === 'good', 'Expected excellent or good health for minimal issues');
+  assertTrue(result.grade === 'A' || result.grade === 'B', 'Expected grade A or B for minimal issues');
+});
+
+const criticalCounts = JSON.stringify({ critical: 10, high: 15, medium: 20, low: 30, info: 25 });
+
+test('many critical findings gives poor or critical health', () => {
+  const args = `--calculate --severity-counts "${criticalCounts.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.health === 'poor' || result.health === 'critical', 'Expected poor or critical health for many issues');
+});
+
+// ========================================
+// SUMMARY
+// ========================================
+
+console.log('\n========================================');
+console.log('SUMMARY');
+console.log('========================================');
+console.log(`Passed: ${passed}`);
+console.log(`Failed: ${failed}`);
+console.log('========================================');
+
+if (failed > 0) {
+  console.log('\nFailed tests:');
+  results.filter(r => r.status === 'FAIL').forEach(r => {
+    console.log(`  - ${r.name}: ${r.error}`);
+  });
+  process.exit(1);
+}
+
+console.log('\nAll analyst scripts tests passed!');
+process.exit(0);

@@ -1,0 +1,251 @@
+<!--
+MAIS+ Snippet: Features Hero
+Source: landing/85-features-grid.html
+Score: 85
+Category: features
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>features-hero - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .hero {
+    padding: var(--spacing-2xl) 0;
+    background: linear-gradient(135deg, #E6F3FA 0%, #E8F5E0 100%);
+    text-align: center;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  .hero p {
+    font-size: 1.125rem;
+    color: #757575;
+    margin-bottom: var(--spacing-xl);
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+    flex-wrap: wrap;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: 500;
+    color: #757575;
+  }
+
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .countdown-item {
+    background: var(--mais-light);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .countdown-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--mais-primary);
+    display: block;
+  }
+
+  .countdown-label {
+    font-size: 0.75rem;
+    color: #757575;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+  }
+
+  .btn-primary:hover {
+    background: #5DA539;
+  }
+
+  .btn-large {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: 1.125rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--mais-primary);
+    color: var(--mais-primary);
+  }
+
+  .btn-outline:hover {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 {
+      font-size: 1.75rem;
+    }
+
+    .hero p {
+      font-size: 1rem;
+    }
+
+    .countdown {
+      gap: var(--spacing-sm);
+    }
+
+    .countdown-item {
+      min-width: 60px;
+      padding: var(--spacing-sm);
+    }
+
+    .countdown-number {
+      font-size: 1.75rem;
+    }
+
+    .hero-meta {
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+  }
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+            <div class="container">
+                <span class="hero-badge">15-16 Marzo 2024</span>
+                <h1>TechConf 2024</h1>
+                <p>La conferencia de tecnologia mas importante del año. Dos dias de inspiracion, networking y aprendizaje con los mejores expertos del sector.</p>
+
+                <div class="hero-meta">
+                    <div class="hero-meta-item">
+                        <span aria-hidden="true">&#128197;</span>
+                        <span>15-16 Marzo 2024</span>
+                    </div>
+                    <div class="hero-meta-item">
+                        <span aria-hidden="true">&#128205;</span>
+                        <span>Madrid, España</span>
+                    </div>
+                    <div class="hero-meta-item">
+                        <span aria-hidden="true">&#128101;</span>
+                        <span>+500 asistentes</span>
+                    </div>
+                </div>
+
+                <!-- Countdown Timer - Signature Component -->
+                <div class="countdown" role="timer" aria-label="Cuenta atras para el evento">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">28</span>
+                        <span class="countdown-label">Dias</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">14</span>
+                        <span class="countdown-label">Horas</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">32</span>
+                        <span class="countdown-label">Minutos</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">15</span>
+                        <span class="countdown-label">Segundos</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap;">
+                    <a href="#register" class="btn btn-primary btn-large">Registrar ahora</a>
+                    <a href="#agenda" class="btn btn-outline btn-large">Ver agenda</a>
+                </div>
+            </div>
+        </section>
+</body>
+</html>

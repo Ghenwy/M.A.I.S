@@ -156,7 +156,7 @@ El quality gate valida:
 | `install-hook.js` | Instalador/desinstalador de hook | ~80 |
 | `release-notes.js` | Generador de release notes | ~180 |
 
-**Total: ~1070 lineas** (vs ~2350 lineas Python original)
+**Total: ~1070 lineas** (JavaScript puro, sin dependencias)
 
 ## Ruta de scripts
 

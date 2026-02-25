@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ofertas y Promociones | La Tasca del Chef</title>
+    <meta name="description" content="Descubre nuestras ofertas exclusivas, codigos promocionales y descuentos especiales.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+
+            /* MAIS+ BrandBook - Marketing General */
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+            --primary-100: #E8F5E0;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --secondary-100: #E6F3FA;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-500: #9E9E9E;
+            --neutral-700: #616161;
+            --neutral-900: #212121;
+
+            /* Accent */
+            --accent-orange: #F28C28;
+            --accent-red: #E74C3C;
+            --accent-purple: #9B59B6;
+
+            /* Typography */
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--neutral-900);
+            background: var(--neutral-50);
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-500);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            text-decoration: none;
+            border-radius: 0 0 var(--radius-md) 0;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        /* Header */
+        .header {
+            background: var(--neutral-0);
+            border-bottom: 1px solid var(--neutral-200);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+            gap: var(--space-lg);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-500);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--neutral-700);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus {
+            color: var(--secondary-500);
+        }
+
+        .nav-links a[aria-current="page"] {
+            color: var(--primary-500);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-500);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #FF6B35 100%);
+            padding: var(--space-2xl) 0;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-banner h1 {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+        }
+
+        .hero-banner p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Coupon Input */
+        .coupon-section {
+            background: var(--neutral-0);
+            padding: var(--space-xl) 0;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .coupon-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: var(--space-sm);
+        }
+
+        .coupon-input {
+            flex: 1;
+            padding: var(--space-md);
+            border: 2px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .coupon-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .coupon-btn {
+            padding: var(--space-md) var(--space-xl);
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .coupon-btn:hover {
+            background: var(--primary-600);
+        }
+
+        /* Offers Section */
+        .offers-section {
+            padding: var(--space-2xl) 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .section-link {
+            color: var(--secondary-500);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Offer Cards Grid */
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        /* Offer Card */
+        .offer-card {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--neutral-200);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .offer-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .offer-card:focus-within {
+            outline: 2px solid var(--primary-500);
+        }
+
+        .offer-image {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, var(--primary-100) 0%, var(--secondary-100) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .offer-badge {
+            position: absolute;
+            top: var(--space-md);
+            left: var(--space-md);
+            background: var(--accent-red);
+            color: white;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .offer-badge.limited {
+            background: var(--accent-orange);
+        }
+
+        .offer-badge.new {
+            background: var(--primary-500);
+        }
+
+        .offer-badge.exclusive {
+            background: var(--accent-purple);
+        }
+
+        .offer-discount {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+
+        .offer-discount span {
+            font-size: 1.5rem;
+        }
+
+        .offer-content {
+            padding: var(--space-lg);
+        }
+
+        .offer-title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-xs);
+        }
+
+        .offer-description {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            margin-bottom: var(--space-md);
+        }
+
+        .offer-code {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            background: var(--neutral-50);
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--neutral-300);
+        }
+
+        .code-text {
+            font-family: monospace;
+            font-weight: 700;
+            color: var(--primary-600);
+            letter-spacing: 1px;
+        }
+
+        .copy-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: var(--secondary-500);
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .copy-btn:hover {
+            color: var(--secondary-700);
+        }
+
+        .offer-expiry {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+        }
+
+        .offer-expiry.urgent {
+            color: var(--accent-red);
+        }
+
+        /* Featured Deal */
+        .featured-deal {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl);
+            color: white;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+            align-items: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .featured-content h2 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+        }
+
+        .featured-content p {
+            opacity: 0.9;
+            margin-bottom: var(--space-lg);
+            font-size: 1.125rem;
+        }
+
+        .featured-code {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-md);
+            background: rgba(255,255,255,0.2);
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-md);
+        }
+
+        .featured-code span {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: 2px;
+        }
+
+        .featured-visual {
+            text-align: center;
+        }
+
+        .featured-discount {
+            font-family: var(--font-display);
+            font-size: 6rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .featured-discount span {
+            font-size: 3rem;
+        }
+
+        /* Limited Offers */
+        .limited-section {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-top: var(--space-2xl);
+            border: 2px solid var(--accent-orange);
+        }
+
+        .limited-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .limited-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .limited-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .limited-subtitle {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .countdown {
+            margin-left: auto;
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .countdown-item {
+            text-align: center;
+        }
+
+        .countdown-value {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+        }
+
+        .countdown-label {
+            font-size: 0.625rem;
+            color: var(--neutral-500);
+            text-transform: uppercase;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--neutral-900);
+            color: var(--neutral-0);
+            padding: var(--space-2xl) 0 var(--space-lg);
+            margin-top: var(--space-3xl);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: var(--space-2xl);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .footer-brand .logo {
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .footer-brand p {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .footer-title {
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            color: white;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: var(--space-sm);
+        }
+
+        .footer-links a {
+            color: var(--neutral-500);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-500);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--neutral-700);
+            padding-top: var(--space-lg);
+            text-align: center;
+        }
+
+        .footer-bottom p {
+            color: var(--neutral-500);
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .offers-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .featured-deal {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .offers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-banner h1 {
+                font-size: 1.75rem;
+            }
+
+            .coupon-form {
+                flex-direction: column;
+            }
+
+            .featured-discount {
+                font-size: 4rem;
+            }
+
+            .countdown {
+                display: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <nav class="nav container" role="navigation" aria-label="Navegacion principal">
+            <a href="#" class="logo" aria-label="La Tasca del Chef - Inicio">
+                <span class="logo-icon" aria-hidden="true">T</span>
+                La Tasca del Chef
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Menu</a></li>
+                <li><a href="#" aria-current="page">Ofertas</a></li>
+                <li><a href="#">Delivery</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="#" class="btn btn-primary">Pedir ahora</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Hero Banner -->
+        <section class="hero-banner">
+            <div class="container">
+                <h1>Ofertas y Promociones</h1>
+                <p>Ahorra en tus pedidos con nuestros codigos promocionales exclusivos</p>
+            </div>
+        </section>
+
+        <!-- Coupon Section -->
+        <section class="coupon-section" aria-label="Introducir codigo promocional">
+            <div class="container">
+                <form class="coupon-form">
+                    <input type="text" class="coupon-input" placeholder="Introduce tu codigo promocional" aria-label="Codigo promocional">
+                    <button type="submit" class="coupon-btn">Aplicar</button>
+                </form>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- Featured Deal -->
+            <section class="featured-deal" aria-labelledby="featured-title">
+                <div class="featured-content">
+                    <h2 id="featured-title">Oferta de bienvenida</h2>
+                    <p>Tu primer pedido con descuento. Valido para nuevos clientes en pedidos superiores a 20 EUR.</p>
+                    <div class="featured-code">
+                        <span>BIENVENIDO20</span>
+                        <button class="copy-btn" aria-label="Copiar codigo">Copiar</button>
+                    </div>
+                </div>
+                <div class="featured-visual">
+                    <div class="featured-discount">20<span>%</span></div>
+                    <p style="opacity: 0.8;">de descuento</p>
+                </div>
+            </section>
+
+            <!-- Active Offers -->
+            <section class="offers-section" aria-labelledby="offers-title">
+                <div class="section-header">
+                    <h2 id="offers-title" class="section-title">Ofertas activas</h2>
+                </div>
+
+                <div class="offers-grid">
+                    <!-- Offer 1 -->
+                    <article class="offer-card">
+                        <div class="offer-image">
+                            <span class="offer-badge new">Nuevo</span>
+                            <div class="offer-discount">15<span>%</span></div>
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">Paellas al 15%</h3>
+                            <p class="offer-description">Todos los domingos, paellas con descuento. Solo para pedidos de recogida.</p>
+                            <div class="offer-code">
+                                <span class="code-text">PAELLA15</span>
+                                <button class="copy-btn" aria-label="Copiar codigo PAELLA15">Copiar</button>
+                            </div>
+                            <div class="offer-expiry">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                Domingos hasta el 30/03
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Offer 2 -->
+                    <article class="offer-card">
+                        <div class="offer-image">
+                            <span class="offer-badge limited">Limitado</span>
+                            <div class="offer-discount">2x1</div>
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">Pizzas 2x1 Miercoles</h3>
+                            <p class="offer-description">Todos los miercoles, llavate 2 pizzas por el precio de 1. Todas las variedades.</p>
+                            <div class="offer-code">
+                                <span class="code-text">PIZZA2X1</span>
+                                <button class="copy-btn" aria-label="Copiar codigo PIZZA2X1">Copiar</button>
+                            </div>
+                            <div class="offer-expiry">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                Miercoles
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Offer 3 -->
+                    <article class="offer-card">
+                        <div class="offer-image">
+                            <span class="offer-badge exclusive">Exclusivo</span>
+                            <div class="offer-discount">5<span>EUR</span></div>
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">Delivery gratis + 5 EUR</h3>
+                            <p class="offer-description">Pedidos superiores a 30 EUR. Sin coste de envio y 5 EUR de descuento extra.</p>
+                            <div class="offer-code">
+                                <span class="code-text">DELIVERY5</span>
+                                <button class="copy-btn" aria-label="Copiar codigo DELIVERY5">Copiar</button>
+                            </div>
+                            <div class="offer-expiry">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                Pedido min. 30 EUR
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Offer 4 -->
+                    <article class="offer-card">
+                        <div class="offer-image">
+                            <span class="offer-badge">Popular</span>
+                            <div class="offer-discount">10<span>%</span></div>
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">Estudiante 10%</h3>
+                            <p class="offer-description">Descuento permanente para estudiantes. Presenta tu carnet al recoger.</p>
+                            <div class="offer-code">
+                                <span class="code-text">ESTUDIANTE10</span>
+                                <button class="copy-btn" aria-label="Copiar codigo ESTUDIANTE10">Copiar</button>
+                            </div>
+                            <div class="offer-expiry">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                Permanente
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Offer 5 -->
+                    <article class="offer-card">
+                        <div class="offer-image">
+                            <span class="offer-badge new">Nuevo</span>
+                            <div class="offer-discount">Gratis</div>
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">Postre gratis</h3>
+                            <p class="offer-description">En pedidos superiores a 40 EUR, te regalamos el postre que elijas.</p>
+                            <div class="offer-code">
+                                <span class="code-text">POSTREGRATIS</span>
+                                <button class="copy-btn" aria-label="Copiar codigo POSTREGRATIS">Copiar</button>
+                            </div>
+                            <div class="offer-expiry">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                Pedido min. 40 EUR
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Offer 6 -->
+                    <article class="offer-card">
+                        <div class="offer-image">
+                            <span class="offer-badge limited">Flash</span>
+                            <div class="offer-discount">25<span>%</span></div>
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">Happy Hour</h3>
+                            <p class="offer-description">De 15:00 a 17:00, 25% de descuento en todo el menu. Solo delivery.</p>
+                            <div class="offer-code">
+                                <span class="code-text">HAPPY25</span>
+                                <button class="copy-btn" aria-label="Copiar codigo HAPPY25">Copiar</button>
+                            </div>
+                            <div class="offer-expiry urgent">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                15:00 - 17:00 hoy
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Limited Time Section -->
+            <section class="limited-section" aria-labelledby="limited-title">
+                <div class="limited-header">
+                    <div class="limited-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <div>
+                        <h2 id="limited-title" class="limited-title">Oferta flash - Solo hoy</h2>
+                        <p class="limited-subtitle">30% de descuento en menu del dia</p>
+                    </div>
+                    <div class="countdown" aria-label="Tiempo restante">
+                        <div class="countdown-item">
+                            <div class="countdown-value">05</div>
+                            <div class="countdown-label">Horas</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value">23</div>
+                            <div class="countdown-label">Min</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value">47</div>
+                            <div class="countdown-label">Seg</div>
+                        </div>
+                    </div>
+                </div>
+                <p style="color: var(--neutral-700);">Usa el codigo <strong style="color: var(--primary-600);">FLASH30</strong> en tu pedido ahora. Oferta valida hasta las 23:59 de hoy.</p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <span class="logo-icon">T</span>
+                        La Tasca del Chef
+                    </a>
+                    <p>Tu restaurante de confianza desde 1998.</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Menu</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Pasta</a></li>
+                        <li><a href="#">Pizza</a></li>
+                        <li><a href="#">Arroces</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Servicios</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Delivery</a></li>
+                        <li><a href="#">Reservas</a></li>
+                        <li><a href="#">Catering</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Aviso legal</a></li>
+                        <li><a href="#">Privacidad</a></li>
+                        <li><a href="#">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>2025 La Tasca del Chef. Las ofertas estan sujetas a terminos y condiciones.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-02-20T00:00:00.000Z",
+  "metadata": {
+    "description": "Keyword to module boost mapping for Cascade scenario detection",
+    "total_keywords": 30,
+    "supported_modules": ["rules", "sot", "agents", "commands", "skills", "memory", "core", "framework"]
+  },
+  "keyword_boosts": {
+    "frontend": { "skills": 10, "agents": 5 },
+    "ui": { "skills": 10, "agents": 5 },
+    "ux": { "skills": 10, "agents": 5 },
+    "backend": { "skills": 10, "agents": 5 },
+    "api": { "skills": 10, "agents": 5 },
+    "test": { "skills": 10, "agents": 10 },
+    "testing": { "skills": 10, "agents": 10 },
+    "quality": { "skills": 10, "agents": 10 },
+    "qa": { "skills": 10, "agents": 10 },
+    "security": { "skills": 10, "agents": 10 },
+    "architecture": { "skills": 5, "agents": 10 },
+    "agent": { "agents": 15, "memory": 5 },
+    "agents": { "agents": 15, "memory": 5 },
+    "command": { "commands": 15, "core": 5 },
+    "commands": { "commands": 15, "core": 5 },
+    "skill": { "skills": 15 },
+    "skills": { "skills": 15 },
+    "memory": { "memory": 15 },
+    "rules": { "rules": 15 },
+    "plan": { "commands": 10, "core": 5 },
+    "prd": { "commands": 10 },
+    "executor": { "commands": 10 },
+    "mobile": { "skills": 10, "agents": 5 },
+    "react": { "skills": 10, "agents": 3 },
+    "vue": { "skills": 10, "agents": 3 },
+    "typescript": { "skills": 8 },
+    "python": { "skills": 8 },
+    "java": { "skills": 8 },
+    "node": { "skills": 8 },
+    "database": { "skills": 10, "agents": 5 },
+    "deploy": { "core": 10, "skills": 5 },
+    "ci": { "core": 10, "skills": 5 },
+    "cd": { "core": 10, "skills": 5 },
+    "debug": { "core": 10, "framework": 10 },
+    "debugging": { "core": 10, "framework": 10 },
+    "error": { "core": 10, "framework": 10 }
+  },
+  "memory_config": {
+    "recent_entries_limit": 50,
+    "similarity_threshold": 2,
+    "positive_bonus": 5,
+    "negative_penalty": -3
+  },
+  "module_patterns": [
+    { "pattern": "agents", "module": "agents" },
+    { "pattern": "commands", "module": "commands" },
+    { "pattern": "skills", "module": "skills" },
+    { "pattern": "memory", "module": "memory" },
+    { "pattern": "core", "module": "core" },
+    { "pattern": "rules", "module": "rules" },
+    { "pattern": "framework", "module": "framework" }
+  ]
+}

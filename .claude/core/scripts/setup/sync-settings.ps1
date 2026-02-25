@@ -1,17 +1,51 @@
 #!/usr/bin/env pwsh
 # Sync settings from env.txt to settings.local.json
-# Usage: .claude/scripts/sync-settings.ps1
+# MAIS+ Framework v3.1 - CROSS-PLATFORM CONFIGURABLE PATHS
+#
+# Usage:
+#   .claude/scripts/sync-settings.ps1
+#   .claude/scripts/sync-settings.ps1 -EnvFile "C:\path\to\env.txt"
+#   $env:MAIS_ENV_FILE = "C:\path\to\env.txt"; .claude/scripts/sync-settings.ps1
+
+param(
+    [string]$EnvFile = ""
+)
 
 $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$EnvFile = "C:\Proyectos\sec\env.txt"
+
+# Configurable env file path (priority: param > env var > default)
+if ([string]::IsNullOrEmpty($EnvFile)) {
+    if ($env:MAIS_ENV_FILE) {
+        $EnvFile = $env:MAIS_ENV_FILE
+    } else {
+        # Default: try common locations
+        $DefaultPaths = @(
+            "C:\Proyectos\sec\env.txt",
+            "$env:USERPROFILE\.mais\env.txt",
+            "$env:USERPROFILE\.config\mais\env.txt"
+        )
+        foreach ($p in $DefaultPaths) {
+            if (Test-Path $p) {
+                $EnvFile = $p
+                break
+            }
+        }
+    }
+}
+
 $TemplateFile = Join-Path $ProjectRoot ".claude\settings.template.json"
 $OutputFile = Join-Path $ProjectRoot ".claude\settings.local.json"
 
 # Check env file exists
+if ([string]::IsNullOrEmpty($EnvFile)) {
+    Write-Error "Env file not specified and no default found.`nSet MAIS_ENV_FILE env var or use -EnvFile parameter."
+    exit 1
+}
+
 if (-not (Test-Path $EnvFile)) {
-    Write-Error "Env file not found: $EnvFile"
+    Write-Error "Env file not found: $EnvFile`n`nCreate one with this format:`n{`n  `"ANTHROPIC_BASE_URL`": `"https://...`",`n  `"ANTHROPIC_AUTH_TOKEN`": `"your-token`"`n}"
     exit 1
 }
 
@@ -39,4 +73,5 @@ $Template = $Template -replace '__AUTH_TOKEN_FROM_ENV__', $AuthToken
 # Write output
 $Template | Out-File -FilePath $OutputFile -Encoding UTF8
 
-Write-Host "Settings synced: $OutputFile"
+Write-Host "[OK] Settings synced: $OutputFile"
+Write-Host "     Source: $EnvFile"

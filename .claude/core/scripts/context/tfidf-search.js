@@ -1,0 +1,493 @@
+#!/usr/bin/env node
+/**
+ * TF-IDF Search Layer - MAIS+ Framework
+ * Zero-dependency text search for memory entries
+ *
+ * C3 from RESEARCH-04 Corrected Implementation Plan
+ *
+ * Usage:
+ *   node tfidf-search.js <query>              # Search all memory
+ *   node tfidf-search.js <query> --type=agent # Search specific type
+ *   node tfidf-search.js --index              # Build/rebuild index
+ *   node tfidf-search.js --status             # Show index status
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { readJson } = require('../shared/file-utils');
+
+const PROJECT_ROOT = process.cwd();
+const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
+const CACHE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'cache');
+const INDEX_PATH = path.join(CACHE_DIR, 'tfidf-index.json');
+
+// Configuration
+const CONFIG = {
+  min_term_length: 2,
+  max_results: 10,
+  min_score: 0.01,
+  stop_words: new Set([
+    'the', 'and', 'for', 'this', 'that', 'with', 'from', 'are', 'was',
+    'were', 'been', 'have', 'has', 'had', 'will', 'would', 'could',
+    'should', 'may', 'might', 'must', 'shall', 'can', 'need', 'dare',
+    'ought', 'used', 'its', 'our', 'your', 'their', 'what', 'which',
+    'who', 'whom', 'when', 'where', 'why', 'how', 'all', 'each', 'every',
+    'both', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor',
+    'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 'just',
+    'but', 'into', 'over', 'after', 'before', 'between', 'under', 'again',
+    'further', 'then', 'once', 'here', 'there', 'any', 'about', 'also'
+  ])
+};
+
+/**
+ * Tokenize text into terms
+ */
+function tokenize(text) {
+  if (!text || typeof text !== 'string') return [];
+
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter(term =>
+      term.length >= CONFIG.min_term_length &&
+      !CONFIG.stop_words.has(term) &&
+      !/^\d+$/.test(term)  // Skip pure numbers
+    );
+}
+
+/**
+ * Calculate term frequency
+ */
+function calculateTF(terms) {
+  const tf = {};
+  const total = terms.length;
+
+  for (const term of terms) {
+    tf[term] = (tf[term] || 0) + 1;
+  }
+
+  // Normalize by total terms
+  for (const term in tf) {
+    tf[term] = tf[term] / total;
+  }
+
+  return tf;
+}
+
+/**
+ * Calculate inverse document frequency
+ */
+function calculateIDF(documents) {
+  const df = {};  // Document frequency
+  const N = documents.length;
+
+  for (const doc of documents) {
+    const uniqueTerms = new Set(doc.terms);
+    for (const term of uniqueTerms) {
+      df[term] = (df[term] || 0) + 1;
+    }
+  }
+
+  const idf = {};
+  for (const term in df) {
+    // Standard IDF formula: log(N / df)
+    idf[term] = Math.log(N / df[term]);
+  }
+
+  return idf;
+}
+
+/**
+ * Calculate TF-IDF scores for a document
+ */
+function calculateTFIDF(tf, idf) {
+  const tfidf = {};
+
+  for (const term in tf) {
+    tfidf[term] = tf[term] * (idf[term] || 0);
+  }
+
+  return tfidf;
+}
+
+/**
+ * Extract searchable text from memory entry
+ */
+function extractSearchableText(entry, type) {
+  const parts = [];
+
+  // Common fields
+  if (entry.id) parts.push(entry.id);
+  if (entry.scope) parts.push(entry.scope);
+  if (entry.agent) parts.push(entry.agent);
+  if (entry.notes) parts.push(entry.notes);
+
+  // Type-specific fields
+  if (type === 'agent') {
+    if (entry.metrics?.status) parts.push(entry.metrics.status);
+    if (entry.refs) parts.push(entry.refs);
+  } else if (type === 'framework') {
+    if (entry.details) parts.push(entry.details);
+    if (entry.trigger) parts.push(entry.trigger);
+    if (entry.decision_rule) parts.push(entry.decision_rule);
+  } else if (type === 'mais') {
+    if (entry.pattern) parts.push(entry.pattern);
+    if (entry.result) parts.push(entry.result);
+    if (entry.category) parts.push(entry.category);
+  }
+
+  return parts.join(' ');
+}
+
+/**
+ * Load memory entries
+ */
+function loadMemoryEntries(type = null) {
+  const entries = [];
+  const types = type ? [type] : ['agent', 'framework', 'mais'];
+
+  const fileMap = {
+    agent: 'agentMemory.json',
+    framework: 'frameworkMemory.json',
+    mais: 'maisMemory.json'
+  };
+
+  for (const t of types) {
+    const filePath = path.join(MEMORY_DIR, fileMap[t]);
+
+    if (!fs.existsSync(filePath)) continue;
+
+    try {
+      const data = readJson(filePath);
+
+      let typeEntries = [];
+      if (t === 'agent') {
+        typeEntries = data.memory_bank?.entries || [];
+      } else if (t === 'framework') {
+        typeEntries = data.knowledge_base?.entries || [];
+      } else if (t === 'mais') {
+        // maisMemory has positive and negative arrays
+        const positive = data.behaviors?.positive || [];
+        const negative = data.behaviors?.negative || [];
+        typeEntries = [...positive, ...negative];
+      }
+
+      for (const entry of typeEntries) {
+        const text = extractSearchableText(entry, t);
+        entries.push({
+          id: entry.id,
+          type: t,
+          text,
+          terms: tokenize(text),
+          entry
+        });
+      }
+    } catch (error) {
+      console.error(`Error loading ${t}: ${error.message}`);
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * Build TF-IDF index
+ */
+function buildIndex() {
+  console.log('Building TF-IDF index...');
+
+  // Load all entries
+  const entries = loadMemoryEntries();
+  console.log(`  Loaded ${entries.length} entries`);
+
+  // Calculate IDF
+  const idf = calculateIDF(entries);
+  console.log(`  Calculated IDF for ${Object.keys(idf).length} terms`);
+
+  // Calculate TF-IDF for each document
+  const documents = [];
+  for (const entry of entries) {
+    const tf = calculateTF(entry.terms);
+    const tfidf = calculateTFIDF(tf, idf);
+
+    documents.push({
+      id: entry.id,
+      type: entry.type,
+      text: entry.text,
+      tfidf
+    });
+  }
+
+  // Build inverted index (term -> documents)
+  const invertedIndex = {};
+  for (const doc of documents) {
+    for (const term in doc.tfidf) {
+      if (!invertedIndex[term]) {
+        invertedIndex[term] = [];
+      }
+      if (doc.tfidf[term] > 0) {
+        invertedIndex[term].push({
+          id: doc.id,
+          type: doc.type,
+          score: doc.tfidf[term]
+        });
+      }
+    }
+  }
+
+  const index = {
+    version: '1.0',
+    created: new Date().toISOString(),
+    stats: {
+      documents: documents.length,
+      terms: Object.keys(idf).length,
+      inverted_index_size: Object.keys(invertedIndex).length
+    },
+    idf,
+    documents,
+    invertedIndex
+  };
+
+  // Save index
+  if (!fs.existsSync(CACHE_DIR)) {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+  }
+
+  fs.writeFileSync(INDEX_PATH, JSON.stringify(index, null, 2), 'utf8');
+  console.log(`  Index saved to ${INDEX_PATH}`);
+
+  return index;
+}
+
+/**
+ * Load existing index
+ */
+function loadIndex() {
+  if (!fs.existsSync(INDEX_PATH)) {
+    return null;
+  }
+
+  try {
+    return readJson(INDEX_PATH);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Search using TF-IDF
+ */
+function search(query, index, options = {}) {
+  const queryTerms = tokenize(query);
+
+  if (queryTerms.length === 0) {
+    return [];
+  }
+
+  const typeFilter = options.type || null;
+  const maxResults = options.maxResults || CONFIG.max_results;
+  const minScore = options.minScore || CONFIG.min_score;
+
+  // Score documents
+  const scores = {};
+
+  for (const term of queryTerms) {
+    // Find matching documents using inverted index
+    const matchingDocs = index.invertedIndex[term] || [];
+
+    for (const doc of matchingDocs) {
+      // Apply type filter
+      if (typeFilter && doc.type !== typeFilter) continue;
+
+      const key = `${doc.type}:${doc.id}`;
+      scores[key] = (scores[key] || 0) + doc.score;
+    }
+  }
+
+  // Also check for exact term matches in IDF (partial matches)
+  for (const term of queryTerms) {
+    for (const indexTerm in index.idf) {
+      if (indexTerm.includes(term) && indexTerm !== term) {
+        const matchingDocs = index.invertedIndex[indexTerm] || [];
+        for (const doc of matchingDocs) {
+          if (typeFilter && doc.type !== typeFilter) continue;
+          const key = `${doc.type}:${doc.id}`;
+          // Lower weight for partial matches
+          scores[key] = (scores[key] || 0) + (doc.score * 0.5);
+        }
+      }
+    }
+  }
+
+  // Convert to array and sort
+  const results = Object.entries(scores)
+    .map(([key, score]) => {
+      const [type, id] = key.split(':');
+      const doc = index.documents.find(d => d.id === id && d.type === type);
+
+      return {
+        id,
+        type,
+        score: Math.round(score * 1000) / 1000,
+        text: doc ? doc.text.substring(0, 200) + (doc.text.length > 200 ? '...' : '') : ''
+      };
+    })
+    .filter(r => r.score >= minScore)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxResults);
+
+  return results;
+}
+
+/**
+ * Get index status
+ */
+function getStatus() {
+  const index = loadIndex();
+
+  if (!index) {
+    return {
+      exists: false,
+      message: 'Index not found. Run with --index to build.'
+    };
+  }
+
+  // Check if index is stale (memory files modified after index)
+  const memoryFiles = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];
+  let stale = false;
+
+  for (const file of memoryFiles) {
+    const filePath = path.join(MEMORY_DIR, file);
+    if (fs.existsSync(filePath)) {
+      const stat = fs.statSync(filePath);
+      const indexTime = new Date(index.created).getTime();
+      if (stat.mtimeMs > indexTime) {
+        stale = true;
+        break;
+      }
+    }
+  }
+
+  return {
+    exists: true,
+    version: index.version,
+    created: index.created,
+    stale,
+    stats: index.stats
+  };
+}
+
+/**
+ * Format search results
+ */
+function formatResults(results, query) {
+  const lines = [
+    `=== TF-IDF SEARCH RESULTS ===`,
+    `Query: "${query}"`,
+    `Found: ${results.length} results`,
+    ''
+  ];
+
+  if (results.length === 0) {
+    lines.push('No matching entries found.');
+    return lines.join('\n');
+  }
+
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    lines.push(`[${i + 1}] ${r.id} (${r.type}) - score: ${r.score}`);
+    lines.push(`    ${r.text}`);
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}
+
+/**
+ * Format status output
+ */
+function formatStatus(status) {
+  if (!status.exists) {
+    return `=== TF-IDF INDEX STATUS ===\n${status.message}`;
+  }
+
+  const lines = [
+    '=== TF-IDF INDEX STATUS ===',
+    `Version: ${status.version}`,
+    `Created: ${status.created}`,
+    `Stale: ${status.stale ? 'YES (needs rebuild)' : 'no'}`,
+    '',
+    'Statistics:',
+    `  Documents: ${status.stats.documents}`,
+    `  Terms: ${status.stats.terms}`,
+    `  Inverted index entries: ${status.stats.inverted_index_size}`
+  ];
+
+  return lines.join('\n');
+}
+
+/**
+ * Main
+ */
+function main() {
+  const args = process.argv.slice(2);
+
+  if (args.length === 0) {
+    console.log('Usage:');
+    console.log('  node tfidf-search.js <query>              # Search all memory');
+    console.log('  node tfidf-search.js <query> --type=agent # Search specific type');
+    console.log('  node tfidf-search.js --index              # Build/rebuild index');
+    console.log('  node tfidf-search.js --status             # Show index status');
+    process.exit(1);
+  }
+
+  // Handle --index
+  if (args.includes('--index')) {
+    buildIndex();
+    process.exit(0);
+  }
+
+  // Handle --status
+  if (args.includes('--status')) {
+    const status = getStatus();
+    console.log(formatStatus(status));
+    process.exit(0);
+  }
+
+  // Handle search
+  const query = args.find(a => !a.startsWith('--'));
+  if (!query) {
+    console.error('Error: No search query provided');
+    process.exit(1);
+  }
+
+  // Get type filter
+  const typeArg = args.find(a => a.startsWith('--type='));
+  const type = typeArg ? typeArg.split('=')[1] : null;
+
+  // Load or build index
+  let index = loadIndex();
+  if (!index) {
+    console.log('Index not found, building...');
+    index = buildIndex();
+  }
+
+  // Perform search
+  const results = search(query, index, {
+    type,
+    maxResults: CONFIG.max_results,
+    minScore: CONFIG.min_score
+  });
+
+  console.log(formatResults(results, query));
+}
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error('[ERROR]', error.message);
+    process.exit(1);
+  }
+}

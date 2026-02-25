@@ -265,6 +265,8 @@ if pr_review_required:
 - ARCH-NO-EVIDENCE: No files or data to analyze.
 - ARCH-ADR-MISSING: Decisions found without ADRs.
 
+**Full error reference**: `.claude/templates/errors/errors.md`
+
 ## Examples
 **Example 1**
 - Input: Assess architecture debt for the core platform.

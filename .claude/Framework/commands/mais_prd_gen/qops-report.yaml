@@ -1,0 +1,367 @@
+# QOPS Report - Pokedex Javier
+# Quality Operations Report - MAIS+ Framework
+---
+metadata:
+  project_slug: pokedex-javier
+  scope: MVP+
+  assessment_date: 2026-02-21T05:20:00Z
+  agent: mais_ops_guardian
+  council_session: COUNCIL-20260221060311
+  overall_decision: AT_RISK
+  overall_score: 78/100
+
+dimensions:
+  slo_sli:
+    status: WARN
+    score: 70
+    findings:
+      - id: SLO-001
+        severity: MEDIUM
+        description: "PokeAPI has no SLA guarantee"
+        impact: "API unavailability affects core functionality"
+        mitigation: "Aggressive client-side caching (24h stale, 7d gc)"
+        evidence:
+          - type: contract_analysis
+            source: https://pokeapi.co/docs/v2
+            finding: "No SLA documentation found"
+      - id: SLO-002
+        severity: LOW
+        description: "Pokemon Showdown CDN availability not guaranteed"
+        impact: "Sprite loading failures"
+        mitigation: "Local fallback sprites in /public/sprites/fallback/"
+        evidence:
+          - type: contract_analysis
+            source: https://play.pokemonshowdown.com/sprites/
+            finding: "No availability commitment"
+    targets:
+      - sli: Availability
+        target: "99%"
+        window: "30d"
+        current: "Unknown (no baseline)"
+      - sli: Latency P95 (cached)
+        target: "< 200ms"
+        measurement: "Time to interactive"
+      - sli: Latency P95 (cold)
+        target: "< 2s"
+        measurement: "Initial page load"
+      - sli: Error Rate
+        target: "< 1%"
+        measurement: "Failed API calls / total"
+      - sli: Cache Hit Rate
+        target: "> 80%"
+        measurement: "react-query cache hits"
+
+  docs_quality:
+    status: OK
+    score: 85
+    findings:
+      - id: DOC-001
+        severity: LOW
+        description: "Battle engine documentation scattered across @pkmn/* packages"
+        impact: "Onboarding friction"
+        mitigation: "Create consolidated integration guide in /docs/"
+        evidence:
+          - type: documentation_review
+            source: "@pkmn/sim README"
+            finding: "Minimal documentation, requires domain knowledge"
+      - id: DOC-002
+        severity: INFO
+        description: "Council R1 documentation complete"
+        impact: "Positive - comprehensive multi-agent review"
+        mitigation: "N/A"
+        evidence:
+          - type: council_review
+            source: COUNCIL-20260221060311
+            finding: "Security, Backend, QA, Frontend, Architecture reviews completed"
+    runbooks:
+      - name: "PokeAPI Outage Response"
+        status: PARTIAL
+        location: "ops-reliability-assessment.md"
+        commands:
+          - "Verify cache status: react-query devtools"
+          - "Check fallback data: /public/data/pokemon-basic.json"
+          - "Enable offline mode: service worker fallback"
+      - name: "Sprite CDN Failure"
+        status: PARTIAL
+        location: "ops-reliability-assessment.md"
+        commands:
+          - "Verify local fallbacks: ls public/sprites/fallback/"
+          - "CSP img-src check: curl -I | grep Content-Security-Policy"
+      - name: "Battle Engine Error"
+        status: MISSING
+        recommended: true
+        commands:
+          - "Check @pkmn/sim version"
+          - "Validate battle input schema"
+          - "Review console for simulation errors"
+
+  contract_integrity:
+    status: AT_RISK
+    score: 72
+    findings:
+      - id: CON-001
+        severity: HIGH
+        description: "PokeAPI v2 has no versioning or deprecation policy"
+        impact: "Breaking changes may occur without notice"
+        mitigation: "Runtime schema validation with zod, cached data fallback"
+        evidence:
+          - type: api_analysis
+            source: https://pokeapi.co/api/v2/
+            finding: "No versioning header, no deprecation policy documented"
+      - id: CON-002
+        severity: MEDIUM
+        description: "Pokemon Showdown sprites CDN has no integrity hashes"
+        impact: "Tampering risk, though low impact for visual assets"
+        mitigation: "CSP img-src restriction, consider self-hosting"
+        evidence:
+          - type: security_review
+            source: Security R1 (MB-000052)
+            finding: "CSP required, SRI not available for CDN"
+      - id: CON-003
+        severity: MEDIUM
+        description: "@pkmn/sim has no npm releases, git dependency required"
+        impact: "Supply chain risk, version pinning critical"
+        mitigation: "Use verified fork, commit hash pinning, npm audit"
+        evidence:
+          - type: dependency_analysis
+            source: npm/@pkmn/sim
+            finding: "No releases, install from git only"
+    contracts:
+      - name: PokeAPI v2
+        type: REST
+        status: EXTERNAL_NO_SLA
+        breaking_change_risk: MEDIUM
+        consumers:
+          - "Pokedex grid component"
+          - "Pokemon detail page"
+          - "Battle team selector"
+      - name: Pokemon Showdown Sprites
+        type: CDN
+        status: EXTERNAL_BEST_EFFORT
+        breaking_change_risk: LOW
+        consumers:
+          - "Pokedex sprite display"
+          - "Battle animations"
+      - name: @pkmn/sim Battle Engine
+        type: NPM_PACKAGE
+        status: GIT_DEPENDENCY
+        breaking_change_risk: HIGH
+        consumers:
+          - "Battle scene component"
+          - "Damage calculator"
+
+compatibility_impact:
+  breaking_candidates: []
+  behavior_changes:
+    - component: "PokeAPI response schema"
+      change_type: ADDITIVE
+      impact: "LOW - zod validation allows unknown keys"
+      consumer_impact: "None with current implementation"
+    - component: "Sprite format change"
+      change_type: BEHAVIOR_CHANGE
+      impact: "MEDIUM - animated vs static fallback"
+      consumer_impact: "Visual consistency if CDN switches formats"
+  consumer_mapping:
+    - consumer: "Pokedex module"
+      endpoints: 3
+      critical: true
+      fallback: "Local JSON cache"
+    - consumer: "Battle module"
+      endpoints: 1
+      critical: true
+      fallback: "None (battle engine is core)"
+
+gates:
+  qa:
+    - gate: LINT
+      required: true
+      command: "npm run lint"
+      expected: "exit_code=0"
+      timeout_sec: 120
+    - gate: BUILD
+      required: true
+      command: "npm run build"
+      expected: "exit_code=0"
+      timeout_sec: 300
+    - gate: TYPES
+      required: true
+      command: "npx tsc --noEmit"
+      expected: "exit_code=0"
+      timeout_sec: 120
+    - gate: SMOKE
+      required: true
+      command: "npm run dev & curl http://localhost:3000"
+      expected: "HTTP 200"
+      timeout_sec: 60
+    - gate: UNIT
+      required: true
+      command: "npm run test:unit"
+      expected: "coverage>=40%"
+      timeout_sec: 180
+    - gate: FUNC
+      required: true
+      command: "npm run test:func"
+      expected: "exit_code=0"
+      timeout_sec: 180
+    - gate: E2E
+      required: true
+      command: "npm run test:e2e"
+      expected: "exit_code=0"
+      timeout_sec: 300
+    - gate: VISUAL
+      required: true
+      command: "npm run test:visual"
+      expected: "exit_code=0"
+      timeout_sec: 180
+    - gate: SEC
+      required: true
+      command: "npm audit --audit-level=moderate"
+      expected: "exit_code=0"
+      timeout_sec: 60
+
+  success_criteria:
+    - id: SC-001
+      description: "Pokedex loads first 50 Pokemon in <2s on 3G"
+      validation: "Lighthouse performance >= 70"
+      status: PENDING
+    - id: SC-002
+      description: "Battle mode completes turn in <100ms"
+      validation: "Performance.mark/measure on battle actions"
+      status: PENDING
+    - id: SC-003
+      description: "Offline mode shows cached Pokemon data"
+      validation: "Service worker cache API test"
+      status: PENDING
+    - id: SC-004
+      description: "No console errors in happy path"
+      validation: "Playwright console error check"
+      status: PENDING
+    - id: SC-005
+      description: "CSP header present and valid"
+      validation: "curl -I | grep Content-Security-Policy"
+      status: PENDING
+
+dependency_health:
+  - name: next
+    version: "15.x"
+    status: HEALTHY
+    risk_score: 10
+    factors:
+      - "Active maintenance by Vercel"
+      - "Strong security track record"
+  - name: typescript
+    version: "5.x"
+    status: HEALTHY
+    risk_score: 10
+    factors:
+      - "Microsoft maintained"
+      - "Stable API"
+  - name: phaser
+    version: "3.x"
+    status: WARNING
+    risk_score: 45
+    factors:
+      - "Uses eval() for certain operations"
+      - "CSP requires unsafe-eval"
+    recommendation: "Plan migration to 3.60+ for better CSP support"
+  - name: "@pkmn/sim"
+    version: "git+sha"
+    status: AT_RISK
+    risk_score: 55
+    factors:
+      - "No npm releases"
+      - "Git dependency required"
+      - "No official maintenance commitment"
+    recommendation: "Use verified fork, pin exact commit hash"
+
+evidence:
+  council_reviews:
+    - agent: mais_security_specialist
+      memory_id: MB-000052
+      status: PASS
+      findings: "XSS, CSP, external API risks assessed"
+    - agent: mais_back_api_platform
+      memory_id: MB-000014
+      status: OK
+      findings: "react-query caching 24h stale, rate limiting 80 req/min"
+    - agent: mais_quality_assurance
+      memory_id: MB-000015
+      status: OK
+      findings: "Unit/Integration/E2E/A11y/Visual coverage defined"
+    - agent: mais_frontend_ui_platform
+      memory_id: MB-000016
+      status: OK
+      findings: "Component architecture, type colors, responsive grid"
+    - agent: mais_technical_excellence
+      memory_id: MB-000019
+      status: OK
+      findings: "Next.js 15 + Phaser 3 + pokemon-showdown integration patterns"
+
+  scope_validation:
+    scope: MVP+
+    duration_hours: 16.6
+    qa_minimal:
+      - LINT
+      - BUILD
+      - SMOKE
+      - UNIT
+      - FUNC
+      - E2E
+      - VISUAL
+    coverage_min: 40
+    coverage_focus: "core"
+
+  stack_compatibility:
+    valid: true
+    conflicts: []
+    warnings: []
+    suggestions:
+      - "Consider vercel for hosting (95% confidence for Next.js)"
+
+runnability_gaps:
+  - id: RG-001
+    description: "Cannot verify PokeAPI rate limits without live testing"
+    mitigation: "Assume 100 req/min, implement client-side throttling"
+  - id: RG-002
+    description: "Cannot test Phaser 3 performance on all devices"
+    mitigation: "Target mid-range mobile, provide quality settings"
+  - id: RG-003
+    description: "Cannot verify @pkmn/sim accuracy without battle simulation"
+    mitigation: "Compare with known battle results from official games"
+
+decision:
+  status: AT_RISK
+  score: 78
+  blockers: []
+  conditions:
+    - "CSP header MUST be implemented before production"
+    - "Local sprite fallbacks MUST exist"
+    - "@pkmn/sim MUST be pinned to specific commit hash"
+    - "react-query cache MUST be configured with 24h stale time"
+  recommendation: "PROCEED with mitigations. Monitor external dependencies closely. Implement circuit breaker pattern for PokeAPI calls."
+
+next_steps:
+  immediate:
+    - action: "Implement CSP header in next.config.js"
+      owner: "Frontend"
+      eta: "Pre-deploy"
+    - action: "Create /public/sprites/fallback/ with static sprites"
+      owner: "Frontend"
+      eta: "Sprint 1"
+    - action: "Configure react-query with 24h staleTime"
+      owner: "Backend"
+      eta: "Sprint 0"
+  planned:
+    - action: "Add circuit breaker for PokeAPI"
+      owner: "Backend"
+      eta: "Sprint 2"
+    - action: "Audit @pkmn/sim fork for security"
+      owner: "Security"
+      eta: "Sprint 2"
+    - action: "Create runbook for external API failures"
+      owner: "SRE"
+      eta: "Sprint 2"
+
+---
+*Generated by mais_ops_guardian | MAIS+ Framework v10.1.0*
+*Assessment Date: 2026-02-21T05:20:00Z*

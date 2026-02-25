@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard de Seguridad y Monitorizacion - Alertas y amenazas">
+    <title>Security & Monitoring | MAIS+</title>
+    <style>
+        /* ========================================
+           CSS CUSTOM PROPERTIES
+           Domain: product_ui | Mode: dark
+           Pattern: Security/Monitoring
+           Signature: Alert feed + Threat map + Drill-down panel
+           Premium: Dark theme, neon accents
+           ======================================== */
+        :root {
+            /* Base Brand */
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-green: #32CD32;
+
+            /* Dark Theme */
+            --bg-base: #0F172A;
+            --bg-surface: #1E293B;
+            --bg-elevated: #334155;
+            --bg-panel: #0F172A;
+
+            /* Neon Accents */
+            --neon-blue: #00D4FF;
+            --neon-green: #00FF88;
+            --neon-red: #FF3366;
+            --neon-yellow: #FFCC00;
+            --neon-purple: #BF5AF2;
+
+            /* Text */
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+
+            /* Severity Colors */
+            --severity-critical: #FF3366;
+            --severity-high: #FF6B35;
+            --severity-medium: #FFCC00;
+            --severity-low: #00D4FF;
+            --severity-info: #64748B;
+
+            /* Border */
+            --border-subtle: #334155;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+
+            /* Typography */
+            --font-xs: 0.75rem;
+            --font-sm: 0.875rem;
+            --font-md: 1rem;
+            --font-lg: 1.125rem;
+            --font-xl: 1.25rem;
+            --font-2xl: 1.5rem;
+            --font-3xl: 2rem;
+
+            /* Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+
+            /* Shadows */
+            --shadow-glow-blue: 0 0 20px rgba(0, 212, 255, 0.3);
+            --shadow-glow-red: 0 0 20px rgba(255, 51, 102, 0.3);
+        }
+
+        /* Skip Link */
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--neon-blue); color: #000; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+
+        /* Reset */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'JetBrains Mono', 'DM Sans', monospace; background: var(--bg-base); color: var(--text-primary); line-height: 1.6; min-height: 100vh; }
+        :focus-visible { outline: 2px solid var(--neon-blue); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; } }
+
+        h1, h2, h3 { font-family: 'Clash Display', sans-serif; font-weight: 600; }
+
+        /* Layout */
+        .sec-dashboard {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            min-height: 100vh;
+            gap: 1px;
+            background: var(--border-subtle);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-surface);
+            padding: var(--space-lg);
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+            color: var(--neon-blue);
+            font-weight: 700;
+            font-size: var(--font-lg);
+        }
+        .sidebar-nav { list-style: none; flex: 1; }
+        .nav-item { margin-bottom: var(--space-xs); }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            font-size: var(--font-sm);
+            transition: all 150ms ease;
+        }
+        .nav-link:hover { background: var(--bg-elevated); color: var(--text-primary); }
+        .nav-link[aria-current="page"] { background: rgba(0, 212, 255, 0.1); color: var(--neon-blue); border-left: 2px solid var(--neon-blue); }
+        .nav-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+        .indicator-critical { background: var(--severity-critical); animation: pulse-critical 1s infinite; }
+        .indicator-warning { background: var(--severity-medium); }
+        @keyframes pulse-critical { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Main Area */
+        .main-area { background: var(--bg-panel); padding: var(--space-lg); display: flex; flex-direction: column; }
+
+        /* Header */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+        .header-title { font-size: var(--font-2xl); color: var(--text-primary); }
+        .header-stats { display: flex; gap: var(--space-xl); }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: var(--font-xl); font-weight: 700; color: var(--neon-blue); }
+        .stat-label { font-size: var(--font-xs); color: var(--text-muted); }
+
+        /* Threat Map - Signature Component */
+        .threat-map {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            flex: 1;
+            min-height: 300px;
+        }
+        .map-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); }
+        .map-title { font-size: var(--font-lg); }
+        .map-viewport {
+            height: 250px;
+            background: radial-gradient(ellipse at center, rgba(0, 212, 255, 0.05) 0%, transparent 70%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+        .map-grid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.3;
+        }
+        .threat-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse-threat 2s infinite;
+        }
+        .threat-critical { background: var(--severity-critical); box-shadow: var(--shadow-glow-red); }
+        .threat-high { background: var(--severity-high); }
+        .threat-medium { background: var(--severity-medium); }
+        @keyframes pulse-threat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+        /* Alert Feed - Signature Component */
+        .alert-feed {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            flex: 1;
+        }
+        .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); }
+        .feed-title { font-size: var(--font-lg); }
+        .feed-filter { display: flex; gap: var(--space-xs); }
+        .filter-chip {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-xs);
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .filter-chip.active { background: var(--bg-elevated); color: var(--text-primary); }
+        .alert-list { display: flex; flex-direction: column; gap: var(--space-sm); max-height: 400px; overflow-y: auto; }
+        .alert-item {
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            border-left: 3px solid var(--severity-low);
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .alert-item:hover { background: var(--bg-elevated); }
+        .alert-item.critical { border-color: var(--severity-critical); }
+        .alert-item.high { border-color: var(--severity-high); }
+        .alert-item.medium { border-color: var(--severity-medium); }
+        .alert-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-xs); }
+        .alert-severity {
+            font-size: var(--font-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .severity-critical { color: var(--severity-critical); }
+        .severity-high { color: var(--severity-high); }
+        .severity-medium { color: var(--severity-medium); }
+        .severity-low { color: var(--severity-low); }
+        .alert-time { font-size: var(--font-xs); color: var(--text-muted); }
+        .alert-title { font-size: var(--font-sm); font-weight: 500; margin-bottom: var(--space-xs); }
+        .alert-meta { display: flex; gap: var(--space-md); font-size: var(--font-xs); color: var(--text-muted); }
+
+        /* Detail Panel - Drill-down Signature Component */
+        .detail-panel {
+            background: var(--bg-surface);
+            padding: var(--space-lg);
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header { margin-bottom: var(--space-lg); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border-subtle); }
+        .panel-title { font-size: var(--font-lg); margin-bottom: var(--space-xs); }
+        .panel-subtitle { font-size: var(--font-sm); color: var(--text-muted); }
+
+        /* Incident Details - Drill-down */
+        .incident-detail {
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
+            border: 1px solid var(--severity-critical);
+        }
+        .detail-row { display: flex; justify-content: space-between; padding: var(--space-xs) 0; font-size: var(--font-sm); }
+        .detail-label { color: var(--text-muted); }
+        .detail-value { color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+
+        /* Timeline */
+        .timeline { margin-top: var(--space-md); }
+        .timeline-item {
+            display: flex;
+            gap: var(--space-md);
+            padding: var(--space-sm) 0;
+            position: relative;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 24px;
+            bottom: 0;
+            width: 1px;
+            background: var(--border-subtle);
+        }
+        .timeline-item:last-child::before { display: none; }
+        .timeline-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg-elevated);
+            border: 2px solid var(--neon-blue);
+            flex-shrink: 0;
+        }
+        .timeline-content { flex: 1; }
+        .timeline-time { font-size: var(--font-xs); color: var(--text-muted); }
+        .timeline-text { font-size: var(--font-sm); }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-md);
+            margin-top: auto;
+        }
+        .metric-card {
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            text-align: center;
+        }
+        .metric-value { font-size: var(--font-xl); font-weight: 700; }
+        .metric-value.ok { color: var(--neon-green); }
+        .metric-value.warn { color: var(--neon-yellow); }
+        .metric-value.crit { color: var(--neon-red); }
+        .metric-label { font-size: var(--font-xs); color: var(--text-muted); margin-top: var(--space-xs); }
+
+        /* Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            font-size: var(--font-sm);
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 150ms ease;
+        }
+        .btn-danger { background: var(--severity-critical); color: white; }
+        .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+
+        /* Footer */
+        .sec-footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: var(--space-md);
+            color: var(--text-muted);
+            font-size: var(--font-xs);
+            background: var(--bg-surface);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sec-dashboard { grid-template-columns: 1fr; }
+            .sidebar, .detail-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="sec-dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" stroke="var(--neon-blue)" stroke-width="2" fill="none"/>
+                    <path d="M9 12l2 2 4-4" stroke="var(--neon-green)" stroke-width="2"/>
+                </svg>
+                MAIS+ SOC
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="nav-item"><a href="#" class="nav-link" aria-current="page">Monitor <span class="nav-indicator indicator-critical"></span></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Alertas <span class="nav-indicator indicator-warning"></span></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Incidentes</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Vulnerabilidades</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Compliance</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Assets</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Reportes</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Area -->
+        <main id="main" class="main-area">
+            <!-- Header -->
+            <header class="main-header">
+                <div>
+                    <h1 class="header-title">Security Operations Center</h1>
+                    <p style="font-size: var(--font-sm); color: var(--text-muted);">Vista en tiempo real - 17 Feb 2026, 14:32 UTC</p>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Criticos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Altos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" style="color: var(--neon-green);">98.7%</div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Threat Map -->
+            <section class="threat-map" aria-label="Mapa de amenazas">
+                <div class="map-header">
+                    <h2 class="map-title">Mapa de Amenazas Global</h2>
+                    <div style="display: flex; gap: var(--space-md);">
+                        <span style="font-size: var(--font-xs);"><span style="color: var(--severity-critical);">3</span> criticas</span>
+                        <span style="font-size: var(--font-xs);"><span style="color: var(--severity-high);">5</span> altas</span>
+                        <span style="font-size: var(--font-xs);"><span style="color: var(--severity-medium);">8</span> medias</span>
+                    </div>
+                </div>
+                <div class="map-viewport" role="img" aria-label="Mapa mostrando puntos de amenaza distribuidos geograficamente">
+                    <div class="map-grid"></div>
+                    <!-- Threat Points -->
+                    <div class="threat-point threat-critical" style="top: 30%; left: 45%;" title="Brute Force Attack - Madrid"></div>
+                    <div class="threat-point threat-critical" style="top: 25%; left: 60%;" title="SQL Injection Attempt - Paris"></div>
+                    <div class="threat-point threat-critical" style="top: 45%; left: 25%;" title="DDoS Attack - New York"></div>
+                    <div class="threat-point threat-high" style="top: 60%; left: 75%;" title="Suspicious Login - Tokyo"></div>
+                    <div class="threat-point threat-high" style="top: 35%; left: 80%;" title="Port Scan - Sydney"></div>
+                    <div class="threat-point threat-medium" style="top: 70%; left: 50%;" title="Failed Auth - Sao Paulo"></div>
+                    <div class="threat-point threat-medium" style="top: 20%; left: 35%;" title="Rate Limit - London"></div>
+                </div>
+            </section>
+
+            <!-- Alert Feed -->
+            <section class="alert-feed" aria-label="Feed de alertas">
+                <div class="feed-header">
+                    <h2 class="feed-title">Alertas Recientes</h2>
+                    <div class="feed-filter">
+                        <button class="filter-chip active">Todas</button>
+                        <button class="filter-chip">Criticas</button>
+                        <button class="filter-chip">Altas</button>
+                    </div>
+                </div>
+                <div class="alert-list" role="list">
+                    <article class="alert-item critical" role="listitem" tabindex="0">
+                        <div class="alert-header">
+                            <span class="alert-severity severity-critical">CRITICO</span>
+                            <span class="alert-time">Hace 2 min</span>
+                        </div>
+                        <h3 class="alert-title">Intento de inyeccion SQL detectado en API endpoint</h3>
+                        <div class="alert-meta">
+                            <span>Origen: 192.168.1.105</span>
+                            <span>Endpoint: /api/users</span>
+                            <span>Pais: FR</span>
+                        </div>
+                    </article>
+                    <article class="alert-item critical" role="listitem" tabindex="0">
+                        <div class="alert-header">
+                            <span class="alert-severity severity-critical">CRITICO</span>
+                            <span class="alert-time">Hace 5 min</span>
+                        </div>
+                        <h3 class="alert-title">Ataque de fuerza bruta en servicio SSH</h3>
+                        <div class="alert-meta">
+                            <span>Origen: 10.0.0.45</span>
+                            <span>Puerto: 22</span>
+                            <span>Pais: ES</span>
+                        </div>
+                    </article>
+                    <article class="alert-item high" role="listitem" tabindex="0">
+                        <div class="alert-header">
+                            <span class="alert-severity severity-high">ALTO</span>
+                            <span class="alert-time">Hace 12 min</span>
+                        </div>
+                        <h3 class="alert-title">Multiple fallos de autenticacion desde IP desconocida</h3>
+                        <div class="alert-meta">
+                            <span>Origen: 203.45.67.89</span>
+                            <span>Usuario: admin</span>
+                            <span>Pais: CN</span>
+                        </div>
+                    </article>
+                    <article class="alert-item medium" role="listitem" tabindex="0">
+                        <div class="alert-header">
+                            <span class="alert-severity severity-medium">MEDIO</span>
+                            <span class="alert-time">Hace 18 min</span>
+                        </div>
+                        <h3 class="alert-title">Certificado SSL proximo a expirar</h3>
+                        <div class="alert-meta">
+                            <span>Dominio: api.maisplus.com</span>
+                            <span>Expira: 3 dias</span>
+                        </div>
+                    </article>
+                    <article class="alert-item medium" role="listitem" tabindex="0">
+                        <div class="alert-header">
+                            <span class="alert-severity severity-medium">MEDIO</span>
+                            <span class="alert-time">Hace 25 min</span>
+                        </div>
+                        <h3 class="alert-title">Puerto no autorizado detectado abierto</h3>
+                        <div class="alert-meta">
+                            <span>Servidor: prod-web-03</span>
+                            <span>Puerto: 8080</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <!-- Detail Panel - Drill-down -->
+        <aside class="detail-panel" aria-label="Detalle de incidente">
+            <div class="panel-header">
+                <h2 class="panel-title">Detalle de Incidente</h2>
+                <p class="panel-subtitle">INC-2026-0217-001</p>
+            </div>
+
+            <!-- Incident Detail Card -->
+            <div class="incident-detail">
+                <div class="detail-row">
+                    <span class="detail-label">Estado</span>
+                    <span class="detail-value" style="color: var(--severity-critical);">ACTIVO</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Severidad</span>
+                    <span class="detail-value">CRITICA</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Tipo</span>
+                    <span class="detail-value">SQL Injection</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Origen</span>
+                    <span class="detail-value">192.168.1.105</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Objetivo</span>
+                    <span class="detail-value">/api/users</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Inicio</span>
+                    <span class="detail-value">14:30:15 UTC</span>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <h3 style="font-size: var(--font-sm); margin-bottom: var(--space-md); color: var(--text-muted);">LINEA DE TIEMPO</h3>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="border-color: var(--severity-critical);"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">14:30:15</div>
+                        <div class="timeline-text">Ataque detectado por WAF</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="border-color: var(--severity-high);"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">14:30:18</div>
+                        <div class="timeline-text">IP bloqueada automaticamente</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">14:30:45</div>
+                        <div class="timeline-text">Analisis forense iniciado</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">14:31:00</div>
+                        <div class="timeline-text">Equipo SOC notificado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-lg);">
+                <button class="btn btn-danger" style="flex: 1;">Escalar</button>
+                <button class="btn btn-ghost" style="flex: 1;">Contener</button>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid" style="margin-top: var(--space-xl);">
+                <div class="metric-card">
+                    <div class="metric-value ok">23</div>
+                    <div class="metric-label">Amenazas bloqueadas hoy</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value warn">1.2k</div>
+                    <div class="metric-label">Eventos/min</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value ok">0</div>
+                    <div class="metric-label">Brechas activas</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value ok">99.9%</div>
+                    <div class="metric-label">SLA cumplimiento</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Footer -->
+        <footer class="sec-footer">
+            MAIS+ Security Operations Center v1.0 | SIEM: Splunk | EDR: CrowdStrike | Ultima sincronizacion: hace 30s
+        </footer>
+    </div>
+</body>
+</html>

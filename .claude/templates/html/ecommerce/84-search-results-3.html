@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Resultados de busqueda con filtros y estados vacio/error">
+  <title>m8 - Search Results | Ecommerce Ultra</title>
+  <style>
+/* =====================================================
+   m8 - SEARCH RESULTS (Search Bar, Filters, Results, States)
+   Premium Free Style - Coherent with design system
+   Signature: Instant Search + No Results State
+   States: Empty, Loading, Error, No Results
+   ===================================================== */
+:root {
+  --primary: #0B0B45; --primary-light: #1E90FF; --accent: #6DBE45;
+  --bg: #FFFFFF; --bg-alt: #F5F7FA; --surface: #FFFFFF;
+  --border: #E2E6EB; --text: #1A1F36; --text-soft: #4E5D78; --text-muted: #8892A6;
+  --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+  --font-sans: 'DM Sans', system-ui, sans-serif; --font-display: 'Clash Display', var(--font-sans);
+  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --transition-fast: 150ms ease; --transition-base: 250ms ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--text); background: var(--bg-alt); }
+:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+.skip-link { position: absolute; top: -100%; left: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--primary); color: #fff; text-decoration: none; border-radius: var(--radius-md); z-index: 1000; }
+.skip-link:focus { top: var(--space-md); }
+.container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-md); }
+@media (min-width: 768px) { .container { padding: 0 var(--space-lg); } }
+
+/* Header with Search - SIGNATURE */
+.header { background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.header__inner { display: flex; align-items: center; gap: var(--space-lg); height: 72px; }
+.logo { text-decoration: none; }
+.logo__text { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+.search-box { flex: 1; max-width: 640px; position: relative; }
+.search-box__input { width: 100%; padding: var(--space-md) var(--space-lg); padding-left: 48px; border: 2px solid var(--border); border-radius: var(--radius-full); font-size: 1rem; font-family: inherit; transition: all var(--transition-fast); }
+.search-box__input:focus { border-color: var(--primary); background: var(--bg); }
+.search-box__icon { position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.search-box__clear { position: absolute; right: var(--space-md); top: 50%; transform: translateY(-50%); width: 24px; height: 24px; background: var(--bg-alt); border: none; border-radius: var(--radius-full); cursor: pointer; display: none; align-items: center; justify-content: center; }
+.search-box__clear:hover { background: var(--border); }
+.search-box--has-value .search-box__clear { display: flex; }
+.search-box__suggestions { position: absolute; top: 100%; left: 0; right: 0; margin-top: var(--space-xs); background: var(--bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: none; z-index: 10; }
+.search-box--focused .search-box__suggestions { display: block; }
+.suggestion-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-md); cursor: pointer; transition: background var(--transition-fast); }
+.suggestion-item:hover { background: var(--bg-alt); }
+.suggestion-item__icon { width: 32px; height: 32px; background: var(--bg-alt); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.suggestion-item__text { flex: 1; }
+.suggestion-item__text mark { background: var(--highlight); color: inherit; }
+.suggestion-item__type { font-size: 0.75rem; color: var(--text-muted); }
+.header__actions { display: flex; gap: var(--space-sm); }
+.btn-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: var(--radius-full); color: var(--text-soft); cursor: pointer; }
+.btn-icon:hover { background: var(--bg-alt); }
+
+/* Search Info */
+.search-info { padding: var(--space-xl) 0 var(--space-lg); }
+.search-info__query { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-xs); }
+.search-info__query span { color: var(--primary); }
+.search-info__meta { color: var(--text-muted); }
+.search-info__filters { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+.filter-tag { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-full); font-size: 0.8125rem; }
+.filter-tag__remove { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; background: var(--bg-alt); border: none; border-radius: var(--radius-full); cursor: pointer; }
+
+/* Results Layout */
+.results { display: grid; gap: var(--space-lg); }
+@media (min-width: 992px) { .results { grid-template-columns: 240px 1fr; } }
+
+/* Filters Sidebar */
+.filters { background: var(--bg); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); height: fit-content; }
+.filters__title { font-weight: 600; margin-bottom: var(--space-md); }
+.filter-group { margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
+.filter-group:last-child { border-bottom: none; margin-bottom: 0; }
+.filter-group__label { font-weight: 500; font-size: 0.9375rem; display: block; margin-bottom: var(--space-sm); }
+.filter-options { display: flex; flex-direction: column; gap: var(--space-xs); }
+.filter-option { display: flex; align-items: center; gap: var(--space-sm); font-size: 0.9375rem; }
+.filter-option input { accent-color: var(--primary); }
+.filter-option__count { margin-left: auto; color: var(--text-muted); font-size: 0.8125rem; }
+
+/* Results Area */
+.results-area__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); }
+.results-area__count { color: var(--text-muted); font-size: 0.9375rem; }
+.results-area__sort { padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.9375rem; background: var(--bg); cursor: pointer; }
+
+/* Results Grid */
+.results-grid { display: grid; gap: var(--space-md); }
+@media (min-width: 576px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 768px) { .results-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Product Card */
+.product-card { background: var(--bg); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; transition: all var(--transition-fast); }
+.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.product-card__image { aspect-ratio: 1; background: var(--bg-alt); display: flex; align-items: center; justify-content: center; position: relative; }
+.product-card__image img { width: 100%; height: 100%; object-fit: cover; }
+.product-card__badge { position: absolute; top: var(--space-sm); left: var(--space-sm); padding: var(--space-xs) var(--space-sm); background: var(--accent); color: #fff; font-size: 0.6875rem; font-weight: 600; border-radius: var(--radius-sm); }
+.product-card__body { padding: var(--space-md); }
+.product-card__brand { font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; }
+.product-card__title { font-weight: 600; font-size: 0.9375rem; margin: var(--space-xs) 0; }
+.product-card__title mark { background: #FEF3C7; color: inherit; padding: 0 2px; border-radius: 2px; }
+.product-card__price { display: flex; align-items: baseline; gap: var(--space-sm); }
+.product-card__price-current { font-family: var(--font-display); font-weight: 700; }
+
+/* STATES */
+/* Loading State */
+.loading .product-card__image { background: linear-gradient(90deg, var(--bg-alt) 25%, #E8ECEF 50%, var(--bg-alt) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+.loading .product-card__title, .loading .product-card__price-current { color: transparent; background: var(--bg-alt); border-radius: var(--radius-sm); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* No Results State - SIGNATURE */
+.no-results { text-align: center; padding: var(--space-2xl); background: var(--bg); border-radius: var(--radius-lg); }
+.no-results__icon { width: 80px; height: 80px; background: var(--bg-alt); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-lg); }
+.no-results__icon svg { width: 40px; height: 40px; color: var(--text-muted); }
+.no-results__title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: var(--space-sm); }
+.no-results__text { color: var(--text-muted); margin-bottom: var(--space-lg); max-width: 400px; margin-left: auto; margin-right: auto; }
+.no-results__suggestions { text-align: left; background: var(--bg-alt); border-radius: var(--radius-md); padding: var(--space-md); margin-top: var(--space-lg); }
+.no-results__suggestions-title { font-weight: 600; margin-bottom: var(--space-sm); font-size: 0.9375rem; }
+.no-results__suggestions ul { list-style: none; }
+.no-results__suggestions li { padding: var(--space-xs) 0; }
+.no-results__suggestions a { color: var(--primary-light); text-decoration: none; }
+.no-results__suggestions a:hover { text-decoration: underline; }
+
+/* Error State */
+.error-state { text-align: center; padding: var(--space-2xl); background: var(--bg); border-radius: var(--radius-lg); }
+.error-state__icon { width: 80px; height: 80px; background: rgba(239,68,68,0.1); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-lg); }
+.error-state__icon svg { width: 40px; height: 40px; color: var(--danger); }
+.error-state__title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: var(--space-sm); }
+.error-state__text { color: var(--text-muted); margin-bottom: var(--space-lg); }
+.btn { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); font-family: inherit; font-size: 1rem; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; text-decoration: none; transition: all var(--transition-fast); }
+.btn--primary { background: var(--primary); color: #fff; border: none; }
+.btn--primary:hover { background: #0D0D55; }
+.btn--outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+
+/* Pagination */
+.pagination { display: flex; justify-content: center; gap: var(--space-sm); margin-top: var(--space-xl); }
+.pagination__btn { min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); text-decoration: none; color: var(--text); font-size: 0.9375rem; }
+.pagination__btn:hover { border-color: var(--primary); color: var(--primary); }
+.pagination__btn--active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Footer */
+.footer { background: var(--primary); color: rgba(255,255,255,0.8); padding: var(--space-lg) 0; margin-top: var(--space-2xl); text-align: center; font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="container header__inner">
+      <a href="/" class="logo"><span class="logo__text">TechStore</span></a>
+      <div class="search-box search-box--has-value">
+        <svg class="search-box__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+        <input type="search" class="search-box__input" value="auriculares bluetooth" placeholder="Buscar productos, marcas..." aria-label="Buscar">
+        <button class="search-box__clear" aria-label="Limpiar busqueda"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="header__actions">
+        <a href="#" class="btn-icon" aria-label="Carrito"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Info -->
+  <div class="search-info">
+    <div class="container">
+      <h1 class="search-info__query">Resultados para "<span>auriculares bluetooth</span>"</h1>
+      <p class="search-info__meta">127 productos encontrados</p>
+      <div class="search-info__filters">
+        <span class="filter-tag">Bluetooth <button class="filter-tag__remove" aria-label="Eliminar filtro">X</button></span>
+        <span class="filter-tag">50-200 EUR <button class="filter-tag__remove" aria-label="Eliminar filtro">X</button></span>
+        <button class="btn btn--outline" style="padding: var(--space-xs) var(--space-sm); font-size: 0.8125rem;">Limpiar filtros</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content" role="main">
+    <div class="container">
+      <div class="results">
+        <!-- Filters -->
+        <aside class="filters" aria-label="Filtros">
+          <h2 class="filters__title">Filtros</h2>
+          <div class="filter-group">
+            <span class="filter-group__label">Categoria</span>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox" checked> Auriculares <span class="filter-option__count">(45)</span></label>
+              <label class="filter-option"><input type="checkbox"> Altavoces <span class="filter-option__count">(32)</span></label>
+              <label class="filter-option"><input type="checkbox"> Accesorios <span class="filter-option__count">(18)</span></label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group__label">Precio</span>
+            <div class="filter-options">
+              <label class="filter-option"><input type="radio" name="price"> Menos de 50 EUR</label>
+              <label class="filter-option"><input type="radio" name="price" checked> 50-200 EUR</label>
+              <label class="filter-option"><input type="radio" name="price"> Mas de 200 EUR</label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group__label">Marca</span>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox"> ProSound <span class="filter-option__count">(12)</span></label>
+              <label class="filter-option"><input type="checkbox"> AudioMax <span class="filter-option__count">(8)</span></label>
+              <label class="filter-option"><input type="checkbox"> TechBeat <span class="filter-option__count">(15)</span></label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group__label">Valoracion</span>
+            <div class="filter-options">
+              <label class="filter-option"><input type="radio" name="rating"> 4+ estrellas</label>
+              <label class="filter-option"><input type="radio" name="rating"> 3+ estrellas</label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Results Area -->
+        <section class="results-area">
+          <div class="results-area__header">
+            <span class="results-area__count">Mostrando 1-12 de 127</span>
+            <select class="results-area__sort" aria-label="Ordenar por">
+              <option>Mas relevante</option>
+              <option>Precio: menor a mayor</option>
+              <option>Precio: mayor a menor</option>
+              <option>Mejor valorados</option>
+            </select>
+          </div>
+
+          <div class="results-grid">
+            <a href="#" class="product-card">
+              <div class="product-card__image"><img src="https://placehold.co/300x300/E8F5E0/212121?text=X500" alt="ProSound X500"><span class="product-card__badge">-20%</span></div>
+              <div class="product-card__body"><p class="product-card__brand">ProSound</p><h3 class="product-card__title"><mark>Auriculares</mark> <mark>Bluetooth</mark> X500</h3><div class="product-card__price"><span class="product-card__price-current">159,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="product-card">
+              <div class="product-card__image"><img src="https://placehold.co/300x300/E6F3FA/212121?text=Buds" alt="ProSound Buds"></div>
+              <div class="product-card__body"><p class="product-card__brand">ProSound</p><h3 class="product-card__title"><mark>Auriculares</mark> True Wireless Buds</h3><div class="product-card__price"><span class="product-card__price-current">119,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="product-card">
+              <div class="product-card__image"><img src="https://placehold.co/300x300/F4FBEE/212121?text=G7" alt="TechBeat G7"></div>
+              <div class="product-card__body"><p class="product-card__brand">TechBeat</p><h3 class="product-card__title"><mark>Auriculares</mark> Gaming <mark>Bluetooth</mark> G7</h3><div class="product-card__price"><span class="product-card__price-current">79,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="product-card">
+              <div class="product-card__image"><img src="https://placehold.co/300x300/CCE7F6/212121?text=Pro" alt="AudioMax Pro"></div>
+              <div class="product-card__body"><p class="product-card__brand">AudioMax</p><h3 class="product-card__title"><mark>Auriculares</mark> Pro ANC</h3><div class="product-card__price"><span class="product-card__price-current">249,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="product-card">
+              <div class="product-card__image"><img src="https://placehold.co/300x300/D3EBC3/212121?text=Sport" alt="Sport Buds"></div>
+              <div class="product-card__body"><p class="product-card__brand">ProSound</p><h3 class="product-card__title"><mark>Auriculares</mark> Deportivos <mark>Bluetooth</mark></h3><div class="product-card__price"><span class="product-card__price-current">89,99 EUR</span></div></div>
+            </a>
+            <a href="#" class="product-card">
+              <div class="product-card__image"><img src="https://placehold.co/300x300/B7DFA1/212121?text=Studio" alt="Studio Pro"></div>
+              <div class="product-card__body"><p class="product-card__brand">AudioMax</p><h3 class="product-card__title"><mark>Auriculares</mark> Studio Profesionales</h3><div class="product-card__price"><span class="product-card__price-current">349,99 EUR</span></div></div>
+            </a>
+          </div>
+
+          <nav class="pagination" aria-label="Paginacion">
+            <a href="#" class="pagination__btn">1</a>
+            <a href="#" class="pagination__btn pagination__btn--active" aria-current="page">2</a>
+            <a href="#" class="pagination__btn">3</a>
+            <span class="pagination__btn">...</span>
+            <a href="#" class="pagination__btn">11</a>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container"><p>&copy; 2026 TechStore. Todos los derechos reservados.</p></div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard de Analitica de Producto - Funnel, metricas de usuario y conversiones">
+    <title>Analitica de Producto | MAIS+ Product UI</title>
+    <!--
+    =====================================================
+    M2: PRODUCT ANALYTICS DASHBOARD
+    =====================================================
+    Domain: product_ui
+    Mode: light (default)
+    Pattern: Funnel, charts, user metrics, drill-down
+
+    Sections:
+    1. Header + Navigation
+    2. User Metrics Cards (Hero)
+    3. Conversion Funnel
+    4. User Behavior Table
+    5. Engagement Charts
+    6. CTA Actions
+    7. Footer
+
+    Signature Component: SVG Funnel Visualization
+    States: Empty, Loading, Error (inline examples)
+    =====================================================
+    -->
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-sky: #87CEEB;
+            --mais-green: #32CD32;
+            --mais-lime: #7FFF00;
+            --mais-ink: #333333;
+            --mais-white: #FFFFFF;
+
+            --color-bg: var(--mais-white);
+            --color-bg-elevated: #F7FBFF;
+            --color-bg-soft: #E6F3FA;
+            --color-fg: var(--mais-ink);
+            --color-fg-soft: #666666;
+            --color-fg-muted: #999999;
+            --color-primary: var(--mais-blue);
+            --color-primary-hover: #0078E7;
+            --color-success: var(--mais-green);
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-border: #E0E6ED;
+
+            --font-display: 'Clash Display', system-ui, sans-serif;
+            --font-body: 'DM Sans', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+
+            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+
+            --shadow-sm: 0 1px 2px rgba(11,11,69,0.04);
+            --shadow-md: 0 4px 12px rgba(11,11,69,0.08);
+            --shadow-lg: 0 10px 40px rgba(11,11,69,0.12);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); line-height: 1.6; }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mais-navy); color: var(--mais-white); padding: var(--space-sm) var(--space-md); z-index: 1000; transition: top 0.15s ease; }
+        .skip-link:focus { top: 0; }
+
+        h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+        h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+        h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+        h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+        p { color: var(--color-fg-soft); }
+        a { color: var(--color-primary); text-decoration: none; }
+
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--mais-navy); color: var(--mais-white); padding: var(--space-lg); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .main { padding: var(--space-xl); background: var(--color-bg-elevated); }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        .sidebar-logo { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-2xl); }
+        .sidebar-logo-icon { width: 40px; height: 40px; background: var(--mais-blue); border-radius: var(--radius-md); }
+        .sidebar-logo-text { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+
+        .nav-section { margin-bottom: var(--space-xl); }
+        .nav-section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mais-sky); margin-bottom: var(--space-sm); }
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: var(--space-xs); }
+        .nav-link { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); color: var(--mais-sky); transition: 0.15s ease; }
+        .nav-link:hover, .nav-link[aria-current="page"] { background: rgba(30,144,255,0.15); color: var(--mais-white); }
+        .nav-link[aria-current="page"] { background: var(--mais-blue); }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+        .header-title h1 { margin-bottom: var(--space-xs); }
+        .header-actions { display: flex; gap: var(--space-md); align-items: center; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-weight: 600; font-size: 0.875rem; cursor: pointer; border: 2px solid transparent; transition: 0.15s ease; }
+        .btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+        .btn-primary { background: var(--color-primary); color: var(--mais-white); }
+        .btn-primary:hover { background: var(--color-primary-hover); }
+        .btn-secondary { background: var(--mais-white); color: var(--color-fg); border-color: var(--color-border); }
+        .btn-secondary:hover { background: var(--color-bg-soft); }
+        .btn-ghost { background: transparent; color: var(--color-fg-soft); }
+        .btn-sm { padding: var(--space-xs) var(--space-sm); font-size: 0.75rem; }
+
+        /* User Metrics */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+        .metric-card { background: var(--mais-white); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--color-border); }
+        .metric-value { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--mais-navy); }
+        .metric-label { font-size: 0.875rem; color: var(--color-fg-soft); }
+        .metric-delta { font-size: 0.75rem; font-weight: 600; margin-top: var(--space-xs); }
+        .metric-delta.positive { color: var(--color-success); }
+        .metric-delta.negative { color: var(--color-danger); }
+
+        /* Funnel */
+        .funnel-section { background: var(--mais-white); border-radius: var(--radius-lg); padding: var(--space-xl); border: 1px solid var(--color-border); margin-bottom: var(--space-2xl); }
+        .funnel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .funnel-container { display: flex; flex-direction: column; gap: var(--space-sm); }
+        .funnel-step { position: relative; }
+        .funnel-bar { display: flex; align-items: center; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); transition: 0.2s ease; cursor: pointer; }
+        .funnel-bar:hover { transform: translateX(4px); }
+        .funnel-bar.step-1 { background: linear-gradient(90deg, var(--mais-blue) 0%, rgba(30,144,255,0.7) 100%); }
+        .funnel-bar.step-2 { background: linear-gradient(90deg, var(--mais-cyan) 0%, rgba(0,191,255,0.7) 100%); width: 85%; }
+        .funnel-bar.step-3 { background: linear-gradient(90deg, var(--mais-green) 0%, rgba(50,205,50,0.7) 100%); width: 65%; }
+        .funnel-bar.step-4 { background: linear-gradient(90deg, var(--mais-lime) 0%, rgba(127,255,0,0.7) 100%); width: 40%; }
+        .funnel-bar.step-5 { background: linear-gradient(90deg, var(--mais-sky) 0%, rgba(135,206,235,0.7) 100%); width: 25%; }
+        .funnel-label { color: var(--mais-white); font-weight: 600; flex: 1; }
+        .funnel-count { color: var(--mais-white); font-family: var(--font-mono); font-weight: 700; }
+        .funnel-rate { color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-left: var(--space-md); }
+        .funnel-detail { display: none; padding: var(--space-md) var(--space-lg); background: var(--color-bg-soft); border-radius: var(--radius-md); margin-top: var(--space-xs); }
+        .funnel-detail.active { display: block; }
+
+        /* Table */
+        .table-container { background: var(--mais-white); border-radius: var(--radius-lg); border: 1px solid var(--color-border); overflow: hidden; margin-bottom: var(--space-2xl); }
+        .table-header { display: flex; justify-content: space-between; align-items: center; padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: var(--space-md) var(--space-lg); text-align: left; border-bottom: 1px solid var(--color-border); }
+        th { background: var(--color-bg-soft); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-fg-soft); }
+        tr:hover { background: var(--color-bg-elevated); }
+        .badge { display: inline-flex; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: rgba(50,205,50,0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245,158,11,0.1); color: var(--color-warning); }
+        .badge-info { background: rgba(30,144,255,0.1); color: var(--mais-blue); }
+
+        /* Charts */
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: var(--space-xl); margin-bottom: var(--space-2xl); }
+        .chart-card { background: var(--mais-white); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--color-border); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); }
+        .svg-chart { width: 100%; height: 200px; }
+        .svg-chart .line { fill: none; stroke: var(--mais-blue); stroke-width: 3; }
+        .svg-chart .area { fill: url(#gradient1); opacity: 0.3; }
+        .svg-chart .dot { fill: var(--mais-blue); }
+        .svg-chart .axis { stroke: var(--color-border); }
+        .svg-chart .grid { stroke: var(--color-border); stroke-dasharray: 4; opacity: 0.5; }
+        .svg-chart text { font-family: var(--font-body); font-size: 10px; fill: var(--color-fg-soft); }
+
+        /* CTA */
+        .cta-section { background: linear-gradient(135deg, var(--mais-navy) 0%, #15155C 100%); border-radius: var(--radius-xl); padding: var(--space-2xl); color: var(--mais-white); text-align: center; margin-bottom: var(--space-2xl); }
+        .cta-section h2 { color: var(--mais-white); margin-bottom: var(--space-md); }
+        .cta-section p { color: var(--mais-sky); margin-bottom: var(--space-lg); }
+        .cta-buttons { display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap; }
+        .btn-cta { background: var(--mais-blue); color: var(--mais-white); padding: var(--space-md) var(--space-xl); }
+        .btn-cta:hover { background: var(--mais-cyan); }
+
+        /* States */
+        .state-loading { display: flex; flex-direction: column; align-items: center; padding: var(--space-3xl); }
+        .state-loading .spinner { width: 40px; height: 40px; border: 3px solid var(--color-border); border-top-color: var(--mais-blue); border-radius: 50%; animation: spin 1s linear infinite; }
+        .state-empty { text-align: center; padding: var(--space-3xl); color: var(--color-fg-muted); }
+        .state-error { background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.2); border-radius: var(--radius-lg); padding: var(--space-lg); margin-bottom: var(--space-xl); }
+        .state-error h4 { color: var(--color-danger); margin-bottom: var(--space-sm); }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 1024px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } }
+        @media (max-width: 640px) { .metrics-grid { grid-template-columns: 1fr 1fr; } .charts-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation" aria-label="Navegacion principal">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" aria-hidden="true"></div>
+                <span class="sidebar-logo-text">MAIS+</span>
+            </div>
+            <nav class="nav-section">
+                <h2 class="nav-section-title">Analitica</h2>
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#" class="nav-link" aria-current="page">Visión General</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Usuarios</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Eventos</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Funnel</a></li>
+                </ul>
+            </nav>
+            <nav class="nav-section">
+                <h2 class="nav-section-title">Config</h2>
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#" class="nav-link">Fuentes</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Alertas</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main id="main" class="main">
+            <div class="container">
+                <header class="header">
+                    <div class="header-title">
+                        <h1>Analitica de Producto</h1>
+                        <p>Metricas de uso y comportamiento del usuario</p>
+                    </div>
+                    <div class="header-actions">
+                        <select class="btn btn-secondary" aria-label="Seleccionar periodo">
+                            <option>Ultimos 7 dias</option>
+                            <option selected>Ultimos 30 dias</option>
+                            <option>Ultimos 90 dias</option>
+                        </select>
+                        <button class="btn btn-primary" type="button">Exportar</button>
+                    </div>
+                </header>
+
+                <!-- User Metrics -->
+                <section aria-label="Metricas de usuario">
+                    <div class="metrics-grid">
+                        <article class="metric-card">
+                            <div class="metric-value">45.2K</div>
+                            <div class="metric-label">Usuarios Activos</div>
+                            <div class="metric-delta positive">+12.3% vs periodo anterior</div>
+                        </article>
+                        <article class="metric-card">
+                            <div class="metric-value">8.4</div>
+                            <div class="metric-label">Sesiones por Usuario</div>
+                            <div class="metric-delta positive">+5.2%</div>
+                        </article>
+                        <article class="metric-card">
+                            <div class="metric-value">4m 32s</div>
+                            <div class="metric-label">Tiempo en Pantalla</div>
+                            <div class="metric-delta negative">-2.1%</div>
+                        </article>
+                        <article class="metric-card">
+                            <div class="metric-value">23.8%</div>
+                            <div class="metric-label">Tasa de Rebote</div>
+                            <div class="metric-delta positive">-3.4%</div>
+                        </article>
+                        <article class="metric-card">
+                            <div class="metric-value">3.2%</div>
+                            <div class="metric-label">Conversion</div>
+                            <div class="metric-delta positive">+0.8%</div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Conversion Funnel -->
+                <section class="funnel-section" aria-labelledby="funnel-title">
+                    <div class="funnel-header">
+                        <div>
+                            <h2 id="funnel-title">Funnel de Conversion</h2>
+                            <p>Haga clic en cada etapa para ver detalles</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" type="button">Editar Funnel</button>
+                    </div>
+                    <div class="funnel-container">
+                        <div class="funnel-step">
+                            <div class="funnel-bar step-1" tabindex="0" role="button" aria-expanded="false" data-step="1">
+                                <span class="funnel-label">1. Visitantes</span>
+                                <span class="funnel-count">125,000</span>
+                                <span class="funnel-rate">100%</span>
+                            </div>
+                            <div class="funnel-detail" data-detail="1">
+                                <strong>Fuentes:</strong> Orgánico 45%, Directo 30%, Referral 15%, Social 10%
+                            </div>
+                        </div>
+                        <div class="funnel-step">
+                            <div class="funnel-bar step-2" tabindex="0" role="button" aria-expanded="false" data-step="2">
+                                <span class="funnel-label">2. Registro Iniciado</span>
+                                <span class="funnel-count">42,500</span>
+                                <span class="funnel-rate">34%</span>
+                            </div>
+                            <div class="funnel-detail" data-detail="2">
+                                <strong>Dispositivos:</strong> Desktop 52%, Mobile 38%, Tablet 10%
+                            </div>
+                        </div>
+                        <div class="funnel-step">
+                            <div class="funnel-bar step-3" tabindex="0" role="button" aria-expanded="false" data-step="3">
+                                <span class="funnel-label">3. Email Verificado</span>
+                                <span class="funnel-count">31,875</span>
+                                <span class="funnel-rate">25.5%</span>
+                            </div>
+                            <div class="funnel-detail" data-detail="3">
+                                <strong>Tiempo promedio:</strong> 2.4 horas desde registro
+                            </div>
+                        </div>
+                        <div class="funnel-step">
+                            <div class="funnel-bar step-4" tabindex="0" role="button" aria-expanded="false" data-step="4">
+                                <span class="funnel-label">4. Primera Accion</span>
+                                <span class="funnel-count">15,937</span>
+                                <span class="funnel-rate">12.8%</span>
+                            </div>
+                            <div class="funnel-detail" data-detail="4">
+                                <strong>Acciones populares:</strong> Crear proyecto 60%, Invitar equipo 25%, Importar datos 15%
+                            </div>
+                        </div>
+                        <div class="funnel-step">
+                            <div class="funnel-bar step-5" tabindex="0" role="button" aria-expanded="false" data-step="5">
+                                <span class="funnel-label">5. Conversion</span>
+                                <span class="funnel-count">4,000</span>
+                                <span class="funnel-rate">3.2%</span>
+                            </div>
+                            <div class="funnel-detail" data-detail="5">
+                                <strong>Planes:</strong> Pro 65%, Team 30%, Enterprise 5%
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- User Behavior Table -->
+                <section class="table-container" aria-labelledby="table-title">
+                    <div class="table-header">
+                        <div>
+                            <h3 id="table-title">Top Eventos de Usuario</h3>
+                            <p>Eventos mas frecuentes en el periodo</p>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Evento</th>
+                                    <th scope="col">Ocurrencias</th>
+                                    <th scope="col">Usuarios Unicos</th>
+                                    <th scope="col">Promedio/Sesion</th>
+                                    <th scope="col">Tendencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>page_view</td><td>234,567</td><td>45,231</td><td>5.2</td><td><span class="badge badge-success">+15%</span></td></tr>
+                                <tr><td>button_click</td><td>89,432</td><td>32,456</td><td>2.8</td><td><span class="badge badge-success">+8%</span></td></tr>
+                                <tr><td>form_submit</td><td>45,678</td><td>18,234</td><td>2.5</td><td><span class="badge badge-info">+2%</span></td></tr>
+                                <tr><td>search_query</td><td>34,567</td><td>12,345</td><td>2.8</td><td><span class="badge badge-warning">-3%</span></td></tr>
+                                <tr><td>file_upload</td><td>12,345</td><td>5,678</td><td>2.2</td><td><span class="badge badge-success">+22%</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Engagement Charts -->
+                <section class="charts-grid" aria-label="Graficos de engagement">
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Usuarios Activos Diarios</h3>
+                            <button class="btn btn-ghost btn-sm" type="button">Ver mas</button>
+                        </div>
+                        <svg class="svg-chart" role="img" aria-labelledby="dau-title dau-desc">
+                            <title id="dau-title">Grafico de linea - Usuarios Activos Diarios</title>
+                            <desc id="dau-desc">Tendencia de usuarios activos en los ultimos 30 dias, mostrando crecimiento de 3,200 a 4,500 usuarios</desc>
+                            <defs>
+                                <linearGradient id="gradient1" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:var(--mais-blue);stop-opacity:0.3" />
+                                    <stop offset="100%" style="stop-color:var(--mais-blue);stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                            <line class="grid" x1="40" y1="20" x2="380" y2="20"/>
+                            <line class="grid" x1="40" y1="60" x2="380" y2="60"/>
+                            <line class="grid" x1="40" y1="100" x2="380" y2="100"/>
+                            <line class="grid" x1="40" y1="140" x2="380" y2="140"/>
+                            <line class="axis" x1="40" y1="180" x2="380" y2="180"/>
+                            <path class="area" d="M40,160 L80,140 L120,145 L160,120 L200,100 L240,90 L280,70 L320,60 L360,50 L360,180 L40,180 Z"/>
+                            <path class="line" d="M40,160 L80,140 L120,145 L160,120 L200,100 L240,90 L280,70 L320,60 L360,50"/>
+                            <circle class="dot" cx="40" cy="160" r="4"/>
+                            <circle class="dot" cx="120" cy="145" r="4"/>
+                            <circle class="dot" cx="200" cy="100" r="4"/>
+                            <circle class="dot" cx="280" cy="70" r="4"/>
+                            <circle class="dot" cx="360" cy="50" r="4"/>
+                            <text x="40" y="195">L</text><text x="90" y="195">M</text><text x="140" y="195">X</text><text x="190" y="195">J</text><text x="240" y="195">V</text><text x="290" y="195">S</text><text x="340" y="195">D</text>
+                        </svg>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Retencion por Cohorte</h3>
+                            <button class="btn btn-ghost btn-sm" type="button">Ver mas</button>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: 0.7rem;">
+                            <div style="padding: 8px; background: var(--mais-blue); color: white; border-radius: 4px; text-align: center;">Sem 1<br>100%</div>
+                            <div style="padding: 8px; background: rgba(30,144,255,0.8); color: white; border-radius: 4px; text-align: center;">Sem 2<br>72%</div>
+                            <div style="padding: 8px; background: rgba(30,144,255,0.6); color: white; border-radius: 4px; text-align: center;">Sem 3<br>58%</div>
+                            <div style="padding: 8px; background: rgba(30,144,255,0.4); color: white; border-radius: 4px; text-align: center;">Sem 4<br>45%</div>
+                            <div style="padding: 8px; background: rgba(30,144,255,0.25); color: var(--mais-navy); border-radius: 4px; text-align: center;">Sem 5<br>38%</div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- CTA -->
+                <section class="cta-section" aria-labelledby="cta-title">
+                    <h2 id="cta-title">Configure alertas de conversion automaticas</h2>
+                    <p>Reciba notificaciones cuando las metricas clave cambien significativamente</p>
+                    <div class="cta-buttons">
+                        <button class="btn btn-cta" type="button">Crear Alerta</button>
+                        <button class="btn btn-secondary" type="button" style="border-color: var(--mais-sky); color: var(--mais-sky);">Ver Configuracion</button>
+                    </div>
+                </section>
+
+                <footer style="text-align: center; color: var(--color-fg-muted); padding: var(--space-xl) 0;">
+                    MAIS+ Product Analytics v1.0 | Ultima actualizacion: 17 Feb 2026
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Funnel drill-down
+        document.querySelectorAll('.funnel-bar').forEach(function(bar) {
+            bar.addEventListener('click', function() {
+                var stepId = this.getAttribute('data-step');
+                var detail = document.querySelector('[data-detail="' + stepId + '"]');
+                var isActive = detail.classList.contains('active');
+
+                document.querySelectorAll('.funnel-detail').forEach(function(d) { d.classList.remove('active'); });
+                document.querySelectorAll('.funnel-bar').forEach(function(b) { b.setAttribute('aria-expanded', 'false'); });
+
+                if (!isActive) {
+                    detail.classList.add('active');
+                    this.setAttribute('aria-expanded', 'true');
+                }
+            });
+            bar.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+            });
+        });
+    </script>
+</body>
+</html>

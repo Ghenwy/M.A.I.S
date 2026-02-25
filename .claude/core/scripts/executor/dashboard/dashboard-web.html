@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAIS+ Framework Dashboard</title>
+  <style>
+    /* MAIS+ Design System - Product UI Domain */
+    :root {
+      --mais-navy: #0B0B45;
+      --mais-blue: #1E90FF;
+      --mais-dark: #050520;
+      --mais-success: #22c55e;
+      --mais-warning: #eab308;
+      --mais-error: #ef4444;
+      --mais-info: #3b82f6;
+      --mais-dim: #6b7280;
+      --mais-border: #1e293b;
+      --mais-card: #0f172a;
+      --mais-text: #f8fafc;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--mais-dark);
+      color: var(--mais-text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: var(--mais-navy);
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--mais-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--mais-blue);
+    }
+
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .status-badge.connected {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--mais-success);
+    }
+
+    .status-badge.disconnected {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--mais-error);
+    }
+
+    /* Main Layout */
+    .main {
+      padding: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--mais-card);
+      border: 1px solid var(--mais-border);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--mais-navy);
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--mais-border);
+      font-weight: 500;
+      font-size: 0.875rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-body {
+      padding: 1rem;
+    }
+
+    /* Metrics */
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--mais-border);
+    }
+
+    .metric:last-child {
+      border-bottom: none;
+    }
+
+    .metric-label {
+      color: var(--mais-dim);
+      font-size: 0.875rem;
+    }
+
+    .metric-value {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .metric-value.success { color: var(--mais-success); }
+    .metric-value.error { color: var(--mais-error); }
+    .metric-value.warning { color: var(--mais-warning); }
+    .metric-value.info { color: var(--mais-info); }
+
+    /* Progress Bar */
+    .progress-container {
+      margin: 0.5rem 0;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--mais-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--mais-blue);
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--mais-dim);
+      margin-top: 0.25rem;
+    }
+
+    /* Activity List */
+    .activity-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      font-size: 0.75rem;
+      border-bottom: 1px solid var(--mais-border);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-time {
+      color: var(--mais-dim);
+      flex-shrink: 0;
+      width: 60px;
+    }
+
+    .activity-icon {
+      flex-shrink: 0;
+    }
+
+    .activity-icon.ok { color: var(--mais-success); }
+    .activity-icon.error { color: var(--mais-error); }
+    .activity-icon.running { color: var(--mais-warning); }
+
+    /* Status Grid */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .status-item {
+      background: var(--mais-navy);
+      padding: 0.75rem;
+      border-radius: 0.25rem;
+      text-align: center;
+    }
+
+    .status-item-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .status-item-label {
+      font-size: 0.625rem;
+      color: var(--mais-dim);
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    /* Connection Status */
+    .connection-status {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      padding: 0.5rem 1rem;
+      background: var(--mais-navy);
+      border: 1px solid var(--mais-border);
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .connection-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .connection-dot.connected { background: var(--mais-success); }
+    .connection-dot.disconnected { background: var(--mais-error); }
+
+    /* Loading State */
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: var(--mais-dim);
+    }
+
+    /* Timestamp */
+    .timestamp {
+      font-size: 0.625rem;
+      color: var(--mais-dim);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <h1>MAIS+ Framework Dashboard</h1>
+    <span id="connection-badge" class="status-badge disconnected">Disconnected</span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Status Overview -->
+    <div class="grid">
+      <!-- System Status -->
+      <div class="card">
+        <div class="card-header">
+          <span>System Status</span>
+          <span id="system-status" class="timestamp">--</span>
+        </div>
+        <div class="card-body">
+          <div class="status-grid">
+            <div class="status-item" title="Unique agents used">
+              <div id="metric-agents" class="status-item-value">--</div>
+              <div class="status-item-label">Agents</div>
+            </div>
+            <div class="status-item" title="Total runs">
+              <div id="metric-executions" class="status-item-value">--</div>
+              <div class="status-item-label">Executions</div>
+            </div>
+            <div class="status-item" title="Memory files size">
+              <div id="metric-memory" class="status-item-value">--</div>
+              <div class="status-item-label">Memory KB</div>
+            </div>
+            <div class="status-item" title="Server uptime">
+              <div id="metric-uptime" class="status-item-value">--</div>
+              <div class="status-item-label">Uptime (s)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory Metrics -->
+      <div class="card">
+        <div class="card-header">
+          <span>Memory System</span>
+          <span style="font-size:0.625rem;color:var(--mais-dim)">3-tier storage</span>
+        </div>
+        <div class="card-body" id="memory-metrics">
+          <div class="metric" title="Agent execution logs">
+            <span class="metric-label">agentMemory.json</span>
+            <span id="mem-agent" class="metric-value">--</span>
+          </div>
+          <div class="metric" title="Framework knowledge base">
+            <span class="metric-label">frameworkMemory.json</span>
+            <span id="mem-framework" class="metric-value">--</span>
+          </div>
+          <div class="metric" title="Behavioral patterns">
+            <span class="metric-label">maisMemory.json</span>
+            <span id="mem-mais" class="metric-value">--</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Total Size</span>
+            <span id="mem-total" class="metric-value info">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Status -->
+      <div class="card">
+        <div class="card-header">
+          <span>Agent Status</span>
+          <span style="font-size:0.625rem;color:var(--mais-dim)">20 specialists</span>
+        </div>
+        <div class="card-body" id="agent-status">
+          <div class="metric" title="Successfully completed">
+            <span class="metric-label">OK</span>
+            <span id="agents-ok" class="metric-value success">0</span>
+          </div>
+          <div class="metric" title="Failed executions">
+            <span class="metric-label">Error</span>
+            <span id="agents-error" class="metric-value error">0</span>
+          </div>
+          <div class="metric" title="In progress or waiting">
+            <span class="metric-label">Pending</span>
+            <span id="agents-pending" class="metric-value warning">0</span>
+          </div>
+          <div class="metric" title="Total agent runs">
+            <span class="metric-label">Total Executions</span>
+            <span id="agents-total" class="metric-value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance & Activity -->
+    <div class="grid">
+      <!-- Performance -->
+      <div class="card">
+        <div class="card-header">
+          <span>Performance</span>
+          <span style="font-size:0.625rem;color:var(--mais-dim)">Node.js process</span>
+        </div>
+        <div class="card-body">
+          <div class="metric" title="Memory currently in use">
+            <span class="metric-label">Heap Used</span>
+            <span id="perf-heap" class="metric-value">--</span>
+          </div>
+          <div class="metric" title="Total heap allocated">
+            <span class="metric-label">Heap Total</span>
+            <span id="perf-heap-total" class="metric-value">--</span>
+          </div>
+          <div class="metric" title="Resident Set Size (total RAM)">
+            <span class="metric-label">RSS</span>
+            <span id="perf-rss" class="metric-value">--</span>
+          </div>
+          <div class="metric" title="Node.js runtime version">
+            <span class="metric-label">Node.js Version</span>
+            <span id="perf-node" class="metric-value info">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card">
+        <div class="card-header">
+          <span>Recent Activity</span>
+          <span style="font-size:0.625rem;color:var(--mais-dim)">Last 20 events</span>
+        </div>
+        <div class="card-body">
+          <div id="activity-list" class="activity-list">
+            <div class="loading">Waiting for events...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Connection Status -->
+  <div class="connection-status">
+    <span id="connection-dot" class="connection-dot disconnected"></span>
+    <span id="connection-text">Connecting...</span>
+  </div>
+
+  <script>
+    // State
+    let eventSource = null;
+    let reconnectAttempts = 0;
+    const maxReconnectAttempts = 10;
+    const activities = [];
+
+    // Elements
+    const elements = {
+      connectionBadge: document.getElementById('connection-badge'),
+      connectionDot: document.getElementById('connection-dot'),
+      connectionText: document.getElementById('connection-text'),
+      systemStatus: document.getElementById('system-status'),
+      metricAgents: document.getElementById('metric-agents'),
+      metricExecutions: document.getElementById('metric-executions'),
+      metricMemory: document.getElementById('metric-memory'),
+      metricUptime: document.getElementById('metric-uptime'),
+      memAgent: document.getElementById('mem-agent'),
+      memFramework: document.getElementById('mem-framework'),
+      memMais: document.getElementById('mem-mais'),
+      memTotal: document.getElementById('mem-total'),
+      agentsOk: document.getElementById('agents-ok'),
+      agentsError: document.getElementById('agents-error'),
+      agentsPending: document.getElementById('agents-pending'),
+      agentsTotal: document.getElementById('agents-total'),
+      perfHeap: document.getElementById('perf-heap'),
+      perfHeapTotal: document.getElementById('perf-heap-total'),
+      perfRss: document.getElementById('perf-rss'),
+      perfNode: document.getElementById('perf-node'),
+      activityList: document.getElementById('activity-list')
+    };
+
+    // Update connection status
+    function setConnected(connected) {
+      if (connected) {
+        elements.connectionBadge.textContent = 'Connected';
+        elements.connectionBadge.className = 'status-badge connected';
+        elements.connectionDot.className = 'connection-dot connected';
+        elements.connectionText.textContent = 'SSE Connected';
+        reconnectAttempts = 0;
+      } else {
+        elements.connectionBadge.textContent = 'Disconnected';
+        elements.connectionBadge.className = 'status-badge disconnected';
+        elements.connectionDot.className = 'connection-dot disconnected';
+        elements.connectionText.textContent = 'Disconnected';
+      }
+    }
+
+    // Format number
+    function formatNumber(n) {
+      if (n === undefined || n === null) return '--';
+      return n.toLocaleString();
+    }
+
+    // Format bytes to KB
+    function formatKB(bytes) {
+      if (!bytes) return '0 KB';
+      return (bytes / 1024).toFixed(2) + ' KB';
+    }
+
+    // Format MB
+    function formatMB(bytes) {
+      if (!bytes) return '0 MB';
+      return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+    }
+
+    // Add activity
+    function addActivity(type, message) {
+      const now = new Date();
+      const time = now.toLocaleTimeString('en-US', { hour12: false });
+
+      activities.unshift({ type, message, time });
+      if (activities.length > 20) activities.pop();
+
+      renderActivities();
+    }
+
+    // Render activities
+    function renderActivities() {
+      if (activities.length === 0) {
+        elements.activityList.innerHTML = '<div class="loading">Waiting for events...</div>';
+        return;
+      }
+
+      elements.activityList.innerHTML = activities.map(a => {
+        const icon = a.type === 'ok' ? '[OK]' : a.type === 'error' ? '[ERR]' : '[RUN]';
+        const iconClass = a.type === 'ok' ? 'ok' : a.type === 'error' ? 'error' : 'running';
+        return `<div class="activity-item">
+          <span class="activity-time">${a.time}</span>
+          <span class="activity-icon ${iconClass}">${icon}</span>
+          <span>${a.message}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // Update metrics
+    function updateMetrics(data) {
+      const m = data.metrics || data;
+      if (!m) return;
+
+      // Update timestamp
+      elements.systemStatus.textContent = new Date().toLocaleTimeString();
+
+      // Memory metrics
+      if (m.memory) {
+        const mem = m.memory;
+        elements.memAgent.textContent = mem.agentMemory ?
+          `${mem.agentMemory.entries} / ${formatKB(mem.agentMemory.sizeBytes)}` : '--';
+        elements.memFramework.textContent = mem.frameworkMemory ?
+          `${mem.frameworkMemory.entries} / ${formatKB(mem.frameworkMemory.sizeBytes)}` : '--';
+        elements.memMais.textContent = mem.maisMemory ?
+          `${mem.maisMemory.entries} / ${formatKB(mem.maisMemory.sizeBytes)}` : '--';
+        elements.memTotal.textContent = mem.total ?
+          formatKB(mem.total.sizeBytes) : '--';
+
+        elements.metricMemory.textContent = mem.total ?
+          Math.round(mem.total.sizeBytes / 1024) : '--';
+      }
+
+      // Agent metrics
+      if (m.agents) {
+        const agents = m.agents;
+        elements.agentsOk.textContent = formatNumber(agents.statusCounts?.ok || 0);
+        elements.agentsError.textContent = formatNumber(agents.statusCounts?.error || 0);
+        elements.agentsPending.textContent = formatNumber(agents.statusCounts?.pending || 0);
+        elements.agentsTotal.textContent = formatNumber(agents.totalExecutions || 0);
+
+        const uniqueAgents = Object.keys(agents.byAgent || {}).length;
+        elements.metricAgents.textContent = uniqueAgents;
+        elements.metricExecutions.textContent = agents.totalExecutions || 0;
+      }
+
+      // Performance metrics
+      if (m.performance) {
+        const perf = m.performance;
+        if (perf.process) {
+          elements.perfHeap.textContent = formatMB(perf.process.memoryUsage?.heapUsed);
+          elements.perfHeapTotal.textContent = formatMB(perf.process.memoryUsage?.heapTotal);
+          elements.perfRss.textContent = formatMB(perf.process.memoryUsage?.rss);
+          elements.metricUptime.textContent = Math.round(perf.process.uptime || 0);
+        }
+        if (perf.system) {
+          elements.perfNode.textContent = perf.system.nodeVersion || '--';
+        }
+      }
+    }
+
+    // Connect to SSE
+    function connect() {
+      const url = window.location.origin + '/events';
+
+      eventSource = new EventSource(url);
+
+      eventSource.onopen = () => {
+        console.log('[Dashboard] SSE connected');
+        setConnected(true);
+        addActivity('ok', 'Connected to server');
+      };
+
+      eventSource.onerror = (e) => {
+        console.error('[Dashboard] SSE error:', e);
+        setConnected(false);
+        addActivity('error', 'Connection lost');
+
+        eventSource.close();
+        reconnectAttempts++;
+
+        if (reconnectAttempts < maxReconnectAttempts) {
+          const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
+          console.log(`[Dashboard] Reconnecting in ${delay}ms...`);
+          setTimeout(connect, delay);
+        } else {
+          addActivity('error', 'Max reconnect attempts reached');
+        }
+      };
+
+      // Initial state
+      eventSource.addEventListener('init', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          console.log('[Dashboard] Initial state received');
+          updateMetrics(data);
+        } catch (err) {
+          console.error('[Dashboard] Parse error:', err);
+        }
+      });
+
+      // Metrics update
+      eventSource.addEventListener('metrics', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          updateMetrics(data);
+        } catch (err) {
+          console.error('[Dashboard] Parse error:', err);
+        }
+      });
+
+      // Agent events
+      eventSource.addEventListener('agent:status', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          addActivity(data.status === 'ok' ? 'ok' : 'error',
+            `Agent ${data.agentId}: ${data.status}`);
+        } catch (err) {}
+      });
+
+      // Command events
+      eventSource.addEventListener('command:end', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          addActivity(data.status === 'COMPLETED' ? 'ok' : 'error',
+            `Command ${data.commandId}: ${data.status}`);
+        } catch (err) {}
+      });
+    }
+
+    // Start
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('[Dashboard] Starting...');
+      connect();
+    });
+  </script>
+</body>
+</html>

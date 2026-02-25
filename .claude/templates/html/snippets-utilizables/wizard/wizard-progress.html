@@ -1,0 +1,183 @@
+<!--
+MAIS+ Snippet: Wizard Progress
+Source: webapp/96-form-wizard.html
+Score: 96
+Category: wizard
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wizard-progress - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .wizard-progress {
+    background: var(--mais-light);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-lg);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .step.active .step-circle {
+    background: var(--mais-secondary);
+    color: var(--mais-light);
+    border-color: var(--mais-secondary);
+    box-shadow: 0 0 0 4px rgba(14, 118, 188, 0.2);
+  }
+
+  .step.active .step-label {
+    color: var(--mais-secondary);
+    font-weight: 600;
+  }
+
+  .step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+    background: var(--mais-light);
+    color: #757575;
+    border: 2px solid #E8E8E8;
+    transition: all 0.3s ease;
+  }
+
+  .step-circle.completed {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    border-color: var(--mais-primary);
+  }
+
+  .step-label {
+    font-size: 0.75rem;
+    color: #757575;
+    margin-top: var(--spacing-xs);
+    text-align: center;
+  }
+
+  .step-connector {
+    width: 80px;
+    height: 2px;
+    background: #E8E8E8;
+    margin: 0 var(--spacing-sm);
+    position: relative;
+    top: -12px;
+  }
+
+  .step-connector.completed {
+    background: var(--mais-primary);
+  }
+
+  @media (max-width: 640px) {
+    .step-connector {
+      width: 40px;
+    }
+  }
+
+  .progress-bar-container {
+    margin-top: var(--spacing-lg);
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: #E8E8E8;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--mais-secondary);
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #757575;
+    margin-top: var(--spacing-xs);
+  }
+</style>
+</head>
+<body>
+<div class="wizard-progress">
+          <div class="stepper" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4">
+            <div class="step active" data-step="1">
+              <div class="step-circle">1</div>
+              <span class="step-label">Datos</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="2">
+              <div class="step-circle">2</div>
+              <span class="step-label">Contacto</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="3">
+              <div class="step-circle">3</div>
+              <span class="step-label">Preferencias</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="4">
+              <div class="step-circle">4</div>
+              <span class="step-label">Confirmar</span>
+            </div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+            </div>
+            <p class="progress-text">Paso <span id="currentStepText">1</span> de 4</p>
+          </div>
+        </div>
+</body>
+</html>

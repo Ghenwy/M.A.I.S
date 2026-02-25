@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Case Studies - See how Nexus Corp helped enterprises achieve digital transformation success.">
+  <meta name="keywords" content="case studies, enterprise success stories, digital transformation, cloud migration">
+  <title>Case Studies - Nexus Corp</title>
+  <style>
+    :root {
+      --primary-50: #F4FBEE; --primary-100: #E8F5E0; --primary-400: #8FD066; --primary-500: #6DBE45; --primary-600: #5DA539; --primary-700: #4E9D2D;
+      --secondary-100: #E6F3FA; --secondary-400: #3B95D9; --secondary-500: #0E76BC; --secondary-700: #085A8F;
+      --neutral-0: #FFFFFF; --neutral-50: #FAFAFA; --neutral-100: #F5F5F5; --neutral-200: #E8E8E8;
+      --neutral-600: #757575; --neutral-800: #424242; --neutral-900: #212121;
+      --mkt-bg: #FFFFFF; --mkt-bg-alt: #FAFAFA; --mkt-surface: #FFFFFF; --mkt-surface-soft: #F5F5F5; --mkt-border: #E8E8E8;
+      --mkt-text-main: #212121; --mkt-text-soft: #424242; --mkt-text-mute: #757575;
+      --mkt-cta: #6DBE45; --mkt-cta-hover: #5DA539; --mkt-link: #0E76BC; --mkt-link-hover: #085A8F;
+      --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+      --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07); --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --max-width: 1200px; --header-height: 72px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; color: var(--mkt-text-main); background: var(--mkt-bg); }
+    .skip-link { position: absolute; top: -100px; left: var(--space-md); background: var(--mkt-cta); color: var(--neutral-0); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; z-index: 1000; transition: top 0.2s; }
+    .skip-link:focus { top: var(--space-md); outline: 2px solid var(--secondary-500); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--secondary-500); outline-offset: 2px; }
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-lg); }
+    /* Header */
+    .header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); background: var(--mkt-bg); border-bottom: 1px solid var(--mkt-border); z-index: 100; }
+    .header .container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--mkt-text-main); text-decoration: none; display: flex; align-items: center; gap: var(--space-sm); }
+    .logo-icon { width: 32px; height: 32px; background: var(--mkt-cta); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--neutral-0); font-weight: 700; }
+    .nav { display: flex; align-items: center; gap: var(--space-xl); }
+    .nav-list { display: flex; list-style: none; gap: var(--space-lg); }
+    .nav-link { color: var(--mkt-text-soft); text-decoration: none; font-weight: 500; transition: color 0.2s; padding: var(--space-sm) 0; }
+    .nav-link:hover { color: var(--mkt-cta); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); font-size: 1rem; font-weight: 600; text-decoration: none; border: none; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+    .btn-outline { background: transparent; color: var(--mkt-cta); border: 2px solid var(--mkt-cta); }
+    /* Page Hero */
+    .page-hero { padding: calc(var(--header-height) + var(--space-3xl)) 0 var(--space-3xl); background: linear-gradient(135deg, var(--mkt-bg) 0%, var(--primary-100) 100%); text-align: center; }
+    .page-hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-bottom: var(--space-md); }
+    .page-hero p { font-size: 1.25rem; color: var(--mkt-text-soft); max-width: 600px; margin: 0 auto; }
+    /* Breadcrumb */
+    .breadcrumb { display: flex; list-style: none; gap: var(--space-sm); justify-content: center; margin-bottom: var(--space-xl); font-size: 0.9rem; }
+    .breadcrumb li { display: flex; align-items: center; gap: var(--space-sm); }
+    .breadcrumb a { color: var(--mkt-text-mute); text-decoration: none; }
+    .breadcrumb [aria-current="page"] { color: var(--mkt-text-main); font-weight: 500; }
+    /* Case Studies Grid */
+    .case-studies { padding: var(--space-3xl) 0; }
+    .section-header { text-align: center; max-width: 600px; margin: 0 auto var(--space-3xl); }
+    .section-header h2 { font-size: 2rem; font-weight: 700; margin-bottom: var(--space-md); }
+    .studies-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); }
+    .study-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+    .study-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+    .study-image { height: 200px; background: var(--mkt-surface-soft); display: flex; align-items: center; justify-content: center; color: var(--mkt-text-mute); }
+    .study-content { padding: var(--space-xl); }
+    .study-industry { font-size: 0.8rem; font-weight: 600; color: var(--mkt-cta); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-sm); }
+    .study-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-sm); }
+    .study-card h3 a { color: var(--mkt-text-main); text-decoration: none; }
+    .study-card h3 a:hover { color: var(--mkt-cta); }
+    .study-card p { color: var(--mkt-text-soft); font-size: 0.95rem; margin-bottom: var(--space-lg); }
+    .study-metrics { display: flex; gap: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--mkt-border); }
+    .metric { text-align: center; }
+    .metric-value { font-size: 1.5rem; font-weight: 700; color: var(--mkt-cta); display: block; }
+    .metric-label { font-size: 0.75rem; color: var(--mkt-text-mute); }
+    /* Featured Case Study */
+    .featured-study { padding: var(--space-3xl) 0; background: var(--mkt-bg-alt); }
+    .featured-study .container { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3xl); align-items: center; }
+    .featured-content h2 { font-size: 2rem; font-weight: 700; margin-bottom: var(--space-lg); }
+    .featured-content p { color: var(--mkt-text-soft); margin-bottom: var(--space-md); font-size: 1.05rem; }
+    .featured-metrics { display: flex; gap: var(--space-2xl); margin: var(--space-xl) 0; }
+    .featured-metric { text-align: left; }
+    .featured-metric-value { font-size: 2.5rem; font-weight: 800; color: var(--mkt-cta); display: block; }
+    .featured-metric-label { font-size: 0.9rem; color: var(--mkt-text-soft); }
+    .featured-image { height: 400px; background: var(--mkt-surface); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: var(--mkt-text-mute); border: 1px solid var(--mkt-border); }
+    /* Testimonial */
+    .testimonial-section { padding: var(--space-3xl) 0; background: var(--secondary-500); color: var(--neutral-0); }
+    .testimonial-content { max-width: 800px; margin: 0 auto; text-align: center; }
+    .testimonial-quote { font-size: 1.5rem; font-style: italic; margin-bottom: var(--space-xl); line-height: 1.6; }
+    .testimonial-author { display: flex; align-items: center; justify-content: center; gap: var(--space-md); }
+    .author-avatar { width: 48px; height: 48px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+    .author-info { text-align: left; }
+    .author-info strong { display: block; }
+    .author-info span { opacity: 0.8; font-size: 0.9rem; }
+    /* CTA */
+    .cta { padding: var(--space-3xl) 0; background: var(--mkt-bg-alt); text-align: center; }
+    .cta h2 { font-size: 2rem; font-weight: 700; margin-bottom: var(--space-md); }
+    .cta p { font-size: 1.1rem; color: var(--mkt-text-soft); margin-bottom: var(--space-xl); max-width: 500px; margin-left: auto; margin-right: auto; }
+    /* Footer */
+    .footer { background: var(--neutral-900); color: var(--neutral-200); padding: var(--space-3xl) 0 var(--space-xl); }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-3xl); margin-bottom: var(--space-3xl); }
+    .footer-brand p { margin-top: var(--space-md); color: var(--neutral-600); font-size: 0.95rem; }
+    .footer-column h4 { color: var(--neutral-0); font-size: 1rem; font-weight: 600; margin-bottom: var(--space-lg); }
+    .footer-links { list-style: none; }
+    .footer-links a { color: var(--neutral-600); text-decoration: none; }
+    .footer-links a:hover { color: var(--mkt-cta); }
+    .footer-bottom { border-top: 1px solid var(--neutral-800); padding-top: var(--space-xl); text-align: center; font-size: 0.875rem; color: var(--neutral-600); }
+    /* Responsive */
+    @media (max-width: 968px) {
+      .studies-grid { grid-template-columns: repeat(2, 1fr); }
+      .featured-study .container { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-list { display: none; }
+      .studies-grid { grid-template-columns: 1fr; }
+      .featured-metrics { flex-direction: column; gap: var(--space-lg); }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="header" role="banner">
+    <div class="container">
+      <a href="m1-homepage.html" class="logo" aria-label="Nexus Corp Home"><span class="logo-icon">N</span><span>Nexus Corp</span></a>
+      <nav class="nav" role="navigation" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="m1-homepage.html" class="nav-link">Home</a></li>
+          <li><a href="m2-about.html" class="nav-link">About</a></li>
+          <li><a href="m3-services.html" class="nav-link">Services</a></li>
+          <li><a href="m4-team.html" class="nav-link">Team</a></li>
+          <li><a href="m5-contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <a href="m5-contact.html" class="btn btn-primary">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="container">
+        <nav aria-label="Breadcrumb">
+          <ol class="breadcrumb">
+            <li><a href="m1-homepage.html">Home</a><span aria-hidden="true">/</span></li>
+            <li><a href="m7-casestudies.html" aria-current="page">Case Studies</a></li>
+          </ol>
+        </nav>
+        <h1 id="page-title">Case Studies</h1>
+        <p>Real results from real enterprises. See how we've helped organizations transform and scale.</p>
+      </div>
+    </section>
+
+    <section class="case-studies" aria-labelledby="studies-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="studies-title">Success Stories</h2>
+        </div>
+        <div class="studies-grid">
+          <article class="study-card">
+            <div class="study-image" role="img" aria-label="FinTech Solutions logo">[Company Logo]</div>
+            <div class="study-content">
+              <div class="study-industry">Financial Services</div>
+              <h3><a href="#">FinTech Solutions Cloud Migration</a></h3>
+              <p>Migrated legacy infrastructure to AWS, reducing operational costs by 40% while improving system reliability.</p>
+              <div class="study-metrics">
+                <div class="metric"><span class="metric-value">40%</span><span class="metric-label">Cost Reduction</span></div>
+                <div class="metric"><span class="metric-value">99.9%</span><span class="metric-label">Uptime</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="study-card">
+            <div class="study-image" role="img" aria-label="HealthCorp logo">[Company Logo]</div>
+            <div class="study-content">
+              <div class="study-industry">Healthcare</div>
+              <h3><a href="#">HealthCorp Data Analytics Platform</a></h3>
+              <p>Built a real-time analytics platform processing 10M+ patient records with HIPAA compliance.</p>
+              <div class="study-metrics">
+                <div class="metric"><span class="metric-value">10M+</span><span class="metric-label">Records</span></div>
+                <div class="metric"><span class="metric-value">85%</span><span class="metric-label">Faster Insights</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="study-card">
+            <div class="study-image" role="img" aria-label="RetailMax logo">[Company Logo]</div>
+            <div class="study-content">
+              <div class="study-industry">Retail</div>
+              <h3><a href="#">RetailMax E-commerce Platform</a></h3>
+              <p>Scaled e-commerce infrastructure to handle 100K concurrent users during Black Friday.</p>
+              <div class="study-metrics">
+                <div class="metric"><span class="metric-value">100K</span><span class="metric-label">Concurrent Users</span></div>
+                <div class="metric"><span class="metric-value">0</span><span class="metric-label">Downtime</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="study-card">
+            <div class="study-image" role="img" aria-label="LogiTrans logo">[Company Logo]</div>
+            <div class="study-content">
+              <div class="study-industry">Logistics</div>
+              <h3><a href="#">LogiTrans IoT Integration</a></h3>
+              <p>Implemented real-time tracking for 5,000+ vehicles with predictive maintenance capabilities.</p>
+              <div class="study-metrics">
+                <div class="metric"><span class="metric-value">5K+</span><span class="metric-label">Vehicles Tracked</span></div>
+                <div class="metric"><span class="metric-value">30%</span><span class="metric-label">Maintenance Savings</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="study-card">
+            <div class="study-image" role="img" aria-label="MediaStream logo">[Company Logo]</div>
+            <div class="study-content">
+              <div class="study-industry">Media</div>
+              <h3><a href="#">MediaStream Content Delivery</a></h3>
+              <p>Global CDN implementation reducing video latency by 60% across 50+ countries.</p>
+              <div class="study-metrics">
+                <div class="metric"><span class="metric-value">60%</span><span class="metric-label">Latency Reduction</span></div>
+                <div class="metric"><span class="metric-value">50+</span><span class="metric-label">Countries</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="study-card">
+            <div class="study-image" role="img" aria-label="EduTech logo">[Company Logo]</div>
+            <div class="study-content">
+              <div class="study-industry">Education</div>
+              <h3><a href="#">EduTech Learning Platform</a></h3>
+              <p>Built scalable LMS supporting 500K students with personalized learning paths.</p>
+              <div class="study-metrics">
+                <div class="metric"><span class="metric-value">500K</span><span class="metric-label">Students</span></div>
+                <div class="metric"><span class="metric-value">95%</span><span class="metric-label">Satisfaction</span></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="featured-study" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="featured-content">
+          <h2 id="featured-title">Featured: GlobalBank Digital Transformation</h2>
+          <p>GlobalBank partnered with Nexus Corp to completely transform their digital infrastructure, moving from on-premise legacy systems to a modern cloud-native architecture.</p>
+          <p>The transformation included cloud migration, data analytics implementation, and a comprehensive security overhaul - all while maintaining 24/7 banking operations.</p>
+          <div class="featured-metrics">
+            <div class="featured-metric"><span class="featured-metric-value">$50M</span><span class="featured-metric-label">Annual Savings</span></div>
+            <div class="featured-metric"><span class="featured-metric-value">300%</span><span class="featured-metric-label">Performance Gain</span></div>
+            <div class="featured-metric"><span class="featured-metric-value">18mo</span><span class="featured-metric-label">Time to Value</span></div>
+          </div>
+          <a href="m5-contact.html" class="btn btn-primary">Start Your Transformation</a>
+        </div>
+        <div class="featured-image" role="img" aria-label="GlobalBank case study visualization">[Featured Case Study Image]</div>
+      </div>
+    </section>
+
+    <section class="testimonial-section" aria-labelledby="testimonial-title">
+      <div class="container">
+        <div class="testimonial-content">
+          <blockquote class="testimonial-quote" id="testimonial-title">"Nexus Corp didn't just implement technology - they transformed how we operate. Our digital capabilities are now a competitive advantage."</blockquote>
+          <div class="testimonial-author">
+            <div class="author-avatar" aria-hidden="true">JC</div>
+            <div class="author-info"><strong>James Chen</strong><span>CIO, GlobalBank</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="container">
+        <h2 id="cta-title">Ready to Write Your Success Story?</h2>
+        <p>Let's discuss how we can help transform your enterprise.</p>
+        <a href="m5-contact.html" class="btn btn-primary">Schedule Consultation</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a href="m1-homepage.html" class="logo" style="color: var(--neutral-0);"><span class="logo-icon">N</span><span>Nexus Corp</span></a><p>Enterprise solutions for the modern business.</p></div>
+        <div class="footer-column"><h4>Company</h4><ul class="footer-links"><li><a href="m2-about.html">About Us</a></li><li><a href="m4-team.html">Our Team</a></li><li><a href="m6-careers.html">Careers</a></li></ul></div>
+        <div class="footer-column"><h4>Services</h4><ul class="footer-links"><li><a href="m3-services.html">Cloud</a></li><li><a href="m3-services.html">Analytics</a></li><li><a href="m3-services.html">Security</a></li></ul></div>
+        <div class="footer-column"><h4>Legal</h4><ul class="footer-links"><li><a href="m10-privacy.html">Privacy Policy</a></li><li><a href="#">Terms</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><p>2026 Nexus Corp. All rights reserved.</p></div>
+    </div>
+  </footer>
+</body>
+</html>

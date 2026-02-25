@@ -1,0 +1,2239 @@
+{
+  "timestamp": "2026-02-18T16:10:32.599Z",
+  "summary": {
+    "total": 226,
+    "passed": 189,
+    "failed": 0,
+    "warnings": 37
+  },
+  "categories": {
+    "blog": {
+      "total": 11,
+      "templates": [
+        {
+          "file": "80-article-modern.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "81-article-masonry.html",
+          "score": "81",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "84-article-cards.html",
+          "score": "84",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "84-article-sidebar.html",
+          "score": "84",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "1 links with empty/short text"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "86-article-featured-3.html",
+          "score": "86",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "86-article-list.html",
+          "score": "86",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "2 links with empty/short text"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "87-article-featured.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "88-article-featured-2.html",
+          "score": "88",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "1 inputs without labels"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-article-grid.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-article-minimal.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "4 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-article-grid-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        }
+      ]
+    },
+    "booking": {
+      "total": 6,
+      "templates": [
+        {
+          "file": "100-availability-grid-2.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "100-availability-grid.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "100-calendar-selector-2.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "100-room-picker-2.html",
+          "score": "100",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "4 inputs without labels"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-room-picker.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-calendar-selector.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "community": {
+      "total": 14,
+      "templates": [
+        {
+          "file": "80-notification-center.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-topic-categories.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "83-reputation-system.html",
+          "score": "83",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-activity-feed-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-activity-feed.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-discussion-forum-2.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-discussion-forum.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "4 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-member-directory-2.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "16 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-member-directory.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "29 links with empty/short text"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-moderation-panel.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "1 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-qa-platform-2.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-qa-platform.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-topic-categories-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "87-user-profile.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "corporate": {
+      "total": 24,
+      "templates": [
+        {
+          "file": "80-contact-3.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-about-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-about-3.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-careers-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-contact-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-faq-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-homepage-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-privacy.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-services-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-team-2.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "6 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-testimonials-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-casestudies.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-homepage-3.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-services.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-testimonials-3.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "92-case-studies.html",
+          "score": "92",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "92-contact.html",
+          "score": "92",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-about.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-careers.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "94-team.html",
+          "score": "94",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-faq.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-homepage.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-services-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-testimonials.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        }
+      ]
+    },
+    "dashboards": {
+      "total": 30,
+      "templates": [
+        {
+          "file": "100-executive-overview-2.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-executive-overview-3.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-hr-people-2.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-product-analytics-3.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-product-analytics.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "100-sales-crm-2.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-sales-crm-3.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "83-hr-people-3.html",
+          "score": "83",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-customer-support-3.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-operations-logistics-3.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-project-delivery.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "84-security-monitoring-3.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-project-delivery-3.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "87-finance-pl.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "87-marketing-performance.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "87-security-monitoring.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "88-customer-support.html",
+          "score": "88",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "88-hr-people.html",
+          "score": "88",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-operations-logistics.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-finance-pl-2.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "93-marketing-performance-3.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-executive-overview.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-finance-pl-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-marketing-performance-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "96-product-analytics-2.html",
+          "score": "96",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "96-security-monitoring-2.html",
+          "score": "96",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "97-customer-support-2.html",
+          "score": "97",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "98-sales-crm.html",
+          "score": "98",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "99-operations-logistics-2.html",
+          "score": "99",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "99-project-delivery-2.html",
+          "score": "99",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        }
+      ]
+    },
+    "directory": {
+      "total": 6,
+      "templates": [
+        {
+          "file": "82-location-finder.html",
+          "score": "82",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "88-review-aggregator.html",
+          "score": "88",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "89-filter-search.html",
+          "score": "89",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "18 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "91-category-browser.html",
+          "score": "91",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-business-listing.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-comparison-table.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "ecommerce": {
+      "total": 20,
+      "templates": [
+        {
+          "file": "100-shopping-cart.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-order-confirmation.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-search-results-2.html",
+          "score": "80",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "4 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "82-checkout-2.html",
+          "score": "82",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "2 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "83-wishlist.html",
+          "score": "83",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-search-results-3.html",
+          "score": "84",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "11 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-category-listing-2.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "10 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-product-page-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-shopping-cart-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-shopping-cart-3.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-wishlist-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "86-checkout.html",
+          "score": "86",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "6 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "87-search-results.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "89-product-reviews.html",
+          "score": "89",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-account-dashboard.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-category-listing-3.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-category-listing.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "3 links with empty/short text"
+            },
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "12 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "93-checkout-3.html",
+          "score": "93",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "2 inputs without labels"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-product-page-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-product-page.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "entertainment": {
+      "total": 10,
+      "templates": [
+        {
+          "file": "80-media-gallery.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-ticket-purchase.html",
+          "score": "80",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "3 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-artist-page.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-event-detail.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-event-listing.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "4 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-faq-support.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-news-announcements.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "4 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-venue-page.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-membership-pass.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-schedule-calendar.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "landing": {
+      "total": 23,
+      "templates": [
+        {
+          "file": "100-testimonial-slider-2.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "83-cta-banner.html",
+          "score": "83",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-features-grid.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-video-background-3.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "86-pricing-table.html",
+          "score": "86",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "87-hero-focus.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "88-app-showcase-2.html",
+          "score": "88",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "89-countdown-2.html",
+          "score": "89",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-countdown.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-testimonial-slider.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-video-background.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "91-minimal.html",
+          "score": "91",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-app-showcase-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-app-showcase.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-countdown-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-cta-banner-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-cta-banner-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-features-grid-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-hero-focus-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-hero-focus-3.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-newsletter.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-pricing-table-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-video-background-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        }
+      ]
+    },
+    "media": {
+      "total": 11,
+      "templates": [
+        {
+          "file": "80-paywall.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-related-content.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "81-breaking-news.html",
+          "score": "81",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "82-author-page.html",
+          "score": "82",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "83-newsletter-signup.html",
+          "score": "83",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-author-page-2.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-article-detail.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-category-hub.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Links",
+              "message": "4 links with empty/short text"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-comment-section.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-multimedia-embed.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-trending-popular.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "portfolio": {
+      "total": 10,
+      "templates": [
+        {
+          "file": "80-contact-2.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "91-resume.html",
+          "score": "91",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-about.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-services.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-speaking-press.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-case-study.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-contact.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-portfolio-home.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-project-gallery.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-testimonials.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "food-delivery": {
+      "total": 10,
+      "templates": [
+        {
+          "file": "100-restaurant-home.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-order-tracking.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-pickup-delivery.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "86-reviews.html",
+          "score": "86",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-cart.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-checkout.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "16 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-item-detail.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "6 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "92-account-orders.html",
+          "score": "92",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-menu-listing.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-offers-coupons.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "saas": {
+      "total": 14,
+      "templates": [
+        {
+          "file": "100-pricing-tiers.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-status-page.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-usage-dashboard.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-pricing-tiers-2.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "80-usage-dashboard-2.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "82-billing-portal.html",
+          "score": "82",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "82-signup-funnel-2.html",
+          "score": "82",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-integration-marketplace-2.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-signup-funnel.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "85-feature-comparison-2.html",
+          "score": "85",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "93-onboarding-wizard.html",
+          "score": "93",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            },
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "11 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-feature-comparison.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-integration-marketplace.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "96-api-docs.html",
+          "score": "96",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    },
+    "webapp": {
+      "total": 19,
+      "templates": [
+        {
+          "file": "80-empty-states-2.html",
+          "score": "80",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "84-form-wizard-2.html",
+          "score": "84",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "6 inputs without labels"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "85-settings-2.html",
+          "score": "85",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "3 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "86-empty-states.html",
+          "score": "86",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-data-table-2.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "90-modal-dialogs-2.html",
+          "score": "90",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "4 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "90-notifications-2.html",
+          "score": "90",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "91-login.html",
+          "score": "91",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "1 inputs without labels"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "91-user-profile-2.html",
+          "score": "91",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "93-signup.html",
+          "score": "93",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "94-data-table.html",
+          "score": "94",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-dashboard-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-dashboard.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-modal-dialogs.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-notifications.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-settings-3.html",
+          "score": "95",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Forms",
+              "message": "3 inputs without labels"
+            },
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "95-settings.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-user-profile.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "96-form-wizard.html",
+          "score": "96",
+          "status": "WARN",
+          "issues": [
+            {
+              "severity": "WARN",
+              "check": "Headings",
+              "message": "No <h1> tag found"
+            }
+          ],
+          "checks": 12
+        }
+      ]
+    },
+    "starters": {
+      "total": 18,
+      "templates": [
+        {
+          "file": "100-product-dashboard.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-product-light.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "100-variant-3.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "100-variant-4.html",
+          "score": "100",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "45-variant-1-2.html",
+          "score": "45",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "81-variant-7.html",
+          "score": "81",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "82-minimal-typographic.html",
+          "score": "82",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "84-variant-9.html",
+          "score": "84",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "87-gradient-modern.html",
+          "score": "87",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "88-animated-hero.html",
+          "score": "88",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "94-marketing-general.html",
+          "score": "94",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-marketing-developers.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-variant-1.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-variant-2.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-variant-5.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "95-variant-6.html",
+          "score": "95",
+          "status": "PASS",
+          "issues": [
+            {
+              "severity": "INFO",
+              "check": "Favicon",
+              "message": "No favicon declared"
+            }
+          ],
+          "checks": 12
+        },
+        {
+          "file": "98-dark-neon.html",
+          "score": "98",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        },
+        {
+          "file": "99-marketing-systems.html",
+          "score": "99",
+          "status": "PASS",
+          "issues": [],
+          "checks": 12
+        }
+      ]
+    }
+  }
+}

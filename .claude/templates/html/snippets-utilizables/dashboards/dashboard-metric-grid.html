@@ -1,0 +1,667 @@
+<!--
+MAIS+ Snippet: Dashboard Metric Grid
+Source: dashboards/100-product-analytics.html
+Score: 98
+Category: dashboards
+Domain: product_ui
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dashboard-metric-grid - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #1E90FF;
+    --mais-secondary: #0B0B45;
+    --mais-accent: #00D9FF;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #0B0B45;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-xl);
+    background: #F8FAFC;
+    color: var(--mais-dark);
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Focus visible for accessibility */
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Metric Grid */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+  }
+
+  .metric-grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .metric-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Metric Card */
+  .metric-card {
+    background: var(--mais-light);
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .metric-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* Metric Header */
+  .metric-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .metric-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    transition: transform 0.2s ease;
+  }
+
+  .metric-card:hover .metric-icon {
+    transform: scale(1.05);
+  }
+
+  .metric-icon--blue { background: rgba(30, 144, 255, 0.1); color: var(--mais-primary); }
+  .metric-icon--green { background: rgba(16, 185, 129, 0.1); color: var(--mais-success); }
+  .metric-icon--navy { background: rgba(11, 11, 69, 0.1); color: var(--mais-secondary); }
+  .metric-icon--lime { background: rgba(127, 255, 0, 0.1); color: #5DA539; }
+  .metric-icon--purple { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+  .metric-icon--orange { background: rgba(245, 158, 11, 0.1); color: var(--mais-warning); }
+
+  .metric-menu {
+    background: none;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+  }
+
+  .metric-menu:hover {
+    background: #F1F5F9;
+    color: var(--mais-dark);
+  }
+
+  /* Metric Content */
+  .metric-label {
+    font-size: var(--text-sm);
+    color: #64748B;
+    margin-bottom: var(--spacing-sm);
+    font-weight: 500;
+  }
+
+  .metric-value {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--mais-dark);
+    margin-bottom: var(--spacing-sm);
+    line-height: 1;
+  }
+
+  .metric-value--lg {
+    font-size: 2.25rem;
+  }
+
+  .metric-value--sm {
+    font-size: var(--text-xl);
+  }
+
+  /* Counter animation */
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .metric-value--animate {
+    animation: countUp 0.5s ease-out;
+  }
+
+  /* Metric Trend */
+  .metric-trend {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--text-xs);
+  }
+
+  .trend-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+  }
+
+  .trend-badge--up {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--mais-success);
+  }
+
+  .trend-badge--down {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--mais-error);
+  }
+
+  .trend-badge--neutral {
+    background: rgba(100, 116, 139, 0.1);
+    color: #64748B;
+  }
+
+  .trend-period {
+    color: #94A3B8;
+  }
+
+  /* Progress indicator */
+  .metric-progress {
+    height: 4px;
+    background: #E2E8F0;
+    border-radius: var(--radius-full);
+    margin-top: var(--spacing-md);
+    overflow: hidden;
+  }
+
+  .metric-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mais-primary), var(--mais-accent));
+    border-radius: var(--radius-full);
+    transition: width 0.5s ease;
+  }
+
+  /* Sparkline */
+  .metric-sparkline {
+    height: 32px;
+    margin-top: var(--spacing-md);
+    background: linear-gradient(to right, transparent, #F1F5F9, transparent);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-sparkline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(30, 144, 255, 0.1) 50%, transparent 100%);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* Compact variant */
+  .metric-card--compact {
+    padding: var(--spacing-md);
+  }
+
+  .metric-card--compact .metric-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .metric-card--compact .metric-value {
+    font-size: var(--text-xl);
+  }
+
+  /* Loading state */
+  .metric-card--loading .metric-value,
+  .metric-card--loading .trend-badge {
+    background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+    color: transparent;
+    border-radius: var(--radius-sm);
+  }
+
+  @keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Alert badge */
+  .metric-alert {
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mais-error);
+  }
+
+  /* Demo section */
+  .demo-section {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #0F172A;
+    }
+
+    .metric-card {
+      background: #1E293B;
+      border-color: #334155;
+    }
+
+    .metric-label {
+      color: #94A3B8;
+    }
+
+    .metric-value {
+      color: #F1F5F9;
+    }
+
+    .trend-period {
+      color: #64748B;
+    }
+
+    .metric-menu {
+      color: #64748B;
+    }
+
+    .metric-menu:hover {
+      background: #334155;
+    }
+
+    .metric-progress {
+      background: #334155;
+    }
+
+    .metric-sparkline {
+      background: linear-gradient(to right, transparent, #1E293B, transparent);
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .metric-card,
+    .metric-icon,
+    .metric-menu,
+    .metric-value--animate,
+    .metric-progress-bar {
+      transition: none;
+      animation: none;
+    }
+
+    .metric-card:hover,
+    .metric-icon:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .metric-grid--3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .metric-grid,
+    .metric-grid--3,
+    .metric-grid--2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Demo Section: Basic Metric Grid -->
+<div class="demo-section">
+  <h2 class="demo-title">Dashboard Metrics</h2>
+  <div class="metric-grid">
+    <!-- Metric 1 -->
+    <div class="metric-card">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Usuarios Activos</p>
+      <p class="metric-value metric-value--animate">12,847</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          12.5%
+        </span>
+        <span class="trend-period">vs. mes anterior</span>
+      </div>
+    </div>
+
+    <!-- Metric 2 -->
+    <div class="metric-card">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Revenue</p>
+      <p class="metric-value metric-value--animate">$45,234</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          8.3%
+        </span>
+        <span class="trend-period">vs. mes anterior</span>
+      </div>
+      <div class="metric-progress" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+        <div class="metric-progress-bar" style="width: 78%;"></div>
+      </div>
+      <span class="sr-only">Progreso: 78% del objetivo mensual</span>
+    </div>
+
+    <!-- Metric 3 -->
+    <div class="metric-card">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--navy">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Sesiones</p>
+      <p class="metric-value metric-value--animate">89,432</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--down">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          2.1%
+        </span>
+        <span class="trend-period">vs. mes anterior</span>
+      </div>
+    </div>
+
+    <!-- Metric 4 -->
+    <div class="metric-card">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--lime">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Conversion Rate</p>
+      <p class="metric-value metric-value--animate">3.24%</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          0.8%
+        </span>
+        <span class="trend-period">vs. mes anterior</span>
+      </div>
+      <div class="metric-sparkline" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: With Sparklines and Alerts -->
+<div class="demo-section">
+  <h2 class="demo-title">With Sparklines and Alerts</h2>
+  <div class="metric-grid metric-grid--3">
+    <div class="metric-card">
+      <div class="metric-alert" aria-label="Alerta: metrica por debajo del objetivo"></div>
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--orange">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Server Errors</p>
+      <p class="metric-value metric-value--animate" style="color: var(--mais-error);">127</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--down">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          +23%
+        </span>
+        <span class="trend-period">Requiere atención</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--purple">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Storage Used</p>
+      <p class="metric-value metric-value--animate">1.2 TB</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--neutral">
+          67%
+        </span>
+        <span class="trend-period">of 2 TB</span>
+      </div>
+      <div class="metric-progress" role="progressbar" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100">
+        <div class="metric-progress-bar" style="width: 67%; background: linear-gradient(90deg, #8B5CF6, #EC4899);"></div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Avg. Response</p>
+      <p class="metric-value metric-value--animate">124ms</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          -15ms
+        </span>
+        <span class="trend-period">Mejora</span>
+      </div>
+      <div class="metric-sparkline" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: Compact Variant -->
+<div class="demo-section">
+  <h2 class="demo-title">Compact Variant</h2>
+  <div class="metric-grid metric-grid--2">
+    <div class="metric-card metric-card--compact">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Tasks Completed</p>
+      <p class="metric-value metric-value--sm metric-value--animate">847</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--up">+12%</span>
+      </div>
+    </div>
+
+    <div class="metric-card metric-card--compact">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--navy">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <button class="metric-menu" aria-label="Mas opciones">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <p class="metric-label">Support Tickets</p>
+      <p class="metric-value metric-value--sm metric-value--animate">23</p>
+      <div class="metric-trend">
+        <span class="trend-badge trend-badge--down">-8%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: Loading State -->
+<div class="demo-section">
+  <h2 class="demo-title">Loading State</h2>
+  <div class="metric-grid metric-grid--3">
+    <div class="metric-card metric-card--loading" aria-label="Cargando metrica">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+      </div>
+      <p class="metric-label">Cargando...</p>
+      <p class="metric-value">---</p>
+      <div class="metric-trend">
+        <span class="trend-badge">--%</span>
+      </div>
+    </div>
+
+    <div class="metric-card metric-card--loading" aria-label="Cargando metrica">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+      </div>
+      <p class="metric-label">Cargando...</p>
+      <p class="metric-value">---</p>
+      <div class="metric-trend">
+        <span class="trend-badge">--%</span>
+      </div>
+    </div>
+
+    <div class="metric-card metric-card--loading" aria-label="Cargando metrica">
+      <div class="metric-header">
+        <div class="metric-icon metric-icon--navy">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+      </div>
+      <p class="metric-label">Cargando...</p>
+      <p class="metric-value">---</p>
+      <div class="metric-trend">
+        <span class="trend-badge">--%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<span class="sr-only">Panel de metricas del dashboard con indicadores clave de rendimiento</span>
+
+</body>
+</html>

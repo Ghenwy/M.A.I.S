@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usage Dashboard - SaaS Template</title>
+    <style>
+        :root {
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-sky: #87CEEB;
+            --mais-green: #32CD32;
+            --mais-lime: #7FFF00;
+            --mais-ink: #333333;
+            --mais-white: #FFFFFF;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: var(--mais-ink);
+            min-height: 100vh;
+        }
+
+        .usage-dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .dashboard-header {
+            background: var(--mais-white);
+            border-radius: 12px;
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-size: 1.5rem;
+            color: var(--mais-navy);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .header-content p {
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .refresh-button {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--mais-white);
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-button:hover {
+            border-color: var(--mais-blue);
+            color: var(--mais-blue);
+        }
+
+        .refresh-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .usage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .usage-card {
+            background: var(--mais-white);
+            border-radius: 12px;
+            padding: var(--spacing-xl);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--mais-navy);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--mais-white);
+        }
+
+        .usage-bar-container {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .usage-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .usage-label {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .usage-value {
+            font-weight: 600;
+            color: var(--mais-navy);
+        }
+
+        .usage-bar {
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .usage-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+
+        .usage-fill.low {
+            background: var(--mais-green);
+        }
+
+        .usage-fill.medium {
+            background: var(--mais-lime);
+        }
+
+        .usage-fill.high {
+            background: #ff9800;
+        }
+
+        .usage-fill.critical {
+            background: #f44336;
+        }
+
+        .usage-limit {
+            font-size: 0.8125rem;
+            color: #666;
+            margin-top: var(--spacing-xs);
+        }
+
+        .upgrade-prompt {
+            background: rgba(30, 144, 255, 0.1);
+            border: 1px solid var(--mais-blue);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+
+        .upgrade-prompt p {
+            font-size: 0.875rem;
+            color: var(--mais-navy);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .upgrade-button {
+            display: inline-block;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: var(--mais-blue);
+            color: var(--mais-white);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-button:hover {
+            background: #1677cc;
+            transform: scale(1.02);
+        }
+
+        .chart-placeholder {
+            background: var(--mais-white);
+            border-radius: 12px;
+            padding: var(--spacing-xl);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--mais-navy);
+        }
+
+        .chart-period {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .period-button {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: transparent;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .period-button.active {
+            background: var(--mais-blue);
+            color: var(--mais-white);
+            border-color: var(--mais-blue);
+        }
+
+        .chart-content {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: var(--spacing-sm);
+            padding-top: var(--spacing-lg);
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--mais-blue), var(--mais-cyan));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.3s ease;
+            position: relative;
+        }
+
+        .chart-bar:hover::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--mais-navy);
+            color: var(--mais-white);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--spacing-md);
+            color: #666;
+            font-size: 0.8125rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                align-items: flex-start;
+            }
+
+            .usage-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .usage-fill,
+            .chart-bar,
+            .upgrade-button,
+            .refresh-button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="usage-dashboard">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Uso del plan</h1>
+                <p>Periodo actual: Feb 1 - Feb 17, 2026</p>
+            </div>
+            <button class="refresh-button" id="refresh-btn" aria-label="Actualizar datos">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                Actualizar
+            </button>
+        </header>
+
+        <div class="usage-grid">
+            <!-- Projects -->
+            <article class="usage-card" aria-labelledby="projects-title">
+                <div class="card-header">
+                    <h2 id="projects-title" class="card-title">Proyectos</h2>
+                    <div class="card-icon" style="background: var(--mais-blue);">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    </div>
+                </div>
+                <div class="usage-bar-container">
+                    <div class="usage-bar-header">
+                        <span class="usage-label">Proyectos activos</span>
+                        <span class="usage-value">3 / 5</span>
+                    </div>
+                    <div class="usage-bar">
+                        <div class="usage-fill medium" style="width: 60%;" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" role="progressbar"></div>
+                    </div>
+                    <p class="usage-limit">Límite del plan: 5 proyectos</p>
+                </div>
+                <div class="upgrade-prompt">
+                    <p>Estás usando el 60% de tu límite de proyectos.</p>
+                    <a href="#" class="upgrade-button">Actualizar para ilimitados</a>
+                </div>
+            </article>
+
+            <!-- Storage -->
+            <article class="usage-card" aria-labelledby="storage-title">
+                <div class="card-header">
+                    <h2 id="storage-title" class="card-title">Almacenamiento</h2>
+                    <div class="card-icon" style="background: var(--mais-cyan);">
+                        <svg viewBox="0 0 24 24"><path d="M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z"/></svg>
+                    </div>
+                </div>
+                <div class="usage-bar-container">
+                    <div class="usage-bar-header">
+                        <span class="usage-label">Espacio usado</span>
+                        <span class="usage-value">7.2 GB / 10 GB</span>
+                    </div>
+                    <div class="usage-bar">
+                        <div class="usage-fill medium" style="width: 72%;" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" role="progressbar"></div>
+                    </div>
+                    <p class="usage-limit">72% utilizado • 2.8 GB restantes</p>
+                </div>
+                <div class="upgrade-prompt">
+                    <p>Te quedan 2.8 GB de almacenamiento.</p>
+                    <a href="#" class="upgrade-button">Actualizar a 100 GB</a>
+                </div>
+            </article>
+
+            <!-- API Calls -->
+            <article class="usage-card" aria-labelledby="api-title">
+                <div class="card-header">
+                    <h2 id="api-title" class="card-title">Llamadas API</h2>
+                    <div class="card-icon" style="background: var(--mais-green);">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    </div>
+                </div>
+                <div class="usage-bar-container">
+                    <div class="usage-bar-header">
+                        <span class="usage-label">Llamadas este mes</span>
+                        <span class="usage-value">45,231 / 100,000</span>
+                    </div>
+                    <div class="usage-bar">
+                        <div class="usage-fill low" style="width: 45%;" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" role="progressbar"></div>
+                    </div>
+                    <p class="usage-limit">45% utilizado • 54,769 restantes</p>
+                </div>
+            </article>
+
+            <!-- Team Members -->
+            <article class="usage-card" aria-labelledby="team-title">
+                <div class="card-header">
+                    <h2 id="team-title" class="card-title">Miembros del equipo</h2>
+                    <div class="card-icon" style="background: var(--mais-lime);">
+                        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    </div>
+                </div>
+                <div class="usage-bar-container">
+                    <div class="usage-bar-header">
+                        <span class="usage-label">Miembros activos</span>
+                        <span class="usage-value">4 / 5</span>
+                    </div>
+                    <div class="usage-bar">
+                        <div class="usage-fill high" style="width: 80%;" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" role="progressbar"></div>
+                    </div>
+                    <p class="usage-limit">80% utilizado • 1 asiento disponible</p>
+                </div>
+                <div class="upgrade-prompt">
+                    <p>¡Solo te queda 1 asiento disponible!</p>
+                    <a href="#" class="upgrade-button">Añadir más miembros</a>
+                </div>
+            </article>
+        </div>
+
+        <!-- Historical Chart -->
+        <section class="chart-placeholder" aria-labelledby="chart-title">
+            <div class="chart-header">
+                <h2 id="chart-title" class="chart-title">Uso histórico (Últimos 6 meses)</h2>
+                <div class="chart-period" role="group" aria-label="Periodo del gráfico">
+                    <button class="period-button">30 días</button>
+                    <button class="period-button active">90 días</button>
+                    <button class="period-button">6 meses</button>
+                </div>
+            </div>
+            <div class="chart-content">
+                <div class="chart-bar" style="height: 60%;" data-value="60%"></div>
+                <div class="chart-bar" style="height: 75%;" data-value="75%"></div>
+                <div class="chart-bar" style="height: 45%;" data-value="45%"></div>
+                <div class="chart-bar" style="height: 80%;" data-value="80%"></div>
+                <div class="chart-bar" style="height: 70%;" data-value="70%"></div>
+                <div class="chart-bar" style="height: 55%;" data-value="55%"></div>
+            </div>
+            <div class="chart-labels">
+                <span>Sep</span>
+                <span>Oct</span>
+                <span>Nov</span>
+                <span>Dic</span>
+                <span>Ene</span>
+                <span>Feb</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Refresh button
+        document.getElementById('refresh-btn').addEventListener('click', function() {
+            this.disabled = true;
+            this.querySelector('svg').style.animation = 'spin 1s linear infinite';
+
+            setTimeout(() => {
+                this.disabled = false;
+                this.querySelector('svg').style.animation = 'none';
+                console.log('Data refreshed');
+            }, 1500);
+        });
+
+        // Add spinning animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Period buttons
+        document.querySelectorAll('.period-button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.period-button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                console.log('Period changed:', this.textContent);
+            });
+        });
+
+        // Upgrade buttons
+        document.querySelectorAll('.upgrade-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = '/pricing';
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'r' || e.key === 'R') {
+                document.getElementById('refresh-btn').click();
+            }
+        });
+    </script>
+</body>
+</html>

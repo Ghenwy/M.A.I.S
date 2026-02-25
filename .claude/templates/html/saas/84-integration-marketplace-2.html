@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integraciones - CloudFlow SaaS</title>
+    <style>
+        :root {
+            --color-primary: #F28C28;
+            --color-primary-hover: #D97706;
+            --color-secondary: #0E76BC;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--color-primary); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+        /* Header */
+        .header { background: var(--color-bg); border-bottom: 1px solid var(--color-border); padding: var(--space-md) 0; position: sticky; top: 0; z-index: 100; }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+        .nav { display: flex; gap: var(--space-lg); list-style: none; }
+        .nav a { color: var(--color-text); text-decoration: none; padding: var(--space-sm) 0; border-bottom: 2px solid transparent; }
+        .nav a:hover, .nav a[aria-current="page"] { border-color: var(--color-primary); color: var(--color-primary); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-lg); font-size: 1rem; font-weight: 500; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; text-decoration: none; border: 2px solid transparent; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-primary:hover { background: var(--color-primary-hover); }
+        .btn-outline { background: transparent; border-color: var(--color-border); color: var(--color-text); }
+        .btn-outline:hover { border-color: var(--color-primary); color: var(--color-primary); }
+        .btn-ghost { background: transparent; color: var(--color-text-muted); }
+
+        /* Hero */
+        .hero { text-align: center; padding: var(--space-3xl) 0 var(--space-2xl); background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-alt) 100%); }
+        .hero h1 { font-size: 2.5rem; margin-bottom: var(--space-md); }
+        .hero p { color: var(--color-text-muted); max-width: 600px; margin: 0 auto; }
+
+        /* Search */
+        .search-section { margin-bottom: var(--space-2xl); }
+        .search-wrapper { position: relative; max-width: 500px; margin: 0 auto; }
+        .search-input { width: 100%; padding: var(--space-md) var(--space-lg); padding-left: 48px; font-size: 1rem; border: 2px solid var(--color-border); border-radius: var(--radius-lg); }
+        .search-input:focus { border-color: var(--color-primary); outline: none; }
+        .search-icon { position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); color: var(--color-text-muted); }
+
+        /* Category Filters - Signature Component */
+        .filters { display: flex; justify-content: center; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-2xl); }
+        .filter-btn { padding: var(--space-sm) var(--space-md); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; transition: all 0.2s; }
+        .filter-btn:hover { border-color: var(--color-primary); }
+        .filter-btn.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+
+        /* Integration Grid */
+        .integration-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-3xl); }
+
+        .integration-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .integration-card:hover { border-color: var(--color-primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .integration-card.connected { border-color: var(--color-success); }
+
+        .integration-header { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
+        .integration-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: white;
+        }
+        .integration-info { flex: 1; }
+        .integration-name { font-weight: 600; margin-bottom: var(--space-xs); }
+        .integration-category { font-size: 0.75rem; color: var(--color-text-muted); }
+        .integration-badge { padding: var(--space-xs) var(--space-sm); background: rgba(50, 205, 50, 0.1); color: var(--color-success); border-radius: var(--radius-sm); font-size: 0.625rem; font-weight: 600; }
+
+        .integration-desc { color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: var(--space-md); }
+        .integration-meta { display: flex; align-items: center; gap: var(--space-md); font-size: 0.75rem; color: var(--color-text-muted); }
+        .integration-rating { display: flex; align-items: center; gap: var(--space-xs); }
+        .stars { color: var(--color-warning); }
+
+        /* Categories Section */
+        .categories-section { margin-bottom: var(--space-3xl); }
+        .section-title { font-size: 1.25rem; margin-bottom: var(--space-lg); }
+
+        /* Featured */
+        .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-md); }
+
+        /* States */
+        .state-empty { text-align: center; padding: var(--space-3xl); color: var(--color-text-muted); }
+        .state-loading { text-align: center; padding: var(--space-3xl); display: none; }
+        .state-loading.active { display: block; }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto var(--space-md); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--color-card); border-radius: var(--radius-lg); width: 100%; max-width: 500px; max-height: 90vh; overflow: auto; }
+        .modal-header { padding: var(--space-lg); border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-text-muted); }
+        .modal-body { padding: var(--space-lg); }
+        .modal-footer { padding: var(--space-lg); border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: var(--space-sm); }
+
+        /* Footer */
+        .footer { background: var(--color-text); color: white; padding: var(--space-2xl) 0; }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; }
+        .footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .footer a:hover { color: white; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav { display: none; }
+            .integration-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo">CloudFlow</a>
+            <nav>
+                <ul class="nav" role="navigation">
+                    <li><a href="#">Inicio</a></li>
+                    <li><a href="#">Producto</a></li>
+                    <li><a href="#" aria-current="page">Integraciones</a></li>
+                    <li><a href="#">Precios</a></li>
+                    <li><a href="#">Docs</a></li>
+                </ul>
+            </nav>
+            <a href="#" class="btn btn-outline">Iniciar Sesion</a>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="container">
+                <h1>Integraciones</h1>
+                <p>Conecta CloudFlow con tus herramientas favoritas y automatiza tu flujo de trabajo.</p>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- Search -->
+            <div class="search-section">
+                <div class="search-wrapper">
+                    <span class="search-icon">&#128269;</span>
+                    <input type="search" class="search-input" placeholder="Buscar integraciones..." aria-label="Buscar integraciones" id="search-input">
+                </div>
+            </div>
+
+            <!-- Category Filters - Signature Component -->
+            <div class="filters" role="tablist" aria-label="Filtrar por categoria">
+                <button class="filter-btn active" data-category="all" role="tab" aria-selected="true">Todas</button>
+                <button class="filter-btn" data-category="productivity" role="tab" aria-selected="false">Productividad</button>
+                <button class="filter-btn" data-category="development" role="tab" aria-selected="false">Desarrollo</button>
+                <button class="filter-btn" data-category="communication" role="tab" aria-selected="false">Comunicacion</button>
+                <button class="filter-btn" data-category="analytics" role="tab" aria-selected="false">Analiticas</button>
+                <button class="filter-btn" data-category="storage" role="tab" aria-selected="false">Almacenamiento</button>
+            </div>
+
+            <!-- State: Loading -->
+            <div class="state-loading" id="state-loading">
+                <div class="spinner"></div>
+                <p>Cargando integraciones...</p>
+            </div>
+
+            <!-- State: Empty -->
+            <div class="state-empty" id="state-empty" style="display: none;">
+                <h3>No se encontraron integraciones</h3>
+                <p>Intenta con otra busqueda o categoria.</p>
+            </div>
+
+            <!-- Integration Grid -->
+            <div class="integration-grid" id="integration-grid">
+                <!-- Slack -->
+                <article class="integration-card" data-category="communication" onclick="openModal('slack')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #4A154B;">S</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Slack</div>
+                            <div class="integration-category">Comunicacion</div>
+                        </div>
+                        <span class="integration-badge">Conectado</span>
+                    </div>
+                    <p class="integration-desc">Recibe notificaciones y actualizaciones directamente en tus canales de Slack.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.9</div>
+                        <span>10K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- GitHub -->
+                <article class="integration-card" data-category="development" onclick="openModal('github')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #24292E;">GH</div>
+                        <div class="integration-info">
+                            <div class="integration-name">GitHub</div>
+                            <div class="integration-category">Desarrollo</div>
+                        </div>
+                    </div>
+                    <p class="integration-desc">Sincroniza repositorios, issues y pull requests con CloudFlow.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.8</div>
+                        <span>8K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- Jira -->
+                <article class="integration-card" data-category="productivity" onclick="openModal('jira')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #0052CC;">J</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Jira</div>
+                            <div class="integration-category">Productividad</div>
+                        </div>
+                        <span class="integration-badge">Conectado</span>
+                    </div>
+                    <p class="integration-desc">Sincroniza tareas y proyectos entre CloudFlow y Jira automaticamente.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.5</div>
+                        <span>6K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- Google Drive -->
+                <article class="integration-card" data-category="storage" onclick="openModal('gdrive')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #4285F4;">G</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Google Drive</div>
+                            <div class="integration-category">Almacenamiento</div>
+                        </div>
+                    </div>
+                    <p class="integration-desc">Accede y comparte archivos de Google Drive desde CloudFlow.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.7</div>
+                        <span>15K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- Notion -->
+                <article class="integration-card" data-category="productivity" onclick="openModal('notion')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #000000;">N</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Notion</div>
+                            <div class="integration-category">Productividad</div>
+                        </div>
+                    </div>
+                    <p class="integration-desc">Conecta tus bases de datos y paginas de Notion con CloudFlow.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.6</div>
+                        <span>5K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- Figma -->
+                <article class="integration-card" data-category="development" onclick="openModal('figma')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #F24E1E;">F</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Figma</div>
+                            <div class="integration-category">Desarrollo</div>
+                        </div>
+                    </div>
+                    <p class="integration-desc">Incrusta disenos de Figma y recibe comentarios en tiempo real.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.4</div>
+                        <span>3K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- Salesforce -->
+                <article class="integration-card" data-category="analytics" onclick="openModal('salesforce')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #00A1E0;">SF</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Salesforce</div>
+                            <div class="integration-category">Analiticas</div>
+                        </div>
+                    </div>
+                    <p class="integration-desc">Sincroniza datos de clientes y oportunidades con CloudFlow.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.3</div>
+                        <span>2K+ instalaciones</span>
+                    </div>
+                </article>
+
+                <!-- Dropbox -->
+                <article class="integration-card" data-category="storage" onclick="openModal('dropbox')">
+                    <div class="integration-header">
+                        <div class="integration-logo" style="background: #0061FF;">Db</div>
+                        <div class="integration-info">
+                            <div class="integration-name">Dropbox</div>
+                            <div class="integration-category">Almacenamiento</div>
+                        </div>
+                    </div>
+                    <p class="integration-desc">Almacena y comparte archivos de Dropbox desde CloudFlow.</p>
+                    <div class="integration-meta">
+                        <div class="integration-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.5</div>
+                        <span>7K+ instalaciones</span>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Request Integration -->
+            <div style="text-align: center; margin-bottom: var(--space-3xl);">
+                <p style="color: var(--color-text-muted); margin-bottom: var(--space-md);">No encuentras lo que buscas?</p>
+                <a href="#" class="btn btn-outline">Solicitar integracion</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 CloudFlow SaaS</p>
+            <nav>
+                <a href="#">Privacidad</a> | <a href="#">Terminos</a> | <a href="#">API</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-integration" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Slack</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <p>Conecta Slack con CloudFlow para recibir notificaciones en tiempo real.</p>
+                <ul style="margin: var(--space-lg) 0; padding-left: var(--space-lg);">
+                    <li>Notificaciones de proyectos</li>
+                    <li>Alertas de tareas</li>
+                    <li>Actualizaciones de equipo</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="connectIntegration()">Conectar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        var filterBtns = document.querySelectorAll('.filter-btn');
+        var cards = document.querySelectorAll('.integration-card');
+
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(function(b) {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                this.classList.add('active');
+                this.setAttribute('aria-selected', 'true');
+
+                var category = this.getAttribute('data-category');
+                filterCards(category);
+            });
+        });
+
+        function filterCards(category) {
+            var visible = 0;
+            cards.forEach(function(card) {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'block';
+                    visible++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            document.getElementById('state-empty').style.display = visible === 0 ? 'block' : 'none';
+        }
+
+        // Search functionality
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            var query = e.target.value.toLowerCase();
+            var visible = 0;
+            cards.forEach(function(card) {
+                var name = card.querySelector('.integration-name').textContent.toLowerCase();
+                var desc = card.querySelector('.integration-desc').textContent.toLowerCase();
+                if (name.includes(query) || desc.includes(query)) {
+                    card.style.display = 'block';
+                    visible++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            document.getElementById('state-empty').style.display = visible === 0 ? 'block' : 'none';
+        });
+
+        // Modal
+        function openModal(name) {
+            document.getElementById('modal-title').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+            document.getElementById('modal-integration').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-integration').classList.remove('active');
+        }
+
+        function connectIntegration() {
+            closeModal();
+            // Show success state
+        }
+
+        document.getElementById('modal-integration').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>

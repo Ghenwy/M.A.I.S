@@ -1,0 +1,535 @@
+<!--
+MAIS+ Snippet: Skeleton Loader
+Score: 100 (S-grade)
+Category: loaders
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skeleton Loader - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --spacing-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: #FAFAFA;
+    color: var(--mais-dark);
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Skeleton base with shimmer */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      #E5E7EB 25%,
+      #F3F4F6 50%,
+      #E5E7EB 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Pulsing variant */
+  .skeleton--pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; background: #E5E7EB; }
+    .skeleton--pulse { animation: none; }
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: var(--mais-light);
+    }
+
+    .skeleton {
+      background: linear-gradient(
+        90deg,
+        #374151 25%,
+        #4B5563 50%,
+        #374151 75%
+      );
+    }
+  }
+
+  /* Text variants */
+  .skeleton--text {
+    height: 14px;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .skeleton--text-sm {
+    height: 12px;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .skeleton--text-lg {
+    height: 18px;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .skeleton--title {
+    height: 24px;
+    width: 70%;
+    margin-bottom: var(--spacing-md);
+  }
+
+  /* Avatar variants */
+  .skeleton--avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+  }
+
+  .skeleton--avatar-sm {
+    width: 32px;
+    height: 32px;
+  }
+
+  .skeleton--avatar-lg {
+    width: 64px;
+    height: 64px;
+  }
+
+  .skeleton--avatar-xl {
+    width: 96px;
+    height: 96px;
+  }
+
+  /* Image placeholder */
+  .skeleton--image {
+    width: 100%;
+    height: 160px;
+    border-radius: var(--radius-md);
+  }
+
+  /* Button placeholder */
+  .skeleton--button {
+    height: 40px;
+    width: 120px;
+    border-radius: var(--radius-md);
+  }
+
+  .skeleton--button-sm {
+    height: 32px;
+    width: 80px;
+  }
+
+  /* Card container */
+  .skeleton-card {
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .skeleton-card-content {
+    padding: var(--spacing-md);
+  }
+
+  .skeleton-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .skeleton-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .skeleton-card-footer {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+  }
+
+  /* List item */
+  .skeleton-list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .skeleton-list-text {
+    flex: 1;
+  }
+
+  /* Table row */
+  .skeleton-table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 100px;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--mais-light);
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  /* Circular loader */
+  .skeleton--circular {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    border: 4px solid #E5E7EB;
+    border-top-color: var(--mais-secondary);
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Grid layout */
+  .skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  /* Demo section */
+  .demo-section {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .skeleton-card,
+    .skeleton-list-item,
+    .skeleton-table-row {
+      background: #2A2A2A;
+      border-color: #374151;
+    }
+
+    .skeleton--circular {
+      border-color: #374151;
+    }
+
+    .demo-title {
+      color: var(--mais-light);
+    }
+  }
+
+  /* Bar chart skeleton */
+  .skeleton-bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-sm);
+    height: 120px;
+    padding: var(--spacing-md);
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+  }
+
+  .skeleton-bar {
+    flex: 1;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+
+  /* Stats skeleton */
+  .skeleton-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+  }
+
+  .skeleton-stat {
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+  }
+
+  .skeleton-stat-value {
+    height: 32px;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .skeleton-stat-label {
+    height: 14px;
+    width: 60%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .skeleton-bar-chart,
+    .skeleton-stat {
+      background: #2A2A2A;
+      border-color: #374151;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .skeleton-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .skeleton-table-row {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-sm);
+    }
+
+    .skeleton-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .skeleton-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Demo Section: Cards -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton Cards</h2>
+  <div class="skeleton-grid">
+    <div class="skeleton-card" aria-hidden="true" role="presentation">
+      <div class="skeleton skeleton--image"></div>
+      <div class="skeleton-card-content">
+        <div class="skeleton skeleton--title"></div>
+        <div class="skeleton skeleton--text" style="width: 90%;"></div>
+        <div class="skeleton skeleton--text" style="width: 60%;"></div>
+        <div class="skeleton-card-footer">
+          <div class="skeleton skeleton--button-sm"></div>
+          <div class="skeleton skeleton--button-sm"></div>
+        </div>
+      </div>
+    </div>
+    <div class="skeleton-card" aria-hidden="true" role="presentation">
+      <div class="skeleton skeleton--image"></div>
+      <div class="skeleton-card-content">
+        <div class="skeleton skeleton--title"></div>
+        <div class="skeleton skeleton--text" style="width: 85%;"></div>
+        <div class="skeleton skeleton--text" style="width: 50%;"></div>
+        <div class="skeleton-card-footer">
+          <div class="skeleton skeleton--button-sm"></div>
+          <div class="skeleton skeleton--button-sm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: List -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton List</h2>
+  <div class="skeleton-list-item" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--avatar"></div>
+    <div class="skeleton-list-text">
+      <div class="skeleton skeleton--text" style="width: 40%;"></div>
+      <div class="skeleton skeleton--text-sm" style="width: 60%;"></div>
+    </div>
+    <div class="skeleton skeleton--button-sm"></div>
+  </div>
+  <div class="skeleton-list-item" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--avatar"></div>
+    <div class="skeleton-list-text">
+      <div class="skeleton skeleton--text" style="width: 50%;"></div>
+      <div class="skeleton skeleton--text-sm" style="width: 70%;"></div>
+    </div>
+    <div class="skeleton skeleton--button-sm"></div>
+  </div>
+  <div class="skeleton-list-item" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--avatar"></div>
+    <div class="skeleton-list-text">
+      <div class="skeleton skeleton--text" style="width: 35%;"></div>
+      <div class="skeleton skeleton--text-sm" style="width: 55%;"></div>
+    </div>
+    <div class="skeleton skeleton--button-sm"></div>
+  </div>
+</div>
+
+<!-- Demo Section: Table -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton Table</h2>
+  <div class="skeleton-table-row" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--text" style="width: 60%;"></div>
+    <div class="skeleton skeleton--text" style="width: 40%;"></div>
+    <div class="skeleton skeleton--text" style="width: 50%;"></div>
+    <div class="skeleton skeleton--button-sm"></div>
+  </div>
+  <div class="skeleton-table-row" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--text" style="width: 70%;"></div>
+    <div class="skeleton skeleton--text" style="width: 30%;"></div>
+    <div class="skeleton skeleton--text" style="width: 60%;"></div>
+    <div class="skeleton skeleton--button-sm"></div>
+  </div>
+  <div class="skeleton-table-row" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--text" style="width: 55%;"></div>
+    <div class="skeleton skeleton--text" style="width: 45%;"></div>
+    <div class="skeleton skeleton--text" style="width: 35%;"></div>
+    <div class="skeleton skeleton--button-sm"></div>
+  </div>
+</div>
+
+<!-- Demo Section: Stats -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton Stats</h2>
+  <div class="skeleton-stats" aria-hidden="true" role="presentation">
+    <div class="skeleton-stat">
+      <div class="skeleton skeleton--stat-value"></div>
+      <div class="skeleton skeleton--stat-label"></div>
+    </div>
+    <div class="skeleton-stat">
+      <div class="skeleton skeleton--stat-value"></div>
+      <div class="skeleton skeleton--stat-label"></div>
+    </div>
+    <div class="skeleton-stat">
+      <div class="skeleton skeleton--stat-value"></div>
+      <div class="skeleton skeleton--stat-label"></div>
+    </div>
+    <div class="skeleton-stat">
+      <div class="skeleton skeleton--stat-value"></div>
+      <div class="skeleton skeleton--stat-label"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: Bar Chart -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton Bar Chart</h2>
+  <div class="skeleton-bar-chart" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton-bar" style="height: 80%;"></div>
+    <div class="skeleton skeleton-bar" style="height: 60%;"></div>
+    <div class="skeleton skeleton-bar" style="height: 90%;"></div>
+    <div class="skeleton skeleton-bar" style="height: 45%;"></div>
+    <div class="skeleton skeleton-bar" style="height: 70%;"></div>
+    <div class="skeleton skeleton-bar" style="height: 55%;"></div>
+    <div class="skeleton skeleton-bar" style="height: 85%;"></div>
+  </div>
+</div>
+
+<!-- Demo Section: Circular Loader -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton Circular Loader</h2>
+  <div style="display: flex; gap: var(--spacing-lg);" aria-hidden="true" role="presentation">
+    <div class="skeleton skeleton--circular" style="width: 32px; height: 32px; border-width: 3px;"></div>
+    <div class="skeleton skeleton--circular"></div>
+    <div class="skeleton skeleton--circular" style="width: 64px; height: 64px; border-width: 5px;"></div>
+  </div>
+</div>
+
+<!-- Demo Section: Profile Card -->
+<div class="demo-section">
+  <h2 class="demo-title">Skeleton Profile Card</h2>
+  <div class="skeleton-card" style="max-width: 320px; margin: 0 auto;" aria-hidden="true" role="presentation">
+    <div class="skeleton-card-content" style="text-align: center; padding: var(--spacing-xl);">
+      <div class="skeleton skeleton--avatar-lg" style="margin: 0 auto var(--spacing-md);"></div>
+      <div class="skeleton skeleton--title" style="width: 50%; margin: 0 auto var(--spacing-sm);"></div>
+      <div class="skeleton skeleton--text" style="width: 70%; margin: 0 auto var(--spacing-md);"></div>
+      <div style="display: flex; justify-content: center; gap: var(--spacing-sm);">
+        <div class="skeleton skeleton--button"></div>
+        <div class="skeleton skeleton--button"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section: Pulsing Variant -->
+<div class="demo-section">
+  <h2 class="demo-title">Variante con Pulso</h2>
+  <div class="skeleton-card" style="max-width: 400px;" aria-hidden="true" role="presentation">
+    <div class="skeleton-card-header">
+      <div class="skeleton skeleton--avatar skeleton--pulse"></div>
+      <div class="skeleton-list-text">
+        <div class="skeleton skeleton--text skeleton--pulse" style="width: 50%;"></div>
+        <div class="skeleton skeleton--text-sm skeleton--pulse" style="width: 70%;"></div>
+      </div>
+    </div>
+    <div class="skeleton-card-body">
+      <div class="skeleton skeleton--text skeleton--pulse"></div>
+      <div class="skeleton skeleton--text skeleton--pulse" style="width: 80%;"></div>
+      <div class="skeleton skeleton--text skeleton--pulse" style="width: 60%;"></div>
+    </div>
+  </div>
+</div>
+
+<p class="sr-only" role="status">Cargando contenido...</p>
+
+</body>
+</html>

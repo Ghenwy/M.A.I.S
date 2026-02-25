@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparativa de Planes - CloudFlow SaaS</title>
+    <style>
+        /* Design System Tokens */
+        :root {
+            --color-primary: #6DBE45;
+            --color-primary-hover: #5DA539;
+            --color-secondary: #0E76BC;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--color-primary);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+        .skip-link:focus { top: 0; outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+        :focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+        .header {
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-md) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        .nav { display: flex; gap: var(--space-lg); list-style: none; }
+        .nav a {
+            color: var(--color-text);
+            text-decoration: none;
+            padding: var(--space-sm) 0;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .nav a:hover, .nav a[aria-current="page"] {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-sm) var(--space-lg);
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            border: 2px solid transparent;
+        }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-primary:hover { background: var(--color-primary-hover); }
+        .btn-secondary { background: var(--color-secondary); color: white; }
+        .btn-outline { background: transparent; border-color: var(--color-primary); color: var(--color-primary); }
+
+        .hero { text-align: center; padding: var(--space-3xl) 0 var(--space-2xl); }
+        .hero h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: var(--space-md); }
+        .hero p { font-size: 1.25rem; color: var(--color-text-muted); max-width: 600px; margin: 0 auto; }
+
+        /* Comparison Table */
+        .comparison-section { padding: var(--space-2xl) 0; }
+
+        .comparison-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: var(--space-md) var(--space-lg);
+            text-align: center;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .comparison-table th {
+            background: var(--color-bg-alt);
+            font-weight: 600;
+        }
+
+        .comparison-table th:first-child,
+        .comparison-table td:first-child {
+            text-align: left;
+            background: var(--color-bg-alt);
+            font-weight: 500;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: var(--color-bg-alt);
+        }
+
+        .comparison-table tbody tr:hover td:first-child {
+            background: var(--color-bg-alt);
+        }
+
+        .comparison-table thead th {
+            position: relative;
+        }
+
+        .comparison-table .plan-header {
+            padding: var(--space-lg);
+        }
+
+        .comparison-table .plan-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+        }
+
+        .comparison-table .plan-price {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .comparison-table .plan-price span {
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: var(--color-text-muted);
+        }
+
+        .comparison-table .featured-col {
+            background: rgba(109, 190, 69, 0.05);
+        }
+
+        .comparison-table .featured-col .plan-name {
+            color: var(--color-primary);
+        }
+
+        /* Check/X Icons */
+        .icon-check {
+            color: var(--color-success);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .icon-cross {
+            color: var(--color-text-muted);
+            font-size: 1.5rem;
+        }
+
+        .feature-value {
+            font-weight: 500;
+        }
+
+        /* Category Headers */
+        .category-header {
+            background: var(--color-text) !important;
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .category-header td {
+            padding: var(--space-sm) var(--space-lg);
+        }
+
+        /* Plan Selector */
+        .plan-selector {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            padding: var(--space-2xl) 0;
+            flex-wrap: wrap;
+        }
+
+        .plan-selector .card {
+            flex: 1;
+            min-width: 250px;
+            max-width: 300px;
+            text-align: center;
+            padding: var(--space-xl);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-card);
+        }
+
+        .plan-selector .card.featured {
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-lg);
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-text);
+            color: white;
+            padding: var(--space-2xl) 0;
+            margin-top: var(--space-3xl);
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .footer a:hover { color: white; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav { display: none; }
+            .plan-selector { flex-direction: column; align-items: center; }
+            .plan-selector .card { transform: none; }
+            .plan-selector .card.featured { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo">CloudFlow</a>
+            <nav>
+                <ul class="nav" role="navigation">
+                    <li><a href="#">Inicio</a></li>
+                    <li><a href="#">Precios</a></li>
+                    <li><a href="#" aria-current="page">Comparativa</a></li>
+                    <li><a href="#">Producto</a></li>
+                    <li><a href="#">Contacto</a></li>
+                </ul>
+            </nav>
+            <a href="#" class="btn btn-outline">Iniciar Sesion</a>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="container">
+                <h1>Compara nuestros planes</h1>
+                <p>Encuentra el plan perfecto segun las necesidades de tu equipo.</p>
+            </div>
+        </section>
+
+        <section class="comparison-section">
+            <div class="container">
+                <div class="comparison-table-wrapper">
+                    <table class="comparison-table" role="table" aria-label="Comparativa de planes CloudFlow">
+                        <thead>
+                            <tr>
+                                <th scope="col">Caracteristicas</th>
+                                <th scope="col">
+                                    <div class="plan-header">
+                                        <div class="plan-name">Starter</div>
+                                        <div class="plan-price">29 EUR <span>/mes</span></div>
+                                    </div>
+                                </th>
+                                <th scope="col" class="featured-col">
+                                    <div class="plan-header">
+                                        <div class="plan-name">Professional</div>
+                                        <div class="plan-price">79 EUR <span>/mes</span></div>
+                                    </div>
+                                </th>
+                                <th scope="col">
+                                    <div class="plan-header">
+                                        <div class="plan-name">Enterprise</div>
+                                        <div class="plan-price">199 EUR <span>/mes</span></div>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- General -->
+                            <tr class="category-header">
+                                <td colspan="4">General</td>
+                            </tr>
+                            <tr>
+                                <td>Almacenamiento</td>
+                                <td class="feature-value">10 GB</td>
+                                <td class="feature-value featured-col">100 GB</td>
+                                <td class="feature-value">1 TB</td>
+                            </tr>
+                            <tr>
+                                <td>Usuarios incluidos</td>
+                                <td class="feature-value">3</td>
+                                <td class="feature-value featured-col">15</td>
+                                <td class="feature-value">Ilimitados</td>
+                            </tr>
+                            <tr>
+                                <td>Llamadas API/mes</td>
+                                <td class="feature-value">10.000</td>
+                                <td class="feature-value featured-col">100.000</td>
+                                <td class="feature-value">1.000.000</td>
+                            </tr>
+                            <tr>
+                                <td>Integraciones</td>
+                                <td class="feature-value">5</td>
+                                <td class="feature-value featured-col">25</td>
+                                <td class="feature-value">Ilimitadas</td>
+                            </tr>
+
+                            <!-- Seguridad -->
+                            <tr class="category-header">
+                                <td colspan="4">Seguridad</td>
+                            </tr>
+                            <tr>
+                                <td>Cifrado SSL</td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Autenticacion 2FA</td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>SSO / SAML</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Auditoria avanzada</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>IP Allowlist</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+
+                            <!-- Soporte -->
+                            <tr class="category-header">
+                                <td colspan="4">Soporte</td>
+                            </tr>
+                            <tr>
+                                <td>Email</td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Chat en vivo</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Soporte prioritario</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Soporte 24/7</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Gestor de cuenta dedicado</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+
+                            <!-- Funcionalidades -->
+                            <tr class="category-header">
+                                <td colspan="4">Funcionalidades</td>
+                            </tr>
+                            <tr>
+                                <td>Dashboard basico</td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Analiticas avanzadas</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>Webhooks</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>API completa</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                            <tr>
+                                <td>White-label</td>
+                                <td><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td class="featured-col"><span class="icon-cross" aria-label="No incluido">&#10007;</span></td>
+                                <td><span class="icon-check" aria-label="Incluido">&#10003;</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Plan Selector -->
+                <div class="plan-selector">
+                    <div class="card">
+                        <h3>Starter</h3>
+                        <p>29 EUR/mes</p>
+                        <a href="#" class="btn btn-outline">Elegir Plan</a>
+                    </div>
+                    <div class="card featured">
+                        <h3>Professional</h3>
+                        <p>79 EUR/mes</p>
+                        <a href="#" class="btn btn-primary">Elegir Plan</a>
+                    </div>
+                    <div class="card">
+                        <h3>Enterprise</h3>
+                        <p>199 EUR/mes</p>
+                        <a href="#" class="btn btn-secondary">Contactar</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 CloudFlow SaaS. Todos los derechos reservados.</p>
+            <nav>
+                <a href="#">Privacidad</a> |
+                <a href="#">Terminos</a> |
+                <a href="#">Contacto</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

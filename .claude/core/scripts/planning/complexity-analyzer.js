@@ -7,6 +7,7 @@
  */
 
 const fs = require('fs');
+const { readJson } = require('../shared/file-utils');
 
 // Thresholds for complexity levels
 const THRESHOLDS = {
@@ -25,7 +26,7 @@ function loadSpec(specPath) {
     throw new Error(`Spec not found: ${specPath}`);
   }
 
-  const data = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  const data = readJson(specPath);
 
   // Validate required fields for MAIS+ PRD spec
   const required = ['metadata', 'objective', 'useCases', 'architecture'];
@@ -315,7 +316,7 @@ function determinePlanStructure(totalScore, spec) {
   const coreUseCases = spec.useCases?.CORE?.length || 0;
   const niceUseCases = spec.useCases?.NICE?.length || 0;
 
-  let level, phases, subphases, adjustments;
+  let level, phases = {}, subphases, adjustments;
 
   // Determine level
   if (totalScore <= THRESHOLDS.trivial) {

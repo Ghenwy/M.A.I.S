@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeria de Proyectos | Alex Rivera</title>
+    <style>
+/* MAIS+ Portfolio Template m2 - Project Gallery with Filters */
+/* Brandbook: marketing/general/light */
+/* Signature: Category chips, tech tags, search filter */
+
+:root {
+    /* MAIS+ Marketing Tokens */
+    --primary-100: #E8F5E0;
+    --primary-500: #6DBE45;
+    --primary-600: #5DA539;
+    --primary-700: #4E9D2D;
+    --secondary-100: #E6F3FA;
+    --secondary-500: #0E76BC;
+    --secondary-700: #085A8F;
+    --neutral-0: #FFFFFF;
+    --neutral-50: #FAFAFA;
+    --neutral-100: #F5F5F5;
+    --neutral-200: #E8E8E8;
+    --neutral-500: #9E9E9E;
+    --neutral-600: #757575;
+    --neutral-700: #616161;
+    --neutral-800: #424242;
+    --neutral-900: #212121;
+
+    /* Semantic Aliases */
+    --mkt-bg: var(--neutral-0);
+    --mkt-bg-alt: var(--neutral-50);
+    --mkt-surface: var(--neutral-0);
+    --mkt-surface-soft: var(--neutral-100);
+    --mkt-border: var(--neutral-200);
+    --mkt-text-main: var(--neutral-900);
+    --mkt-text-soft: var(--neutral-800);
+    --mkt-text-mute: var(--neutral-600);
+    --mkt-cta: var(--primary-500);
+    --mkt-cta-hover: var(--primary-600);
+    --mkt-link: var(--secondary-500);
+    --mkt-link-hover: var(--secondary-700);
+
+    /* Design System Common */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --color-success: var(--primary-500);
+    --color-info: var(--secondary-500);
+    --color-warning: #F28C28;
+    --color-error: #DC2626;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.7;
+    color: var(--mkt-text-main);
+    background: var(--mkt-bg);
+}
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    z-index: 1000;
+    transition: top 0.2s;
+}
+.skip-link:focus { top: var(--space-md); outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+/* Focus Visible */
+:focus-visible { outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Satoshi', 'DM Sans', sans-serif;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--mkt-text-main);
+}
+a { color: var(--mkt-link); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--mkt-link-hover); text-decoration: underline; }
+
+/* Header */
+.header {
+    background: var(--mkt-bg);
+    border-bottom: 1px solid var(--mkt-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-family: 'Clash Display', 'Satoshi', sans-serif;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--mkt-cta);
+    text-decoration: none;
+}
+.logo:hover { color: var(--mkt-cta-hover); text-decoration: none; }
+.nav-links {
+    display: flex;
+    gap: var(--space-xl);
+    list-style: none;
+}
+.nav-links a { color: var(--mkt-text-soft); font-weight: 500; padding: var(--space-xs) 0; }
+.nav-links a:hover { color: var(--mkt-cta); text-decoration: none; }
+.nav-links a[aria-current="page"] { color: var(--mkt-cta); border-bottom: 2px solid var(--mkt-cta); }
+
+/* Page Hero */
+.page-hero {
+    background: linear-gradient(135deg, var(--neutral-0) 0%, var(--secondary-100) 100%);
+    padding: var(--space-2xl) var(--space-lg);
+    text-align: center;
+}
+.page-hero h1 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
+.page-hero p { font-size: var(--text-lg); color: var(--mkt-text-mute); max-width: 600px; margin: 0 auto; }
+
+/* Filters Section - SIGNATURE COMPONENT */
+.filters-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-lg);
+    border-bottom: 1px solid var(--mkt-border);
+}
+.search-box {
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+.search-input {
+    flex: 1;
+    padding: var(--space-md) var(--space-lg);
+    border: 2px solid var(--mkt-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(--mkt-cta); outline: none; }
+.search-input::placeholder { color: var(--mkt-text-mute); }
+.view-toggle {
+    display: flex;
+    gap: var(--space-xs);
+}
+.view-btn {
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--mkt-border);
+    background: var(--mkt-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.view-btn.active { background: var(--mkt-cta); color: var(--neutral-0); border-color: var(--mkt-cta); }
+.view-btn:hover:not(.active) { background: var(--mkt-surface-soft); }
+
+/* Category Chips - SIGNATURE */
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+.filter-chip {
+    padding: var(--space-xs) var(--space-md);
+    background: var(--mkt-surface-soft);
+    border: 1px solid var(--mkt-border);
+    border-radius: 50px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.filter-chip:hover { background: var(--primary-100); border-color: var(--mkt-cta); }
+.filter-chip.active { background: var(--mkt-cta); color: var(--neutral-0); border-color: var(--mkt-cta); }
+
+/* Tech Tags Filter */
+.tech-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+.tech-filter {
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--secondary-100);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--secondary-700);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.tech-filter:hover { border-color: var(--mkt-link); }
+.tech-filter.active { background: var(--mkt-link); color: var(--neutral-0); }
+
+/* Projects Grid - SIGNATURE LAYOUT */
+.projects-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-lg);
+}
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: var(--space-xl);
+}
+.projects-grid.list-view { grid-template-columns: 1fr; }
+
+/* Project Card */
+.project-card {
+    background: var(--mkt-surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid var(--mkt-border);
+}
+.project-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.project-card.featured { border-color: var(--mkt-cta); }
+.project-image {
+    height: 200px;
+    background: linear-gradient(135deg, var(--secondary-100) 0%, var(--primary-100) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.featured-badge {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+.project-image-placeholder { font-size: 3rem; color: var(--mkt-cta); }
+.project-content { padding: var(--space-lg); }
+.project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-sm);
+}
+.project-category {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mkt-cta);
+}
+.project-year { font-size: var(--text-xs); color: var(--mkt-text-mute); }
+.project-title { font-size: var(--text-xl); margin-bottom: var(--space-sm); }
+.project-title a { color: var(--mkt-text-main); }
+.project-title a:hover { color: var(--mkt-cta); text-decoration: none; }
+.project-description {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+    margin-bottom: var(--space-md);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+}
+.tech-tag {
+    background: var(--mkt-surface-soft);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    color: var(--mkt-text-soft);
+}
+.project-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--mkt-border);
+}
+.project-link {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--mkt-cta);
+}
+.project-link:hover { color: var(--mkt-cta-hover); }
+
+/* List View Card */
+.projects-grid.list-view .project-card {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+}
+.projects-grid.list-view .project-image { height: 100%; min-height: 200px; }
+.projects-grid.list-view .project-content { padding: var(--space-xl); display: flex; flex-direction: column; justify-content: center; }
+.projects-grid.list-view .project-description { -webkit-line-clamp: 2; }
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: var(--space-3xl);
+    color: var(--mkt-text-mute);
+}
+.empty-state-icon { font-size: 4rem; margin-bottom: var(--space-lg); }
+.empty-state h3 { font-size: var(--text-xl); margin-bottom: var(--space-md); color: var(--mkt-text-main); }
+
+/* Results Count */
+.results-count {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+    margin-bottom: var(--space-lg);
+}
+
+/* Footer */
+.footer {
+    background: var(--neutral-900);
+    color: var(--neutral-500);
+    padding: var(--space-2xl) var(--space-lg);
+    margin-top: var(--space-2xl);
+}
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+}
+.footer-links { display: flex; gap: var(--space-xl); list-style: none; }
+.footer-links a { color: var(--neutral-400); }
+.footer-links a:hover { color: var(--neutral-0); }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav-links { display: none; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .projects-grid.list-view .project-card { grid-template-columns: 1fr; }
+    .projects-grid.list-view .project-image { height: 180px; }
+    .filter-chips { justify-content: center; }
+    .footer-content { flex-direction: column; text-align: center; }
+}
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <nav class="nav" aria-label="Navegacion principal">
+            <a href="m1-portfolio-home.html" class="logo">AR</a>
+            <ul class="nav-links">
+                <li><a href="m1-portfolio-home.html">Inicio</a></li>
+                <li><a href="#" aria-current="page">Proyectos</a></li>
+                <li><a href="m4-about.html">Sobre mi</a></li>
+                <li><a href="m5-services.html">Servicios</a></li>
+                <li><a href="m7-contact.html">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" role="main">
+        <!-- Page Hero -->
+        <section class="page-hero" aria-labelledby="page-title">
+            <h1 id="page-title">Galeria de Proyectos</h1>
+            <p>Explora mi portfolio de proyectos filtrando por categoria, tecnologia o buscando por nombre.</p>
+        </section>
+
+        <!-- Filters Section - SIGNATURE -->
+        <div class="filters-section">
+            <!-- Search & View Toggle -->
+            <div class="search-box">
+                <input type="search" class="search-input" placeholder="Buscar proyectos..." aria-label="Buscar proyectos" id="project-search">
+                <div class="view-toggle" role="group" aria-label="Vista de proyectos">
+                    <button class="view-btn active" data-view="grid" aria-pressed="true">Cuadricula</button>
+                    <button class="view-btn" data-view="list" aria-pressed="false">Lista</button>
+                </div>
+            </div>
+
+            <!-- Category Chips -->
+            <div class="filter-chips" role="group" aria-label="Filtrar por categoria">
+                <button class="filter-chip active" data-category="all">Todos</button>
+                <button class="filter-chip" data-category="web">Aplicaciones Web</button>
+                <button class="filter-chip" data-category="ecommerce">E-commerce</button>
+                <button class="filter-chip" data-category="saas">SaaS</button>
+                <button class="filter-chip" data-category="mobile">Mobile</button>
+                <button class="filter-chip" data-category="design">UX/UI Design</button>
+            </div>
+
+            <!-- Tech Tags Filter -->
+            <div class="tech-filters" role="group" aria-label="Filtrar por tecnologia">
+                <button class="tech-filter" data-tech="react">React</button>
+                <button class="tech-filter" data-tech="vue">Vue.js</button>
+                <button class="tech-filter" data-tech="node">Node.js</button>
+                <button class="tech-filter" data-tech="python">Python</button>
+                <button class="tech-filter" data-tech="aws">AWS</button>
+                <button class="tech-filter" data-tech="graphql">GraphQL</button>
+                <button class="tech-filter" data-tech="mongodb">MongoDB</button>
+                <button class="tech-filter" data-tech="postgresql">PostgreSQL</button>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <section class="projects-section" aria-labelledby="projects-title">
+            <p class="results-count" aria-live="polite">Mostrando <strong>8</strong> proyectos</p>
+
+            <div class="projects-grid" id="projects-grid">
+                <!-- Project 1 - Featured -->
+                <article class="project-card featured" data-category="saas" data-tech="react,node,graphql,postgresql">
+                    <div class="project-image">
+                        <span class="featured-badge">Destacado</span>
+                        <span class="project-image-placeholder" aria-hidden="true">01</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">SaaS</span>
+                            <span class="project-year">2024</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">FintechFlow Dashboard</a></h3>
+                        <p class="project-description">Dashboard de gestion financiera con visualizaciones en tiempo real, analisis predictivo y reportes automatizados para empresas medianas.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">Node.js</span>
+                            <span class="tech-tag">GraphQL</span>
+                            <span class="tech-tag">PostgreSQL</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 2 -->
+                <article class="project-card" data-category="ecommerce" data-tech="react,node,stripe,mongodb">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">02</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">E-commerce</span>
+                            <span class="project-year">2024</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">EcoMarket Platform</a></h3>
+                        <p class="project-description">Marketplace de productos sostenibles con sistema de logistica integrado, pagos recurrentes y programa de fidelizacion.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">Next.js</span>
+                            <span class="tech-tag">Stripe</span>
+                            <span class="tech-tag">MongoDB</span>
+                            <span class="tech-tag">AWS</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 3 -->
+                <article class="project-card" data-category="saas" data-tech="vue,graphql,webrtc,redis">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">03</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">SaaS</span>
+                            <span class="project-year">2023</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">TeamSync Pro</a></h3>
+                        <p class="project-description">Plataforma de colaboracion empresarial con videollamadas, gestion de proyectos, documentacion colaborativa y chat en tiempo real.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">Vue.js</span>
+                            <span class="tech-tag">GraphQL</span>
+                            <span class="tech-tag">WebRTC</span>
+                            <span class="tech-tag">Redis</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 4 -->
+                <article class="project-card" data-category="web" data-tech="react,python,aws">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">04</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">Aplicacion Web</span>
+                            <span class="project-year">2023</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">HealthTrack Analytics</a></h3>
+                        <p class="project-description">Plataforma de monitoreo de salud con integracion de wearables, analisis de datos y recomendaciones personalizadas basadas en IA.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">TensorFlow</span>
+                            <span class="tech-tag">AWS</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 5 -->
+                <article class="project-card" data-category="mobile" data-tech="react,react-native,firebase">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">05</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">Mobile</span>
+                            <span class="project-year">2023</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">FitQuest App</a></h3>
+                        <p class="project-description">Aplicacion de fitness gamificada con rutinas personalizadas, seguimiento de progreso y comunidad social para motivacion.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">React Native</span>
+                            <span class="tech-tag">Firebase</span>
+                            <span class="tech-tag">Redux</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 6 -->
+                <article class="project-card" data-category="design" data-tech="figma,react,design-systems">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">06</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">UX/UI Design</span>
+                            <span class="project-year">2022</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">Nova Design System</a></h3>
+                        <p class="project-description">Sistema de diseno completo con +200 componentes, documentacion interactiva y plugins para Figma y Storybook.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">Figma</span>
+                            <span class="tech-tag">Storybook</span>
+                            <span class="tech-tag">React</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 7 -->
+                <article class="project-card" data-category="web" data-tech="vue,node,aws">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">07</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">Aplicacion Web</span>
+                            <span class="project-year">2022</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">EduLearn LMS</a></h3>
+                        <p class="project-description">Plataforma de aprendizaje online con cursos interactivos, evaluaciones automatizadas y certificaciones digitales.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">Vue.js</span>
+                            <span class="tech-tag">Node.js</span>
+                            <span class="tech-tag">AWS</span>
+                            <span class="tech-tag">PostgreSQL</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 8 -->
+                <article class="project-card" data-category="ecommerce" data-tech="react,node,mongodb">
+                    <div class="project-image">
+                        <span class="project-image-placeholder" aria-hidden="true">08</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-header">
+                            <span class="project-category">E-commerce</span>
+                            <span class="project-year">2022</span>
+                        </div>
+                        <h3 class="project-title"><a href="m3-case-study.html">ArtisanHub</a></h3>
+                        <p class="project-description">Marketplace para artesanos locales con gestion de inventario, envios automatizados y sistema de reseñas verificado.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">Node.js</span>
+                            <span class="tech-tag">MongoDB</span>
+                        </div>
+                        <div class="project-footer">
+                            <a href="m3-case-study.html" class="project-link">Ver caso de estudio →</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Empty State (hidden by default) -->
+            <div class="empty-state" id="empty-state" hidden>
+                <div class="empty-state-icon" aria-hidden="true">&#128269;</div>
+                <h3>No se encontraron proyectos</h3>
+                <p>Intenta ajustar los filtros o buscar con otros terminos.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <p>&copy; 2025 Alex Rivera. Todos los derechos reservados.</p>
+            <ul class="footer-links">
+                <li><a href="m1-portfolio-home.html">Inicio</a></li>
+                <li><a href="m2-project-gallery.html">Proyectos</a></li>
+                <li><a href="m4-about.html">Sobre mi</a></li>
+                <li><a href="m7-contact.html">Contacto</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+/* Minimal JS for filters (budget: <8KB) */
+(function() {
+    const grid = document.getElementById('projects-grid');
+    const cards = Array.from(grid.querySelectorAll('.project-card'));
+    const searchInput = document.getElementById('project-search');
+    const categoryChips = document.querySelectorAll('.filter-chip');
+    const techFilters = document.querySelectorAll('.tech-filter');
+    const viewBtns = document.querySelectorAll('.view-btn');
+    const resultsCount = document.querySelector('.results-count strong');
+    const emptyState = document.getElementById('empty-state');
+
+    let activeCategory = 'all';
+    let activeTech = [];
+
+    function filterProjects() {
+        const searchTerm = searchInput.value.toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+            const matchesTech = activeTech.length === 0 || activeTech.some(t => card.dataset.tech.includes(t));
+            const matchesSearch = !searchTerm ||
+                card.querySelector('.project-title').textContent.toLowerCase().includes(searchTerm) ||
+                card.querySelector('.project-description').textContent.toLowerCase().includes(searchTerm);
+
+            const isVisible = matchesCategory && matchesTech && matchesSearch;
+            card.style.display = isVisible ? '' : 'none';
+            if (isVisible) visibleCount++;
+        });
+
+        resultsCount.textContent = visibleCount;
+        emptyState.hidden = visibleCount > 0;
+    }
+
+    categoryChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            categoryChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            activeCategory = chip.dataset.category;
+            filterProjects();
+        });
+    });
+
+    techFilters.forEach(filter => {
+        filter.addEventListener('click', () => {
+            filter.classList.toggle('active');
+            activeTech = Array.from(document.querySelectorAll('.tech-filter.active')).map(f => f.dataset.tech);
+            filterProjects();
+        });
+    });
+
+    searchInput.addEventListener('input', filterProjects);
+
+    viewBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            viewBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+            grid.classList.toggle('list-view', btn.dataset.view === 'list');
+        });
+    });
+})();
+    </script>
+</body>
+</html>

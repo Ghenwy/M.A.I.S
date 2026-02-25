@@ -1,6 +1,6 @@
 ---
 name: ScopeMatrix
-version: 1.0.0
+version: 2.0.0
 description: "Tabla de niveles de alcance (PoC / MVP / MVP+ / produccion / enterprise) para planificadores MAIS+* en Claude Code (Sonnet 4.x, GLM-4.7). Controla tiempo, calidad, QA minima y alcance funcional."
 ---
 
@@ -111,6 +111,142 @@ Esta regla NO se relaja por nivel: PoC puede recortar alcance funcional, pero nu
 | MVP        | Todos los flujos principales que un usuario real necesita para usar el producto. Nada de "juguete roto". |
 | MVP+       | Todo lo de MVP mas lo detectado en beta como necesario. Version casi final para el alcance definido.    |
 | produccion | Todo lo de MVP+ mas lo necesario para estar tranquilo en produccion: errores tratados, vacios controlados, estados decentes, recuperacion basica. |
-| enterprise | TODO el alcance definido, no solo happy path. Todas las secciones/funciones completas, con seguridad, robustez y rendimiento solvente. En web: landing completa, registro/login, area de usuario, embudo de valor cerrado (leads/ventas/lo que toque).
+| enterprise | TODO el alcance definido, no solo happy path. Todas las secciones/funciones completas, con seguridad, robustez y rendimiento solvente. En web: landing completa, registro/login, area de usuario, embudo de valor cerrado (leads/ventas/lo que toque). |
+
+---
+
+# Tabla 4 - Arbol de Decision
+
+## Usar para seleccionar el scope correcto al inicio de un proyecto.
+
+```
+Proyecto Nuevo?
+├── No → Fix/Refactor - usar scope existente del proyecto
+└── Si → Para produccion?
+    ├── No → Probar concepto?
+    │   ├── Si → PoC
+    │   └── No → MVP
+    └── Si → Requiere enterprise?
+        ├── Si → Enterprise
+        └── No → Beta publica?
+            ├── Si → Production
+            └── No → MVP+
+```
+
+**Criterios de decision:**
+- **PoC**: Validar concepto, demo rapido, <3 dias
+- **MVP**: Producto usable, flujos completos, <10 dias
+- **MVP+**: Beta cerrada, pulido, <21 dias
+- **Production**: Usuarios reales, robusto, <45 dias
+- **Enterprise**: Compliance, seguridad, <90 dias
+
+---
+
+# Tabla 5 - Inline Function (copiar/pegar)
+
+## Funcion para calcular duracion en scripts y planes.
+
+```javascript
+/**
+ * MAIS+ Scope Calculator - Inline Function
+ * Calcula duration_hours basado en scope y estimacion
+ */
+function calculateScopeHours(scope, est_h = 'medio') {
+  const BASE = {
+    poc: 2.5,
+    mvp: 5,
+    mvp_plus: 8.3,
+    production: 20,
+    enterprise: 50
+  };
+  const FACTOR = {
+    bajo: 0.5,
+    medio: 1.0,
+    alto: 2.0
+  };
+
+  const normalizedScope = scope.toLowerCase().replace('+', '_plus');
+  return BASE[normalizedScope] * FACTOR[est_h.toLowerCase()];
+}
+
+// Ejemplos:
+// calculateScopeHours('mvp', 'alto') → 10 horas
+// calculateScopeHours('poc', 'bajo') → 1.25 horas
+// calculateScopeHours('production', 'medio') → 20 horas
+```
+
+---
+
+# Scope Calculator CLI
+
+## Herramienta CLI para calculos y QA gates.
+
+**Ubicacion**: `.claude/core/scripts/scope/scope-calculator.js`
+
+```bash
+# Uso basico
+node .claude/core/scripts/scope/scope-calculator.js --scope mvp
+
+# Con estimacion
+node .claude/core/scripts/scope/scope-calculator.js --scope mvp --est_h alto --output json
+
+# Formatos disponibles
+--output text|json|markdown
+```
+
+**Salida JSON ejemplo:**
+```json
+{
+  "scope": "MVP",
+  "est_h": "alto",
+  "factor": 2.0,
+  "duration_hours": 10,
+  "duration_minutes": 600,
+  "base_hours": 5,
+  "qa_minimal": ["LINT", "BUILD", "SMOKE", "UNIT", "FUNC"],
+  "coverage": { "min": 40, "focus": "modulos_afectados" }
+}
+```
+
+---
+
+# Gate Runner CLI
+
+## Herramienta CLI para ejecutar SUCCESS_CRITERIA gates.
+
+**Ubicacion**: `.claude/core/scripts/validation/gate-runner.js`
+
+```bash
+# Ejecutar validacion de plan
+node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json
+
+# Continuar aunque falle
+node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json --continue
+```
+
+**Exit codes:**
+- 0: Todos los gates PASS
+- 1: Al menos un gate FAIL
+- 2: Error de entorno (comando no encontrado, etc.)
+
+---
+
+# SUCCESS_CRITERIA Templates
+
+## Templates por scope ubicados en `.claude/templates/scope/`
+
+| Template | Scope | Archivo |
+|----------|-------|---------|
+| PoC | PoC | `success-criteria-poc.md` |
+| MVP | MVP | `success-criteria-mvp.md` |
+| MVP+ | MVP+ | `success-criteria-mvp-plus.md` |
+| Production | Production | `success-criteria-production.md` |
+| Enterprise | Enterprise | `success-criteria-enterprise.md` |
+
+---
+
+# Quick Reference
+
+**Referencia rapida**: `.claude/core/scopeMatrix/QUICK_REFERENCE.md`
 
 ---

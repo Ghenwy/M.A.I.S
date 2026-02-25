@@ -1,0 +1,99 @@
+evidence_metadata:
+  project_slug: pokedex-javier
+  assessment_date: "2026-02-21T05:20:00Z"
+  agent: mais_ops_guardian
+  framework_version: 10.1.0
+files:
+  ops_reliability_assessment:
+    path: "C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_prd_gen/ops-reliability-assessment.md"
+    exists: true
+    generated_by: mais_ops_guardian
+    generated_at: "2026-02-21T05:16:11.887Z"
+  qops_report:
+    path: "C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_prd_gen/qops-report.yaml"
+    exists: true
+    generated_by: mais_ops_guardian
+    generated_at: "2026-02-21T05:20:00Z"
+  council_discussion:
+    path: "C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_council/COUNCIL-20260221060311/discussion.md"
+    exists: true
+    session_id: COUNCIL-20260221060311
+commands[2]:
+  - description: Calculate scope metrics for MVP+ with high complexity
+    command: "node C:/Proyectos/Mais+Framework/.claude/core/scripts/scope/scope-calculator.js --scope mvp_plus --est_h alto --output json"
+    cwd: "C:/Proyectos/Mais+Framework"
+    exit_code: 0
+    output_summary:
+      scope: MVP+
+      duration_hours: 16.6
+      qa_minimal[7]: LINT,BUILD,SMOKE,UNIT,FUNC,E2E,VISUAL
+      coverage_min: 40
+    executed_at: "2026-02-21T05:18:00Z"
+  - description: Save reliability assessment to memory
+    command: "node C:/Proyectos/Mais+Framework/.claude/core/scripts/operativa/memory-bank-writer.js \"mais_ops_guardian\" \"ops/reliability/pokedex-javier-full\" \"status:ok,score:78\" ..."
+    cwd: "C:/Proyectos/Mais+Framework"
+    exit_code: 0
+    output_summary:
+      entry_id: MB-000020
+      status: ok
+    executed_at: "2026-02-21T05:19:00Z"
+council_reviews[5]{agent,memory_id,timestamp,scope,status,findings_summary,evidence_ref}:
+  mais_security_specialist,MB-000052,"2026-02-21T05:07:14.707Z",security/council-review,ok,"XSS, CSP, external API risks assessed, PASS with mitigations","C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_council/COUNCIL-20260221060311/discussion.md"
+  mais_back_api_platform,MB-000014,"2026-02-21T05:08:40.802Z",council/backend,ok,"PokeAPI integration patterns, react-query caching 24h stale, client-side @pkmn/sim battle engine","C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_council/COUNCIL-20260221060311/discussion.md"
+  mais_quality_assurance,MB-000015,"2026-02-21T05:10:08.192Z",council/qa-testing-strategy,ok,"Unit/Integration/E2E/A11y/Visual coverage defined, quality gates aligned","C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_council/COUNCIL-20260221060311/discussion.md"
+  mais_frontend_ui_platform,MB-000016,"2026-02-21T05:12:34.581Z",council/pokedex-frontend,ok,"Component architecture, type colors, typography, responsive grid, battle animations","C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_council/COUNCIL-20260221060311/discussion.md"
+  mais_technical_excellence,MB-000019,"2026-02-21T05:16:20.518Z",council/architecture-review,ok,Next.js 15 + Phaser 3 + pokemon-showdown integration patterns defined,"C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_council/COUNCIL-20260221060311/discussion.md"
+dependency_risks[2]:
+  - name: @pkmn/sim
+    status: AT_RISK
+    risk_score: 55
+    factors[3]: No npm releases,Git dependency required,No official maintenance commitment
+    evidence:
+      type: dependency_analysis
+      source: npm/@pkmn/sim
+      finding: "No releases, install from git only"
+  - name: phaser
+    status: WARNING
+    risk_score: 45
+    factors[2]: Uses eval() for certain operations,CSP requires unsafe-eval
+    evidence:
+      type: security_review
+      source: Security R1 (MB-000052)
+      finding: CSP required with unsafe-eval
+contract_risks[2]:
+  - contract: PokeAPI v2
+    status: EXTERNAL_NO_SLA
+    breaking_change_risk: MEDIUM
+    evidence:
+      type: api_analysis
+      source: "https://pokeapi.co/api/v2/"
+      finding: "No versioning header, no deprecation policy documented"
+  - contract: Pokemon Showdown Sprites
+    status: EXTERNAL_BEST_EFFORT
+    breaking_change_risk: LOW
+    evidence:
+      type: security_review
+      source: Security R1 (MB-000052)
+      finding: "CSP required, SRI not available for CDN"
+runnability_gaps[3]{id,description,mitigation,status}:
+  RG-001,Cannot verify PokeAPI rate limits without live testing,"Assume 100 req/min, implement client-side throttling",ASSUMPTION
+  RG-002,Cannot test Phaser 3 performance on all devices,"Target mid-range mobile, provide quality settings",ASSUMPTION
+  RG-003,Cannot verify @pkmn/sim accuracy without battle simulation,Compare with known battle results from official games,ASSUMPTION
+scope_validation:
+  scope: MVP+
+  est_h: alto
+  duration_hours: 16.6
+  duration_minutes: 996
+  base_hours: 8.3
+  factor: 2
+  qa_minimal[7]: LINT,BUILD,SMOKE,UNIT,FUNC,E2E,VISUAL
+  coverage:
+    min: 40
+    focus: core
+stack_compatibility:
+  stacks[6]: nextjs,typescript,tailwindcss,shadcn/ui,phaser,@pkmn/sim
+  valid: true
+  conflicts[0]:
+  warnings[0]:
+  suggestions[1]{type,suggestion,confidence,reason}:
+    hosting_addition,vercel,0.95,Next.js optimized for Vercel deployment

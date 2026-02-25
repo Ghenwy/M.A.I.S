@@ -1,0 +1,13 @@
+{
+  "fix_id": "FIX-CHECK-0001",
+  "timestamp": "2026-02-24T15:03:28.268Z",
+  "coverage": 50,
+  "target_coverage": 80,
+  "open_blockers": 0,
+  "loops_completed": 1,
+  "max_loops": 5,
+  "should_reentry": true,
+  "can_reentry": true,
+  "reason": "COVERAGE_BELOW_TARGET",
+  "next_command": "/mais_fixer --reentry --fix-id=FIX-CHECK-0001"
+}

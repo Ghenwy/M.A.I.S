@@ -1,0 +1,357 @@
+<!--
+MAIS+ Snippet: Testimonials Portfolio
+Source: portfolio/95-testimonials.html
+Score: 95
+Category: testimonials
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>testimonials-portfolio - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .testimonials-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+}
+
+.testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: var(--space-xl);
+}
+
+.testimonials-grid { grid-template-columns: 1fr; }
+
+.testimonial-card {
+    background: var(--mkt-surface);
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    position: relative;
+}
+
+.testimonial-card.featured {
+    background: linear-gradient(135deg, var(--primary-100) 0%, var(--mkt-surface) 100%);
+    border-color: var(--mkt-cta);
+}
+
+.featured {
+    background: linear-gradient(135deg, var(--primary-100) 0%, var(--mkt-surface) 100%);
+    border-color: var(--mkt-cta);
+}
+
+.featured .quote-icon { color: var(--mkt-cta); opacity: 0.3; }
+
+.quote-icon {
+    font-size: 3rem;
+    color: var(--primary-100);
+    line-height: 1;
+    margin-bottom: var(--space-md);
+}
+
+.quote-icon { color: var(--mkt-cta); opacity: 0.3; }
+
+.rating {
+    display: flex;
+    gap: 2px;
+    margin-bottom: var(--space-md);
+}
+
+.star {
+    width: 18px;
+    height: 18px;
+    color: var(--color-warning);
+}
+
+.testimonial-text {
+    font-size: var(--text-base);
+    color: var(--mkt-text-soft);
+    line-height: 1.8;
+    margin-bottom: var(--space-lg);
+    font-style: italic;
+}
+
+.testimonial-text {
+    font-size: var(--text-lg);
+    max-width: 700px;
+    margin: 0 auto var(--space-xl);
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--mkt-cta) 0%, var(--secondary-500) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neutral-0);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.author-avatar {
+    width: 80px;
+    height: 80px;
+    font-size: var(--text-xl);
+    margin: 0 auto var(--space-md);
+}
+
+.author-info { flex: 1; }
+
+.author-name { font-weight: 600; font-size: var(--text-base); }
+
+.author-name { font-size: var(--text-lg); }
+
+.author-role { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+.author-company { font-size: var(--text-sm); color: var(--mkt-cta); }
+
+.project-ref {
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--mkt-border);
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+}
+
+section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+}
+
+section {
+    background: var(--mkt-bg-alt);
+    padding: var(--space-3xl) var(--space-lg);
+}
+
+section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-2xl) var(--space-lg);
+}
+
+section {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+    text-align: center;
+}
+
+header {
+    background: var(--mkt-bg);
+    border-bottom: 1px solid var(--mkt-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+footer {
+    background: var(--neutral-900);
+    color: var(--neutral-500);
+    padding: var(--space-2xl) var(--space-lg);
+}
+
+nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+</style>
+</head>
+<body>
+<section class="testimonials-section" aria-labelledby="testimonials-title">
+            <h2 id="testimonials-title" class="visually-hidden">Testimonios de clientes</h2>
+            <div class="testimonials-grid">
+                <!-- Testimonial 1 - Featured -->
+                <article class="testimonial-card featured">
+                    <div class="quote-icon" aria-hidden="true">"</div>
+                    <div class="rating" aria-label="5 de 5 estrellas">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                    <blockquote class="testimonial-text">
+                        Alex transformo completamente nuestra vision en un producto funcional y escalable. Su capacidad para entender las necesidades del negocio y traducirlas en soluciones tecnicas es excepcional. El dashboard que desarrollo redujo nuestros tiempos de carga en un 92%.
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">MG</div>
+                        <div class="author-info">
+                            <p class="author-name">Maria Gonzalez</p>
+                            <p class="author-role">CTO</p>
+                            <p class="author-company">FintechFlow Inc.</p>
+                        </div>
+                    </div>
+                    <div class="project-ref">
+                        Proyecto: <a href="m3-case-study.html">FintechFlow Dashboard</a>
+                    </div>
+                </article>
+
+                <!-- Testimonial 2 -->
+                <article class="testimonial-card">
+                    <div class="quote-icon" aria-hidden="true">"</div>
+                    <div class="rating" aria-label="5 de 5 estrellas">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                    <blockquote class="testimonial-text">
+                        Trabajar con Alex fue una experiencia increible. Entendio perfectamente lo que necesitabamos para nuestro e-commerce y lo entrego antes de lo esperado. La comunicacion fue clara durante todo el proceso.
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">CL</div>
+                        <div class="author-info">
+                            <p class="author-name">Carlos Lopez</p>
+                            <p class="author-role">Founder</p>
+                            <p class="author-company">EcoMarket</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Testimonial 3 -->
+                <article class="testimonial-card">
+                    <div class="quote-icon" aria-hidden="true">"</div>
+                    <div class="rating" aria-label="5 de 5 estrellas">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                    <blockquote class="testimonial-text">
+                        El design system que creo Alex para nosotros ha sido un game-changer. Nuestro equipo de desarrollo ahora es 3 veces mas rapido creando nuevas funcionalidades. Invertir en su trabajo fue la mejor decision.
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">AS</div>
+                        <div class="author-info">
+                            <p class="author-name">Ana Sanchez</p>
+                            <p class="author-role">Head of Product</p>
+                            <p class="author-company">TechScale Solutions</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Testimonial 4 -->
+                <article class="testimonial-card">
+                    <div class="quote-icon" aria-hidden="true">"</div>
+                    <div class="rating" aria-label="5 de 5 estrellas">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                    <blockquote class="testimonial-text">
+                        Alex desarrollo nuestra app movil en tiempo record sin sacrificar calidad. Los usuarios la aman y hemos visto un aumento del 40% en retencion desde el lanzamiento.
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">DP</div>
+                        <div class="author-info">
+                            <p class="author-name">Diego Perez</p>
+                            <p class="author-role">CEO</p>
+                            <p class="author-company">FitQuest App</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Testimonial 5 -->
+                <article class="testimonial-card">
+                    <div class="quote-icon" aria-hidden="true">"</div>
+                    <div class="rating" aria-label="5 de 5 estrellas">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                    <blockquote class="testimonial-text">
+                        La consultoria tecnica de Alex nos ayudo a tomar las decisiones correctas para nuestra arquitectura cloud. Ahorramos un 35% en costos de infraestructura gracias a sus recomendaciones.
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">LM</div>
+                        <div class="author-info">
+                            <p class="author-name">Laura Martinez</p>
+                            <p class="author-role">DevOps Lead</p>
+                            <p class="author-company">InnovateLab</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Testimonial 6 -->
+                <article class="testimonial-card">
+                    <div class="quote-icon" aria-hidden="true">"</div>
+                    <div class="rating" aria-label="5 de 5 estrellas">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                    <blockquote class="testimonial-text">
+                        Profesionales como Alex son dificiles de encontrar. Combina habilidades tecnicas de alto nivel con una comprension profunda del negocio. Ya hemos contratado 3 proyectos mas.
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">RF</div>
+                        <div class="author-info">
+                            <p class="author-name">Roberto Fernandez</p>
+                            <p class="author-role">Product Manager</p>
+                            <p class="author-company">DigitalAgency BCN</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+</body>
+</html>

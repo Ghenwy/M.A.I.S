@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contacta con NexaCorp. Solicita una consulta gratuita o pide presupuesto sin compromiso. Estamos aqui para ayudarte.">
+    <meta name="keywords" content="contacto, presupuesto, consulta gratuita, soporte, NexaCorp">
+    <meta property="og:title" content="Contacto - NexaCorp">
+    <meta property="og:description" content="Contacta con nosotros para una consulta gratuita. Estamos aqui para ayudarte.">
+    <meta property="og:type" content="website">
+    <title>Contacto - NexaCorp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <div class="container header-inner">
+            <a href="m1/index.html" class="logo" aria-label="NexaCorp - Ir al inicio">
+                <span class="logo-text">Nexa<span class="logo-accent">Corp</span></span>
+            </a>
+            <nav class="nav" role="navigation" aria-label="Navegacion principal">
+                <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+                    <span class="nav-toggle-bar"></span>
+                    <span class="nav-toggle-bar"></span>
+                    <span class="nav-toggle-bar"></span>
+                </button>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="m1/index.html" class="nav-link">Inicio</a></li>
+                    <li><a href="m2/index.html" class="nav-link">Nosotros</a></li>
+                    <li><a href="m3/index.html" class="nav-link">Servicios</a></li>
+                    <li><a href="m4/index.html" class="nav-link">Equipo</a></li>
+                    <li><a href="m5/index.html" class="nav-link active" aria-current="page">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Page Header -->
+        <section class="page-header" aria-labelledby="page-title">
+            <div class="container">
+                <nav class="breadcrumb" aria-label="Migas de pan">
+                    <ol>
+                        <li><a href="m1/index.html">Inicio</a></li>
+                        <li aria-current="page">Contacto</li>
+                    </ol>
+                </nav>
+                <h1 id="page-title" class="page-title">Contactanos</h1>
+                <p class="page-subtitle">Estamos aqui para ayudarte. Cuentanos tu proyecto.</p>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="section contact-section" aria-labelledby="contact-title">
+            <div class="container">
+                <div class="contact-grid">
+                    <!-- Contact Form -->
+                    <div class="contact-form-wrapper">
+                        <h2 id="contact-title" class="contact-form-title">Envianos un mensaje</h2>
+                        <p class="contact-form-desc">Completa el formulario y nos pondremos en contacto contigo en menos de 24 horas.</p>
+
+                        <form class="contact-form" action="#" method="POST" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="name" class="form-label">
+                                        Nombre completo <span class="required" aria-hidden="true">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="name"
+                                        name="name"
+                                        class="form-input"
+                                        required
+                                        autocomplete="name"
+                                        aria-describedby="name-error"
+                                    >
+                                    <span id="name-error" class="form-error" role="alert"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="email" class="form-label">
+                                        Correo electronico <span class="required" aria-hidden="true">*</span>
+                                    </label>
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        name="email"
+                                        class="form-input"
+                                        required
+                                        autocomplete="email"
+                                        aria-describedby="email-error"
+                                    >
+                                    <span id="email-error" class="form-error" role="alert"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="phone" class="form-label">Telefono</label>
+                                    <input
+                                        type="tel"
+                                        id="phone"
+                                        name="phone"
+                                        class="form-input"
+                                        autocomplete="tel"
+                                        aria-describedby="phone-error"
+                                    >
+                                    <span id="phone-error" class="form-error" role="alert"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="company" class="form-label">Empresa</label>
+                                    <input
+                                        type="text"
+                                        id="company"
+                                        name="company"
+                                        class="form-input"
+                                        autocomplete="organization"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="service" class="form-label">
+                                    Servicio de interes <span class="required" aria-hidden="true">*</span>
+                                </label>
+                                <select
+                                    id="service"
+                                    name="service"
+                                    class="form-select"
+                                    required
+                                    aria-describedby="service-error"
+                                >
+                                    <option value="">Selecciona una opcion</option>
+                                    <option value="consultoria">Consultoria Digital</option>
+                                    <option value="desarrollo">Desarrollo a Medida</option>
+                                    <option value="integracion">Integracion de Sistemas</option>
+                                    <option value="otro">Otro / No estoy seguro</option>
+                                </select>
+                                <span id="service-error" class="form-error" role="alert"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="budget" class="form-label">Presupuesto estimado</label>
+                                <select id="budget" name="budget" class="form-select">
+                                    <option value="">Selecciona un rango</option>
+                                    <option value="<10k">Menos de 10.000 EUR</option>
+                                    <option value="10k-50k">10.000 - 50.000 EUR</option>
+                                    <option value="50k-100k">50.000 - 100.000 EUR</option>
+                                    <option value=">100k">Mas de 100.000 EUR</option>
+                                    <option value="indefinido">Por definir</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="message" class="form-label">
+                                    Cuentanos tu proyecto <span class="required" aria-hidden="true">*</span>
+                                </label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    class="form-textarea"
+                                    rows="5"
+                                    required
+                                    placeholder="Describe brevemente tu proyecto o necesidad..."
+                                    aria-describedby="message-error"
+                                ></textarea>
+                                <span id="message-error" class="form-error" role="alert"></span>
+                            </div>
+
+                            <div class="form-group form-checkbox-group">
+                                <input
+                                    type="checkbox"
+                                    id="privacy"
+                                    name="privacy"
+                                    class="form-checkbox"
+                                    required
+                                    aria-describedby="privacy-error"
+                                >
+                                <label for="privacy" class="form-checkbox-label">
+                                    He leido y acepto la <a href="m10/index.html">Politica de Privacidad</a>
+                                    <span class="required" aria-hidden="true">*</span>
+                                </label>
+                                <span id="privacy-error" class="form-error" role="alert"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg btn-submit">
+                                Enviar mensaje
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Contact Info -->
+                    <aside class="contact-info" aria-labelledby="info-title">
+                        <h2 id="info-title" class="sr-only">Informacion de contacto</h2>
+
+                        <div class="info-card">
+                            <h3 class="info-title">Oficina central</h3>
+                            <address class="info-address">
+                                <p>Calle Innovacion, 42</p>
+                                <p>46001 Valencia, Espana</p>
+                            </address>
+                        </div>
+
+                        <div class="info-card">
+                            <h3 class="info-title">Contacto directo</h3>
+                            <ul class="info-list">
+                                <li>
+                                    <span class="info-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"></path>
+                                        </svg>
+                                    </span>
+                                    <a href="tel:+34900123456">900 123 456</a>
+                                    <span class="info-note">L-V 9:00 - 19:00</span>
+                                </li>
+                                <li>
+                                    <span class="info-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                            <polyline points="22,6 12,13 2,6"></polyline>
+                                        </svg>
+                                    </span>
+                                    <a href="mailto:info@nexacorp.example.com">info@nexacorp.example.com</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card">
+                            <h3 class="info-title">Otras oficinas</h3>
+                            <ul class="info-offices">
+                                <li>
+                                    <strong>Madrid</strong>
+                                    <span>Paseo de la Castellana, 89</span>
+                                </li>
+                                <li>
+                                    <strong>Barcelona</strong>
+                                    <span>Avenida Diagonal, 204</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card info-card-highlight">
+                            <h3 class="info-title">Respuesta rapida</h3>
+                            <p class="info-highlight-text">
+                                Nos comprometemos a responder todas las consultas en un plazo maximo de 24 horas laborables.
+                            </p>
+                        </div>
+
+                        <!-- Map Placeholder -->
+                        <div class="map-placeholder" aria-label="Ubicacion de la oficina">
+                            <div class="map-content">
+                                <span class="map-icon" aria-hidden="true">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </span>
+                                <p>Mapa interactivo</p>
+                                <span class="map-note">Calle Innovacion, 42 - Valencia</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Quick Links -->
+        <section class="section faq-quick section-alt" aria-labelledby="faq-title">
+            <div class="container">
+                <h2 id="faq-title" class="section-title">Preguntas frecuentes</h2>
+                <p class="section-subtitle">Respuestas rapidas a las dudas mas comunes</p>
+
+                <div class="faq-grid">
+                    <article class="faq-card">
+                        <h3 class="faq-question">Cuanto cuesta una consulta inicial?</h3>
+                        <p class="faq-answer">La primera consulta es completamente gratuita y sin compromiso. Nos permite entender tus necesidades y ofrecerte una propuesta ajustada.</p>
+                    </article>
+                    <article class="faq-card">
+                        <h3 class="faq-question">En cuanto tiempo puedo tener una propuesta?</h3>
+                        <p class="faq-answer">Tras la reunion inicial, enviamos una propuesta detallada en un plazo de 3-5 dias laborables.</p>
+                    </article>
+                    <article class="faq-card">
+                        <h3 class="faq-question">Trabajan con empresas de cualquier tamano?</h3>
+                        <p class="faq-answer">Si, desde startups hasta grandes corporaciones. Adaptamos nuestros servicios a las necesidades de cada cliente.</p>
+                    </article>
+                    <article class="faq-card">
+                        <h3 class="faq-question">Ofrecen mantenimiento post-lanzamiento?</h3>
+                        <p class="faq-answer">Por supuesto. Contamos con planes de mantenimiento y soporte adaptados a cada tipo de proyecto.</p>
+                    </article>
+                </div>
+
+                <div class="faq-more">
+                    <a href="m9/index.html" class="btn btn-outline">Ver todas las preguntas</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="container footer-inner">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <a href="m1/index.html" class="logo footer-logo">
+                        <span class="logo-text">Nexa<span class="logo-accent">Corp</span></span>
+                    </a>
+                    <p class="footer-tagline">Soluciones tecnologicas para empresas innovadoras.</p>
+                </div>
+                <nav class="footer-nav" aria-label="Enlaces del pie de pagina">
+                    <div class="footer-nav-group">
+                        <h3 class="footer-nav-title">Empresa</h3>
+                        <ul class="footer-nav-list">
+                            <li><a href="m2/index.html">Sobre nosotros</a></li>
+                            <li><a href="m4/index.html">Equipo</a></li>
+                            <li><a href="m6/index.html">Trabaja con nosotros</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-nav-group">
+                        <h3 class="footer-nav-title">Servicios</h3>
+                        <ul class="footer-nav-list">
+                            <li><a href="m3/index.html">Consultoria</a></li>
+                            <li><a href="m3/index.html">Desarrollo</a></li>
+                            <li><a href="m3/index.html">Integracion</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-nav-group">
+                        <h3 class="footer-nav-title">Contacto</h3>
+                        <ul class="footer-nav-list">
+                            <li><a href="m5/index.html">Contactar</a></li>
+                            <li><a href="tel:+34900123456">900 123 456</a></li>
+                            <li><a href="mailto:info@nexacorp.example.com">info@nexacorp.example.com</a></li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copy">&copy; 2024 NexaCorp. Todos los derechos reservados.</p>
+                <nav class="footer-legal" aria-label="Enlaces legales">
+                    <a href="m10/index.html">Politica de Privacidad</a>
+                    <a href="#">Terminos de Uso</a>
+                    <a href="#">Cookies</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile nav
+        const navToggle = document.querySelector('.nav-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+        navToggle.addEventListener('click', () => {
+            const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+            navToggle.setAttribute('aria-expanded', !expanded);
+            navMenu.classList.toggle('is-open');
+        });
+
+        // Form validation
+        const form = document.querySelector('.contact-form');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Basic validation - in production, implement proper validation
+            let valid = true;
+            const requiredFields = form.querySelectorAll('[required]');
+            requiredFields.forEach(field => {
+                const errorEl = document.getElementById(`${field.id}-error`);
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    if (errorEl) errorEl.textContent = 'Este campo es obligatorio';
+                    valid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                    if (errorEl) errorEl.textContent = '';
+                }
+            });
+            if (valid) {
+                alert('Formulario enviado correctamente. En produccion, esto enviaria los datos al servidor.');
+            }
+        });
+    </script>
+</body>
+</html>

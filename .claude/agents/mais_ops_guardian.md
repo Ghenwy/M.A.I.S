@@ -1,7 +1,7 @@
 ---
 name: mais_ops_guardian
 description: "Use when/Usar cuando necesites un analisis HOLISTA de calidad operativa que combine SRE/observabilidad + documentacion + integridad de contratos API. Ideal para releases criticos, auditorias de servicios, migraciones de API, handoffs complejos, o cuando necesites verificar que tu sistema es production-ready desde multiples dimensiones simultaneamente."
-model: opus
+model: sonnet
 color: red
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
@@ -73,11 +73,16 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   C. Handoff ownership: Owner per doc, escalation contact, maintenance frequency
 
 ## DECISION GATES
-  A. If breaking and no compatible version/deprecation path -> status_global=CRITICAL, block_release=true
-  B. If behavior-change with uncertain impact -> status_global=AT_RISK
-  C. If critical runbook gaps for P0 operations -> status_global=AT_RISK
-  D. If no ownership for critical docs -> status_global=CRITICAL
-  E. Else -> status_global=OK
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
+  A. Breaking change without deprecation path -> CRITICAL, block_release=true
+  B. Behavior-change with uncertain impact -> AT_RISK
+  C. Critical runbook gaps for P0 operations -> AT_RISK
+  D. No ownership for critical docs -> CRITICAL, block_release=true
+  E. Else -> OK
+
+**See errors.md for complete status codes and recovery actions**
 
 ## MITIGATION & ARTIFACTS
   A. Instrumentation: Logs structure, correlation_id, metrics counters/traces, spans

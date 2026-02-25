@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "metadata": {
+    "generated_at": "2026-02-25T01:22:35.506Z",
+    "project_root": "C:/Proyectos/Mais+Framework",
+    "settings_path": ".claude/settings.template.json"
+  },
+  "summary": {
+    "total_events": 12,
+    "total_hook_entries": 18,
+    "integrity_percent": 100,
+    "issues_by_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    }
+  },
+  "issues": []
+}

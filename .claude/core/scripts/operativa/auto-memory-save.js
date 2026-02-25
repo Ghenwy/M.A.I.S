@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { readJson } = require('../shared/file-utils');
 
 // Paths
 const PROJECT_ROOT = process.cwd();
@@ -119,20 +120,111 @@ function extractAgentInfo(sessionPath) {
 
 // Read current memory
 function readMemory() {
-    if (fs.existsSync(MEMORY_FILE)) {
-        try {
-            return JSON.parse(fs.readFileSync(MEMORY_FILE, 'utf8'));
-        } catch (e) {
-            return { memory_bank: { version: '1.0', entries: [] } };
-        }
-    }
-    return { memory_bank: { version: '1.0', entries: [] } };
+    return readJson(MEMORY_FILE, { memory_bank: { version: '1.0', entries: [] } });
 }
 
 // Write to memory
 function writeMemory(memory) {
     ensureDir(path.dirname(MEMORY_FILE));
     fs.writeFileSync(MEMORY_FILE, JSON.stringify(memory, null, 4));
+}
+
+// FIFO Compaction Settings (synced with memory-bank-writer.js)
+const FIFO_CONFIG = {
+    maxEntries: 50,            // Synced with memory-bank-writer.js
+    compactRatio: 0.75,
+    maxAgeDays: 30             // NEW: Time-based compaction
+};
+
+// Check and trigger FIFO compaction if needed
+function checkAndCompact(memory) {
+    const entries = memory.memory_bank.entries;
+    if (entries.length < FIFO_CONFIG.maxEntries) {
+        return { compacted: false };
+    }
+
+    const compactCount = Math.floor(entries.length * FIFO_CONFIG.compactRatio);
+    const toCompact = entries.slice(0, compactCount);
+    const toKeep = entries.slice(compactCount);
+
+    // Generate summary
+    const summary = generateSummary(toCompact);
+    const timestamp = new Date().toISOString();
+
+    // Load LT memory
+    const LT_FILE = path.join(PROJECT_ROOT, '.claude', 'Memory', 'agentMemoryLD.json');
+    let ltMemory = { memory_bank: { version: '1.0', total_compactions: 0, entries: [] } };
+
+    if (fs.existsSync(LT_FILE)) {
+        ltMemory = readJson(LT_FILE, { memory_bank: { version: '1.0', total_compactions: 0, entries: [] } });
+    }
+
+    if (!ltMemory.memory_bank) ltMemory.memory_bank = { entries: [] };
+    if (!ltMemory.memory_bank.entries) ltMemory.memory_bank.entries = [];
+
+    const nextNum = (ltMemory.memory_bank.total_compactions || 0) + 1;
+    const compactId = `CMPCT-MB-${String(nextNum).padStart(6, '0')}`;
+
+    // Create batch (summary only, no original_entries)
+    ltMemory.memory_bank.entries.push({
+        id: compactId,
+        timestamp,
+        agent: 'system',
+        scope: 'memory/compaction',
+        metrics: {
+            entries_compacted: toCompact.length,
+            date_range_start: toCompact[0]?.timestamp || '',
+            date_range_end: toCompact[toCompact.length - 1]?.timestamp || '',
+            agents_involved: [...new Set(toCompact.map(e => e.agent))].length
+        },
+        refs: [],
+        refs_missing: false,
+        notes: summary,
+        entry_hash: crypto.createHash('sha256').update(summary).digest('hex'),
+        content_hash: crypto.createHash('sha256').update(summary).digest('hex').substring(0, 16),
+        is_compacted: true
+    });
+
+    ltMemory.memory_bank.total_compactions = nextNum;
+    ensureDir(path.dirname(LT_FILE));
+    fs.writeFileSync(LT_FILE, JSON.stringify(ltMemory, null, 4));
+
+    // Update ST memory
+    memory.memory_bank.entries = toKeep;
+    memory.memory_bank.compact_count = (memory.memory_bank.compact_count || 0) + 1;
+    memory.memory_bank.last_compacted = timestamp;
+
+    console.log(`INFO: FIFO Compacted ${toCompact.length} entries to agentMemoryLD.json`);
+    console.log(`INFO: Compact ID: ${compactId}`);
+
+    return { compacted: true, entries_compacted: toCompact.length };
+}
+
+// Generate summary for compacted entries
+function generateSummary(entries) {
+    if (!entries || entries.length === 0) return '';
+
+    const byAgent = {};
+    entries.forEach(e => {
+        if (!byAgent[e.agent]) byAgent[e.agent] = [];
+        byAgent[e.agent].push(e);
+    });
+
+    const lines = [];
+    const dateRange = {
+        start: entries[0]?.timestamp?.split('T')[0] || 'unknown',
+        end: entries[entries.length - 1]?.timestamp?.split('T')[0] || 'unknown'
+    };
+
+    lines.push(`BATCH SUMMARY: ${entries.length} entries (${dateRange.start} to ${dateRange.end})`);
+    lines.push(`AGENTS [${Object.keys(byAgent).length}]:`);
+
+    Object.entries(byAgent).slice(0, 10).forEach(([agent, agentEntries]) => {
+        const scopes = [...new Set(agentEntries.map(e => e.scope))].slice(0, 3);
+        lines.push(`  - ${agent}: ${agentEntries.length} ops (${scopes.join(', ')})`);
+    });
+
+    return lines.join('\n');
 }
 
 // Main
@@ -182,7 +274,6 @@ function main() {
 
     // Add entry
     memory.memory_bank.entries.push(entry);
-    memory.memory_bank.compact_count = (memory.memory_bank.compact_count || 0) + 1;
 
     // Update top-level fields
     memory.id = entry.id;
@@ -196,10 +287,16 @@ function main() {
     memory.entry_hash = entry.entry_hash;
     memory.content_hash = entry.content_hash;
 
-    // Write
+    // Check FIFO before write
+    const fifoResult = checkAndCompact(memory);
+
+    // Write (after potential compaction)
     writeMemory(memory);
 
     console.log('Memory Saved:', entry.id);
+    if (fifoResult.compacted) {
+        console.log('FIFO Triggered:', fifoResult.entries_compacted, 'entries archived');
+    }
     console.log('=== END AUTO MEMORY SAVE ===');
 }
 

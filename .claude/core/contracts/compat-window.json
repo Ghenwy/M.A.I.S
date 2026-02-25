@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "policy": {
+    "name": "compat_with_window",
+    "migration_window": {
+      "minor_versions": 2,
+      "days": 60,
+      "rule": "use_later_of"
+    },
+    "breaking_change_requirements": [
+      "alias_shim_active",
+      "deprecation_entry_present",
+      "changelog_notice_present",
+      "backward_compatibility_test_present"
+    ]
+  },
+  "severity_mapping": {
+    "P0": "CRITICAL",
+    "P1": "HIGH",
+    "P2": "MEDIUM",
+    "P3": "LOW"
+  },
+  "gate_policy": {
+    "block_on": [
+      "P0",
+      "P1"
+    ],
+    "allow_with_tracking": [
+      "P2"
+    ],
+    "monitor_only": [
+      "P3"
+    ]
+  }
+}

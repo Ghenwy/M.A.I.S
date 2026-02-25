@@ -1,13 +1,17 @@
 ---
 name: mais_prd_gen
 description: "PRD/Specs generator for development projects. Creates high-quality implementation specs from user requirements. Integrates with scope-matrix for time/QA constraints."
-agent: mais_ops_guardian
+agent: mais_technical_excellence
 context: fork
 ---
 
 # MAIS+ PRD Generator v3.0
 
 Generates implementation specs (PRD) from user requirements with scope-matrix integration, CleanCode rules, brainstorming enhancement, and learning from historical projects.
+
+## TOON Reading — reference
+
+TOON Reading has been externalized to a shared template: `.claude/templates/shared/toon-pattern.md`
 
 ## IA-First Contract
 
@@ -21,11 +25,11 @@ EXTRACTED:
   - constraints: [list from prompt]
 ```
 
-### Outputs
+### Outputs (MANDATORY)
 ```
-PRIMARY:  .claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.json
+PRIMARY:  .claude/Framework/commands/mais_prd_gen/{project_id}.json
 OPTIONAL: .claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.md
-TEMPLATE: .claude/core/templates/specs/spec_plan.json
+TEMPLATE: .claude/templates/specs/spec_plan.json
 
 NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
   PREFIX: web|api|mobile|desktop|cli|lib|plugin
@@ -39,13 +43,13 @@ NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
 
 ### F0: Pre-Flight
 ```
-READ:
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_prd_gen --memory --agents --templates specs/spec_plan.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR PRD-PREFLIGHT-FAILED
+
+READ (from context):
   - .claude/core/scopeMatrix/scope-matrix.md
-  - .claude/rules/rules.md
-  - .claude/CLAUDE.md
-  - .claude/core/templates/specs/spec_plan.json
-  - .claude/Memory/frameworkMemory.json (historical patterns)
-  - .claude/core/templates/specs/stack-compatibility-matrix.json
+  - .claude/templates/specs/stack-compatibility-matrix.json
 
 VERIFY: MCP tools available (desktopCommander, playwright)
 INIT: confidence_score = 0.0, quality_score = 0.0
@@ -79,18 +83,17 @@ CONFIDENCE PROGRESS BAR (Gem 9):
 
 ### F1.5: Stack Compatibility Check (MR5)
 ```
-USE: .claude/core/templates/specs/stack-compatibility-matrix.json
+SCRIPT: node .claude/core/scripts/script_prd_gen/stack-compatibility.js --stack "{stack_detected}" --output json
 
-VALIDATE stack_detected:
-  - CHECK pairwise compatibility
-  - WARN if conflicts detected
-  - SUGGEST alternatives if incompatible
-  - PROCEED with warnings (not blocks)
-
-EXAMPLE CONFLICTS:
-  - React + Django (frontend/backend OK)
-  - React Native + Flutter (CONFLICT - mobile frameworks)
-  - Node.js + Python backend (CONFLICT - pick one)
+EXECUTE script -> validation_result
+IF validation_result.valid === false:
+  - WARN: validation_result.errors
+  - SUGGEST alternatives from validation_result.suggestions
+IF validation_result.warnings.length > 0:
+  - DISPLAY warnings
+IF validation_result.suggestions.length > 0:
+  - CONSIDER suggestions for enhancement
+PROCEED (warnings do not block)
 ```
 
 ### F2: Scope Matrix Validation
@@ -102,6 +105,11 @@ EXTRACT for {scope}:
   - qa_min (Table 2)
   - functional_scope (Table 3)
 
+SCOPE CALCULATOR CLI (v2.0):
+  - USE: node .claude/core/scripts/scope/scope-calculator.js --scope {scope} --output json
+  - GET: duration_hours, qa_minimal, coverage
+  - FACTOR: --est_h bajo|medio|alto based on complexity
+
 TIMELINE ESTIMATION (Gem 4):
   - CALCULATE estimated_duration from scope + features
   - FACTOR stack complexity
@@ -112,31 +120,18 @@ VALIDATE: features vs functional_scope, stack vs cleanCode profiles, constraints
 
 ### F2.3: QA Gates Mapping (MANDATORY from scope-matrix Table 2)
 ```
-MAP {scope} -> qa_min gates:
+SCRIPT: node .claude/core/scripts/script_prd_gen/qa-gates-mapper.js --scope {scope} [--stack {primary_stack}] --output json
 
-| Scope | REQUIRED Gates |
-|-------|----------------|
-| PoC | GATE_LINT, GATE_BUILD, GATE_TEST (smoke or unit on core) |
-| MVP | ALL PoC + GATE_UNIT (criticos) |
-| MVP+ | ALL MVP + GATE_E2E + GATE_VISUAL (if UI) |
-| produccion | ALL MVP+ + GATE_MANUAL + GATE_LOG + GATE_A11Y (if UI) |
-| enterprise | SAME as produccion (maximum) |
+EXECUTE script -> qa_result
+VALIDATE qa_result.valid === true
 
-GATE COMMANDS BY STACK:
-| Gate | Node/JS | Python | General |
-|------|---------|--------|---------|
-| GATE_LINT | `npm run lint` | `ruff check .` | linter command |
-| GATE_BUILD | `npm run build` | `pip install -e .` | build command |
-| GATE_TEST | `npm test` | `pytest` | test runner |
-| GATE_TYPES | `tsc --noEmit` | `mypy .` | type checker |
-| GATE_E2E | `npx playwright test` | `pytest tests/e2e` | e2e runner |
-| GATE_VISUAL | `npx playwright test --grep visual` | visual regression | visual tests |
-| GATE_A11Y | `axe-core` or `pa11y` | `axe-selenium-python` | a11y scanner |
-| GATE_SEC | `npm audit` | `bandit -r .` | security scanner |
+OUTPUT FIELDS (from script):
+  - qa.gates[] = qa_result.gates (array of {gate, required, command, expected, timeout_sec})
+  - qa.success_criteria[] = qa_result.success_criteria
+  - qa.coverage = qa_result.coverage
 
-GENERATE for output:
-  qa.gates[] = MAP each gate from scope -> { gate, required: true, command, expected: "exit_code=0" }
-  qa.success_criteria[] = MAP each gate -> { gate, command, expected, timeout_sec: 60, retry: 1 }
+FALLBACK (if script unavailable):
+  REFERENCE scope -> gates table in .claude/core/scopeMatrix/scope-matrix.md
 ```
 
 ### F2.5: Learning Engine Query (GC2)
@@ -166,7 +161,7 @@ FOR each stack in stack_detected:
 
 ### F3.5: Template Matching (MR2)
 ```
-SCAN: .claude/core/templates/specs/curated_templates/
+SCAN: .claude/templates/specs/curated_templates/
 
 MATCH user prompt to template:
   - BY stack similarity
@@ -201,19 +196,17 @@ INTEGRATE results into spec
 
 ### F5: Naming & ID Generation
 ```
-PREFIX MAP:
-  web <- HTML/CSS/JS, React, Vue, Astro
-  api <- Node.js, Express, FastAPI, GraphQL
-  mobile <- React Native, Flutter
-  desktop <- Electron, Tauri
-  cli <- Command line tools
-  lib <- Libraries, packages
-  plugin <- Extensions
+SCRIPT: node .claude/core/scripts/script_prd_gen/id-generator.js --stack "{stack_detected}" --feature "{primary_feature}" --output json
 
-SUBPREFIX: primary feature/domain, max 3 words, kebab-case
+EXECUTE script -> id_result
+SET project_id = id_result.project_id
+SET prefix = id_result.prefix
+SET subprefix = id_result.subprefix
 
-ID: READ .last_id -> increment -> WRITE -> FORMAT NNNN
-RESULT: {PREFIX}-{SUBPREFIX}-{NNNN}
+OUTPUT FORMAT: {PREFIX}-{SUBPREFIX}-{NNNN}
+  PREFIX: auto-detected from stack (web|api|mobile|desktop|cli|lib|plugin)
+  SUBPREFIX: max 3 words from feature, kebab-case
+  NNNN: 4-digit incremental ID
 
 TECH STACK BADGE (Gem 5):
   - GENERATE visual badge identifier
@@ -222,7 +215,7 @@ TECH STACK BADGE (Gem 5):
 
 ### F6: Spec Generation with Quality Score (MR4)
 ```
-USE template: .claude/core/templates/specs/spec_plan.json
+USE template: .claude/templates/specs/spec_plan.json
 
 POPULATE with:
   - metadata (including summary_card, tech_badge, confidence_score)
@@ -289,6 +282,24 @@ RISK CHECK:
   - HIGHLIGHT top 3 risks
   - ENSURE mitigation strategies
 
+# F-014 FIX: CONSTRAINT CHECK
+CONSTRAINT CHECK:
+  EXECUTE: node .claude/core/scripts/shared/constraint-validator.js --spec {output_path} --output json
+  SCRIPT OUTPUT: { valid, constraints_detected[], conflicts[], recommendation }
+
+  IF valid === false:
+    ERROR PRD-CONSTRAINT-CONFLICT
+    PRINT: "{RED}[CONFLICT]{RESET} Mutually exclusive constraints detected:"
+    FOR each conflict in conflicts:
+      PRINT: "  - {constraint1_name} vs {constraint2_name}"
+      PRINT: "    Reason: {reason}"
+      PRINT: "    Suggestion: {suggestion}"
+    HALT: Resolve conflicts before proceeding
+
+  IF constraints_detected.length > 0:
+    PRINT: "{CYAN}[INFO]{RESET} Constraints validated: {constraints_detected.join(', ')}"
+    PRINT: "  No conflicts found"
+
 CONFIDENCE CHECK:
   - VERIFY all assumptions documented
   - FLAG low-confidence areas
@@ -297,6 +308,13 @@ VALIDATION RESULT:
   - PASS: spec ready
   - WARN: issues noted, proceed with caution
   - FAIL: critical issues, requires revision
+```
+
+### F8.5: Output Compatibility Check (NEW)
+```
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {output_path} --output json
+VALIDATE: score >= 0.80
+IF score < 0.80: WARN "PRD may not be compatible with Plan Creator"
 ```
 
 ### F8: Validation & Output
@@ -345,55 +363,29 @@ OUTPUT:
 
 ---
 
-## Reference: Stack -> CleanCode Mapping
+## External References
 
-| Stack | Profile(s) |
-|-------|------------|
-| html5, css, js | html5.yaml |
-| typescript, react | typescript.yaml, react.yaml |
-| vue | vue.yaml |
-| nodejs, express | nodejs.yaml, express.yaml |
-| python, fastapi | python.yaml, fastapi.yaml |
-| python, django | python.yaml, django.yaml |
-| java, springboot | java.yaml, springboot.yaml |
-| go | go.yaml |
-| rust | rust.yaml |
-
----
-
-## Reference: Stack Compatibility Matrix
-
-| Stack A | Stack B | Compatible | Notes |
-|---------|---------|------------|-------|
-| React | Node.js | YES | Classic fullstack |
-| React | Python | YES | Frontend + Backend API |
-| React Native | Flutter | NO | Mobile conflict |
-| Node.js | Python | NO | Backend conflict |
-| Vue | React | NO | Frontend conflict |
-| PostgreSQL | MySQL | NO | DB conflict |
-| MongoDB | PostgreSQL | NO | DB conflict |
-
-Full matrix: `.claude/core/templates/specs/stack-compatibility-matrix.json`
+- Stack -> CleanCode Mapping: `.claude/templates/shared/stack-commands.md`
+- Stack Compatibility Matrix: `.claude/templates/specs/stack-compatibility-matrix.json`
+- Quality Score Dimensions: `.claude/templates/shared/dod-base.md`
+- DoD: `.claude/templates/shared/dod-base.md`
 
 ---
 
 ## Error Codes
 
-| Code | Condition | Action |
-|------|-----------|--------|
-| PRD-NO-CONFIDENCE | score < 0.70 | STOP, list critical gaps |
-| PRD-SCOPE-MISSING | scope-matrix.md not found | Check installation |
-| PRD-STACK-UNKNOWN | Cannot determine stack | STOP |
-| PRD-STACK-CONFLICT | Incompatible stacks | WARN, suggest alternatives |
-| PRD-CLEANCODE-MISSING | Profile not found | general.yaml fallback |
-| PRD-NAMING-CONFLICT | ID exists | Increment ID |
-| PRD-BRAINSTORM-FAIL | Skill unavailable | Continue without |
-| PRD-VALIDATION-FAIL | Quality check failed | WARN, list issues |
-| PRD-TEMPLATE-NONE | No matching template | Generate from scratch |
+> See `.claude/templates/errors/errors.md` for full error codes reference
 
+| Code | Condition |
+|------|-----------|
+| PRD-NO-CONFIDENCE | score < 0.70 |
+| PRD-SCOPE-MISSING | scope-matrix.md not found |
+| PRD-STACK-UNKNOWN | Cannot determine stack |
+| PRD-STACK-CONFLICT | Incompatible stacks |
+| PRD-CONSTRAINT-CONFLICT | Mutually exclusive constraints | F-014 |
 ---
 
-## Quality Score Dimensions (MR4)
+Externalized: Quality Score Dimensions (see dod-base.md)
 
 | Dimension | Weight | Criteria |
 |-----------|--------|----------|
@@ -411,42 +403,5 @@ Score interpretation:
 
 ---
 
-## DoD
-
-```
-[ ] Pre-Flight executed
-[ ] confidence_score >= 0.70 (with documented assumptions)
-[ ] scope-matrix values extracted
-[ ] QA gates mapped from scope-matrix (F2.3)
-[ ] CleanCode profiles READ
-[ ] Stack compatibility checked
-[ ] Learning Engine queried (GC2)
-[ ] Template matched if available (MR2)
-[ ] Skill mais-brainstorming invoked
-[ ] JSON created, schema valid
-[ ] Quality score calculated (MR4)
-[ ] Visual diagrams generated (GC3)
-[ ] Validation passed (GC4)
-[ ] NO placeholders
-[ ] Summary card present (Gem 1)
-[ ] Timeline estimated (Gem 4)
-[ ] Tech badge generated (Gem 5)
-[ ] Top risks highlighted
-[ ] Terminal output printed
-[ ] "MAIS+ Command finished" displayed
-[ ] Learning recorded to Memory (GC2)
-[ ] agentMemory.json updated (memory-bank-writer.js executed)
-
-VALIDATE:
-  - EXIST: {project_id}.json
-  - EXIST: .last_id updated
-  - VALID: JSON schema
-  - VALID: Quality score >= 50
-  - VALID: qa.gates[] populated from scope-matrix
-  - VALID: qa.success_criteria[] populated
-  - VALID: CleanCode section present
-  - VALID: Assumptions documented if any
-```
-
----
+*MAIS+ Framework - PRD Generator v3.0*
 *MAIS+ Framework - PRD Generator v3.0*

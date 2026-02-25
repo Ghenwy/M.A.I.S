@@ -1,0 +1,107 @@
+<!--
+MAIS+ Snippet: Signup Quick
+Source: media/83-newsletter-signup.html
+Score: 83
+Category: signup
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>signup-quick - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .quick-signup { padding: var(--space-3xl) 0; background: var(--mkt-bg-alt); }
+
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+.quick-signup__content { max-width: 600px; margin: 0 auto; text-align: center; }
+
+.quick-signup__title { font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-md); }
+
+.quick-signup__text { color: var(--mkt-text-soft); margin-bottom: var(--space-xl); }
+
+.signup-form { display: flex; gap: var(--space-md); }
+
+.signup-form { flex-direction: column; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+.signup-form__input { flex: 1; padding: var(--space-md) var(--space-lg); border: 2px solid var(--mkt-border);
+            border-radius: var(--radius-md); font-size: var(--text-base); transition: border-color var(--transition-fast); }
+
+.signup-form__btn { padding: var(--space-md) var(--space-2xl); background: var(--mkt-cta);
+            color: var(--neutral-0); border: none; border-radius: var(--radius-md);
+            font-size: var(--text-base); font-weight: 600; cursor: pointer;
+            transition: background var(--transition-fast); white-space: nowrap; }
+
+.signup-form__hint { font-size: var(--text-sm); color: var(--mkt-text-mute); margin-top: var(--space-md); }
+
+section { padding: var(--space-3xl) 0; }
+
+section { padding: var(--space-3xl) 0; }
+
+section { padding: var(--space-3xl) 0; background: var(--secondary-50); }
+
+header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); position: sticky; top: 0; z-index: 100; }
+
+header { text-align: center; padding-bottom: var(--space-lg); border-bottom: 1px solid var(--mkt-border); margin-bottom: var(--space-lg); }
+
+footer { background: var(--neutral-900); color: var(--neutral-400); padding: var(--space-2xl) 0; }
+
+nav { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) 0; }
+</style>
+</head>
+<body>
+<section class="quick-signup" aria-labelledby="quick-signup-title">
+            <div class="container">
+                <div class="quick-signup__content">
+                    <h2 id="quick-signup-title" class="quick-signup__title">Comienza gratis ahora</h2>
+                    <p class="quick-signup__text">Unete a mas de 50,000 profesionales que reciben nuestro boletin cada semana.</p>
+                    <form class="signup-form" aria-label="Formulario de suscripcion rapida">
+                        <label for="quick-email" class="sr-only">Correo electronico</label>
+                        <input type="email" id="quick-email" class="signup-form__input" placeholder="tu@email.com" required aria-describedby="email-hint">
+                        <button type="submit" class="signup-form__btn">Suscribirme</button>
+                    </form>
+                    <p id="email-hint" class="signup-form__hint">Sin spam. Puedes cancelar cuando quieras.</p>
+                </div>
+            </div>
+        </section>
+</body>
+</html>

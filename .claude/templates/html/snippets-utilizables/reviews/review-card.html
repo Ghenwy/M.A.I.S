@@ -1,0 +1,627 @@
+<!--
+MAIS+ Snippet: Review Card
+Score: 100 (S-grade)
+Category: reviews
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Card - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --spacing-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: #FAFAFA;
+    color: var(--mais-dark);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Demo Section */
+  .demo-section {
+    max-width: 800px;
+    margin: 0 auto var(--spacing-2xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+    color: var(--mais-dark);
+  }
+
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--spacing-lg);
+  }
+
+  /* Review Card */
+  .review-card {
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    transition: all 0.3s ease;
+  }
+
+  .review-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* Review Header */
+  .review-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+  }
+
+  /* Reviewer Avatar */
+  .reviewer-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, rgba(109, 190, 69, 0.1), rgba(14, 118, 188, 0.1));
+    color: var(--mais-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-size: var(--text-lg);
+  }
+
+  .reviewer-info {
+    flex: 1;
+  }
+
+  .reviewer-name {
+    font-weight: 600;
+    color: var(--mais-dark);
+    font-size: var(--text-base);
+  }
+
+  /* Reviewer Badge */
+  .reviewer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: 2px 8px;
+    background: rgba(109, 190, 69, 0.1);
+    color: var(--mais-primary);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    border-radius: var(--radius-sm);
+    margin-left: var(--spacing-sm);
+  }
+
+  /* Reviewer Badge - Verified (Tier A Enhancement) */
+  .reviewer-badge--verified {
+    background: rgba(109, 190, 69, 0.15);
+    color: #059669;
+    padding: 3px 10px;
+  }
+
+  .reviewer-badge--verified svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  .reviewer-badge--verified:hover {
+    background: rgba(109, 190, 69, 0.25);
+  }
+
+  .review-date {
+    font-size: var(--text-sm);
+    color: #6B7280;
+    margin-top: var(--spacing-xs);
+  }
+
+  /* Review Rating */
+  .review-rating {
+    color: var(--mais-warning);
+    font-size: var(--text-sm);
+    margin-top: var(--spacing-xs);
+    letter-spacing: 0.05em;
+  }
+
+  /* Review Title */
+  .review-title {
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+    color: var(--mais-dark);
+    font-size: var(--text-lg);
+  }
+
+  /* Review Text */
+  .review-text {
+    color: #4B5563;
+    margin-bottom: var(--spacing-md);
+    line-height: 1.7;
+    font-size: var(--text-sm);
+  }
+
+  /* Review Photos */
+  .review-photos {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    flex-wrap: wrap;
+  }
+
+  .review-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-md);
+    background: #F3F4F6;
+    cursor: pointer;
+    object-fit: cover;
+    transition: all 0.2s ease;
+    border: 1px solid #E5E7EB;
+  }
+
+  .review-photo:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Review Actions */
+  .review-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid #E5E7EB;
+    flex-wrap: wrap;
+  }
+
+  .helpful-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    background: none;
+    border: 1px solid #E5E7EB;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    color: #4B5563;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .helpful-btn:hover {
+    background: #F3F4F6;
+    border-color: #D1D5DB;
+  }
+
+  .helpful-btn[aria-pressed="true"] {
+    background: rgba(109, 190, 69, 0.1);
+    border-color: var(--mais-primary);
+    color: var(--mais-primary);
+  }
+
+  .report-btn {
+    background: none;
+    border: none;
+    color: #6B7280;
+    font-size: var(--text-xs);
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+    padding: var(--spacing-xs);
+    transition: color 0.2s ease;
+  }
+
+  .report-btn:hover {
+    color: var(--mais-error);
+  }
+
+  /* Review Card - Compact Variant */
+  .review-card--compact {
+    padding: var(--spacing-md);
+  }
+
+  .review-card--compact .reviewer-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--text-base);
+  }
+
+  .review-card--compact .review-photos {
+    display: none;
+  }
+
+  /* Review Card - Featured */
+  .review-card--featured {
+    border-color: var(--mais-primary);
+    border-width: 2px;
+    background: linear-gradient(135deg, rgba(109, 190, 69, 0.02), rgba(255, 255, 255, 1));
+  }
+
+  .review-card--featured::before {
+    content: 'DESTACADO';
+    position: absolute;
+    top: -1px;
+    right: var(--spacing-md);
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    font-size: 0.625rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+
+  /* Review Card - With Response */
+  .review-response {
+    background: #F9FAFB;
+    border-left: 3px solid var(--mais-primary);
+    padding: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .review-response__label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--mais-primary);
+    margin-bottom: var(--spacing-xs);
+    text-transform: uppercase;
+  }
+
+  .review-response__text {
+    font-size: var(--text-sm);
+    color: #4B5563;
+    line-height: 1.6;
+  }
+
+  /* Review Grid - Masonry */
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+  }
+
+  @media (min-width: 768px) {
+    .review-grid--masonry {
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 10px;
+    }
+  }
+
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: #F5F5F5;
+    }
+
+    .demo-title {
+      color: #F5F5F5;
+    }
+
+    .review-card {
+      background: #2A2A2A;
+      border-color: #3A3A3A;
+    }
+
+    .review-card:hover {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .reviewer-avatar {
+      background: linear-gradient(135deg, rgba(109, 190, 69, 0.15), rgba(14, 118, 188, 0.15));
+      color: #60A5FA;
+    }
+
+    .reviewer-name,
+    .review-title {
+      color: #F5F5F5;
+    }
+
+    .reviewer-badge {
+      background: rgba(109, 190, 69, 0.15);
+      color: #86EFAC;
+    }
+
+    .reviewer-badge--verified {
+      background: rgba(109, 190, 69, 0.2);
+      color: #6EE7B7;
+    }
+
+    .review-text,
+    .helpful-btn {
+      color: #D1D5DB;
+    }
+
+    .review-photo {
+      background: #1F2937;
+      border-color: #3A3A3A;
+    }
+
+    .review-actions {
+      border-color: #3A3A3A;
+    }
+
+    .helpful-btn {
+      border-color: #3A3A3A;
+    }
+
+    .helpful-btn:hover {
+      background: #3A3A3A;
+      border-color: #4A4A4A;
+    }
+
+    .helpful-btn[aria-pressed="true"] {
+      background: rgba(109, 190, 69, 0.2);
+      border-color: var(--mais-primary);
+      color: #86EFAC;
+    }
+
+    .report-btn {
+      color: #9CA3AF;
+    }
+
+    .review-response {
+      background: #1F2937;
+      border-left-color: var(--mais-primary);
+    }
+
+    .review-response__text {
+      color: #D1D5DB;
+    }
+
+    .review-card--featured {
+      border-color: var(--mais-primary);
+      background: linear-gradient(135deg, rgba(109, 190, 69, 0.05), rgba(42, 42, 42, 1));
+    }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .review-card,
+    .review-photo,
+    .helpful-btn,
+    .report-btn {
+      transition: none;
+    }
+
+    .review-card:hover,
+    .review-photo:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body {
+      padding: var(--spacing-md);
+    }
+
+    .demo-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .review-card {
+      padding: var(--spacing-md);
+    }
+
+    .reviewer-avatar {
+      width: 40px;
+      height: 40px;
+      font-size: var(--text-base);
+    }
+
+    .review-photos {
+      gap: var(--spacing-xs);
+    }
+
+    .review-photo {
+      width: 64px;
+      height: 64px;
+    }
+
+    .review-actions {
+      gap: var(--spacing-md);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-section">
+  <h2 class="demo-title">Review Card - Basic</h2>
+
+  <div class="demo-grid">
+    <article class="review-card" role="listitem">
+      <div class="review-header">
+        <div class="reviewer-avatar">MG</div>
+        <div class="reviewer-info">
+          <p class="reviewer-name">Maria Garcia <span class="reviewer-badge reviewer-badge--verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Compra verificada</span></p>
+          <p class="review-date">12 Feb 2026</p>
+          <p class="review-rating" aria-label="5 de 5 estrellas">★★★★★</p>
+        </div>
+      </div>
+      <h3 class="review-title">Increible telefono, merece la pena cada euro</h3>
+      <p class="review-text">Despues de usarlo durante 2 semanas, puedo decir que es el mejor smartphone que he tenido. La camara es espectacular, especialmente en condiciones de poca luz. La bateria me dura tranquilamente todo el dia con uso intensivo.</p>
+      <div class="review-photos">
+        <img class="review-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect fill='%23333' x='20' y='10' width='40' height='60' rx='4'/%3E%3C/svg%3E" alt="Foto de valoracion 1">
+        <img class="review-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect fill='%23444' x='25' y='15' width='30' height='50' rx='3'/%3E%3C/svg%3E" alt="Foto de valoracion 2">
+      </div>
+      <div class="review-actions">
+        <button class="helpful-btn" type="button" aria-pressed="false">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          Util (47)
+        </button>
+        <button class="report-btn" type="button">Reportar</button>
+      </div>
+    </article>
+
+    <article class="review-card" role="listitem">
+      <div class="review-header">
+        <div class="reviewer-avatar">JP</div>
+        <div class="reviewer-info">
+          <p class="reviewer-name">Juan Perez</p>
+          <p class="review-date">10 Feb 2026</p>
+          <p class="review-rating" aria-label="4 de 5 estrellas">★★★★☆</p>
+        </div>
+      </div>
+      <h3 class="review-title">Muy buen producto, envio rapido</h3>
+      <p class="review-text">Llego en 24 horas como prometieron. El producto esta en perfectas condiciones y funciona exactamente como se describe. Solo le doy 4 estrellas porque el manual de instrucciones podria ser mas detallado.</p>
+      <div class="review-actions">
+        <button class="helpful-btn" type="button" aria-pressed="true">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          Util (23)
+        </button>
+        <button class="report-btn" type="button">Reportar</button>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="demo-section">
+  <h2 class="demo-title">Review Card - Featured</h2>
+
+  <div class="demo-grid">
+    <article class="review-card review-card--featured" style="position: relative;" role="listitem">
+      <div class="review-header">
+        <div class="reviewer-avatar">AL</div>
+        <div class="reviewer-info">
+          <p class="reviewer-name">Ana Lopez <span class="reviewer-badge">Compra verificada</span></p>
+          <p class="review-date">08 Feb 2026</p>
+          <p class="review-rating" aria-label="5 de 5 estrellas">★★★★★</p>
+        </div>
+      </div>
+      <h3 class="review-title">Excelente calidad y servicio al cliente</h3>
+      <p class="review-text">Tuve un problema con el envio inicial, pero el equipo de atencion al cliente fue excepcional. Me enviaron un reemplazo en 24 horas sin coste adicional. El producto es de alta calidad y supero mis expectativas.</p>
+      <div class="review-response">
+        <div class="review-response__label">Respuesta del vendedor</div>
+        <p class="review-response__text">Gracias Ana por tu comentario. Lamentamos los inconvenientes con el envio inicial y nos alegra que todo se resolviera satisfactoriamente. ¡Es un placer servirte!</p>
+      </div>
+      <div class="review-actions">
+        <button class="helpful-btn" type="button" aria-pressed="false">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          Util (156)
+        </button>
+        <button class="report-btn" type="button">Reportar</button>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="demo-section">
+  <h2 class="demo-title">Review Card - Compact</h2>
+
+  <div class="demo-grid">
+    <article class="review-card review-card--compact" role="listitem">
+      <div class="review-header">
+        <div class="reviewer-avatar">CR</div>
+        <div class="reviewer-info">
+          <p class="reviewer-name">Carlos Ruiz</p>
+          <p class="review-date">05 Feb 2026</p>
+          <p class="review-rating" aria-label="3 de 5 estrellas">★★★☆☆</p>
+        </div>
+      </div>
+      <h3 class="review-title">Correcto para el precio</h3>
+      <p class="review-text">El producto cumple su funcion pero la calidad de los materiales es aceptable. Para el precio pagado, es razonable.</p>
+      <div class="review-actions">
+        <button class="helpful-btn" type="button" aria-pressed="false">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          Util (8)
+        </button>
+        <button class="report-btn" type="button">Reportar</button>
+      </div>
+    </article>
+
+    <article class="review-card review-card--compact" role="listitem">
+      <div class="review-header">
+        <div class="reviewer-avatar">LM</div>
+        <div class="reviewer-info">
+          <p class="reviewer-name">Laura Martinez</p>
+          <p class="review-date">02 Feb 2026</p>
+          <p class="review-rating" aria-label="5 de 5 estrellas">★★★★★</p>
+        </div>
+      </div>
+      <h3 class="review-title">Perfecto, lo que buscaba</h3>
+      <p class="review-text">Exactamente como lo describieron. El envio fue rapido y el producto impecable.</p>
+      <div class="review-actions">
+        <button class="helpful-btn" type="button" aria-pressed="false">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          Util (12)
+        </button>
+        <button class="report-btn" type="button">Reportar</button>
+      </div>
+    </article>
+  </div>
+</div>
+
+<p class="sr-only" role="status">Review cards cargados con 6 valoraciones de clientes</p>
+
+</body>
+</html>

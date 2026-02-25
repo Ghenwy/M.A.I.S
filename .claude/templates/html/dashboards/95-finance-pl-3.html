@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard Financiero P&L - Waterfall, analisis de varianza y presupuesto">
+    <title>Finance P&L | MAIS+ Product UI</title>
+    <!--
+    =====================================================
+    M5: FINANCE P&L DASHBOARD
+    =====================================================
+    Domain: product_ui
+    Mode: light (default)
+    Pattern: Waterfall, variance analysis, budget tracking
+
+    Sections:
+    1. Header + Navigation
+    2. P&L Summary Cards (Hero)
+    3. Waterfall Chart
+    4. Variance Table
+    5. Budget vs Actual
+    6. CTA Actions
+    7. Footer
+
+    Signature Component: SVG Waterfall Chart
+    States: Empty, Loading, Error
+    =====================================================
+    -->
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-sky: #87CEEB;
+            --mais-green: #32CD32;
+            --mais-lime: #7FFF00;
+            --mais-ink: #333333;
+            --mais-white: #FFFFFF;
+
+            --color-bg: var(--mais-white);
+            --color-bg-elevated: #F7FBFF;
+            --color-bg-soft: #E6F3FA;
+            --color-fg: var(--mais-ink);
+            --color-fg-soft: #666666;
+            --color-fg-muted: #999999;
+            --color-primary: var(--mais-blue);
+            --color-success: var(--mais-green);
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-border: #E0E6ED;
+
+            --font-display: 'Clash Display', system-ui, sans-serif;
+            --font-body: 'DM Sans', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+
+            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; }
+        }
+
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-fg); line-height: 1.6; }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mais-navy); color: var(--mais-white); padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+
+        h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+        h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+        p { color: var(--color-fg-soft); }
+
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--mais-navy); color: var(--mais-white); padding: var(--space-lg); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .main { padding: var(--space-xl); background: var(--color-bg-elevated); }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        .sidebar-logo { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-2xl); }
+        .sidebar-logo-icon { width: 40px; height: 40px; background: var(--mais-blue); border-radius: var(--radius-md); }
+        .sidebar-logo-text { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+
+        .nav-section { margin-bottom: var(--space-xl); }
+        .nav-section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mais-sky); margin-bottom: var(--space-sm); }
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: var(--space-xs); }
+        .nav-link { display: flex; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); color: var(--mais-sky); transition: 0.15s ease; }
+        .nav-link:hover, .nav-link[aria-current="page"] { background: rgba(30,144,255,0.15); color: var(--mais-white); }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+        .header-title h1 { margin-bottom: var(--space-xs); }
+        .header-actions { display: flex; gap: var(--space-md); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-weight: 600; font-size: 0.875rem; cursor: pointer; border: 2px solid transparent; }
+        .btn-primary { background: var(--mais-blue); color: var(--mais-white); }
+        .btn-secondary { background: var(--mais-white); color: var(--color-fg); border-color: var(--color-border); }
+        .btn-sm { padding: var(--space-xs) var(--space-sm); font-size: 0.75rem; }
+
+        /* P&L Summary */
+        .pl-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+        .pl-card { background: var(--mais-white); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--color-border); }
+        .pl-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm); }
+        .pl-value { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; }
+        .pl-value.positive { color: var(--color-success); }
+        .pl-value.negative { color: var(--color-danger); }
+        .pl-label { font-size: 0.875rem; color: var(--color-fg-soft); }
+        .pl-delta { font-size: 0.75rem; font-weight: 600; }
+        .pl-delta.positive { color: var(--color-success); }
+        .pl-delta.negative { color: var(--color-danger); }
+
+        /* Waterfall Chart */
+        .waterfall-section { background: var(--mais-white); border-radius: var(--radius-lg); padding: var(--space-xl); border: 1px solid var(--color-border); margin-bottom: var(--space-2xl); }
+        .waterfall-header { margin-bottom: var(--space-xl); }
+        .waterfall-svg { width: 100%; height: 300px; }
+        .waterfall-bar { transition: opacity 0.2s; }
+        .waterfall-bar:hover { opacity: 0.8; }
+        .waterfall-label { font-family: var(--font-body); font-size: 11px; fill: var(--color-fg-soft); }
+        .waterfall-value { font-family: var(--font-mono); font-size: 10px; fill: var(--color-fg); font-weight: 600; }
+
+        /* Variance Table */
+        .variance-section { background: var(--mais-white); border-radius: var(--radius-lg); border: 1px solid var(--color-border); overflow: hidden; margin-bottom: var(--space-2xl); }
+        .variance-header { display: flex; justify-content: space-between; align-items: center; padding: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: var(--space-md) var(--space-lg); text-align: right; border-bottom: 1px solid var(--color-border); }
+        th { background: var(--color-bg-soft); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; color: var(--color-fg-soft); }
+        th:first-child, td:first-child { text-align: left; }
+        tr:hover { background: var(--color-bg-elevated); }
+        .variance-positive { color: var(--color-success); font-weight: 600; }
+        .variance-negative { color: var(--color-danger); font-weight: 600; }
+        .budget-bar { height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden; min-width: 100px; display: inline-block; vertical-align: middle; }
+        .budget-fill { height: 100%; border-radius: 4px; }
+        .budget-fill.on-track { background: var(--mais-green); }
+        .budget-fill.at-risk { background: var(--color-warning); }
+        .budget-fill.over { background: var(--color-danger); }
+
+        /* Budget vs Actual */
+        .budget-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-xl); margin-bottom: var(--space-2xl); }
+        .budget-card { background: var(--mais-white); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--color-border); }
+        .budget-item { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) 0; border-bottom: 1px solid var(--color-border); }
+        .budget-item:last-child { border-bottom: none; }
+        .budget-item-name { font-weight: 500; }
+        .budget-item-values { text-align: right; }
+        .budget-actual { font-weight: 700; color: var(--mais-navy); }
+        .budget-planned { font-size: 0.75rem; color: var(--color-fg-muted); }
+
+        /* CTA */
+        .cta-section { background: linear-gradient(135deg, var(--mais-navy) 0%, #15155C 100%); border-radius: var(--radius-xl); padding: var(--space-2xl); color: var(--mais-white); text-align: center; margin-bottom: var(--space-2xl); }
+        .cta-section h2 { color: var(--mais-white); margin-bottom: var(--space-md); }
+        .cta-section p { color: var(--mais-sky); margin-bottom: var(--space-lg); }
+        .btn-cta { background: var(--mais-blue); color: var(--mais-white); padding: var(--space-md) var(--space-xl); }
+
+        /* States */
+        .state-loading { display: flex; flex-direction: column; align-items: center; padding: var(--space-2xl); }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--color-border); border-top-color: var(--mais-blue); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 1024px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } .pl-summary { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .pl-summary { grid-template-columns: 1fr; } .budget-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" aria-hidden="true"></div>
+                <span class="sidebar-logo-text">MAIS+</span>
+            </div>
+            <nav class="nav-section">
+                <h2 class="nav-section-title">Finanzas</h2>
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#" class="nav-link" aria-current="page">P&L</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Balance</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Cash Flow</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Presupuesto</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main id="main" class="main">
+            <div class="container">
+                <header class="header">
+                    <div class="header-title">
+                        <h1>Estado de Perdidas y Ganancias</h1>
+                        <p>Ejercicio Fiscal 2026 - Periodo Q1</p>
+                    </div>
+                    <div class="header-actions">
+                        <select class="btn btn-secondary btn-sm" aria-label="Periodo">
+                            <option>Enero 2026</option>
+                            <option selected>Q1 2026</option>
+                            <option>YTD 2026</option>
+                        </select>
+                        <button class="btn btn-secondary" type="button">Exportar</button>
+                        <button class="btn btn-primary" type="button">Nuevo Reporte</button>
+                    </div>
+                </header>
+
+                <!-- P&L Summary -->
+                <section class="pl-summary" aria-label="Resumen P&L">
+                    <article class="pl-card">
+                        <div class="pl-card-header">
+                            <div class="pl-label">Ingresos Totales</div>
+                            <span class="pl-delta positive">+12.3%</span>
+                        </div>
+                        <div class="pl-value positive">2,450,000 EUR</div>
+                    </article>
+                    <article class="pl-card">
+                        <div class="pl-card-header">
+                            <div class="pl-label">Costos Operativos</div>
+                            <span class="pl-delta negative">+5.2%</span>
+                        </div>
+                        <div class="pl-value negative">1,680,000 EUR</div>
+                    </article>
+                    <article class="pl-card">
+                        <div class="pl-card-header">
+                            <div class="pl-label">EBITDA</div>
+                            <span class="pl-delta positive">+18.7%</span>
+                        </div>
+                        <div class="pl-value positive">770,000 EUR</div>
+                    </article>
+                    <article class="pl-card">
+                        <div class="pl-card-header">
+                            <div class="pl-label">Beneficio Neto</div>
+                            <span class="pl-delta positive">+22.1%</span>
+                        </div>
+                        <div class="pl-value positive">523,600 EUR</div>
+                    </article>
+                </section>
+
+                <!-- Waterfall Chart -->
+                <section class="waterfall-section" aria-labelledby="waterfall-title">
+                    <div class="waterfall-header">
+                        <h2 id="waterfall-title">Waterfall: De Ingresos a Beneficio Neto</h2>
+                        <p>Desglose de la transformacion de ingresos a resultado final</p>
+                    </div>
+                    <svg class="waterfall-svg" role="img" aria-labelledby="wf-title wf-desc">
+                        <title id="wf-title">Grafico Waterfall - Ingresos a Beneficio Neto</title>
+                        <desc id="wf-desc">Ingresos 2.45M, Costos Personal -680K, Costos Operacion -520K, Marketing -280K, G&A -200K, EBITDA 770K, Impuestos -246K, Beneficio Neto 524K</desc>
+                        <!-- Base line -->
+                        <line x1="50" y1="250" x2="750" y2="250" stroke="var(--color-border)" stroke-width="1"/>
+                        <!-- Grid lines -->
+                        <line x1="50" y1="50" x2="750" y2="50" stroke="var(--color-border)" stroke-dasharray="4" opacity="0.5"/>
+                        <line x1="50" y1="100" x2="750" y2="100" stroke="var(--color-border)" stroke-dasharray="4" opacity="0.5"/>
+                        <line x1="50" y1="150" x2="750" y2="150" stroke="var(--color-border)" stroke-dasharray="4" opacity="0.5"/>
+                        <line x1="50" y1="200" x2="750" y2="200" stroke="var(--color-border)" stroke-dasharray="4" opacity="0.5"/>
+                        <!-- Y-axis labels -->
+                        <text x="40" y="255" text-anchor="end" class="waterfall-label">0</text>
+                        <text x="40" y="205" text-anchor="end" class="waterfall-label">500K</text>
+                        <text x="40" y="155" text-anchor="end" class="waterfall-label">1M</text>
+                        <text x="40" y="105" text-anchor="end" class="waterfall-label">1.5M</text>
+                        <text x="40" y="55" text-anchor="end" class="waterfall-label">2M</text>
+                        <!-- Revenue (positive, starts at 0) -->
+                        <rect class="waterfall-bar" x="80" y="10" width="60" height="240" fill="var(--mais-green)" rx="4"/>
+                        <text x="110" y="270" text-anchor="middle" class="waterfall-label">Ingresos</text>
+                        <text x="110" y="8" text-anchor="middle" class="waterfall-value">2.45M</text>
+                        <!-- Personnel (negative, from revenue top) -->
+                        <rect class="waterfall-bar" x="160" y="76" width="60" height="174" fill="var(--color-danger)" rx="4"/>
+                        <text x="190" y="270" text-anchor="middle" class="waterfall-label">Personal</text>
+                        <text x="190" y="70" text-anchor="middle" class="waterfall-value">-680K</text>
+                        <!-- Operations (negative) -->
+                        <rect class="waterfall-bar" x="240" y="124" width="60" height="126" fill="var(--color-danger)" rx="4"/>
+                        <text x="270" y="270" text-anchor="middle" class="waterfall-label">Operacion</text>
+                        <text x="270" y="118" text-anchor="middle" class="waterfall-value">-520K</text>
+                        <!-- Marketing (negative) -->
+                        <rect class="waterfall-bar" x="320" y="164" width="60" height="86" fill="var(--color-warning)" rx="4"/>
+                        <text x="350" y="270" text-anchor="middle" class="waterfall-label">Marketing</text>
+                        <text x="350" y="158" text-anchor="middle" class="waterfall-value">-280K</text>
+                        <!-- G&A (negative) -->
+                        <rect class="waterfall-bar" x="400" y="188" width="60" height="62" fill="var(--color-warning)" rx="4"/>
+                        <text x="430" y="270" text-anchor="middle" class="waterfall-label">G&A</text>
+                        <text x="430" y="182" text-anchor="middle" class="waterfall-value">-200K</text>
+                        <!-- EBITDA (subtotal) -->
+                        <rect class="waterfall-bar" x="480" y="74" width="60" height="176" fill="var(--mais-blue)" rx="4"/>
+                        <text x="510" y="270" text-anchor="middle" class="waterfall-label">EBITDA</text>
+                        <text x="510" y="68" text-anchor="middle" class="waterfall-value">770K</text>
+                        <!-- Taxes (negative) -->
+                        <rect class="waterfall-bar" x="560" y="130" width="60" height="120" fill="var(--color-danger)" rx="4"/>
+                        <text x="590" y="270" text-anchor="middle" class="waterfall-label">Impuestos</text>
+                        <text x="590" y="124" text-anchor="middle" class="waterfall-value">-246K</text>
+                        <!-- Net Profit (final) -->
+                        <rect class="waterfall-bar" x="640" y="98" width="60" height="152" fill="var(--mais-green)" rx="4"/>
+                        <text x="670" y="270" text-anchor="middle" class="waterfall-label">Neto</text>
+                        <text x="670" y="92" text-anchor="middle" class="waterfall-value">524K</text>
+                    </svg>
+                </section>
+
+                <!-- Variance Table -->
+                <section class="variance-section" aria-labelledby="variance-title">
+                    <div class="variance-header">
+                        <div>
+                            <h2 id="variance-title">Analisis de Varianza vs Presupuesto</h2>
+                            <p>Comparacion real vs planificado por categoria</p>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Categoria</th>
+                                <th scope="col">Presupuesto</th>
+                                <th scope="col">Real</th>
+                                <th scope="col">Varianza</th>
+                                <th scope="col">% Var</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Ingresos Producto</td>
+                                <td>1,800,000 EUR</td>
+                                <td>1,950,000 EUR</td>
+                                <td class="variance-positive">+150,000 EUR</td>
+                                <td class="variance-positive">+8.3%</td>
+                                <td><div class="budget-bar"><div class="budget-fill on-track" style="width: 108%;"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Ingresos Servicios</td>
+                                <td>500,000 EUR</td>
+                                <td>500,000 EUR</td>
+                                <td>0 EUR</td>
+                                <td>0%</td>
+                                <td><div class="budget-bar"><div class="budget-fill on-track" style="width: 100%;"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Costos Personal</td>
+                                <td>650,000 EUR</td>
+                                <td>680,000 EUR</td>
+                                <td class="variance-negative">-30,000 EUR</td>
+                                <td class="variance-negative">-4.6%</td>
+                                <td><div class="budget-bar"><div class="budget-fill at-risk" style="width: 105%;"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Costos Marketing</td>
+                                <td>250,000 EUR</td>
+                                <td>280,000 EUR</td>
+                                <td class="variance-negative">-30,000 EUR</td>
+                                <td class="variance-negative">-12%</td>
+                                <td><div class="budget-bar"><div class="budget-fill over" style="width: 112%;"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Gastos Generales</td>
+                                <td>180,000 EUR</td>
+                                <td>200,000 EUR</td>
+                                <td class="variance-negative">-20,000 EUR</td>
+                                <td class="variance-negative">-11.1%</td>
+                                <td><div class="budget-bar"><div class="budget-fill at-risk" style="width: 111%;"></div></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Budget vs Actual -->
+                <section class="budget-grid" aria-label="Presupuesto vs Real">
+                    <article class="budget-card">
+                        <h3 style="margin-bottom: var(--space-lg);">Desglose de Ingresos</h3>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Licencias SaaS</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">1,200,000 EUR</div>
+                                <div class="budget-planned">Plan: 1,100,000 EUR</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Servicios Profesionales</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">650,000 EUR</div>
+                                <div class="budget-planned">Plan: 600,000 EUR</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Soporte y Mantenimiento</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">450,000 EUR</div>
+                                <div class="budget-planned">Plan: 400,000 EUR</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Otros Ingresos</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">150,000 EUR</div>
+                                <div class="budget-planned">Plan: 200,000 EUR</div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="budget-card">
+                        <h3 style="margin-bottom: var(--space-lg);">Desglose de Costos</h3>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Personal Tecnico</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">520,000 EUR</div>
+                                <div class="budget-planned">Plan: 500,000 EUR</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Personal Administrativo</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">160,000 EUR</div>
+                                <div class="budget-planned">Plan: 150,000 EUR</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Infraestructura</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">380,000 EUR</div>
+                                <div class="budget-planned">Plan: 350,000 EUR</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-name">Marketing y Ventas</div>
+                            <div class="budget-item-values">
+                                <div class="budget-actual">280,000 EUR</div>
+                                <div class="budget-planned">Plan: 250,000 EUR</div>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- CTA -->
+                <section class="cta-section" aria-labelledby="cta-title">
+                    <h2 id="cta-title">Automatice sus reportes financieros</h2>
+                    <p>Configure la generacion automatica de reportes P&L mensuales y envio a stakeholders</p>
+                    <div style="display: flex; gap: var(--space-md); justify-content: center;">
+                        <button class="btn btn-cta" type="button">Programar Reportes</button>
+                        <button class="btn btn-secondary" type="button" style="border-color: var(--mais-sky); color: var(--mais-sky);">Ver Plantillas</button>
+                    </div>
+                </section>
+
+                <footer style="text-align: center; color: var(--color-fg-muted); padding: var(--space-xl) 0;">
+                    MAIS+ Finance P&L v1.0 | Ultima actualizacion: 17 Feb 2026
+                </footer>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

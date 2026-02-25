@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "deprecations": [
+    {
+      "path": ".claude/core/scripts/quality/snippet-quality-scorer.js",
+      "owner": "mais_quality_assurance",
+      "status": "active_deprecation",
+      "alias_shim": true,
+      "replacement_path": ".claude/core/scripts/snippets/snippet-quality-scorer.js",
+      "introduced_at": "2026-02-24T00:00:00Z",
+      "remove_after": "2026-04-25T00:00:00Z",
+      "changelog_ref": ".claude/CHANGELOG.md",
+      "backward_compatibility_test": ".claude/core/test/structure/structure-validator.test.js"
+    }
+  ]
+}

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M10 - Project/Delivery Dashboard | TechCorp S.L.</title>
+    <style>
+        :root {
+            --color-primary: #1E90FF; --color-primary-hover: #1677CC;
+            --color-success: #32CD32; --color-warning: #F59E0B; --color-danger: #EF4444;
+            --color-bg: #F7FBFF; --color-card: #FFFFFF; --color-text: #333333;
+            --color-text-muted: #6B7280; --color-border: #E5E7EB;
+            --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-green: #32CD32;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--color-bg); color: var(--color-text); }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mais-navy); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--mais-navy); color: white; padding: var(--space-lg); }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2xl); color: var(--mais-cyan); }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: block; padding: var(--space-sm) var(--space-md); color: rgba(255,255,255,0.7); text-decoration: none; border-radius: var(--radius-md); }
+        .sidebar-nav a:hover, .sidebar-nav a:focus { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a[aria-current="page"] { background: var(--mais-blue); color: white; }
+        .main { padding: var(--space-xl); overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .header-title h1 { font-size: 1.75rem; color: var(--mais-navy); }
+        .btn { display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; }
+        .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-secondary { background: white; color: var(--color-text); border: 1px solid var(--color-border); }
+        .card { background: var(--color-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); margin-bottom: var(--space-lg); }
+        .card-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-border); font-weight: 600; }
+        .card-body { padding: var(--space-lg); }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted); }
+        .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--mais-navy); margin: var(--space-xs) 0; }
+        .badge { font-size: 0.625rem; padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 600; }
+        .badge-success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+        .filters { display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap; }
+        .filter-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+        .label { font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted); }
+        .select { padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+
+        /* Burndown Chart Placeholder - Signature Component */
+        .burndown-chart { position: relative; height: 250px; background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-md); }
+        .burndown-grid { position: absolute; inset: var(--space-md); display: grid; grid-template-columns: repeat(14, 1fr); grid-template-rows: repeat(5, 1fr); }
+        .burndown-ideal { position: absolute; top: var(--space-md); left: var(--space-md); right: var(--space-md); bottom: var(--space-md); }
+        .burndown-ideal svg { width: 100%; height: 100%; }
+        .burndown-actual { position: absolute; top: var(--space-md); left: var(--space-md); right: var(--space-md); bottom: var(--space-md); }
+        .burndown-axis { position: absolute; font-size: 0.625rem; color: var(--color-text-muted); }
+        .burndown-axis.y { left: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
+        .burndown-axis.x { bottom: 0; right: 0; }
+        .burndown-legend { position: absolute; top: var(--space-md); right: var(--space-md); display: flex; gap: var(--space-md); font-size: 0.75rem; }
+        .legend-item { display: flex; align-items: center; gap: var(--space-xs); }
+        .legend-line { width: 20px; height: 2px; }
+        .legend-ideal { background: var(--color-border); }
+        .legend-actual { background: var(--mais-blue); }
+        .legend-scope { background: var(--color-danger); stroke-dasharray: 4; }
+
+        /* Project Cards */
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg); }
+        .project-card { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-lg); border-left: 4px solid; }
+        .project-card.on-track { border-color: var(--color-success); }
+        .project-card.at-risk { border-color: var(--color-warning); }
+        .project-card.critical { border-color: var(--color-danger); }
+        .project-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-md); }
+        .project-name { font-weight: 600; font-size: 1rem; }
+        .project-status { font-size: 0.75rem; }
+        .project-progress { margin-bottom: var(--space-sm); }
+        .progress-bar { height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--mais-blue); border-radius: 4px; transition: width 0.3s; }
+        .project-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); }
+        .project-team { display: flex; margin-top: var(--space-sm); }
+        .team-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--mais-blue); border: 2px solid white; margin-left: -8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.625rem; }
+        .team-avatar:first-child { margin-left: 0; }
+
+        /* Sprint Board */
+        .sprint-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); min-height: 200px; }
+        .sprint-column { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-md); }
+        .column-header { font-weight: 600; font-size: 0.875rem; margin-bottom: var(--space-sm); display: flex; justify-content: space-between; }
+        .column-count { background: var(--mais-navy); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
+        .sprint-items { display: flex; flex-direction: column; gap: var(--space-sm); }
+        .sprint-item { background: white; border-radius: var(--radius-sm); padding: var(--space-sm); font-size: 0.75rem; cursor: pointer; }
+        .sprint-item:hover { box-shadow: var(--shadow-sm); }
+        .sprint-item-id { color: var(--color-text-muted); font-size: 0.625rem; }
+        .sprint-item-title { font-weight: 500; margin: 2px 0; }
+        .sprint-item-points { display: inline-block; background: var(--color-bg); padding: 2px 6px; border-radius: var(--radius-sm); font-size: 0.625rem; }
+
+        .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .table th, .table td { padding: var(--space-md); text-align: left; border-bottom: 1px solid var(--color-border); }
+        .table th { background: var(--color-bg); font-weight: 600; color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: var(--space-2xl); color: var(--color-text-muted); }
+
+        /* Error State */
+        .error-state { background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-lg); padding: var(--space-xl); text-align: center; }
+        .error-state h3 { color: var(--color-danger); margin-bottom: var(--space-sm); }
+
+        @media (max-width: 1200px) { .sprint-columns { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } .sprint-columns { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-logo">TechCorp</div>
+            <nav><ul class="sidebar-nav">
+                <li><a href="#">Dashboard Ejecutivo</a></li>
+                <li><a href="#">Operaciones</a></li>
+                <li><a href="#">Soporte</a></li>
+                <li><a href="#">RRHH</a></li>
+                <li><a href="#" aria-current="page">Proyectos</a></li>
+            </ul></nav>
+        </aside>
+        <main id="main-content" class="main">
+            <header class="header">
+                <div class="header-title">
+                    <h1>Project / Delivery Dashboard</h1>
+                    <p>Projects status, sprints, delivery metrics - Q1 2024</p>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" type="button">Gantt</button>
+                    <button class="btn btn-primary" type="button">Nuevo Proyecto</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <section class="filters" aria-label="Filtros">
+                <div class="filter-group">
+                    <label class="label" for="status-filter">Estado</label>
+                    <select class="select" id="status-filter">
+                        <option value="all">Todos</option>
+                        <option value="active">Activos</option>
+                        <option value="completed">Completados</option>
+                        <option value="on-hold">En pausa</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="team-filter">Equipo</label>
+                    <select class="select" id="team-filter">
+                        <option value="all">Todos</option>
+                        <option value="alpha">Alpha Team</option>
+                        <option value="beta">Beta Team</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- KPIs -->
+            <section class="kpi-grid" aria-label="KPIs de proyectos">
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Proyectos Activos</div>
+                    <div class="kpi-value">12</div>
+                    <span class="badge badge-warning">3 en riesgo</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Sprint Actual</div>
+                    <div class="kpi-value">Sprint 7</div>
+                    <span class="badge badge-success">Dia 5/10</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Velocidad Prom.</div>
+                    <div class="kpi-value">42 pts</div>
+                    <span class="badge badge-success">+5 vs media</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Story Points Rest.</div>
+                    <div class="kpi-value">156</div>
+                    <span class="badge badge-warning">+12 scope</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">On-Time Delivery</div>
+                    <div class="kpi-value">87%</div>
+                    <span class="badge badge-success">+3% vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Bugs Abiertos</div>
+                    <div class="kpi-value">18</div>
+                    <span class="badge badge-danger">5 criticos</span>
+                </div></article>
+            </section>
+
+            <!-- Burndown Chart - Signature Component -->
+            <section class="card" aria-labelledby="burndown-title">
+                <div class="card-header" id="burndown-title">Sprint Burndown - Sprint 7</div>
+                <div class="card-body">
+                    <div class="burndown-chart" role="img" aria-label="Grafico burndown Sprint 7: Linea ideal desde 60 puntos hasta 0, linea actual mostrando progreso, linea de scope con incremento de 12 puntos">
+                        <div class="burndown-legend">
+                            <div class="legend-item"><span class="legend-line legend-ideal"></span> Ideal</div>
+                            <div class="legend-item"><span class="legend-line legend-actual"></span> Actual</div>
+                            <div class="legend-item"><span class="legend-line legend-scope"></span> Scope</div>
+                        </div>
+                        <div class="burndown-ideal">
+                            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <line x1="0" y1="0" x2="100" y2="100" stroke="#E5E7EB" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                        <div class="burndown-actual">
+                            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <polyline points="0,0 15,18 30,22 45,35 60,42 75,55" stroke="#1E90FF" stroke-width="3" fill="none"/>
+                                <circle cx="75" cy="55" r="4" fill="#1E90FF"/>
+                            </svg>
+                        </div>
+                        <span class="burndown-axis y">Story Points</span>
+                        <span class="burndown-axis x">Dias</span>
+                    </div>
+                    <table class="sr-only">
+                        <caption>Datos del burndown chart Sprint 7</caption>
+                        <thead><tr><th>Dia</th><th>Ideal</th><th>Actual</th></tr></thead>
+                        <tbody>
+                            <tr><td>Dia 1</td><td>54</td><td>54</td></tr>
+                            <tr><td>Dia 2</td><td>48</td><td>44</td></tr>
+                            <tr><td>Dia 3</td><td>42</td><td>43</td></tr>
+                            <tr><td>Dia 4</td><td>36</td><td>36</td></tr>
+                            <tr><td>Dia 5</td><td>30</td><td>32</td></tr>
+                            <tr><td>Dia 6 (actual)</td><td>24</td><td>26</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Project Cards -->
+            <section class="card" aria-labelledby="projects-title">
+                <div class="card-header" id="projects-title">Estado de Proyectos</div>
+                <div class="card-body">
+                    <div class="projects-grid">
+                        <div class="project-card on-track" tabindex="0">
+                            <div class="project-header">
+                                <div class="project-name">E-commerce Platform v2</div>
+                                <span class="badge badge-success">On Track</span>
+                            </div>
+                            <div class="project-progress">
+                                <div class="progress-bar"><div class="progress-fill" style="width: 72%;"></div></div>
+                            </div>
+                            <div class="project-meta">
+                                <span>72% completado</span>
+                                <span>Deadline: 15 Mar</span>
+                            </div>
+                            <div class="project-team">
+                                <div class="team-avatar">AG</div>
+                                <div class="team-avatar">CL</div>
+                                <div class="team-avatar">MR</div>
+                                <div class="team-avatar">+2</div>
+                            </div>
+                        </div>
+                        <div class="project-card at-risk" tabindex="0">
+                            <div class="project-header">
+                                <div class="project-name">Mobile App Redesign</div>
+                                <span class="badge badge-warning">At Risk</span>
+                            </div>
+                            <div class="project-progress">
+                                <div class="progress-bar"><div class="progress-fill" style="width: 45%; background: var(--color-warning);"></div></div>
+                            </div>
+                            <div class="project-meta">
+                                <span>45% completado</span>
+                                <span>Deadline: 28 Feb</span>
+                            </div>
+                            <div class="project-team">
+                                <div class="team-avatar">PD</div>
+                                <div class="team-avatar">LS</div>
+                            </div>
+                        </div>
+                        <div class="project-card critical" tabindex="0">
+                            <div class="project-header">
+                                <div class="project-name">API Integration</div>
+                                <span class="badge badge-danger">Critical</span>
+                            </div>
+                            <div class="project-progress">
+                                <div class="progress-bar"><div class="progress-fill" style="width: 30%; background: var(--color-danger);"></div></div>
+                            </div>
+                            <div class="project-meta">
+                                <span>30% completado</span>
+                                <span>OVERDUE: 10 Feb</span>
+                            </div>
+                            <div class="project-team">
+                                <div class="team-avatar">JS</div>
+                                <div class="team-avatar">EL</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sprint Board -->
+            <section class="card" aria-labelledby="sprint-title">
+                <div class="card-header" id="sprint-title">Sprint 7 Board</div>
+                <div class="card-body">
+                    <div class="sprint-columns" role="list" aria-label="Tablero Sprint 7">
+                        <div class="sprint-column" role="listitem" aria-label="Backlog">
+                            <div class="column-header">Backlog <span class="column-count">8</span></div>
+                            <div class="sprint-items">
+                                <div class="sprint-item" tabindex="0"><div class="sprint-item-id">PROJ-145</div><div class="sprint-item-title">User profile redesign</div><span class="sprint-item-points">5 pts</span></div>
+                                <div class="sprint-item" tabindex="0"><div class="sprint-item-id">PROJ-146</div><div class="sprint-item-title">Search optimization</div><span class="sprint-item-points">8 pts</span></div>
+                            </div>
+                        </div>
+                        <div class="sprint-column" role="listitem" aria-label="In Progress">
+                            <div class="column-header">In Progress <span class="column-count">5</span></div>
+                            <div class="sprint-items">
+                                <div class="sprint-item" tabindex="0"><div class="sprint-item-id">PROJ-140</div><div class="sprint-item-title">Checkout flow</div><span class="sprint-item-points">13 pts</span></div>
+                                <div class="sprint-item" tabindex="0"><div class="sprint-item-id">PROJ-142</div><div class="sprint-item-title">API endpoints</div><span class="sprint-item-points">8 pts</span></div>
+                            </div>
+                        </div>
+                        <div class="sprint-column" role="listitem" aria-label="Review">
+                            <div class="column-header">Review <span class="column-count">3</span></div>
+                            <div class="sprint-items">
+                                <div class="sprint-item" tabindex="0"><div class="sprint-item-id">PROJ-138</div><div class="sprint-item-title">Payment gateway</div><span class="sprint-item-points">5 pts</span></div>
+                            </div>
+                        </div>
+                        <div class="sprint-column" role="listitem" aria-label="Done">
+                            <div class="column-header">Done <span class="column-count">12</span></div>
+                            <div class="sprint-items">
+                                <div class="sprint-item" tabindex="0" style="opacity: 0.7;"><div class="sprint-item-id">PROJ-135</div><div class="sprint-item-title">Auth module</div><span class="sprint-item-points">8 pts</span></div>
+                                <div class="sprint-item" tabindex="0" style="opacity: 0.7;"><div class="sprint-item-id">PROJ-136</div><div class="sprint-item-title">Dashboard widgets</div><span class="sprint-item-points">5 pts</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Delivery Metrics Table -->
+            <section class="card" aria-labelledby="delivery-title">
+                <div class="card-header" id="delivery-title">Metricas de Delivery</div>
+                <div class="card-body">
+                    <table class="table" role="grid">
+                        <thead>
+                            <tr>
+                                <th scope="col">Metrica</th>
+                                <th scope="col">Q1 2024</th>
+                                <th scope="col">Q4 2023</th>
+                                <th scope="col">Tendencia</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Cycle Time (dias)</td><td>4.2</td><td>5.1</td><td><span class="badge badge-success">-17%</span></td></tr>
+                            <tr><td>Lead Time (dias)</td><td>8.5</td><td>10.2</td><td><span class="badge badge-success">-17%</span></td></tr>
+                            <tr><td>Deployment Freq.</td><td>2.5/dia</td><td>1.8/dia</td><td><span class="badge badge-success">+39%</span></td></tr>
+                            <tr><td>Change Failure Rate</td><td>12%</td><td>18%</td><td><span class="badge badge-success">-33%</span></td></tr>
+                            <tr><td>MTTR (horas)</td><td>1.2</td><td>2.5</td><td><span class="badge badge-success">-52%</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Error State (hidden) -->
+            <div class="error-state" id="error-state" hidden>
+                <h3>Error al cargar datos del sprint</h3>
+                <p>No se pudo obtener la informacion del sprint actual.</p>
+                <button class="btn btn-primary" type="button" style="margin-top: var(--space-md);">Reintentar</button>
+            </div>
+
+            <!-- Empty State (hidden) -->
+            <div class="empty-state" id="empty-state" hidden>
+                <p>No hay proyectos activos en este momento.</p>
+                <button class="btn btn-primary" type="button" style="margin-top: var(--space-md);">Crear Proyecto</button>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.querySelectorAll('.sprint-item').forEach(item => {
+            item.addEventListener('click', function() {
+                alert('Detalle de tarea: ' + this.querySelector('.sprint-item-id').textContent);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foro de Discusion - Comunidad MAIS+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo" aria-label="Inicio - Comunidad MAIS+">
+                    <span class="logo-text">MAIS+ Comunidad</span>
+                </a>
+                <nav class="nav" role="navigation" aria-label="Navegacion principal">
+                    <ul class="nav-list">
+                        <li><a href="#" class="nav-link active">Foros</a></li>
+                        <li><a href="#" class="nav-link">Preguntas</a></li>
+                        <li><a href="#" class="nav-link">Miembros</a></li>
+                        <li><a href="#" class="nav-link">Actividad</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <button class="btn btn-primary" aria-label="Crear nuevo tema">Nuevo Tema</button>
+                    <div class="user-menu" role="menu" aria-label="Menu de usuario">
+                        <img src="https://ui-avatars.com/api/?name=Ana+Garcia&background=6DBE45&color=fff" alt="Avatar de Ana Garcia" class="avatar">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="main" role="main">
+        <div class="container">
+            <!-- Breadcrumbs -->
+            <nav class="breadcrumbs" aria-label="Migas de pan">
+                <ol class="breadcrumb-list">
+                    <li><a href="#">Inicio</a></li>
+                    <li><a href="#">Foros</a></li>
+                    <li aria-current="page">Desarrollo Backend</li>
+                </ol>
+            </nav>
+
+            <div class="layout">
+                <!-- Sidebar -->
+                <aside class="sidebar" role="complementary">
+                    <div class="sidebar-section">
+                        <h2 class="sidebar-title">Categorias</h2>
+                        <ul class="category-list">
+                            <li><a href="#" class="category-link active">Desarrollo Backend</a></li>
+                            <li><a href="#" class="category-link">Frontend y UI</a></li>
+                            <li><a href="#" class="category-link">DevOps y Cloud</a></li>
+                            <li><a href="#" class="category-link">Arquitectura</a></li>
+                            <li><a href="#" class="category-link">General</a></li>
+                        </ul>
+                    </div>
+                    <div class="sidebar-section">
+                        <h2 class="sidebar-title">Estadisticas</h2>
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <span class="stat-value">1,247</span>
+                                <span class="stat-label">Temas</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">8,432</span>
+                                <span class="stat-label">Respuestas</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">342</span>
+                                <span class="stat-label">Miembros</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Thread List -->
+                <section class="content" aria-labelledby="threads-heading">
+                    <div class="content-header">
+                        <h1 id="threads-heading" class="page-title">Desarrollo Backend</h1>
+                        <div class="sort-controls">
+                            <label for="sort-select" class="visually-hidden">Ordenar por</label>
+                            <select id="sort-select" class="select">
+                                <option value="recent">Mas recientes</option>
+                                <option value="popular">Mas populares</option>
+                                <option value="unanswered">Sin respuesta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="thread-list" role="list">
+                        <!-- Thread 1 -->
+                        <article class="thread-card" role="listitem">
+                            <div class="thread-avatar">
+                                <img src="https://ui-avatars.com/api/?name=Carlos+Ruiz&background=0E76BC&color=fff" alt="Avatar de Carlos Ruiz">
+                                <span class="status-indicator online" aria-label="En linea"></span>
+                            </div>
+                            <div class="thread-content">
+                                <div class="thread-meta">
+                                    <span class="thread-category">Node.js</span>
+                                    <span class="thread-time">hace 2 horas</span>
+                                </div>
+                                <h3 class="thread-title">
+                                    <a href="#">Como implementar rate limiting con Redis y Express</a>
+                                </h3>
+                                <p class="thread-excerpt">Estoy tratando de implementar rate limiting en mi API usando Redis como almacenamiento. He seguido varios tutoriales pero tengo problemas con la configuracion de...</p>
+                                <div class="thread-footer">
+                                    <div class="thread-stats">
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            12 respuestas
+                                        </span>
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-view"></use></svg>
+                                            234 vistas
+                                        </span>
+                                    </div>
+                                    <div class="thread-tags">
+                                        <span class="tag">redis</span>
+                                        <span class="tag">express</span>
+                                        <span class="tag">rate-limit</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="thread-activity">
+                                <div class="last-reply">
+                                    <img src="https://ui-avatars.com/api/?name=Maria+Lopez&background=6DBE45&color=fff&size=32" alt="Ultima respuesta de Maria Lopez">
+                                    <span class="reply-time">hace 15 min</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Thread 2 - Pinned -->
+                        <article class="thread-card pinned" role="listitem">
+                            <div class="thread-badge" aria-label="Tema fijado">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+                            </div>
+                            <div class="thread-avatar">
+                                <img src="https://ui-avatars.com/api/?name=Admin&background=F28C28&color=fff" alt="Avatar de Admin">
+                            </div>
+                            <div class="thread-content">
+                                <div class="thread-meta">
+                                    <span class="thread-category">Anuncios</span>
+                                    <span class="thread-time">hace 3 dias</span>
+                                </div>
+                                <h3 class="thread-title">
+                                    <a href="#">Nuevas normas de la comunidad - Lectura obligatoria</a>
+                                </h3>
+                                <p class="thread-excerpt">Hemos actualizado las normas de la comunidad para mantener un ambiente respetuoso y productivo. Por favor, lee las nuevas reglas antes de participar...</p>
+                                <div class="thread-footer">
+                                    <div class="thread-stats">
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            45 respuestas
+                                        </span>
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-view"></use></svg>
+                                            1.2k vistas
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Thread 3 -->
+                        <article class="thread-card" role="listitem">
+                            <div class="thread-avatar">
+                                <img src="https://ui-avatars.com/api/?name=Laura+Martinez&background=32CD32&color=fff" alt="Avatar de Laura Martinez">
+                            </div>
+                            <div class="thread-content">
+                                <div class="thread-meta">
+                                    <span class="thread-category">Python</span>
+                                    <span class="thread-time">hace 5 horas</span>
+                                </div>
+                                <h3 class="thread-title">
+                                    <a href="#">Diferencias entre FastAPI y Flask para microservicios</a>
+                                </h3>
+                                <p class="thread-excerpt">Estoy empezando un nuevo proyecto de microservicios y no se si elegir FastAPI o Flask. Cual me recomendais y por que? Necesito soporte para...</p>
+                                <div class="thread-footer">
+                                    <div class="thread-stats">
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            8 respuestas
+                                        </span>
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-view"></use></svg>
+                                            156 vistas
+                                        </span>
+                                    </div>
+                                    <div class="thread-tags">
+                                        <span class="tag">fastapi</span>
+                                        <span class="tag">flask</span>
+                                        <span class="tag">microservicios</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Thread 4 - Solved -->
+                        <article class="thread-card solved" role="listitem">
+                            <div class="thread-badge solved" aria-label="Tema resuelto">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+                            </div>
+                            <div class="thread-avatar">
+                                <img src="https://ui-avatars.com/api/?name=Pedro+Sanchez&background=0E76BC&color=fff" alt="Avatar de Pedro Sanchez">
+                            </div>
+                            <div class="thread-content">
+                                <div class="thread-meta">
+                                    <span class="thread-category">Bases de datos</span>
+                                    <span class="thread-time">hace 1 dia</span>
+                                </div>
+                                <h3 class="thread-title">
+                                    <a href="#">[RESUELTO] Conexion PostgreSQL con pool de conexiones en Go</a>
+                                </h3>
+                                <p class="thread-excerpt">Gracias a todos por la ayuda. La solucion fue configurar correctamente el MaxOpenConns y MaxIdleConns en el pool...</p>
+                                <div class="thread-footer">
+                                    <div class="thread-stats">
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            6 respuestas
+                                        </span>
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-view"></use></svg>
+                                            89 vistas
+                                        </span>
+                                    </div>
+                                    <div class="thread-tags">
+                                        <span class="tag">postgresql</span>
+                                        <span class="tag">golang</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Thread 5 -->
+                        <article class="thread-card" role="listitem">
+                            <div class="thread-avatar">
+                                <img src="https://ui-avatars.com/api/?name=Elena+Torres&background=7FFF00&color=333" alt="Avatar de Elena Torres">
+                            </div>
+                            <div class="thread-content">
+                                <div class="thread-meta">
+                                    <span class="thread-category">Arquitectura</span>
+                                    <span class="thread-time">hace 8 horas</span>
+                                </div>
+                                <h3 class="thread-title">
+                                    <a href="#">Patron CQRS: Cuando SI usarlo y cuando NO</a>
+                                </h3>
+                                <p class="thread-excerpt">He estado leyendo sobre CQRS y parece interesante, pero tengo dudas sobre cuando aplicarlo. Algunos dicen que es overkill para la mayoria de casos...</p>
+                                <div class="thread-footer">
+                                    <div class="thread-stats">
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            23 respuestas
+                                        </span>
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-view"></use></svg>
+                                            567 vistas
+                                        </span>
+                                    </div>
+                                    <div class="thread-tags">
+                                        <span class="tag">cqrs</span>
+                                        <span class="tag">arquitectura</span>
+                                        <span class="tag">ddd</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav class="pagination" aria-label="Paginacion de temas">
+                        <ul class="pagination-list">
+                            <li><a href="#" class="pagination-link" aria-label="Pagina anterior">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+                            </a></li>
+                            <li><a href="#" class="pagination-link active" aria-current="page">1</a></li>
+                            <li><a href="#" class="pagination-link">2</a></li>
+                            <li><a href="#" class="pagination-link">3</a></li>
+                            <li><span class="pagination-ellipsis">...</span></li>
+                            <li><a href="#" class="pagination-link">24</a></li>
+                            <li><a href="#" class="pagination-link" aria-label="Pagina siguiente">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                            </a></li>
+                        </ul>
+                    </nav>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- SVG Icons (hidden) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="icon-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </symbol>
+        <symbol id="icon-view" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </symbol>
+        <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 17v5M9 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2L2 12l10 10 10-10L12 2z"></path>
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </symbol>
+        <symbol id="icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </symbol>
+        <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+        </symbol>
+    </svg>
+
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <p class="footer-text">MAIS+ Comunidad - Foro de discusion tecnica</p>
+        </div>
+    </footer>
+</body>
+</html>

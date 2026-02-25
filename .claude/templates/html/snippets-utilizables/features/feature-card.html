@@ -1,0 +1,603 @@
+<!--
+MAIS+ Snippet: Feature Card Grid
+Source: 95-features-grid-2.html
+Score: 98
+Category: features
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>feature-card - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    background: #FAFAFA;
+    color: var(--mais-dark);
+    padding: var(--spacing-lg);
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Focus visible */
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Demo sections */
+  .demo-section {
+    max-width: 1200px;
+    margin: 0 auto var(--spacing-2xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  /* Features Section */
+  .features-section {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Section Header */
+  .section-header {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto var(--spacing-2xl);
+  }
+
+  .section-title {
+    font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  .section-subtitle {
+    font-size: var(--text-lg);
+    color: #757575;
+  }
+
+  /* Features Grid */
+  .features-grid {
+    display: grid;
+    gap: var(--spacing-lg);
+  }
+
+  .features-grid--3-col {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .features-grid--4-col {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .features-grid--2-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Feature Card Base */
+  .feature-card {
+    padding: var(--spacing-xl);
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-lg);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
+    border-color: var(--mais-primary);
+  }
+
+  /* Featured variant */
+  .feature-card--featured {
+    border: 2px solid var(--mais-primary);
+    box-shadow: var(--shadow-md);
+  }
+
+  .feature-card--featured::before {
+    content: 'Popular';
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* Compact variant */
+  .feature-card--compact {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+
+  .feature-card--compact .feature-icon {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .feature-card--compact .feature-card-content {
+    flex: 1;
+  }
+
+  /* Minimal variant */
+  .feature-card--minimal {
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .feature-card--minimal:hover {
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Feature Icon */
+  .feature-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(109, 190, 69, 0.1);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--spacing-lg);
+    color: var(--mais-primary);
+    transition: all 0.3s ease;
+  }
+
+  .feature-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .feature-card:hover .feature-icon {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    transform: scale(1.1);
+  }
+
+  /* Icon color variants */
+  .feature-icon--secondary {
+    background: rgba(14, 118, 188, 0.1);
+    color: var(--mais-secondary);
+  }
+
+  .feature-icon--accent {
+    background: rgba(236, 72, 153, 0.1);
+    color: var(--mais-accent);
+  }
+
+  .feature-icon--warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--mais-warning);
+  }
+
+  /* Feature Badge */
+  .feature-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--mais-success);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .feature-badge svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Feature Card Content */
+  .feature-card-content {
+    flex: 1;
+  }
+
+  .feature-card h3 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+    color: var(--mais-dark);
+  }
+
+  .feature-card p {
+    font-size: var(--text-sm);
+    color: #757575;
+    line-height: 1.7;
+    margin-bottom: var(--spacing-md);
+  }
+
+  /* Feature Link */
+  .feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--mais-primary);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .feature-link:hover {
+    color: var(--mais-secondary);
+    gap: var(--spacing-sm);
+  }
+
+  .feature-link svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+
+  .feature-link:hover svg {
+    transform: translateX(4px);
+  }
+
+  /* Feature Checkmark List */
+  .feature-checklist {
+    list-style: none;
+    margin-top: var(--spacing-md);
+  }
+
+  .feature-checklist li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--text-sm);
+    color: #6B7280;
+    padding: var(--spacing-xs) 0;
+  }
+
+  .feature-checklist svg {
+    width: 16px;
+    height: 16px;
+    color: var(--mais-success);
+    flex-shrink: 0;
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #0F172A;
+    }
+
+    .section-title,
+    .feature-card h3 {
+      color: #F1F5F9;
+    }
+
+    .section-subtitle,
+    .feature-card p,
+    .feature-checklist li {
+      color: #94A3B8;
+    }
+
+    .feature-card {
+      background: #1E293B;
+      border-color: #334155;
+    }
+
+    .feature-card--minimal {
+      background: transparent;
+      border: none;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .feature-card,
+    .feature-card:hover,
+    .feature-icon,
+    .feature-icon:hover,
+    .feature-link,
+    .feature-link svg {
+      transition: none;
+      animation: none;
+    }
+
+    .feature-card:hover {
+      transform: none;
+    }
+
+    .feature-icon:hover {
+      transform: none;
+    }
+
+    .feature-link:hover svg {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .features-grid--4-col,
+    .features-grid--3-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .features-grid--4-col,
+    .features-grid--3-col,
+    .features-grid--2-col {
+      grid-template-columns: 1fr;
+    }
+
+    .feature-card--compact {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .feature-card--compact .feature-icon {
+      margin-bottom: var(--spacing-md);
+    }
+
+    body {
+      padding: var(--spacing-md);
+    }
+
+    .features-section {
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Demo Section: 3-Column Features Grid -->
+<div class="demo-section">
+  <h2 class="demo-title">3-Column Features Grid</h2>
+  <section class="features-section" aria-labelledby="features-title-1">
+    <div class="section-header">
+      <h2 id="features-title-1" class="section-title">Características Principales</h2>
+      <p class="section-subtitle">Todo lo que necesitas para hacer crecer tu negocio</p>
+    </div>
+
+    <div class="features-grid features-grid--3-col">
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Análisis en Tiempo Real</h3>
+          <p>Monitorea el rendimiento de tu negocio con dashboards interactivos y reportes automáticos que te mantienen informado.</p>
+        </div>
+        <a href="#" class="feature-link">
+          Saber más
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </article>
+
+      <article class="feature-card feature-card--featured">
+        <div class="feature-icon feature-icon--secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Seguridad Avanzada</h3>
+          <p>Encriptación de extremo a extremo y autenticación de dos factores para proteger tus datos sensibles.</p>
+          <ul class="feature-checklist">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Encriptación AES-256
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              2FA obligatorio
+            </li>
+          </ul>
+        </div>
+        <a href="#" class="feature-link">
+          Ver detalles
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon feature-icon--accent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Colaboración en Equipo</h3>
+          <p>Trabaja con tu equipo en tiempo real con comentarios, asignaciones y seguimiento de tareas integrado.</p>
+        </div>
+        <a href="#" class="feature-link">
+          Explorar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- Demo Section: 4-Column Compact Features -->
+<div class="demo-section">
+  <h2 class="demo-title">4-Column Compact Features</h2>
+  <section class="features-section" aria-labelledby="features-title-2">
+    <div class="section-header">
+      <h2 id="features-title-2" class="section-title">Por Qué Elegirnos</h2>
+    </div>
+
+    <div class="features-grid features-grid--4-col">
+      <article class="feature-card feature-card--compact">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Integraciones</h3>
+          <p>Conecta con Slack, Google Workspace y más.</p>
+        </div>
+      </article>
+
+      <article class="feature-card feature-card--compact">
+        <div class="feature-icon feature-icon--secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Automatización</h3>
+          <p>Ahorra tiempo con flujos automáticos.</p>
+        </div>
+      </article>
+
+      <article class="feature-card feature-card--compact">
+        <div class="feature-icon feature-icon--warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Soporte 24/7</h3>
+          <p>Equipo disponible cualquier momento.</p>
+        </div>
+      </article>
+
+      <article class="feature-card feature-card--compact">
+        <div class="feature-icon feature-icon--accent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="feature-card-content">
+          <h3>Actualizaciones</h3>
+          <p>Nuevas características cada semana.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- Demo Section: Minimal Features with Checklist -->
+<div class="demo-section">
+  <h2 class="demo-title">Minimal Features with Checklist</h2>
+  <section class="features-section" aria-labelledby="features-title-3">
+    <div class="features-grid features-grid--2-col">
+      <article class="feature-card feature-card--minimal">
+        <span class="feature-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Incluido en todos los planes
+        </span>
+        <h3>Backup Automático</h3>
+        <p>Tus datos están siempre seguros con nuestro sistema de backup automático diarios y retención de 30 días.</p>
+        <ul class="feature-checklist">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Backups diarios</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Retención 30 días</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Restauración con 1 clic</li>
+        </ul>
+      </article>
+
+      <article class="feature-card feature-card--minimal">
+        <h3>API Documentada</h3>
+        <p>Integra nuestros servicios en tus aplicaciones con nuestra API REST completa y documentación detallada.</p>
+        <ul class="feature-checklist">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> SDK para JavaScript, Python, PHP</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Webhooks en tiempo real</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Límite rate: 10,000 req/min</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</div>
+
+<span class="sr-only">Grilla de tarjetas de caracteristicas con multiples variantes e iconos personalizados</span>
+
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!--
+MAIS+ Snippet: Comparison Feature
+Source: saas/95-feature-comparison.html
+Score: 95
+Category: comparison
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>comparison-feature - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--mkt-surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+.comparison-table { font-size: 0.8125rem; }
+
+.comparison-table .category-row {
+            background: var(--neutral-100);
+            font-weight: 600;
+            color: var(--mkt-text-main);
+        }
+
+.featured {
+            background: var(--primary-500);
+            position: relative;
+        }
+
+.category-row {
+            background: var(--neutral-100);
+            font-weight: 600;
+            color: var(--mkt-text-main);
+        }
+
+.value-text {
+            font-size: 0.875rem;
+            color: var(--mkt-text-soft);
+        }
+
+.check-icon {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            color: var(--primary-700);
+            align-items: center;
+            justify-content: center;
+        }
+
+.cross-icon {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--neutral-100);
+            color: var(--neutral-500);
+            align-items: center;
+            justify-content: center;
+        }
+
+.partial-icon {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--secondary-100);
+            color: var(--secondary-500);
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+.table-cta {
+            display: inline-block;
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+.table-cta.secondary {
+            background: var(--neutral-0);
+            color: var(--mkt-text-main);
+            border: 2px solid var(--mkt-border);
+        }
+
+.table-cta.primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+.secondary {
+            background: var(--neutral-0);
+            color: var(--mkt-text-main);
+            border: 2px solid var(--mkt-border);
+        }
+
+.secondary {
+            background: transparent;
+            color: var(--neutral-0);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+.primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+.primary {
+            background: var(--neutral-0);
+            color: var(--primary-700);
+        }
+
+section {
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--mkt-bg-alt);
+        }
+
+section {
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--mkt-bg);
+        }
+
+section {
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+            padding: var(--space-3xl) var(--space-xl);
+            text-align: center;
+            color: var(--neutral-0);
+        }
+
+header {
+            background: var(--mkt-bg);
+            border-bottom: 1px solid var(--mkt-border);
+            padding: var(--space-md) var(--space-xl);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+footer {
+            background: var(--neutral-900);
+            padding: var(--space-xl);
+            text-align: center;
+            color: var(--neutral-500);
+        }
+</style>
+</head>
+<body>
+<table class="comparison-table" role="grid">
+                    <thead>
+                        <tr>
+                            <th scope="col">Caracteristicas</th>
+                            <th scope="col">Starter</th>
+                            <th scope="col" class="featured">Professional</th>
+                            <th scope="col">Enterprise</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="category-row">
+                            <td colspan="4">Gestion de proyectos</td>
+                        </tr>
+                        <tr>
+                            <td>Proyectos activos</td>
+                            <td><span class="value-text">3</span></td>
+                            <td><span class="value-text">Ilimitados</span></td>
+                            <td><span class="value-text">Ilimitados</span></td>
+                        </tr>
+                        <tr>
+                            <td>Miembros del equipo</td>
+                            <td><span class="value-text">5</span></td>
+                            <td><span class="value-text">50</span></td>
+                            <td><span class="value-text">Ilimitados</span></td>
+                        </tr>
+                        <tr>
+                            <td>Vistas de proyecto (Kanban, Gantt, Lista)</td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>Plantillas personalizadas</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>Campos personalizados</td>
+                            <td><span class="value-text">5</span></td>
+                            <td><span class="value-text">50</span></td>
+                            <td><span class="value-text">Ilimitados</span></td>
+                        </tr>
+
+                        <tr class="category-row">
+                            <td colspan="4">Automatizacion</td>
+                        </tr>
+                        <tr>
+                            <td>Flujos de trabajo automatizados</td>
+                            <td><span class="partial-icon" aria-label="Limitado">5</span></td>
+                            <td><span class="value-text">100</span></td>
+                            <td><span class="value-text">Ilimitados</span></td>
+                        </tr>
+                        <tr>
+                            <td>Reglas de automatizacion</td>
+                            <td><span class="value-text">Basicas</span></td>
+                            <td><span class="value-text">Avanzadas</span></td>
+                            <td><span class="value-text">Personalizadas</span></td>
+                        </tr>
+                        <tr>
+                            <td>Webhooks</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>API Access</td>
+                            <td><span class="partial-icon" aria-label="Limitado">L</span></td>
+                            <td><span class="check-icon" aria-label="Completo">+</span></td>
+                            <td><span class="check-icon" aria-label="Completo">+</span></td>
+                        </tr>
+
+                        <tr class="category-row">
+                            <td colspan="4">Almacenamiento y datos</td>
+                        </tr>
+                        <tr>
+                            <td>Almacenamiento</td>
+                            <td><span class="value-text">5 GB</span></td>
+                            <td><span class="value-text">100 GB</span></td>
+                            <td><span class="value-text">Ilimitado</span></td>
+                        </tr>
+                        <tr>
+                            <td>Retencion de historial</td>
+                            <td><span class="value-text">30 dias</span></td>
+                            <td><span class="value-text">1 ano</span></td>
+                            <td><span class="value-text">Ilimitado</span></td>
+                        </tr>
+                        <tr>
+                            <td>Exportacion de datos</td>
+                            <td><span class="partial-icon" aria-label="Limitado">L</span></td>
+                            <td><span class="check-icon" aria-label="Completo">+</span></td>
+                            <td><span class="check-icon" aria-label="Completo">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>Backups automatizados</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="partial-icon" aria-label="Semanal">S</span></td>
+                            <td><span class="value-text">Diario</span></td>
+                        </tr>
+
+                        <tr class="category-row">
+                            <td colspan="4">Seguridad y administracion</td>
+                        </tr>
+                        <tr>
+                            <td>Autenticacion 2FA</td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>SSO / SAML</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>Audit logs</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="partial-icon" aria-label="30 dias">30</span></td>
+                            <td><span class="value-text">Ilimitado</span></td>
+                        </tr>
+                        <tr>
+                            <td>Roles y permisos granulares</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+
+                        <tr class="category-row">
+                            <td colspan="4">Soporte</td>
+                        </tr>
+                        <tr>
+                            <td>Canales de soporte</td>
+                            <td><span class="value-text">Email</span></td>
+                            <td><span class="value-text">Email + Chat</span></td>
+                            <td><span class="value-text">Prioritario 24/7</span></td>
+                        </tr>
+                        <tr>
+                            <td>Tiempo de respuesta</td>
+                            <td><span class="value-text">48h</span></td>
+                            <td><span class="value-text">4h</span></td>
+                            <td><span class="value-text">1h</span></td>
+                        </tr>
+                        <tr>
+                            <td>Manager dedicado</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="check-icon" aria-label="Incluido">+</span></td>
+                        </tr>
+                        <tr>
+                            <td>SLA garantizado</td>
+                            <td><span class="cross-icon" aria-label="No incluido">-</span></td>
+                            <td><span class="value-text">99.9%</span></td>
+                            <td><span class="value-text">99.99%</span></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Precio mensual</td>
+                            <td><a href="#" class="table-cta secondary">Gratis</a></td>
+                            <td><a href="#" class="table-cta primary">$29/usuario</a></td>
+                            <td><a href="#" class="table-cta secondary">Contactar</a></td>
+                        </tr>
+                    </tfoot>
+                </table>
+</body>
+</html>

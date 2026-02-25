@@ -1,0 +1,260 @@
+<!--
+MAIS+ Snippet: Tracking Timeline
+Source: food-delivery/84-order-tracking.html
+Score: 84
+Category: tracking
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tracking-timeline - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .tracking-timeline {
+    background: var(--mais-light);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    border: 1px solid #E8E8E8;
+  }
+
+  .timeline-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mais-dark);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: var(--spacing-2xl);
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #E8E8E8;
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: var(--spacing-xl);
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: calc(-1 * var(--spacing-2xl) + 8px);
+    top: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #E8E8E8;
+    border: 2px solid var(--mais-light);
+    box-shadow: 0 0 0 2px #E8E8E8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timeline-dot svg {
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+  }
+
+  .timeline-item.completed .timeline-dot {
+    background: #6DBE45;
+    box-shadow: 0 0 0 2px #6DBE45;
+  }
+
+  .timeline-item.completed .timeline-dot svg {
+    opacity: 1;
+    color: var(--mais-light);
+  }
+
+  .timeline-item.active .timeline-dot {
+    background: #F28C28;
+    box-shadow: 0 0 0 4px rgba(242, 140, 40, 0.3);
+    animation: pulse 2s infinite;
+  }
+
+  .timeline-item.active .timeline-dot svg {
+    opacity: 1;
+    color: var(--mais-light);
+  }
+
+  .timeline-item.pending .timeline-dot {
+    background: #E8E8E8;
+  }
+
+  .timeline-item.pending .timeline-dot svg {
+    opacity: 0.5;
+    color: #757575;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(242, 140, 40, 0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(242, 140, 40, 0.1); }
+  }
+
+  .timeline-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .timeline-info {
+    flex: 1;
+  }
+
+  .timeline-status {
+    font-weight: 600;
+    color: var(--mais-dark);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .timeline-item.active .timeline-status {
+    color: #F28C28;
+  }
+
+  .timeline-item.pending .timeline-status {
+    color: #757575;
+  }
+
+  .timeline-description {
+    font-size: 0.875rem;
+    color: #757575;
+  }
+
+  .timeline-time {
+    font-size: 0.75rem;
+    color: #757575;
+    white-space: nowrap;
+  }
+
+  .timeline-item.completed .timeline-time {
+    color: #6DBE45;
+  }
+
+  @media (max-width: 640px) {
+    .timeline-content {
+      flex-direction: column;
+    }
+
+    .timeline-time {
+      margin-top: var(--spacing-xs);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="tracking-timeline" role="region" aria-label="Seguimiento de pedido">
+  <h2 class="timeline-title">Estado del pedido</h2>
+  <div class="timeline" role="list">
+    <div class="timeline-item completed" role="listitem">
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-info">
+          <div class="timeline-status">Pedido confirmado</div>
+          <div class="timeline-description">Hemos recibido tu pedido y lo estamos procesando</div>
+        </div>
+        <span class="timeline-time">19:45</span>
+      </div>
+    </div>
+    <div class="timeline-item active" role="listitem">
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-info">
+          <div class="timeline-status">En preparacion</div>
+          <div class="timeline-description">El chef esta cocinando tus platos</div>
+        </div>
+        <span class="timeline-time">19:50</span>
+      </div>
+    </div>
+    <div class="timeline-item pending" role="listitem">
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-info">
+          <div class="timeline-status">Listo para entrega</div>
+          <div class="timeline-description">Tu pedido estara listo para recoger</div>
+        </div>
+        <span class="timeline-time">Pendiente</span>
+      </div>
+    </div>
+    <div class="timeline-item pending" role="listitem">
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-info">
+          <div class="timeline-status">En camino</div>
+          <div class="timeline-description">El repartidor ha recogido tu pedido</div>
+        </div>
+        <span class="timeline-time">Pendiente</span>
+      </div>
+    </div>
+    <div class="timeline-item pending" role="listitem">
+      <div class="timeline-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-info">
+          <div class="timeline-status">Entregado</div>
+          <div class="timeline-description">Disfruta de tu comida</div>
+        </div>
+        <span class="timeline-time">Pendiente</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

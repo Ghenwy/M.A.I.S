@@ -1,0 +1,270 @@
+{
+  "meta": {
+    "last_updated": "2026-02-25T01:21:49.146Z",
+    "version": "1.0",
+    "total_projects": 15,
+    "real_projects": 0,
+    "bootstrap_projects": 15
+  },
+  "adjustments": {
+    "poc": {
+      "count": 4,
+      "median_variance": 1.28,
+      "mean_variance": 1.18,
+      "current_base": 2.5,
+      "recommended_base": 3.2,
+      "confidence": 60
+    },
+    "mvp": {
+      "count": 4,
+      "median_variance": 1.04,
+      "mean_variance": 1.02,
+      "current_base": 5,
+      "recommended_base": 5.2,
+      "confidence": 60
+    },
+    "mvp_plus": {
+      "count": 3,
+      "median_variance": 1.14,
+      "mean_variance": 1.09,
+      "current_base": 8.3,
+      "recommended_base": 9.46,
+      "confidence": 60
+    },
+    "production": {
+      "count": 2,
+      "median_variance": 1.1,
+      "mean_variance": 1.01,
+      "current_base": 20,
+      "recommended_base": 22,
+      "confidence": 50
+    },
+    "enterprise": {
+      "count": 2,
+      "median_variance": 1.16,
+      "mean_variance": 1.03,
+      "current_base": 50,
+      "recommended_base": 58,
+      "confidence": 50
+    }
+  },
+  "recommended_bases": {
+    "poc": 3.2,
+    "mvp": 5.2,
+    "mvp_plus": 9.46,
+    "production": 22,
+    "enterprise": 58
+  },
+  "projects": [
+    {
+      "id": "BOOT-001",
+      "scope": "poc",
+      "time_estimated": 2.5,
+      "time_actual": 2.3,
+      "variance": 0.92,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "backend",
+        "api",
+        "auth"
+      ]
+    },
+    {
+      "id": "BOOT-002",
+      "scope": "poc",
+      "time_estimated": 2.5,
+      "time_actual": 2.8,
+      "variance": 1.12,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "frontend",
+        "dashboard",
+        "charts"
+      ]
+    },
+    {
+      "id": "BOOT-003",
+      "scope": "poc",
+      "time_estimated": 2.5,
+      "time_actual": 3.2,
+      "variance": 1.28,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "integration",
+        "api",
+        "third-party"
+      ]
+    },
+    {
+      "id": "BOOT-004",
+      "scope": "mvp",
+      "time_estimated": 5,
+      "time_actual": 4.5,
+      "variance": 0.9,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "auth",
+        "oauth",
+        "user-management"
+      ]
+    },
+    {
+      "id": "BOOT-005",
+      "scope": "mvp",
+      "time_estimated": 5,
+      "time_actual": 5.2,
+      "variance": 1.04,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "crud",
+        "frontend",
+        "backend"
+      ]
+    },
+    {
+      "id": "BOOT-006",
+      "scope": "mvp",
+      "time_estimated": 5,
+      "time_actual": 6,
+      "variance": 1.2,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "dashboard",
+        "realtime",
+        "websocket"
+      ]
+    },
+    {
+      "id": "BOOT-007",
+      "scope": "mvp",
+      "time_estimated": 5,
+      "time_actual": 4.8,
+      "variance": 0.96,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "api",
+        "backend",
+        "validation"
+      ]
+    },
+    {
+      "id": "BOOT-008",
+      "scope": "mvp_plus",
+      "time_estimated": 8.3,
+      "time_actual": 9.5,
+      "variance": 1.14,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "ecommerce",
+        "payments",
+        "emails"
+      ]
+    },
+    {
+      "id": "BOOT-009",
+      "scope": "mvp_plus",
+      "time_estimated": 8.3,
+      "time_actual": 7.8,
+      "variance": 0.94,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "pwa",
+        "offline",
+        "sync"
+      ]
+    },
+    {
+      "id": "BOOT-010",
+      "scope": "mvp_plus",
+      "time_estimated": 8.3,
+      "time_actual": 10,
+      "variance": 1.2,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "admin",
+        "rbac",
+        "audit"
+      ]
+    },
+    {
+      "id": "BOOT-011",
+      "scope": "production",
+      "time_estimated": 20,
+      "time_actual": 22,
+      "variance": 1.1,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "saas",
+        "multi-tenant",
+        "production"
+      ]
+    },
+    {
+      "id": "BOOT-012",
+      "scope": "production",
+      "time_estimated": 20,
+      "time_actual": 18.5,
+      "variance": 0.92,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "api-gateway",
+        "infrastructure",
+        "performance"
+      ]
+    },
+    {
+      "id": "BOOT-013",
+      "scope": "enterprise",
+      "time_estimated": 50,
+      "time_actual": 58,
+      "variance": 1.16,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "banking",
+        "compliance",
+        "security"
+      ]
+    },
+    {
+      "id": "BOOT-014",
+      "scope": "enterprise",
+      "time_estimated": 50,
+      "time_actual": 45,
+      "variance": 0.9,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "erp",
+        "integration",
+        "legacy"
+      ]
+    },
+    {
+      "id": "BOOT-015",
+      "scope": "poc",
+      "time_estimated": 2.5,
+      "time_actual": 3.5,
+      "variance": 1.4,
+      "date": "2026-02-16",
+      "source": "bootstrap",
+      "tags": [
+        "microservices",
+        "event-sourcing",
+        "backend"
+      ]
+    }
+  ]
+}

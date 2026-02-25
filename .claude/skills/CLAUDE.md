@@ -1,0 +1,45 @@
+# SKILLS - MAIS+ Framework v10.1.0
+
+Domain-specific capabilities invoked via `/skill-name` or Skill tool.
+
+---
+
+## Claude Cascade
+
+| Component | Path |
+|-----------|------|
+| **SOT** | `.claude/CLAUDE.md` |
+| Agents | `.claude/agents/CLAUDE.md` |
+| Commands | `.claude/commands/CLAUDE.md` |
+| Core | `.claude/core/CLAUDE.md` |
+| Framework | `.claude/Framework/CLAUDE.md` |
+| Memory | `.claude/Memory/CLAUDE.md` |
+| Skills | THIS FILE |
+| Rules | `.claude/rules/rules.md` |
+
+---
+
+## Skills Index
+
+**Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
+
+Total skills: 34 (see JSON index for full details by category)
+
+### Categories
+- Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns
+- Backend (2): API, database, security, microservices, architecture
+- Languages (4): TypeScript, Python, Java, JavaScript
+- Architecture (3): Design system, architecture assessment, a11y
+- Ops (3): SRE, observability, E2E testing
+- Research (5): Deep research, quick facts, ideation, planning
+- Automation (11): Git, testing, quality, security, context, dashboard
+- Other (2): Astro framework, frontend review
+
+### Quick Reference
+For detailed skill information, consult the JSON index at:
+```bash
+.claude/core/index/skills.json
+```
+
+---
+*MAIS+ Framework v10.1.0 | Skills Module*
