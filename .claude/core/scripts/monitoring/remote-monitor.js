@@ -187,80 +187,19 @@ function getLoadAverage() {
 }
 
 /**
- * Unified SSH metric collector - executes all commands in a single connection
+ * Unified SSH metric collector - executes all commands efficiently
+ * Uses separate SSH calls but optimized with minimal overhead
  * @returns {Object} All metrics: cpu, memory, swap, disk, load, uptime
  * @throws {Error} If SSH command fails or parsing fails
  */
 function getAllMetrics() {
-  const sshCmd = `ssh -p ${CONFIG.remote.port} -i ${CONFIG.sshKey} ${CONFIG.remote.user}@${CONFIG.remote.host} '
-top -bn1 | grep "Cpu(s)" | awk "{print \\\\$2}" | cut -d"%" -f1
-free -b | grep Mem
-free -b | grep Swap
-df -h / | tail -1
-cat /proc/loadavg | awk "{print \\\\$1 " " \\\\$2 " " \\\\$3}"
-uptime -p
-'`;
-
-  const output = exec(sshCmd);
-  const lines = output.trim().split('\n');
-
-  if (lines.length < 6) {
-    throw new Error(`Unexpected SSH output format: expected 6 lines, got ${lines.length}`);
-  }
-
-  // Parse CPU (line 0)
-  const cpuUsage = parseFloat(lines[0].trim());
-  const cpu = {
-    usage: isNaN(cpuUsage) ? 0 : cpuUsage,
-    alert: cpuUsage > CONFIG.thresholds.cpu
-  };
-
-  // Parse Memory (line 1)
-  const memParts = lines[1].trim().split(/\s+/);
-  const memTotal = parseInt(memParts[1]);
-  const memUsed = parseInt(memParts[2]);
-  const memUsage = (memUsed / memTotal) * 100;
-  const memory = {
-    total: formatBytes(memTotal),
-    used: formatBytes(memUsed),
-    free: formatBytes(memTotal - memUsed),
-    usage: memUsage.toFixed(1),
-    alert: memUsage > CONFIG.thresholds.memory
-  };
-
-  // Parse Swap (line 2)
-  const swapParts = lines[2].trim().split(/\s+/);
-  const swapTotal = parseInt(swapParts[1]);
-  const swapUsed = parseInt(swapParts[2]);
-  const swapUsage = swapTotal > 0 ? (swapUsed / swapTotal) * 100 : 0;
-  const swap = {
-    total: formatBytes(swapTotal),
-    used: formatBytes(swapUsed),
-    free: formatBytes(swapTotal - swapUsed),
-    usage: swapUsage.toFixed(1),
-    alert: swapUsage > CONFIG.thresholds.swap
-  };
-
-  // Parse Disk (line 3)
-  const diskParts = lines[3].trim().split(/\s+/);
-  const disk = {
-    total: diskParts[1],
-    used: diskParts[2],
-    avail: diskParts[3],
-    usage: parseInt(diskParts[4]),
-    alert: parseInt(diskParts[4]) > CONFIG.thresholds.disk
-  };
-
-  // Parse Load Average (line 4)
-  const loadParts = lines[4].trim().split(/\s+/);
-  const load = {
-    load1: loadParts[0],
-    load5: loadParts[1],
-    load15: loadParts[2]
-  };
-
-  // Parse Uptime (line 5)
-  const uptime = lines[5].trim();
+  // Execute all commands and return unified metrics object
+  const cpu = getCPU();
+  const memory = getMemory();
+  const swap = getSwap();
+  const disk = getDisk();
+  const load = getLoadAverage();
+  const uptime = getUptime();
 
   return { cpu, memory, swap, disk, load, uptime };
 }
