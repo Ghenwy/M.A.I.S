@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-25 01:09 UTC                                                                   Total Commits: 146  
+|  Generated: 2026-02-25 01:21 UTC                                                                   Total Commits: 148  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 146 commits | 62 features | 14 fixes | Last: 25 feb 2026
+[R] 148 commits | 63 features | 15 fixes | Last: 25 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    79 commits  (11.3/day)
-|     Last 30d:  146 commits  (4.9/day)
-|     Last 90d:  146 commits  (1.6/day)
+|     Last 7d:    80 commits  (11.4/day)
+|     Last 30d:  148 commits  (4.9/day)
+|     Last 90d:  148 commits  (1.6/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (38)
 |   ------------------------------------------------------------------------
-|   [28480103] 17/02 - feat(framework): comprehensive enhancement with TOON optimization, scope matrix v2.0, and...
 |   [b661bad8] 17/02 - feat(dashboard): add dual Web/TUI dashboard with SSE and real-time metrics
 |   [072b799e] 17/02 - feat: add MAIS+ landing page styles and dashboard system tests
 |   [2497b674] 17/02 - feat(skills): add mais-git-sync for safe team collaboration
@@ -66,8 +65,9 @@
 |   [204a7880] 25/02 - feat(monitoring): add swap memory tracking and improve data storage
 |   [7d27e298] 25/02 - feat(monitoring): add global history tracking to monitoring reports
 |   [0200b4d6] 25/02 - feat(remote-monitor): hardening & polishing v2.0.0
+|   [770fffee] 25/02 - feat: Add metrics schema, output format, and self-correction engine templates
 |
-|   [!] FIX (11)
+|   [!] FIX (12)
 |   ------------------------------------------------------------------------
 |   [0f363691] 17/02 - fix(prompt-enhancer): add --tot and --linear CLI flags support
 |   [92a6461e] 18/02 - fix(ci): initialize memory files and skip hooks tests in CI
@@ -80,6 +80,7 @@
 |   [10dd9eb2] 21/02 - fix(tests): resolve all failing tests for CI pipeline
 |   [3a0518b1] 25/02 - fix(remote-monitor): revert SSH unification due to bash escaping issues
 |   [8f42fee4] 25/02 - fix(remote-monitor): add automatic history migration from old location
+|   [b01b8886] 25/02 - fix(remote-monitor): set CPU min default to 0.3% instead of 0
 |
 |   [?] REFACTOR (6)
 |   ------------------------------------------------------------------------
@@ -130,6 +131,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Tue, Feb 17 - 1 commit(s)
+|       [*] NEW: 1
+|
 |   [CAL] Mon, Feb 16 - 18 commit(s)
 |       [*] NEW: 4
 |       [!] FIX: 1
@@ -163,7 +167,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 170/1000
+|                                   Auto-generated from git log | Lines: 174/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
