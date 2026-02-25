@@ -162,8 +162,10 @@ function displayBar(value, max = 100, width = 30) {
   return `[${bar}] ${value.toFixed(1)}%`;
 }
 
-function printReport(metrics) {
+function printReport(metrics, maxMinHistory = null) {
   console.clear();
+  const hist = maxMinHistory || loadHistory();
+
   log('\n╔══════════════════════════════════════════════════════════════╗', 'cyan');
   log(`║        MAIS+ Remote Monitor - develop2 Server                ║`, 'cyan');
   log('╚══════════════════════════════════════════════════════════════╝', 'cyan');
@@ -172,6 +174,7 @@ function printReport(metrics) {
   log('\n▶ CPU', 'blue');
   const cpuColor = metrics.cpu.alert ? 'red' : (metrics.cpu.usage > 50 ? 'yellow' : 'green');
   log(`  Usage: ${displayBar(metrics.cpu.usage)} ${metrics.cpu.alert ? '⚠ ALERT' : ''}`, cpuColor);
+  log(`  Global: Max ${hist.cpu.max.toFixed(1)}% | Min ${hist.cpu.min.toFixed(1)}%`, 'reset');
 
   // Memory
   log('\n▶ MEMORY', 'blue');
@@ -180,6 +183,18 @@ function printReport(metrics) {
   log(`  Used:   ${metrics.memory.used} (${metrics.memory.usage}%) ${metrics.memory.alert ? '⚠ ALERT' : ''}`, memColor);
   log(`  Free:   ${metrics.memory.free}`, 'reset');
   log(`  Usage:  ${displayBar(parseFloat(metrics.memory.usage))}`, memColor);
+  log(`  Global: Max ${hist.memory.max.toFixed(1)}% | Min ${hist.memory.min.toFixed(1)}%`, 'reset');
+
+  // Swap
+  if (metrics.swap) {
+    log('\n▶ SWAP', 'blue');
+    const swapColor = metrics.swap.alert ? 'red' : (metrics.swap.usage > 50 ? 'yellow' : 'green');
+    log(`  Total:  ${metrics.swap.total}`, 'reset');
+    log(`  Used:   ${metrics.swap.used} (${metrics.swap.usage}%) ${metrics.swap.alert ? '⚠ ALERT' : ''}`, swapColor);
+    log(`  Free:   ${metrics.swap.free}`, 'reset');
+    log(`  Usage:  ${displayBar(parseFloat(metrics.swap.usage))}`, swapColor);
+    log(`  Global: Max ${hist.swap.max.toFixed(1)}% | Min ${hist.swap.min.toFixed(1)}%`, 'reset');
+  }
 
   // Disk
   log('\n▶ DISK (/)', 'blue');
@@ -188,6 +203,7 @@ function printReport(metrics) {
   log(`  Used:   ${metrics.disk.used} (${metrics.disk.usage}%) ${metrics.disk.alert ? '⚠ ALERT' : ''}`, diskColor);
   log(`  Avail:  ${metrics.disk.avail}`, 'reset');
   log(`  Usage:  ${displayBar(metrics.disk.usage)}`, diskColor);
+  log(`  Global: Max ${hist.disk.max}% | Min ${hist.disk.min}%`, 'reset');
 
   // Load Average
   log('\n▶ LOAD AVERAGE', 'blue');
@@ -199,8 +215,19 @@ function printReport(metrics) {
   log('\n▶ UPTIME', 'blue');
   log(`  ${metrics.uptime}`, 'reset');
 
-  // Timestamp
+  // Global History Summary
   log('\n' + '─'.repeat(60), 'cyan');
+  log('  GLOBAL HISTORY (All Time Max/Min)', 'cyan');
+  log('─'.repeat(60), 'cyan');
+  log(`  CPU:    Max ${hist.cpu.max.toFixed(1)}% | Min ${hist.cpu.min.toFixed(1)}%`, 'reset');
+  log(`  Memory: Max ${hist.memory.max.toFixed(1)}% | Min ${hist.memory.min.toFixed(1)}%`, 'reset');
+  if (metrics.swap) {
+    log(`  Swap:   Max ${hist.swap.max.toFixed(1)}% | Min ${hist.swap.min.toFixed(1)}%`, 'reset');
+  }
+  log(`  Disk:   Max ${hist.disk.max}% | Min ${hist.disk.min}%`, 'reset');
+
+  // Timestamp
+  log('─'.repeat(60), 'cyan');
   log(`  Updated: ${new Date().toLocaleString()}`, 'cyan');
   log('═'.repeat(60), 'cyan');
 }
@@ -611,7 +638,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
 
     <div class="timestamp">
       <div class="history-section">
-        <div class="history-title">Session History (Max/Min)</div>
+        <div class="history-title">Global History (All Time Max/Min)</div>
         <div class="history-grid">
           <div class="history-item">
             <div class="history-item-label">CPU</div>
@@ -707,7 +734,7 @@ async function startWatchMode(interval = 30) {
 
       maxMinHistory = updateHistory(newMetrics);
 
-      printReport(newMetrics);
+      printReport(newMetrics, maxMinHistory);
       log(`\n🔍 Watching... (Ctrl+C to exit)`, 'cyan');
 
       const newHtml = generateHTML(newMetrics, history, maxMinHistory);
@@ -769,12 +796,12 @@ function main() {
   };
 
   // Always update history
-  updateHistory(metrics);
+  const maxMinHistory = updateHistory(metrics);
 
   if (jsonMode) {
     console.log(JSON.stringify(metrics, null, 2));
   } else if (htmlMode) {
-    const html = generateHTML(metrics);
+    const html = generateHTML(metrics, [], maxMinHistory);
     const htmlPath = saveHTML(html);
     log(`\n✓ HTML report generated: ${htmlPath}`, 'green');
     try {
@@ -783,7 +810,7 @@ function main() {
       // Ignore browser open error
     }
   } else {
-    printReport(metrics);
+    printReport(metrics, maxMinHistory);
   }
 }
 

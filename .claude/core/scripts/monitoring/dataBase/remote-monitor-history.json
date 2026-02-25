@@ -1,11 +1,11 @@
 {
   "cpu": {
     "max": 6.5,
-    "min": 2.3
+    "min": 0
   },
   "memory": {
     "max": 18,
-    "min": 17.9
+    "min": 17.6
   },
   "disk": {
     "max": 17,
