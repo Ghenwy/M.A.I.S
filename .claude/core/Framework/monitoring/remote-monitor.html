@@ -7,34 +7,45 @@
   <meta http-equiv="refresh" content="30">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
+    html, body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-image: url('maiswp.jpeg');
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-image: url('../../../core/assetsGraficos/imagenes/Fondos/maiswp.jpeg');
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
       background-attachment: fixed;
       color: #333333;
       padding: 40px 20px;
       min-height: 100vh;
+      position: relative;
     }
     body::before {
       content: '';
       position: fixed;
       top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(255, 255, 255, 0.85);
+      width: 100vw;
+      height: 100vh;
+      background: rgba(255, 255, 255, 0.70);
       z-index: -1;
+      pointer-events: none;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1400px; margin: 0 auto; }
     h1 {
       text-align: center;
       color: #0B0B45;
-      font-size: 2.5rem;
+      font-size: 2.75rem;
       margin-bottom: 10px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     .subtitle {
       text-align: center;
@@ -45,14 +56,14 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
       margin-bottom: 30px;
     }
     .card {
       background: #FFFFFF;
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 14px;
+      padding: 20px;
       border: 2px solid #87CEEB;
       box-shadow: 0 4px 20px rgba(11, 11, 69, 0.1);
       transition: all 0.2s ease;
@@ -71,9 +82,9 @@
       font-weight: 600;
     }
     .metric {
-      font-size: 56px;
+      font-size: 42px;
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       line-height: 1;
     }
     .metric-label {
@@ -96,8 +107,8 @@
     .details {
       display: flex;
       justify-content: space-between;
-      margin-top: 16px;
-      font-size: 14px;
+      margin-top: 12px;
+      font-size: 12px;
       color: #333333;
     }
     .alert {
@@ -111,28 +122,28 @@
       border: 2px solid #DC2626;
     }
     .history-stats {
-      margin-top: 16px;
-      padding-top: 16px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid #e8e8e8;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 8px;
     }
     .history-stat {
       text-align: center;
-      padding: 8px;
+      padding: 6px;
       background: #f8f9fa;
-      border-radius: 8px;
+      border-radius: 6px;
     }
     .history-stat-label {
-      font-size: 10px;
+      font-size: 9px;
       color: #87CEEB;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
     }
     .history-stat-value {
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 700;
       color: #333333;
     }
@@ -165,7 +176,7 @@
     }
     .history-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
     }
     .history-item {
@@ -211,19 +222,19 @@
       <div class="card">
         <span class="badge">CPU</span>
         <h3>Processor Usage</h3>
-        <div class="metric" style="color: #32CD32">0.0%</div>
+        <div class="metric" style="color: #32CD32">2.3%</div>
         <div class="bar-bg">
-          <div class="bar-fill" style="width: 0%; background: #32CD32;"></div>
+          <div class="bar-fill" style="width: 2.3%; background: #32CD32;"></div>
         </div>
         <div class="metric-label">✓ Load normal</div>
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
-            <div class="history-stat-value max">N/A</div>
+            <div class="history-stat-value max">6.5%</div>
           </div>
           <div class="history-stat">
             <div class="history-stat-label">Min</div>
-            <div class="history-stat-value min">N/A</div>
+            <div class="history-stat-value min">2.3%</div>
           </div>
         </div>
       </div>
@@ -231,23 +242,23 @@
       <div class="card">
         <span class="badge">Memory</span>
         <h3>RAM Usage</h3>
-        <div class="metric" style="color: #32CD32">17.6%</div>
+        <div class="metric" style="color: #32CD32">17.9%</div>
         <div class="details">
-          <span>Used: <strong>2.7 GB</strong></span>
+          <span>Used: <strong>2.8 GB</strong></span>
           <span>Total: <strong>15.6 GB</strong></span>
         </div>
         <div class="bar-bg">
-          <div class="bar-fill" style="width: 17.6%; background: #32CD32;"></div>
+          <div class="bar-fill" style="width: 17.9%; background: #32CD32;"></div>
         </div>
-        <div class="metric-label">✓ 12.9 GB free</div>
+        <div class="metric-label">✓ 12.8 GB free</div>
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
-            <div class="history-stat-value max">17.6%</div>
+            <div class="history-stat-value max">18.0%</div>
           </div>
           <div class="history-stat">
             <div class="history-stat-label">Min</div>
-            <div class="history-stat-value min">17.4%</div>
+            <div class="history-stat-value min">17.9%</div>
           </div>
         </div>
       </div>
@@ -275,18 +286,42 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <span class="badge">Swap</span>
+        <h3>Swap Memory</h3>
+        <div class="metric" style="color: #32CD32">0.0%</div>
+        <div class="details">
+          <span>Used: <strong>0.0 B</strong></span>
+          <span>Total: <strong>2.0 GB</strong></span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" style="width: 0%; background: #32CD32;"></div>
+        </div>
+        <div class="metric-label">✓ 2.0 GB free</div>
+        <div class="history-stats">
+          <div class="history-stat">
+            <div class="history-stat-label">Max</div>
+            <div class="history-stat-value max">N/A</div>
+          </div>
+          <div class="history-stat">
+            <div class="history-stat-label">Min</div>
+            <div class="history-stat-value min">N/A</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="card" style="margin-top: 24px;">
       <span class="badge">System</span>
       <h3>Load Average & Uptime</h3>
       <div class="details" style="font-size: 18px; margin-top: 20px;">
-        <span>1 min: <strong style="color: #32CD32">0.00</strong></span>
-        <span>5 min: <strong style="color: #7FFF00">0.03</strong></span>
-        <span>15 min: <strong style="color: #87CEEB">0.03</strong></span>
+        <span>1 min: <strong style="color: #32CD32">0.17</strong></span>
+        <span>5 min: <strong style="color: #7FFF00">0.15</strong></span>
+        <span>15 min: <strong style="color: #87CEEB">0.10</strong></span>
       </div>
       <div style="margin-top: 16px; font-size: 16px; color: #333333;">
-        <strong>Uptime:</strong> up 7 hours, 42 minutes
+        <strong>Uptime:</strong> up 8 hours, 5 minutes
       </div>
     </div>
 
@@ -297,15 +332,15 @@
           <div class="history-item">
             <div class="history-item-label">CPU</div>
             <div class="history-item-values">
-              <span style="color: #DC2626">Max: --</span><br>
-              <span style="color: #32CD32">Min: --</span>
+              <span style="color: #DC2626">Max: 6.5%</span><br>
+              <span style="color: #32CD32">Min: 2.3%</span>
             </div>
           </div>
           <div class="history-item">
             <div class="history-item-label">Memory</div>
             <div class="history-item-values">
-              <span style="color: #DC2626">Max: 17.6%</span><br>
-              <span style="color: #32CD32">Min: 17.4%</span>
+              <span style="color: #DC2626">Max: 18.0%</span><br>
+              <span style="color: #32CD32">Min: 17.9%</span>
             </div>
           </div>
           <div class="history-item">
@@ -315,10 +350,17 @@
               <span style="color: #32CD32">Min: 17%</span>
             </div>
           </div>
+          <div class="history-item">
+            <div class="history-item-label">Swap</div>
+            <div class="history-item-values">
+              <span style="color: #DC2626">Max: --</span><br>
+              <span style="color: #32CD32">Min: --</span>
+            </div>
+          </div>
         </div>
       </div>
       <div style="font-weight: 600; margin-bottom: 8px; color: #0B0B45;">MAIS+ Framework v10.1.0</div>
-      Last updated: 25/2/2026, 0:46:34
+      Last updated: 25/2/2026, 1:09:53
       <br><small>Auto-refreshing every 30s...</small>
     </div>
   </div>

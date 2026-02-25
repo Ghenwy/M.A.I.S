@@ -107,6 +107,23 @@ function getMemory() {
   };
 }
 
+function getSwap() {
+  const cmd = `ssh -p ${CONFIG.remote.port} -i ${CONFIG.sshKey} ${CONFIG.remote.user}@${CONFIG.remote.host} "free -b | grep Swap"`;
+  const output = exec(cmd);
+  const parts = output.trim().split(/\s+/);
+  const total = parseInt(parts[1]);
+  const used = parseInt(parts[2]);
+  const usage = total > 0 ? (used / total) * 100 : 0;
+
+  return {
+    total: formatBytes(total),
+    used: formatBytes(used),
+    free: formatBytes(total - used),
+    usage: usage.toFixed(1),
+    alert: usage > CONFIG.thresholds.memory
+  };
+}
+
 function getDisk() {
   const cmd = `ssh -p ${CONFIG.remote.port} -i ${CONFIG.sshKey} ${CONFIG.remote.user}@${CONFIG.remote.host} "df -h / | tail -1"`;
   const output = exec(cmd);
@@ -189,7 +206,8 @@ function printReport(metrics) {
 }
 
 // History storage for max/min values
-const historyFile = path.join(__dirname, '../../Framework/temp/monitoring/history.json');
+const dataBaseDir = path.join(__dirname, 'dataBase');
+const historyFile = path.join(dataBaseDir, 'remote-monitor-history.json');
 
 function loadHistory() {
   try {
@@ -202,14 +220,14 @@ function loadHistory() {
   return {
     cpu: { max: 0, min: 100 },
     memory: { max: 0, min: 100 },
-    disk: { max: 0, min: 100 }
+    disk: { max: 0, min: 100 },
+    swap: { max: 0, min: 100 }
   };
 }
 
 function saveHistory(history) {
-  const dir = path.dirname(historyFile);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  if (!fs.existsSync(dataBaseDir)) {
+    fs.mkdirSync(dataBaseDir, { recursive: true });
   }
   fs.writeFileSync(historyFile, JSON.stringify(history, null, 2));
 }
@@ -229,6 +247,13 @@ function updateHistory(metrics) {
   // Update Disk
   hist.disk.max = Math.max(hist.disk.max, metrics.disk.usage);
   hist.disk.min = Math.min(hist.disk.min, metrics.disk.usage);
+
+  // Update Swap (if exists)
+  if (metrics.swap && metrics.swap.usage !== undefined) {
+    const swapUsage = parseFloat(metrics.swap.usage);
+    hist.swap.max = Math.max(hist.swap.max, swapUsage);
+    hist.swap.min = Math.min(hist.swap.min, swapUsage);
+  }
 
   saveHistory(hist);
   return hist;
@@ -253,8 +278,9 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
   const cpuColor = metrics.cpu.alert ? c.red : (metrics.cpu.usage > 50 ? c.lime : c.green);
   const memColor = metrics.memory.alert ? c.red : (metrics.memory.usage > 60 ? c.lime : c.green);
   const diskColor = metrics.disk.alert ? c.red : (metrics.disk.usage > 70 ? c.lime : c.green);
+  const swapColor = metrics.swap.alert ? c.red : (metrics.swap.usage > 50 ? c.lime : c.green);
 
-  const maxMin = maxMinHistory || { cpu: {}, memory: {}, disk: {} };
+  const maxMin = maxMinHistory || { cpu: {}, memory: {}, disk: {}, swap: {} };
 
   return `
 <!DOCTYPE html>
@@ -265,34 +291,45 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
   ${history.length > 0 ? '<meta http-equiv="refresh" content="30">' : ''}
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
+    html, body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-image: url('maiswp.jpeg');
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-image: url('../../../core/assetsGraficos/imagenes/Fondos/maiswp.jpeg');
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
       background-attachment: fixed;
       color: ${c.ink};
       padding: 40px 20px;
       min-height: 100vh;
+      position: relative;
     }
     body::before {
       content: '';
       position: fixed;
       top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(255, 255, 255, 0.85);
+      width: 100vw;
+      height: 100vh;
+      background: rgba(255, 255, 255, 0.70);
       z-index: -1;
+      pointer-events: none;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1400px; margin: 0 auto; }
     h1 {
       text-align: center;
       color: ${c.navy};
-      font-size: 2.5rem;
+      font-size: 2.75rem;
       margin-bottom: 10px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     .subtitle {
       text-align: center;
@@ -303,14 +340,14 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
       margin-bottom: 30px;
     }
     .card {
       background: ${c.white};
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 14px;
+      padding: 20px;
       border: 2px solid ${c.sky};
       box-shadow: 0 4px 20px rgba(11, 11, 69, 0.1);
       transition: all 0.2s ease;
@@ -329,9 +366,9 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
       font-weight: 600;
     }
     .metric {
-      font-size: 56px;
+      font-size: 42px;
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       line-height: 1;
     }
     .metric-label {
@@ -354,8 +391,8 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
     .details {
       display: flex;
       justify-content: space-between;
-      margin-top: 16px;
-      font-size: 14px;
+      margin-top: 12px;
+      font-size: 12px;
       color: ${c.ink};
     }
     .alert {
@@ -369,28 +406,28 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
       border: 2px solid ${c.red};
     }
     .history-stats {
-      margin-top: 16px;
-      padding-top: 16px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid #e8e8e8;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 8px;
     }
     .history-stat {
       text-align: center;
-      padding: 8px;
+      padding: 6px;
       background: #f8f9fa;
-      border-radius: 8px;
+      border-radius: 6px;
     }
     .history-stat-label {
-      font-size: 10px;
+      font-size: 9px;
       color: ${c.sky};
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
     }
     .history-stat-value {
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 700;
       color: ${c.ink};
     }
@@ -423,7 +460,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
     }
     .history-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
     }
     .history-item {
@@ -533,6 +570,30 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <span class="badge">Swap</span>
+        <h3>Swap Memory</h3>
+        <div class="metric" style="color: ${swapColor}">${metrics.swap.usage}%</div>
+        <div class="details">
+          <span>Used: <strong>${metrics.swap.used}</strong></span>
+          <span>Total: <strong>${metrics.swap.total}</strong></span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" style="width: ${Math.min(metrics.swap.usage, 100)}%; background: ${swapColor};"></div>
+        </div>
+        ${metrics.swap.alert ? '<div class="alert">⚠ HIGH SWAP USAGE</div>' : '<div class="metric-label">✓ ' + metrics.swap.free + ' free</div>'}
+        <div class="history-stats">
+          <div class="history-stat">
+            <div class="history-stat-label">Max</div>
+            <div class="history-stat-value max">${maxMin.swap.max ? maxMin.swap.max.toFixed(1) + '%' : 'N/A'}</div>
+          </div>
+          <div class="history-stat">
+            <div class="history-stat-label">Min</div>
+            <div class="history-stat-value min">${maxMin.swap.min ? maxMin.swap.min.toFixed(1) + '%' : 'N/A'}</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="card" style="margin-top: 24px;">
@@ -573,6 +634,13 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
               <span style="color: ${c.green}">Min: ${maxMin.disk.min ? maxMin.disk.min + '%' : '--'}</span>
             </div>
           </div>
+          <div class="history-item">
+            <div class="history-item-label">Swap</div>
+            <div class="history-item-values">
+              <span style="color: ${c.red}">Max: ${maxMin.swap.max ? maxMin.swap.max.toFixed(1) + '%' : '--'}</span><br>
+              <span style="color: ${c.green}">Min: ${maxMin.swap.min ? maxMin.swap.min.toFixed(1) + '%' : '--'}</span>
+            </div>
+          </div>
         </div>
       </div>
       <div style="font-weight: 600; margin-bottom: 8px; color: ${c.navy};">MAIS+ Framework v10.1.0</div>
@@ -603,7 +671,7 @@ async function startWatchMode(interval = 30) {
   let maxMinHistory = loadHistory();
 
   // Generate initial HTML
-  const metrics = { cpu: getCPU(), memory: getMemory(), disk: getDisk(), load: getLoadAverage(), uptime: getUptime() };
+  const metrics = { cpu: getCPU(), memory: getMemory(), swap: getSwap(), disk: getDisk(), load: getLoadAverage(), uptime: getUptime() };
   metrics.timestamp = Date.now();
   history.push(metrics);
   maxMinHistory = updateHistory(metrics);
@@ -627,6 +695,7 @@ async function startWatchMode(interval = 30) {
       const newMetrics = {
         cpu: getCPU(),
         memory: getMemory(),
+        swap: getSwap(),
         disk: getDisk(),
         load: getLoadAverage(),
         uptime: getUptime(),
@@ -673,11 +742,18 @@ function main() {
   const watchMode = args.includes('--watch');
   const jsonMode = args.includes('--json');
   const htmlMode = args.includes('--html');
+  const onceMode = args.includes('--once');
   const watchInterval = args.indexOf('--watch') !== -1 && args[args.indexOf('--watch') + 1]
     ? parseInt(args[args.indexOf('--watch') + 1])
     : 30;
 
-  if (watchMode) {
+  // Default behavior: watch mode (unless --json, --html, or --once specified)
+  if (!jsonMode && !htmlMode && !onceMode) {
+    startWatchMode(watchInterval);
+    return;
+  }
+
+  if (watchMode && !jsonMode && !htmlMode) {
     startWatchMode(watchInterval);
     return;
   }
@@ -686,10 +762,14 @@ function main() {
   const metrics = {
     cpu: getCPU(),
     memory: getMemory(),
+    swap: getSwap(),
     disk: getDisk(),
     load: getLoadAverage(),
     uptime: getUptime()
   };
+
+  // Always update history
+  updateHistory(metrics);
 
   if (jsonMode) {
     console.log(JSON.stringify(metrics, null, 2));
