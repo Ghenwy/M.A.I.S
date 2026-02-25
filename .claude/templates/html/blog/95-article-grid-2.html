@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explora nuestro archivo de articulos sobre desarrollo de software, arquitectura y mejores practicas">
+    <title>Archivo de Articulos | Blog Tecnologia</title>
+
+    <!--
+    ============================================================================
+    BLOG M2 - ARTICLE LIST (Archive)
+    ============================================================================
+    Template: Grid de articulos con filtros y paginacion
+    Brandbook: MAIS+ Marketing (general variant, light mode)
+    Accessibility: WCAG AA compliant
+
+    SECTIONS:
+    - Header con navegacion
+    - Hero del archivo (titulo, descripcion, busqueda)
+    - Filtros (categoria, fecha, autor)
+    - Grid de articulos
+    - Paginacion
+    - Sidebar (opcional)
+    - Footer
+
+    TYPOGRAPHY FOCUS:
+    - Escala modular 1.25
+    - Ritmo vertical baseline 8px
+    - Cards con jerarquia tipografica clara
+    ============================================================================
+    -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+           DESIGN TOKENS - MAIS+ BRANDBOOK (Marketing General Light)
+           ============================================================ */
+        :root {
+            /* MAIS+ Marketing Scales */
+            --primary-50: #F4FBEE;
+            --primary-100: #E8F5E0;
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+
+            --secondary-100: #E6F3FA;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-300: #D6D6D6;
+            --neutral-500: #9E9E9E;
+            --neutral-600: #757575;
+            --neutral-700: #616161;
+            --neutral-800: #424242;
+            --neutral-900: #212121;
+
+            /* Semantic Aliases */
+            --mkt-bg: var(--neutral-0);
+            --mkt-bg-alt: var(--neutral-50);
+            --mkt-surface: var(--neutral-0);
+            --mkt-surface-soft: var(--neutral-100);
+            --mkt-border: var(--neutral-200);
+            --mkt-text-main: var(--neutral-900);
+            --mkt-text-soft: var(--neutral-800);
+            --mkt-text-mute: var(--neutral-600);
+            --mkt-cta: var(--primary-500);
+            --mkt-cta-hover: var(--primary-600);
+            --mkt-link: var(--secondary-500);
+            --mkt-link-hover: var(--secondary-700);
+
+            /* Typography Scale (1.25 - Major Third) */
+            --text-xs: 0.64rem;
+            --text-sm: 0.8rem;
+            --text-base: 1rem;
+            --text-lg: 1.25rem;
+            --text-xl: 1.563rem;
+            --text-2xl: 1.953rem;
+            --text-3xl: 2.441rem;
+            --text-4xl: 3.052rem;
+            --text-5xl: 3.815rem;
+
+            /* Vertical Rhythm (8px baseline) */
+            --baseline: 0.5rem;
+            --space-1: calc(var(--baseline) * 1);
+            --space-2: calc(var(--baseline) * 2);
+            --space-3: calc(var(--baseline) * 3);
+            --space-4: calc(var(--baseline) * 4);
+            --space-5: calc(var(--baseline) * 5);
+            --space-6: calc(var(--baseline) * 6);
+            --space-8: calc(var(--baseline) * 8);
+            --space-10: calc(var(--baseline) * 10);
+            --space-12: calc(var(--baseline) * 12);
+
+            /* Line Heights */
+            --leading-tight: 1.2;
+            --leading-snug: 1.4;
+            --leading-normal: 1.5;
+            --leading-relaxed: 1.7;
+
+            /* Letter Spacing */
+            --tracking-tight: -0.02em;
+            --tracking-wide: 0.02em;
+            --tracking-wider: 0.05em;
+            --tracking-widest: 0.1em;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+        }
+
+        /* Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+            font-size: var(--text-base);
+            line-height: var(--leading-relaxed);
+            color: var(--mkt-text-main);
+            background: var(--mkt-bg);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--mkt-link);
+            outline-offset: 2px;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: var(--space-2);
+            background: var(--mkt-text-main);
+            color: var(--mkt-bg);
+            padding: var(--space-1) var(--space-2);
+            z-index: 1000;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .skip-link:focus {
+            top: var(--space-2);
+            color: var(--mkt-bg);
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Clash Display', 'DM Sans', sans-serif;
+            font-weight: 600;
+            line-height: var(--leading-tight);
+            letter-spacing: var(--tracking-tight);
+            color: var(--mkt-text-main);
+        }
+
+        a {
+            color: var(--mkt-link);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color var(--transition-fast);
+        }
+
+        a:hover {
+            color: var(--mkt-link-hover);
+        }
+
+        /* Layout */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-3);
+        }
+
+        .container-wide {
+            max-width: 1400px;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--mkt-bg);
+            border-bottom: 1px solid var(--mkt-border);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .logo {
+            font-family: 'Clash Display', sans-serif;
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--mkt-text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .logo-accent {
+            color: var(--mkt-cta);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-5);
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--mkt-text-soft);
+            text-decoration: none;
+        }
+
+        .nav-links a:hover,
+        .nav-links a[aria-current="page"] {
+            color: var(--mkt-text-main);
+        }
+
+        /* ============================================================
+           ARCHIVE HERO
+           ============================================================ */
+        .archive-hero {
+            padding: var(--space-10) 0 var(--space-6);
+            background: var(--mkt-bg-alt);
+            border-bottom: 1px solid var(--mkt-border);
+        }
+
+        .archive-header {
+            text-align: center;
+            margin-bottom: var(--space-6);
+        }
+
+        .archive-title {
+            font-size: var(--text-5xl);
+            font-weight: 700;
+            margin-bottom: var(--space-3);
+        }
+
+        .archive-description {
+            font-size: var(--text-lg);
+            color: var(--mkt-text-soft);
+            max-width: 600px;
+            margin: 0 auto var(--space-5);
+        }
+
+        .archive-stats {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-6);
+            font-size: var(--text-sm);
+            color: var(--mkt-text-mute);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .stat-number {
+            font-weight: 700;
+            color: var(--mkt-cta);
+            font-size: var(--text-lg);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-form {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-base);
+            font-family: inherit;
+            border: 2px solid var(--mkt-border);
+            border-radius: var(--radius-md);
+            background: var(--mkt-surface);
+            color: var(--mkt-text-main);
+            transition: border-color var(--transition-fast);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--mkt-cta);
+        }
+
+        .search-input::placeholder {
+            color: var(--mkt-text-mute);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            padding: var(--space-2) var(--space-4);
+            font-size: var(--text-base);
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+        .btn-primary:hover {
+            background: var(--mkt-cta-hover);
+        }
+
+        /* ============================================================
+           FILTERS
+           ============================================================ */
+        .filters-section {
+            padding: var(--space-4) 0;
+            border-bottom: 1px solid var(--mkt-border);
+            background: var(--mkt-bg);
+            position: sticky;
+            top: 72px;
+            z-index: 50;
+        }
+
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .filter-label {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--mkt-text-soft);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .filter-btn {
+            padding: var(--space-1) var(--space-2);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--mkt-surface);
+            border: 1px solid var(--mkt-border);
+            border-radius: var(--radius-full);
+            color: var(--mkt-text-soft);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--mkt-cta);
+            color: var(--mkt-cta);
+        }
+
+        .filter-btn.active {
+            background: var(--mkt-cta);
+            border-color: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+        .filter-dropdown {
+            position: relative;
+        }
+
+        .filter-dropdown-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-2);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--mkt-surface);
+            border: 1px solid var(--mkt-border);
+            border-radius: var(--radius-md);
+            color: var(--mkt-text-soft);
+            cursor: pointer;
+        }
+
+        .filter-dropdown-btn:hover {
+            border-color: var(--mkt-cta);
+        }
+
+        .results-count {
+            margin-left: auto;
+            font-size: var(--text-sm);
+            color: var(--mkt-text-mute);
+        }
+
+        /* ============================================================
+           ARTICLES GRID
+           ============================================================ */
+        .articles-section {
+            padding: var(--space-8) 0;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-5);
+        }
+
+        .article-card {
+            background: var(--mkt-surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--mkt-border);
+            transition: all var(--transition-normal);
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+        }
+
+        .article-card-image {
+            position: relative;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+        }
+
+        .article-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-normal);
+        }
+
+        .article-card:hover .article-card-image img {
+            transform: scale(1.05);
+        }
+
+        .article-card-category {
+            position: absolute;
+            top: var(--space-2);
+            left: var(--space-2);
+            padding: 4px 10px;
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: var(--tracking-wider);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+        }
+
+        .article-card-content {
+            padding: var(--space-4);
+        }
+
+        .article-card-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+            color: var(--mkt-text-mute);
+            margin-bottom: var(--space-2);
+        }
+
+        .article-card-author {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .author-avatar-small {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+        }
+
+        .article-card-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            line-height: var(--leading-snug);
+            margin-bottom: var(--space-2);
+        }
+
+        .article-card-title a {
+            color: var(--mkt-text-main);
+            text-decoration: none;
+        }
+
+        .article-card-title a:hover {
+            color: var(--mkt-link);
+        }
+
+        .article-card-excerpt {
+            font-size: var(--text-sm);
+            color: var(--mkt-text-soft);
+            line-height: var(--leading-relaxed);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: var(--space-3);
+        }
+
+        .article-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: var(--space-3);
+            border-top: 1px solid var(--mkt-border);
+        }
+
+        .reading-time {
+            font-size: var(--text-xs);
+            color: var(--mkt-text-mute);
+        }
+
+        .read-more {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--mkt-cta);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .read-more:hover {
+            color: var(--mkt-cta-hover);
+        }
+
+        /* Featured Card (larger) */
+        .article-card.featured {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        .article-card.featured .article-card-image {
+            aspect-ratio: 21/9;
+        }
+
+        .article-card.featured .article-card-title {
+            font-size: var(--text-2xl);
+        }
+
+        .article-card.featured .article-card-excerpt {
+            -webkit-line-clamp: 4;
+        }
+
+        /* ============================================================
+           PAGINATION
+           ============================================================ */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-8) 0;
+        }
+
+        .pagination-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--mkt-surface);
+            border: 1px solid var(--mkt-border);
+            border-radius: var(--radius-md);
+            color: var(--mkt-text-soft);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: var(--mkt-cta);
+            color: var(--mkt-cta);
+        }
+
+        .pagination-btn.active {
+            background: var(--mkt-cta);
+            border-color: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-ellipsis {
+            padding: 0 var(--space-2);
+            color: var(--mkt-text-mute);
+        }
+
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+        .footer {
+            padding: var(--space-8) 0;
+            background: var(--neutral-900);
+            color: var(--neutral-300);
+        }
+
+        .footer-inner {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: var(--space-8);
+        }
+
+        .footer-brand {
+            font-family: 'Clash Display', sans-serif;
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--neutral-0);
+            margin-bottom: var(--space-3);
+        }
+
+        .footer-description {
+            font-size: var(--text-sm);
+            line-height: var(--leading-relaxed);
+            margin-bottom: var(--space-4);
+        }
+
+        .footer-title {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--neutral-0);
+            text-transform: uppercase;
+            letter-spacing: var(--tracking-wider);
+            margin-bottom: var(--space-3);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: var(--space-2);
+        }
+
+        .footer-links a {
+            color: var(--neutral-300);
+            text-decoration: none;
+            font-size: var(--text-sm);
+        }
+
+        .footer-links a:hover {
+            color: var(--neutral-0);
+        }
+
+        .footer-bottom {
+            margin-top: var(--space-8);
+            padding-top: var(--space-5);
+            border-top: 1px solid var(--neutral-700);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-sm);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .footer-social a {
+            color: var(--neutral-300);
+            text-decoration: none;
+        }
+
+        .footer-social a:hover {
+            color: var(--neutral-0);
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 1024px) {
+            .articles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .article-card.featured {
+                grid-column: span 2;
+                grid-row: span 1;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .archive-title {
+                font-size: var(--text-4xl);
+            }
+
+            .archive-stats {
+                flex-direction: column;
+                gap: var(--space-2);
+            }
+
+            .filters-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .results-count {
+                margin-left: 0;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .article-card.featured {
+                grid-column: span 1;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: var(--space-3);
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="container header-inner">
+            <a href="/" class="logo" aria-label="Inicio">
+                Tech<span class="logo-accent">Blog</span>
+            </a>
+
+            <nav class="nav" role="navigation" aria-label="Navegacion principal">
+                <ul class="nav-links">
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/articulos" aria-current="page">Articulos</a></li>
+                    <li><a href="/categorias">Categorias</a></li>
+                    <li><a href="/autores">Autores</a></li>
+                    <li><a href="/sobre-nosotros">Sobre Nosotros</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Archive Hero -->
+        <section class="archive-hero" aria-labelledby="archive-title">
+            <div class="container">
+                <header class="archive-header">
+                    <h1 id="archive-title" class="archive-title">Archivo de Articulos</h1>
+                    <p class="archive-description">
+                        Explora nuestra coleccion de articulos sobre desarrollo de software,
+                        arquitectura, mejores practicas y las ultimas tendencias tecnologicas.
+                    </p>
+                    <div class="archive-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">127</span>
+                            <span>Articulos</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">8</span>
+                            <span>Categorias</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">15</span>
+                            <span>Autores</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <form class="search-form" role="search">
+                        <label for="search-input" class="visually-hidden">Buscar articulos</label>
+                        <input type="search"
+                               id="search-input"
+                               class="search-input"
+                               placeholder="Buscar articulos por titulo, contenido o tags...">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <section class="filters-section" aria-label="Filtros de articulos">
+            <div class="container">
+                <div class="filters-container">
+                    <span class="filter-label">Filtrar por:</span>
+
+                    <div class="filter-group" role="group" aria-label="Categorias">
+                        <button class="filter-btn active" type="button">Todos</button>
+                        <button class="filter-btn" type="button">Arquitectura</button>
+                        <button class="filter-btn" type="button">Frontend</button>
+                        <button class="filter-btn" type="button">Backend</button>
+                        <button class="filter-btn" type="button">DevOps</button>
+                        <button class="filter-btn" type="button">IA</button>
+                    </div>
+
+                    <div class="filter-dropdown">
+                        <button class="filter-dropdown-btn" type="button" aria-haspopup="true">
+                            Fecha
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <span class="results-count">Mostrando 12 de 127 articulos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Articles Grid -->
+        <section class="articles-section" aria-labelledby="articles-title">
+            <h2 id="articles-title" class="visually-hidden">Lista de articulos</h2>
+            <div class="container">
+                <div class="articles-grid">
+                    <!-- Featured Article -->
+                    <article class="article-card featured">
+                        <figure class="article-card-image">
+                            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=400&fit=crop"
+                                 alt=""
+                                 loading="lazy"
+                                 width="800"
+                                 height="400">
+                            <a href="/categorias/arquitectura" class="article-card-category">Arquitectura</a>
+                        </figure>
+                        <div class="article-card-content">
+                            <div class="article-card-meta">
+                                <div class="article-card-author">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face"
+                                         alt=""
+                                         class="author-avatar-small"
+                                         width="24"
+                                         height="24">
+                                    <span>Carlos Mendoza</span>
+                                </div>
+                                <time datetime="2025-01-15">15 ene 2025</time>
+                            </div>
+                            <h3 class="article-card-title">
+                                <a href="/articulos/arquitectura-software-moderna">
+                                    Arquitectura de Software Moderna: Patrones y Buenas Practicas para Equipos de Desarrollo
+                                </a>
+                            </h3>
+                            <p class="article-card-excerpt">
+                                Una guia exhaustiva sobre los patrones arquitectonicos que definen el software moderno,
+                                desde microservicios hasta arquitecturas hexagonales, con ejemplos practicos y casos de uso reales.
+                                Exploramos como equipos de diferentes tamanos pueden beneficiarse de cada enfoque.
+                            </p>
+                            <footer class="article-card-footer">
+                                <span class="reading-time">12 min lectura</span>
+                                <a href="/articulos/arquitectura-software-moderna" class="read-more">
+                                    Leer mas
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <!-- Regular Articles -->
+                    <article class="article-card">
+                        <figure class="article-card-image">
+                            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&h=225&fit=crop"
+                                 alt=""
+                                 loading="lazy"
+                                 width="400"
+                                 height="225">
+                            <a href="/categorias/devops" class="article-card-category">DevOps</a>
+                        </figure>
+                        <div class="article-card-content">
+                            <div class="article-card-meta">
+                                <div class="article-card-author">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=48&h=48&fit=crop&crop=face"
+                                         alt=""
+                                         class="author-avatar-small"
+                                         width="24"
+                                         height="24">
+                                    <span>Roberto Sanchez</span>
+                                </div>
+                                <time datetime="2025-01-12">12 ene 2025</time>
+                            </div>
+                            <h3 class="article-card-title">
+                                <a href="/articulos/kubernetes-para-desarrolladores">
+                                    Kubernetes para Desarrolladores: Guia Practica
+                                </a>
+                            </h3>
+                            <p class="article-card-excerpt">
+                                Aprende los conceptos fundamentales de Kubernetes desde la perspectiva
+                                de un desarrollador, con ejemplos practicos de despliegue.
+                            </p>
+                            <footer class="article-card-footer">
+                                <span class="reading-time">8 min lectura</span>
+                                <a href="/articulos/kubernetes-para-desarrolladores" class="read-more">
+                                    Leer mas
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="article-card">
+                        <figure class="article-card-image">
+                            <img src="https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?w=400&h=225&fit=crop"
+                                 alt=""
+                                 loading="lazy"
+                                 width="400"
+                                 height="225">
+                            <a href="/categorias/backend" class="article-card-category">Backend</a>
+                        </figure>
+                        <div class="article-card-content">
+                            <div class="article-card-meta">
+                                <div class="article-card-author">
+                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=48&h=48&fit=crop&crop=face"
+                                         alt=""
+                                         class="author-avatar-small"
+                                         width="24"
+                                         height="24">
+                                    <span>Ana Garcia</span>
+                                </div>
+                                <time datetime="2025-01-10">10 ene 2025</time>
+                            </div>
+                            <h3 class="article-card-title">
+                                <a href="/articulos/graphql-rest-comparativa">
+                                    GraphQL vs REST: Cuando Usar Cada Una
+                                </a>
+                            </h3>
+                            <p class="article-card-excerpt">
+                                Un analisis profundo de las ventajas y desventajas de cada tecnologia
+                                para ayudarte a tomar la mejor decision arquitectonica.
+                            </p>
+                            <footer class="article-card-footer">
+                                <span class="reading-time">10 min lectura</span>
+                                <a href="/articulos/graphql-rest-comparativa" class="read-more">
+                                    Leer mas
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="article-card">
+                        <figure class="article-card-image">
+                            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=225&fit=crop"
+                                 alt=""
+                                 loading="lazy"
+                                 width="400"
+                                 height="225">
+                            <a href="/categorias/cloud" class="article-card-category">Cloud</a>
+                        </figure>
+                        <div class="article-card-content">
+                            <div class="article-card-meta">
+                                <div class="article-card-author">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face"
+                                         alt=""
+                                         class="author-avatar-small"
+                                         width="24"
+                                         height="24">
+                                    <span>Carlos Mendoza</span>
+                                </div>
+                                <time datetime="2025-01-08">8 ene 2025</time>
+                            </div>
+                            <h3 class="article-card-title">
+                                <a href="/articulos/serverless-futuro-nube">
+                                    Serverless: El Futuro de la Computacion en la Nube
+                                </a>
+                            </h3>
+                            <p class="article-card-excerpt">
+                                Descubre como la arquitectura serverless esta transformando
+                                la forma en que construimos y desplegamos aplicaciones.
+                            </p>
+                            <footer class="article-card-footer">
+                                <span class="reading-time">6 min lectura</span>
+                                <a href="/articulos/serverless-futuro-nube" class="read-more">
+                                    Leer mas
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="article-card">
+                        <figure class="article-card-image">
+                            <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=400&h=225&fit=crop"
+                                 alt=""
+                                 loading="lazy"
+                                 width="400"
+                                 height="225">
+                            <a href="/categorias/ia" class="article-card-category">IA</a>
+                        </figure>
+                        <div class="article-card-content">
+                            <div class="article-card-meta">
+                                <div class="article-card-author">
+                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=48&h=48&fit=crop&crop=face"
+                                         alt=""
+                                         class="author-avatar-small"
+                                         width="24"
+                                         height="24">
+                                    <span>Ana Garcia</span>
+                                </div>
+                                <time datetime="2025-01-05">5 ene 2025</time>
+                            </div>
+                            <h3 class="article-card-title">
+                                <a href="/articulos/llms-desarrollo-software">
+                                    LLMs en el Desarrollo de Software: Estado del Arte
+                                </a>
+                            </h3>
+                            <p class="article-card-excerpt">
+                                Como los modelos de lenguaje grandes estan revolucionando
+                                la productividad de los desarrolladores y la calidad del codigo.
+                            </p>
+                            <footer class="article-card-footer">
+                                <span class="reading-time">15 min lectura</span>
+                                <a href="/articulos/llms-desarrollo-software" class="read-more">
+                                    Leer mas
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="article-card">
+                        <figure class="article-card-image">
+                            <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&h=225&fit=crop"
+                                 alt=""
+                                 loading="lazy"
+                                 width="400"
+                                 height="225">
+                            <a href="/categorias/frontend" class="article-card-category">Frontend</a>
+                        </figure>
+                        <div class="article-card-content">
+                            <div class="article-card-meta">
+                                <div class="article-card-author">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=48&h=48&fit=crop&crop=face"
+                                         alt=""
+                                         class="author-avatar-small"
+                                         width="24"
+                                         height="24">
+                                    <span>Roberto Sanchez</span>
+                                </div>
+                                <time datetime="2025-01-03">3 ene 2025</time>
+                            </div>
+                            <h3 class="article-card-title">
+                                <a href="/articulos/react-server-components">
+                                    React Server Components: La Nueva Era del Frontend
+                                </a>
+                            </h3>
+                            <p class="article-card-excerpt">
+                                Todo lo que necesitas saber sobre Server Components,
+                                desde conceptos basicos hasta patrones avanzados de implementacion.
+                            </p>
+                            <footer class="article-card-footer">
+                                <span class="reading-time">11 min lectura</span>
+                                <a href="/articulos/react-server-components" class="read-more">
+                                    Leer mas
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </footer>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Pagination -->
+                <nav class="pagination" aria-label="Navegacion de paginas">
+                    <button class="pagination-btn" type="button" disabled aria-label="Pagina anterior">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 18l-6-6 6-6"/>
+                        </svg>
+                    </button>
+                    <button class="pagination-btn active" type="button" aria-current="page">1</button>
+                    <button class="pagination-btn" type="button">2</button>
+                    <button class="pagination-btn" type="button">3</button>
+                    <span class="pagination-ellipsis">...</span>
+                    <button class="pagination-btn" type="button">11</button>
+                    <button class="pagination-btn" type="button" aria-label="Pagina siguiente">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </button>
+                </nav>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-about">
+                    <div class="footer-brand">TechBlog</div>
+                    <p class="footer-description">
+                        Tu fuente de confianza para articulos sobre desarrollo de software,
+                        arquitectura y mejores practicas tecnologicas.
+                    </p>
+                </div>
+
+                <nav aria-label="Navegacion del footer">
+                    <h4 class="footer-title">Contenido</h4>
+                    <ul class="footer-links">
+                        <li><a href="/articulos">Articulos</a></li>
+                        <li><a href="/tutoriales">Tutoriales</a></li>
+                        <li><a href="/guias">Guias</a></li>
+                        <li><a href="/podcast">Podcast</a></li>
+                    </ul>
+                </nav>
+
+                <nav aria-label="Categorias populares">
+                    <h4 class="footer-title">Categorias</h4>
+                    <ul class="footer-links">
+                        <li><a href="/categorias/frontend">Frontend</a></li>
+                        <li><a href="/categorias/backend">Backend</a></li>
+                        <li><a href="/categorias/devops">DevOps</a></li>
+                        <li><a href="/categorias/ia">Inteligencia Artificial</a></li>
+                    </ul>
+                </nav>
+
+                <nav aria-label="Enlaces legales">
+                    <h4 class="footer-title">Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="/privacidad">Privacidad</a></li>
+                        <li><a href="/terminos">Terminos</a></li>
+                        <li><a href="/cookies">Cookies</a></li>
+                        <li><a href="/contacto">Contacto</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 TechBlog. Todos los derechos reservados.</p>
+                <div class="footer-social">
+                    <a href="https://twitter.com/techblog" aria-label="Twitter">Twitter</a>
+                    <a href="https://github.com/techblog" aria-label="GitHub">GitHub</a>
+                    <a href="https://linkedin.com/company/techblog" aria-label="LinkedIn">LinkedIn</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

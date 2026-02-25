@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trending & Popular | MEDIA Vertical - MAIS+</title>
+    <meta name="description" content="Plantilla de contenido trending y popular con rankings y estadisticas.">
+    <style>
+        /* MAIS+ MEDIA Vertical - Trending/Popular (m3)
+         * Brandbook: Marketing - General variant
+         * Pattern: Trending content with rankings and metrics
+         * Budget: CSS <= 25KB
+         */
+
+        :root {
+            /* MAIS+ Brandbook Tokens */
+            --primary-50: #F4FBEE; --primary-100: #E8F5E0; --primary-200: #D3EBC3;
+            --primary-300: #B7DFA1; --primary-400: #8FD066; --primary-500: #6DBE45;
+            --primary-600: #5DA539; --primary-700: #4E9D2D; --primary-800: #3E7D24;
+            --primary-900: #2D5D1A;
+            --secondary-50: #F1F8FE; --secondary-100: #E6F3FA; --secondary-200: #CCE7F6;
+            --secondary-300: #9FD2EC; --secondary-400: #3B95D9; --secondary-500: #0E76BC;
+            --secondary-600: #0B679F; --secondary-700: #085A8F; --secondary-800: #074A74;
+            --secondary-900: #053A5B;
+            --neutral-0: #FFFFFF; --neutral-50: #FAFAFA; --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8; --neutral-300: #D6D6D6; --neutral-400: #BDBDBD;
+            --neutral-500: #9E9E9E; --neutral-600: #757575; --neutral-700: #616161;
+            --neutral-800: #424242; --neutral-900: #212121; --neutral-950: #121212;
+            --mkt-bg: var(--neutral-0); --mkt-bg-alt: var(--neutral-50);
+            --mkt-surface: var(--neutral-0); --mkt-surface-soft: var(--neutral-100);
+            --mkt-border: var(--neutral-200); --mkt-text-main: var(--neutral-900);
+            --mkt-text-soft: var(--neutral-800); --mkt-text-mute: var(--neutral-600);
+            --mkt-cta: var(--primary-500); --mkt-cta-hover: var(--primary-600);
+            --mkt-link: var(--secondary-500); --mkt-link-hover: var(--secondary-700);
+            /* Design tokens */
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem; --space-lg: 1.5rem;
+            --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem; --space-4xl: 6rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem; --radius-xl: 1.5rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --transition-fast: 150ms ease; --transition-base: 250ms ease;
+            --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem;
+            --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 2rem;
+        }
+
+        /* Accessibility */
+        .skip-link { position: absolute; top: -100%; left: 0; background: var(--mkt-cta);
+            color: var(--neutral-0); padding: var(--space-sm) var(--space-md); z-index: 1000;
+            text-decoration: none; font-weight: 600; }
+        .skip-link:focus { top: 0; }
+        :focus-visible { outline: 3px solid var(--mkt-cta); outline-offset: 2px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        /* Base */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: var(--text-base);
+            line-height: 1.7; color: var(--mkt-text-main); background-color: var(--mkt-bg); }
+
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+        /* Header */
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); position: sticky; top: 0; z-index: 100; }
+        .nav { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) 0; }
+        .logo { font-weight: 700; font-size: var(--text-xl); color: var(--mkt-text-main); text-decoration: none; }
+        .logo span { color: var(--mkt-cta); }
+        .nav-links { display: flex; gap: var(--space-xl); list-style: none; }
+        .nav-links a { color: var(--mkt-text-soft); text-decoration: none; font-weight: 500; }
+        .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--mkt-cta); }
+        .nav-toggle { display: none; background: none; border: none; cursor: pointer; }
+
+        /* Hero */
+        .hero { padding: var(--space-3xl) 0; background: linear-gradient(180deg, var(--primary-100) 0%, var(--mkt-bg) 100%); text-align: center; }
+        .hero__title { font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl)); font-weight: 800; margin-bottom: var(--space-md); }
+        .hero__subtitle { font-size: var(--text-lg); color: var(--mkt-text-soft); max-width: 600px; margin: 0 auto; }
+
+        /* Main Layout */
+        .main-layout { display: grid; grid-template-columns: 1fr 350px; gap: var(--space-3xl); padding: var(--space-3xl) 0; }
+
+        /* Trending Section */
+        .trending-section { margin-bottom: var(--space-3xl); }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-xl); }
+        .section-title { font-size: var(--text-xl); font-weight: 700; display: flex; align-items: center; gap: var(--space-sm); }
+        .section-title__icon { color: var(--mkt-cta); }
+        .section-link { font-size: var(--text-sm); color: var(--mkt-link); font-weight: 500; }
+
+        /* Trending List */
+        .trending-list { display: flex; flex-direction: column; gap: var(--space-md); }
+        .trending-item { display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-lg);
+            background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg);
+            transition: all var(--transition-base); cursor: pointer; }
+        .trending-item:hover { border-color: var(--mkt-cta); transform: translateX(4px); }
+
+        .trending-item__rank { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            background: var(--mkt-surface-soft); border-radius: var(--radius-md); font-weight: 800; font-size: var(--text-lg);
+            color: var(--mkt-text-mute); flex-shrink: 0; }
+        .trending-item__rank--top { background: var(--mkt-cta); color: var(--neutral-0); }
+
+        .trending-item__image { width: 80px; height: 60px; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
+        .trending-item__content { flex: 1; min-width: 0; }
+        .trending-item__category { font-size: var(--text-xs); font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.05em; color: var(--mkt-cta); margin-bottom: var(--space-xs); }
+        .trending-item__title { font-size: var(--text-base); font-weight: 600; line-height: 1.3;
+            margin-bottom: var(--space-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .trending-item__meta { display: flex; align-items: center; gap: var(--space-md); font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+        .trending-item__trend { display: flex; align-items: center; gap: var(--space-xs); font-weight: 600; }
+        .trending-item__trend--up { color: var(--primary-600); }
+        .trending-item__trend--down { color: #E53935; }
+        .trending-item__trend--new { color: var(--secondary-500); }
+
+        /* Sidebar */
+        .sidebar { position: sticky; top: calc(60px + var(--space-xl)); }
+
+        /* Popular Tags */
+        .popular-tags { margin-bottom: var(--space-2xl); }
+        .tags-cloud { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+        .tag { display: inline-flex; padding: var(--space-xs) var(--space-md); background: var(--mkt-surface-soft);
+            color: var(--mkt-text-soft); font-size: var(--text-sm); border-radius: var(--radius-md);
+            text-decoration: none; transition: all var(--transition-fast); }
+        .tag:hover { background: var(--secondary-100); color: var(--mkt-link); }
+        .tag--hot { background: var(--primary-100); color: var(--primary-700); }
+        .tag__count { margin-left: var(--space-xs); font-size: var(--text-xs); opacity: 0.7; }
+
+        /* Stats Widget */
+        .stats-widget { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); padding: var(--space-lg); margin-bottom: var(--space-2xl); }
+        .stats-widget__title { font-size: var(--text-base); font-weight: 700; margin-bottom: var(--space-lg); }
+        .stats-list { display: flex; flex-direction: column; gap: var(--space-md); }
+        .stat-item { display: flex; justify-content: space-between; align-items: center; }
+        .stat-item__label { font-size: var(--text-sm); color: var(--mkt-text-soft); }
+        .stat-item__value { font-weight: 700; font-size: var(--text-lg); color: var(--mkt-text-main); }
+        .stat-item__value--highlight { color: var(--mkt-cta); }
+
+        /* Featured Card */
+        .featured-card { background: linear-gradient(135deg, var(--secondary-500) 0%, var(--secondary-700) 100%);
+            border-radius: var(--radius-lg); overflow: hidden; color: var(--neutral-0); margin-bottom: var(--space-2xl); }
+        .featured-card__image { width: 100%; height: 180px; object-fit: cover; }
+        .featured-card__content { padding: var(--space-lg); }
+        .featured-card__badge { display: inline-flex; padding: var(--space-xs) var(--space-sm);
+            background: rgba(255,255,255,0.2); font-size: var(--text-xs); font-weight: 600;
+            text-transform: uppercase; border-radius: var(--radius-sm); margin-bottom: var(--space-md); }
+        .featured-card__title { font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-sm); line-height: 1.3; }
+        .featured-card__meta { font-size: var(--text-sm); opacity: 0.8; }
+
+        /* Time Filter */
+        .time-filter { display: flex; gap: var(--space-sm); margin-bottom: var(--space-xl); }
+        .time-filter__btn { padding: var(--space-sm) var(--space-md); background: var(--mkt-surface);
+            border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: var(--text-sm);
+            color: var(--mkt-text-soft); cursor: pointer; transition: all var(--transition-fast); }
+        .time-filter__btn:hover { border-color: var(--mkt-cta); color: var(--mkt-cta); }
+        .time-filter__btn[aria-pressed="true"] { background: var(--mkt-cta); color: var(--neutral-0); border-color: var(--mkt-cta); }
+
+        /* CTA */
+        .cta-section { padding: var(--space-3xl) 0; background: var(--mkt-bg-alt); }
+        .cta-box { background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+            border-radius: var(--radius-lg); padding: var(--space-2xl); text-align: center; color: var(--neutral-0); }
+        .cta-box__title { font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-md); }
+        .cta-box__text { font-size: var(--text-lg); opacity: 0.9; margin-bottom: var(--space-xl); max-width: 500px; margin-left: auto; margin-right: auto; }
+        .cta-box__btn { display: inline-flex; padding: var(--space-md) var(--space-2xl); background: var(--neutral-0);
+            color: var(--primary-700); border: none; border-radius: var(--radius-md); font-weight: 700;
+            font-size: var(--text-base); cursor: pointer; transition: transform var(--transition-fast); }
+        .cta-box__btn:hover { transform: translateY(-2px); }
+
+        /* Footer */
+        .footer { background: var(--neutral-900); color: var(--neutral-400); padding: var(--space-2xl) 0; }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-lg); }
+        .footer-brand { font-size: var(--text-lg); font-weight: 700; color: var(--neutral-0); }
+        .footer-brand span { color: var(--mkt-cta); }
+        .footer-links { display: flex; gap: var(--space-xl); list-style: none; }
+        .footer-links a { color: var(--neutral-400); font-size: var(--text-sm); text-decoration: none; }
+        .footer-links a:hover { color: var(--mkt-cta); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-xl); }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-toggle { display: block; }
+            .sidebar { grid-template-columns: 1fr; }
+            .footer-content { flex-direction: column; text-align: center; }
+            .footer-links { flex-direction: column; gap: var(--space-md); }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <nav class="nav container" aria-label="Navegacion principal">
+            <a href="#" class="logo">MEDIA<span>+</span></a>
+            <ul class="nav-links" role="list">
+                <li><a href="#" aria-current="page">Trending</a></li>
+                <li><a href="#">Noticias</a></li>
+                <li><a href="#">Videos</a></li>
+                <li><a href="#">Categorias</a></li>
+            </ul>
+            <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container">
+                <h1 class="hero__title">Trending & Popular</h1>
+                <p class="hero__subtitle">Descubre lo mas leido, compartido y comentado de la semana.</p>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container">
+            <div class="main-layout">
+                <!-- Main Column -->
+                <div>
+                    <!-- Time Filter -->
+                    <div class="time-filter" role="group" aria-label="Filtrar por periodo">
+                        <button class="time-filter__btn" aria-pressed="true">Hoy</button>
+                        <button class="time-filter__btn" aria-pressed="false">Esta semana</button>
+                        <button class="time-filter__btn" aria-pressed="false">Este mes</button>
+                        <button class="time-filter__btn" aria-pressed="false">Todo el tiempo</button>
+                    </div>
+
+                    <!-- Trending Section -->
+                    <section class="trending-section" aria-labelledby="trending-title">
+                        <header class="section-header">
+                            <h2 id="trending-title" class="section-title">
+                                <svg class="section-title__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                    <polyline points="17 6 23 6 23 12"></polyline>
+                                </svg>
+                                En tendencia
+                            </h2>
+                            <a href="#" class="section-link">Ver todo</a>
+                        </header>
+                        <div class="trending-list">
+                            <article class="trending-item" tabindex="0">
+                                <span class="trending-item__rank trending-item__rank--top">1</span>
+                                <img src="https://placehold.co/80x60/6DBE45/FFFFFF?text=News" alt="" class="trending-item__image" loading="lazy">
+                                <div class="trending-item__content">
+                                    <p class="trending-item__category">Tecnologia</p>
+                                    <h3 class="trending-item__title">OpenAI anuncia GPT-5 con capacidades multimodales sin precedentes</h3>
+                                    <div class="trending-item__meta">
+                                        <span>45K lecturas</span>
+                                        <span class="trending-item__trend trending-item__trend--up">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8h-6v8h-4v-8H4l8-8z"/></svg>
+                                            +340%
+                                        </span>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="trending-item" tabindex="0">
+                                <span class="trending-item__rank trending-item__rank--top">2</span>
+                                <img src="https://placehold.co/80x60/0E76BC/FFFFFF?text=News" alt="" class="trending-item__image" loading="lazy">
+                                <div class="trending-item__content">
+                                    <p class="trending-item__category">Negocios</p>
+                                    <h3 class="trending-item__title">Las startups de IA recaudan $50B en el primer trimestre de 2026</h3>
+                                    <div class="trending-item__meta">
+                                        <span>32K lecturas</span>
+                                        <span class="trending-item__trend trending-item__trend--up">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8h-6v8h-4v-8H4l8-8z"/></svg>
+                                            +215%
+                                        </span>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="trending-item" tabindex="0">
+                                <span class="trending-item__rank trending-item__rank--top">3</span>
+                                <img src="https://placehold.co/80x60/4E9D2D/FFFFFF?text=News" alt="" class="trending-item__image" loading="lazy">
+                                <div class="trending-item__content">
+                                    <p class="trending-item__category">Ciencia</p>
+                                    <h3 class="trending-item__title">Descubren nuevo metodo para capturar carbono con eficiencia del 95%</h3>
+                                    <div class="trending-item__meta">
+                                        <span>28K lecturas</span>
+                                        <span class="trending-item__trend trending-item__trend--up">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8h-6v8h-4v-8H4l8-8z"/></svg>
+                                            +180%
+                                        </span>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="trending-item" tabindex="0">
+                                <span class="trending-item__rank">4</span>
+                                <img src="https://placehold.co/80x60/3B95D9/FFFFFF?text=News" alt="" class="trending-item__image" loading="lazy">
+                                <div class="trending-item__content">
+                                    <p class="trending-item__category">Cultura</p>
+                                    <h3 class="trending-item__title">El metaverso vuelve: nuevas plataformas superan 100M de usuarios activos</h3>
+                                    <div class="trending-item__meta">
+                                        <span>22K lecturas</span>
+                                        <span class="trending-item__trend trending-item__trend--up">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8h-6v8h-4v-8H4l8-8z"/></svg>
+                                            +145%
+                                        </span>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="trending-item" tabindex="0">
+                                <span class="trending-item__rank">5</span>
+                                <img src="https://placehold.co/80x60/085A8F/FFFFFF?text=News" alt="" class="trending-item__image" loading="lazy">
+                                <div class="trending-item__content">
+                                    <p class="trending-item__category">Opinion</p>
+                                    <h3 class="trending-item__title">Por que la regulacion de IA debe ser global, no local</h3>
+                                    <div class="trending-item__meta">
+                                        <span>18K lecturas</span>
+                                        <span class="trending-item__trend trending-item__trend--new">Nuevo</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <!-- Featured Card -->
+                    <article class="featured-card">
+                        <img src="https://placehold.co/350x180/0E76BC/FFFFFF?text=Featured" alt="" class="featured-card__image">
+                        <div class="featured-card__content">
+                            <span class="featured-card__badge">Destacado</span>
+                            <h3 class="featured-card__title">Especial: El estado de la IA en 2026</h3>
+                            <p class="featured-card__meta">Reportaje completo - 25 min lectura</p>
+                        </div>
+                    </article>
+
+                    <!-- Popular Tags -->
+                    <section class="popular-tags" aria-labelledby="tags-title">
+                        <h2 id="tags-title" class="section-title" style="font-size: var(--text-base); margin-bottom: var(--space-md);">Temas populares</h2>
+                        <div class="tags-cloud">
+                            <a href="#" class="tag tag--hot">Inteligencia Artificial <span class="tag__count">2.4K</span></a>
+                            <a href="#" class="tag">Startups <span class="tag__count">1.8K</span></a>
+                            <a href="#" class="tag">Blockchain <span class="tag__count">1.2K</span></a>
+                            <a href="#" class="tag tag--hot">GPT-5 <span class="tag__count">956</span></a>
+                            <a href="#" class="tag">Sostenibilidad <span class="tag__count">743</span></a>
+                            <a href="#" class="tag">Metaverso <span class="tag__count">621</span></a>
+                            <a href="#" class="tag">Cloud <span class="tag__count">518</span></a>
+                            <a href="#" class="tag">Ciberseguridad <span class="tag__count">489</span></a>
+                        </div>
+                    </section>
+
+                    <!-- Stats Widget -->
+                    <div class="stats-widget">
+                        <h3 class="stats-widget__title">Estadisticas de hoy</h3>
+                        <dl class="stats-list">
+                            <div class="stat-item">
+                                <dt class="stat-item__label">Articulos publicados</dt>
+                                <dd class="stat-item__value">47</dd>
+                            </div>
+                            <div class="stat-item">
+                                <dt class="stat-item__label">Lecturas totales</dt>
+                                <dd class="stat-item__value stat-item__value--highlight">284K</dd>
+                            </div>
+                            <div class="stat-item">
+                                <dt class="stat-item__label">Comentarios</dt>
+                                <dd class="stat-item__value">1,234</dd>
+                            </div>
+                            <div class="stat-item">
+                                <dt class="stat-item__label">Nuevos suscriptores</dt>
+                                <dd class="stat-item__value stat-item__value--highlight">+892</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <section class="cta-section" aria-labelledby="cta-title">
+            <div class="container">
+                <div class="cta-box">
+                    <h2 id="cta-title" class="cta-box__title">No te pierdas nada</h2>
+                    <p class="cta-box__text">Suscribete a nuestro boletin y recibe los articulos mas populares directamente en tu correo.</p>
+                    <button class="cta-box__btn">Suscribirme ahora</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-brand">MEDIA<span>+</span></p>
+                <nav aria-label="Enlaces de pie de pagina">
+                    <ul class="footer-links">
+                        <li><a href="#">Sobre Nosotros</a></li>
+                        <li><a href="#">Contacto</a></li>
+                        <li><a href="#">Privacidad</a></li>
+                        <li><a href="#">Terminos</a></li>
+                    </ul>
+                </nav>
+                <p>MAIS+ Framework v10.0.0</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Time filter interaction
+        const timeFilterBtns = document.querySelectorAll('.time-filter__btn');
+        timeFilterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeFilterBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+                btn.setAttribute('aria-pressed', 'true');
+            });
+        });
+
+        // Mobile nav
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+                navToggle.setAttribute('aria-expanded', !expanded);
+                navLinks.style.display = expanded ? 'none' : 'flex';
+            });
+        }
+    </script>
+</body>
+</html>

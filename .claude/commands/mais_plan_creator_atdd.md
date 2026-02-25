@@ -8,7 +8,7 @@ context: fork
 # MAIS+ Plan Creator ATDD v1.4
 
 Acceptance Test Driven Development approach to implementation planning. Tests before code, criteria before implementation, quality built-in from the start.
-> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
+> See `.claude/templates/shared/toon-pattern.md` for TOON format details
 
 ## IA-First Contract
 
@@ -29,7 +29,7 @@ DERIVED (from PRD specs):
 ### Outputs
 ```
 PRIMARY:  .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
-TEMPLATE: .claude/core/templates/plans/implementation_plan_atdd.json
+TEMPLATE: .claude/templates/plans/implementation_plan_atdd.json
 TRACKING: .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
 ```
 
@@ -238,7 +238,7 @@ SIGN-OFF:
 
 ### F8: Plan Generation & Output
 ```
-USE template: .claude/core/templates/plans/implementation_plan_atdd.json
+USE template: .claude/templates/plans/implementation_plan_atdd.json
 
 POPULATE:
   - metadata (from PRD spec, methodology: "ATDD")

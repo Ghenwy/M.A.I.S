@@ -14,7 +14,7 @@ Orchestrates RESEARCH-04 C1/C2/C3 implementations for unified context management
 | **Inputs** | Command (status/compress/search/compact/health), optional query string |
 | **Outputs** | JSON status report, compressed memory files, search results |
 | **Quality Gates** | Memory files valid, compression ratio tracked, index fresh |
-| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+| **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## Triggers
 - context management

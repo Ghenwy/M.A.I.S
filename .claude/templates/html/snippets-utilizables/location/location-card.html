@@ -1,0 +1,181 @@
+<!--
+MAIS+ Snippet: Location Card
+Source: directory/82-location-finder.html
+Score: 82
+Category: location
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>location-card - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .location-card {
+    padding: var(--spacing-lg);
+    border-bottom: 1px solid #E8E8E8;
+    cursor: pointer;
+    transition: background 0.2s;
+    background: var(--mais-light);
+    border-radius: var(--radius-lg);
+  }
+
+  .location-card:hover {
+    background: #FAFAFA;
+  }
+
+  .card-header {
+    display: flex;
+    gap: var(--spacing-md);
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    background: #E6F3FA;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0E76BC;
+    font-size: 1.25rem;
+  }
+
+  .card-info {
+    flex: 1;
+  }
+
+  .card-title {
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .card-address {
+    font-size: 0.875rem;
+    color: #424242;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--spacing-md);
+    font-size: 0.875rem;
+  }
+
+  .card-distance {
+    color: #0E76BC;
+    font-weight: 500;
+  }
+
+  .card-status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .status-open {
+    background: #10B981;
+  }
+
+  .status-closed {
+    background: #EF4444;
+  }
+
+  .card-hours {
+    font-size: 0.75rem;
+    color: #424242;
+    margin-top: var(--spacing-md);
+  }
+
+  .card-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+  }
+
+  .btn {
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: #0E76BC;
+    color: white;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #212121;
+    border: 1px solid #E8E8E8;
+  }
+</style>
+</head>
+<body>
+<article class="location-card" role="article">
+  <div class="card-header">
+    <div class="card-icon" aria-hidden="true">📍</div>
+    <div class="card-info">
+      <h3 class="card-title">Valencia Centro</h3>
+      <p class="card-address">Calle Colon 25, 46004 Valencia</p>
+    </div>
+  </div>
+  <div class="card-meta">
+    <span class="card-distance">0.5 km</span>
+    <span class="card-status">
+      <span class="status-dot status-open" aria-hidden="true"></span>
+      Abierto
+    </span>
+  </div>
+  <p class="card-hours">Lun-Sab: 10:00-22:00 | Dom: 11:00-14:00</p>
+  <div class="card-actions">
+    <button class="btn btn-primary">Como Llegar</button>
+    <button class="btn btn-outline">Ver Detalles</button>
+  </div>
+</article>
+</body>
+</html>

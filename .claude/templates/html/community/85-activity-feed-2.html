@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad Reciente - Comunidad MAIS+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo" aria-label="Inicio">
+                    <span class="logo-text">MAIS+ Dev Hub</span>
+                </a>
+                <nav class="nav" role="navigation" aria-label="Navegacion principal">
+                    <ul class="nav-list">
+                        <li><a href="#" class="nav-link">Foros</a></li>
+                        <li><a href="#" class="nav-link">Q&A</a></li>
+                        <li><a href="#" class="nav-link">Miembros</a></li>
+                        <li><a href="#" class="nav-link active">Actividad</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <button class="btn btn-notification" aria-label="Notificaciones - 3 nuevas">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="user-menu">
+                        <img src="https://ui-avatars.com/api/?name=Dev+User&background=F28C28&color=fff" alt="Avatar de usuario" class="avatar">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="main" role="main">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Actividad Reciente</h1>
+                <p class="page-subtitle">Mantente al dia con lo que sucede en la comunidad</p>
+            </div>
+
+            <div class="layout">
+                <!-- Activity Feed -->
+                <section class="feed-section" aria-labelledby="feed-heading">
+                    <div class="feed-controls">
+                        <div class="filter-tabs" role="tablist" aria-label="Filtros de actividad">
+                            <button class="filter-tab active" role="tab" aria-selected="true">Todo</button>
+                            <button class="filter-tab" role="tab" aria-selected="false">Posts</button>
+                            <button class="filter-tab" role="tab" aria-selected="false">Respuestas</button>
+                            <button class="filter-tab" role="tab" aria-selected="false">Menciones</button>
+                        </div>
+                    </div>
+
+                    <div class="activity-feed" role="feed" aria-labelledby="feed-heading">
+                        <h2 id="feed-heading" class="visually-hidden">Feed de actividad</h2>
+
+                        <!-- Activity Item 1 - New Post -->
+                        <article class="activity-item" role="article">
+                            <div class="activity-icon post">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <div class="activity-user">
+                                        <img src="https://ui-avatars.com/api/?name=Laura+Garcia&background=F28C28&color=fff&size=40" alt="" class="user-avatar">
+                                        <div class="user-info">
+                                            <span class="user-name">Laura Garcia</span>
+                                            <span class="user-badge expert">Experto</span>
+                                        </div>
+                                    </div>
+                                    <time class="activity-time" datetime="2026-02-17T10:30">hace 5 minutos</time>
+                                </div>
+                                <div class="activity-body">
+                                    <p class="activity-action">publico un nuevo tema en <a href="#" class="category-link">Desarrollo Backend</a></p>
+                                    <h3 class="activity-title">
+                                        <a href="#">Implementando Event Sourcing con Node.js y MongoDB</a>
+                                    </h3>
+                                    <p class="activity-excerpt">Despues de investigar varias opciones, comparto mi experiencia implementando event sourcing en un proyecto real. Cubro los desafios encontrados...</p>
+                                </div>
+                                <div class="activity-footer">
+                                    <div class="activity-tags">
+                                        <span class="tag">nodejs</span>
+                                        <span class="tag">mongodb</span>
+                                        <span class="tag">event-sourcing</span>
+                                    </div>
+                                    <div class="activity-actions">
+                                        <button class="action-btn" aria-label="Me gusta">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
+                                            <span>24</span>
+                                        </button>
+                                        <button class="action-btn" aria-label="Comentar">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            <span>8</span>
+                                        </button>
+                                        <button class="action-btn" aria-label="Compartir">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-share"></use></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Activity Item 2 - Answer -->
+                        <article class="activity-item" role="article">
+                            <div class="activity-icon answer">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-message"></use></svg>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <div class="activity-user">
+                                        <img src="https://ui-avatars.com/api/?name=Carlos+Ruiz&background=0E76BC&color=fff&size=40" alt="" class="user-avatar">
+                                        <div class="user-info">
+                                            <span class="user-name">Carlos Ruiz</span>
+                                            <span class="user-badge moderator">Moderador</span>
+                                        </div>
+                                    </div>
+                                    <time class="activity-time" datetime="2026-02-17T10:15">hace 20 minutos</time>
+                                </div>
+                                <div class="activity-body">
+                                    <p class="activity-action">respondio en <a href="#" class="category-link">Q&A</a></p>
+                                    <div class="quoted-question">
+                                        <span class="quote-label">Pregunta original:</span>
+                                        <a href="#">Como configurar TypeScript con ESM y Node.js 20</a>
+                                    </div>
+                                    <p class="activity-excerpt">La configuracion correcta requiere establecer "type": "module" en tu package.json y usar la extension .mts para los archivos de configuracion...</p>
+                                    <div class="accepted-badge">
+                                        <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+                                        Respuesta aceptada
+                                    </div>
+                                </div>
+                                <div class="activity-footer">
+                                    <div class="activity-tags">
+                                        <span class="tag">typescript</span>
+                                        <span class="tag">nodejs</span>
+                                        <span class="tag">esm</span>
+                                    </div>
+                                    <div class="activity-actions">
+                                        <button class="action-btn" aria-label="Me gusta">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
+                                            <span>42</span>
+                                        </button>
+                                        <button class="action-btn" aria-label="Comentar">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            <span>5</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Activity Item 3 - Mention -->
+                        <article class="activity-item mention" role="article">
+                            <div class="activity-icon mention">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-at"></use></svg>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <div class="activity-user">
+                                        <img src="https://ui-avatars.com/api/?name=Ana+Martinez&background=6DBE45&color=fff&size=40" alt="" class="user-avatar">
+                                        <div class="user-info">
+                                            <span class="user-name">Ana Martinez</span>
+                                        </div>
+                                    </div>
+                                    <time class="activity-time" datetime="2026-02-17T09:45">hace 50 minutos</time>
+                                </div>
+                                <div class="activity-body">
+                                    <p class="activity-action">te menciono en <a href="#" class="category-link">Discusion general</a></p>
+                                    <div class="mention-context">
+                                        <p>"...como bien dijo <span class="mention-highlight">@DevUser</span>, la mejor forma de manejar esto es con un patron observer. Yo implemente algo similar en mi proyecto y..."</p>
+                                    </div>
+                                </div>
+                                <div class="activity-footer">
+                                    <div class="activity-actions">
+                                        <button class="action-btn" aria-label="Ver contexto">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+                                            <span>Ver conversacion</span>
+                                        </button>
+                                        <button class="action-btn" aria-label="Responder">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-reply"></use></svg>
+                                            <span>Responder</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Activity Item 4 - Achievement -->
+                        <article class="activity-item achievement" role="article">
+                            <div class="activity-icon achievement">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-trophy"></use></svg>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <div class="activity-user">
+                                        <img src="https://ui-avatars.com/api/?name=Pedro+Sanchez&background=FFD700&color=333&size=40" alt="" class="user-avatar">
+                                        <div class="user-info">
+                                            <span class="user-name">Pedro Sanchez</span>
+                                        </div>
+                                    </div>
+                                    <time class="activity-time" datetime="2026-02-17T09:00">hace 1 hora</time>
+                                </div>
+                                <div class="activity-body">
+                                    <p class="activity-action">desbloqueo un logro</p>
+                                    <div class="achievement-display">
+                                        <div class="achievement-icon">🔥</div>
+                                        <div class="achievement-info">
+                                            <span class="achievement-name">Racha de Fuego</span>
+                                            <span class="achievement-desc">7 dias consecutivos de actividad</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="activity-footer">
+                                    <div class="activity-actions">
+                                        <button class="action-btn" aria-label="Felicitar">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-party"></use></svg>
+                                            <span>Felicitar</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Activity Item 5 - New Discussion -->
+                        <article class="activity-item" role="article">
+                            <div class="activity-icon discussion">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <div class="activity-user">
+                                        <img src="https://ui-avatars.com/api/?name=Maria+Torres&background=F28C28&color=fff&size=40" alt="" class="user-avatar">
+                                        <div class="user-info">
+                                            <span class="user-name">Maria Torres</span>
+                                        </div>
+                                    </div>
+                                    <time class="activity-time" datetime="2026-02-17T08:30">hace 2 horas</time>
+                                </div>
+                                <div class="activity-body">
+                                    <p class="activity-action">inicio una discusion en <a href="#" class="category-link">Arquitectura</a></p>
+                                    <h3 class="activity-title">
+                                        <a href="#">Monolito modular vs Microservicios: Cuando elegir cada uno</a>
+                                    </h3>
+                                    <p class="activity-excerpt">He estado debatiendo con mi equipo sobre la mejor arquitectura para nuestro nuevo proyecto. Queremos escuchar experiencias reales de la comunidad...</p>
+                                </div>
+                                <div class="activity-footer">
+                                    <div class="activity-stats">
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg>
+                                            15 participantes
+                                        </span>
+                                        <span class="stat-item">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            32 respuestas
+                                        </span>
+                                    </div>
+                                    <div class="activity-actions">
+                                        <button class="action-btn" aria-label="Unirse">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                                            <span>Unirse</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Activity Item 6 - Code Review -->
+                        <article class="activity-item" role="article">
+                            <div class="activity-icon code">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <div class="activity-user">
+                                        <img src="https://ui-avatars.com/api/?name=Diego+Fernandez&background=0E76BC&color=fff&size=40" alt="" class="user-avatar">
+                                        <div class="user-info">
+                                            <span class="user-name">Diego Fernandez</span>
+                                            <span class="user-badge contributor">Contribuidor</span>
+                                        </div>
+                                    </div>
+                                    <time class="activity-time" datetime="2026-02-17T07:00">hace 3 horas</time>
+                                </div>
+                                <div class="activity-body">
+                                    <p class="activity-action">compartio un snippet en <a href="#" class="category-link">Code Review</a></p>
+                                    <h3 class="activity-title">
+                                        <a href="#">Helper function para validacion de emails con regex optimizado</a>
+                                    </h3>
+                                    <div class="code-preview">
+                                        <pre><code>const isValidEmail = (email) => {
+  const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  return regex.test(email);
+};</code></pre>
+                                    </div>
+                                </div>
+                                <div class="activity-footer">
+                                    <div class="activity-actions">
+                                        <button class="action-btn" aria-label="Copiar codigo">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                                            <span>Copiar</span>
+                                        </button>
+                                        <button class="action-btn" aria-label="Comentar">
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-comment"></use></svg>
+                                            <span>12 comentarios</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Load More -->
+                    <div class="load-more">
+                        <button class="btn btn-secondary btn-full">Cargar mas actividad</button>
+                    </div>
+                </section>
+
+                <!-- Sidebar -->
+                <aside class="sidebar" role="complementary">
+                    <div class="sidebar-card">
+                        <h2 class="sidebar-title">Tendencias</h2>
+                        <ul class="trending-list">
+                            <li class="trending-item">
+                                <span class="trending-rank">1</span>
+                                <div class="trending-info">
+                                    <a href="#" class="trending-topic">TypeScript 5.4</a>
+                                    <span class="trending-stats">234 menciones</span>
+                                </div>
+                            </li>
+                            <li class="trending-item">
+                                <span class="trending-rank">2</span>
+                                <div class="trending-info">
+                                    <a href="#" class="trending-topic">Bun vs Node.js</a>
+                                    <span class="trending-stats">187 menciones</span>
+                                </div>
+                            </li>
+                            <li class="trending-item">
+                                <span class="trending-rank">3</span>
+                                <div class="trending-info">
+                                    <a href="#" class="trending-topic">React Server Components</a>
+                                    <span class="trending-stats">156 menciones</span>
+                                </div>
+                            </li>
+                            <li class="trending-item">
+                                <span class="trending-rank">4</span>
+                                <div class="trending-info">
+                                    <a href="#" class="trending-topic">AI Coding Assistants</a>
+                                    <span class="trending-stats">142 menciones</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h2 class="sidebar-title">Usuarios Activos</h2>
+                        <ul class="active-users-list">
+                            <li class="active-user">
+                                <img src="https://ui-avatars.com/api/?name=Laura+G&background=F28C28&color=fff&size=32" alt="" class="user-avatar-sm">
+                                <div class="user-info">
+                                    <span class="user-name">Laura Garcia</span>
+                                    <span class="user-activity">3 posts hoy</span>
+                                </div>
+                                <span class="online-dot" title="En linea"></span>
+                            </li>
+                            <li class="active-user">
+                                <img src="https://ui-avatars.com/api/?name=Carlos+R&background=0E76BC&color=fff&size=32" alt="" class="user-avatar-sm">
+                                <div class="user-info">
+                                    <span class="user-name">Carlos Ruiz</span>
+                                    <span class="user-activity">12 respuestas</span>
+                                </div>
+                                <span class="online-dot" title="En linea"></span>
+                            </li>
+                            <li class="active-user">
+                                <img src="https://ui-avatars.com/api/?name=Ana+M&background=6DBE45&color=fff&size=32" alt="" class="user-avatar-sm">
+                                <div class="user-info">
+                                    <span class="user-name">Ana Martinez</span>
+                                    <span class="user-activity">8 comentarios</span>
+                                </div>
+                                <span class="online-dot" title="En linea"></span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-card stats-summary">
+                        <h2 class="sidebar-title">Resumen del dia</h2>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-value">47</span>
+                                <span class="stat-label">Nuevos posts</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value">156</span>
+                                <span class="stat-label">Respuestas</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value">23</span>
+                                <span class="stat-label">Nuevos miembros</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value">89%</span>
+                                <span class="stat-label">Resp. rate</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- SVG Icons -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </symbol>
+        <symbol id="icon-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </symbol>
+        <symbol id="icon-at" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"></path>
+        </symbol>
+        <symbol id="icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </symbol>
+        <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </symbol>
+        <symbol id="icon-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+        </symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </symbol>
+        <symbol id="icon-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </symbol>
+        <symbol id="icon-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </symbol>
+        <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+        </symbol>
+        <symbol id="icon-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 17 4 12 9 7"></polyline>
+            <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+        </symbol>
+        <symbol id="icon-party" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5.8 11.3 2 22l10.7-3.79"></path>
+            <path d="M4 3h.01"></path>
+            <path d="M22 8h.01"></path>
+            <path d="M15 2h.01"></path>
+            <path d="M22 20h.01"></path>
+            <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12v0c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"></path>
+            <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11v0c-.11.7-.72 1.22-1.43 1.22H17"></path>
+            <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98v0C9.52 4.9 9 5.52 9 6.23V7"></path>
+            <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"></path>
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </symbol>
+    </svg>
+
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <p class="footer-text">MAIS+ Dev Hub - Actividad de la comunidad de desarrolladores</p>
+        </div>
+    </footer>
+</body>
+</html>

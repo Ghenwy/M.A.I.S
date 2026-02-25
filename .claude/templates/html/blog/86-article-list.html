@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia completa de arquitectura de microservicios | Blog MAIS+</title>
+    <style>
+/* MAIS+ Blog Template m1 - Article Single with TOC */
+/* Brandbook: marketing/general/light */
+
+:root {
+    /* MAIS+ Marketing Tokens */
+    --primary-100: #E8F5E0;
+    --primary-500: #6DBE45;
+    --primary-600: #5DA539;
+    --primary-700: #4E9D2D;
+    --secondary-100: #E6F3FA;
+    --secondary-500: #0E76BC;
+    --secondary-700: #085A8F;
+    --neutral-0: #FFFFFF;
+    --neutral-50: #FAFAFA;
+    --neutral-100: #F5F5F5;
+    --neutral-200: #E8E8E8;
+    --neutral-500: #9E9E9E;
+    --neutral-600: #757575;
+    --neutral-700: #616161;
+    --neutral-800: #424242;
+    --neutral-900: #212121;
+
+    /* Semantic Aliases */
+    --mkt-bg: var(--neutral-0);
+    --mkt-bg-alt: var(--neutral-50);
+    --mkt-surface: var(--neutral-0);
+    --mkt-surface-soft: var(--neutral-100);
+    --mkt-border: var(--neutral-200);
+    --mkt-text-main: var(--neutral-900);
+    --mkt-text-soft: var(--neutral-800);
+    --mkt-text-mute: var(--neutral-600);
+    --mkt-cta: var(--primary-500);
+    --mkt-cta-hover: var(--primary-600);
+    --mkt-link: var(--secondary-500);
+    --mkt-link-hover: var(--secondary-700);
+
+    /* Design System Common */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --text-4xl: 2.5rem;
+    --color-success: var(--primary-500);
+    --color-info: var(--secondary-500);
+    --color-warning: #F28C28;
+    --color-error: #DC2626;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.7;
+    color: var(--mkt-text-main);
+    background: var(--mkt-bg);
+}
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    z-index: 1000;
+    transition: top 0.2s;
+}
+.skip-link:focus {
+    top: var(--space-md);
+    outline: 2px solid var(--mkt-link);
+    outline-offset: 2px;
+}
+
+/* Focus Visible */
+:focus-visible {
+    outline: 2px solid var(--mkt-link);
+    outline-offset: 2px;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Satoshi', 'DM Sans', sans-serif;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--mkt-text-main);
+}
+
+a {
+    color: var(--mkt-link);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+a:hover { color: var(--mkt-link-hover); text-decoration: underline; }
+
+/* Header */
+.header {
+    background: var(--mkt-bg);
+    border-bottom: 1px solid var(--mkt-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--mkt-cta);
+}
+.nav-links {
+    display: flex;
+    gap: var(--space-xl);
+    list-style: none;
+}
+.nav-links a {
+    color: var(--mkt-text-soft);
+    font-weight: 500;
+    padding: var(--space-xs) 0;
+}
+.nav-links a:hover { color: var(--mkt-cta); text-decoration: none; }
+.nav-links a[aria-current="page"] {
+    color: var(--mkt-cta);
+    border-bottom: 2px solid var(--mkt-cta);
+}
+
+/* Article Layout */
+.article-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-2xl) var(--space-lg);
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: var(--space-3xl);
+}
+
+/* Article Hero */
+.article-hero {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-2xl);
+}
+.article-meta {
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+}
+.article-category {
+    background: var(--primary-100);
+    color: var(--primary-700);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+}
+.article-title {
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-lg);
+    color: var(--mkt-text-main);
+}
+.article-excerpt {
+    font-size: var(--text-lg);
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-lg);
+}
+.article-author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+.author-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--secondary-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--mkt-link);
+}
+.author-info .author-name {
+    font-weight: 600;
+    color: var(--mkt-text-main);
+}
+.author-info .author-date {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+}
+
+/* TOC Sticky */
+.toc-wrapper {
+    position: relative;
+}
+.toc {
+    position: sticky;
+    top: 100px;
+    background: var(--mkt-surface);
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+}
+.toc-title {
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mkt-text-mute);
+    margin-bottom: var(--space-md);
+}
+.toc-list {
+    list-style: none;
+}
+.toc-list li {
+    margin-bottom: var(--space-sm);
+}
+.toc-list a {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-soft);
+    display: block;
+    padding: var(--space-xs) 0;
+    border-left: 2px solid transparent;
+    padding-left: var(--space-md);
+    transition: all 0.2s;
+}
+.toc-list a:hover,
+.toc-list a.active {
+    color: var(--mkt-cta);
+    border-left-color: var(--mkt-cta);
+    text-decoration: none;
+}
+.toc-list a.active {
+    font-weight: 600;
+}
+
+/* Article Content */
+.article-content {
+    max-width: 720px;
+}
+.article-content h2 {
+    font-size: var(--text-2xl);
+    margin-top: var(--space-3xl);
+    margin-bottom: var(--space-lg);
+    scroll-margin-top: 120px;
+}
+.article-content h3 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-md);
+    scroll-margin-top: 120px;
+}
+.article-content p {
+    margin-bottom: var(--space-lg);
+}
+.article-content ul, .article-content ol {
+    margin-bottom: var(--space-lg);
+    padding-left: var(--space-xl);
+}
+.article-content li {
+    margin-bottom: var(--space-sm);
+}
+
+/* Pull Quote */
+.pull-quote {
+    background: var(--secondary-100);
+    border-left: 4px solid var(--mkt-link);
+    padding: var(--space-xl);
+    margin: var(--space-2xl) 0;
+    font-size: var(--text-xl);
+    font-style: italic;
+    color: var(--mkt-text-soft);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.pull-quote cite {
+    display: block;
+    margin-top: var(--space-md);
+    font-size: var(--text-sm);
+    font-style: normal;
+    color: var(--mkt-text-mute);
+}
+
+/* Code Blocks */
+.code-block {
+    background: var(--neutral-900);
+    border-radius: var(--radius-md);
+    margin: var(--space-lg) 0;
+    overflow: hidden;
+}
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--neutral-800);
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--neutral-500);
+}
+.code-lang {
+    font-weight: 500;
+}
+.code-copy {
+    background: transparent;
+    border: 1px solid var(--neutral-600);
+    color: var(--neutral-500);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--text-xs);
+    transition: all 0.2s;
+}
+.code-copy:hover {
+    background: var(--neutral-700);
+    color: var(--neutral-0);
+}
+.code-copy:focus-visible {
+    outline: 2px solid var(--mkt-link);
+    outline-offset: 2px;
+}
+.code-block pre {
+    padding: var(--space-lg);
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--neutral-100);
+}
+.code-block code {
+    font-family: inherit;
+}
+
+/* Inline Code */
+.article-content code:not(pre code) {
+    background: var(--mkt-surface-soft);
+    padding: 0.125em 0.375em;
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9em;
+    color: var(--color-error);
+}
+
+/* Article Footer */
+.article-footer {
+    max-width: 720px;
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--mkt-border);
+}
+.article-tags {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
+}
+.tag {
+    background: var(--mkt-surface-soft);
+    color: var(--mkt-text-soft);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    transition: all 0.2s;
+}
+.tag:hover {
+    background: var(--secondary-100);
+    color: var(--mkt-link);
+    text-decoration: none;
+}
+.share-section h4 {
+    margin-bottom: var(--space-md);
+}
+.share-buttons {
+    display: flex;
+    gap: var(--space-sm);
+}
+.share-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mkt-text-soft);
+    transition: all 0.2s;
+}
+.share-btn:hover {
+    background: var(--mkt-cta);
+    border-color: var(--mkt-cta);
+    color: var(--neutral-0);
+    text-decoration: none;
+}
+
+/* CTA Section */
+.cta-section {
+    background: var(--primary-100);
+    padding: var(--space-3xl) var(--space-lg);
+    text-align: center;
+    margin-top: var(--space-3xl);
+}
+.cta-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+.cta-content h3 {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-md);
+}
+.cta-content p {
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-lg);
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-primary {
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+}
+.btn-primary:hover {
+    background: var(--mkt-cta-hover);
+    color: var(--neutral-0);
+    text-decoration: none;
+}
+
+/* Footer */
+.footer {
+    background: var(--neutral-900);
+    color: var(--neutral-500);
+    padding: var(--space-2xl) var(--space-lg);
+    text-align: center;
+}
+.footer a { color: var(--neutral-100); }
+.footer a:hover { color: var(--mkt-cta); }
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    html { scroll-behavior: auto; }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .article-layout {
+        grid-template-columns: 1fr;
+    }
+    .toc-wrapper {
+        display: none;
+    }
+    .article-content {
+        max-width: 100%;
+    }
+}
+@media (max-width: 600px) {
+    .nav { flex-direction: column; gap: var(--space-md); }
+    .nav-links { gap: var(--space-md); }
+    .article-title { font-size: var(--text-2xl); }
+    .pull-quote { font-size: var(--text-lg); padding: var(--space-lg); }
+}
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header">
+        <nav class="nav" role="navigation" aria-label="Navegacion principal">
+            <a href="#" class="logo">Blog MAIS+</a>
+            <ul class="nav-links">
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#" aria-current="page">Articulos</a></li>
+                <li><a href="#">Categorias</a></li>
+                <li><a href="#">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" class="article-layout">
+        <article class="article-hero">
+            <div class="article-meta">
+                <span class="article-category">Arquitectura</span>
+                <span>15 de febrero, 2026</span>
+                <span>12 min lectura</span>
+            </div>
+            <h1 class="article-title">Guia completa de arquitectura de microservicios</h1>
+            <p class="article-excerpt">Descubre como disenar, implementar y mantener sistemas distribuidos escalables siguiendo las mejores practicas de la industria.</p>
+            <div class="article-author">
+                <div class="author-avatar" aria-hidden="true">CM</div>
+                <div class="author-info">
+                    <div class="author-name">Carlos Martinez</div>
+                    <div class="author-date">Senior Software Architect</div>
+                </div>
+            </div>
+        </article>
+
+        <aside class="toc-wrapper" aria-label="Tabla de contenidos">
+            <nav class="toc" role="navigation">
+                <h2 class="toc-title">En este articulo</h2>
+                <ol class="toc-list">
+                    <li><a href="#intro" class="active">Introduccion</a></li>
+                    <li><a href="#principios">Principios fundamentales</a></li>
+                    <li><a href="#patrones">Patrones de comunicicacion</a></li>
+                    <li><a href="#ejemplo">Ejemplo practico</a></li>
+                    <li><a href="#conclusion">Conclusiones</a></li>
+                </ol>
+            </nav>
+        </aside>
+
+        <div class="article-content">
+            <section id="intro">
+                <h2>Introduccion</h2>
+                <p>La arquitectura de microservicios ha revolucionado la forma en que construimos aplicaciones empresariales. A diferencia de los monolitos tradicionales, los microservicios permiten equipos autonomos, despliegues independientes y escalabilidad granular.</p>
+                <p>Sin embargo, esta flexibilidad viene con complejidad adicional. En este articulo, exploraremos los principios fundamentales y patrones que todo arquitecto debe conocer.</p>
+
+                <blockquote class="pull-quote">
+                    "La arquitectura de microservicios no es un objetivo, es un medio para alcanzar la agilidad organizacional."
+                    <cite>Martin Fowler, 2024</cite>
+                </blockquote>
+            </section>
+
+            <section id="principios">
+                <h2>Principios fundamentales</h2>
+                <p>Un microservicio exitoso sigue estos principios clave:</p>
+                <ul>
+                    <li><strong>Responsabilidad unica:</strong> Cada servicio tiene una razon para existir</li>
+                    <li><strong>Autonomia:</strong> Los equipos pueden desplegar de forma independiente</li>
+                    <li><strong>Desacoplamiento:</strong> Los cambios en un servicio no rompen otros</li>
+                    <li><strong>Observabilidad:</strong> Cada servicio es monitoreable de forma aislada</li>
+                </ul>
+
+                <h3>Definicion de boundaries</h3>
+                <p>El desafio mas importante es definir los limites correctos entre servicios. Domain-Driven Design (DDD) nos proporciona las herramientas conceptuales necesarias.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">typescript</span>
+                        <button class="code-copy" aria-label="Copiar codigo">Copiar</button>
+                    </div>
+                    <pre><code>// Ejemplo de definicion de contexto acotado
+interface OrderContext {
+  // Bounded Context: Gestion de Pedidos
+  createOrder(command: CreateOrderCommand): Promise&lt;Order&gt;;
+  cancelOrder(orderId: string): Promise&lt;void&gt;;
+  getOrderStatus(orderId: string): Promise&lt;OrderStatus&gt;;
+}
+
+// El servicio de Pagos es un contexto separado
+interface PaymentContext {
+  processPayment(orderId: string, amount: number): Promise&lt;Payment&gt;;
+  refundPayment(paymentId: string): Promise&lt;void&gt;;
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="patrones">
+                <h2>Patrones de comunicicion</h2>
+                <p>Existen dos patrones principales de comunicicion entre microservicios:</p>
+
+                <h3>Comunicicion sincrona</h3>
+                <p>Utiliza HTTP/REST o gRPC para llamadas directas. Es simple pero crea acoplamiento temporal.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">typescript</span>
+                        <button class="code-copy" aria-label="Copiar codigo">Copiar</button>
+                    </div>
+                    <pre><code>// Patron Saga Orquestada
+class OrderSaga {
+  async execute(order: Order): Promise&lt;void&gt; {
+    try {
+      // Paso 1: Reservar inventario
+      await this.inventoryService.reserve(order.items);
+
+      // Paso 2: Procesar pago
+      await this.paymentService.charge(order.payment);
+
+      // Paso 3: Confirmar pedido
+      await this.orderService.confirm(order.id);
+    } catch (error) {
+      // Compensacion automatica
+      await this.compensate(order);
+      throw error;
+    }
+  }
+}</code></pre>
+                </div>
+
+                <h3>Comunicicion asincrona</h3>
+                <p>Utiliza message brokers (Kafka, RabbitMQ) para desacoplar servicios. Mayor resiliencia pero complejidad adicional.</p>
+
+                <blockquote class="pull-quote">
+                    "En sistemas distribuidos, la consistencia eventual no es un bug, es una caracteristica."
+                    <cite>Pat Helland</cite>
+                </blockquote>
+            </section>
+
+            <section id="ejemplo">
+                <h2>Ejemplo practico</h2>
+                <p>Veamos como implementar un servicio de pedidos siguiendo los principios discutidos:</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">yaml</span>
+                        <button class="code-copy" aria-label="Copiar codigo">Copiar</button>
+                    </div>
+                    <pre><code># docker-compose.yml - Stack de microservicios
+version: '3.8'
+services:
+  order-service:
+    build: ./order-service
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgres://db:5432/orders
+      - KAFKA_BROKERS=kafka:9092
+    depends_on:
+      - postgres
+      - kafka
+
+  payment-service:
+    build: ./payment-service
+    ports:
+      - "3002:3002"
+    environment:
+      - DATABASE_URL=postgres://db:5432/payments
+      - KAFKA_BROKERS=kafka:9092
+
+  inventory-service:
+    build: ./inventory-service
+    ports:
+      - "3003:3003"
+    environment:
+      - DATABASE_URL=postgres://db:5432/inventory
+      - KAFKA_BROKERS=kafka:9092</code></pre>
+                </div>
+
+                <p>La clave del exito esta en mantener cada servicio enfocado en una sola responsabilidad y comunicarse a traves de eventos de dominio.</p>
+            </section>
+
+            <section id="conclusion">
+                <h2>Conclusiones</h2>
+                <p>La arquitectura de microservicios ofrece beneficios significativos cuando se implementa correctamente:</p>
+                <ul>
+                    <li>Escalabilidad independiente por servicio</li>
+                    <li>Equipos autonomos con ownership claro</li>
+                    <li>Tolerancia a fallos aislada</li>
+                    <li>Libertad tecnologica por contexto</li>
+                </ul>
+                <p>Sin embargo, no es una solucion universal. Evalua cuidadosamente si tu organizacion tiene la madurez necesaria antes de adoptar este estilo arquitectonico.</p>
+            </section>
+
+            <footer class="article-footer">
+                <div class="article-tags">
+                    <a href="#" class="tag">Microservicios</a>
+                    <a href="#" class="tag">Arquitectura</a>
+                    <a href="#" class="tag">DDD</a>
+                    <a href="#" class="tag">Node.js</a>
+                </div>
+                <div class="share-section">
+                    <h4>Compartir articulo</h4>
+                    <div class="share-buttons">
+                        <a href="#" class="share-btn" aria-label="Compartir en Twitter">X</a>
+                        <a href="#" class="share-btn" aria-label="Compartir en LinkedIn">in</a>
+                        <a href="#" class="share-btn" aria-label="Compartir por email">@</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <section class="cta-section">
+        <div class="cta-content">
+            <h3>Suscribete al newsletter</h3>
+            <p>Recibe articulos sobre arquitectura de software directamente en tu bandeja de entrada cada semana.</p>
+            <a href="#" class="btn btn-primary">Suscribirme ahora</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2026 Blog MAIS+. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+    // Minimal JS for TOC highlighting and code copy
+    document.addEventListener('DOMContentLoaded', function() {
+        // TOC active state on scroll
+        const tocLinks = document.querySelectorAll('.toc-list a');
+        const sections = document.querySelectorAll('section[id]');
+
+        function updateToc() {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            tocLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', updateToc);
+        updateToc();
+
+        // Code copy functionality
+        document.querySelectorAll('.code-copy').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const code = this.closest('.code-block').querySelector('code').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    this.textContent = 'Copiado!';
+                    setTimeout(() => this.textContent = 'Copiar', 2000);
+                });
+            });
+        });
+    });
+    </script>
+</body>
+</html>

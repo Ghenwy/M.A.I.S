@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M9 - HR/People Dashboard | TechCorp S.L.</title>
+    <style>
+        :root {
+            --color-primary: #1E90FF; --color-primary-hover: #1677CC;
+            --color-success: #32CD32; --color-warning: #F59E0B; --color-danger: #EF4444;
+            --color-bg: #F7FBFF; --color-card: #FFFFFF; --color-text: #333333;
+            --color-text-muted: #6B7280; --color-border: #E5E7EB;
+            --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-green: #32CD32;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--color-bg); color: var(--color-text); }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mais-navy); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--mais-navy); color: white; padding: var(--space-lg); }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2xl); color: var(--mais-cyan); }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: block; padding: var(--space-sm) var(--space-md); color: rgba(255,255,255,0.7); text-decoration: none; border-radius: var(--radius-md); }
+        .sidebar-nav a:hover, .sidebar-nav a:focus { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a[aria-current="page"] { background: var(--mais-blue); color: white; }
+        .main { padding: var(--space-xl); overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .header-title h1 { font-size: 1.75rem; color: var(--mais-navy); }
+        .btn { display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; }
+        .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-secondary { background: white; color: var(--color-text); border: 1px solid var(--color-border); }
+        .card { background: var(--color-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); margin-bottom: var(--space-lg); }
+        .card-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-border); font-weight: 600; }
+        .card-body { padding: var(--space-lg); }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted); }
+        .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--mais-navy); margin: var(--space-xs) 0; }
+        .badge { font-size: 0.625rem; padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 600; }
+        .badge-success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+        .filters { display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap; }
+        .filter-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+        .label { font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted); }
+        .select { padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+
+        /* Org Chart Placeholder - Signature Component */
+        .org-chart { display: flex; flex-direction: column; align-items: center; gap: var(--space-lg); padding: var(--space-lg); }
+        .org-level { display: flex; justify-content: center; gap: var(--space-lg); flex-wrap: wrap; }
+        .org-node { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-md); min-width: 150px; text-align: center; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
+        .org-node:hover, .org-node:focus { border-color: var(--mais-blue); transform: translateY(-2px); }
+        .org-node:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+        .org-node.ceo { background: var(--mais-navy); color: white; }
+        .org-node.director { border-left: 4px solid var(--mais-blue); }
+        .org-node.manager { border-left: 4px solid var(--mais-cyan); }
+        .org-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--mais-blue); margin: 0 auto var(--space-sm); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem; }
+        .org-node.ceo .org-avatar { background: var(--mais-cyan); }
+        .org-name { font-weight: 600; font-size: 0.875rem; }
+        .org-role { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 2px; }
+        .org-node.ceo .org-role { color: rgba(255,255,255,0.7); }
+        .org-connectors { width: 2px; height: 20px; background: var(--color-border); }
+
+        /* Team Distribution */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); }
+        .team-card { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-md); }
+        .team-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm); }
+        .team-name { font-weight: 600; font-size: 0.875rem; }
+        .team-count { font-size: 1.25rem; font-weight: 700; color: var(--mais-navy); }
+        .team-bar { height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden; margin-top: var(--space-sm); }
+        .team-bar-fill { height: 100%; background: var(--mais-blue); border-radius: 4px; }
+
+        /* Attendance Calendar */
+        .attendance-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .attendance-day { aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--color-bg); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+        .attendance-day.present { background: var(--color-success); color: white; }
+        .attendance-day.absent { background: var(--color-danger); color: white; }
+        .attendance-day.remote { background: var(--mais-blue); color: white; }
+        .attendance-day.vacation { background: var(--color-warning); color: white; }
+        .attendance-day.weekend { background: transparent; color: var(--color-text-muted); }
+
+        .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .table th, .table td { padding: var(--space-md); text-align: left; border-bottom: 1px solid var(--color-border); }
+        .table th { background: var(--color-bg); font-weight: 600; color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; }
+
+        /* Loading State */
+        .loading { text-align: center; padding: var(--space-2xl); }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: var(--space-2xl); color: var(--color-text-muted); }
+        .empty-state-icon { font-size: 2.5rem; margin-bottom: var(--space-md); }
+
+        @media (max-width: 1024px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-logo">TechCorp</div>
+            <nav><ul class="sidebar-nav">
+                <li><a href="#">Dashboard Ejecutivo</a></li>
+                <li><a href="#">Operaciones</a></li>
+                <li><a href="#">Soporte</a></li>
+                <li><a href="#" aria-current="page">RRHH</a></li>
+                <li><a href="#">Proyectos</a></li>
+            </ul></nav>
+        </aside>
+        <main id="main-content" class="main">
+            <header class="header">
+                <div class="header-title">
+                    <h1>HR / People Dashboard</h1>
+                    <p>Employee metrics, hiring, attendance - Q1 2024</p>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" type="button">Exportar</button>
+                    <button class="btn btn-primary" type="button">Nueva Contratacion</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <section class="filters" aria-label="Filtros">
+                <div class="filter-group">
+                    <label class="label" for="dept-filter">Departamento</label>
+                    <select class="select" id="dept-filter">
+                        <option value="all">Todos</option>
+                        <option value="engineering">Engineering</option>
+                        <option value="sales">Ventas</option>
+                        <option value="marketing">Marketing</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="location-filter">Ubicacion</label>
+                    <select class="select" id="location-filter">
+                        <option value="all">Todas</option>
+                        <option value="madrid">Madrid</option>
+                        <option value="barcelona">Barcelona</option>
+                        <option value="remote">Remoto</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- KPIs -->
+            <section class="kpi-grid" aria-label="KPIs de RRHH">
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Total Empleados</div>
+                    <div class="kpi-value">127</div>
+                    <span class="badge badge-success">+8 este Q</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Vacantes Abiertas</div>
+                    <div class="kpi-value">15</div>
+                    <span class="badge badge-warning">5 criticas</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Asistencia Hoy</div>
+                    <div class="kpi-value">94%</div>
+                    <span class="badge badge-success">OK</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Turnover Rate</div>
+                    <div class="kpi-value">8.2%</div>
+                    <span class="badge badge-success">-2% vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">eNPS</div>
+                    <div class="kpi-value">+45</div>
+                    <span class="badge badge-success">+5 vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Horas Formacion</div>
+                    <div class="kpi-value">1,250</div>
+                    <span class="badge badge-success">+320h vs Q4</span>
+                </div></article>
+            </section>
+
+            <!-- Org Chart Placeholder - Signature Component -->
+            <section class="card" aria-labelledby="org-title">
+                <div class="card-header" id="org-title">Organigrama</div>
+                <div class="card-body">
+                    <div class="org-chart" role="img" aria-label="Organigrama: CEO con 3 directores, cada uno con managers">
+                        <!-- CEO Level -->
+                        <div class="org-level">
+                            <div class="org-node ceo" tabindex="0" role="button" aria-label="CEO - Maria Gonzalez">
+                                <div class="org-avatar">MG</div>
+                                <div class="org-name">Maria Gonzalez</div>
+                                <div class="org-role">CEO</div>
+                            </div>
+                        </div>
+                        <div class="org-connectors"></div>
+                        <!-- Directors Level -->
+                        <div class="org-level">
+                            <div class="org-node director" tabindex="0" aria-label="CTO - Carlos Perez">
+                                <div class="org-avatar">CP</div>
+                                <div class="org-name">Carlos Perez</div>
+                                <div class="org-role">CTO</div>
+                            </div>
+                            <div class="org-node director" tabindex="0" aria-label="CFO - Ana Martinez">
+                                <div class="org-avatar">AM</div>
+                                <div class="org-name">Ana Martinez</div>
+                                <div class="org-role">CFO</div>
+                            </div>
+                            <div class="org-node director" tabindex="0" aria-label="COO - Luis Rodriguez">
+                                <div class="org-avatar">LR</div>
+                                <div class="org-name">Luis Rodriguez</div>
+                                <div class="org-role">COO</div>
+                            </div>
+                        </div>
+                        <div class="org-connectors"></div>
+                        <!-- Managers Level -->
+                        <div class="org-level">
+                            <div class="org-node manager" tabindex="0">
+                                <div class="org-avatar">JS</div>
+                                <div class="org-name">Juan Sanchez</div>
+                                <div class="org-role">Eng Lead</div>
+                            </div>
+                            <div class="org-node manager" tabindex="0">
+                                <div class="org-avatar">EL</div>
+                                <div class="org-name">Elena Lopez</div>
+                                <div class="org-role">Design Lead</div>
+                            </div>
+                            <div class="org-node manager" tabindex="0">
+                                <div class="org-avatar">PG</div>
+                                <div class="org-name">Pedro Garcia</div>
+                                <div class="org-role">Sales Lead</div>
+                            </div>
+                            <div class="org-node manager" tabindex="0">
+                                <div class="org-avatar">SM</div>
+                                <div class="org-name">Sara Moreno</div>
+                                <div class="org-role">HR Lead</div>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="sr-only">
+                        <caption>Estructura organizativa</caption>
+                        <thead><tr><th>Nivel</th><th>Nombre</th><th>Rol</th></tr></thead>
+                        <tbody>
+                            <tr><td>Ejecutivo</td><td>Maria Gonzalez</td><td>CEO</td></tr>
+                            <tr><td>Director</td><td>Carlos Perez</td><td>CTO</td></tr>
+                            <tr><td>Director</td><td>Ana Martinez</td><td>CFO</td></tr>
+                            <tr><td>Director</td><td>Luis Rodriguez</td><td>COO</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Team Distribution -->
+            <section class="card" aria-labelledby="team-title">
+                <div class="card-header" id="team-title">Distribucion por Equipo</div>
+                <div class="card-body">
+                    <div class="team-grid">
+                        <div class="team-card">
+                            <div class="team-header">
+                                <span class="team-name">Engineering</span>
+                                <span class="team-count">45</span>
+                            </div>
+                            <div class="team-bar"><div class="team-bar-fill" style="width: 35%;"></div></div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-header">
+                                <span class="team-name">Sales</span>
+                                <span class="team-count">28</span>
+                            </div>
+                            <div class="team-bar"><div class="team-bar-fill" style="width: 22%;"></div></div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-header">
+                                <span class="team-name">Marketing</span>
+                                <span class="team-count">18</span>
+                            </div>
+                            <div class="team-bar"><div class="team-bar-fill" style="width: 14%;"></div></div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-header">
+                                <span class="team-name">Operations</span>
+                                <span class="team-count">22</span>
+                            </div>
+                            <div class="team-bar"><div class="team-bar-fill" style="width: 17%;"></div></div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-header">
+                                <span class="team-name">HR & Admin</span>
+                                <span class="team-count">14</span>
+                            </div>
+                            <div class="team-bar"><div class="team-bar-fill" style="width: 11%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Calendar -->
+            <section class="card" aria-labelledby="attendance-title">
+                <div class="card-header" id="attendance-title">Calendario de Asistencia - Febrero 2024</div>
+                <div class="card-body">
+                    <div style="display: flex; gap: var(--space-lg); margin-bottom: var(--space-md); flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: var(--space-xs); font-size: 0.75rem;">
+                            <span style="width: 12px; height: 12px; background: var(--color-success); border-radius: 2px;"></span> Presente
+                        </div>
+                        <div style="display: flex; align-items: center; gap: var(--space-xs); font-size: 0.75rem;">
+                            <span style="width: 12px; height: 12px; background: var(--mais-blue); border-radius: 2px;"></span> Remoto
+                        </div>
+                        <div style="display: flex; align-items: center; gap: var(--space-xs); font-size: 0.75rem;">
+                            <span style="width: 12px; height: 12px; background: var(--color-warning); border-radius: 2px;"></span> Vacaciones
+                        </div>
+                        <div style="display: flex; align-items: center; gap: var(--space-xs); font-size: 0.75rem;">
+                            <span style="width: 12px; height: 12px; background: var(--color-danger); border-radius: 2px;"></span> Ausente
+                        </div>
+                    </div>
+                    <div class="attendance-grid" role="grid" aria-label="Calendario de asistencia febrero 2024">
+                        <div class="attendance-day weekend">L</div>
+                        <div class="attendance-day weekend">M</div>
+                        <div class="attendance-day weekend">X</div>
+                        <div class="attendance-day weekend">J</div>
+                        <div class="attendance-day weekend">V</div>
+                        <div class="attendance-day weekend">S</div>
+                        <div class="attendance-day weekend">D</div>
+                        <div class="attendance-day present">1</div>
+                        <div class="attendance-day present">2</div>
+                        <div class="attendance-day remote">3</div>
+                        <div class="attendance-day present">4</div>
+                        <div class="attendance-day present">5</div>
+                        <div class="attendance-day weekend">6</div>
+                        <div class="attendance-day weekend">7</div>
+                        <div class="attendance-day present">8</div>
+                        <div class="attendance-day present">9</div>
+                        <div class="attendance-day vacation">10</div>
+                        <div class="attendance-day vacation">11</div>
+                        <div class="attendance-day present">12</div>
+                        <div class="attendance-day weekend">13</div>
+                        <div class="attendance-day weekend">14</div>
+                        <div class="attendance-day present">15</div>
+                        <div class="attendance-day absent">16</div>
+                        <div class="attendance-day remote">17</div>
+                        <div class="attendance-day present">18</div>
+                        <div class="attendance-day present">19</div>
+                        <div class="attendance-day weekend">20</div>
+                        <div class="attendance-day weekend">21</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hiring Pipeline -->
+            <section class="card" aria-labelledby="hiring-title">
+                <div class="card-header" id="hiring-title">Pipeline de Contratacion</div>
+                <div class="card-body">
+                    <table class="table" role="grid">
+                        <thead>
+                            <tr>
+                                <th scope="col">Posicion</th>
+                                <th scope="col">Departamento</th>
+                                <th scope="col">Candidatos</th>
+                                <th scope="col">Entrevistas</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr tabindex="0"><td>Senior Frontend</td><td>Engineering</td><td>24</td><td>8</td><td><span class="badge badge-warning">En proceso</span></td></tr>
+                            <tr tabindex="0"><td>Backend Developer</td><td>Engineering</td><td>18</td><td>5</td><td><span class="badge badge-warning">En proceso</span></td></tr>
+                            <tr tabindex="0"><td>Sales Manager</td><td>Sales</td><td>12</td><td>4</td><td><span class="badge badge-success">Oferta enviada</span></td></tr>
+                            <tr tabindex="0"><td>UX Designer</td><td>Design</td><td>15</td><td>6</td><td><span class="badge badge-warning">En proceso</span></td></tr>
+                            <tr tabindex="0"><td>DevOps Engineer</td><td>Engineering</td><td>8</td><td>2</td><td><span class="badge badge-danger">Critico</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        document.querySelectorAll('.org-node').forEach(node => {
+            node.addEventListener('click', function() {
+                const name = this.querySelector('.org-name').textContent;
+                const role = this.querySelector('.org-role').textContent;
+                alert('Perfil de ' + name + ' - ' + role);
+            });
+        });
+    </script>
+</body>
+</html>

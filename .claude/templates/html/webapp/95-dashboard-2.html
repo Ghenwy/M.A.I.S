@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M1 - Dashboard | WebApp Template</title>
+    <style>
+        /* MAIS+ Design Tokens - Marketing Domain (General Variant) */
+        :root {
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-surface-soft: #F5F5F5;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --mkt-cta: #6DBE45;
+            --mkt-cta-hover: #5DA539;
+            --mkt-link: #0E76BC;
+            --mkt-link-hover: #085A8F;
+            --mkt-success: #32CD32;
+            --mkt-warning: #F59E0B;
+            --mkt-danger: #EF4444;
+            --mkt-info: #1E90FF;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--mkt-bg); color: var(--mkt-text-main); line-height: 1.6; }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; text-decoration: none; }
+        .skip-link:focus { top: 0; }
+
+        /* Header */
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--mkt-cta); text-decoration: none; }
+        .header-nav { display: flex; gap: var(--space-lg); align-items: center; }
+        .header-nav a { color: var(--mkt-text-soft); text-decoration: none; font-size: 0.875rem; }
+        .header-nav a:hover, .header-nav a:focus { color: var(--mkt-link); }
+        .header-nav a[aria-current="page"] { color: var(--mkt-cta); font-weight: 600; }
+        .user-menu { display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+        .user-avatar { width: 36px; height: 36px; background: var(--mkt-info); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem; }
+
+        /* Main Layout */
+        .app-layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 60px); }
+        .sidebar { background: var(--mkt-surface); border-right: 1px solid var(--mkt-border); padding: var(--space-lg); }
+        .sidebar-section { margin-bottom: var(--space-xl); }
+        .sidebar-title { font-size: 0.625rem; text-transform: uppercase; color: var(--mkt-text-mute); margin-bottom: var(--space-sm); letter-spacing: 0.5px; }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); color: var(--mkt-text-soft); text-decoration: none; border-radius: var(--radius-md); font-size: 0.875rem; }
+        .sidebar-nav a:hover, .sidebar-nav a:focus { background: var(--mkt-surface-soft); color: var(--mkt-text-main); }
+        .sidebar-nav a[aria-current="page"] { background: var(--mkt-cta); color: white; }
+
+        /* Main Content */
+        .main { padding: var(--space-xl); background: var(--mkt-bg-alt); }
+        .page-header { margin-bottom: var(--space-xl); }
+        .page-header h1 { font-size: 1.75rem; color: var(--mkt-text-main); margin-bottom: var(--space-xs); }
+        .page-header p { color: var(--mkt-text-mute); font-size: 0.875rem; }
+
+        /* KPI Cards */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .kpi-card { background: var(--mkt-surface); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--mkt-border); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--mkt-text-mute); margin-bottom: var(--space-xs); }
+        .kpi-value { font-size: 2rem; font-weight: 700; color: var(--mkt-text-main); }
+        .kpi-trend { font-size: 0.75rem; margin-top: var(--space-sm); display: flex; align-items: center; gap: var(--space-xs); }
+        .kpi-trend.up { color: var(--mkt-success); }
+        .kpi-trend.down { color: var(--mkt-danger); }
+
+        /* Charts Section */
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .card { background: var(--mkt-surface); border-radius: var(--radius-lg); border: 1px solid var(--mkt-border); }
+        .card-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--mkt-border); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+        .card-body { padding: var(--space-lg); }
+        .chart-placeholder { height: 200px; background: linear-gradient(135deg, var(--mkt-surface-soft) 0%, var(--mkt-bg-alt) 100%); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--mkt-text-mute); font-size: 0.875rem; }
+
+        /* Activity List */
+        .activity-list { list-style: none; }
+        .activity-item { display: flex; gap: var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--mkt-border); }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+        .activity-icon.success { background: rgba(109, 190, 69, 0.1); color: var(--mkt-success); }
+        .activity-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--mkt-warning); }
+        .activity-icon.info { background: rgba(30, 144, 255, 0.1); color: var(--mkt-info); }
+        .activity-content { flex: 1; }
+        .activity-title { font-size: 0.875rem; font-weight: 500; }
+        .activity-meta { font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        /* Footer */
+        .footer { background: var(--mkt-surface); border-top: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); text-align: center; font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; text-decoration: none; }
+        .btn:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+        .btn-primary { background: var(--mkt-cta); color: white; }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-secondary { background: var(--mkt-surface); color: var(--mkt-text-main); border: 1px solid var(--mkt-border); }
+        .btn-secondary:hover { background: var(--mkt-surface-soft); }
+
+        /* Badge */
+        .badge { font-size: 0.625rem; padding: 2px 8px; border-radius: var(--radius-sm); font-weight: 600; }
+        .badge-success { background: rgba(109, 190, 69, 0.1); color: var(--mkt-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--mkt-warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--mkt-danger); }
+
+        @media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .app-layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <a href="#" class="logo">WebApp</a>
+        <nav class="header-nav" aria-label="Navegacion principal">
+            <a href="#" aria-current="page">Dashboard</a>
+            <a href="#">Proyectos</a>
+            <a href="#">Reportes</a>
+            <a href="#">Ayuda</a>
+        </nav>
+        <div class="user-menu" role="button" tabindex="0" aria-label="Menu de usuario">
+            <div class="user-avatar">JD</div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation" aria-label="Navegacion lateral">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Principal</div>
+                <ul class="sidebar-nav">
+                    <li><a href="#" aria-current="page">Panel Principal</a></li>
+                    <li><a href="#">Analisis</a></li>
+                    <li><a href="#">Metricas</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Gestion</div>
+                <ul class="sidebar-nav">
+                    <li><a href="#">Proyectos</a></li>
+                    <li><a href="#">Equipo</a></li>
+                    <li><a href="#">Tareas</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Configuracion</div>
+                <ul class="sidebar-nav">
+                    <li><a href="#">Ajustes</a></li>
+                    <li><a href="#">Perfil</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main" role="main">
+            <div class="page-header">
+                <h1>Bienvenido, Juan</h1>
+                <p>Resumen de actividad - Febrero 2026</p>
+            </div>
+
+            <!-- KPIs -->
+            <section class="kpi-grid" aria-label="Metricas principales">
+                <article class="kpi-card">
+                    <div class="kpi-label">Proyectos Activos</div>
+                    <div class="kpi-value">12</div>
+                    <div class="kpi-trend up">+2 este mes</div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-label">Tareas Completadas</div>
+                    <div class="kpi-value">48</div>
+                    <div class="kpi-trend up">+15% vs Enero</div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-label">Tiempo Promedio</div>
+                    <div class="kpi-value">2.5h</div>
+                    <div class="kpi-trend down">-0.3h vs Enero</div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-label">Satisfaccion</div>
+                    <div class="kpi-value">94%</div>
+                    <div class="kpi-trend up">+3% vs Enero</div>
+                </article>
+            </section>
+
+            <!-- Charts -->
+            <section class="charts-grid" aria-label="Graficos">
+                <div class="card">
+                    <div class="card-header">
+                        <span>Rendimiento Semanal</span>
+                        <button class="btn btn-secondary" type="button">Ver mas</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-placeholder" role="img" aria-label="Grafico de rendimiento semanal">
+                            Grafico de lineas - Rendimiento por dia
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Distribucion</div>
+                    <div class="card-body">
+                        <div class="chart-placeholder" role="img" aria-label="Grafico de distribucion">
+                            Grafico circular
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="card" aria-labelledby="activity-title">
+                <div class="card-header" id="activity-title">Actividad Reciente</div>
+                <div class="card-body">
+                    <ul class="activity-list" role="list">
+                        <li class="activity-item">
+                            <div class="activity-icon success" aria-hidden="true">OK</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Proyecto Alpha completado</div>
+                                <div class="activity-meta">Hace 2 horas - Equipo Frontend</div>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon info" aria-hidden="true">!</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Nueva tarea asignada: Beta Testing</div>
+                                <div class="activity-meta">Hace 4 horas - Maria Garcia</div>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon warning" aria-hidden="true">!!</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Revision pendiente: Documentacion</div>
+                                <div class="activity-meta">Hace 6 horas - Carlos Lopez</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <p>WebApp Template v1.0 - MAIS+ Framework - Todos los derechos reservados</p>
+    </footer>
+</body>
+</html>

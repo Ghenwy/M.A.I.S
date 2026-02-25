@@ -11,7 +11,7 @@ Generates implementation specs (PRD) from user requirements with scope-matrix in
 
 ## TOON Reading — reference
 
-TOON Reading has been externalized to a shared template: `.claude/core/templates/shared/toon-pattern.md`
+TOON Reading has been externalized to a shared template: `.claude/templates/shared/toon-pattern.md`
 
 ## IA-First Contract
 
@@ -29,7 +29,7 @@ EXTRACTED:
 ```
 PRIMARY:  .claude/Framework/commands/mais_prd_gen/{project_id}.json
 OPTIONAL: .claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.md
-TEMPLATE: .claude/core/templates/specs/spec_plan.json
+TEMPLATE: .claude/templates/specs/spec_plan.json
 
 NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
   PREFIX: web|api|mobile|desktop|cli|lib|plugin
@@ -49,7 +49,7 @@ IF errors.length > 0: ERROR PRD-PREFLIGHT-FAILED
 
 READ (from context):
   - .claude/core/scopeMatrix/scope-matrix.md
-  - .claude/core/templates/specs/stack-compatibility-matrix.json
+  - .claude/templates/specs/stack-compatibility-matrix.json
 
 VERIFY: MCP tools available (desktopCommander, playwright)
 INIT: confidence_score = 0.0, quality_score = 0.0
@@ -161,7 +161,7 @@ FOR each stack in stack_detected:
 
 ### F3.5: Template Matching (MR2)
 ```
-SCAN: .claude/core/templates/specs/curated_templates/
+SCAN: .claude/templates/specs/curated_templates/
 
 MATCH user prompt to template:
   - BY stack similarity
@@ -215,7 +215,7 @@ TECH STACK BADGE (Gem 5):
 
 ### F6: Spec Generation with Quality Score (MR4)
 ```
-USE template: .claude/core/templates/specs/spec_plan.json
+USE template: .claude/templates/specs/spec_plan.json
 
 POPULATE with:
   - metadata (including summary_card, tech_badge, confidence_score)
@@ -365,16 +365,16 @@ OUTPUT:
 
 ## External References
 
-- Stack -> CleanCode Mapping: `.claude/core/templates/shared/stack-commands.md`
-- Stack Compatibility Matrix: `.claude/core/templates/specs/stack-compatibility-matrix.json`
-- Quality Score Dimensions: `.claude/core/templates/shared/dod-base.md`
-- DoD: `.claude/core/templates/shared/dod-base.md`
+- Stack -> CleanCode Mapping: `.claude/templates/shared/stack-commands.md`
+- Stack Compatibility Matrix: `.claude/templates/specs/stack-compatibility-matrix.json`
+- Quality Score Dimensions: `.claude/templates/shared/dod-base.md`
+- DoD: `.claude/templates/shared/dod-base.md`
 
 ---
 
 ## Error Codes
 
-> See `.claude/core/templates/errors/errors.md` for full error codes reference
+> See `.claude/templates/errors/errors.md` for full error codes reference
 
 | Code | Condition |
 |------|-----------|

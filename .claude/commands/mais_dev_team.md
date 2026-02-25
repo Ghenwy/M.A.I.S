@@ -9,7 +9,7 @@ context: fork
 
 End-to-end autonomous development pipeline with **auto-correction loop**. Generates code, verifies build/tests, and iterates automatically until success or stagnation.
 
-> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
+> See `.claude/templates/shared/toon-pattern.md` for TOON format details
 
 ---
 
@@ -66,19 +66,19 @@ MANDATORY_RECOVERY: ON ANY failure -> EXECUTE auto-fix strategy (memory lookup -
 # v2.0 MANDATORY_REFERENCE_READ
 ON_ERROR:
   IF ANY error occurs:
-    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#error-codes
+    READ: .claude/templates/pipeline/mais_dev_team_reference.md#error-codes
     APPLY: Recovery action for specific error code
 
 ON_COMPLETE:
   BEFORE marking PIPELINE_COMPLETE:
-    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#dod-checklist
+    READ: .claude/templates/pipeline/mais_dev_team_reference.md#dod-checklist
     VERIFY: ALL DoD checkboxes satisfied
     IF NOT: DO NOT complete pipeline
 
 ON_LOOP:
   IF entering loop (VERIFY_FAILED -> D4):
-    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#loop-progress-format
-    READ: .claude/core/templates/pipeline/mais_dev_team_reference.md#convergence-criteria
+    READ: .claude/templates/pipeline/mais_dev_team_reference.md#loop-progress-format
+    READ: .claude/templates/pipeline/mais_dev_team_reference.md#convergence-criteria
     USE: Progress format for output
 ```
 
@@ -86,12 +86,12 @@ ON_LOOP:
 
 ## External Templates
 
-> See `.claude/core/templates/pipeline/mais_dev_team_reference.md` for templates reference
+> See `.claude/templates/pipeline/mais_dev_team_reference.md` for templates reference
 ---
 
 ## External Scripts
 
-> See `.claude/core/templates/pipeline/mais_dev_team_reference.md` for scripts reference
+> See `.claude/templates/pipeline/mais_dev_team_reference.md` for scripts reference
 
 ---
 
@@ -521,7 +521,7 @@ ABORT:
 
 ## State Transitions
 
-> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#state-transitions`
+> **Full reference**: `.claude/templates/pipeline/mais_dev_team_reference.md#state-transitions`
 
 ### v2.0 Flow with Loop
 
@@ -546,7 +546,7 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 
 ## Error Codes
 
-> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#error-codes`
+> **Full reference**: `.claude/templates/pipeline/mais_dev_team_reference.md#error-codes`
 
 ### v2.0 VERIFY Error Codes
 
@@ -562,7 +562,7 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 
 ## DoD (Hard)
 
-> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#dod-checklist`
+> **Full reference**: `.claude/templates/pipeline/mais_dev_team_reference.md#dod-checklist`
 
 - [ ] D0: rules.md, CLAUDE.md read / Pipeline ID generated / context.json loaded
 - [ ] D5.5: Stack detected, Build & Tests executed, verify_results captured
@@ -572,7 +572,7 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 
 ## Usage Examples
 
-> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#usage-examples`
+> **Full reference**: `.claude/templates/pipeline/mais_dev_team_reference.md#usage-examples`
 
 ```bash
 /mais_dev_team "Build a REST API" --scope=MVP+
@@ -583,7 +583,7 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 
 ## Usage Examples
 
-> **Full reference**: `.claude/core/templates/pipeline/mais_dev_team_reference.md#usage-examples`
+> **Full reference**: `.claude/templates/pipeline/mais_dev_team_reference.md#usage-examples`
 
 ```bash
 # Basic usage
@@ -599,7 +599,7 @@ D4 (Analyst) -> D5 (Fixer) -> D5.5 (Verify) -> [pass] -> D6 (Complete)
 /mais_dev_team "..." --max_iterations=3    # Reduce max loops
 /mais_dev_team "..." --skip_steps=analyst,fixer,verify  # Quick iteration
 
-# Options reference: .claude/core/templates/pipeline/mais_dev_team_reference.md#usage-examples
+# Options reference: .claude/templates/pipeline/mais_dev_team_reference.md#usage-examples
 ```
 
 ---

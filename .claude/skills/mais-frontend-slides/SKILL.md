@@ -12,7 +12,7 @@ description: "HTML presentation skill for viewport-perfect, animation-rich decks
 | **Inputs** | Mode (new/conversion/enhancement), content spec, preset selection, domain |
 | **Outputs** | HTML presentation file, assets folder, viewport-fitted slides |
 | **Quality Gates** | Viewport fitting (100dvh), content density limits, keyboard/touch navigation |
-| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+| **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## CALIDAD
 Viewport fitting CRITICAL, content density limits, responsive clamp() typography, keyboard/touch navigation, accessibility.

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard de Marketing Performance - Campanas y conversiones">
+    <title>Marketing Performance | MAIS+</title>
+    <style>
+        /* ========================================
+           CSS CUSTOM PROPERTIES - MAIS+ BRAND
+           Domain: product_ui | Mode: light
+           Pattern: Marketing Performance
+           Signature: Campaign comparison cards + channel metrics
+           ======================================== */
+        :root {
+            /* Product UI Brand Tokens */
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-sky: #87CEEB;
+            --mais-green: #32CD32;
+            --mais-lime: #7FFF00;
+            --mais-ink: #333333;
+            --mais-white: #FFFFFF;
+
+            /* Light Mode Tokens */
+            --bg-base: #F7FBFF;
+            --bg-elevated-soft: #E6F3FA;
+            --surface-card: #FFFFFF;
+
+            /* Text Tokens */
+            --text-primary: var(--mais-ink);
+            --text-secondary: #4A5568;
+            --text-muted: #718096;
+
+            /* Border Tokens */
+            --border-subtle: #E2E8F0;
+
+            /* Channel Colors */
+            --channel-google: #4285F4;
+            --channel-meta: #1877F2;
+            --channel-linkedin: #0A66C2;
+            --channel-email: var(--mais-green);
+            --channel-organic: var(--mais-cyan);
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+
+            /* Typography */
+            --font-xs: 0.75rem;
+            --font-sm: 0.875rem;
+            --font-md: 1rem;
+            --font-lg: 1.125rem;
+            --font-xl: 1.25rem;
+            --font-2xl: 1.5rem;
+            --font-3xl: 2rem;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+        }
+
+        /* Skip Link - A11y */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--mais-blue);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            transition: top var(--transition-fast);
+        }
+        .skip-link:focus { top: 0; }
+
+        /* Reset */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 2px solid var(--mais-blue);
+            outline-offset: 2px;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Typography */
+        h1, h2, h3 { font-family: 'Clash Display', sans-serif; font-weight: 600; }
+        a { color: var(--mais-blue); text-decoration: none; }
+
+        /* Layout */
+        .marketing-dashboard {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-xl);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-xl);
+        }
+        .page-title { font-size: var(--font-3xl); color: var(--mais-navy); margin-bottom: var(--space-xs); }
+        .page-meta { color: var(--text-muted); font-size: var(--font-sm); }
+        .header-actions { display: flex; gap: var(--space-md); }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: var(--space-lg);
+            padding: var(--space-md) var(--space-lg);
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-xl);
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+        }
+        .filter-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+        .filter-label {
+            font-size: var(--font-xs);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .filter-input, .filter-select {
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            font-size: var(--font-sm);
+            min-width: 160px;
+        }
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--mais-blue);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        }
+
+        /* KPI Summary Grid */
+        .kpi-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        .kpi-card {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--mais-blue);
+        }
+        .kpi-card:nth-child(2)::before { background: var(--mais-green); }
+        .kpi-card:nth-child(3)::before { background: var(--mais-cyan); }
+        .kpi-card:nth-child(4)::before { background: var(--mais-lime); }
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-md);
+            background: var(--bg-elevated-soft);
+        }
+        .kpi-label { font-size: var(--font-sm); color: var(--text-muted); margin-bottom: var(--space-xs); }
+        .kpi-value { font-size: var(--font-3xl); font-weight: 700; color: var(--mais-navy); }
+        .kpi-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+            font-size: var(--font-sm);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+        }
+        .kpi-trend.positive { background: rgba(50, 205, 50, 0.1); color: var(--mais-green); }
+        .kpi-trend.negative { background: rgba(229, 62, 62, 0.1); color: #E53E3E; }
+
+        /* Two Column Layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        /* Campaign Performance Table - Signature Component */
+        .campaign-table-container {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .table-title { font-size: var(--font-lg); font-weight: 600; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table thead { background: var(--bg-elevated-soft); }
+        .data-table th {
+            padding: var(--space-md);
+            text-align: left;
+            font-size: var(--font-sm);
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: var(--font-sm);
+        }
+        .data-table tbody tr:hover { background: rgba(30, 144, 255, 0.03); }
+        .campaign-name {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        .channel-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+        }
+        .channel-google { background: var(--channel-google); }
+        .channel-meta { background: var(--channel-meta); }
+        .channel-linkedin { background: var(--channel-linkedin); }
+        .channel-email { background: var(--channel-email); }
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: 9999px;
+            font-size: var(--font-xs);
+            font-weight: 500;
+        }
+        .status-active { background: rgba(50, 205, 50, 0.1); color: var(--mais-green); }
+        .status-paused { background: rgba(127, 255, 0, 0.1); color: var(--text-muted); }
+        .status-ended { background: var(--bg-elevated-soft); color: var(--text-secondary); }
+        .metric-positive { color: var(--mais-green); font-weight: 600; }
+        .metric-negative { color: #E53E3E; font-weight: 600; }
+
+        /* Channel Breakdown */
+        .channel-breakdown {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .breakdown-title { font-size: var(--font-lg); font-weight: 600; margin-bottom: var(--space-lg); }
+        .channel-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .channel-item:last-child { border-bottom: none; }
+        .channel-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: var(--font-sm);
+        }
+        .channel-info { flex: 1; }
+        .channel-name { font-weight: 600; font-size: var(--font-sm); }
+        .channel-spend { color: var(--text-muted); font-size: var(--font-xs); }
+        .channel-stats { text-align: right; }
+        .channel-roas { font-weight: 700; font-size: var(--font-lg); }
+        .channel-conv { font-size: var(--font-xs); color: var(--text-secondary); }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        .chart-card {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .chart-title { font-size: var(--font-lg); font-weight: 600; margin-bottom: var(--space-lg); }
+        .chart-placeholder {
+            height: 220px;
+            background: linear-gradient(180deg, var(--bg-elevated-soft) 0%, transparent 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Attribution Table */
+        .attribution-section {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        /* Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-size: var(--font-sm);
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+        }
+        .btn-primary { background: var(--mais-blue); color: white; }
+        .btn-primary:hover { background: #1A7FE8; }
+        .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+        .btn-ghost:hover { background: var(--bg-base); }
+
+        /* Footer */
+        .dashboard-footer {
+            text-align: center;
+            padding: var(--space-lg);
+            color: var(--text-muted);
+            font-size: var(--font-sm);
+            border-top: 1px solid var(--border-subtle);
+            margin-top: var(--space-xl);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .kpi-summary { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .marketing-dashboard { padding: var(--space-md); }
+            .kpi-summary { grid-template-columns: 1fr; }
+            .charts-row { grid-template-columns: 1fr; }
+            .filter-bar { flex-direction: column; }
+            .page-header { flex-direction: column; gap: var(--space-md); }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <main id="main" class="marketing-dashboard">
+        <!-- Page Header -->
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Marketing Performance</h1>
+                <p class="page-meta">Resumen de campanas y atribucion - Febrero 2026</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-ghost">Comparar periodos</button>
+                <button class="btn btn-primary">Crear campana</button>
+            </div>
+        </header>
+
+        <!-- Filter Bar -->
+        <section class="filter-bar" aria-label="Filtros de campanas">
+            <div class="filter-group">
+                <label class="filter-label" for="date-range">Periodo</label>
+                <select id="date-range" class="filter-select">
+                    <option>Ultimos 7 dias</option>
+                    <option>Ultimos 30 dias</option>
+                    <option selected>Este mes</option>
+                    <option>Este trimestre</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="channel">Canal</label>
+                <select id="channel" class="filter-select">
+                    <option selected>Todos los canales</option>
+                    <option>Google Ads</option>
+                    <option>Meta Ads</option>
+                    <option>LinkedIn</option>
+                    <option>Email</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="campaign-type">Tipo</label>
+                <select id="campaign-type" class="filter-select">
+                    <option selected>Todos</option>
+                    <option>Adquisicion</option>
+                    <option>Retencion</option>
+                    <option>Brand Awareness</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="status">Estado</label>
+                <select id="status" class="filter-select">
+                    <option selected>Todos</option>
+                    <option>Activas</option>
+                    <option>Pausadas</option>
+                    <option>Finalizadas</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- KPI Summary -->
+        <section aria-label="Metricas principales">
+            <div class="kpi-summary">
+                <article class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg width="20" height="20" fill="var(--mais-blue)"><circle cx="10" cy="10" r="8"/></svg>
+                    </div>
+                    <div class="kpi-label">Inversion Total</div>
+                    <div class="kpi-value">42,350 EUR</div>
+                    <div class="kpi-trend positive">
+                        <svg width="12" height="12" fill="currentColor"><path d="M6 2l4 4H2l4-4z"/></svg>
+                        +12% vs mes anterior
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg width="20" height="20" fill="var(--mais-green)"><circle cx="10" cy="10" r="8"/></svg>
+                    </div>
+                    <div class="kpi-label">Conversiones</div>
+                    <div class="kpi-value">1,847</div>
+                    <div class="kpi-trend positive">
+                        <svg width="12" height="12" fill="currentColor"><path d="M6 2l4 4H2l4-4z"/></svg>
+                        +23% vs mes anterior
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg width="20" height="20" fill="var(--mais-cyan)"><circle cx="10" cy="10" r="8"/></svg>
+                    </div>
+                    <div class="kpi-label">ROAS Promedio</div>
+                    <div class="kpi-value">3.8x</div>
+                    <div class="kpi-trend positive">
+                        <svg width="12" height="12" fill="currentColor"><path d="M6 2l4 4H2l4-4z"/></svg>
+                        +0.5x vs mes anterior
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg width="20" height="20" fill="var(--mais-lime)"><circle cx="10" cy="10" r="8"/></svg>
+                    </div>
+                    <div class="kpi-label">CPA Promedio</div>
+                    <div class="kpi-value">22.94 EUR</div>
+                    <div class="kpi-trend negative">
+                        <svg width="12" height="12" fill="currentColor"><path d="M6 10l4-4H2l4 4z"/></svg>
+                        -8% (mejora)
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Campaign Table + Channel Breakdown -->
+        <section class="content-grid" aria-label="Rendimiento de campanas">
+            <!-- Campaign Performance Table -->
+            <div class="campaign-table-container">
+                <div class="table-header">
+                    <h2 class="table-title">Campanas Activas</h2>
+                    <button class="btn btn-ghost">Ver todas</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Campana</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Gasto</th>
+                                <th scope="col">Impresiones</th>
+                                <th scope="col">Clics</th>
+                                <th scope="col">CTR</th>
+                                <th scope="col">Conv.</th>
+                                <th scope="col">CPA</th>
+                                <th scope="col">ROAS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="campaign-name">
+                                        <span class="channel-badge channel-google">G</span>
+                                        <span>Search_Brand_Q1</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-indicator status-active">Activa</span></td>
+                                <td>8,450 EUR</td>
+                                <td>245,000</td>
+                                <td>12,340</td>
+                                <td class="metric-positive">5.04%</td>
+                                <td>423</td>
+                                <td>19.98 EUR</td>
+                                <td class="metric-positive">4.2x</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="campaign-name">
+                                        <span class="channel-badge channel-meta">M</span>
+                                        <span>LeadGen_Profesionales</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-indicator status-active">Activa</span></td>
+                                <td>12,300 EUR</td>
+                                <td>890,000</td>
+                                <td>28,450</td>
+                                <td class="metric-positive">3.20%</td>
+                                <td>567</td>
+                                <td>21.69 EUR</td>
+                                <td class="metric-positive">3.6x</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="campaign-name">
+                                        <span class="channel-badge channel-linkedin">Li</span>
+                                        <span>B2B_Decision_Makers</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-indicator status-active">Activa</span></td>
+                                <td>9,800 EUR</td>
+                                <td>156,000</td>
+                                <td>4,680</td>
+                                <td>3.00%</td>
+                                <td>234</td>
+                                <td>41.88 EUR</td>
+                                <td>2.8x</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="campaign-name">
+                                        <span class="channel-badge channel-email">E</span>
+                                        <span>Nurturing_Series_Feb</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-indicator status-active">Activa</span></td>
+                                <td>1,200 EUR</td>
+                                <td>45,000</td>
+                                <td>8,100</td>
+                                <td class="metric-positive">18.00%</td>
+                                <td>389</td>
+                                <td class="metric-positive">3.08 EUR</td>
+                                <td class="metric-positive">8.5x</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="campaign-name">
+                                        <span class="channel-badge channel-google">G</span>
+                                        <span>Display_Retargeting</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-indicator status-paused">Pausada</span></td>
+                                <td>5,600 EUR</td>
+                                <td>1,200,000</td>
+                                <td>18,000</td>
+                                <td class="metric-negative">1.50%</td>
+                                <td>156</td>
+                                <td>35.90 EUR</td>
+                                <td>2.1x</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Channel Breakdown -->
+            <aside class="channel-breakdown">
+                <h3 class="breakdown-title">Rendimiento por Canal</h3>
+                <div class="channel-item">
+                    <div class="channel-icon channel-google">G</div>
+                    <div class="channel-info">
+                        <div class="channel-name">Google Ads</div>
+                        <div class="channel-spend">14,050 EUR gastados</div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="channel-roas">4.2x</div>
+                        <div class="channel-conv">579 conv.</div>
+                    </div>
+                </div>
+                <div class="channel-item">
+                    <div class="channel-icon channel-meta">M</div>
+                    <div class="channel-info">
+                        <div class="channel-name">Meta Ads</div>
+                        <div class="channel-spend">12,300 EUR gastados</div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="channel-roas">3.6x</div>
+                        <div class="channel-conv">567 conv.</div>
+                    </div>
+                </div>
+                <div class="channel-item">
+                    <div class="channel-icon channel-linkedin">Li</div>
+                    <div class="channel-info">
+                        <div class="channel-name">LinkedIn</div>
+                        <div class="channel-spend">9,800 EUR gastados</div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="channel-roas">2.8x</div>
+                        <div class="channel-conv">234 conv.</div>
+                    </div>
+                </div>
+                <div class="channel-item">
+                    <div class="channel-icon channel-email">E</div>
+                    <div class="channel-info">
+                        <div class="channel-name">Email Marketing</div>
+                        <div class="channel-spend">1,200 EUR gastados</div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="channel-roas" style="color: var(--mais-green);">8.5x</div>
+                        <div class="channel-conv">389 conv.</div>
+                    </div>
+                </div>
+                <div class="channel-item">
+                    <div class="channel-icon channel-organic">O</div>
+                    <div class="channel-info">
+                        <div class="channel-name">Organico</div>
+                        <div class="channel-spend">0 EUR (estimado)</div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="channel-roas">-</div>
+                        <div class="channel-conv">78 conv.</div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="charts-row" aria-label="Graficos de rendimiento">
+            <article class="chart-card">
+                <h3 class="chart-title">Tendencia de Inversion vs Conversiones</h3>
+                <div class="chart-placeholder" role="img" aria-label="Grafico de lineas mostrando correlacion entre inversion y conversiones">
+                    <svg width="100%" height="180" viewBox="0 0 400 180">
+                        <!-- Investment line (blue) -->
+                        <path d="M20,140 L80,130 L140,120 L200,100 L260,90 L320,85 L380,80" fill="none" stroke="var(--mais-blue)" stroke-width="3"/>
+                        <!-- Conversions line (green) -->
+                        <path d="M20,150 L80,140 L140,115 L200,90 L260,75 L320,65 L380,55" fill="none" stroke="var(--mais-green)" stroke-width="3"/>
+                        <!-- Legend -->
+                        <g transform="translate(280, 10)">
+                            <rect x="0" y="0" width="12" height="12" fill="var(--mais-blue)"/>
+                            <text x="18" y="10" font-size="10" fill="var(--text-muted)">Inversion</text>
+                            <rect x="0" y="20" width="12" height="12" fill="var(--mais-green)"/>
+                            <text x="18" y="30" font-size="10" fill="var(--text-muted)">Conversiones</text>
+                        </g>
+                    </svg>
+                </div>
+            </article>
+            <article class="chart-card">
+                <h3 class="chart-title">Distribucion de Presupuesto</h3>
+                <div class="chart-placeholder" role="img" aria-label="Grafico de donut mostrando distribucion: Google 33%, Meta 29%, LinkedIn 23%, Email 3%, Otros 12%">
+                    <svg width="160" height="160" viewBox="0 0 160 160">
+                        <circle cx="80" cy="80" r="50" fill="none" stroke="var(--channel-google)" stroke-width="25" stroke-dasharray="104.7 314.1" transform="rotate(-90 80 80)"/>
+                        <circle cx="80" cy="80" r="50" fill="none" stroke="var(--channel-meta)" stroke-width="25" stroke-dasharray="91.1 314.1" stroke-dashoffset="-104.7" transform="rotate(-90 80 80)"/>
+                        <circle cx="80" cy="80" r="50" fill="none" stroke="var(--channel-linkedin)" stroke-width="25" stroke-dasharray="72.3 314.1" stroke-dashoffset="-195.8" transform="rotate(-90 80 80)"/>
+                        <circle cx="80" cy="80" r="50" fill="none" stroke="var(--channel-email)" stroke-width="25" stroke-dasharray="9.4 314.1" stroke-dashoffset="-268.1" transform="rotate(-90 80 80)"/>
+                        <circle cx="80" cy="80" r="50" fill="none" stroke="#CBD5E0" stroke-width="25" stroke-dasharray="36.6 314.1" stroke-dashoffset="-277.5" transform="rotate(-90 80 80)"/>
+                    </svg>
+                </div>
+            </article>
+        </section>
+
+        <!-- Attribution Section -->
+        <section class="attribution-section" aria-label="Tabla de atribucion">
+            <div class="table-header">
+                <h2 class="table-title">Atribucion Multi-Touch (Ultimos 30 dias)</h2>
+                <button class="btn btn-ghost">Exportar</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Canal</th>
+                            <th scope="col">First Touch</th>
+                            <th scope="col">Last Touch</th>
+                            <th scope="col">Lineal</th>
+                            <th scope="col">Time Decay</th>
+                            <th scope="col">Posicion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Google Ads</strong></td>
+                            <td>34.2%</td>
+                            <td>28.5%</td>
+                            <td>31.1%</td>
+                            <td>29.8%</td>
+                            <td>32.4%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Meta Ads</strong></td>
+                            <td>28.7%</td>
+                            <td>32.1%</td>
+                            <td>30.2%</td>
+                            <td>31.5%</td>
+                            <td>29.8%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LinkedIn</strong></td>
+                            <td>18.3%</td>
+                            <td>15.6%</td>
+                            <td>17.2%</td>
+                            <td>16.8%</td>
+                            <td>17.5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email</strong></td>
+                            <td>8.5%</td>
+                            <td>14.2%</td>
+                            <td>11.8%</td>
+                            <td>12.5%</td>
+                            <td>10.3%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Organico</strong></td>
+                            <td>10.3%</td>
+                            <td>9.6%</td>
+                            <td>9.7%</td>
+                            <td>9.4%</td>
+                            <td>10.0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>MAIS+ Marketing Dashboard v1.0 | Datos sincronizados con Google Analytics, Meta Business Suite, LinkedIn Campaign Manager | <a href="#">Configurar fuentes</a></p>
+        </footer>
+    </main>
+</body>
+</html>

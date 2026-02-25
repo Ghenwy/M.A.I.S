@@ -22,7 +22,7 @@ const { readJson } = require('../shared/file-utils');
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const METRICS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
-const METRICS_SCHEMA_PATH = path.join(PROJECT_ROOT, '.claude/core/templates/shared/metrics_schema.json');
+const METRICS_SCHEMA_PATH = path.join(PROJECT_ROOT, '.claude/templates/shared/metrics_schema.json');
 
 // Colors
 const colors = {

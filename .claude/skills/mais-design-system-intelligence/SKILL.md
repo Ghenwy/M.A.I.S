@@ -10,7 +10,7 @@ description: "Design-system strategy and UI/UX QA skill for web/mobile interface
 | **Inputs** | Target files/patterns, review scope (A11y/Visual/Responsive/Perf), stack info |
 | **Outputs** | Compliance report with file:line findings, checklist validation |
 | **Quality Gates** | A11y non-negotiable, contrast 4.5:1 min, touch targets 44x44px min |
-| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+| **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## MAIS+ Brandbook Contract (Mandatory)
 

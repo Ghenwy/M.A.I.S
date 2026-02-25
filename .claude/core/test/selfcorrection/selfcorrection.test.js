@@ -25,7 +25,7 @@ function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} $
 function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
-const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/core/templates/shared');
+const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/shared');
 const RESEARCH_DIR = path.join(PROJECT_ROOT, '.claude/Framework/docs/research');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 

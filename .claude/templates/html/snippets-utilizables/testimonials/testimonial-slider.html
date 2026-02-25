@@ -1,0 +1,261 @@
+<!--
+MAIS+ Snippet: Testimonial Slider
+Source: landing/90-testimonial-slider.html (adapted)
+Score: 90
+Category: testimonials
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>testimonial-slider - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .testimonial-slider {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .testimonial-slider-container {
+    position: relative;
+    min-height: 200px;
+  }
+
+  .testimonial-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+
+  .testimonial-slide.active {
+    opacity: 1;
+    pointer-events: all;
+    position: relative;
+  }
+
+  .testimonial-card {
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .testimonial-text {
+    font-style: italic;
+    color: #424242;
+    margin-bottom: var(--spacing-md);
+    font-size: 1.125rem;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+  }
+
+  .testimonial-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #E6F3FA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0E76BC;
+    font-weight: 600;
+  }
+
+  .testimonial-name {
+    font-weight: 600;
+    color: #212121;
+  }
+
+  .testimonial-role {
+    font-size: 0.875rem;
+    color: #757575;
+  }
+
+  .testimonial-nav {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+  }
+
+  .testimonial-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #E8E8E8;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .testimonial-dot.active {
+    background: var(--mais-secondary);
+  }
+
+  .testimonial-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--mais-light);
+    border: 1px solid #E8E8E8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    transition: all 0.2s;
+  }
+
+  .testimonial-arrow:hover {
+    background: var(--mais-secondary);
+    color: var(--mais-light);
+    border-color: var(--mais-secondary);
+  }
+
+  .testimonial-arrow.prev {
+    left: -20px;
+  }
+
+  .testimonial-arrow.next {
+    right: -20px;
+  }
+</style>
+</head>
+<body>
+<div class="testimonial-slider" role="region" aria-label="Testimonios de clientes">
+  <div class="testimonial-slider-container">
+    <div class="testimonial-slide active" role="group" aria-label="Testimonio 1 de 3">
+      <article class="testimonial-card">
+        <p class="testimonial-text">"Increible herramienta. Nuestro equipo aumento la productividad un 40% desde que la implementamos."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">CR</div>
+          <div>
+            <div class="testimonial-name">Carlos Ruiz</div>
+            <div class="testimonial-role">CTO, Digital Agency</div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="testimonial-slide" role="group" aria-label="Testimonio 2 de 3">
+      <article class="testimonial-card">
+        <p class="testimonial-text">"La integracion con nuestras herramientas existentes fue sencilla. El soporte es excelente."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">ML</div>
+          <div>
+            <div class="testimonial-name">Maria Lopez</div>
+            <div class="testimonial-role">Product Manager, StudioX</div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="testimonial-slide" role="group" aria-label="Testimonio 3 de 3">
+      <article class="testimonial-card">
+        <p class="testimonial-text">"El mejor dashboard que hemos usado. Las analiticas en tiempo real son un game-changer."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">AG</div>
+          <div>
+            <div class="testimonial-name">Ana Garcia</div>
+            <div class="testimonial-role">CEO, Creative Labs</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <button class="testimonial-arrow prev" aria-label="Anterior">&lt;</button>
+  <button class="testimonial-arrow next" aria-label="Siguiente">&gt;</button>
+  <div class="testimonial-nav" role="tablist" aria-label="Navegacion de testimonios">
+    <button class="testimonial-dot active" role="tab" aria-selected="true" aria-label="Testimonio 1"></button>
+    <button class="testimonial-dot" role="tab" aria-selected="false" aria-label="Testimonio 2"></button>
+    <button class="testimonial-dot" role="tab" aria-selected="false" aria-label="Testimonio 3"></button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const slides = document.querySelectorAll('.testimonial-slide');
+  const dots = document.querySelectorAll('.testimonial-dot');
+  const prevBtn = document.querySelector('.testimonial-arrow.prev');
+  const nextBtn = document.querySelector('.testimonial-arrow.next');
+  let currentSlide = 0;
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.remove('active');
+      dots[i].classList.remove('active');
+      dots[i].setAttribute('aria-selected', 'false');
+    });
+    slides[index].classList.add('active');
+    dots[index].classList.add('active');
+    dots[index].setAttribute('aria-selected', 'true');
+    currentSlide = index;
+  }
+
+  function nextSlide() {
+    const next = (currentSlide + 1) % slides.length;
+    showSlide(next);
+  }
+
+  function prevSlide() {
+    const prev = (currentSlide - 1 + slides.length) % slides.length;
+    showSlide(prev);
+  }
+
+  nextBtn.addEventListener('click', nextSlide);
+  prevBtn.addEventListener('click', prevSlide);
+
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => showSlide(index));
+  });
+})();
+</script>
+</body>
+</html>

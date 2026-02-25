@@ -1,0 +1,16 @@
+{
+    "memory_bank": {
+        "version": "1.0",
+        "entries": []
+    },
+    "id": "MB-XXXXXX",
+    "timestamp": "YYYY-MM-DDTHH:mm:ss.sssZ",
+    "agent": "",
+    "scope": "",
+    "metrics": {},
+    "refs": [],
+    "refs_missing": false,
+    "notes": "",
+    "entry_hash": "",
+    "content_hash": ""
+}

@@ -16,7 +16,7 @@ const { readJson } = require('../shared/file-utils');
 // Paths
 const FRAMEWORK_MEMORY_PATH = path.join(__dirname, '../../../Memory/frameworkMemory.json');
 const SPECS_DIR = path.join(__dirname, '../../../Framework/commands/mais_prd_gen/');
-const CURATED_TEMPLATES_DIR = path.join(__dirname, '../templates/specs/curated_templates/');
+const CURATED_TEMPLATES_DIR = path.join(__dirname, '../templates/schemas/specs/curated_templates/');
 
 /**
  * Load framework memory

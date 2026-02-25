@@ -26,7 +26,7 @@ const CONFIG = {
     memoryTypes: {
         agent: {
             name: 'agentMemory',
-            templatePath: '.claude/core/templates/agentMemory/agentMemoryTemplate.json',
+            templatePath: '.claude/templates/memory/agent/agentMemoryTemplate.json',
             memoryPath: '.claude/Memory/agentMemory.json',
             longTermPath: '.claude/Memory/agentMemoryLD.json',
             idPrefix: 'MB',
@@ -35,7 +35,7 @@ const CONFIG = {
         },
         framework: {
             name: 'frameworkMemory',
-            templatePath: '.claude/core/templates/frameworkMemory/frameworkMemoryTemplate.json',
+            templatePath: '.claude/templates/memory/framework/frameworkMemoryTemplate.json',
             memoryPath: '.claude/Memory/frameworkMemory.json',
             longTermPath: '.claude/Memory/frameworkMemoryLD.json',
             templatePathLT: '.claude/Memory/frameworkMemoryLD.template.json',
@@ -45,7 +45,7 @@ const CONFIG = {
         },
         mais: {
             name: 'maisMemory',
-            templatePath: '.claude/core/templates/maisMemory/maisMemoryTemplate.json',
+            templatePath: '.claude/templates/memory/mais/maisMemoryTemplate.json',
             memoryPath: '.claude/Memory/maisMemory.json',
             idPrefix: { positive: 'P', negative: 'N' },
             operational: false

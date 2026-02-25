@@ -9,7 +9,7 @@ allowed-tools: Task, Read, Write, Edit, Bash
 
 ## CRITICAL RULES
 
-> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
+> See `.claude/templates/shared/toon-pattern.md` for TOON format details
 
 ```
 FULL_EXECUTION_MANDATORY: C0+C1+C2+C3+C4+C5+C6 complete execution
@@ -100,8 +100,8 @@ IF latest.json EXISTS AND (status == "in_progress" OR "blocked"):
 ### C0.5: HTML Snippets Discovery
 
 ```
-GLOB: .claude/core/templates/html/snippets-utilizables/*.md -> snippets_catalog
-REFERENCE: .claude/core/templates/html/analysis/master-index.md
+GLOB: .claude/templates/html/snippets-utilizables/*.md -> snippets_catalog
+REFERENCE: .claude/templates/html/analysis/master-index.md
 ```
 
 ---
@@ -119,7 +119,7 @@ WHILE rounds_completed < 15:
   PRINT "=== ROUND {rounds_completed+1} | Council: {council_id} | Pass: {pass_count}/5 ==="
 
   # Consolidated per-round tasks: see shared templates
-  # Reference: .claude/core/templates/shared/stack-commands.md
+  # Reference: .claude/templates/shared/stack-commands.md
 ```
 
 ### C1.2: Convergence & Snapshot
@@ -215,7 +215,7 @@ IF violations > threshold: PRINT "WARNING: {violations} CleanCode violations"
 
 ### C3.4: Build & Test Verification (MANDATORY)
 
-Refer to: .claude/core/templates/shared/stack-commands.md for Build & Test verification steps.
+Refer to: .claude/templates/shared/stack-commands.md for Build & Test verification steps.
 
 ---
 

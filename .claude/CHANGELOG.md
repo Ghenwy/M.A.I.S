@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-24 23:22 UTC                                                                   Total Commits: 139  
+|  Generated: 2026-02-25 00:58 UTC                                                                   Total Commits: 145  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 139 commits | 58 features | 12 fixes | Last: 24 feb 2026
+[R] 145 commits | 62 features | 14 fixes | Last: 25 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    72 commits  (10.3/day)
-|     Last 30d:  139 commits  (4.6/day)
-|     Last 90d:  139 commits  (1.5/day)
+|     Last 7d:    78 commits  (11.1/day)
+|     Last 30d:  145 commits  (4.8/day)
+|     Last 90d:  145 commits  (1.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (34)
+|   [*] NEW (38)
 |   ------------------------------------------------------------------------
 |   [28480103] 17/02 - feat(framework): comprehensive enhancement with TOON optimization, scope matrix v2.0, and...
 |   [b661bad8] 17/02 - feat(dashboard): add dual Web/TUI dashboard with SSE and real-time metrics
@@ -62,8 +62,12 @@
 |   [64b895ae] 24/02 - feat(framework): add checkpoint integration, constraint validator and multiple fixes
 |   [13b040ec] 24/02 - feat(executor): implement dynamic minimum subphases calculation and state bridge enhancem...
 |   [de4f4436] 24/02 - feat(framework): add interactive plan mode and output chunking support
+|   [3fbe95c2] 25/02 - feat(remote-workspace): add remote workspace synchronization capability and develop2 serv...
+|   [204a7880] 25/02 - feat(monitoring): add swap memory tracking and improve data storage
+|   [7d27e298] 25/02 - feat(monitoring): add global history tracking to monitoring reports
+|   [0200b4d6] 25/02 - feat(remote-monitor): hardening & polishing v2.0.0
 |
-|   [!] FIX (9)
+|   [!] FIX (11)
 |   ------------------------------------------------------------------------
 |   [0f363691] 17/02 - fix(prompt-enhancer): add --tot and --linear CLI flags support
 |   [92a6461e] 18/02 - fix(ci): initialize memory files and skip hooks tests in CI
@@ -74,6 +78,8 @@
 |   [8c01bc7f] 20/02 - fix(mais_dev_team): resolve 14 forensic audit findings with 11 fixes
 |   [a4768768] 21/02 - fix(cascade): correct class syntax error in cascade-cache.js
 |   [10dd9eb2] 21/02 - fix(tests): resolve all failing tests for CI pipeline
+|   [3a0518b1] 25/02 - fix(remote-monitor): revert SSH unification due to bash escaping issues
+|   [8f42fee4] 25/02 - fix(remote-monitor): add automatic history migration from old location
 |
 |   [?] REFACTOR (5)
 |   ------------------------------------------------------------------------
@@ -156,7 +162,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 163/1000
+|                                   Auto-generated from git log | Lines: 169/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

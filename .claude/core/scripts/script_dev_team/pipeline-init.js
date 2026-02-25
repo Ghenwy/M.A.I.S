@@ -23,7 +23,7 @@ const { getProjectRoot } = require('../shared/project-root');
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
 const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team', '.sequence');
-const TEMPLATE_FILE = path.join(PROJECT_ROOT, '.claude', 'core', 'templates', 'pipeline', 'pipeline_context_template.json');
+const TEMPLATE_FILE = path.join(PROJECT_ROOT, '.claude', 'templates', 'pipeline', 'pipeline_context_template.json');
 const PIPELINE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team');
 
 // Default sequence structure

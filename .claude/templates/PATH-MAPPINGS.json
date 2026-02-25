@@ -1,0 +1,28 @@
+{
+  "migration_date": "2026-02-25",
+  "total_files": 494,
+  "source_locations": [
+    ".claude/core/templates/ (489 files)",
+    ".claude/templates/ (5 files)"
+  ],
+  "target_location": ".claude/templates/",
+  "mappings": [
+    {"from": ".claude/core/templates/specs/", "to": ".claude/templates/schemas/specs/"},
+    {"from": ".claude/core/templates/plans/", "to": ".claude/templates/schemas/plans/"},
+    {"from": ".claude/core/templates/progress/", "to": ".claude/templates/schemas/progress/"},
+    {"from": ".claude/core/templates/executor/", "to": ".claude/templates/executor/"},
+    {"from": ".claude/core/templates/pipeline/", "to": ".claude/templates/pipeline/"},
+    {"from": ".claude/core/templates/mais_analyst_debug/", "to": ".claude/templates/commands/analyst/"},
+    {"from": ".claude/core/templates/mais_fixer/", "to": ".claude/templates/commands/fixer/"},
+    {"from": ".claude/core/templates/agentMemory/", "to": ".claude/templates/memory/agent/"},
+    {"from": ".claude/core/templates/frameworkMemory/", "to": ".claude/templates/memory/framework/"},
+    {"from": ".claude/core/templates/maisMemory/", "to": ".claude/templates/memory/mais/"},
+    {"from": ".claude/core/templates/shared/", "to": ".claude/templates/shared/"},
+    {"from": ".claude/core/templates/errors/", "to": ".claude/templates/errors/"},
+    {"from": ".claude/core/templates/prompts/", "to": ".claude/templates/prompts/"},
+    {"from": ".claude/core/templates/hardening/", "to": ".claude/templates/hardening/"},
+    {"from": ".claude/core/templates/html/", "to": ".claude/templates/html/"},
+    {"from": ".claude/core/templates/plan-mode/", "to": ".claude/templates/plan-mode/"},
+    {"from": ".claude/core/templates/scope/", "to": ".claude/templates/scope/"}
+  ]
+}

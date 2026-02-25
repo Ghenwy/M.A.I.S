@@ -91,7 +91,7 @@ Each command follows a structured contract:
 | `ANALYST-*` | Analyst errors |
 | `FIXER-*` | Fixer errors |
 
-Full reference: `.claude/core/templates/errors/errors.md`
+Full reference: `.claude/templates/errors/errors.md`
 
 ---
 

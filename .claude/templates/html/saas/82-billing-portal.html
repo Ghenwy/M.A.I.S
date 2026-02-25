@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de facturacion - SAAS Platform</title>
+    <style>
+        :root {
+            --primary-100: #E8F5E0;
+            --primary-400: #8FD066;
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+            --secondary-100: #E6F3FA;
+            --secondary-400: #3B95D9;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-300: #D6D6D6;
+            --neutral-500: #9E9E9E;
+            --neutral-700: #616161;
+            --neutral-800: #424242;
+            --neutral-900: #212121;
+            --error-100: #FFEBEE;
+            --error-500: #F44336;
+            --success-100: #E8F5E9;
+            --success-500: #4CAF50;
+            --warning-100: #FFF3E0;
+            --warning-500: #FF9800;
+            --mkt-cta: #6DBE45;
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--mkt-bg-alt);
+            color: var(--mkt-text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: var(--space-md);
+            background: var(--primary-500);
+            color: var(--neutral-0);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-sm);
+            z-index: 9999;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: var(--space-md); }
+
+        /* Layout */
+        .billing-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--neutral-900);
+            padding: var(--space-lg);
+            color: var(--neutral-0);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: var(--space-xl);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-500);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: var(--space-xs);
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            color: var(--neutral-300);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9375rem;
+            transition: all 0.2s;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--neutral-0);
+        }
+
+        .sidebar-nav a.active {
+            background: var(--primary-500);
+            color: var(--neutral-0);
+        }
+
+        .sidebar-nav a:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: -2px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: var(--space-xl);
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: var(--space-xl);
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .page-header p {
+            color: var(--mkt-text-mute);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--mkt-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--mkt-border);
+        }
+
+        .card-header h2 {
+            font-size: 1.125rem;
+        }
+
+        /* Current Plan */
+        .plan-display {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .plan-badge {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neutral-0);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .plan-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .plan-info p {
+            color: var(--mkt-text-mute);
+            font-size: 0.875rem;
+        }
+
+        .plan-price {
+            text-align: right;
+        }
+
+        .plan-price .amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .plan-price .period {
+            color: var(--mkt-text-mute);
+            font-size: 0.875rem;
+        }
+
+        /* Usage Stats */
+        .usage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .usage-item h4 {
+            font-size: 0.875rem;
+            color: var(--mkt-text-mute);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .usage-item h4 span {
+            color: var(--mkt-text-soft);
+            font-weight: 600;
+        }
+
+        .usage-bar {
+            height: 8px;
+            background: var(--neutral-200);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .usage-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .usage-fill.low { background: var(--success-500); }
+        .usage-fill.medium { background: var(--warning-500); }
+        .usage-fill.high { background: var(--error-500); }
+
+        /* Payment Method */
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--neutral-50);
+            border-radius: var(--radius-md);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 32px;
+            background: linear-gradient(135deg, #1A1F71, #0B5394);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neutral-0);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .card-details h4 {
+            font-size: 0.9375rem;
+            margin-bottom: 2px;
+        }
+
+        .card-details p {
+            font-size: 0.8125rem;
+            color: var(--mkt-text-mute);
+        }
+
+        /* Invoices Table */
+        .invoices-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .invoices-table th,
+        .invoices-table td {
+            padding: var(--space-md);
+            text-align: left;
+            border-bottom: 1px solid var(--mkt-border);
+        }
+
+        .invoices-table th {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--mkt-text-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .invoices-table td {
+            font-size: 0.9375rem;
+        }
+
+        .invoices-table tbody tr:hover {
+            background: var(--neutral-50);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.paid {
+            background: var(--success-100);
+            color: var(--success-500);
+        }
+
+        .status-badge.pending {
+            background: var(--warning-100);
+            color: var(--warning-500);
+        }
+
+        .status-badge.failed {
+            background: var(--error-100);
+            color: var(--error-500);
+        }
+
+        .download-link {
+            color: var(--secondary-500);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .btn-primary {
+            background: var(--mkt-cta);
+            color: var(--neutral-0);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+        }
+
+        .btn-secondary {
+            background: var(--neutral-100);
+            color: var(--mkt-text-main);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-200);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--mkt-border);
+            color: var(--mkt-text-main);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-700);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+        }
+
+        /* Alert Box */
+        .alert-box {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .alert-box.warning {
+            background: var(--warning-100);
+            border-left: 4px solid var(--warning-500);
+        }
+
+        .alert-box.success {
+            background: var(--success-100);
+            border-left: 4px solid var(--success-500);
+        }
+
+        .alert-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .alert-content h4 {
+            font-size: 0.9375rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .alert-content p {
+            font-size: 0.8125rem;
+            color: var(--mkt-text-soft);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .plan-display { flex-direction: column; text-align: center; }
+            .plan-price { text-align: center; margin-top: var(--space-md); }
+        }
+
+        @media (max-width: 600px) {
+            .invoices-table { font-size: 0.8125rem; }
+            .invoices-table th:nth-child(3),
+            .invoices-table td:nth-child(3) { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="billing-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation" aria-label="Navegacion de facturacion">
+            <a href="#" class="sidebar-logo">
+                <span class="logo-icon">P</span>
+                <span>Platform</span>
+            </a>
+            <ul class="sidebar-nav">
+                <li><a href="#" aria-current="page">Facturacion</a></li>
+                <li><a href="#">Plan y suscripcion</a></li>
+                <li><a href="#">Metodos de pago</a></li>
+                <li><a href="#">Historial</a></li>
+                <li><a href="#">Configuracion</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main-content">
+            <div class="page-header">
+                <h1>Portal de facturacion</h1>
+                <p>Gestiona tu suscripcion, metodos de pago y facturas.</p>
+            </div>
+
+            <!-- Warning Alert -->
+            <div class="alert-box warning" role="alert">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="#FF9800" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div class="alert-content">
+                    <h4>Uso cercano al limite</h4>
+                    <p>Has usado el 85% de tu almacenamiento disponible. Considera actualizar tu plan para evitar interrupciones.</p>
+                </div>
+            </div>
+
+            <!-- Current Plan -->
+            <section class="card" aria-labelledby="plan-title">
+                <div class="card-header">
+                    <h2 id="plan-title">Plan actual</h2>
+                    <a href="#" class="btn btn-outline">Cambiar plan</a>
+                </div>
+                <div class="plan-display">
+                    <div class="plan-badge">PRO</div>
+                    <div class="plan-info">
+                        <h3>Professional</h3>
+                        <p>Facturacion mensual - 5 usuarios activos</p>
+                    </div>
+                    <div class="plan-price">
+                        <div class="amount">$145/mes</div>
+                        <div class="period">Próxima factura: 1 mar 2026</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Usage -->
+            <section class="card" aria-labelledby="usage-title">
+                <div class="card-header">
+                    <h2 id="usage-title">Uso del plan</h2>
+                </div>
+                <div class="usage-grid">
+                    <div class="usage-item">
+                        <h4>Usuarios <span>5 / 50</span></h4>
+                        <div class="usage-bar">
+                            <div class="usage-fill low" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                    <div class="usage-item">
+                        <h4>Almacenamiento <span>85 GB / 100 GB</span></h4>
+                        <div class="usage-bar">
+                            <div class="usage-fill high" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div class="usage-item">
+                        <h4>Proyectos <span>12 / Ilimitados</span></h4>
+                        <div class="usage-bar">
+                            <div class="usage-fill low" style="width: 5%;"></div>
+                        </div>
+                    </div>
+                    <div class="usage-item">
+                        <h4>API Calls <span>45,230 / 100,000</span></h4>
+                        <div class="usage-bar">
+                            <div class="usage-fill medium" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payment Method -->
+            <section class="card" aria-labelledby="payment-title">
+                <div class="card-header">
+                    <h2 id="payment-title">Metodo de pago</h2>
+                    <a href="#" class="btn btn-outline">Actualizar</a>
+                </div>
+                <div class="payment-method">
+                    <div class="card-icon">VISA</div>
+                    <div class="card-details">
+                        <h4>Visa terminada en 4242</h4>
+                        <p>Vence 12/2027 - Predeterminado</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Invoices -->
+            <section class="card" aria-labelledby="invoices-title">
+                <div class="card-header">
+                    <h2 id="invoices-title">Historial de facturas</h2>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="invoices-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Descripcion</th>
+                                <th>Monto</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1 feb 2026</td>
+                                <td>Professional Plan - Febrero</td>
+                                <td>$145.00</td>
+                                <td><span class="status-badge paid">Pagado</span></td>
+                                <td><a href="#" class="download-link">Descargar PDF</a></td>
+                            </tr>
+                            <tr>
+                                <td>1 ene 2026</td>
+                                <td>Professional Plan - Enero</td>
+                                <td>$145.00</td>
+                                <td><span class="status-badge paid">Pagado</span></td>
+                                <td><a href="#" class="download-link">Descargar PDF</a></td>
+                            </tr>
+                            <tr>
+                                <td>1 dic 2025</td>
+                                <td>Professional Plan - Diciembre</td>
+                                <td>$145.00</td>
+                                <td><span class="status-badge paid">Pagado</span></td>
+                                <td><a href="#" class="download-link">Descargar PDF</a></td>
+                            </tr>
+                            <tr>
+                                <td>1 nov 2025</td>
+                                <td>Starter Plan - Noviembre</td>
+                                <td>$0.00</td>
+                                <td><span class="status-badge paid">Sin cargo</span></td>
+                                <td><a href="#" class="download-link">Descargar PDF</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <section class="card" aria-labelledby="actions-title">
+                <div class="card-header">
+                    <h2 id="actions-title">Acciones de cuenta</h2>
+                </div>
+                <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+                    <button class="btn btn-secondary">Exportar datos de facturacion</button>
+                    <button class="btn btn-secondary">Actualizar direccion de facturacion</button>
+                    <button class="btn btn-outline" style="color: var(--error-500); border-color: var(--error-500);">Cancelar suscripcion</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Invoice download simulation
+        document.querySelectorAll('.download-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Downloading invoice...');
+                alert('Descargando factura...');
+            });
+        });
+
+        // Cancel subscription warning
+        document.querySelector('.btn-outline[style*="error"]').addEventListener('click', function() {
+            if (confirm('Estas seguro de que deseas cancelar tu suscripcion? Perderas acceso a las caracteristicas premium al final del periodo de facturacion actual.')) {
+                console.log('Subscription cancellation initiated');
+                alert('Solicitud de cancelacion enviada. Recibiras un email de confirmacion.');
+            }
+        });
+    </script>
+</body>
+</html>

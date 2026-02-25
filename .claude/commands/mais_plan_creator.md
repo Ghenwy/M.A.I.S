@@ -42,7 +42,7 @@ DERIVED (from PRD specs):
 ### Outputs
 ```
 PRIMARY:  .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json
-TEMPLATE: .claude/core/templates/plans/implementation_plan.json
+TEMPLATE: .claude/templates/plans/implementation_plan.json
 TRACKING: .claude/Framework/commands/mais_plan_creator/{project_id}/.progress.json
 ```
 
@@ -282,7 +282,7 @@ CHECKPOINT SAVE:
 
 ### F6: Plan Generation
 ```
-USE template: .claude/core/templates/plans/implementation_plan.json
+USE template: .claude/templates/plans/implementation_plan.json
 
 VALIDATE before write:
   - ALL subphases have required fields (id, name, objective, tasks, agent, dod, evidence)

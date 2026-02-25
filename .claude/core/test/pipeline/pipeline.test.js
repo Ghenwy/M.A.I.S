@@ -26,7 +26,7 @@ function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.res
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const COMMANDS_DIR = path.join(PROJECT_ROOT, '.claude/commands');
-const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/core/templates/pipeline');
+const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/pipeline');
 const OUTPUT_DIR = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_dev_team');
 
 console.log(colors.cyan + '\n========================================');

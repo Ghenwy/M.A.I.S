@@ -13,13 +13,13 @@ Claude Code Plan Mode pattern with MAIS+ enhancements. Plan file is the CONTRACT
 
 ```
 PLAN_MODE_ACTIVE: Read-only ONLY during Phases 1-4
-PHASE_GUARDS: .claude/core/templates/plan-mode/phase_guards.md
+PHASE_GUARDS: .claude/templates/plan-mode/phase_guards.md
 ALLOWED_TOOLS_PLANNING: Read, Glob, Grep, Task(subagent), AskUserQuestion
 FORBIDDEN_TOOLS_PLANNING: Edit, Write, Bash (except plan file)
 PLAN_FILE_PATH: .claude/Framework/commands/mais_plan_mode/{id}/full_plan.md
 CONTRACT_PRINCIPLE: Execution reads plan from DISK, never from memory
 SURVEY_IS_EXIT_PLAN_MODE: P5 HALT until user approval [7/8/9/0]
-SUBAGENT_INJECTION: .claude/core/templates/plan-mode/subagent_prompt_injection.md
+SUBAGENT_INJECTION: .claude/templates/plan-mode/subagent_prompt_injection.md
 ```
 
 ---
@@ -91,7 +91,7 @@ DETECT DOMAIN (keywords -> STACK_DOMAIN_MAP -> domains)
 SELECT AGENTS (agents.primary = DOMAIN_AGENT_MAP[primary_domain])
 
 EXPLORE CODEBASE (v2.0: Haiku + Parallel + Double-Check):
-  INJECT: .claude/core/templates/plan-mode/subagent_prompt_injection.md WITH {phase:"understanding",plan_mode_id,intent_type}
+  INJECT: .claude/templates/plan-mode/subagent_prompt_injection.md WITH {phase:"understanding",plan_mode_id,intent_type}
   Task(Explore, model="haiku", "EXPLORE: {request}. Map structure, deps, patterns. OUTPUT: filenames+traces")
   PARALLEL: Glob (structure), Grep (patterns), Read (files)
 
@@ -112,7 +112,7 @@ UPDATE state.json: phase: "design", haiku_findings_validated: true/false, discar
 FOR each intent IN intent_sequence:
   architect = INTENT_AGENT_MAP[intent.type] || agents.primary
 
-  INJECT: .claude/core/templates/plan-mode/subagent_prompt_injection.md WITH {phase:"design",plan_mode_id,intent_type}
+  INJECT: .claude/templates/plan-mode/subagent_prompt_injection.md WITH {phase:"design",plan_mode_id,intent_type}
   DESIGN_SUBAGENT_PROMPT: "Phase {index}: {intent.type}. Context: {filenames,traces}. Design approach. NO code."
 
   IF create|modify|migrate: {objective,deliverables:[paths],constraints,approach}

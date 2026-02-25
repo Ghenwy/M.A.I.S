@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-02-24T23:22:56.045Z",
+    "generated_at": "2026-02-25T00:59:41.374Z",
     "project_root": "C:/Proyectos/Mais+Framework",
     "checks": [
       "hooks",
@@ -46,7 +46,7 @@
     "hooks": {
       "success": true,
       "metadata": {
-        "generated_at": "2026-02-24T23:22:55.674Z",
+        "generated_at": "2026-02-25T00:59:40.709Z",
         "project_root": "C:/Proyectos/Mais+Framework",
         "settings_path": ".claude/settings.template.json"
       },
@@ -65,7 +65,7 @@
     },
     "scripts": {
       "metadata": {
-        "generated_at": "2026-02-24T23:22:55.815Z",
+        "generated_at": "2026-02-25T00:59:41.001Z",
         "project_root": "C:/Proyectos/Mais+Framework",
         "source": "script-usage-audit"
       },
@@ -1045,6 +1045,7 @@
             ".claude/core/scripts/learning/pattern-extractor.js",
             ".claude/core/scripts/metrics/correction-metrics.js",
             ".claude/core/scripts/metrics/scheduled-metrics.js",
+            ".claude/core/scripts/monitoring/remote-monitor.js",
             ".claude/core/scripts/operativa/auto-memory-save.js",
             ".claude/core/scripts/operativa/compact-framework-memory.js",
             ".claude/core/scripts/operativa/contract-evolution-tracker.js",
@@ -1282,7 +1283,7 @@
     },
     "drift": {
       "metadata": {
-        "generated_at": "2026-02-24T23:22:56.016Z",
+        "generated_at": "2026-02-25T00:59:41.320Z",
         "source": ".claude/commands",
         "runtime": ".claude/core/scripts",
         "project_root": "C:/Proyectos/Mais+Framework"

@@ -1,0 +1,549 @@
+<!--
+MAIS+ Snippet: Card Project
+Source: portfolio/95-portfolio-home.html
+Score: 98
+Category: cards
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>card-project - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: #FAFAFA;
+    color: var(--mais-dark);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-lg);
+    justify-content: center;
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Focus visible for accessibility */
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Project Card Base */
+  .project-card {
+    background: var(--mais-light);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    max-width: 400px;
+    position: relative;
+  }
+
+  .project-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .project-card:focus-within {
+    box-shadow: 0 0 0 3px var(--mais-primary);
+  }
+
+  /* Featured variant */
+  .project-card--featured {
+    border: 2px solid var(--mais-primary);
+  }
+
+  .project-card--featured::before {
+    content: 'DESTACADO';
+    position: absolute;
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
+    background: var(--mais-primary);
+    color: var(--mais-light);
+    padding: 4px 10px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    z-index: 10;
+  }
+
+  /* Compact variant */
+  .project-card--compact {
+    max-width: 320px;
+  }
+
+  .project-card--compact .project-image {
+    height: 160px;
+  }
+
+  /* Project Image */
+  .project-image {
+    height: 220px;
+    background: linear-gradient(135deg, #E6F3FA 0%, #E8F5E0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-image::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.05) 100%);
+  }
+
+  .project-image-placeholder {
+    font-size: 4rem;
+    color: var(--mais-primary);
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Overlay actions */
+  .project-actions {
+    position: absolute;
+    bottom: var(--spacing-md);
+    left: var(--spacing-md);
+    right: var(--spacing-md);
+    display: flex;
+    gap: var(--spacing-sm);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+  }
+
+  .project-card:hover .project-actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .project-action-btn {
+    flex: 1;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .project-action-btn--primary {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+  }
+
+  .project-action-btn--primary:hover {
+    background: #5DA539;
+  }
+
+  .project-action-btn--secondary:hover {
+    background: #F5F5F5;
+  }
+
+  /* Project Content */
+  .project-content {
+    padding: var(--spacing-lg);
+  }
+
+  .project-category {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mais-primary);
+    margin-bottom: var(--spacing-sm);
+    background: rgba(109, 190, 69, 0.1);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+  }
+
+  .project-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+    color: var(--mais-dark);
+  }
+
+  .project-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .project-title a:hover {
+    color: var(--mais-primary);
+  }
+
+  .project-description {
+    font-size: var(--text-sm);
+    color: #757575;
+    margin-bottom: var(--spacing-md);
+    line-height: 1.6;
+  }
+
+  /* Tech Tags */
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  .tech-tag {
+    background: #F5F5F5;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: #616161;
+    transition: all 0.2s ease;
+  }
+
+  .tech-tag:hover {
+    background: rgba(109, 190, 69, 0.1);
+    color: var(--mais-primary);
+  }
+
+  /* Status indicator */
+  .project-status {
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    z-index: 10;
+  }
+
+  .project-status--active {
+    background: #10B981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+
+  .project-status--completed {
+    background: var(--mais-primary);
+    box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.2);
+  }
+
+  .project-status--planned {
+    background: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  }
+
+  /* Stats row */
+  .project-stats {
+    display: flex;
+    gap: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid #E8E8E8;
+    margin-top: var(--spacing-md);
+  }
+
+  .project-stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-xs);
+    color: #757575;
+  }
+
+  .project-stat svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Demo grid */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    width: 100%;
+  }
+
+  .demo-section {
+    width: 100%;
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-dark);
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #0F172A;
+    }
+
+    .project-card {
+      background: #1E293B;
+    }
+
+    .project-title {
+      color: #F1F5F9;
+    }
+
+    .project-description {
+      color: #94A3B8;
+    }
+
+    .tech-tag {
+      background: #334155;
+      color: #CBD5E1;
+    }
+
+    .project-stats {
+      border-color: #334155;
+    }
+
+    .project-stat {
+      color: #94A3B8;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-actions,
+    .tech-tag,
+    .project-action-btn,
+    .project-title a {
+      transition: none;
+      animation: none;
+    }
+
+    .project-card:hover {
+      transform: none;
+    }
+
+    .project-actions {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .demo-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .project-actions {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Demo Section: Basic Project Cards -->
+<div class="demo-section">
+  <h2 class="demo-title">Project Cards</h2>
+  <div class="demo-grid">
+    <!-- Basic Project Card -->
+    <article class="project-card">
+      <div class="project-image" aria-hidden="true">
+        <span class="project-image-placeholder">01</span>
+        <div class="project-actions">
+          <a href="#" class="project-action-btn project-action-btn--secondary">Demo</a>
+          <a href="#" class="project-action-btn project-action-btn--primary">Ver mas</a>
+        </div>
+      </div>
+      <div class="project-content">
+        <span class="project-category">Aplicacion Web</span>
+        <h3 class="project-title"><a href="#">FintechFlow Dashboard</a></h3>
+        <p class="project-description">Dashboard de gestion financiera con visualizaciones en tiempo real y analisis predictivo.</p>
+        <div class="project-tech">
+          <span class="tech-tag">React</span>
+          <span class="tech-tag">Node.js</span>
+          <span class="tech-tag">PostgreSQL</span>
+          <span class="tech-tag">D3.js</span>
+        </div>
+        <div class="project-stats">
+          <span class="project-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            2.4K
+          </span>
+          <span class="project-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            156
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Project Card - Completed -->
+    <article class="project-card">
+      <div class="project-status project-status--completed" aria-label="Proyecto completado"></div>
+      <div class="project-image" aria-hidden="true">
+        <span class="project-image-placeholder">02</span>
+        <div class="project-actions">
+          <a href="#" class="project-action-btn project-action-btn--secondary">Demo</a>
+          <a href="#" class="project-action-btn project-action-btn--primary">Ver mas</a>
+        </div>
+      </div>
+      <div class="project-content">
+        <span class="project-category">E-commerce</span>
+        <h3 class="project-title"><a href="#">Shopify Custom Store</a></h3>
+        <p class="project-description">Tienda online personalizada con experiencia de compra optimizada y sistema de inventario integrado.</p>
+        <div class="project-tech">
+          <span class="tech-tag">Shopify</span>
+          <span class="tech-tag">Liquid</span>
+          <span class="tech-tag">JavaScript</span>
+          <span class="tech-tag">REST API</span>
+        </div>
+        <div class="project-stats">
+          <span class="project-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            8.1K
+          </span>
+          <span class="project-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            892
+          </span>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<!-- Demo Section: Featured Project Card -->
+<div class="demo-section">
+  <h2 class="demo-title">Featured Project</h2>
+  <div style="display: flex; justify-content: center;">
+    <article class="project-card project-card--featured">
+      <div class="project-status project-status--active" aria-label="Proyecto activo"></div>
+      <div class="project-image" aria-hidden="true">
+        <span class="project-image-placeholder">03</span>
+        <div class="project-actions">
+          <a href="#" class="project-action-btn project-action-btn--secondary">Demo</a>
+          <a href="#" class="project-action-btn project-action-btn--primary">Ver mas</a>
+        </div>
+      </div>
+      <div class="project-content">
+        <span class="project-category">Plataforma SaaS</span>
+        <h3 class="project-title"><a href="#">CloudMetrics Analytics</a></h3>
+        <p class="project-description">Plataforma de analisis en tiempo real para infraestructuras cloud con alertas inteligentes y machine learning.</p>
+        <div class="project-tech">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">TensorFlow</span>
+          <span class="tech-tag">React</span>
+          <span class="tech-tag">AWS</span>
+          <span class="tech-tag">Kubernetes</span>
+        </div>
+        <div class="project-stats">
+          <span class="project-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            15.2K
+          </span>
+          <span class="project-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            2.1K
+          </span>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<!-- Demo Section: Compact Variant -->
+<div class="demo-section">
+  <h2 class="demo-title">Compact Variant</h2>
+  <div class="demo-grid">
+    <article class="project-card project-card--compact">
+      <div class="project-status project-status--planned" aria-label="Proyecto planificado"></div>
+      <div class="project-image" aria-hidden="true">
+        <span class="project-image-placeholder">04</span>
+      </div>
+      <div class="project-content">
+        <span class="project-category">Mobile App</span>
+        <h3 class="project-title"><a href="#">Fitness Tracker Pro</a></h3>
+        <p class="project-description">App de seguimiento fitness con rutinas personalizadas y gamificacion.</p>
+        <div class="project-tech">
+          <span class="tech-tag">React Native</span>
+          <span class="tech-tag">Firebase</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card project-card--compact">
+      <div class="project-image" aria-hidden="true">
+        <span class="project-image-placeholder">05</span>
+      </div>
+      <div class="project-content">
+        <span class="project-category">API Integration</span>
+        <h3 class="project-title"><a href="#">Payment Gateway</a></h3>
+        <p class="project-description">Integracion de pasarela de pagos con soporte multi-divisa y PCI compliance.</p>
+        <div class="project-tech">
+          <span class="tech-tag">Node.js</span>
+          <span class="tech-tag">Stripe</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<span class="sr-only">Galeria de proyectos del portfolio con tarjetas de informacion</span>
+
+</body>
+</html>

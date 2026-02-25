@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | MAIS+</title>
+    <style>
+/* MAIS+ Blog Template m7 - Sidebar Layout */
+/* Brandbook: marketing/general/light with sidebar navigation */
+
+:root {
+    --primary-100: #E8F5E0;
+    --primary-500: #6DBE45;
+    --primary-600: #5DA539;
+    --primary-700: #4E9D2D;
+    --secondary-100: #E6F3FA;
+    --secondary-500: #0E76BC;
+    --secondary-700: #085A8F;
+    --neutral-0: #FFFFFF;
+    --neutral-50: #FAFAFA;
+    --neutral-100: #F5F5F5;
+    --neutral-200: #E8E8E8;
+    --neutral-500: #9E9E9E;
+    --neutral-600: #757575;
+    --neutral-700: #616161;
+    --neutral-800: #424242;
+    --neutral-900: #212121;
+    --mkt-bg: var(--neutral-0);
+    --mkt-bg-alt: var(--neutral-50);
+    --mkt-surface: var(--neutral-0);
+    --mkt-surface-soft: var(--neutral-100);
+    --mkt-border: var(--neutral-200);
+    --mkt-text-main: var(--neutral-900);
+    --mkt-text-soft: var(--neutral-800);
+    --mkt-text-mute: var(--neutral-600);
+    --mkt-cta: var(--primary-500);
+    --mkt-cta-hover: var(--primary-600);
+    --mkt-link: var(--secondary-500);
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --sidebar-width: 280px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.7;
+    color: var(--mkt-text-main);
+    background: var(--mkt-bg);
+}
+
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    z-index: 1000;
+}
+.skip-link:focus { top: var(--space-md); }
+:focus-visible { outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+h1, h2, h3, h4 { font-family: 'Satoshi', 'DM Sans', sans-serif; font-weight: 700; line-height: 1.3; }
+a { color: var(--mkt-link); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--mkt-cta); text-decoration: underline; }
+
+/* Layout */
+.page-layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) 1fr;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    background: var(--mkt-bg-alt);
+    border-right: 1px solid var(--mkt-border);
+    padding: var(--space-xl);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+.sidebar-logo {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--mkt-cta);
+    margin-bottom: var(--space-2xl);
+    display: block;
+}
+.sidebar-section { margin-bottom: var(--space-xl); }
+.sidebar-title {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mkt-text-mute);
+    margin-bottom: var(--space-md);
+}
+.sidebar-nav { list-style: none; }
+.sidebar-nav li { margin-bottom: var(--space-sm); }
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    color: var(--mkt-text-soft);
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.sidebar-nav a:hover {
+    background: var(--mkt-surface);
+    color: var(--mkt-cta);
+    text-decoration: none;
+}
+.sidebar-nav a[aria-current="page"] {
+    background: var(--primary-100);
+    color: var(--mkt-cta);
+}
+.sidebar-nav .nav-icon {
+    width: 20px;
+    text-align: center;
+}
+
+/* Sidebar Categories */
+.category-list { list-style: none; }
+.category-item {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--mkt-border);
+}
+.category-item:last-child { border-bottom: none; }
+.category-item a { color: var(--mkt-text-soft); }
+.category-item a:hover { color: var(--mkt-cta); }
+.category-count {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+    background: var(--mkt-surface-soft);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+}
+
+/* Sidebar Newsletter */
+.newsletter-widget {
+    background: var(--primary-100);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    margin-top: var(--space-xl);
+}
+.newsletter-widget h4 {
+    font-size: var(--text-base);
+    margin-bottom: var(--space-sm);
+}
+.newsletter-widget p {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-md);
+}
+.newsletter-form input {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-sm);
+}
+.newsletter-form button {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Main Content */
+.main-content {
+    padding: var(--space-xl);
+}
+
+/* Header */
+.page-header {
+    margin-bottom: var(--space-2xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--mkt-border);
+}
+.page-title { font-size: var(--text-3xl); margin-bottom: var(--space-sm); }
+.page-description { color: var(--mkt-text-soft); font-size: var(--text-lg); }
+
+/* Article List */
+.article-list { display: flex; flex-direction: column; gap: var(--space-xl); }
+.article-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--space-lg);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--mkt-border);
+}
+.article-item:last-child { border-bottom: none; }
+.item-image {
+    aspect-ratio: 16/10;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+.article-item:hover .item-image img { transform: scale(1.05); }
+.item-content { display: flex; flex-direction: column; }
+.item-category {
+    display: inline-block;
+    background: var(--secondary-100);
+    color: var(--mkt-link);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    margin-bottom: var(--space-sm);
+    align-self: flex-start;
+}
+.item-title {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-sm);
+}
+.item-title a { color: var(--mkt-text-main); }
+.item-title a:hover { color: var(--mkt-cta); text-decoration: none; }
+.item-excerpt {
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-md);
+    flex-grow: 1;
+}
+.item-meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--mkt-border);
+}
+.page-btn {
+    min-width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-md);
+    background: var(--mkt-surface);
+    color: var(--mkt-text-soft);
+    font-weight: 500;
+}
+.page-btn:hover {
+    border-color: var(--mkt-cta);
+    color: var(--mkt-cta);
+    text-decoration: none;
+}
+.page-btn.active {
+    background: var(--mkt-cta);
+    border-color: var(--mkt-cta);
+    color: var(--neutral-0);
+}
+
+/* Footer */
+.page-footer {
+    margin-top: var(--space-2xl);
+    padding: var(--space-xl);
+    background: var(--mkt-bg-alt);
+    text-align: center;
+    color: var(--mkt-text-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 900px) {
+    .page-layout { grid-template-columns: 1fr; }
+    .sidebar {
+        position: relative;
+        height: auto;
+        display: none;
+    }
+    .sidebar.open { display: block; }
+    .article-item { grid-template-columns: 1fr; }
+}
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="page-layout">
+        <aside class="sidebar" role="complementary" aria-label="Barra lateral">
+            <a href="#" class="sidebar-logo">Blog MAIS+</a>
+
+            <nav class="sidebar-section" aria-label="Navegacion principal">
+                <h2 class="sidebar-title">Navegacion</h2>
+                <ul class="sidebar-nav">
+                    <li><a href="#" aria-current="page"><span class="nav-icon">*</span> Inicio</a></li>
+                    <li><a href="#"><span class="nav-icon">*</span> Articulos</a></li>
+                    <li><a href="#"><span class="nav-icon">*</span> Tutoriales</a></li>
+                    <li><a href="#"><span class="nav-icon">*</span> Recursos</a></li>
+                    <li><a href="#"><span class="nav-icon">*</span> Sobre nosotros</a></li>
+                </ul>
+            </nav>
+
+            <section class="sidebar-section" aria-label="Categorias">
+                <h2 class="sidebar-title">Categorias</h2>
+                <ul class="category-list">
+                    <li class="category-item">
+                        <a href="#">Arquitectura</a>
+                        <span class="category-count">24</span>
+                    </li>
+                    <li class="category-item">
+                        <a href="#">Desarrollo</a>
+                        <span class="category-count">18</span>
+                    </li>
+                    <li class="category-item">
+                        <a href="#">DevOps</a>
+                        <span class="category-count">15</span>
+                    </li>
+                    <li class="category-item">
+                        <a href="#">Seguridad</a>
+                        <span class="category-count">12</span>
+                    </li>
+                    <li class="category-item">
+                        <a href="#">UI/UX</a>
+                        <span class="category-count">9</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="newsletter-widget" aria-label="Newsletter">
+                <h4>Newsletter</h4>
+                <p>Recibe los ultimos articulos en tu correo.</p>
+                <form class="newsletter-form">
+                    <label for="email" class="visually-hidden">Email</label>
+                    <input type="email" id="email" placeholder="tu@email.com" required>
+                    <button type="submit">Suscribirme</button>
+                </form>
+            </section>
+        </aside>
+
+        <main id="main-content" class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Ultimos Articulos</h1>
+                <p class="page-description">Explora nuestros articulos sobre desarrollo de software, arquitectura y mejores practicas.</p>
+            </header>
+
+            <section class="article-list" aria-label="Lista de articulos">
+                <article class="article-item">
+                    <div class="item-image">
+                        <img src="https://placehold.co/200x125/0E76BC/FFFFFF?text=Micro" alt="Arquitectura de microservicios" loading="lazy">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-category">Arquitectura</span>
+                        <h2 class="item-title"><a href="#">Guia completa de arquitectura de microservicios</a></h2>
+                        <p class="item-excerpt">Descubre como disenar, implementar y mantener sistemas distribuidos escalables siguiendo las mejores practicas de la industria.</p>
+                        <div class="item-meta">
+                            <span>Carlos Martinez</span>
+                            <span>15 feb 2026</span>
+                            <span>12 min</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-item">
+                    <div class="item-image">
+                        <img src="https://placehold.co/200x125/6DBE45/FFFFFF?text=DevOps" alt="Pipeline CI/CD" loading="lazy">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-category">DevOps</span>
+                        <h2 class="item-title"><a href="#">CI/CD con GitHub Actions: Guia practica</a></h2>
+                        <p class="item-excerpt">Aprende a configurar pipelines de integracion y despliegue continuo utilizando GitHub Actions desde cero.</p>
+                        <div class="item-meta">
+                            <span>Laura Perez</span>
+                            <span>12 feb 2026</span>
+                            <span>8 min</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-item">
+                    <div class="item-image">
+                        <img src="https://placehold.co/200x125/F28C28/FFFFFF?text=React" alt="React 19" loading="lazy">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-category">Desarrollo</span>
+                        <h2 class="item-title"><a href="#">React 19: Novedades y mejores practicas</a></h2>
+                        <p class="item-excerpt">Explora las nuevas caracteristicas de React 19 incluyendo Server Components y el nuevo compilador.</p>
+                        <div class="item-meta">
+                            <span>Miguel Garcia</span>
+                            <span>10 feb 2026</span>
+                            <span>10 min</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-item">
+                    <div class="item-image">
+                        <img src="https://placehold.co/200x125/0B0B45/FFFFFF?text=Security" alt="OWASP Security" loading="lazy">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-category">Seguridad</span>
+                        <h2 class="item-title"><a href="#">OWASP Top 10 2025: Guia de mitigacion</a></h2>
+                        <p class="item-excerpt">Analisis detallado de las vulnerabilidades mas criticas y como proteger tus aplicaciones.</p>
+                        <div class="item-meta">
+                            <span>Ana Sanchez</span>
+                            <span>8 feb 2026</span>
+                            <span>15 min</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-item">
+                    <div class="item-image">
+                        <img src="https://placehold.co/200x125/32CD32/FFFFFF?text=TS" alt="TypeScript" loading="lazy">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-category">Desarrollo</span>
+                        <h2 class="item-title"><a href="#">TypeScript 5.4: Tipos avanzados y utilidades</a></h2>
+                        <p class="item-excerpt">Domina los tipos avanzados de TypeScript para escribir codigo mas seguro y mantenible.</p>
+                        <div class="item-meta">
+                            <span>Juan Lopez</span>
+                            <span>5 feb 2026</span>
+                            <span>12 min</span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <nav class="pagination" aria-label="Paginacion">
+                <a href="#" class="page-btn">&lt;</a>
+                <a href="#" class="page-btn active" aria-current="page">1</a>
+                <a href="#" class="page-btn">2</a>
+                <a href="#" class="page-btn">3</a>
+                <a href="#" class="page-btn">&gt;</a>
+            </nav>
+
+            <footer class="page-footer">
+                <p>&copy; 2026 Blog MAIS+. Todos los derechos reservados.</p>
+            </footer>
+        </main>
+    </div>
+
+    <style>.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+</body>
+</html>

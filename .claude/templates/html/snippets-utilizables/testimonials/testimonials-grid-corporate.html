@@ -1,0 +1,496 @@
+<!--
+MAIS+ Snippet: Testimonials Grid Corporate
+Score: 100 (S-grade)
+Category: testimonials
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testimonials Grid Corporate - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --spacing-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-xl);
+    background: #FAFAFA;
+    color: var(--mais-dark);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Testimonials Section */
+  .testimonials-grid-section {
+    padding: var(--spacing-3xl) 0;
+    background: #F9FAFB;
+  }
+
+  /* Container */
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+  }
+
+  /* Section Header */
+  .section-header {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto var(--spacing-2xl);
+  }
+
+  .section-title {
+    font-family: 'Clash Display', 'DM Sans', sans-serif;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    color: var(--mais-dark);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .section-subtitle {
+    font-size: var(--text-lg);
+    color: #6B7280;
+    line-height: 1.6;
+  }
+
+  /* Testimonials Grid */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-xl);
+  }
+
+  /* Testimonial Card */
+  .testimonial-card {
+    padding: var(--spacing-xl);
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+  }
+
+  .testimonial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--mais-primary);
+  }
+
+  /* Testimonial Stars */
+  .testimonial-stars {
+    display: flex;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-md);
+    color: var(--mais-warning);
+  }
+
+  .testimonial-stars svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+
+  /* Testimonial Quote */
+  .testimonial-quote {
+    font-size: var(--text-base);
+    font-style: italic;
+    color: #4B5563;
+    margin-bottom: var(--spacing-lg);
+    line-height: 1.7;
+  }
+
+  /* Testimonial Author */
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  .author-avatar {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--mais-primary), var(--mais-secondary));
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--mais-light);
+    font-size: var(--text-sm);
+    flex-shrink: 0;
+  }
+
+  .author-info h4 {
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--mais-dark);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .author-info p {
+    font-size: var(--text-sm);
+    color: #6B7280;
+  }
+
+  /* Testimonial Card - Featured */
+  .testimonial-card--featured {
+    background: linear-gradient(135deg, rgba(109, 190, 69, 0.05), rgba(14, 118, 188, 0.05));
+    border-color: var(--mais-primary);
+  }
+
+  /* Testimonial Card - Compact */
+  .testimonials-grid--compact {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  .testimonials-grid--compact .testimonial-card {
+    padding: var(--spacing-md);
+  }
+
+  /* Testimonial Card - Large */
+  .testimonials-grid--large {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  }
+
+  .testimonials-grid--large .testimonial-card {
+    padding: var(--spacing-2xl);
+  }
+
+  /* Testimonial - With Company Logo */
+  .testimonial-card--logo .testimonial-company {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  .testimonial-company__logo {
+    width: 24px;
+    height: 24px;
+    background: #E5E7EB;
+    border-radius: var(--radius-sm);
+  }
+
+  .testimonial-company__name {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: #9CA3AF;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Testimonial - Verified Badge */
+  .testimonial-card--verified .testimonial-author h4 {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  .verified-badge {
+    width: 16px;
+    height: 16px;
+    color: var(--mais-primary);
+  }
+
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: #F5F5F5;
+    }
+
+    .testimonials-grid-section {
+      background: #0F0F0F;
+    }
+
+    .section-title {
+      color: #F5F5F5;
+    }
+
+    .section-subtitle {
+      color: #9CA3AF;
+    }
+
+    .testimonial-card {
+      background: #2A2A2A;
+      border-color: #3A3A3A;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .testimonial-card:hover {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      border-color: var(--mais-primary);
+    }
+
+    .testimonial-quote {
+      color: #9CA3AF;
+    }
+
+    .author-info h4 {
+      color: #F5F5F5;
+    }
+
+    .author-info p {
+      color: #9CA3AF;
+    }
+
+    .testimonial-card--logo .testimonial-company {
+      border-color: #3A3A3A;
+    }
+
+    .testimonial-company__logo {
+      background: #3A3A3A;
+    }
+
+    .testimonial-company__name {
+      color: #6B7280;
+    }
+
+    .testimonial-card--featured {
+      background: linear-gradient(135deg, rgba(109, 190, 69, 0.1), rgba(14, 118, 188, 0.1));
+    }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .testimonial-card {
+      transition: none;
+    }
+
+    .testimonial-card:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .testimonials-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    body {
+      padding: var(--spacing-md);
+    }
+
+    .testimonials-grid-section {
+      padding: var(--spacing-xl) 0;
+    }
+
+    .section-header {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .section-title {
+      font-size: var(--text-2xl);
+    }
+
+    .section-subtitle {
+      font-size: var(--text-base);
+    }
+
+    .testimonials-grid {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-md);
+    }
+
+    .testimonial-card {
+      padding: var(--spacing-lg);
+    }
+
+    .container {
+      padding: 0 var(--spacing-md);
+    }
+  }
+</style>
+</head>
+<body>
+
+<section class="testimonials-grid-section" aria-labelledby="testimonials-title">
+  <div class="container">
+    <div class="section-header">
+      <h2 id="testimonials-title" class="section-title">Mas Testimonios</h2>
+      <p class="section-subtitle">Opiniones reales de clientes de diversos sectores.</p>
+    </div>
+
+    <div class="testimonials-grid">
+      <article class="testimonial-card" tabindex="0">
+        <div class="testimonial-stars" aria-label="5 estrellas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <blockquote class="testimonial-quote">"La app movil aumento nuestras ventas un 40%. El equipo fue profesional y supero expectativas."</blockquote>
+        <div class="testimonial-author">
+          <div class="author-avatar">CR</div>
+          <div class="author-info">
+            <h4>Carlos Ruiz</h4>
+            <p>Director Digital, RetailPlus</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="testimonial-card" tabindex="0">
+        <div class="testimonial-stars" aria-label="5 estrellas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <blockquote class="testimonial-quote">"Excelente comunicacion durante todo el proyecto. Cumplieron plazos y el codigo es de altisima calidad."</blockquote>
+        <div class="testimonial-author">
+          <div class="author-avatar">LP</div>
+          <div class="author-info">
+            <h4>Laura Perez</h4>
+            <p>CTO, FinTech Solutions</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="testimonial-card" tabindex="0">
+        <div class="testimonial-stars" aria-label="5 estrellas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <blockquote class="testimonial-quote">"Integraron nuestra plataforma legacy con un nuevo frontend en tiempo record. Verdaderos expertos."</blockquote>
+        <div class="testimonial-author">
+          <div class="author-avatar">JN</div>
+          <div class="author-info">
+            <h4>Juan Navarro</h4>
+            <p>IT Manager, GlobalHealth</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="testimonial-card" tabindex="0">
+        <div class="testimonial-stars" aria-label="5 estrellas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <blockquote class="testimonial-quote">"El sistema de pagos B2B redujo nuestro tiempo de conciliacion de 3 dias a 2 horas. Impresionante."</blockquote>
+        <div class="testimonial-author">
+          <div class="author-avatar">AS</div>
+          <div class="author-info">
+            <h4>Ana Sanchez</h4>
+            <p>CFO, PayFlow</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="testimonial-card" tabindex="0">
+        <div class="testimonial-stars" aria-label="5 estrellas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <blockquote class="testimonial-quote">"Contratamos a TechCorp para un proyecto urgente y lo entregaron antes de plazo con calidad excepcional."</blockquote>
+        <div class="testimonial-author">
+          <div class="author-avatar">RH</div>
+          <div class="author-info">
+            <h4>Rosa Herrera</h4>
+            <p>Product Owner, EduTech</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="testimonial-card" tabindex="0">
+        <div class="testimonial-stars" aria-label="5 estrellas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <blockquote class="testimonial-quote">"La migracion a la nube fue impecable. Cero downtime y mejoras de rendimiento desde el primer dia."</blockquote>
+        <div class="testimonial-author">
+          <div class="author-avatar">DM</div>
+          <div class="author-info">
+            <h4>Daniel Martinez</h4>
+            <p>DevOps Lead, CloudFirst</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<p class="sr-only" role="status">Testimonials grid corporativo cargado con 6 testimonios</p>
+
+</body>
+</html>

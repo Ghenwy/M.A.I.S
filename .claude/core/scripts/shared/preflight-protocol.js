@@ -121,7 +121,7 @@ async function executePreflight(commandType, options = {}) {
 
   // Optional: Load templates
   for (const tmpl of opts.templates) {
-    const tmplPath = tmpl.startsWith('core/') ? tmpl : `core/templates/${tmpl}`;
+    const tmplPath = tmpl.startsWith('templates/') ? tmpl : `templates/${tmpl}`;
     context[tmpl.replace(/[^a-zA-Z0-9]/g, '_')] = loadWithContext(tmplPath, opts.basePath);
 
     if (!context[tmpl.replace(/[^a-zA-Z0-9]/g, '_')]) {

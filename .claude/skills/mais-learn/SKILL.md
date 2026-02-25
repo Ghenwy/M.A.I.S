@@ -14,7 +14,7 @@ Extracts learnings from Claude Code sessions and writes them to the MAIS+ three-
 | **Inputs** | Session JSONL file path (auto-detected or explicit), optional mode flag |
 | **Outputs** | Memory entries: K-XXXXXX (frameworkMemory), P/N-XXXXXX (maisMemory) |
 | **Quality Gates** | Confidence >= 0.7 required, heuristics validation, no duplicates |
-| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+| **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## When to Use
 

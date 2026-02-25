@@ -1,0 +1,236 @@
+<!--
+MAIS+ Snippet: Table Data
+Source: dashboards/87-marketing-performance.html
+Score: 87
+Category: tables
+Domain: product_ui
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>table-data - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #1E90FF;
+    --mais-secondary: #0B0B45;
+    --mais-accent: #00D9FF;
+    --mais-dark: #0B0B45;
+    --mais-light: #F8FAFC;
+    --mais-green: #32CD32;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--mais-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .data-table thead {
+    background: var(--mais-dark);
+    color: var(--mais-light);
+  }
+
+  .data-table th {
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .data-table td {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-bottom: 1px solid #E8E8E8;
+    font-size: var(--text-sm);
+  }
+
+  .data-table tbody tr:hover {
+    background: #F5F5F5;
+  }
+
+  .campaign-name {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .channel-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .channel-google { background: #4285F4; }
+  .channel-meta { background: #0668E1; }
+  .channel-linkedin { background: #0077B5; }
+  .channel-email { background: #757575; }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: 9999px;
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  .status-active {
+    background: rgba(50, 205, 50, 0.1);
+    color: var(--mais-green);
+  }
+
+  .status-paused {
+    background: rgba(127, 255, 0, 0.1);
+    color: #757575;
+  }
+
+  .metric-positive {
+    color: var(--mais-green);
+    font-weight: 600;
+  }
+
+  .metric-negative {
+    color: #E53E3E;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th scope="col">Campana</th>
+      <th scope="col">Estado</th>
+      <th scope="col">Gasto</th>
+      <th scope="col">Impresiones</th>
+      <th scope="col">Clics</th>
+      <th scope="col">CTR</th>
+      <th scope="col">Conv.</th>
+      <th scope="col">CPA</th>
+      <th scope="col">ROAS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <div class="campaign-name">
+          <span class="channel-badge channel-google">G</span>
+          <span>Search_Brand_Q1</span>
+        </div>
+      </td>
+      <td><span class="status-indicator status-active">Activa</span></td>
+      <td>8,450 EUR</td>
+      <td>245,000</td>
+      <td>12,340</td>
+      <td class="metric-positive">5.04%</td>
+      <td>423</td>
+      <td>19.98 EUR</td>
+      <td class="metric-positive">4.2x</td>
+    </tr>
+    <tr>
+      <td>
+        <div class="campaign-name">
+          <span class="channel-badge channel-meta">M</span>
+          <span>LeadGen_Profesionales</span>
+        </div>
+      </td>
+      <td><span class="status-indicator status-active">Activa</span></td>
+      <td>12,300 EUR</td>
+      <td>890,000</td>
+      <td>28,450</td>
+      <td class="metric-positive">3.20%</td>
+      <td>567</td>
+      <td>21.69 EUR</td>
+      <td class="metric-positive">3.6x</td>
+    </tr>
+    <tr>
+      <td>
+        <div class="campaign-name">
+          <span class="channel-badge channel-linkedin">Li</span>
+          <span>B2B_Decision_Makers</span>
+        </div>
+      </td>
+      <td><span class="status-indicator status-active">Activa</span></td>
+      <td>9,800 EUR</td>
+      <td>156,000</td>
+      <td>4,680</td>
+      <td>3.00%</td>
+      <td>234</td>
+      <td>41.88 EUR</td>
+      <td>2.8x</td>
+    </tr>
+    <tr>
+      <td>
+        <div class="campaign-name">
+          <span class="channel-badge channel-email">E</span>
+          <span>Nurturing_Series_Feb</span>
+        </div>
+      </td>
+      <td><span class="status-indicator status-active">Activa</span></td>
+      <td>1,200 EUR</td>
+      <td>45,000</td>
+      <td>8,100</td>
+      <td class="metric-positive">18.00%</td>
+      <td>389</td>
+      <td class="metric-positive">3.08 EUR</td>
+      <td class="metric-positive">8.5x</td>
+    </tr>
+    <tr>
+      <td>
+        <div class="campaign-name">
+          <span class="channel-badge channel-google">G</span>
+          <span>Display_Retargeting</span>
+        </div>
+      </td>
+      <td><span class="status-indicator status-paused">Pausada</span></td>
+      <td>5,600 EUR</td>
+      <td>1,200,000</td>
+      <td>18,000</td>
+      <td class="metric-negative">1.50%</td>
+      <td>156</td>
+      <td>35.90 EUR</td>
+      <td>2.1x</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

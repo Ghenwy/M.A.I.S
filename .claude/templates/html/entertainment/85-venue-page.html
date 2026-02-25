@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Principal | Recintos - Arena Palace</title>
+    <meta name="description" content="Arena Principal - El recinto multiusos mas grande de la ciudad. Capacidad 18,000 personas, eventos deportivos y conciertos.">
+    <style>
+        :root {
+            --primary-50: #F4FBEE; --primary-100: #E8F5E0; --primary-500: #6DBE45; --primary-600: #5DA539; --primary-700: #4E9D2D;
+            --secondary-100: #E6F3FA; --secondary-500: #0E76BC; --secondary-700: #085A8F;
+            --neutral-0: #FFFFFF; --neutral-50: #FAFAFA; --neutral-100: #F5F5F5; --neutral-200: #E8E8E8;
+            --neutral-600: #757575; --neutral-800: #424242; --neutral-900: #212121; --neutral-950: #121212;
+            --mkt-cta: var(--primary-500); --mkt-cta-hover: var(--primary-600); --mkt-link: var(--secondary-500);
+            --mkt-bg: var(--neutral-0); --mkt-surface: var(--neutral-0); --mkt-surface-soft: var(--neutral-100);
+            --mkt-border: var(--neutral-200); --mkt-text-main: var(--neutral-900); --mkt-text-soft: var(--neutral-800); --mkt-text-mute: var(--neutral-600);
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px rgba(0,0,0,0.07); --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 2rem; --text-4xl: 2.5rem;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5;
+            color: var(--mkt-text-main); background-color: var(--mkt-bg);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .skip-link { position: absolute; top: -100px; left: 0; background: var(--mkt-cta); color: var(--neutral-0); padding: var(--space-sm) var(--space-md); z-index: 1000; transition: top 0.2s; text-decoration: none; }
+        .skip-link:focus { top: 0; outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+        :focus-visible { outline: 3px solid var(--secondary-500); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+        body { min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: var(--text-xl); font-weight: 700; color: var(--mkt-text-main); text-decoration: none; display: flex; align-items: center; gap: var(--space-sm); }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary-500), var(--secondary-500)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--neutral-0); font-weight: 700; font-size: var(--text-sm); }
+        .nav { display: flex; gap: var(--space-lg); align-items: center; }
+        .nav a { color: var(--mkt-text-soft); text-decoration: none; font-size: var(--text-sm); font-weight: 500; transition: color 0.2s; }
+        .nav a:hover, .nav a[aria-current="page"] { color: var(--mkt-cta); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--mkt-cta); color: var(--neutral-0); }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-secondary { background: var(--mkt-surface); color: var(--mkt-text-main); border: 1px solid var(--mkt-border); }
+        .btn-secondary:hover { background: var(--mkt-surface-soft); }
+
+        /* Hero */
+        .hero { position: relative; height: 500px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); }
+        .hero-content { position: relative; z-index: 1; text-align: center; padding: var(--space-xl); max-width: 800px; }
+        .hero h1 { font-size: var(--text-4xl); font-weight: 700; color: var(--neutral-0); margin-bottom: var(--space-md); }
+        .hero p { font-size: var(--text-lg); color: var(--neutral-200); margin-bottom: var(--space-xl); }
+        .hero-stats { display: flex; justify-content: center; gap: var(--space-2xl); flex-wrap: wrap; }
+        .hero-stat { text-align: center; }
+        .hero-stat-value { font-size: var(--text-3xl); font-weight: 700; color: var(--mkt-cta); }
+        .hero-stat-label { font-size: var(--text-sm); color: var(--neutral-300); }
+
+        /* Main */
+        .main { flex: 1; padding: var(--space-2xl) var(--space-xl); max-width: 1400px; margin: 0 auto; width: 100%; }
+
+        /* Gallery - Signature Component */
+        .gallery-section { margin-bottom: var(--space-3xl); }
+        .section-title { font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-lg); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 200px); gap: var(--space-md); }
+        .gallery-item { background: var(--neutral-200); border-radius: var(--radius-lg); overflow: hidden; position: relative; cursor: pointer; transition: transform 0.2s; }
+        .gallery-item:hover { transform: scale(1.02); }
+        .gallery-item:first-child { grid-column: span 2; grid-row: span 2; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--neutral-600); font-size: var(--text-sm); background: linear-gradient(135deg, var(--secondary-100), var(--primary-100)); }
+
+        /* Info Grid */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-3xl); }
+        .info-card { background: var(--mkt-surface); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-sm); }
+        .info-card-icon { width: 48px; height: 48px; background: var(--secondary-100); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-md); color: var(--secondary-500); }
+        .info-card h3 { font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-sm); }
+        .info-card p, .info-card ul { font-size: var(--text-sm); color: var(--mkt-text-mute); line-height: 1.6; }
+        .info-card ul { list-style: none; margin-top: var(--space-sm); }
+        .info-card li { padding-left: var(--space-lg); position: relative; margin-bottom: var(--space-xs); }
+        .info-card li::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; background: var(--mkt-cta); border-radius: var(--radius-full); }
+
+        /* Amenities - Signature Component */
+        .amenities-section { margin-bottom: var(--space-3xl); }
+        .amenities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-md); }
+        .amenity-card { background: var(--mkt-surface-soft); border-radius: var(--radius-lg); padding: var(--space-lg); text-align: center; transition: all 0.2s; }
+        .amenity-card:hover { background: var(--primary-50); }
+        .amenity-icon { width: 40px; height: 40px; margin: 0 auto var(--space-sm); color: var(--mkt-cta); }
+        .amenity-name { font-size: var(--text-sm); font-weight: 600; color: var(--mkt-text-main); }
+
+        /* Map Section */
+        .map-section { margin-bottom: var(--space-3xl); }
+        .map-container { background: var(--neutral-200); border-radius: var(--radius-lg); height: 400px; display: flex; align-items: center; justify-content: center; color: var(--neutral-600); }
+        .map-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+        .map-info-card { display: flex; align-items: flex-start; gap: var(--space-md); }
+        .map-info-icon { width: 40px; height: 40px; background: var(--secondary-100); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--secondary-500); flex-shrink: 0; }
+        .map-info-content h4 { font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-xs); }
+        .map-info-content p { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+        /* Upcoming Events */
+        .events-section { margin-bottom: var(--space-3xl); }
+        .events-list { display: flex; flex-direction: column; gap: var(--space-md); }
+        .event-row { display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-lg); background: var(--mkt-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); transition: all 0.2s; }
+        .event-row:hover { box-shadow: var(--shadow-md); }
+        .event-date { text-align: center; padding: var(--space-md); background: var(--primary-100); border-radius: var(--radius-md); min-width: 80px; }
+        .event-date-day { font-size: var(--text-xl); font-weight: 700; color: var(--mkt-cta); display: block; line-height: 1; }
+        .event-date-month { font-size: var(--text-xs); color: var(--mkt-text-mute); text-transform: uppercase; }
+        .event-info { flex: 1; }
+        .event-title { font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-xs); }
+        .event-meta { font-size: var(--text-sm); color: var(--mkt-text-mute); display: flex; gap: var(--space-md); }
+        .event-price { font-size: var(--text-lg); font-weight: 700; color: var(--mkt-text-main); }
+        .event-price-from { font-size: var(--text-xs); color: var(--mkt-text-mute); display: block; }
+
+        /* CTA Section */
+        .cta-section { background: linear-gradient(135deg, var(--primary-500), var(--secondary-500)); padding: var(--space-3xl) var(--space-xl); text-align: center; color: var(--neutral-0); }
+        .cta-section h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
+        .cta-section p { font-size: var(--text-lg); opacity: 0.9; margin-bottom: var(--space-xl); max-width: 600px; margin-left: auto; margin-right: auto; }
+        .btn-white { background: var(--neutral-0); color: var(--mkt-cta); }
+        .btn-white:hover { background: var(--neutral-100); }
+
+        /* Footer */
+        .footer { background: var(--neutral-900); color: var(--neutral-400); padding: var(--space-2xl) var(--space-xl); }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-xl); }
+        .footer-brand { color: var(--neutral-0); }
+        .footer h4 { color: var(--neutral-0); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: var(--space-md); }
+        .footer ul { list-style: none; }
+        .footer li { margin-bottom: var(--space-sm); }
+        .footer a { color: var(--neutral-400); text-decoration: none; font-size: var(--text-sm); transition: color 0.2s; }
+        .footer a:hover { color: var(--neutral-0); }
+        .footer-bottom { max-width: 1200px; margin: var(--space-xl) auto 0; padding-top: var(--space-lg); border-top: 1px solid var(--neutral-700); text-align: center; font-size: var(--text-sm); }
+
+        @media (max-width: 768px) {
+            .header { padding: var(--space-sm) var(--space-md); }
+            .nav { display: none; }
+            .hero { height: auto; padding: var(--space-2xl) var(--space-md); }
+            .hero h1 { font-size: var(--text-2xl); }
+            .main { padding: var(--space-lg) var(--space-md); }
+            .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 150px); }
+            .gallery-item:first-child { grid-column: span 2; grid-row: span 1; }
+            .event-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Ir al contenido principal</a>
+
+    <header class="header" role="banner">
+        <a href="#" class="logo" aria-label="Arena Palace - Inicio">
+            <span class="logo-icon">AP</span>
+            <span>Arena Palace</span>
+        </a>
+        <nav class="nav" aria-label="Navegacion principal">
+            <a href="#">Eventos</a>
+            <a href="#" aria-current="page">Recintos</a>
+            <a href="#">Artistas</a>
+            <a href="#">Membresia</a>
+            <a href="#">Ayuda</a>
+        </nav>
+        <div style="display: flex; gap: var(--space-sm);">
+            <a href="#" class="btn btn-secondary">Iniciar Sesion</a>
+            <a href="#" class="btn btn-primary">Comprar Entradas</a>
+        </div>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Hero -->
+        <section class="hero" aria-labelledby="venue-title">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 id="venue-title">Arena Principal</h1>
+                <p>El recinto multiusos mas grande de la ciudad. Tecnologia de ultima generacion, acustica premium y experiencias inolvidables.</p>
+                <div class="hero-stats">
+                    <div class="hero-stat"><span class="hero-stat-value">18,000</span><span class="hero-stat-label">Capacidad</span></div>
+                    <div class="hero-stat"><span class="hero-stat-value">150+</span><span class="hero-stat-label">Eventos/ano</span></div>
+                    <div class="hero-stat"><span class="hero-stat-value">5</span><span class="hero-stat-label">Estrellas</span></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="main">
+            <!-- Gallery Section - Signature Component -->
+            <section class="gallery-section" aria-labelledby="gallery-title">
+                <h2 id="gallery-title" class="section-title">Galeria</h2>
+                <div class="gallery-grid" role="list">
+                    <div class="gallery-item" role="listitem" tabindex="0"><div class="gallery-placeholder">Vista panoramica del arena</div></div>
+                    <div class="gallery-item" role="listitem" tabindex="0"><div class="gallery-placeholder">Escenario principal</div></div>
+                    <div class="gallery-item" role="listitem" tabindex="0"><div class="gallery-placeholder">Palcos VIP</div></div>
+                    <div class="gallery-item" role="listitem" tabindex="0"><div class="gallery-placeholder">Hall de entrada</div></div>
+                    <div class="gallery-item" role="listitem" tabindex="0"><div class="gallery-placeholder">Zona de restauracion</div></div>
+                </div>
+            </section>
+
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-card-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <h3>Configuraciones</h3>
+                    <p>Modos adaptativos para cada tipo de evento:</p>
+                    <ul>
+                        <li>Conciertos: 18,000 localidades</li>
+                        <li>Deportes: 16,500 asientos</li>
+                        <li>Teatro: 12,000 butacas</li>
+                        <li>Corporativo: 8,000 plazas</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <h3>Experiencias VIP</h3>
+                    <p>Opciones premium para eventos especiales:</p>
+                    <ul>
+                        <li>Suites privadas con catering</li>
+                        <li>Palcos con vista preferente</li>
+                        <li>Acceso backstage (segun evento)</li>
+                        <li>Estacionamiento VIP incluido</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </div>
+                    <h3>Tecnologia</h3>
+                    <p>Equipamiento de vanguardia:</p>
+                    <ul>
+                        <li>Sonido: L-Acoustics K1/K2</li>
+                        <li>Iluminacion: 500+ fixtures LED</li>
+                        <li>Video: Pantalla LED 4K central</li>
+                        <li>WiFi: 10Gbps para 20,000 dispositivos</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Amenities Section - Signature Component -->
+            <section class="amenities-section" aria-labelledby="amenities-title">
+                <h2 id="amenities-title" class="section-title">Servicios y Comodidades</h2>
+                <div class="amenities-grid">
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        </div>
+                        <div class="amenity-name">Estacionamiento 2,500 plazas</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                        </div>
+                        <div class="amenity-name">20 Puntos de restauracion</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="18" x2="12" y2="6"/></svg>
+                        </div>
+                        <div class="amenity-name">Cajeros y cambio de moneda</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <div class="amenity-name">Acceso universal adaptado</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </div>
+                        <div class="amenity-name">WiFi gratuito alta velocidad</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div class="amenity-name">Guarderia infantil</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <div class="amenity-name">Consignas y taquillas</div>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        </div>
+                        <div class="amenity-name">Puesto de primeros auxilios</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map Section -->
+            <section class="map-section" aria-labelledby="map-title">
+                <h2 id="map-title" class="section-title">Ubicacion y Accesos</h2>
+                <div class="map-container" role="img" aria-label="Mapa de ubicacion de Arena Principal">Mapa interactivo - Cargar Google Maps</div>
+                <div class="map-info">
+                    <div class="map-info-card">
+                        <div class="map-info-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                        <div class="map-info-content">
+                            <h4>Direccion</h4>
+                            <p>Av. del Deporte 1, 28001 Madrid</p>
+                        </div>
+                    </div>
+                    <div class="map-info-card">
+                        <div class="map-info-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        </div>
+                        <div class="map-info-content">
+                            <h4>Transporte Publico</h4>
+                            <p>Metro: Linea 6 (Estadio)<br>Bus: 14, 27, 45, 150</p>
+                        </div>
+                    </div>
+                    <div class="map-info-card">
+                        <div class="map-info-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="map-info-content">
+                            <h4>Horarios de Acceso</h4>
+                            <p>Puertas abren 90 min antes del evento</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upcoming Events -->
+            <section class="events-section" aria-labelledby="upcoming-title">
+                <h2 id="upcoming-title" class="section-title">Proximos Eventos</h2>
+                <div class="events-list">
+                    <article class="event-row">
+                        <div class="event-date"><span class="event-date-day">15</span><span class="event-date-month">Mar</span></div>
+                        <div class="event-info">
+                            <h3 class="event-title">Luis Miguel - Tour 2026</h3>
+                            <div class="event-meta"><span>21:00 h</span><span>Concierto</span></div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="event-price-from">Desde</span>
+                            <span class="event-price">95 EUR</span>
+                        </div>
+                        <a href="#" class="btn btn-primary">Ver evento</a>
+                    </article>
+                    <article class="event-row">
+                        <div class="event-date"><span class="event-date-day">12</span><span class="event-date-month">Abr</span></div>
+                        <div class="event-info">
+                            <h3 class="event-title">Disney on Ice - Magia congelada</h3>
+                            <div class="event-meta"><span>12:00 h / 17:00 h</span><span>Familiar</span></div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="event-price-from">Desde</span>
+                            <span class="event-price">28 EUR</span>
+                        </div>
+                        <a href="#" class="btn btn-primary">Ver evento</a>
+                    </article>
+                    <article class="event-row">
+                        <div class="event-date"><span class="event-date-day">18</span><span class="event-date-month">Abr</span></div>
+                        <div class="event-info">
+                            <h3 class="event-title">Rosalía - MOTOMAMI World Tour</h3>
+                            <div class="event-meta"><span>21:00 h</span><span>Concierto</span></div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="event-price-from">Desde</span>
+                            <span class="event-price">75 EUR</span>
+                        </div>
+                        <a href="#" class="btn btn-primary">Ver evento</a>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <!-- CTA Section -->
+        <section class="cta-section" aria-labelledby="cta-title">
+            <h2 id="cta-title">Organiza tu evento en Arena Principal</h2>
+            <p>Eventos corporativos, lanzamientos, convenciones y mas. Nuestro equipo te ayuda a crear experiencias memorables.</p>
+            <a href="#" class="btn btn-white">Contactar para eventos</a>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <div class="footer-brand"><span class="logo-icon">AP</span><p>Arena Palace - Tu destino de entretenimiento premium.</p></div>
+            <div><h4>Eventos</h4><ul><li><a href="#">Conciertos</a></li><li><a href="#">Teatro</a></li><li><a href="#">Deportes</a></li></ul></div>
+            <div><h4>Recintos</h4><ul><li><a href="#">Arena Principal</a></li><li><a href="#">Teatro Gala</a></li><li><a href="#">Estadio Central</a></li></ul></div>
+            <div><h4>Ayuda</h4><ul><li><a href="#">Centro de ayuda</a></li><li><a href="#">Contacto</a></li><li><a href="#">FAQ</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><p>2026 Arena Palace. Todos los derechos reservados.</p></div>
+    </footer>
+</body>
+</html>

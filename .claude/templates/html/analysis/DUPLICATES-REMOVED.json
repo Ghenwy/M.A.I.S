@@ -1,0 +1,20 @@
+{
+  "generated": "2026-02-18T14:55:24.028Z",
+  "summary": {
+    "totalTemplates": 314,
+    "toRemove": 1,
+    "duplicateGroups": 0,
+    "templatesAfterCuration": 311,
+    "reductionPercent": "0.3"
+  },
+  "duplicateGroups": [],
+  "lowQuality": [
+    {
+      "path": "basic\\template-free-interactive.html",
+      "score": 45
+    }
+  ],
+  "allRemoved": [
+    "basic\\template-free-interactive.html"
+  ]
+}

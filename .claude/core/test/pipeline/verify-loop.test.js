@@ -31,7 +31,10 @@ function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.res
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const COMMANDS_DIR = path.join(PROJECT_ROOT, '.claude/commands');
-const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/core/templates');
+const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates');
+const EXECUTOR_TEMPLATES = path.join(TEMPLATES_DIR, 'executor');
+const PIPELINE_TEMPLATES = path.join(TEMPLATES_DIR, 'pipeline');
+const SHARED_TEMPLATES = path.join(TEMPLATES_DIR, 'shared');
 const EXECUTOR_TEMPLATES = path.join(TEMPLATES_DIR, 'executor');
 const PIPELINE_TEMPLATES = path.join(TEMPLATES_DIR, 'pipeline');
 const SHARED_TEMPLATES = path.join(TEMPLATES_DIR, 'shared');

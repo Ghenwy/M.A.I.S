@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const MATRIX_PATH = path.join(__dirname, '../../templates/specs/stack-compatibility-matrix.json');
+const MATRIX_PATH = path.join(__dirname, '../../../templates/schemas/specs/stack-compatibility-matrix.json');
 
 /**
  * Load compatibility matrix

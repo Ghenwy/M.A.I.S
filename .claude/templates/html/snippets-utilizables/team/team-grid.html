@@ -1,0 +1,151 @@
+<!--
+MAIS+ Snippet: Team Grid
+Source: corporate/94-team.html
+Score: 94
+Category: team
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>team-grid - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .team-grid-section {
+    padding: var(--spacing-2xl) 0;
+    background-color: #FAFAFA;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .section-subtitle {
+    font-size: 1.125rem;
+    color: #424242;
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+  }
+
+  .team-member {
+    text-align: center;
+    padding: var(--spacing-lg);
+    background-color: var(--mais-light);
+    border-radius: var(--radius-lg);
+    border: 1px solid #E8E8E8;
+    transition: all 0.2s;
+  }
+
+  .team-member:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .team-member-avatar {
+    width: 80px;
+    height: 80px;
+    background-color: #E6F3FA;
+    border-radius: 50%;
+    margin: 0 auto var(--spacing-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #0E76BC;
+  }
+
+  .team-member h4 {
+    font-size: 1rem;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .team-member p {
+    font-size: 0.875rem;
+    color: #757575;
+  }
+</style>
+</head>
+<body>
+<section class="team-grid-section" aria-labelledby="team-title">
+  <div class="container">
+    <div class="section-header">
+      <h2 id="team-title" class="section-title">Equipo tecnico</h2>
+      <p class="section-subtitle">Desarrolladores, diseñadores y especialistas que hacen posible cada proyecto.</p>
+    </div>
+    <div class="team-grid" role="list">
+      <article class="team-member" role="listitem">
+        <div class="team-member-avatar" aria-hidden="true">AS</div>
+        <h4>Ana Sanchez</h4>
+        <p>Senior Frontend</p>
+      </article>
+      <article class="team-member" role="listitem">
+        <div class="team-member-avatar" aria-hidden="true">DR</div>
+        <h4>Diana Ruiz</h4>
+        <p>Senior Backend</p>
+      </article>
+      <article class="team-member" role="listitem">
+        <div class="team-member-avatar" aria-hidden="true">JL</div>
+        <h4>Juan Lopez</h4>
+        <p>Full Stack Developer</p>
+      </article>
+      <article class="team-member" role="listitem">
+        <div class="team-member-avatar" aria-hidden="true">EH</div>
+        <h4>Elena Herrera</h4>
+        <p>UX/UI Designer</p>
+      </article>
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -200,7 +200,7 @@ function testExitSurvey() {
 function testPhaseGuardsTemplate() {
     console.log('TEST: Phase Guards Template');
 
-    const templatePath = path.join(PROJECT_ROOT, '.claude', 'core', 'templates', 'plan-mode', 'phase_guards.md');
+    const templatePath = path.join(PROJECT_ROOT, '.claude', 'templates', 'plan-mode', 'phase_guards.md');
 
     if (!fs.existsSync(templatePath)) {
         console.log('  FAIL: Template not found');
@@ -227,7 +227,7 @@ function testPhaseGuardsTemplate() {
 function testSubagentInjectionTemplate() {
     console.log('TEST: Subagent Injection Template');
 
-    const templatePath = path.join(PROJECT_ROOT, '.claude', 'core', 'templates', 'plan-mode', 'subagent_prompt_injection.md');
+    const templatePath = path.join(PROJECT_ROOT, '.claude', 'templates', 'plan-mode', 'subagent_prompt_injection.md');
 
     if (!fs.existsSync(templatePath)) {
         console.log('  FAIL: Template not found');

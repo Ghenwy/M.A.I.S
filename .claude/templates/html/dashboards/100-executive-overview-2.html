@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M1 - Dashboard Ejecutivo | TechCorp S.L.</title>
+    <style>
+        :root {
+            /* Colors - MAIS+ Product UI */
+            --color-primary: #1E90FF;
+            --color-primary-hover: #1677CC;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #F7FBFF;
+            --color-card: #FFFFFF;
+            --color-text: #333333;
+            --color-text-muted: #6B7280;
+            --color-border: #E5E7EB;
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-green: #32CD32;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--mais-navy);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--mais-navy);
+            color: white;
+            padding: var(--space-lg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-2xl);
+            color: var(--mais-cyan);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            flex: 1;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: var(--space-xs);
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a:focus {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .sidebar-nav a[aria-current="page"] {
+            background: var(--mais-blue);
+            color: white;
+        }
+
+        .sidebar-nav a:focus-visible {
+            outline: 2px solid var(--mais-cyan);
+            outline-offset: 2px;
+        }
+
+        /* Main Content */
+        .main {
+            padding: var(--space-xl);
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .header-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--mais-navy);
+        }
+
+        .header-title p {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-sm) var(--space-md);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--mais-blue);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-text-muted);
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        .btn-icon {
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--color-border);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: var(--space-lg);
+        }
+
+        .kpi-card {
+            position: relative;
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-sm);
+        }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+        }
+
+        .kpi-badge {
+            font-size: 0.625rem;
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(50, 205, 50, 0.1);
+            color: var(--color-success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--color-warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--color-danger);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--mais-navy);
+            margin-bottom: var(--space-xs);
+        }
+
+        .kpi-change {
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .kpi-change.positive { color: var(--color-success); }
+        .kpi-change.negative { color: var(--color-danger); }
+
+        /* Sparkline SVG */
+        .sparkline {
+            height: 40px;
+            margin-top: var(--space-sm);
+        }
+
+        .sparkline svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+        }
+
+        .input, .select {
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            background: white;
+            min-width: 180px;
+        }
+
+        .input:focus, .select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .table th, .table td {
+            padding: var(--space-md);
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .table th {
+            background: var(--color-bg);
+            font-weight: 600;
+            color: var(--color-text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table-sticky th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(30, 144, 255, 0.02);
+        }
+
+        .table tbody tr:focus-within {
+            background: rgba(30, 144, 255, 0.05);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-3xl);
+            color: var(--color-text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: var(--space-md);
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            color: var(--color-text);
+        }
+
+        /* Loading State */
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--space-3xl);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: var(--space-md);
+            color: var(--color-text-muted);
+        }
+
+        /* Error State */
+        .error-state {
+            text-align: center;
+            padding: var(--space-3xl);
+            background: rgba(239, 68, 68, 0.05);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .error-state-title {
+            color: var(--color-danger);
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: var(--space-lg);
+            right: var(--space-lg);
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--mais-navy);
+            color: white;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            margin-top: var(--space-sm);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.95);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: var(--space-lg);
+        }
+
+        .modal-footer {
+            padding: var(--space-lg);
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-sm);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .filters {
+                flex-direction: column;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Screen Reader Only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation" aria-label="Navegacion principal">
+            <div class="sidebar-logo">TechCorp</div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" aria-current="page">Dashboard Ejecutivo</a></li>
+                    <li><a href="#">Analitica Producto</a></li>
+                    <li><a href="#">Ventas CRM</a></li>
+                    <li><a href="#">Marketing</a></li>
+                    <li><a href="#">Finanzas</a></li>
+                    <li><a href="#">Operaciones</a></li>
+                    <li><a href="#">Soporte</a></li>
+                    <li><a href="#">Seguridad</a></li>
+                    <li><a href="#">RRHH</a></li>
+                    <li><a href="#">Proyectos</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main" role="main">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h1>Dashboard Ejecutivo</h1>
+                    <p>Vision general de KPIs - Q1 2024 | TechCorp S.L.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" type="button" aria-label="Exportar datos">
+                        Exportar
+                    </button>
+                    <button class="btn btn-primary" type="button" id="refreshBtn" aria-label="Actualizar datos">
+                        Actualizar
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <section class="filters" aria-label="Filtros">
+                <div class="filter-group">
+                    <label class="label" for="period-filter">Periodo</label>
+                    <select class="select" id="period-filter">
+                        <option value="q1-2024">Q1 2024</option>
+                        <option value="q4-2023">Q4 2023</option>
+                        <option value="ytd-2024">YTD 2024</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="region-filter">Region</label>
+                    <select class="select" id="region-filter">
+                        <option value="all">Todas</option>
+                        <option value="espana">Espana</option>
+                        <option value="latam">LATAM</option>
+                        <option value="eu">Europa</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="search-input">Buscar</label>
+                    <input type="search" class="input" id="search-input" placeholder="Buscar metricas...">
+                </div>
+            </section>
+
+            <!-- KPI Cards with Sparklines -->
+            <section class="kpi-grid" aria-label="Indicadores clave">
+                <!-- Revenue KPI -->
+                <article class="card kpi-card">
+                    <div class="card-body">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Ingresos</span>
+                            <span class="kpi-badge badge-success">+12.5%</span>
+                        </div>
+                        <div class="kpi-value">2.45M EUR</div>
+                        <div class="kpi-change positive">
+                            <span>+275K vs Q4 2023</span>
+                        </div>
+                        <div class="sparkline" role="img" aria-label="Grafico de tendencia de ingresos: crecimiento sostenido de 1.8M a 2.45M en el periodo">
+                            <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <polyline fill="none" stroke="#1E90FF" stroke-width="2" points="0,35 15,30 30,25 45,28 60,20 75,15 90,10 100,5"/>
+                                <polyline fill="url(#gradient)" stroke="none" points="0,35 15,30 30,25 45,28 60,20 75,15 90,10 100,5 100,40 0,40"/>
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#1E90FF;stop-opacity:0.3"/>
+                                        <stop offset="100%" style="stop-color:#1E90FF;stop-opacity:0"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <table class="sr-only">
+                            <caption>Datos de ingresos mensuales</caption>
+                            <thead><tr><th>Mes</th><th>Ingresos (EUR)</th></tr></thead>
+                            <tbody>
+                                <tr><td>Enero</td><td>1,800,000</td></tr>
+                                <tr><td>Febrero</td><td>2,050,000</td></tr>
+                                <tr><td>Marzo</td><td>2,450,000</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- Users KPI -->
+                <article class="card kpi-card">
+                    <div class="card-body">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Usuarios Activos</span>
+                            <span class="kpi-badge badge-success">+8.3%</span>
+                        </div>
+                        <div class="kpi-value">45,230</div>
+                        <div class="kpi-change positive">
+                            <span>+3,450 vs Q4 2023</span>
+                        </div>
+                        <div class="sparkline" role="img" aria-label="Grafico de tendencia de usuarios: crecimiento de 41,780 a 45,230">
+                            <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <polyline fill="none" stroke="#32CD32" stroke-width="2" points="0,30 20,28 40,22 60,18 80,12 100,8"/>
+                                <polyline fill="url(#gradient-green)" stroke="none" points="0,30 20,28 40,22 60,18 80,12 100,8 100,40 0,40"/>
+                                <defs>
+                                    <linearGradient id="gradient-green" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#32CD32;stop-opacity:0.3"/>
+                                        <stop offset="100%" style="stop-color:#32CD32;stop-opacity:0"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Conversion Rate KPI -->
+                <article class="card kpi-card">
+                    <div class="card-body">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Tasa Conversion</span>
+                            <span class="kpi-badge badge-warning">-0.5%</span>
+                        </div>
+                        <div class="kpi-value">3.42%</div>
+                        <div class="kpi-change negative">
+                            <span>-0.05% vs Q4 2023</span>
+                        </div>
+                        <div class="sparkline" role="img" aria-label="Grafico de tasa de conversion: leve descenso de 3.47% a 3.42%">
+                            <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <polyline fill="none" stroke="#F59E0B" stroke-width="2" points="0,15 20,18 40,16 60,20 80,18 100,22"/>
+                            </svg>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- NPS KPI -->
+                <article class="card kpi-card">
+                    <div class="card-body">
+                        <div class="kpi-header">
+                            <span class="kpi-label">NPS Score</span>
+                            <span class="kpi-badge badge-success">+5</span>
+                        </div>
+                        <div class="kpi-value">72</div>
+                        <div class="kpi-change positive">
+                            <span>+5 puntos vs Q4 2023</span>
+                        </div>
+                        <div class="sparkline" role="img" aria-label="Grafico de NPS: mejora de 67 a 72 puntos">
+                            <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <polyline fill="none" stroke="#00BFFF" stroke-width="2" points="0,25 30,22 60,18 100,12"/>
+                            </svg>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Data Table -->
+            <section class="card" aria-labelledby="table-title">
+                <div class="card-header">
+                    <h2 id="table-title">Resumen por Departamento</h2>
+                    <button class="btn btn-ghost btn-icon" type="button" aria-label="Mas opciones">
+                        Opciones
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table table-sticky" role="grid">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Departamento</th>
+                                    <th scope="col">Ingresos</th>
+                                    <th scope="col">Gastos</th>
+                                    <th scope="col">Margen</th>
+                                    <th scope="col">Objetivo</th>
+                                    <th scope="col">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr tabindex="0">
+                                    <td>Ventas</td>
+                                    <td>1,250,000 EUR</td>
+                                    <td>450,000 EUR</td>
+                                    <td>64%</td>
+                                    <td>1,200,000 EUR</td>
+                                    <td><span class="kpi-badge badge-success">Cumplido</span></td>
+                                </tr>
+                                <tr tabindex="0">
+                                    <td>Marketing</td>
+                                    <td>580,000 EUR</td>
+                                    <td>320,000 EUR</td>
+                                    <td>45%</td>
+                                    <td>600,000 EUR</td>
+                                    <td><span class="kpi-badge badge-warning">En progreso</span></td>
+                                </tr>
+                                <tr tabindex="0">
+                                    <td>Producto</td>
+                                    <td>420,000 EUR</td>
+                                    <td>380,000 EUR</td>
+                                    <td>10%</td>
+                                    <td>500,000 EUR</td>
+                                    <td><span class="kpi-badge badge-danger">Riesgo</span></td>
+                                </tr>
+                                <tr tabindex="0">
+                                    <td>Servicios</td>
+                                    <td>200,000 EUR</td>
+                                    <td>150,000 EUR</td>
+                                    <td>25%</td>
+                                    <td>180,000 EUR</td>
+                                    <td><span class="kpi-badge badge-success">Cumplido</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading State Example (hidden by default) -->
+            <div class="card loading-state" id="loading-example" hidden>
+                <div class="spinner" role="status" aria-label="Cargando"></div>
+                <p class="loading-text">Cargando datos...</p>
+            </div>
+
+            <!-- Empty State Example (hidden by default) -->
+            <div class="card empty-state" id="empty-example" hidden>
+                <div class="empty-state-icon" aria-hidden="true">[ ]</div>
+                <h3 class="empty-state-title">No hay datos disponibles</h3>
+                <p>No se encontraron resultados para los filtros seleccionados.</p>
+                <button class="btn btn-primary" type="button">Limpiar filtros</button>
+            </div>
+
+            <!-- Error State Example (hidden by default) -->
+            <div class="card error-state" id="error-example" hidden>
+                <h3 class="error-state-title">Error al cargar datos</h3>
+                <p id="error-message">No se pudo conectar con el servidor. Por favor, intente nuevamente.</p>
+                <button class="btn btn-primary" type="button" style="margin-top: var(--space-md);">Reintentar</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" role="status" aria-live="polite" aria-label="Notificaciones">
+        <!-- Toasts will be inserted here dynamically -->
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalle de Metrica</h3>
+                <button class="btn btn-ghost btn-icon" type="button" id="modal-close" aria-label="Cerrar modal">
+                    X
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Contenido del detalle...</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button">Cancelar</button>
+                <button class="btn btn-primary" type="button">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Focus Trap and Keyboard Navigation
+        (function() {
+            const modal = document.getElementById('modal');
+            const modalClose = document.getElementById('modal-close');
+            let previousFocus = null;
+
+            function openModal() {
+                previousFocus = document.activeElement;
+                modal.hidden = false;
+                modal.classList.add('active');
+                modalClose.focus();
+                document.addEventListener('keydown', handleModalKeydown);
+            }
+
+            function closeModal() {
+                modal.classList.remove('active');
+                modal.hidden = true;
+                if (previousFocus) previousFocus.focus();
+                document.removeEventListener('keydown', handleModalKeydown);
+            }
+
+            function handleModalKeydown(e) {
+                if (e.key === 'Escape') closeModal();
+
+                // Focus trap
+                if (e.key === 'Tab') {
+                    const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            }
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal();
+            });
+
+            // Toast notification
+            function showToast(message, type) {
+                const container = document.querySelector('.toast-container');
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+                toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 5000);
+            }
+
+            // Refresh button demo
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                showToast('Datos actualizados correctamente', 'success');
+            });
+
+            // Filter demo
+            document.getElementById('period-filter').addEventListener('change', function() {
+                showToast('Periodo cambiado a ' + this.options[this.selectedIndex].text, 'info');
+            });
+        })();
+    </script>
+</body>
+</html>

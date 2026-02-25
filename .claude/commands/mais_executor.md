@@ -14,8 +14,8 @@ Deterministic plan executor. Zero-early-exit guarantee. Mandatory subphase marki
 
 ## TOON Reading (Token Optimization)
 - See Shared Toon pattern and DoD base references for details:
-- .claude/core/templates/shared/toon-pattern.md
-- .claude/core/templates/shared/dod-base.md
+- .claude/templates/shared/toon-pattern.md
+- .claude/templates/shared/dod-base.md
 
 ---
 
@@ -34,15 +34,15 @@ Deterministic plan executor. Zero-early-exit guarantee. Mandatory subphase marki
 ---
 
 ## External Templates (reference only)
-- Output Formatting: .claude/core/templates/executor/output_formatting.md
-- Memory Bank: .claude/core/templates/executor/memory_bank.md
-- Self-Healing: .claude/core/templates/executor/self_healing.md
-- Predictive: .claude/core/templates/executor/predictive.md
-- TUI Dashboard: .claude/core/templates/executor/tui_dashboard.md
-- Post-Execution Hook: .claude/core/templates/executor/post_execution_hook.md
+- Output Formatting: .claude/templates/executor/output_formatting.md
+- Memory Bank: .claude/templates/executor/memory_bank.md
+- Self-Healing: .claude/templates/executor/self_healing.md
+- Predictive: .claude/templates/executor/predictive.md
+- TUI Dashboard: .claude/templates/executor/tui_dashboard.md
+- Post-Execution Hook: .claude/templates/executor/post_execution_hook.md
 - Hook Script: .claude/hooks/post-execution.js
 - Error Codes: See error_codes.md reference
-- Verify: .claude/core/templates/executor/verify.md
+- Verify: .claude/templates/executor/verify.md
 
 ---
 
@@ -154,7 +154,7 @@ PROMPT: WAIT|RETRY|SKIP|ABORT
 ## E14: Post-Execution Learning Hook
 - Goal: persist execution learnings in non-blocking mode after E7.
 - EXECUTE: node .claude/hooks/post-execution.js --session-id {executor_id}
-- TEMPLATE: .claude/core/templates/executor/post_execution_hook.md
+- TEMPLATE: .claude/templates/executor/post_execution_hook.md
 - RULE: if hook fails, register warning and continue finalization (do not rollback completed execution).
 
 ---
@@ -165,7 +165,7 @@ PROMPT: WAIT|RETRY|SKIP|ABORT
 ---
 
 ## Error Codes
-- See: .claude/core/templates/errors/errors.md
+- See: .claude/templates/errors/errors.md
 
 ---
 

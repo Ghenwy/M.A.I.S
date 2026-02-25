@@ -29,7 +29,7 @@ function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.res
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const HOOKS_DIR = path.join(PROJECT_ROOT, '.claude/hooks');
 const METRICS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
-const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/core/templates/executor');
+const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/executor');
 
 console.log(colors.cyan + '\n========================================');
 console.log('  AUTOMATION - Test Suite');

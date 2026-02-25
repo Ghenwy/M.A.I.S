@@ -315,7 +315,7 @@ if architecture_analysis:
 - FE-NO-A11Y: Missing a11y data or tooling.
 - FE-NO-PERF: Missing performance metrics.
 
-**Full error reference**: `.claude/core/templates/errors/errors.md`
+**Full error reference**: `.claude/templates/errors/errors.md`
 
 ## Examples
 **Example 1**

@@ -353,7 +353,7 @@ if (fs.existsSync(executorPath)) {
 
 // Test 9: Post-execution hook template
 console.log('\n[TEST 9] Post-Execution Hook Template');
-const hookTemplatePath = path.join(PROJECT_ROOT, '.claude/core/templates/executor/post_execution_hook.md');
+const hookTemplatePath = path.join(PROJECT_ROOT, '.claude/templates/executor/post_execution_hook.md');
 if (fs.existsSync(hookTemplatePath)) {
   pass('post_execution_hook.md template exists');
 

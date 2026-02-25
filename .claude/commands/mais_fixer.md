@@ -11,7 +11,7 @@ Automated fixing of issues from mais_analyst_debug. Prioritizes P0/P1. Loops unt
 
 ## TOON Reading (Token Optimization)
 
-See shared template: .claude/core/templates/shared/toon-pattern.md
+See shared template: .claude/templates/shared/toon-pattern.md
 
 ## IA-First Contract
 
@@ -49,7 +49,7 @@ LOGS:    .claude/Framework/commands/mais_fixer/{FIX_ID}/fix.log
 BACKUP:  .claude/Framework/commands/mais_fixer/{FIX_ID}/backup/
 
 NAMING: FIX-{ANALYSIS_ID}-{NNNN}
-TEMPLATE: .claude/core/templates/mais_fixer/fix_report.json
+TEMPLATE: .claude/templates/mais_fixer/fix_report.json
 ```
 
 ### Quality Gates

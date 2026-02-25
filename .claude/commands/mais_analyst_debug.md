@@ -9,7 +9,7 @@ context: fork
 
 Deep project analysis with loop capability and reentry support.
 
-> See `.claude/core/templates/shared/toon-pattern.md` for TOON format details
+> See `.claude/templates/shared/toon-pattern.md` for TOON format details
 
 ## IA-First Contract
 
@@ -32,7 +32,7 @@ LOGS:    .claude/Framework/commands/mais_analyst_debug/{ANALYSIS_ID}/analysis.lo
 CACHE:   .claude/Framework/commands/mais_analyst_debug/cache/{project_hash}/
 
 NAMING: ANALYST-{PROJECT}-{NNNN}
-TEMPLATE: .claude/core/templates/mais_analyst_debug/analysis_report.json
+TEMPLATE: .claude/templates/mais_analyst_debug/analysis_report.json
 ```
 
 ### Quality Gates
@@ -305,7 +305,7 @@ MAIS+ Command finished successfully.
 
 ## DoD (Hard)
 
-> See `.claude/core/templates/shared/dod-base.md` for base DoD criteria
+> See `.claude/templates/shared/dod-base.md` for base DoD criteria
 >
 > Command-specific additions:
 > - Analysis ID generated: ANALYST-{project}-{NNNN}

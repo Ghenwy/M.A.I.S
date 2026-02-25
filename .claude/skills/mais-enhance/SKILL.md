@@ -14,7 +14,7 @@ Enhances user prompts using the MAIS-PROMPTS framework for better AI interaction
 | **Inputs** | User prompt text, optional mode flag (--tot, --linear) |
 | **Outputs** | MAIS-PROMPTS formatted enhancement (Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths, Tests, Selection) |
 | **Quality Gates** | Mode detection accuracy >90%, prompt structure complete |
-| **Error Reference** | `.claude/core/templates/errors/errors.md` |
+| **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## Usage
 

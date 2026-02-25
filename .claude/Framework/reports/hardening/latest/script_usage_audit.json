@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-02-24T23:22:55.815Z",
+    "generated_at": "2026-02-25T00:59:41.001Z",
     "project_root": "C:/Proyectos/Mais+Framework",
     "source": "script-usage-audit"
   },
@@ -980,6 +980,7 @@
         ".claude/core/scripts/learning/pattern-extractor.js",
         ".claude/core/scripts/metrics/correction-metrics.js",
         ".claude/core/scripts/metrics/scheduled-metrics.js",
+        ".claude/core/scripts/monitoring/remote-monitor.js",
         ".claude/core/scripts/operativa/auto-memory-save.js",
         ".claude/core/scripts/operativa/compact-framework-memory.js",
         ".claude/core/scripts/operativa/contract-evolution-tracker.js",

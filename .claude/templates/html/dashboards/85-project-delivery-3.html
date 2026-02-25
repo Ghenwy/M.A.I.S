@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard de Proyectos y Entregas - Gantt, sprints, burndown y drill-down">
+    <title>Project Delivery | Premium Dashboard</title>
+    <!--
+    =====================================================
+    M10: PROJECT/DELIVERY DASHBOARD
+    =====================================================
+    Domain: premium (libre, coherente)
+    Pattern: Gantt, sprints, burndown, drill-down
+
+    Sections:
+    1. Header + Navigation
+    2. Project Status Cards (Hero)
+    3. Gantt Chart Placeholder
+    4. Sprint Board
+    5. Burndown Chart
+    6. CTA Actions
+    7. Footer
+
+    Signature Component: SVG Gantt + Burndown Chart
+    States: Empty, Loading, Error
+    =====================================================
+    -->
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #6366F1;
+            --primary-light: #818CF8;
+            --primary-dark: #4F46E5;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #06B6D4;
+            --purple: #8B5CF6;
+
+            --bg-main: #0F172A;
+            --bg-card: #1E293B;
+            --bg-elevated: #334155;
+            --border: #475569;
+
+            --text-main: #F1F5F9;
+            --text-soft: #CBD5E1;
+            --text-muted: #94A3B8;
+
+            --font-display: 'Clash Display', system-ui, sans-serif;
+            --font-body: 'DM Sans', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+
+            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; }
+        }
+
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-body); background: var(--bg-main); color: var(--text-main); line-height: 1.6; }
+
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--primary); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+
+        h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+        h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--bg-card); padding: var(--space-lg); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .main { padding: var(--space-xl); }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        .sidebar-logo { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-2xl); }
+        .sidebar-logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: var(--radius-md); }
+        .sidebar-logo-text { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+
+        .nav-section { margin-bottom: var(--space-xl); }
+        .nav-section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: var(--space-sm); }
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: var(--space-xs); }
+        .nav-link { display: flex; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); color: var(--text-soft); transition: 0.15s ease; }
+        .nav-link:hover { background: var(--bg-elevated); color: var(--text-main); }
+        .nav-link[aria-current="page"] { background: var(--primary); color: white; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--border); }
+        .header-title h1 { margin-bottom: var(--space-xs); }
+        .header-title p { color: var(--text-muted); }
+        .header-actions { display: flex; gap: var(--space-md); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-weight: 600; font-size: 0.875rem; cursor: pointer; border: 2px solid transparent; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border); }
+        .btn-sm { padding: var(--space-xs) var(--space-sm); font-size: 0.75rem; }
+
+        /* Project Status */
+        .project-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+        .project-card { background: var(--bg-card); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--border); }
+        .project-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-md); }
+        .project-icon.active { background: rgba(99,102,241,0.2); color: var(--primary); }
+        .project-icon.progress { background: rgba(6,182,212,0.2); color: var(--info); }
+        .project-icon.review { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .project-icon.completed { background: rgba(16,185,129,0.2); color: var(--success); }
+        .project-value { font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+        .project-label { font-size: 0.875rem; color: var(--text-muted); }
+
+        /* Gantt Chart */
+        .gantt-section { background: var(--bg-card); border-radius: var(--radius-lg); padding: var(--space-xl); border: 1px solid var(--border); margin-bottom: var(--space-2xl); }
+        .gantt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .gantt-container { overflow-x: auto; }
+        .gantt-svg { min-width: 800px; height: 280px; }
+        .gantt-row { cursor: pointer; }
+        .gantt-row:hover .gantt-bar { opacity: 0.8; }
+        .gantt-bar { rx: 4; transition: opacity 0.2s; }
+        .gantt-bar.progress { fill: var(--primary); }
+        .gantt-bar.review { fill: var(--warning); }
+        .gantt-bar.completed { fill: var(--success); }
+        .gantt-bar.pending { fill: var(--bg-elevated); }
+        .gantt-label { font-family: var(--font-body); font-size: 11px; fill: var(--text-soft); }
+        .gantt-grid { stroke: var(--border); stroke-dasharray: 4; opacity: 0.5; }
+        .gantt-today { stroke: var(--danger); stroke-width: 2; stroke-dasharray: none; }
+        .gantt-today-label { fill: var(--danger); font-weight: 600; }
+
+        /* Sprint Board */
+        .sprint-section { margin-bottom: var(--space-2xl); }
+        .sprint-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); }
+        .sprint-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+        .sprint-column { background: var(--bg-card); border-radius: var(--radius-lg); padding: var(--space-md); border: 1px solid var(--border); min-height: 300px; }
+        .column-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-md); margin-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
+        .column-name { font-weight: 700; font-size: 0.875rem; }
+        .column-count { background: var(--bg-elevated); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.75rem; }
+        .sprint-item { background: var(--bg-elevated); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-sm); cursor: pointer; transition: 0.15s ease; }
+        .sprint-item:hover { background: var(--border); }
+        .sprint-item-title { font-weight: 600; font-size: 0.875rem; margin-bottom: var(--space-xs); }
+        .sprint-item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-muted); }
+        .sprint-item-points { background: var(--primary); color: white; padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 600; }
+
+        /* Burndown */
+        .burndown-section { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); margin-bottom: var(--space-2xl); }
+        .burndown-card { background: var(--bg-card); border-radius: var(--radius-lg); padding: var(--space-lg); border: 1px solid var(--border); }
+        .burndown-svg { width: 100%; height: 250px; }
+        .burndown-ideal { fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-dasharray: 5; }
+        .burndown-actual { fill: none; stroke: var(--primary); stroke-width: 3; }
+        .burndown-area { fill: url(#burndown-gradient); opacity: 0.2; }
+        .burndown-dot { fill: var(--primary); }
+        .burndown-grid { stroke: var(--border); stroke-dasharray: 4; opacity: 0.5; }
+        .burndown-label { font-family: var(--font-body); font-size: 10px; fill: var(--text-muted); }
+
+        .sprint-stats h3 { margin-bottom: var(--space-lg); }
+        .stat-item { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) 0; border-bottom: 1px solid var(--border); }
+        .stat-item:last-child { border-bottom: none; }
+        .stat-label { color: var(--text-soft); }
+        .stat-value { font-weight: 700; font-family: var(--font-mono); }
+        .stat-value.positive { color: var(--success); }
+        .stat-value.negative { color: var(--danger); }
+
+        /* CTA */
+        .cta-section { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); border-radius: var(--radius-xl); padding: var(--space-2xl); color: white; text-align: center; margin-bottom: var(--space-2xl); }
+        .cta-section h2 { margin-bottom: var(--space-md); }
+        .cta-section p { color: rgba(255,255,255,0.8); margin-bottom: var(--space-lg); }
+        .btn-cta { background: white; color: var(--primary-dark); padding: var(--space-md) var(--space-xl); }
+
+        /* States */
+        .state-loading { display: flex; flex-direction: column; align-items: center; padding: var(--space-2xl); color: var(--text-muted); }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 1024px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } .project-grid { grid-template-columns: repeat(2, 1fr); } .sprint-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .project-grid { grid-template-columns: 1fr; } .sprint-grid { grid-template-columns: 1fr; } .burndown-section { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" aria-hidden="true"></div>
+                <span class="sidebar-logo-text">ProjectHub</span>
+            </div>
+            <nav class="nav-section">
+                <h2 class="nav-section-title">Proyectos</h2>
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#" class="nav-link" aria-current="page">Dashboard</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Sprints</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Backlog</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Roadmap</a></li>
+                </ul>
+            </nav>
+            <nav class="nav-section">
+                <h2 class="nav-section-title">Equipo</h2>
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#" class="nav-link">Miembros</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Capacidad</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main id="main" class="main">
+            <div class="container">
+                <header class="header">
+                    <div class="header-title">
+                        <h1>Centro de Entregas</h1>
+                        <p>Sprint 14 - Platform v2.4</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" type="button">Exportar</button>
+                        <button class="btn btn-primary" type="button">Nuevo Sprint</button>
+                    </div>
+                </header>
+
+                <!-- Project Status -->
+                <section class="project-grid" aria-label="Estado de proyectos">
+                    <article class="project-card">
+                        <div class="project-icon active">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="project-value">67%</div>
+                        <div class="project-label">Sprint Progreso</div>
+                    </article>
+                    <article class="project-card">
+                        <div class="project-icon progress">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <div class="project-value">24/36</div>
+                        <div class="project-label">Tareas Completadas</div>
+                    </article>
+                    <article class="project-card">
+                        <div class="project-icon review">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                        <div class="project-value">5</div>
+                        <div class="project-label">En Revision</div>
+                    </article>
+                    <article class="project-card">
+                        <div class="project-icon completed">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <div class="project-value">42 pts</div>
+                        <div class="project-label">Velocidad Sprint</div>
+                    </article>
+                </section>
+
+                <!-- Gantt Chart -->
+                <section class="gantt-section" aria-labelledby="gantt-title">
+                    <div class="gantt-header">
+                        <div>
+                            <h2 id="gantt-title">Roadmap Q1 2026</h2>
+                            <p style="color: var(--text-muted); font-size: 0.875rem;">Cronograma de entregas</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" type="button">Editar</button>
+                    </div>
+                    <div class="gantt-container">
+                        <svg class="gantt-svg" role="img" aria-labelledby="gantt-desc">
+                            <title id="gantt-desc">Diagrama Gantt mostrando progreso de features por semana</title>
+                            <!-- Time grid -->
+                            <line class="gantt-grid" x1="150" y1="40" x2="150" y2="260"/>
+                            <line class="gantt-grid" x1="280" y1="40" x2="280" y2="260"/>
+                            <line class="gantt-grid" x1="410" y1="40" x2="410" y2="260"/>
+                            <line class="gantt-grid" x1="540" y1="40" x2="540" y2="260"/>
+                            <line class="gantt-grid" x1="670" y1="40" x2="670" y2="260"/>
+                            <!-- Today marker -->
+                            <line class="gantt-today" x1="380" y1="30" x2="380" y2="260"/>
+                            <text class="gantt-today-label gantt-label" x="380" y="25" text-anchor="middle">HOY</text>
+                            <!-- Week headers -->
+                            <text class="gantt-label" x="215" y="25" text-anchor="middle">Sem 7</text>
+                            <text class="gantt-label" x="345" y="25" text-anchor="middle">Sem 8</text>
+                            <text class="gantt-label" x="475" y="25" text-anchor="middle">Sem 9</text>
+                            <text class="gantt-label" x="605" y="25" text-anchor="middle">Sem 10</text>
+                            <text class="gantt-label" x="735" y="25" text-anchor="middle">Sem 11</text>
+                            <!-- Task rows -->
+                            <g class="gantt-row">
+                                <text class="gantt-label" x="10" y="65">Auth 2.0</text>
+                                <rect class="gantt-bar completed" x="150" y="50" width="200" height="24"/>
+                            </g>
+                            <g class="gantt-row">
+                                <text class="gantt-label" x="10" y="105">Dashboard v2</text>
+                                <rect class="gantt-bar progress" x="210" y="90" width="260" height="24"/>
+                            </g>
+                            <g class="gantt-row">
+                                <text class="gantt-label" x="10" y="145">API Gateway</text>
+                                <rect class="gantt-bar progress" x="280" y="130" width="200" height="24"/>
+                            </g>
+                            <g class="gantt-row">
+                                <text class="gantt-label" x="10" y="185">Mobile App</text>
+                                <rect class="gantt-bar review" x="350" y="170" width="180" height="24"/>
+                            </g>
+                            <g class="gantt-row">
+                                <text class="gantt-label" x="10" y="225">Analytics</text>
+                                <rect class="gantt-bar pending" x="480" y="210" width="220" height="24"/>
+                            </g>
+                            <g class="gantt-row">
+                                <text class="gantt-label" x="10" y="265">Reporting</text>
+                                <rect class="gantt-bar pending" x="540" y="250" width="200" height="24"/>
+                            </g>
+                        </svg>
+                    </div>
+                </section>
+
+                <!-- Sprint Board -->
+                <section class="sprint-section" aria-labelledby="sprint-title">
+                    <div class="sprint-header">
+                        <div>
+                            <h2 id="sprint-title">Sprint 14 - Tablero Activo</h2>
+                            <p style="color: var(--text-muted); font-size: 0.875rem;">8 dias restantes</p>
+                        </div>
+                    </div>
+                    <div class="sprint-grid">
+                        <article class="sprint-column">
+                            <div class="column-header"><span class="column-name">Por Hacer</span><span class="column-count">7</span></div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Integracion SSO</div>
+                                <div class="sprint-item-meta"><span>Backend</span><span class="sprint-item-points">8</span></div>
+                            </div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Export PDF</div>
+                                <div class="sprint-item-meta"><span>Frontend</span><span class="sprint-item-points">5</span></div>
+                            </div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Cache Redis</div>
+                                <div class="sprint-item-meta"><span>Backend</span><span class="sprint-item-points">3</span></div>
+                            </div>
+                        </article>
+                        <article class="sprint-column">
+                            <div class="column-header"><span class="column-name">En Progreso</span><span class="column-count">4</span></div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Dashboard refactor</div>
+                                <div class="sprint-item-meta"><span>Frontend</span><span class="sprint-item-points">13</span></div>
+                            </div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">API rate limiting</div>
+                                <div class="sprint-item-meta"><span>Backend</span><span class="sprint-item-points">8</span></div>
+                            </div>
+                        </article>
+                        <article class="sprint-column">
+                            <div class="column-header"><span class="column-name">Revision</span><span class="column-count">5</span></div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">User settings</div>
+                                <div class="sprint-item-meta"><span>Fullstack</span><span class="sprint-item-points">5</span></div>
+                            </div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Notifications</div>
+                                <div class="sprint-item-meta"><span>Backend</span><span class="sprint-item-points">8</span></div>
+                            </div>
+                        </article>
+                        <article class="sprint-column">
+                            <div class="column-header"><span class="column-name">Completado</span><span class="column-count">12</span></div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Login refactor</div>
+                                <div class="sprint-item-meta"><span>Frontend</span><span class="sprint-item-points">5</span></div>
+                            </div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">DB migration</div>
+                                <div class="sprint-item-meta"><span>Backend</span><span class="sprint-item-points">8</span></div>
+                            </div>
+                            <div class="sprint-item">
+                                <div class="sprint-item-title">Unit tests</div>
+                                <div class="sprint-item-meta"><span>QA</span><span class="sprint-item-points">3</span></div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Burndown -->
+                <section class="burndown-section" aria-label="Grafico burndown">
+                    <article class="burndown-card">
+                        <h3 style="margin-bottom: var(--space-lg);">Burndown Chart - Sprint 14</h3>
+                        <svg class="burndown-svg" role="img" aria-labelledby="burndown-desc">
+                            <title id="burndown-desc">Grafico burndown mostrando progreso del sprint vs linea ideal</title>
+                            <defs>
+                                <linearGradient id="burndown-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:var(--primary);stop-opacity:0.3" />
+                                    <stop offset="100%" style="stop-color:var(--primary);stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Grid -->
+                            <line class="burndown-grid" x1="50" y1="30" x2="50" y2="220"/>
+                            <line class="burndown-grid" x1="50" y1="220" x2="450" y2="220"/>
+                            <line class="burndown-grid" x1="50" y1="125" x2="450" y2="125"/>
+                            <!-- Ideal line -->
+                            <path class="burndown-ideal" d="M50,30 L450,220"/>
+                            <!-- Actual line with area -->
+                            <path class="burndown-area" d="M50,30 L100,50 L150,70 L200,95 L250,110 L300,140 L350,165 L350,220 L50,220 Z"/>
+                            <path class="burndown-actual" d="M50,30 L100,50 L150,70 L200,95 L250,110 L300,140 L350,165"/>
+                            <!-- Dots -->
+                            <circle class="burndown-dot" cx="50" cy="30" r="5"/>
+                            <circle class="burndown-dot" cx="150" cy="70" r="5"/>
+                            <circle class="burndown-dot" cx="250" cy="110" r="5"/>
+                            <circle class="burndown-dot" cx="350" cy="165" r="5"/>
+                            <!-- Labels -->
+                            <text class="burndown-label" x="40" y="35" text-anchor="end">60</text>
+                            <text class="burndown-label" x="40" y="130" text-anchor="end">30</text>
+                            <text class="burndown-label" x="40" y="225" text-anchor="end">0</text>
+                            <text class="burndown-label" x="50" y="240">Dia 1</text>
+                            <text class="burndown-label" x="250" y="240">Dia 5</text>
+                            <text class="burndown-label" x="430" y="240">Dia 10</text>
+                        </svg>
+                    </article>
+                    <article class="burndown-card sprint-stats">
+                        <h3>Estadisticas Sprint</h3>
+                        <div class="stat-item"><span class="stat-label">Puntos planificados</span><span class="stat-value">60</span></div>
+                        <div class="stat-item"><span class="stat-label">Puntos completados</span><span class="stat-value">38</span></div>
+                        <div class="stat-item"><span class="stat-label">Puntos restantes</span><span class="stat-value">22</span></div>
+                        <div class="stat-item"><span class="stat-label">Velocidad promedio</span><span class="stat-value positive">+8%</span></div>
+                        <div class="stat-item"><span class="stat-label">Prediccion</span><span class="stat-value positive">On track</span></div>
+                    </article>
+                </section>
+
+                <!-- CTA -->
+                <section class="cta-section" aria-labelledby="cta-title">
+                    <h2 id="cta-title">Automatice su flujo de trabajo</h2>
+                    <p>Integre con GitHub, Jira o Azure DevOps para sincronizacion automatica</p>
+                    <div style="display: flex; gap: var(--space-md); justify-content: center;">
+                        <button class="btn btn-cta" type="button">Configurar Integraciones</button>
+                        <button class="btn btn-secondary" type="button" style="background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.3);">Ver Demo</button>
+                    </div>
+                </section>
+
+                <footer style="text-align: center; color: var(--text-muted); padding: var(--space-xl) 0;">
+                    ProjectHub v1.0 | Sprint 14 | 8 dias restantes
+                </footer>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

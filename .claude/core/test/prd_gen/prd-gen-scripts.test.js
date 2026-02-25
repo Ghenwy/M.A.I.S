@@ -15,7 +15,7 @@ const { execSync } = require('child_process');
 // Resolve paths
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts/script_prd_gen');
 const SCOPE_DIR = path.resolve(__dirname, '../../scripts/scope');
-const MATRIX_PATH = path.resolve(__dirname, '../../templates/specs/stack-compatibility-matrix.json');
+const MATRIX_PATH = path.resolve(__dirname, '../../../templates/schemas/specs/stack-compatibility-matrix.json');
 const LAST_ID_PATH = path.resolve(__dirname, '../../../Framework/commands/mais_prd_gen/.last_id');
 
 const colors = {

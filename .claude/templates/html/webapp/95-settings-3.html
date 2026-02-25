@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M5 - Settings | WebApp Template</title>
+    <style>
+        /* MAIS+ Design Tokens - Marketing Domain (General Variant) */
+        :root {
+            --mkt-bg: #FFFFFF;
+            --mkt-bg-alt: #FAFAFA;
+            --mkt-surface: #FFFFFF;
+            --mkt-surface-soft: #F5F5F5;
+            --mkt-border: #E8E8E8;
+            --mkt-text-main: #212121;
+            --mkt-text-soft: #424242;
+            --mkt-text-mute: #757575;
+            --mkt-cta: #6DBE45;
+            --mkt-cta-hover: #5DA539;
+            --mkt-link: #0E76BC;
+            --mkt-link-hover: #085A8F;
+            --mkt-success: #32CD32;
+            --mkt-warning: #F59E0B;
+            --mkt-danger: #EF4444;
+            --mkt-info: #1E90FF;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--mkt-bg-alt); color: var(--mkt-text-main); line-height: 1.6; }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; text-decoration: none; }
+        .skip-link:focus { top: 0; }
+
+        /* Header */
+        .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--mkt-cta); text-decoration: none; }
+        .header-nav { display: flex; gap: var(--space-lg); }
+        .header-nav a { color: var(--mkt-text-soft); text-decoration: none; font-size: 0.875rem; }
+        .header-nav a:hover { color: var(--mkt-link); }
+        .header-nav a[aria-current="page"] { color: var(--mkt-cta); font-weight: 600; }
+
+        /* Layout */
+        .settings-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-xl); max-width: 1200px; margin: 0 auto; padding: var(--space-xl); }
+        .settings-sidebar { position: sticky; top: 80px; height: fit-content; }
+
+        /* Sidebar Nav */
+        .sidebar-nav-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); overflow: hidden; }
+        .sidebar-title { padding: var(--space-md) var(--space-lg); font-size: 0.625rem; text-transform: uppercase; color: var(--mkt-text-mute); letter-spacing: 0.5px; border-bottom: 1px solid var(--mkt-border); }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); color: var(--mkt-text-soft); text-decoration: none; font-size: 0.875rem; }
+        .sidebar-nav a:hover { background: var(--mkt-surface-soft); color: var(--mkt-text-main); }
+        .sidebar-nav a[aria-current="page"] { background: var(--mkt-surface-soft); color: var(--mkt-cta); font-weight: 500; border-left: 3px solid var(--mkt-cta); }
+
+        /* Main Content */
+        .settings-main { display: flex; flex-direction: column; gap: var(--space-lg); }
+
+        /* Page Header */
+        .page-header { margin-bottom: var(--space-md); }
+        .page-header h1 { font-size: 1.5rem; color: var(--mkt-text-main); }
+        .page-header p { font-size: 0.875rem; color: var(--mkt-text-mute); }
+
+        /* Section Card */
+        .section-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); }
+        .section-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--mkt-border); }
+        .section-header h2 { font-size: 1rem; }
+        .section-header p { font-size: 0.75rem; color: var(--mkt-text-mute); margin-top: var(--space-xs); }
+        .section-body { padding: var(--space-lg); }
+
+        /* Form Elements */
+        .form-group { margin-bottom: var(--space-lg); }
+        .form-group:last-child { margin-bottom: 0; }
+        .form-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-xl); }
+        .form-info { flex: 1; }
+        .form-control { flex-shrink: 0; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--mkt-text-main); margin-bottom: var(--space-xs); }
+        .form-desc { font-size: 0.75rem; color: var(--mkt-text-mute); }
+        .form-input { width: 100%; max-width: 300px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: 0.875rem; background: var(--mkt-bg); }
+        .form-input:focus { outline: none; border-color: var(--mkt-cta); box-shadow: 0 0 0 3px rgba(109, 190, 69, 0.15); }
+        .form-select { padding: var(--space-sm) var(--space-md); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: 0.875rem; background: var(--mkt-bg); min-width: 150px; }
+
+        /* Toggle Switch */
+        .toggle { position: relative; display: inline-block; width: 48px; height: 26px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--mkt-border); border-radius: 26px; transition: 0.3s; }
+        .toggle-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: 0.3s; }
+        .toggle input:checked + .toggle-slider { background-color: var(--mkt-cta); }
+        .toggle input:checked + .toggle-slider:before { transform: translateX(22px); }
+        .toggle input:focus-visible + .toggle-slider { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+
+        /* Radio Group */
+        .radio-group { display: flex; gap: var(--space-lg); }
+        .radio-option { display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+        .radio-option input { width: 18px; height: 18px; accent-color: var(--mkt-cta); }
+        .radio-option span { font-size: 0.875rem; color: var(--mkt-text-main); }
+
+        /* Divider */
+        .divider { height: 1px; background: var(--mkt-border); margin: var(--space-lg) 0; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; text-decoration: none; }
+        .btn:focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+        .btn-primary { background: var(--mkt-cta); color: white; }
+        .btn-primary:hover { background: var(--mkt-cta-hover); }
+        .btn-secondary { background: var(--mkt-surface); color: var(--mkt-text-main); border: 1px solid var(--mkt-border); }
+        .btn-secondary:hover { background: var(--mkt-surface-soft); }
+        .btn-danger { background: var(--mkt-danger); color: white; }
+        .btn-danger:hover { background: #DC2626; }
+
+        /* Footer Actions */
+        .section-footer { padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--mkt-border); background: var(--mkt-surface-soft); border-radius: 0 0 var(--radius-lg) var(--radius-lg); display: flex; justify-content: flex-end; gap: var(--space-md); }
+
+        /* Status Badge */
+        .status-badge { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 500; }
+        .status-badge.success { background: rgba(50, 205, 50, 0.1); color: var(--mkt-success); }
+        .status-badge.warning { background: rgba(245, 158, 11, 0.1); color: var(--mkt-warning); }
+
+        /* Footer */
+        .footer { background: var(--mkt-surface); border-top: 1px solid var(--mkt-border); padding: var(--space-md) var(--space-xl); text-align: center; font-size: 0.75rem; color: var(--mkt-text-mute); }
+
+        @media (max-width: 900px) { .settings-layout { grid-template-columns: 1fr; } .settings-sidebar { position: static; } .form-row { flex-direction: column; gap: var(--space-md); } .form-control { width: 100%; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <a href="#" class="logo">WebApp</a>
+        <nav class="header-nav" aria-label="Navegacion">
+            <a href="#">Dashboard</a>
+            <a href="#">Proyectos</a>
+            <a href="#" aria-current="page">Ajustes</a>
+        </nav>
+    </header>
+
+    <div class="settings-layout">
+        <!-- Sidebar -->
+        <aside class="settings-sidebar" role="navigation" aria-label="Ajustes">
+            <nav class="sidebar-nav-card">
+                <div class="sidebar-title">Ajustes</div>
+                <ul class="sidebar-nav">
+                    <li><a href="#" aria-current="page">General</a></li>
+                    <li><a href="#">Apariencia</a></li>
+                    <li><a href="#">Notificaciones</a></li>
+                    <li><a href="#">Seguridad</a></li>
+                    <li><a href="#">Integraciones</a></li>
+                    <li><a href="#">Equipo</a></li>
+                    <li><a href="#">Facturacion</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="settings-main" role="main">
+            <div class="page-header">
+                <h1>Configuracion general</h1>
+                <p>Gestiona las preferencias basicas de tu cuenta</p>
+            </div>
+
+            <!-- Language & Region -->
+            <section class="section-card" aria-labelledby="region-title">
+                <div class="section-header">
+                    <h2 id="region-title">Idioma y region</h2>
+                    <p>Configura tu idioma preferido y zona horaria</p>
+                </div>
+                <div class="section-body">
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label" for="language">Idioma</label>
+                                <p class="form-desc">Idioma de la interfaz de usuario</p>
+                            </div>
+                            <div class="form-control">
+                                <select class="form-select" id="language">
+                                    <option value="es" selected>Espanol</option>
+                                    <option value="en">English</option>
+                                    <option value="pt">Portugues</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label" for="timezone">Zona horaria</label>
+                                <p class="form-desc">Se usara para mostrar fechas y horas</p>
+                            </div>
+                            <div class="form-control">
+                                <select class="form-select" id="timezone">
+                                    <option value="europe/madrid" selected>Europa/Madrid (GMT+1)</option>
+                                    <option value="america/new_york">America/New York (GMT-5)</option>
+                                    <option value="america/mexico">America/Mexico City (GMT-6)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-footer">
+                    <button class="btn btn-secondary" type="button">Cancelar</button>
+                    <button class="btn btn-primary" type="button">Guardar cambios</button>
+                </div>
+            </section>
+
+            <!-- Appearance -->
+            <section class="section-card" aria-labelledby="appearance-title">
+                <div class="section-header">
+                    <h2 id="appearance-title">Apariencia</h2>
+                    <p>Personaliza el aspecto visual de la aplicacion</p>
+                </div>
+                <div class="section-body">
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Tema</label>
+                                <p class="form-desc">Selecciona el tema de la interfaz</p>
+                            </div>
+                            <div class="form-control">
+                                <div class="radio-group" role="radiogroup" aria-label="Seleccion de tema">
+                                    <label class="radio-option">
+                                        <input type="radio" name="theme" value="light" checked>
+                                        <span>Claro</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="theme" value="dark">
+                                        <span>Oscuro</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="theme" value="system">
+                                        <span>Sistema</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Vista compacta</label>
+                                <p class="form-desc">Reduce el espacio entre elementos</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="toggle">
+                                    <input type="checkbox" aria-label="Activar vista compacta">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Privacy -->
+            <section class="section-card" aria-labelledby="privacy-title">
+                <div class="section-header">
+                    <h2 id="privacy-title">Privacidad</h2>
+                    <p>Controla tu visibilidad y datos</p>
+                </div>
+                <div class="section-body">
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Perfil publico</label>
+                                <p class="form-desc">Permite que otros usuarios vean tu perfil</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="toggle">
+                                    <input type="checkbox" checked aria-label="Perfil publico">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Mostrar email</label>
+                                <p class="form-desc">Muestra tu email en tu perfil publico</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="toggle">
+                                    <input type="checkbox" aria-label="Mostrar email">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Actividad visible</label>
+                                <p class="form-desc">Muestra tu estado de actividad a otros</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="toggle">
+                                    <input type="checkbox" checked aria-label="Actividad visible">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Danger Zone -->
+            <section class="section-card" aria-labelledby="danger-title">
+                <div class="section-header">
+                    <h2 id="danger-title" style="color: var(--mkt-danger);">Zona de peligro</h2>
+                    <p>Acciones irreversibles sobre tu cuenta</p>
+                </div>
+                <div class="section-body">
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Exportar datos</label>
+                                <p class="form-desc">Descarga una copia de todos tus datos</p>
+                            </div>
+                            <div class="form-control">
+                                <button class="btn btn-secondary" type="button">Exportar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div class="form-info">
+                                <label class="form-label">Eliminar cuenta</label>
+                                <p class="form-desc">Esta accion eliminara permanentemente tu cuenta y todos los datos asociados</p>
+                            </div>
+                            <div class="form-control">
+                                <button class="btn btn-danger" type="button">Eliminar cuenta</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <p>WebApp Template v1.0 - MAIS+ Framework</p>
+    </footer>
+</body>
+</html>

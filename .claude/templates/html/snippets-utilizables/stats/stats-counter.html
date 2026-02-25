@@ -1,0 +1,828 @@
+<!--
+MAIS+ Snippet: Stats Counter Grid
+Source: 95-testimonials.html
+Score: 95
+Category: stats
+Domain: marketing
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stats Counter - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --spacing-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --text-4xl: 2.5rem;
+    --text-5xl: 3.5rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #FAFAFA;
+    color: var(--mais-dark);
+    line-height: 1.6;
+    padding: var(--spacing-xl);
+  }
+
+  .demo-section {
+    max-width: 1200px;
+    margin: 0 auto var(--spacing-3xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-lg);
+    color: var(--mais-dark);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Stats Container - Gradient Background */
+  .stats {
+    width: 100%;
+    padding: var(--spacing-3xl) var(--spacing-xl);
+    background: linear-gradient(135deg, var(--mais-primary) 0%, var(--mais-secondary) 100%);
+    color: var(--mais-light);
+    border-radius: var(--radius-lg);
+  }
+
+  .stats--dark {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+  }
+
+  .stats--light {
+    background: var(--mais-light);
+    color: var(--mais-dark);
+    border: 2px solid #E5E7EB;
+  }
+
+  .stats--minimal {
+    background: transparent;
+    padding: var(--spacing-xl) 0;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .stats-grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stats-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Stats Horizontal */
+  .stats--horizontal {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xl);
+  }
+
+  .stats--horizontal .stats-grid {
+    display: flex;
+    gap: var(--spacing-2xl);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Stat Item */
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s ease;
+  }
+
+  .stat-item:hover {
+    transform: translateY(-4px);
+  }
+
+  .stat-item--horizontal {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  /* Stat Icon */
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .stat-icon svg {
+    width: 24px;
+    height: 24px;
+    color: var(--mais-light);
+  }
+
+  .stat-icon--accent {
+    background: rgba(236, 72, 153, 0.2);
+  }
+
+  .stat-icon--warning {
+    background: rgba(245, 158, 11, 0.2);
+  }
+
+  .stat-icon--success {
+    background: rgba(16, 185, 129, 0.2);
+  }
+
+  .stats--light .stat-icon {
+    background: rgba(109, 190, 69, 0.1);
+  }
+
+  .stats--light .stat-icon svg {
+    color: var(--mais-primary);
+  }
+
+  .stats--light .stat-icon--accent {
+    background: rgba(236, 72, 153, 0.1);
+  }
+
+  .stats--light .stat-icon--accent svg {
+    color: var(--mais-accent);
+  }
+
+  /* Stat Number */
+  .stat-number {
+    font-family: 'Clash Display', 'Inter', sans-serif;
+    font-size: var(--text-5xl);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .stat-number--lg {
+    font-size: 4rem;
+  }
+
+  .stat-number--sm {
+    font-size: var(--text-3xl);
+  }
+
+  /* Stat Label */
+  .stat-label {
+    font-size: var(--text-lg);
+    opacity: 0.9;
+    font-weight: 500;
+  }
+
+  .stat-description {
+    font-size: var(--text-sm);
+    opacity: 0.7;
+    margin-top: var(--spacing-xs);
+  }
+
+  /* Stat Prefix/Suffix */
+  .stat-prefix {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    margin-right: var(--spacing-xs);
+  }
+
+  .stat-suffix {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    margin-left: var(--spacing-xs);
+    opacity: 0.8;
+  }
+
+  /* Progress Bar Stats */
+  .stat-progress {
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .stat-progress-bar {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-top: var(--spacing-sm);
+  }
+
+  .stat-progress-fill {
+    height: 100%;
+    background: var(--mais-light);
+    border-radius: var(--radius-full);
+    transition: width 1s ease;
+  }
+
+  .stats--light .stat-progress-bar {
+    background: #E5E7EB;
+  }
+
+  .stats--light .stat-progress-fill {
+    background: var(--mais-primary);
+  }
+
+  /* Stat Card Variant */
+  .stats--cards .stats-grid {
+    gap: var(--spacing-lg);
+  }
+
+  .stat-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-4px);
+  }
+
+  .stats--light .stat-card {
+    background: var(--mais-light);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #E5E7EB;
+  }
+
+  .stats--light .stat-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Section Header */
+  .stats-header {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+  }
+
+  .stats-title {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .stats-subtitle {
+    font-size: var(--text-lg);
+    opacity: 0.8;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: #F5F5F5;
+    }
+
+    .demo-title {
+      color: #F5F5F5;
+    }
+
+    .stats--light {
+      background: #2A2A2A;
+      color: #F5F5F5;
+      border-color: #3A3A3A;
+    }
+
+    .stats--minimal {
+      color: #F5F5F5;
+    }
+
+    .stats--light .stat-card {
+      background: #3A3A3A;
+      border-color: #4A4A4A;
+    }
+
+    .stat-label,
+    .stat-description {
+      color: #D1D5DB;
+    }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .stat-item,
+    .stat-card,
+    .stat-progress-fill {
+      transition: none !important;
+    }
+
+    .stat-item:hover,
+    .stat-card:hover {
+      transform: none !important;
+    }
+
+    .stat-number {
+      animation: none !important;
+    }
+  }
+
+  /* Animation for numbers */
+  @keyframes countUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stat-number.animate {
+    animation: countUp 0.6s ease forwards;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .stats-grid,
+    .stats-grid--3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    body {
+      padding: var(--spacing-md);
+    }
+
+    .stats {
+      padding: var(--spacing-xl) var(--spacing-md);
+    }
+
+    .stats-grid,
+    .stats-grid--3,
+    .stats-grid--2 {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-lg);
+    }
+
+    .stat-number {
+      font-size: var(--text-4xl);
+    }
+
+    .stat-number--lg {
+      font-size: var(--text-3xl);
+    }
+
+    .stats--horizontal .stats-grid {
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    .stat-item--horizontal {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .stats-title {
+      font-size: var(--text-2xl);
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Demo: Basic Stats Grid (Gradient) -->
+  <section class="demo-section">
+    <h2 class="demo-title">Stats Counter - Gradient Grid</h2>
+
+    <div class="stats" role="region" aria-label="Estadisticas de la empresa">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number" data-target="500" data-suffix="+">0</div>
+          <div class="stat-label">Clientes Activos</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" data-target="98" data-suffix="%">0</div>
+          <div class="stat-label">Satisfaccion</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" data-target="50" data-suffix="+">0</div>
+          <div class="stat-label">Paises</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" data-text="24/7">24/7</div>
+          <div class="stat-label">Soporte</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Stats with Icons -->
+  <section class="demo-section">
+    <h2 class="demo-title">Stats Counter - With Icons</h2>
+
+    <div class="stats stats--light" role="region" aria-label="Estadisticas con iconos">
+      <div class="stats-grid stats-grid--3">
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="10000" data-prefix="" data-suffix="+">0</div>
+          <div class="stat-label">Usuarios Registrados</div>
+          <div class="stat-description">En todo el mundo</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon stat-icon--accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="99.9" data-suffix="%">0</div>
+          <div class="stat-label">Uptime</div>
+          <div class="stat-description">Garantizado</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon stat-icon--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="5" data-suffix="min">0</div>
+          <div class="stat-label">Tiempo de Respuesta</div>
+          <div class="stat-description">Promedio</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Card Style Stats -->
+  <section class="demo-section">
+    <h2 class="demo-title">Stats Counter - Card Style</h2>
+
+    <div class="stats stats--cards" role="region" aria-label="Estadisticas en tarjetas">
+      <div class="stats-grid stats-grid--2">
+        <div class="stat-card">
+          <div class="stat-item">
+            <div class="stat-icon stat-icon--success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div class="stat-number stat-number--sm" data-target="2500" data-suffix="+">0</div>
+            <div class="stat-label">Proyectos Completados</div>
+            <div class="stat-progress">
+              <div class="stat-progress-bar">
+                <div class="stat-progress-fill" style="width: 0%" data-progress="85"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-item">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </div>
+            <div class="stat-number stat-number--sm" data-target="4.9" data-suffix="/5">0</div>
+            <div class="stat-label">Valoracion Media</div>
+            <div class="stat-progress">
+              <div class="stat-progress-bar">
+                <div class="stat-progress-fill" style="width: 0%" data-progress="98"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-item">
+            <div class="stat-icon stat-icon--accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </div>
+            <div class="stat-number stat-number--sm" data-target="150" data-suffix="K">0</div>
+            <div class="stat-label">Descargas</div>
+            <div class="stat-progress">
+              <div class="stat-progress-bar">
+                <div class="stat-progress-fill" style="width: 0%" data-progress="75"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-item">
+            <div class="stat-icon stat-icon--warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="stat-number stat-number--sm" data-target="100" data-suffix="%">0</div>
+            <div class="stat-label">Seguro</div>
+            <div class="stat-progress">
+              <div class="stat-progress-bar">
+                <div class="stat-progress-fill" style="width: 0%" data-progress="100"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Minimal Stats -->
+  <section class="demo-section">
+    <h2 class="demo-title">Stats Counter - Minimal</h2>
+
+    <div class="stats stats--minimal" role="region" aria-label="Estadisticas minimales">
+      <header class="stats-header">
+        <h3 class="stats-title">Nuestros Logros</h3>
+        <p class="stats-subtitle">Comprometidos con la excelencia desde 2015</p>
+      </header>
+
+      <div class="stats-grid stats-grid--3">
+        <div class="stat-item">
+          <div class="stat-number" data-target="8" data-suffix="+">0</div>
+          <div class="stat-label">Años de Experiencia</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" data-target="500" data-suffix="+">0</div>
+          <div class="stat-label">Proyectos Entregados</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" data-target="50" data-suffix="+">0</div>
+          <div class="stat-label">Expertos en Equipo</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Dark Stats -->
+  <section class="demo-section">
+    <h2 class="demo-title">Stats Counter - Dark Theme</h2>
+
+    <div class="stats stats--dark" role="region" aria-label="Estadisticas tema oscuro">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="2.5" data-prefix="$" data-suffix="M">0</div>
+          <div class="stat-label">Revenue Generado</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon stat-icon--success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="350" data-suffix="+">0</div>
+          <div class="stat-label">Tareas Completadas</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon stat-icon--accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="45" data-suffix="+">0</div>
+          <div class="stat-label">Paises Alcanzados</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon stat-icon--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <div class="stat-number" data-target="10000" data-suffix="+">0</div>
+          <div class="stat-label">Mensajes Enviados</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Horizontal Stats -->
+  <section class="demo-section">
+    <h2 class="demo-title">Stats Counter - Horizontal Layout</h2>
+
+    <div class="stats stats--horizontal" role="region" aria-label="Estadisticas horizontales">
+      <div class="stats-grid">
+        <div class="stat-item stat-item--horizontal">
+          <div class="stat-icon" style="margin-bottom: 0; margin-right: var(--spacing-md);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number stat-number--sm" style="margin-bottom: 0;" data-target="150" data-suffix="K+">0</div>
+            <div class="stat-label">Clientes Felices</div>
+          </div>
+        </div>
+
+        <div class="stat-item stat-item--horizontal">
+          <div class="stat-icon stat-icon--success" style="margin-bottom: 0; margin-right: var(--spacing-md);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number stat-number--sm" style="margin-bottom: 0;" data-target="1200" data-suffix="+">0</div>
+            <div class="stat-label">Reviews Positivas</div>
+          </div>
+        </div>
+
+        <div class="stat-item stat-item--horizontal">
+          <div class="stat-icon stat-icon--accent" style="margin-bottom: 0; margin-right: var(--spacing-md);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number stat-number--sm" style="margin-bottom: 0;" data-target="24" data-suffix="/7">0</div>
+            <div class="stat-label">Disponibilidad</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Check for reduced motion preference
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Animated counter with reduced motion support
+    function animateCounter(element) {
+      if (prefersReducedMotion) {
+        // Skip animation, just show final value
+        const target = parseFloat(element.dataset.target);
+        const text = element.dataset.text;
+        const prefix = element.dataset.prefix || '';
+        const suffix = element.dataset.suffix || '';
+
+        if (text) {
+          element.textContent = text;
+        } else {
+          element.textContent = prefix + target.toLocaleString() + suffix;
+        }
+        return;
+      }
+
+      const target = parseFloat(element.dataset.target);
+      const text = element.dataset.text;
+      const prefix = element.dataset.prefix || '';
+      const suffix = element.dataset.suffix || '';
+      const duration = 1500;
+      const steps = 50;
+      const increment = target / steps;
+      const stepTime = duration / steps;
+
+      // Add animation class
+      element.classList.add('animate');
+
+      let current = 0;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          element.textContent = text ? text : (prefix + target.toLocaleString() + suffix);
+          clearInterval(timer);
+        } else {
+          element.textContent = prefix + Math.floor(current).toLocaleString() + suffix;
+        }
+      }, stepTime);
+    }
+
+    // Animate progress bars
+    function animateProgressBars() {
+      if (prefersReducedMotion) {
+        document.querySelectorAll('.stat-progress-fill').forEach(bar => {
+          const progress = bar.dataset.progress;
+          bar.style.width = progress + '%';
+        });
+        return;
+      }
+
+      document.querySelectorAll('.stat-progress-fill').forEach(bar => {
+        setTimeout(() => {
+          const progress = bar.dataset.progress;
+          bar.style.width = progress + '%';
+        }, 300);
+      });
+    }
+
+    // Intersection Observer for scroll-triggered animation
+    const observerOptions = {
+      threshold: 0.5,
+      rootMargin: '0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const numbers = entry.target.querySelectorAll('.stat-number[data-target]');
+          numbers.forEach(number => {
+            if (!number.classList.contains('animated')) {
+              number.classList.add('animated');
+              animateCounter(number);
+            }
+          });
+
+          // Animate progress bars if present
+          const progressBars = entry.target.querySelectorAll('.stat-progress-fill');
+          if (progressBars.length > 0) {
+            animateProgressBars();
+          }
+
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    // Observe all stats sections
+    document.querySelectorAll('.stats').forEach(section => {
+      observer.observe(section);
+    });
+
+    // Listen for reduced motion changes
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>
