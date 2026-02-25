@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-25 00:58 UTC                                                                   Total Commits: 145  
+|  Generated: 2026-02-25 01:09 UTC                                                                   Total Commits: 146  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 145 commits | 62 features | 14 fixes | Last: 25 feb 2026
+[R] 146 commits | 62 features | 14 fixes | Last: 25 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    78 commits  (11.1/day)
-|     Last 30d:  145 commits  (4.8/day)
-|     Last 90d:  145 commits  (1.6/day)
+|     Last 7d:    79 commits  (11.3/day)
+|     Last 30d:  146 commits  (4.9/day)
+|     Last 90d:  146 commits  (1.6/day)
 |
 +======================================================================================================================
 
@@ -81,13 +81,14 @@
 |   [3a0518b1] 25/02 - fix(remote-monitor): revert SSH unification due to bash escaping issues
 |   [8f42fee4] 25/02 - fix(remote-monitor): add automatic history migration from old location
 |
-|   [?] REFACTOR (5)
+|   [?] REFACTOR (6)
 |   ------------------------------------------------------------------------
 |   [5806e1e9] 17/02 - refactor(templates): restructure template system with frontmatter prompts
 |   [4513cfb3] 17/02 - refactor(templates): migrate landing templates to new structure
 |   [f49f1f3d] 17/02 - refactor(skills): convert /enhance from command to skill as mais-enhance
 |   [823c42a8] 24/02 - refactor(framework): consolidate shared templates and cleanup codebase
 |   [82a834bb] 24/02 - refactor(core): fix shared utility import paths across scripts
+|   [9bd66d90] 25/02 - refactor(templates): move templates to root .claude dir
 |
 |   [#] DOCS (8)
 |   ------------------------------------------------------------------------
@@ -162,7 +163,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 169/1000
+|                                   Auto-generated from git log | Lines: 170/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
