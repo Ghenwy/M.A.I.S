@@ -719,17 +719,8 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
         compactResult = compactMemory(root, memory, config);
     }
 
-    // Update top-level fields (current entry)
-    memory.id = entryId;
-    memory.timestamp = timestamp;
-    memory.agent = agent;
-    memory.scope = normalizedScope;
-    memory.metrics = sanitizedMetrics;
-    memory.refs = sanitizedRefs;
-    memory.refs_missing = missingRefs.length > 0;
-    memory.notes = sanitizedNotes;
-    memory.entry_hash = entryHash;
-    memory.content_hash = contentHash;
+    // NOTE: B-005 FIX - Removed duplicate root fields (see testremoto.md)
+    // Entries belong in memory_bank.entries[] only, NOT in root object
 
     // Save
     saveMemory(root, config.memoryPath, memory);
@@ -830,12 +821,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
         }
     }
 
-    // Update top-level fields
-    memory.id = entryId;
-    memory.details = sanitizeField(details);
-    memory.trigger = sanitizeField(trigger);
-    memory.decision_rule = sanitizeField(decisionRule);
-    memory.evidence = evidenceObj;
+    // NOTE: B-005 FIX - Removed duplicate root fields (see testremoto.md)
 
     saveMemory(root, config.memoryPath, memory);
 

@@ -316,7 +316,7 @@ function determinePlanStructure(totalScore, spec) {
   const coreUseCases = spec.useCases?.CORE?.length || 0;
   const niceUseCases = spec.useCases?.NICE?.length || 0;
 
-  let level, phases, subphases, adjustments;
+  let level, phases = {}, subphases, adjustments;
 
   // Determine level
   if (totalScore <= THRESHOLDS.trivial) {
