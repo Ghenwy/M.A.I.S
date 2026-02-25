@@ -1,0 +1,13 @@
+subphase_id: SP-SKELETON-01
+timestamp: "2026-02-25T12:23:40.790Z"
+phase: skeleton
+agent: mais_back_api_platform
+duration_seconds: 45
+result: SUCCESS
+dod_verified[6]: package.json valido,"type:module",bin entry,dirs creados,Node v22.15.0,scripts.test+lint
+dod_missing[0]:
+evidence_paths[1]: .claude/Framework/temp/projects/api-json-to-csv-0022/package.json
+files_modified[3]: package.json,.gitignore,README.md
+tests_affected[0]:
+notes: ""
+dod_complete: true

@@ -1,0 +1,17 @@
+council_id: COUNCIL-MM211506
+topic: REST vs GraphQL para API de e-commerce con 100k DAU
+status: completed
+rounds: 3
+agents: 5
+stack: javascript
+files:
+  discussion: discussion.md
+  plan: plan.md
+  state: council_state.json
+  summary: summary.md
+  artifacts: artifacts.json
+memory_entries[6]: MB-000010,MB-000011,MB-000014,MB-000015,MB-000016,MB-000018
+decision: REST_PURE_V1
+graphql_deferred_to: V2
+graphql_reentry_conditions: 5
+notes: Council ejecutado con agentes reales (Legion 1-5 + mais_technical_excellence). Sin simulaciones. 3 rounds completos.
