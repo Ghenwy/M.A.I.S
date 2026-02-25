@@ -366,7 +366,7 @@ function loadHistory() {
     log(`Warning: Could not load history: ${e.message}`, 'yellow');
   }
   return {
-    cpu: { max: 0, min: 100 },
+    cpu: { max: 0, min: 0.3 },
     memory: { max: 0, min: 100 },
     disk: { max: 0, min: 100 },
     swap: { max: 0, min: 100 }
