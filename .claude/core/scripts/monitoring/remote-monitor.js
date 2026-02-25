@@ -353,6 +353,15 @@ function loadHistory() {
     if (fileExists(historyFile)) {
       return readJson(historyFile);
     }
+
+    // Try to migrate from old location
+    const oldHistoryFile = path.join(__dirname, 'dataBase', 'remote-monitor-history.json');
+    if (fileExists(oldHistoryFile)) {
+      const oldHistory = readJson(oldHistoryFile);
+      log('[*] Migrating history from old location to Framework/temp/monitoring', 'yellow');
+      writeJson(historyFile, oldHistory);
+      return oldHistory;
+    }
   } catch (e) {
     log(`Warning: Could not load history: ${e.message}`, 'yellow');
   }
