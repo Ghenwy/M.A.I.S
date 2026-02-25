@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * MAIS+ Framework Agent Indexer v2
  * Generates agents.json index with refined heuristics

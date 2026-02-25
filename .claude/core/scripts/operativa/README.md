@@ -78,7 +78,7 @@ JSON file with categorized findings:
 
 ## FIFO Compaction System
 
-When `agentMemory.json` reaches **200 entries**, automatic compaction triggers.
+When `agentMemory.json` reaches **100 entries**, automatic compaction triggers.
 
 ### Separation Rule
 | File | Contains | NEVER Contains |
@@ -90,13 +90,13 @@ When `agentMemory.json` reaches **200 entries**, automatic compaction triggers.
 ```
 agentMemory.json (ST)              agentMemoryLD.json (LT)
      |                                      |
-     +-- entries >= 200                     |
+     +-- entries >= 100                     |
      |                                      |
      +-- Move 75% oldest ----------> CMPCT-MB-XXXXXX batch
-     |    (150 MB-XXXXXX)            (with original_entries)
+     |    (75 MB-XXXXXX)             (summary ONLY, no original_entries)
      |                                      |
      +-- Keep 25% newest                    |
-     |    (50 MB-XXXXXX)                    |
+     |    (25 MB-XXXXXX)                    |
      |                                      |
      v                                      v
    Clean ST                              LT Archive
@@ -109,8 +109,8 @@ agentMemory.json (ST)              agentMemoryLD.json (LT)
 {
     "memory_bank": {
         "entries": [
-            { "id": "MB-000150", ... },
-            { "id": "MB-000151", ... }
+            { "id": "MB-000025", ... },
+            { "id": "MB-000026", ... }
         ]
     }
 }
@@ -125,11 +125,8 @@ agentMemory.json (ST)              agentMemoryLD.json (LT)
             {
                 "id": "CMPCT-MB-000001",
                 "timestamp": "...",
-                "notes": "Compacted 150 entries (date1 to date2) | agent1: X ops...",
-                "original_entries": [
-                    { "id": "MB-000001", ... },
-                    { "id": "MB-000002", ... }
-                ]
+                "notes": "BATCH SUMMARY: 75 entries (date1 to date2)...",
+                "is_compacted": true
             }
         ]
     }
@@ -139,7 +136,7 @@ agentMemory.json (ST)              agentMemoryLD.json (LT)
 ### Configuration
 ```javascript
 // In memory-bank-writer.js
-maxEntries: 200,              // Trigger threshold
+maxEntries: 100,              // Trigger threshold
 compactRatio: 0.75,           // Compact 75% of oldest
 minAnalysisConfidence: 0.7    // Min confidence for batch writes
 ```
@@ -151,7 +148,7 @@ minAnalysisConfidence: 0.7    // Min confidence for batch writes
 ### agentMemory (MB-XXXXXX)
 Execution logs with metrics, refs, and notes.
 - **Operational**: Yes
-- **FIFO**: Yes (200 max)
+- **FIFO**: Yes (100 max)
 - **ST file**: Only MB-XXXXXX
 - **Hook**: SubagentStop
 
@@ -197,4 +194,4 @@ TaskCompleted
 
 ---
 
-*MAIS+ Framework v9.9.1 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*
+*MAIS+ Framework v10.0.0 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*

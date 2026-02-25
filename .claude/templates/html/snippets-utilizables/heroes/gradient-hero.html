@@ -1,0 +1,543 @@
+<!--
+MAIS+ Snippet: Gradient Hero
+Source: High-score landing templates
+Score: 95
+Category: Heroes
+Domain: marketing
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradient Hero - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --spacing-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --text-4xl: 2.5rem;
+    --text-5xl: 3.5rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Hero Base */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--mais-primary) 0%, var(--mais-secondary) 100%);
+    color: var(--mais-light);
+    padding: var(--spacing-xl);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Hero Variants */
+  .hero--accent {
+    background: linear-gradient(135deg, var(--mais-secondary) 0%, var(--mais-accent) 100%);
+  }
+
+  .hero--dark {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+  }
+
+  .hero--tricolor {
+    background: linear-gradient(135deg, var(--mais-primary) 0%, var(--mais-secondary) 50%, var(--mais-accent) 100%);
+  }
+
+  /* Hero Overlay */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: linear-gradient(to top, rgba(0,0,0,0.1), transparent);
+    pointer-events: none;
+  }
+
+  /* Floating Shapes */
+  .hero-shapes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .hero-shape {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .hero-shape--1 {
+    width: 300px;
+    height: 300px;
+    top: -100px;
+    right: -100px;
+  }
+
+  .hero-shape--2 {
+    width: 200px;
+    height: 200px;
+    bottom: 100px;
+    left: -50px;
+  }
+
+  .hero-shape--3 {
+    width: 150px;
+    height: 150px;
+    top: 50%;
+    left: 10%;
+  }
+
+  /* Hero Content */
+  .hero-content {
+    max-width: 900px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hero Badge */
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    margin-bottom: var(--spacing-lg);
+    transition: all 0.3s ease;
+  }
+
+  .hero-badge:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  .hero-badge-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Hero Title */
+  .hero-title {
+    font-size: clamp(2.5rem, 6vw, var(--text-5xl));
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: var(--spacing-lg);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title--accent {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Hero Description */
+  .hero-description {
+    font-size: clamp(var(--text-base), 2vw, var(--text-xl));
+    opacity: 0.95;
+    margin-bottom: var(--spacing-2xl);
+    line-height: 1.6;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Hero Actions */
+  .hero-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: var(--spacing-md) var(--spacing-xl);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--text-base);
+    border: 2px solid transparent;
+  }
+
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.3s ease;
+  }
+
+  .btn-primary {
+    background: var(--mais-light);
+    color: var(--mais-primary);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+
+  .btn-primary:hover svg {
+    transform: translateX(4px);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--mais-light);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .btn-secondary:hover,
+  .btn-secondary:focus-visible {
+    background: rgba(255,255,255,0.1);
+    border-color: var(--mais-light);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--mais-warning);
+    outline-offset: 2px;
+  }
+
+  /* Hero Stats */
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-3xl);
+    margin-top: var(--spacing-3xl);
+    flex-wrap: wrap;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat-number {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    display: block;
+  }
+
+  .hero-stat-label {
+    font-size: var(--text-sm);
+    opacity: 0.8;
+  }
+
+  /* Hero with Video */
+  .hero--video {
+    background: #000;
+  }
+
+  .hero-video-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.5;
+  }
+
+  .hero--video .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero--video::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(109, 190, 69, 0.8), rgba(14, 118, 188, 0.8));
+    z-index: 1;
+  }
+
+  /* Demo Sections */
+  .demo-section {
+    padding: var(--spacing-3xl) var(--spacing-xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+    color: var(--mais-dark);
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-badge,
+    .btn,
+    .btn svg {
+      transition: none;
+    }
+
+    .hero-badge:hover,
+    .btn:hover {
+      transform: none;
+    }
+
+    .btn:hover svg {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero {
+      padding: var(--spacing-lg);
+    }
+
+    .hero-actions {
+      flex-direction: column;
+    }
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .hero-stats {
+      gap: var(--spacing-xl);
+    }
+
+    .hero-stat-number {
+      font-size: var(--text-2xl);
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Demo: Basic Gradient Hero -->
+  <section class="hero" role="banner">
+    <div class="hero-shapes">
+      <div class="hero-shape hero-shape--1"></div>
+      <div class="hero-shape hero-shape--2"></div>
+      <div class="hero-shape hero-shape--3"></div>
+    </div>
+
+    <div class="hero-content">
+      <span class="hero-badge">
+        <svg class="hero-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        NEW 2026
+      </span>
+      <h1 class="hero-title">Build Faster with MAIS+</h1>
+      <p class="hero-description">
+        Enterprise autonomous development framework. AI-first, deterministic, evidence-driven. Build production-ready applications in minutes, not months.
+      </p>
+      <div class="hero-actions">
+        <a href="#start" class="btn btn-primary">
+          Get Started
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#docs" class="btn btn-secondary">View Documentation</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-number">500+</span>
+          <span class="hero-stat-label">Projects</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-number">50K+</span>
+          <span class="hero-stat-label">Users</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-number">99.9%</span>
+          <span class="hero-stat-label">Uptime</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Accent Gradient Hero -->
+  <section class="demo-section">
+    <h2 class="demo-title">Accent Gradient Variant</h2>
+  </section>
+
+  <section class="hero hero--accent" role="banner">
+    <div class="hero-content">
+      <span class="hero-badge">
+        <svg class="hero-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        Limited Time Offer
+      </span>
+      <h1 class="hero-title">Transform Your <span class="hero-title--accent">Digital Presence</span></h1>
+      <p class="hero-description">
+        Join thousands of businesses already using our platform. Premium features, enterprise support, and unlimited possibilities.
+      </p>
+      <div class="hero-actions">
+        <a href="#pricing" class="btn btn-primary">
+          View Pricing
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#demo" class="btn btn-secondary">Request Demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Dark Gradient Hero -->
+  <section class="demo-section">
+    <h2 class="demo-title">Dark Gradient Variant</h2>
+  </section>
+
+  <section class="hero hero--dark" role="banner">
+    <div class="hero-shapes">
+      <div class="hero-shape hero-shape--1" style="background: rgba(109, 190, 69, 0.05);"></div>
+      <div class="hero-shape hero-shape--2" style="background: rgba(14, 118, 188, 0.05);"></div>
+    </div>
+
+    <div class="hero-content">
+      <span class="hero-badge" style="background: rgba(109, 190, 69, 0.2);">
+        <svg class="hero-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+          <path d="M2 17l10 5 10-5"></path>
+        </svg>
+        Enterprise Ready
+      </span>
+      <h1 class="hero-title">Scale with Confidence</h1>
+      <p class="hero-description">
+        Built for teams who demand excellence. Enterprise-grade security, 99.99% SLA, and dedicated support around the clock.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">
+          Contact Sales
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#tour" class="btn btn-secondary">Take a Tour</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Tricolor Gradient Hero -->
+  <section class="demo-section">
+    <h2 class="demo-title">Tricolor Gradient Variant</h2>
+  </section>
+
+  <section class="hero hero--tricolor" role="banner">
+    <div class="hero-content">
+      <h1 class="hero-title">Complete Development Platform</h1>
+      <p class="hero-description">
+        From concept to deployment in record time. Integrated tools, real-time collaboration, and automated workflows.
+      </p>
+      <div class="hero-actions">
+        <a href="#start" class="btn btn-primary">
+          Start Free Trial
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#watch" class="btn btn-secondary">Watch Video</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo: Compact Hero -->
+  <section class="demo-section">
+    <h2 class="demo-title">Compact Variant</h2>
+  </section>
+
+  <section class="hero" style="min-height: 60vh;" role="banner">
+    <div class="hero-content">
+      <h1 class="hero-title" style="font-size: clamp(2rem, 5vw, 3rem);">Simple. Powerful. Effective.</h1>
+      <p class="hero-description" style="margin-bottom: var(--spacing-xl);">
+        Get started in minutes with our intuitive platform.
+      </p>
+      <a href="#signup" class="btn btn-primary">
+        Sign Up Now
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </section>
+</body>
+</html>

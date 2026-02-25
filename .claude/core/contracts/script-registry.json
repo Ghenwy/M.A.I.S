@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "status_enum": [
+    "ACTIVE",
+    "LEGACY",
+    "ORPHAN",
+    "INTERNAL"
+  ],
+  "owners_by_prefix": {
+    ".claude/core/scripts/a11y/": "mais_frontend_ui_platform",
+    ".claude/core/scripts/build/": "mais_ops_guardian",
+    ".claude/core/scripts/changelog/": "mais_ops_guardian",
+    ".claude/core/scripts/context/": "mais_master_orchestrator",
+    ".claude/core/scripts/executor/": "mais_master_orchestrator",
+    ".claude/core/scripts/github/": "mais_ops_guardian",
+    ".claude/core/scripts/hardening/": "mais_technical_excellence",
+    ".claude/core/scripts/learning/": "mais_deep_researcher",
+    ".claude/core/scripts/legion/": "mais_master_orchestrator",
+    ".claude/core/scripts/memory/": "mais_master_orchestrator",
+    ".claude/core/scripts/metrics/": "mais_quality_assurance",
+    ".claude/core/scripts/operativa/": "mais_ops_guardian",
+    ".claude/core/scripts/plan-mode/": "mais_master_orchestrator",
+    ".claude/core/scripts/planning/": "mais_technical_excellence",
+    ".claude/core/scripts/preflight/": "mais_ops_guardian",
+    ".claude/core/scripts/prompt-enhancer/": "mais_master_orchestrator",
+    ".claude/core/scripts/quality/": "mais_quality_assurance",
+    ".claude/core/scripts/research/": "mais_deep_researcher",
+    ".claude/core/scripts/scope/": "mais_master_orchestrator",
+    ".claude/core/scripts/script_analyst/": "mais_quality_assurance",
+    ".claude/core/scripts/script_council/": "mais_technical_excellence",
+    ".claude/core/scripts/script_dev_team/": "mais_master_orchestrator",
+    ".claude/core/scripts/script_executor/": "mais_master_orchestrator",
+    ".claude/core/scripts/script_fixer/": "mais_technical_excellence",
+    ".claude/core/scripts/script_plan_creator/": "mais_technical_excellence",
+    ".claude/core/scripts/script_plan_creator_atdd/": "mais_technical_excellence",
+    ".claude/core/scripts/script_prd_gen/": "mais_ops_guardian",
+    ".claude/core/scripts/setup/": "mais_ops_guardian",
+    ".claude/core/scripts/shared/": "mais_master_orchestrator",
+    ".claude/core/scripts/snippets/": "mais_quality_assurance",
+    ".claude/core/scripts/toon/": "mais_master_orchestrator",
+    ".claude/core/scripts/validation/": "mais_quality_assurance"
+  },
+  "scripts": [
+    {
+      "path": ".claude/core/scripts/quality/snippet-quality-scorer.js",
+      "status": "LEGACY",
+      "owner": "mais_quality_assurance",
+      "replacement": ".claude/core/scripts/snippets/snippet-quality-scorer.js"
+    }
+  ]
+}

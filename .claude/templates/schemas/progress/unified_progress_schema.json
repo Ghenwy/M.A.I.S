@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MAIS+ Unified Progress Schema",
+  "description": "Unified progress tracking schema for all MAIS+ commands",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "Unique project identifier",
+      "pattern": "^[a-z]+-[a-z0-9-]+-[0-9]{4}$"
+    },
+    "command": {
+      "type": "string",
+      "description": "Command name",
+      "enum": [
+        "mais_prd_gen",
+        "mais_plan_creator",
+        "mais_plan_creator_atdd",
+        "mais_executor",
+        "mais_analyst_debug",
+        "mais_fixer",
+        "mais_dev_team"
+      ]
+    },
+    "started": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when command started"
+    },
+    "status": {
+      "type": "string",
+      "description": "Current command status",
+      "enum": [
+        "NOT_STARTED",
+        "INITIALIZING",
+        "RUNNING",
+        "PAUSED",
+        "BLOCKED",
+        "FAILED",
+        "COMPLETED",
+        "ABORTED"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "description": "Progress information",
+      "properties": {
+        "current_phase": {
+          "type": "string",
+          "description": "Current phase identifier (e.g., F1, E2)"
+        },
+        "current_step": {
+          "type": "string",
+          "description": "Current step description"
+        },
+        "completed_steps": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of completed steps"
+        },
+        "total_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total number of steps"
+        },
+        "percentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Progress percentage"
+        }
+      },
+      "required": ["completed_steps", "total_steps", "percentage"]
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "Generated artifacts",
+      "items": {
+        "type": "string",
+        "description": "Path to artifact file"
+      }
+    },
+    "errors": {
+      "type": "array",
+      "description": "Error log",
+      "items": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "description": "Phase where error occurred"
+          },
+          "step": {
+            "type": "string",
+            "description": "Step where error occurred"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When error occurred"
+          }
+        },
+        "required": ["message", "timestamp"]
+      }
+    },
+    "timing": {
+      "type": "object",
+      "description": "Timing information",
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "eta_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Estimated time to completion"
+        },
+        "avg_step_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average duration per step"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "Schema version"
+        },
+        "agent": {
+          "type": "string",
+          "description": "Executing agent (if applicable)"
+        },
+        "user": {
+          "type": "string",
+          "description": "User who initiated command"
+        }
+      }
+    }
+  },
+  "required": ["project_id", "command", "started", "status"],
+  "additionalProperties": false
+}

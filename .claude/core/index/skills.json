@@ -1,0 +1,906 @@
+{
+  "generated": "2026-02-25T01:21:54.163Z",
+  "version": "1.0.0",
+  "totalSkills": 36,
+  "summary": {
+    "byCategory": {
+      "frontend": 4,
+      "backend": 2,
+      "languages": 4,
+      "architecture": 3,
+      "ops": 3,
+      "research": 5,
+      "automation": 12,
+      "other": 3
+    }
+  },
+  "categories": [
+    {
+      "id": "frontend",
+      "name": "Frontend",
+      "description": "React, Vue, Angular, CSS, Tailwind, component patterns",
+      "keywords": [
+        "react",
+        "next.js",
+        "vue",
+        "angular",
+        "frontend",
+        "component",
+        "css",
+        "tailwind",
+        "shadcn",
+        "design system",
+        "html",
+        "slides",
+        "ui",
+        "a11y",
+        "accessibility"
+      ],
+      "weight": 1,
+      "count": 4
+    },
+    {
+      "id": "backend",
+      "name": "Backend",
+      "description": "API, database, security, microservices, architecture",
+      "keywords": [
+        "backend",
+        "api",
+        "database",
+        "microservice",
+        "security",
+        "owasp",
+        "oauth",
+        "jwt",
+        "migration",
+        "controller",
+        "service layer"
+      ],
+      "weight": 1,
+      "count": 2
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "description": "TypeScript, Python, Java, JavaScript, language-specific patterns",
+      "keywords": [
+        "typescript",
+        "python",
+        "java",
+        "javascript",
+        "node.js",
+        "js",
+        "ts",
+        "spring boot",
+        "language",
+        "programming"
+      ],
+      "weight": 1,
+      "count": 4
+    },
+    {
+      "id": "architecture",
+      "name": "Architecture & Design",
+      "description": "System design, architecture assessment, ADRs, technical decisions",
+      "keywords": [
+        "architecture",
+        "architect",
+        "design system",
+        "adr",
+        "system design",
+        "technical decision",
+        "solution architect",
+        "debt"
+      ],
+      "weight": 1,
+      "count": 3
+    },
+    {
+      "id": "ops",
+      "name": "Ops",
+      "description": "SRE, observability, monitoring, testing, deployment",
+      "keywords": [
+        "sre",
+        "observability",
+        "monitoring",
+        "playwright",
+        "e2e",
+        "testing",
+        "ops",
+        "reliability",
+        "incident",
+        "runbook",
+        "automation"
+      ],
+      "weight": 1,
+      "count": 3
+    },
+    {
+      "id": "research",
+      "name": "Research & Planning",
+      "description": "Deep research, ideation, planning, brainstorming",
+      "keywords": [
+        "research",
+        "deep research",
+        "brainstorming",
+        "ideation",
+        "planning",
+        "game-changing",
+        "investigate",
+        "synthesize"
+      ],
+      "weight": 1,
+      "count": 5
+    },
+    {
+      "id": "automation",
+      "name": "Automation & Tooling",
+      "description": "Git, changelog, dispatching, code analysis, quality tools",
+      "keywords": [
+        "git",
+        "changelog",
+        "dispatch",
+        "parallel",
+        "agent",
+        "code analysis",
+        "quality",
+        "security tools",
+        "dashboard",
+        "context",
+        "enhance",
+        "learn",
+        "sync"
+      ],
+      "weight": 1,
+      "count": 12
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "description": "Mobile, frameworks, specialized tools",
+      "keywords": [
+        "astro",
+        "mobile",
+        "pwa",
+        "framework",
+        "specialized"
+      ],
+      "weight": 1,
+      "count": 3
+    }
+  ],
+  "skills": [
+    {
+      "name": "mais-frontend-design-patterns",
+      "category": "frontend",
+      "secondaryCategory": null,
+      "description": "Frontend implementation skill for React/Next.js under MAIS+ identity. Use when building or refactoring components, custom hooks, state management, and performance-sensitive interfaces. Typical cases: build a reusable card and tabs system, refactor dashboard state with context + reducer. Use by invoking the skill and applying sections for design tokens, component patterns, hooks, state, performance...",
+      "purpose": "Frontend implementation skill for React/Next",
+      "useCases": [
+        "building or refactoring components",
+        "custom hooks",
+        "state management",
+        "performance-sensitive interfaces",
+        "build a reusable card",
+        "tabs system",
+        "refactor dashboard state with context + reducer"
+      ],
+      "capabilities": [
+        "composition/compound patterns",
+        "memoization guidance",
+        "keyboard/focus behavior",
+        "token-based styling."
+      ],
+      "invocation": {
+        "cli": "/mais-frontend-design-patterns",
+        "tool": "Skill",
+        "args": "skill: \"mais-frontend-design-patterns\""
+      }
+    },
+    {
+      "name": "mais-frontend-slides",
+      "category": "frontend",
+      "secondaryCategory": null,
+      "description": "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding. Use when creating new slide decks, converting PPTX, or enhancing existing presentations without external dependencies. Typical cases: create a 10-slide product pitch, convert this PowerPoint into responsive HTML. Use by invoking the skill, selecting mode (new, conversion, enhancement), then applying preset and ...",
+      "purpose": "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding",
+      "useCases": [
+        "creating new slide decks",
+        "converting PPTX",
+        "or enhancing existing presentations without external dependencies",
+        "create a 10-slide product pitch",
+        "convert this PowerPoint into responsive HTML"
+      ],
+      "capabilities": [
+        "domain-aware token usage (product_ui/marketing)",
+        "keyboard-touch navigation",
+        "motion timing guidance",
+        "overflow-safe slide splitting."
+      ],
+      "invocation": {
+        "cli": "/mais-frontend-slides",
+        "tool": "Skill",
+        "args": "skill: \"mais-frontend-slides\""
+      }
+    },
+    {
+      "name": "mais-shadcn-compact",
+      "category": "frontend",
+      "secondaryCategory": null,
+      "description": "shadcn/ui integration skill for React, Next.js, and Vite projects with MAIS+ brand enforcement. Use when initializing shadcn, adding components, or implementing accessible forms, dialogs, tables, and navigation patterns. Typical cases: install dialog + form with zod validation, theme shadcn components with MAIS+ tokens. Use by invoking the skill, running the listed CLI commands, and applying refer...",
+      "purpose": "shadcn/ui integration skill for React, Next",
+      "useCases": [
+        "initializing shadcn",
+        "adding components",
+        "or implementing accessible forms",
+        "dialogs",
+        "tables",
+        "navigation patterns",
+        "install dialog + form with zod validation",
+        "theme shadcn components with MAIS+ tokens"
+      ],
+      "capabilities": [
+        "setup automation",
+        "component recipes",
+        "Tailwind customization",
+        "Brandbook-aligned theming."
+      ],
+      "invocation": {
+        "cli": "/mais-shadcn-compact",
+        "tool": "Skill",
+        "args": "skill: \"mais-shadcn-compact\""
+      }
+    },
+    {
+      "name": "mais-tailwind-complete",
+      "category": "frontend",
+      "secondaryCategory": null,
+      "description": "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity. Use when upgrading from v3, enforcing utility conventions, or diagnosing style/performance regressions. Typical cases: migrate tailwind config to v4 @theme, find dark-mode and JIT bloat issues. Use by invoking the skill and following phases: detect, migrate/genera...",
+      "purpose": "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity",
+      "useCases": [
+        "upgrading from v3",
+        "enforcing utility conventions",
+        "or diagnosing style/performance regressions",
+        "migrate tailwind config to v4 @theme",
+        "find dark-mode",
+        "JIT bloat issues"
+      ],
+      "capabilities": [
+        "AST-based checks",
+        "container-query suggestions",
+        "token mapping",
+        "class organization",
+        "CI-quality gates."
+      ],
+      "invocation": {
+        "cli": "/mais-tailwind-complete",
+        "tool": "Skill",
+        "args": "skill: \"mais-tailwind-complete\""
+      }
+    },
+    {
+      "name": "mais-backend-mastery",
+      "category": "backend",
+      "secondaryCategory": null,
+      "description": "Backend mastery skill for senior engineers architecting scalable systems. Use when designing APIs, implementing security, optimizing databases, or leading backend teams. Typical cases: microservices architecture, event-driven design, OAuth 2.1 + JWT, PostgreSQL optimization, Redis caching, CI/CD pipelines. Use by invoking skill with architecture context. Capabilities include CQRS, Saga, circuit br...",
+      "purpose": "Backend mastery skill for senior engineers architecting scalable systems",
+      "useCases": [
+        "designing APIs",
+        "implementing security",
+        "optimizing databases",
+        "or leading backend teams",
+        "microservices architecture",
+        "event-driven design",
+        "OAuth 2"
+      ],
+      "capabilities": [
+        "CQRS",
+        "Saga",
+        "circuit breakers",
+        "rate limiting",
+        "distributed tracing",
+        "2025 security standards with MAIS+ quality."
+      ],
+      "invocation": {
+        "cli": "/mais-backend-mastery",
+        "tool": "Skill",
+        "args": "skill: \"mais-backend-mastery\""
+      }
+    },
+    {
+      "name": "senior-backend",
+      "category": "backend",
+      "secondaryCategory": null,
+      "description": "Use when/Usar cuando you need a backend deep dive with performance, security, and contract validation.",
+      "purpose": "Use when/Usar cuando you need a backend deep dive with performance, security, and contract validation",
+      "useCases": [
+        "you need a backend deep dive with performance",
+        "security",
+        "contract validation"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/senior-backend",
+        "tool": "Skill",
+        "args": "skill: \"senior-backend\""
+      }
+    },
+    {
+      "name": "mais-java",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Java enterprise specialist for Spring Boot 3.x, clean architecture, microservices, reactive WebFlux, JPA optimization, Spring Security (OAuth2/JWT), and production-ready patterns. Use when building Spring Boot applications, REST APIs, reactive streams, optimizing JPA/Hibernate, configuring security, or creating cloud-native services. Typical cases: enterprise backends, microservices, reactive appl...",
+      "purpose": "Java enterprise specialist for Spring Boot 3",
+      "useCases": [
+        "building Spring Boot applications",
+        "REST APIs",
+        "reactive streams",
+        "optimizing JPA/Hibernate",
+        "configuring security",
+        "or creating cloud-native services",
+        "enterprise backends",
+        "microservices"
+      ],
+      "capabilities": [
+        "Spring Boot 3.x",
+        "WebFlux",
+        "JPA",
+        "Security",
+        "MAIS+ quality standards."
+      ],
+      "invocation": {
+        "cli": "/mais-java",
+        "tool": "Skill",
+        "args": "skill: \"mais-java\""
+      }
+    },
+    {
+      "name": "mais-js",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Node.js + modern JavaScript patterns with decision-making principles, framework selection, async patterns, security, and ES6+ features. Use when building Node.js applications, selecting frameworks, implementing async patterns, or applying modern JS patterns with MAIS+ quality standards.",
+      "purpose": "Node",
+      "useCases": [
+        "building Node"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-js",
+        "tool": "Skill",
+        "args": "skill: \"mais-js\""
+      }
+    },
+    {
+      "name": "mais-python",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, and performance patterns. Use when writing Python code, configuring linters, reviewing style, or establishing project standards with MAIS+ quality.",
+      "purpose": "Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, and performance patterns",
+      "useCases": [
+        "writing Python code",
+        "configuring linters",
+        "reviewing style",
+        "or establishing project standards with MAIS+ quality"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-python",
+        "tool": "Skill",
+        "args": "skill: \"mais-python\""
+      }
+    },
+    {
+      "name": "mais-typescript",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, utility types, type guards, and inference techniques. Use when implementing complex type logic, creating reusable type utilities, or ensuring type safety with MAIS+ quality standards.",
+      "purpose": "Master TypeScript's advanced type system including generics, conditional types, mapped types,...",
+      "useCases": [
+        "implementing complex type logic",
+        "creating reusable type utilities",
+        "or ensuring type safety with MAIS+ quality standards"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-typescript",
+        "tool": "Skill",
+        "args": "skill: \"mais-typescript\""
+      }
+    },
+    {
+      "name": "mais-design-system-intelligence",
+      "category": "architecture",
+      "secondaryCategory": "frontend",
+      "description": "Design-system strategy and UI/UX QA skill for web/mobile interfaces. Use when a team needs component standards, accessibility review, visual consistency checks, or pre-release design validation. Typical cases: review this dashboard before launch, define typography and color rules for a new module. Use by invoking the skill and selecting one section (Guidelines, CSS Architecture, UX Rules, Complian...",
+      "purpose": "Design-system strategy and UI/UX QA skill for web/mobile interfaces",
+      "useCases": [
+        "a team needs component standards",
+        "accessibility review",
+        "visual consistency checks",
+        "or pre-release design validation",
+        "review this dashboard before launch",
+        "define typography",
+        "color rules for a new module"
+      ],
+      "capabilities": [
+        "MAIS+ token alignment",
+        "BEM/SMACSS/CSS-in-JS patterns",
+        "anti-pattern detection",
+        "release-ready validation checklists."
+      ],
+      "invocation": {
+        "cli": "/mais-design-system-intelligence",
+        "tool": "Skill",
+        "args": "skill: \"mais-design-system-intelligence\""
+      }
+    },
+    {
+      "name": "mais-ui-a11y-tools",
+      "category": "architecture",
+      "secondaryCategory": "frontend",
+      "description": "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker. Use for accessibility automation.",
+      "purpose": "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-ui-a11y-tools",
+        "tool": "Skill",
+        "args": "skill: \"mais-ui-a11y-tools\""
+      }
+    },
+    {
+      "name": "senior-architect",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions.",
+      "purpose": "Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions",
+      "useCases": [
+        "you need deep architecture assessment with debt",
+        "ADRs",
+        "system-level remediation actions"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/senior-architect",
+        "tool": "Skill",
+        "args": "skill: \"senior-architect\""
+      }
+    },
+    {
+      "name": "mais-ops-reliability",
+      "category": "ops",
+      "secondaryCategory": null,
+      "description": "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction. Use when evaluating SLOs, validating rollback paths, coordinating incidents, or diagnosing recurring run failures. Typical cases: pre-release reliability check, incident triage, SLO definition, observability gaps. Use by invoking skill and selecting operational mode (assess, release...",
+      "purpose": "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction",
+      "useCases": [
+        "evaluating SLOs",
+        "validating rollback paths",
+        "coordinating incidents",
+        "or diagnosing recurring run failures",
+        "pre-release reliability check",
+        "incident triage",
+        "SLO definition",
+        "observability gaps"
+      ],
+      "capabilities": [
+        "SLO/SLI definition",
+        "error budget tracking",
+        "rollback validation",
+        "incident coordination",
+        "deterministic status decisions."
+      ],
+      "invocation": {
+        "cli": "/mais-ops-reliability",
+        "tool": "Skill",
+        "args": "skill: \"mais-ops-reliability\""
+      }
+    },
+    {
+      "name": "mais-ops-tools",
+      "category": "ops",
+      "secondaryCategory": null,
+      "description": "Ops tooling: quota predictor, memory deduplication. Use for operations automation.",
+      "purpose": "Ops tooling: quota predictor, memory deduplication",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-ops-tools",
+        "tool": "Skill",
+        "args": "skill: \"mais-ops-tools\""
+      }
+    },
+    {
+      "name": "mais-playwright",
+      "category": "ops",
+      "secondaryCategory": null,
+      "description": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture. Use when automating browser flows, testing web applications, taking screenshots, or extracting data with MAIS+ quality standards.",
+      "purpose": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture",
+      "useCases": [
+        "automating browser flows",
+        "testing web applications",
+        "taking screenshots",
+        "or extracting data with MAIS+ quality standards"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-playwright",
+        "tool": "Skill",
+        "args": "skill: \"mais-playwright\""
+      }
+    },
+    {
+      "name": "mais-brainstorming",
+      "category": "research",
+      "secondaryCategory": null,
+      "description": "Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico. Output compacto con bullets accionables.",
+      "purpose": "Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico",
+      "useCases": [
+        "necesitas ideas estructuradas con multiples opciones contrastadas",
+        "pensamiento profundo y razonamiento tecnico"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-brainstorming",
+        "tool": "Skill",
+        "args": "skill: \"mais-brainstorming\""
+      }
+    },
+    {
+      "name": "mais-deepresearch",
+      "category": "research",
+      "secondaryCategory": null,
+      "description": "Deep web research skill with sources, citations, consensus building, and structured findings. Use when needing comprehensive research with evidence, multiple source verification, contradiction resolution, and traceable citations. Typical cases: technology comparison, best practices research, competitive analysis, framework evaluation. Use by invoking skill with topic and optional seed URLs. Capabi...",
+      "purpose": "Deep web research skill with sources, citations, consensus building, and structured findings",
+      "useCases": [
+        "needing comprehensive research with evidence",
+        "multiple source verification",
+        "contradiction resolution",
+        "traceable citations",
+        "technology comparison",
+        "best practices research",
+        "competitive analysis",
+        "framework evaluation"
+      ],
+      "capabilities": [
+        "parallel agent research",
+        "consensus detection",
+        "source credibility scoring",
+        "research-bible generation."
+      ],
+      "invocation": {
+        "cli": "/mais-deepresearch",
+        "tool": "Skill",
+        "args": "skill: \"mais-deepresearch\""
+      }
+    },
+    {
+      "name": "mais-deepresearchmicro",
+      "category": "research",
+      "secondaryCategory": null,
+      "description": "Fast web research skill for planners needing current data without deep analysis. Use when needing quick facts, recent developments, or data points for planning. Typical cases: current version numbers, recent announcements, quick comparisons, pre-planning data gathering. Use by invoking skill with query. Capabilities include parallel quick searches, URL validation, date stamping, and gap identifica...",
+      "purpose": "Fast web research skill for planners needing current data without deep analysis",
+      "useCases": [
+        "needing quick facts",
+        "recent developments",
+        "or data points for planning",
+        "current version numbers",
+        "recent announcements",
+        "quick comparisons",
+        "pre-planning data gathering"
+      ],
+      "capabilities": [
+        "parallel quick searches",
+        "URL validation",
+        "date stamping",
+        "gap identification."
+      ],
+      "invocation": {
+        "cli": "/mais-deepresearchmicro",
+        "tool": "Skill",
+        "args": "skill: \"mais-deepresearchmicro\""
+      }
+    },
+    {
+      "name": "mais-game-changing-features",
+      "category": "research",
+      "secondaryCategory": null,
+      "description": "Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis, guaranteed output format (4 game-changers, 6 mid-range, 10 gems), and strategic prioritization.",
+      "purpose": "Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis,...",
+      "useCases": [
+        "you need to identify 10x product opportunities with MAIS+ deep analysis",
+        "guaranteed output format (4 game-changers",
+        "6 mid-range",
+        "10 gems)",
+        "strategic prioritization"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-game-changing-features",
+        "tool": "Skill",
+        "args": "skill: \"mais-game-changing-features\""
+      }
+    },
+    {
+      "name": "mais-planning-tools",
+      "category": "research",
+      "secondaryCategory": null,
+      "description": "Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation. Use for planning automation.",
+      "purpose": "Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-planning-tools",
+        "tool": "Skill",
+        "args": "skill: \"mais-planning-tools\""
+      }
+    },
+    {
+      "name": "changelog",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Use when/Usar cuando you need to generate or update a changelog from git history with quality gates.",
+      "purpose": "Use when/Usar cuando you need to generate or update a changelog from git history with quality gates",
+      "useCases": [
+        "you need to generate or update a changelog from git history with quality gates"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/changelog",
+        "tool": "Skill",
+        "args": "skill: \"changelog\""
+      }
+    },
+    {
+      "name": "mais-code-analysis",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Code analysis tooling: dead code finder, memory leak detector, duplication finder. Use for code quality automation.",
+      "purpose": "Code analysis tooling: dead code finder, memory leak detector, duplication finder",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-code-analysis",
+        "tool": "Skill",
+        "args": "skill: \"mais-code-analysis\""
+      }
+    },
+    {
+      "name": "mais-context",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Context management skill for MAIS+ Framework. Orchestrates RESEARCH-04 C1/C2/C3 implementations for unified context management, memory compression, TF-IDF search, and context health monitoring. Use when managing memory files, compressing context, searching memory entries, or checking context health.",
+      "purpose": "Context management skill for MAIS+ Framework",
+      "useCases": [
+        "managing memory files",
+        "compressing context",
+        "searching memory entries",
+        "or checking context health"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-context",
+        "tool": "Skill",
+        "args": "skill: \"mais-context\""
+      }
+    },
+    {
+      "name": "mais-dashboard",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "MAIS+ Dashboard launcher with dynamic mode selection. Prompts user to choose between Web or TUI dashboard for real-time executor monitoring.",
+      "purpose": "MAIS+ Dashboard launcher with dynamic mode selection",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-dashboard",
+        "tool": "Skill",
+        "args": "skill: \"mais-dashboard\""
+      }
+    },
+    {
+      "name": "mais-dispatching-parallel-agents",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Parallel agent dispatch for MAIS+. Use when: 3+ independent tasks, parallel execution needed, multi-domain work. Features: load balancing, retry, result synthesis, metrics, conflict detection.",
+      "purpose": "Parallel agent dispatch for MAIS+",
+      "useCases": [
+        "3+ independent tasks",
+        "parallel execution needed",
+        "multi-domain work"
+      ],
+      "capabilities": [
+        "load balancing",
+        "retry",
+        "result synthesis",
+        "metrics",
+        "conflict detection."
+      ],
+      "invocation": {
+        "cli": "/mais-dispatching-parallel-agents",
+        "tool": "Skill",
+        "args": "skill: \"mais-dispatching-parallel-agents\""
+      }
+    },
+    {
+      "name": "mais-enhance",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Enhance a prompt using MAIS-PROMPTS framework. Analyzes prompt quality, detects mode (Linear vs ToT), and generates structured enhancement. Usage: invoke skill with prompt text. Outputs MAIS-PROMPTS formatted enhancement with Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths (ToT), Tests, Selection.",
+      "purpose": "Enhance a prompt using MAIS-PROMPTS framework",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-enhance",
+        "tool": "Skill",
+        "args": "skill: \"mais-enhance\""
+      }
+    },
+    {
+      "name": "mais-git-sync",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Git synchronization skill for safe commits and push. Use when committing code, pushing changes, or synchronizing with remote. Ensures team collaboration safety: fetches before push, detects remote changes, prevents overwriting teammates' work. Typical cases: commit with quality descriptions, safe push, conflict prevention. Capabilities include Conventional Commits with detailed body, remote change...",
+      "purpose": "Git synchronization skill for safe commits and push",
+      "useCases": [
+        "committing code",
+        "pushing changes",
+        "or synchronizing with remote",
+        "commit with quality descriptions",
+        "safe push",
+        "conflict prevention"
+      ],
+      "capabilities": [
+        "Conventional Commits with detailed body",
+        "remote change detection",
+        "auto-pull before push",
+        "team-safe workflow with MAIS+ quality."
+      ],
+      "invocation": {
+        "cli": "/mais-git-sync",
+        "tool": "Skill",
+        "args": "skill: \"mais-git-sync\""
+      }
+    },
+    {
+      "name": "mais-github-actions",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge. Typical cases: monitor CI/CD, manage issues, create PRs, automate GitHub operations.",
+      "purpose": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API",
+      "useCases": [
+        "monitor CI/CD",
+        "manage issues",
+        "create PRs",
+        "automate GitHub operations"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-github-actions",
+        "tool": "Skill",
+        "args": "skill: \"mais-github-actions\""
+      }
+    },
+    {
+      "name": "mais-learn",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Extract learnings from current session and write to MAIS+ memory system. Analyzes session JSONL with heuristics engine (ES/EN patterns), categorizes findings (knowledge/positive/negative), and writes to frameworkMemory (K-XXXXXX) and maisMemory (P/N-XXXXXX). Use when: session ending with significant work done, user asks to 'save to memory', after fixing bugs, after successful implementations, or w...",
+      "purpose": "Extract learnings from current session and write to MAIS+ memory system",
+      "useCases": [
+        "session ending with significant work done",
+        "user asks to 'save to memory'",
+        "after fixing bugs",
+        "after successful implementations",
+        "or when user says 'remember this'"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-learn",
+        "tool": "Skill",
+        "args": "skill: \"mais-learn\""
+      }
+    },
+    {
+      "name": "mais-quality-tools",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring. Use for QA automation.",
+      "purpose": "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-quality-tools",
+        "tool": "Skill",
+        "args": "skill: \"mais-quality-tools\""
+      }
+    },
+    {
+      "name": "mais-security-tools",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor. Use for security automation.",
+      "purpose": "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-security-tools",
+        "tool": "Skill",
+        "args": "skill: \"mais-security-tools\""
+      }
+    },
+    {
+      "name": "remote-sync",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Sincroniza el framework MAIS+ local con el servidor develop2. Triggers: \"/remote-sync\" o \"actualiza remoto\"",
+      "purpose": "Sincroniza el framework MAIS+ local con el servidor develop2",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/remote-sync",
+        "tool": "Skill",
+        "args": "skill: \"remote-sync\""
+      }
+    },
+    {
+      "name": "mais-astro",
+      "category": "other",
+      "secondaryCategory": "frontend",
+      "description": "Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid, view transitions, and UI framework integration. Use when building Astro sites, implementing selective hydration, working with content collections, configuring adapters, API endpoints, or optimizing performance. Typical cases: content sites, blogs, documentation, marketing pages. Use by invoking skill with...",
+      "purpose": "Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid, view transitions, and UI framework integration",
+      "useCases": [
+        "building Astro sites",
+        "implementing selective hydration",
+        "working with content collections",
+        "configuring adapters",
+        "API endpoints",
+        "or optimizing performance",
+        "content sites",
+        "blogs"
+      ],
+      "capabilities": [
+        "islands architecture",
+        "client directives",
+        "content collections",
+        "adapters",
+        "MAIS+ brand integration."
+      ],
+      "invocation": {
+        "cli": "/mais-astro",
+        "tool": "Skill",
+        "args": "skill: \"mais-astro\""
+      }
+    },
+    {
+      "name": "remote-monitor",
+      "category": "other",
+      "secondaryCategory": null,
+      "description": "Monitoriza el servidor develop2 en tiempo real. Triggers: \"/remote-monitor\", \"remote monitor\", \"monitor remoto\"",
+      "purpose": "Monitoriza el servidor develop2 en tiempo real",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/remote-monitor",
+        "tool": "Skill",
+        "args": "skill: \"remote-monitor\""
+      }
+    },
+    {
+      "name": "senior-frontend",
+      "category": "other",
+      "secondaryCategory": "frontend",
+      "description": "Use when/Usar cuando you need a production frontend review for a11y, performance, and component health.",
+      "purpose": "Use when/Usar cuando you need a production frontend review for a11y, performance, and component health",
+      "useCases": [
+        "you need a production frontend review for a11y",
+        "performance",
+        "component health"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/senior-frontend",
+        "tool": "Skill",
+        "args": "skill: \"senior-frontend\""
+      }
+    }
+  ]
+}

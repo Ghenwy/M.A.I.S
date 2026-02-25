@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "progress_executor.json",
+  "title": "MAIS+ Executor Progress Template v1.1",
+  "description": "Deterministic progress tracking for plan execution with hard completion rules",
+  "type": "object",
+  "required": ["executor_id", "plan_type", "plan_path", "started", "status", "hard_rules", "execution_state", "checkpoints", "reentries", "snapshots"],
+  "properties": {
+    "executor_id": {
+      "type": "string",
+      "pattern": "^EXEC-[a-z]+-[a-z0-9-]+-[0-9]{4}-[0-9]{14}$",
+      "description": "Unique executor session identifier"
+    },
+    "plan_type": {
+      "type": "string",
+      "enum": ["TRADITIONAL", "ATDD"],
+      "description": "Plan methodology type"
+    },
+    "plan_path": {
+      "type": "string",
+      "description": "Path to source implementation plan"
+    },
+    "started": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["INITIALIZING", "RUNNING", "PAUSED", "BLOCKED", "COMPLETED", "FAILED", "ABORTED"],
+      "default": "INITIALIZING"
+    },
+    "hard_rules": {
+      "type": "object",
+      "required": ["minimum_subphases", "completed_count", "minimum_met"],
+      "properties": {
+        "minimum_subphases": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Runtime-calculated minimum: max(ceil(total_subphases * 0.80), 5), capped at total_subphases"
+        },
+        "completed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "minimum_met": {
+          "type": "boolean",
+          "default": false,
+          "description": "True when completed_count >= minimum_subphases"
+        },
+        "loop_iterations": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Loop iteration counter for infinite loop detection"
+        },
+        "user_override": {
+          "type": "boolean",
+          "default": false,
+          "description": "Explicit user approval to bypass minimum"
+        }
+      }
+    },
+    "execution_state": {
+      "type": "object",
+      "required": ["current_phase", "current_subphase", "execution_order", "completed_subphases", "failed_subphases", "skipped_subphases"],
+      "properties": {
+        "current_phase": {
+          "type": "string",
+          "pattern": "^PHASE-[A-Z]+$",
+          "nullable": true
+        },
+        "current_subphase": {
+          "type": "string",
+          "pattern": "^SP-[A-Z]+-[0-9]{2}$",
+          "nullable": true
+        },
+        "resume_point": {
+          "type": "string",
+          "pattern": "^SP-[A-Z]+-[0-9]{2}$",
+          "nullable": true,
+          "description": "Subphase to resume from after reentry"
+        },
+        "execution_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+          },
+          "description": "Ordered list from dependency_graph.execution_order"
+        },
+        "completed_subphases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["subphase_id", "agent", "completed_at", "duration_seconds"],
+            "properties": {
+              "subphase_id": {
+                "type": "string",
+                "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+              },
+              "agent": { "type": "string" },
+              "completed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "duration_seconds": { "type": "integer" },
+              "evidence_count": { "type": "integer" },
+              "dod_verified": { "type": "boolean" }
+            }
+          }
+        },
+        "failed_subphases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["subphase_id", "reason", "failed_at"],
+            "properties": {
+              "subphase_id": {
+                "type": "string",
+                "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+              },
+              "reason": { "type": "string" },
+              "failed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "retry_count": { "type": "integer", "default": 0 },
+              "last_error": { "type": "string" }
+            }
+          }
+        },
+        "skipped_subphases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["subphase_id", "reason", "approved_by"],
+            "properties": {
+              "subphase_id": {
+                "type": "string",
+                "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+              },
+              "reason": { "type": "string" },
+              "approved_by": { "type": "string", "description": "User who approved skip" },
+              "skipped_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "blocked_subphases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["subphase_id", "reason", "blocked_at"],
+            "properties": {
+              "subphase_id": {
+                "type": "string",
+                "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+              },
+              "reason": { "type": "string" },
+              "blocked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "resolution_options": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "object",
+      "required": ["passed", "failed", "pending"],
+      "properties": {
+        "passed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "checkpoint_id": { "type": "string" },
+              "passed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "failed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "checkpoint_id": { "type": "string" },
+              "reason": { "type": "string" },
+              "failed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "checkpoint_id": { "type": "string" },
+              "after_subphases": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "atdd_tracking": {
+      "type": "object",
+      "description": "ATDD-specific progress tracking",
+      "properties": {
+        "tests_red": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^AT-(CORE|NICE|STRETCH)-[0-9]{3}$"
+          }
+        },
+        "tests_green": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^AT-(CORE|NICE|STRETCH)-[0-9]{3}$"
+          }
+        },
+        "tests_blocked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "test_id": {
+                "type": "string",
+                "pattern": "^AT-(CORE|NICE|STRETCH)-[0-9]{3}$"
+              },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "acceptance_validated": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^AC-(CORE|NICE|STRETCH)-[0-9]{3}$"
+          }
+        },
+        "acceptance_pending": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^AC-(CORE|NICE|STRETCH)-[0-9]{3}$"
+          }
+        },
+        "red_to_green_transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "test_id": {
+                "type": "string",
+                "pattern": "^AT-(CORE|NICE|STRETCH)-[0-9]{3}$"
+              },
+              "transitioned_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "transitioned_by": { "type": "string" },
+              "subphase_id": {
+                "type": "string",
+                "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "reentries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["reentry_id", "resumed_from", "resumed_at", "previous_status", "user_action"],
+        "properties": {
+          "reentry_id": {
+            "type": "string",
+            "pattern": "^RE-[0-9]{14}$"
+          },
+          "resumed_from": {
+            "type": "string",
+            "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+          },
+          "resumed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previous_status": {
+            "type": "string",
+            "enum": ["INITIALIZING", "RUNNING", "PAUSED", "BLOCKED"]
+          },
+          "user_action": {
+            "type": "string",
+            "enum": ["resume", "retry", "skip", "restart"]
+          }
+        }
+      }
+    },
+    "snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["subphase_id", "timestamp", "snapshot_path"],
+        "properties": {
+          "subphase_id": {
+            "type": "string",
+            "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshot_path": { "type": "string" }
+        }
+      }
+    },
+    "plan_writes": {
+      "type": "array",
+      "description": "Audit trail of all writes to implementation_plan*.json (E9)",
+      "items": {
+        "type": "object",
+        "required": ["timestamp", "subphase_id", "fields_updated", "file"],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subphase_id": {
+            "type": "string",
+            "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+          },
+          "fields_updated": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "file": { "type": "string" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "total_execution_time_seconds": { "type": "integer" },
+        "average_subphase_time_seconds": { "type": "number" },
+        "agent_usage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "subphases_completed": { "type": "integer" },
+              "total_time_seconds": { "type": "integer" },
+              "failures": { "type": "integer" }
+            }
+          }
+        },
+        "retry_count": { "type": "integer", "default": 0 },
+        "skip_count": { "type": "integer", "default": 0 }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subphase_id": {
+            "type": "string",
+            "pattern": "^SP-[A-Z]+-[0-9]{2}$"
+          },
+          "resolved": { "type": "boolean", "default": false },
+          "resolution": { "type": "string" }
+        }
+      }
+    }
+  }
+}

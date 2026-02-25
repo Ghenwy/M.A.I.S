@@ -1,437 +1,383 @@
 ---
 name: mais-dispatching-parallel-agents
-description: Use when/Usar cuando you need to split independent failures and consolidate parallel findings.
+description: "Parallel agent dispatch for MAIS+. Use when: 3+ independent tasks, parallel execution needed, multi-domain work. Features: load balancing, retry, result synthesis, metrics, conflict detection."
 ---
-# Despacho de agentes en paralelo v2.1
+# Parallel Dispatch v3.0 - MAIS+ Edition
 
-Investigacion paralela de fallos independientes. Un agente por dominio, velocidad N->1.
+Orquestacion paralela de agentes con smart load balancing, retry automatico, sintesis de resultados y metricas.
 
-**Principio Core:** 1 agente × dominio independiente. Los agentes trabajan simultaneamente sin interferencia.
-
-**Casos de Uso:** 3+ test failures con causas distintas, multiples microservicios caidos, fallos frontend/backend/database simultaneos no relacionados, code review en paralelo de modulos independientes.
-
-## Triggers
-- simultaneo
-- parallel agents
-- dispatch parallel
-- multiples fallos
-- independent failures
+**Principio**: 1 agente x dominio independiente. Velocidad N->1.
 
 ## IA-First Contract
-Inputs
-- Lista de fallos con identificador y log
-- Criterio de independencia (por dominio, archivo, servicio)
-- Objetivo de cierre (fix, RCA, mitigacion)
 
-Constraints
-- Un agente por dominio independiente
-- No duplicar trabajo entre agentes
-- Consolidacion obligatoria con conflictos resueltos
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | tasks[], scope, constraints, priority(P0-P3) |
+| **Outputs** | dispatch-plan.json, consolidation-report.md, metrics.json |
+| **Triggers** | parallel, dispatch, simultaneo, 3+ agentes |
+| **Constraints** | MIN 3, MAX 7 agents; no file overlap; no shared state |
 
-Decisions
-- Si dependencias cruzadas, fusionar en un solo agente
-- Si confianza baja, pedir confirmacion antes de dispatch
+**Quality Gates**: confidence >= 0.7 | 0 unresolved conflicts | 100% task coverage
 
-## Workflow (F1-F4)
-F1 Clasificar fallos y elegir patron de split
-F2 Generar briefs por agente con alcance y limites
-F3 Ejecutar en paralelo y recolectar resultados
-F4 Consolidar, resolver conflictos, cerrar decision
-
-## Outputs
-- `dispatch-plan.json`
-- `agent-briefs/*.md`
-- `consolidation-report.md`
-
-## Quality Gates
-- 0 conflictos sin resolver
-- Cobertura 100% de fallos listados
-- Confianza >= 0.7 en conclusiones
-
-## Error Codes
-- `DISPATCH-CONFLICT-UNRESOLVED`: Conflictos sin resolver
-- `DISPATCH-OVERLAP`: Agentes con scope duplicado
-- `DISPATCH-LOW-CONFIDENCE`: Confianza global < 0.7
+**Error Codes**:
+- `DISPATCH-CONFLICT`: Scope overlap detected
+- `DISPATCH-LOW-CONFIDENCE`: Score < 70, use sequential
+- `DISPATCH-QUEUE-FULL`: Backpressure active, wait
 
 ---
 
 ## QUICK START
 
 ```bash
-/parallel --pattern=testByFile --scope="src/"
-/parallel --failures="test1.ts,test2.ts,test3.ts" --mode=independent
-/parallel --mode=auto --confident-only
+/mais-dispatching-parallel-agents --pattern=testByFile --scope="src/"
+/mais-dispatching-parallel-agents --tasks="auth,payment,ui" --mode=parallel
+/mais-dispatching-parallel-agents --auto --confident-only
 ```
 
 ---
 
-## PATRON LIBRARY
+## CORE ENGINE
 
-Biblioteca de patrones reutilizables para dividir trabajo en agentes paralelos.
-
-### Patrones Pre-Built
-
-| Patron | Confianza | Caso |
-|--------|----------|------|
-| **testByFile** | Alta | Tests agrupados por archivo |
-| **testByDomain** | Media | Tests por dominio funcional (auth, data, ui) |
-| **codeByModule** | Alta | Errores por modulo de código |
-| **apiByEndpoint** | Alta | Errores por endpoint de API |
-| **microservices** | Muy Alta | Errores por microservicio |
-| **frontendRoutes** | Media | Errores por ruta de frontend |
-| **backendLayers** | Media | Errores por capa (controller, service, repository) |
-| **dataByTable** | Alta | Errores por tabla de datos |
-| **independentFeatures** | Media | Errores por feature funcional |
-| **customSplit** | Variable | Split personalizado |
-
-### Implementacion Base
+### Confidence Scoring
 
 ```javascript
-const PARALLEL_PATTERNS = {
-  testByFile: { split: f=>groupBy(f,'file'), agent: f=>`Fix ${f} tests`, conf: 'high' },
-  testByDomain: { split: f=>groupByDomain(f,['auth','data','ui']), agent: d=>`Fix ${d} failures`, conf: 'med' },
-  codeByModule: { split: i=>groupBy(i,'module'), agent: m=>`Fix ${m} issues`, conf: 'high' },
-  apiByEndpoint: { split: e=>groupBy(e,'endpoint'), agent: ep=>`Fix ${ep} errors`, conf: 'high' },
-  microservices: { split: e=>groupBy(e,'service'), agent: s=>`Fix ${s} errors`, conf: 'v-high' },
-  frontendRoutes: { split: e=>groupBy(e,'route'), agent: r=>`Fix /${r} errors`, conf: 'med' },
-  backendLayers: { split: e=>groupBy(e,'layer'), agent: l=>`Fix ${l} layer`, conf: 'med' },
-  dataByTable: { split: e=>groupBy(e,'table'), agent: t=>`Fix ${t} data issues`, conf: 'high' },
-  independentFeatures: { split: e=>groupBy(e,'feature'), agent: f=>`Fix ${f} feature`, conf: 'med' },
-  customSplit: { split: (e,fn)=>fn(e), agent: g=>`Fix ${g} issues`, conf: 'var' }
-};
-```
-
----
-
-## CONFIDENCE SCORING
-
-Sistema de puntuacion para estimar si el paralelismo sera beneficioso.
-
-### Algoritmo de Calculo
-
-```javascript
-function calcConfidence(failures, ctx) {
-  let s = 50;
-  if (failures.length >= 3) s += 15;
-  if (diffFiles(failures).length >= failures.length) s += 20;
-  if (diffModules(failures).length >= 2) s += 15;
-  if (noSharedState(failures)) s += 15;
-  if (diffStackTraces(failures)) s += 10;
-  if (hasSharedDeps(failures)) s -= 20;
-  if (hasGlobalState(failures)) s -= 25;
-  if (relatedErrors(failures)) s -= 15;
-  if (overlappingChanges(failures)) s -= 10;
-  return Math.max(0, Math.min(100, s));
+function calcConfidence(tasks) {
+  let score = 50;
+  if (tasks.length >= 3) score += 15;
+  if (uniqueFiles(tasks).length >= tasks.length) score += 20;
+  if (noSharedState(tasks)) score += 15;
+  if (uniqueModules(tasks).length >= 2) score += 15;
+  if (diffStackTraces(tasks)) score += 10;
+  if (hasSharedDeps(tasks)) score -= 20;
+  if (hasGlobalState(tasks)) score -= 25;
+  return clamp(score, 0, 100);
 }
 
-const LEVELS = {
-  'very-high': { min: 85, action: 'auto-dispatch' },
-  'high': { min: 70, action: 'suggest' },
-  'medium': { min: 50, action: 'ask-user' },
-  'low': { min: 0, action: 'sequential' }
+const TIERS = {
+  'auto': { min: 85, action: 'auto-dispatch' },
+  'suggest': { min: 70, action: 'confirm-then-dispatch' },
+  'ask': { min: 50, action: 'user-decides' },
+  'sequential': { min: 0, action: 'no-parallel' }
 };
 ```
 
-### Output de Ejemplo
+### Execution Strategy Recommender (NEW)
 
+```javascript
+function explainStrategy(tasks) {
+  const score = calcConfidence(tasks);
+  const conflicts = detectConflicts(tasks.map(t => ({ agent: t.agent, files: t.files || [] })));
+  const tier = Object.entries(TIERS).find(([_, v]) => score >= v.min)?.[0] || 'sequential';
+
+  const reasons = [];
+  if (conflicts.length > 0) reasons.push(`${conflicts.length} file overlap(s) detected`);
+  if (hasSharedDeps(tasks)) reasons.push('shared dependencies found');
+  if (hasGlobalState(tasks)) reasons.push('global state mutation risk');
+  if (tasks.length < 3) reasons.push('only ${tasks.length} tasks (min 3 for parallel)');
+
+  const parallelTime = Math.ceil(tasks.reduce((s, t) => s + (t.estimatedTime || 5), 0) / Math.min(tasks.length, 7));
+  const sequentialTime = tasks.reduce((s, t) => s + (t.estimatedTime || 5), 0);
+
+  return {
+    strategy: tier === 'sequential' ? 'sequential' : 'parallel',
+    tier,
+    confidence: score,
+    reason: reasons.length ? reasons.join('; ') : 'no conflicts, independent tasks',
+    timeEstimate: { parallel: `${parallelTime}min`, sequential: `${sequentialTime}min`, speedup: `${(sequentialTime / parallelTime).toFixed(1)}x` },
+    recommendation: tier === 'auto' ? 'proceed with parallel dispatch' : tier === 'suggest' ? 'confirm then dispatch' : 'use sequential execution'
+  };
+}
 ```
-Confidence: 78/100 (HIGH)
-Signals (+): 5+ failures/different files (+35), no shared state (+15)
-Risks (-): shared deps: lodash,axios (-20)
-Recommendation: Suggest parallel dispatch | Expected speedup: 3.2x
+
+**Output Example**:
+```json
+{
+  "strategy": "parallel",
+  "tier": "suggest",
+  "confidence": 75,
+  "reason": "no conflicts, independent tasks",
+  "timeEstimate": { "parallel": "4min", "sequential": "12min", "speedup": "3.0x" },
+  "recommendation": "confirm then dispatch"
+}
 ```
 
----
-
-## CONFLICT DETECTION
-
-Escaneo pre-despacho para detectar conflictos: File Overlap (HIGH), Dep Overlap (MEDIUM), State Overlap (HIGH).
-
-### Scanner
+### Conflict Detection
 
 ```javascript
 function detectConflicts(dispatches) {
-  const conflicts=[], files=new Map();
-  dispatches.forEach(d=>d.files?.forEach(f=>{
-    if(files.has(f))conflicts.push({type:'file-overlap',file:f,agents:[files.get(f),d.agent],severity:'high'});
-    files.set(f,d.agent);
+  const conflicts = [], fileMap = new Map();
+  dispatches.forEach(d => d.files?.forEach(f => {
+    if (fileMap.has(f)) conflicts.push({ type: 'file-overlap', file: f, agents: [fileMap.get(f), d.agent], severity: 'high' });
+    fileMap.set(f, d.agent);
   }));
-  const deps=extractDeps(dispatches), shared=findShared(deps);
-  shared.forEach(dep=>conflicts.push({type:'dep-overlap',dep,agents:deps.filter(d=>d.includes(dep)).map(d=>d.agent),severity:'med'}));
   return conflicts;
 }
 ```
 
-### Output de Ejemplo
+### Smart Load Balancer (NEW)
 
-```
-⚠️ 2 conflicts:
-1. [HIGH] File overlap: src/utils/helpers.ts | Agents: Fix auth tests, Fix data tests
-2. [MEDIUM] Dep overlap: @mais/dashboard | Agents: Fix UI tests, Fix layout tests
-Recommendation: Merge into 3 total dispatches
+```javascript
+function selectAgent(tasks, agentPool = LEGION_POOL) {
+  const loads = getAgentLoads(); // From metrics
+  const scores = agentPool.map(a => ({
+    agent: a,
+    score: (1 - loads[a] / 100) * 0.4 + skillMatch(tasks, a) * 0.4 + historySuccess(a) * 0.2
+  }));
+  return scores.sort((a, b) => b.score - a.score)[0].agent;
+}
+
+const LEGION_POOL = ['mais_z_legion1', 'mais_z_legion2', 'mais_z_legion3', 'mais_z_legion4',
+                     'mais_z_legion5', 'mais_z_legion6', 'mais_z_legion7', 'mais_z_legion8',
+                     'mais_z_legion9', 'mais_z_legion10'];
 ```
 
 ---
 
-## CONSOLIDATION ENGINE
+## PATTERN LIBRARY
 
-Motor automatico para consolidar resultados: Parse → Detect → Categorize → Resolve → Report.
-
-### Algoritmo de Merge
+| Pattern | Confidence | Split By | Use Case |
+|---------|------------|----------|----------|
+| testByFile | HIGH | file | Test failures by file |
+| testByDomain | MED | domain | Auth/data/ui tests |
+| codeByModule | HIGH | module | Code errors by module |
+| apiByEndpoint | HIGH | endpoint | API errors by route |
+| microservices | V-HIGH | service | Multi-service errors |
+| frontendRoutes | MED | route | UI errors by page |
+| backendLayers | MED | layer | Controller/service/repo |
+| dataByTable | HIGH | table | DB errors by table |
+| legion | V-HIGH | arbitrary | Generic parallel |
 
 ```javascript
-async function consolidate(results) {
-  const summaries=results.map(r=>parseSummary(r.output));
-  const conflicts=detectMergeConflicts(summaries);
-  if(!conflicts.length)return autoMerge(summaries);
-  const categorized=conflicts.map(c=>({...c,complexity:catConflict(c),autoResolvable:canResolve(c)}));
-  const autoRes=categorized.filter(c=>c.autoResolvable), manual=categorized.filter(c=>!c.autoResolvable);
-  return {autoMerges:autoRes.length,manualResolutions:manual.length,plan:genMergePlan(summaries,autoRes,manual),eta:calcTime(categorized)};
+const PATTERNS = {
+  testByFile: { split: t => groupBy(t, 'file'), agent: f => `Fix ${f}` },
+  testByDomain: { split: t => groupBy(t, 'domain'), agent: d => `Fix ${d}` },
+  microservices: { split: t => groupBy(t, 'service'), agent: s => `Fix ${s}` },
+  legion: { split: t => chunk(t, Math.ceil(t.length / 5)), agent: c => `Legion batch ${c}` }
+};
+```
+
+---
+
+## ORCHESTRATION SUITE
+
+### Task Queue Manager (NEW)
+
+```javascript
+const QUEUE = { P0: [], P1: [], P2: [], P3: [] };
+const LIMITS = { maxConcurrent: 7, backpressureThreshold: 20 };
+
+function enqueue(task) {
+  QUEUE[task.priority].push({ ...task, ts: Date.now(), status: 'pending' });
+  if (queueLength() > LIMITS.backpressureThreshold) applyBackpressure();
+}
+
+function dequeue() {
+  for (const p of ['P0', 'P1', 'P2', 'P3']) {
+    if (QUEUE[p].length) return QUEUE[p].shift();
+  }
+  return null;
+}
+
+function queueLength() { return Object.values(QUEUE).flat().length; }
+```
+
+### Retry Manager (NEW)
+
+```javascript
+const RETRY_CONFIG = { maxRetries: 3, baseDelay: 1000, maxDelay: 10000, backoff: 'exponential' };
+
+async function withRetry(fn, task) {
+  for (let attempt = 1; attempt <= RETRY_CONFIG.maxRetries; attempt++) {
+    try { return await fn(task); }
+    catch (e) {
+      if (attempt === RETRY_CONFIG.maxRetries) throw e;
+      const delay = Math.min(RETRY_CONFIG.baseDelay * Math.pow(2, attempt - 1), RETRY_CONFIG.maxDelay);
+      await sleep(delay);
+      recordRetry(task, attempt);
+    }
+  }
 }
 ```
 
-### Merge Strategy Matrix
+### Evidence Validator (NEW)
 
-| Complejidad | Auto-Merge | Estrategia |
-|-------------|------------|------------|
-| None | ✅ Si | Direct merge |
-| Simple | ✅ Si | Merge adyacente |
-| Medium | ⚠️ Tal | Git merge-file |
-| Complex | ❌ No | Human review |
+```javascript
+const EVIDENCE_SCHEMA = {
+  required: ['legion-report.yaml', 'evidence.json'],
+  fields: { status: /^(ok|warn|fail)$/, files: Array, commands: Array, duration: Number }
+};
 
-### Output de Ejemplo
-
-```
-✓ 2 auto-merged (adjacent lines)
-⚠️ 1 conflict: src/agents/executor.ts:42-52 | Strategy: Human review
-Merge plan: .claude/parallel/merge-plan-123.md | ETA: 8 min
+function validateEvidence(report) {
+  const missing = EVIDENCE_SCHEMA.required.filter(f => !report[f]);
+  const invalid = Object.entries(EVIDENCE_SCHEMA.fields)
+    .filter(([k, v]) => report[k] && !v.test?.(report[k]) && !(v === Array && Array.isArray(report[k])));
+  return { valid: !missing.length && !invalid.length, missing, invalid };
+}
 ```
 
 ---
 
-## AUTO-DETECT & DISPATCH
+## RESULT SYNTHESIS
 
-Framework detecta independencia automaticamente y despacha agentes sin intervencion.
+### Consolidation Engine
 
-### Sistema por Niveles
+```javascript
+async function consolidate(results) {
+  const summaries = results.map(r => parseSummary(r.output));
+  const conflicts = detectMergeConflicts(summaries);
+  if (!conflicts.length) return autoMerge(summaries);
 
-**Tier 1 (High confidence >85%):**
-- Auto-dispatch con log notification
-- Sin intervencion humana
+  const categorized = conflicts.map(c => ({
+    ...c,
+    complexity: categorizeConflict(c),
+    autoResolvable: canAutoResolve(c)
+  }));
 
-**Tier 2 (Medium confidence 50-85%):**
-- Human confirmation required
-- Framework sugiere split con evidencia
+  return {
+    autoMerged: categorized.filter(c => c.autoResolvable).length,
+    manualNeeded: categorized.filter(c => !c.autoResolvable).length,
+    plan: generateMergePlan(summaries, categorized),
+    eta: calculateMergeTime(categorized)
+  };
+}
 
-**Tier 3 (Low confidence <50%):**
-- Manual mode
-- No auto-dispatch
+const MERGE_STRATEGY = {
+  none: 'direct', simple: 'adjacent', medium: 'git-merge', complex: 'human'
+};
+```
 
-### Flujo Completo
+### Output Format
 
-1. **Deteccion**: Escaneo de fallos, parse de stack traces, agrupacion
-2. **Analisis**: Confidence score, deteccion de conflictos, estimacion
-3. **Confirmacion**: Muestra plan, usuario confirma (Y/n)
-4. **Ejecucion Paralela**: Despacha N agentes simultaneos
-5. **Consolidacion**: Recopila resultados, aplica merge strategy
-6. **Validacion**: QA gate, crea history entry
+```
+=== CONSOLIDATION REPORT ===
+Tasks: 5 | Parallel: 3.2x speedup | Time: 4:12 vs 13:30
+Auto-merged: 4 | Manual: 1
+Conflicts: 1 (src/utils.ts:42-52)
+Recommendation: Review conflict, then commit
+Evidence: .claude/parallel/evidence-2026-02-16.json
+```
 
 ---
 
-## PARALLEL DISPATCH DSL
+## METRICS SUITE
 
-Sintaxis YAML declarativa para workflows paralelos reutilizables.
+### Task Counter
 
-### Sintaxis Base
+```javascript
+const METRICS = { dispatched: 0, completed: 0, failed: 0, retried: 0 };
+
+function recordMetric(type) { METRICS[type]++; persistMetrics(); }
+function getSuccessRate() { return METRICS.completed / (METRICS.dispatched || 1); }
+```
+
+### Skill Usage Tracker
+
+```javascript
+const SKILL_USAGE = {};
+
+function recordSkillUse(skill, agent, success) {
+  const key = `${skill}:${agent}`;
+  SKILL_USAGE[key] = (SKILL_USAGE[key] || { uses: 0, success: 0 });
+  SKILL_USAGE[key].uses++;
+  if (success) SKILL_USAGE[key].success++;
+}
+
+function getTopSkills(n = 5) {
+  return Object.entries(SKILL_USAGE).sort((a, b) => b[1].uses - a[1].uses).slice(0, n);
+}
+```
+
+### Parallelism Calculator
+
+```javascript
+function calcParallelism(dispatch) {
+  const theoretical = dispatch.agents.length;
+  const actual = dispatch.agents.filter(a => a.overlapMs < 100).length;
+  const efficiency = actual / theoretical;
+  return { theoretical, actual, efficiency, wastedSlots: theoretical - actual };
+}
+```
+
+### Success Rate Calculator
+
+```javascript
+function calcSuccessRate(agent, range = '7d') {
+  const history = getHistory(agent, range);
+  return {
+    total: history.length,
+    success: history.filter(h => h.result === 'success').length,
+    rate: history.filter(h => h.result === 'success').length / history.length,
+    avgDuration: avg(history.map(h => h.duration))
+  };
+}
+```
+
+---
+
+## DSL (YAML)
 
 ```yaml
-name: Multi-test fix
-pattern: test-by-file
+name: Parallel workflow
+pattern: testByFile
 dispatches:
-  - agent: fix-auth-tests
+  - agent: mais_z_legion1
     scope: src/auth/**/*.test.ts
-    output: summary+patch
-consolidation:
-  strategy: auto-merge
-  on-conflict: ask-user
-```
-
-### Pre-Built Patterns
-
-```bash
-parallel:test-failures    # Divide tests by file
-parallel:code-domains      # Divide by module
-parallel:api-endpoints     # Divide by endpoint
-```
-
-### YAML DSL Custom
-
-```yaml
-name: Custom parallel workflow
-pattern: customSplit
-dispatches:
-  - agent: maisFrontend
-    scope: src/frontend/**/*.test.ts
-    filters:
-      - exclude: "node_modules"
-      - include: "*.test.ts"
-  - agent: maisBackend
-    scope: src/backend/**/*.test.ts
-    constraints:
-      max-files: 10
-      max-tokens: 50000
-consolidation:
-  strategy: suggest-then-confirm
-  on-conflict: human-review
-dashboard:
-  enabled: true
-  refresh-interval: 5s
+  - agent: mais_z_legion2
+    scope: src/payment/**/*.test.ts
+queue: { maxConcurrent: 5, backpressure: 20 }
+retry: { maxRetries: 3, backoff: exponential }
+consolidation: { strategy: auto-merge, onConflict: human-review }
+metrics: { enabled: true, historyDays: 30 }
 ```
 
 ---
 
-## DASHBOARD + HISTORY
-
-TUI para monitorizar agentes en tiempo real + historial.
-
-### TUI Dashboard
-
-```
-┌─────────────────────────────────────────────────────────┐
-│  PARALLEL DISPATCH DASHBOARD      [Active: 3 agents]   │
-│  ┌───────────┐ ┌───────────┐ ┌───────────┐            │
-│  │Agent1 70% │ │Agent2 85% │ │Agent3 35% │  [R]efresh │
-│  │test-auth │ │test-data │ │test-ui   │            │
-│  └───────────┘ └───────────┘ └───────────┘            │
-│  Progress:63% | Time:2:34 | Tokens:45K/100K          │
-└─────────────────────────────────────────────────────────┘
-```
-
-### State Structure
+## DASHBOARD STATE
 
 ```javascript
-const DASH_STATE = {
-  agents: [
-    { id: 1, name: 'test-auth.ts', progress: 70, status: 'running', eta: '45s' }
-  ],
-  overall: { progress: 63, elapsed: '2:34', eta: '1:15', tokens: { total: 45000, budget: 100000 } }
+const DASHBOARD = {
+  agents: [{ id: 1, name: 'legion1', progress: 70, status: 'running', eta: '45s' }],
+  queue: { pending: 3, active: 5, completed: 12 },
+  metrics: { successRate: 0.92, avgParallelism: 4.2, totalTokens: 45000 },
+  overall: { progress: 63, elapsed: '2:34', eta: '1:15' }
 };
 ```
 
-### History Entry
-
-```javascript
-const HISTORY_ENTRY = {
-  id: 'dispatch-001',
-  ts: '2024-01-15T10:30:00Z',
-  pattern: 'test-by-file',
-  agents: 3,
-  failures: 7,
-  conf: 78,
-  result: 'success',
-  dur: '4:12',
-  cost: 45000
-};
-```
-
-### Comandos de History
-
-```bash
-/parallel --history
-/parallel --history --pattern=test-by-file
-/parallel --history --insights
-```
+Commands: `--dashboard` | `--history` | `--metrics` | `--status`
 
 ---
 
-## EJEMPLO COMPLETO DE DISPATCH
+## MAIS+ AGENT MAPPING
 
-```bash
-$ /parallel --pattern=testByFile --scope="src/"
-
-[PARALLEL DISPATCH PLAN]
-===========================================
-Confidence: 82/100 (VERY-HIGH)
-Pattern: test-by-file
-Agents: 4 dispatches
-
-[1] maisFrontend → Fix auth UI tests
-    Scope: src/frontend/auth/**/*.test.ts
-    Failures: 4 tests
-    Estimated: 60s
-
-[2] maisBackend → Fix payment service tests
-    Scope: src/backend/payment/**/*.test.ts
-    Failures: 3 tests
-    Estimated: 45s
-
-Conflicts: 0 detected
-Token budget: ~55K total
-Expected speedup: 3.8x
-Parallel ETA: 3:45 | Sequential ETA: 14:15
-```
-
----
-
-## AGENTS MAIS+ POR DOMINIO
-
-| Dominio | Agente MAIS+ |
-|---------|--------------|
-| Frontend | `maisFrontend` |
-| Backend | `maisBackend` |
-| Database | `maisDBAndMigrations` |
-| API Contracts | `maisAPIContractGuardian` |
-| Performance | `maisPerformanceEngineer` |
-| Security | `maisseecRedTeamLite` |
-| QA | `maisQA` |
-
-```bash
-/parallel --pattern=testByFile --agents=maisFrontend,maisBackend,maisQA
-```
+| Domain | Primary Agent | Legion Fallback |
+|--------|---------------|-----------------|
+| Frontend | mais_frontend_ui_platform | mais_z_legion1-3 |
+| Backend | mais_back_api_platform | mais_z_legion4-6 |
+| Database | mais_back_api_platform | mais_z_legion7 |
+| Security | mais_security_specialist | mais_z_legion8 |
+| QA | mais_quality_assurance | mais_z_legion9-10 |
 
 ---
 
 ## QUICK REFERENCE
 
-### Feature Status
+| Feature | Command | Status |
+|---------|---------|--------|
+| Pattern dispatch | `--pattern=<name>` | READY |
+| Strategy recommender | `--explain` | READY |
+| Load balancing | auto | READY |
+| Retry | auto (3x) | READY |
+| Evidence validation | auto | READY |
+| Metrics | `--metrics` | READY |
+| History | `--history` | READY |
+| Queue | auto | READY |
 
-| Feature | Status | Command |
-|---------|--------|---------|
-| Pattern Library | ✅ Ready | `--pattern=<name>` |
-| One-Command | ✅ Ready | `/parallel` |
-| Confidence Scoring | ✅ Ready | `--confident-only` |
-| Conflict Detection | ✅ Ready | Built-in |
-| Consolidation Engine | ✅ Ready | Auto-merge |
-| TUI Dashboard | ✅ Ready | `--dashboard` |
-| Dispatch History | ✅ Ready | `--history` |
-| Auto-Detect | 🚧 Planned | v3.0 |
-| DSL | ✅ Ready | YAML config |
+**Pre-Dispatch**: confidence >= 70 | no conflicts | queue < 20
 
-### Pre-Dispatch Checklist
-
-- [ ] Independence confirmed - Revisar confidence score
-- [ ] Conflicts scanned - Ejecutar deteccion de conflictos
-- [ ] Token budget OK - Usar `--dry-run` para preview
-- [ ] Consolidation strategy defined - Elegir auto-merge vs manual
-
-### Post-Dispatch Checklist
-
-- [ ] Summaries reviewed - Validar output de cada agente
-- [ ] Conflicts resolved - Ejecutar plan de merge
-- [ ] Tests passed - Ejecutar QA gate
-- [ ] History entry created - Loggear lecciones aprendidas
+**Post-Dispatch**: all evidence valid | 0 unresolved | metrics logged
 
 ---
 
-*Dispatching Parallel Agents v2.1 - Production-Ready Parallelism*
+*Parallel Dispatch v3.1 - MAIS+ Edition*
 
-**Version:** 2.1 | **Status:** Production Ready | **Last Updated:** 2026-02-04
-
-## Examples
-**Example 1**
-- Input: Three independent test failures.
-- Output: Parallel briefs and consolidated report.
-
-**Example 2**
-- Input: Frontend and backend issues in one run.
-- Output: Separate agent outputs and merged conclusion.
+**Version**: 3.1 | **Status**: Production | **Updated**: 2026-02-16

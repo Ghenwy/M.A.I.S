@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M5 - Finance P&L | TechCorp S.L.</title>
+    <style>
+        :root {
+            --color-primary: #1E90FF; --color-primary-hover: #1677CC;
+            --color-success: #32CD32; --color-warning: #F59E0B; --color-danger: #EF4444;
+            --color-bg: #F7FBFF; --color-card: #FFFFFF; --color-text: #333333;
+            --color-text-muted: #6B7280; --color-border: #E5E7EB;
+            --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-green: #32CD32;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--color-bg); color: var(--color-text); }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mais-navy); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--mais-navy); color: white; padding: var(--space-lg); }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2xl); color: var(--mais-cyan); }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: block; padding: var(--space-sm) var(--space-md); color: rgba(255,255,255,0.7); text-decoration: none; border-radius: var(--radius-md); }
+        .sidebar-nav a:hover, .sidebar-nav a:focus { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a[aria-current="page"] { background: var(--mais-blue); color: white; }
+        .main { padding: var(--space-xl); overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .header-title h1 { font-size: 1.75rem; color: var(--mais-navy); }
+        .btn { display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; }
+        .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-secondary { background: white; color: var(--color-text); border: 1px solid var(--color-border); }
+        .card { background: var(--color-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); margin-bottom: var(--space-lg); }
+        .card-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-border); font-weight: 600; }
+        .card-body { padding: var(--space-lg); }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted); }
+        .kpi-value { font-size: 1.75rem; font-weight: 700; color: var(--mais-navy); margin: var(--space-xs) 0; }
+        .kpi-change { font-size: 0.75rem; }
+        .kpi-change.positive { color: var(--color-success); }
+        .kpi-change.negative { color: var(--color-danger); }
+        .badge { font-size: 0.625rem; padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 600; }
+        .badge-success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .filters { display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap; }
+        .filter-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+        .label { font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted); }
+        .select { padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+
+        /* P&L Breakdown - Signature Component */
+        .pl-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+        .breakdown-section { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-lg); }
+        .breakdown-title { font-weight: 600; margin-bottom: var(--space-md); color: var(--mais-navy); display: flex; justify-content: space-between; align-items: center; }
+        .breakdown-total { font-size: 1.25rem; }
+        .breakdown-item { display: flex; justify-content: space-between; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
+        .breakdown-item:last-child { border-bottom: none; }
+        .breakdown-item .label { font-weight: 500; color: var(--color-text); }
+        .breakdown-item .value { font-weight: 600; }
+        .value-positive { color: var(--color-success); }
+        .value-negative { color: var(--color-danger); }
+
+        /* Revenue/Expense Chart */
+        .revenue-expense-chart { display: flex; gap: var(--space-md); height: 200px; }
+        .chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); }
+        .chart-bars { display: flex; gap: 4px; align-items: flex-end; height: 160px; }
+        .chart-bar { width: 30px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+        .chart-bar.revenue { background: var(--mais-green); }
+        .chart-bar.expense { background: var(--color-danger); opacity: 0.7; }
+        .chart-label { font-size: 0.75rem; color: var(--color-text-muted); }
+
+        .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .table th, .table td { padding: var(--space-md); text-align: left; border-bottom: 1px solid var(--color-border); }
+        .table th { background: var(--color-bg); font-weight: 600; color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; }
+        .table .total-row { font-weight: 700; background: var(--color-bg); }
+        .currency { text-align: right; font-variant-numeric: tabular-nums; }
+
+        @media (max-width: 1024px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } .pl-breakdown { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-logo">TechCorp</div>
+            <nav><ul class="sidebar-nav">
+                <li><a href="#">Dashboard Ejecutivo</a></li>
+                <li><a href="#">Analitica</a></li>
+                <li><a href="#">Ventas</a></li>
+                <li><a href="#">Marketing</a></li>
+                <li><a href="#" aria-current="page">Finanzas</a></li>
+            </ul></nav>
+        </aside>
+        <main id="main-content" class="main">
+            <header class="header">
+                <div class="header-title">
+                    <h1>Finance P&L</h1>
+                    <p>Profit & Loss, Revenue, Expenses, Budget - Q1 2024</p>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" type="button">Exportar Excel</button>
+                    <button class="btn btn-primary" type="button">Generar Reporte</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <section class="filters" aria-label="Filtros">
+                <div class="filter-group">
+                    <label class="label" for="period-filter">Periodo</label>
+                    <select class="select" id="period-filter">
+                        <option value="q1-2024">Q1 2024</option>
+                        <option value="q4-2023">Q4 2023</option>
+                        <option value="fy-2024">FY 2024</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="currency-filter">Moneda</label>
+                    <select class="select" id="currency-filter">
+                        <option value="eur">EUR</option>
+                        <option value="usd">USD</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="compare-filter">Comparar</label>
+                    <select class="select" id="compare-filter">
+                        <option value="none">Sin comparacion</option>
+                        <option value="prev-quarter">Q4 2023</option>
+                        <option value="budget">Budget</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- KPIs -->
+            <section class="kpi-grid" aria-label="KPIs financieros">
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Revenue Total</div>
+                    <div class="kpi-value">2.45M EUR</div>
+                    <div class="kpi-change positive">+12.5% vs Q4</div>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Gross Profit</div>
+                    <div class="kpi-value">1.72M EUR</div>
+                    <div class="kpi-change positive">+10.8% vs Q4</div>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Operating Income</div>
+                    <div class="kpi-value">735K EUR</div>
+                    <div class="kpi-change positive">+15.2% vs Q4</div>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Net Profit</div>
+                    <div class="kpi-value">490K EUR</div>
+                    <div class="kpi-change positive">+8.5% vs Q4</div>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Gross Margin</div>
+                    <div class="kpi-value">70%</div>
+                    <div class="kpi-change negative">-1.2% vs Q4</div>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Budget Variance</div>
+                    <div class="kpi-value">+5.2%</div>
+                    <span class="badge badge-success">On Track</span>
+                </div></article>
+            </section>
+
+            <!-- Revenue vs Expense Chart -->
+            <section class="card" aria-labelledby="chart-title">
+                <div class="card-header" id="chart-title">Revenue vs Expenses por Mes</div>
+                <div class="card-body">
+                    <div class="revenue-expense-chart" role="img" aria-label="Grafico de ingresos vs gastos: Enero (750K/580K), Febrero (820K/610K), Marzo (880K/650K)">
+                        <div class="chart-bar-group">
+                            <div class="chart-bars">
+                                <div class="chart-bar revenue" style="height: 85%;" title="Ingresos: 750K EUR"></div>
+                                <div class="chart-bar expense" style="height: 66%;" title="Gastos: 580K EUR"></div>
+                            </div>
+                            <span class="chart-label">Ene</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bars">
+                                <div class="chart-bar revenue" style="height: 93%;" title="Ingresos: 820K EUR"></div>
+                                <div class="chart-bar expense" style="height: 69%;" title="Gastos: 610K EUR"></div>
+                            </div>
+                            <span class="chart-label">Feb</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bars">
+                                <div class="chart-bar revenue" style="height: 100%;" title="Ingresos: 880K EUR"></div>
+                                <div class="chart-bar expense" style="height: 74%;" title="Gastos: 650K EUR"></div>
+                            </div>
+                            <span class="chart-label">Mar</span>
+                        </div>
+                    </div>
+                    <table class="sr-only">
+                        <caption>Ingresos vs gastos mensuales</caption>
+                        <thead><tr><th>Mes</th><th>Ingresos</th><th>Gastos</th></tr></thead>
+                        <tbody>
+                            <tr><td>Enero</td><td>750,000 EUR</td><td>580,000 EUR</td></tr>
+                            <tr><td>Febrero</td><td>820,000 EUR</td><td>610,000 EUR</td></tr>
+                            <tr><td>Marzo</td><td>880,000 EUR</td><td>650,000 EUR</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- P&L Breakdown - Signature Component -->
+            <section class="pl-breakdown" aria-label="Desglose de ingresos y gastos">
+                <div class="breakdown-section">
+                    <div class="breakdown-title">
+                        <span>Revenue Breakdown</span>
+                        <span class="breakdown-total value-positive">2.45M EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Licencias SaaS</span>
+                        <span class="value">1,525,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Servicios Profesionales</span>
+                        <span class="value">580,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Soporte y Mantenimiento</span>
+                        <span class="value">245,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Formacion</span>
+                        <span class="value">100,000 EUR</span>
+                    </div>
+                </div>
+                <div class="breakdown-section">
+                    <div class="breakdown-title">
+                        <span>Expense Breakdown</span>
+                        <span class="breakdown-total value-negative">1.96M EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Personal</span>
+                        <span class="value">980,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Marketing</span>
+                        <span class="value">320,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Infraestructura</span>
+                        <span class="value">280,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Gastos Generales</span>
+                        <span class="value">245,000 EUR</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Impuestos</span>
+                        <span class="value">135,000 EUR</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Budget vs Actual Table -->
+            <section class="card" aria-labelledby="budget-title">
+                <div class="card-header" id="budget-title">Budget vs Actual - Q1 2024</div>
+                <div class="card-body">
+                    <table class="table" role="grid">
+                        <thead>
+                            <tr>
+                                <th scope="col">Concepto</th>
+                                <th scope="col" class="currency">Budget</th>
+                                <th scope="col" class="currency">Actual</th>
+                                <th scope="col" class="currency">Varianza</th>
+                                <th scope="col" class="currency">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Revenue - Licencias</td><td class="currency">1,450,000</td><td class="currency">1,525,000</td><td class="currency value-positive">+75,000</td><td class="currency value-positive">+5.2%</td></tr>
+                            <tr><td>Revenue - Servicios</td><td class="currency">550,000</td><td class="currency">580,000</td><td class="currency value-positive">+30,000</td><td class="currency value-positive">+5.5%</td></tr>
+                            <tr><td>Revenue - Soporte</td><td class="currency">250,000</td><td class="currency">245,000</td><td class="currency value-negative">-5,000</td><td class="currency value-negative">-2.0%</td></tr>
+                            <tr><td>Personal</td><td class="currency">950,000</td><td class="currency">980,000</td><td class="currency value-negative">+30,000</td><td class="currency value-negative">+3.2%</td></tr>
+                            <tr><td>Marketing</td><td class="currency">300,000</td><td class="currency">320,000</td><td class="currency value-negative">+20,000</td><td class="currency value-negative">+6.7%</td></tr>
+                            <tr><td>Infraestructura</td><td class="currency">275,000</td><td class="currency">280,000</td><td class="currency value-negative">+5,000</td><td class="currency value-negative">+1.8%</td></tr>
+                            <tr class="total-row">
+                                <td>NET PROFIT</td>
+                                <td class="currency">475,000</td>
+                                <td class="currency">490,000</td>
+                                <td class="currency value-positive">+15,000</td>
+                                <td class="currency value-positive">+3.2%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

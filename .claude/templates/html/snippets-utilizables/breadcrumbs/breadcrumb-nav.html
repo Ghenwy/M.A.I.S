@@ -1,0 +1,172 @@
+<!--
+MAIS+ Snippet: Breadcrumb Nav
+Source: ecommerce/95-product-page.html
+Score: 95
+Category: breadcrumbs
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>breadcrumb-nav - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .breadcrumb {
+    padding: var(--spacing-md) 0;
+    font-size: 0.875rem;
+  }
+
+  .breadcrumb-list {
+    display: flex;
+    gap: var(--spacing-sm);
+    list-style: none;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .breadcrumb-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .breadcrumb-item:not(:last-child)::after {
+    content: '/';
+    color: #9CA3AF;
+    margin-left: var(--spacing-sm);
+  }
+
+  .breadcrumb-item a {
+    color: var(--mais-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .breadcrumb-item a:hover {
+    color: var(--mais-primary);
+    text-decoration: underline;
+  }
+
+  .breadcrumb-item[aria-current="page"] {
+    color: #6B7280;
+    font-weight: 500;
+  }
+
+  section {
+    padding: var(--spacing-2xl) 0;
+  }
+
+  header {
+    background: var(--mais-light);
+    border-bottom: 1px solid #E5E7EB;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  footer {
+    background: #1A1A1A;
+    color: var(--mais-light);
+    padding: var(--spacing-2xl) 0 var(--spacing-lg);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-lg);
+    gap: var(--spacing-lg);
+  }
+</style>
+
+<!-- JSON-LD Schema for BreadcrumbList (Tier A Enhancement) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://example.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Moviles",
+      "item": "https://example.com/moviles"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smartphones",
+      "item": "https://example.com/moviles/smartphones"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Pro Max 15"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav class="breadcrumb" aria-label="Migas de pan" itemscope itemtype="https://schema.org/BreadcrumbList">
+  <ol class="breadcrumb-list">
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="#" itemprop="item"><span itemprop="name">Inicio</span></a>
+      <meta itemprop="position" content="1" />
+    </li>
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="#" itemprop="item"><span itemprop="name">Moviles</span></a>
+      <meta itemprop="position" content="2" />
+    </li>
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="#" itemprop="item"><span itemprop="name">Smartphones</span></a>
+      <meta itemprop="position" content="3" />
+    </li>
+    <li class="breadcrumb-item" aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <span itemprop="name">Pro Max 15</span>
+      <meta itemprop="position" content="4" />
+    </li>
+  </ol>
+</nav>
+</body>
+</html>

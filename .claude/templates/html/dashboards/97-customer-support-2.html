@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M7 - Customer Support | TechCorp S.L.</title>
+    <style>
+        :root {
+            --color-primary: #1E90FF; --color-primary-hover: #1677CC;
+            --color-success: #32CD32; --color-warning: #F59E0B; --color-danger: #EF4444;
+            --color-bg: #F7FBFF; --color-card: #FFFFFF; --color-text: #333333;
+            --color-text-muted: #6B7280; --color-border: #E5E7EB;
+            --mais-navy: #0B0B45; --mais-blue: #1E90FF; --mais-cyan: #00BFFF; --mais-green: #32CD32;
+            --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+            --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+            --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--color-bg); color: var(--color-text); }
+        .skip-link { position: absolute; top: -40px; left: 0; background: var(--mais-navy); color: white; padding: var(--space-sm) var(--space-md); z-index: 1000; }
+        .skip-link:focus { top: 0; }
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: var(--mais-navy); color: white; padding: var(--space-lg); }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2xl); color: var(--mais-cyan); }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: block; padding: var(--space-sm) var(--space-md); color: rgba(255,255,255,0.7); text-decoration: none; border-radius: var(--radius-md); }
+        .sidebar-nav a:hover, .sidebar-nav a:focus { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a[aria-current="page"] { background: var(--mais-blue); color: white; }
+        .main { padding: var(--space-xl); overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
+        .header-title h1 { font-size: 1.75rem; color: var(--mais-navy); }
+        .btn { display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-md); border: none; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; }
+        .btn:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-secondary { background: white; color: var(--color-text); border: 1px solid var(--color-border); }
+        .card { background: var(--color-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); margin-bottom: var(--space-lg); }
+        .card-header { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-border); font-weight: 600; }
+        .card-body { padding: var(--space-lg); }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-xl); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted); }
+        .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--mais-navy); margin: var(--space-xs) 0; }
+        .badge { font-size: 0.625rem; padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 600; }
+        .badge-success { background: rgba(50, 205, 50, 0.1); color: var(--color-success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
+        .filters { display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap; }
+        .filter-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+        .label { font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted); }
+        .select { padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+
+        /* Ticket Queue Matrix - Signature Component */
+        .queue-matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+        .queue-column { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-md); min-height: 300px; }
+        .queue-header { font-weight: 600; font-size: 0.875rem; margin-bottom: var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 2px solid; display: flex; justify-content: space-between; }
+        .queue-header.p1 { border-color: var(--color-danger); color: var(--color-danger); }
+        .queue-header.p2 { border-color: var(--color-warning); color: var(--color-warning); }
+        .queue-header.p3 { border-color: var(--mais-blue); color: var(--mais-blue); }
+        .queue-header.p4 { border-color: var(--color-success); color: var(--color-success); }
+        .queue-count { background: var(--mais-navy); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
+        .queue-tickets { display: flex; flex-direction: column; gap: var(--space-sm); }
+        .ticket-mini { background: white; border-radius: var(--radius-sm); padding: var(--space-sm); font-size: 0.75rem; border-left: 3px solid; cursor: pointer; transition: transform 0.2s; }
+        .ticket-mini:hover { transform: translateX(4px); }
+        .ticket-mini.p1 { border-color: var(--color-danger); }
+        .ticket-mini.p2 { border-color: var(--color-warning); }
+        .ticket-mini.p3 { border-color: var(--mais-blue); }
+        .ticket-mini.p4 { border-color: var(--color-success); }
+        .ticket-mini-id { font-weight: 600; color: var(--color-text-muted); }
+        .ticket-mini-subject { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ticket-mini-meta { display: flex; justify-content: space-between; margin-top: var(--space-xs); color: var(--color-text-muted); font-size: 0.625rem; }
+
+        /* Agent Performance */
+        .agents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); }
+        .agent-card { background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-md); text-align: center; }
+        .agent-avatar { width: 48px; height: 48px; background: var(--mais-blue); border-radius: 50%; margin: 0 auto var(--space-sm); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .agent-name { font-weight: 600; font-size: 0.875rem; }
+        .agent-metric { font-size: 0.75rem; color: var(--color-text-muted); margin-top: var(--space-xs); }
+        .agent-status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--space-xs); }
+        .agent-status.online { background: var(--color-success); }
+        .agent-status.busy { background: var(--color-warning); }
+        .agent-status.offline { background: var(--color-text-muted); }
+
+        .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .table th, .table td { padding: var(--space-md); text-align: left; border-bottom: 1px solid var(--color-border); }
+        .table th { background: var(--color-bg); font-weight: 600; color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; }
+
+        /* CSAT Stars */
+        .csat-stars { color: var(--color-warning); letter-spacing: 2px; }
+
+        @media (max-width: 1200px) { .queue-matrix { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } .queue-matrix { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="dashboard">
+        <aside class="sidebar" role="navigation">
+            <div class="sidebar-logo">TechCorp</div>
+            <nav><ul class="sidebar-nav">
+                <li><a href="#">Dashboard Ejecutivo</a></li>
+                <li><a href="#">Operaciones</a></li>
+                <li><a href="#" aria-current="page">Soporte</a></li>
+                <li><a href="#">Seguridad</a></li>
+                <li><a href="#">RRHH</a></li>
+            </ul></nav>
+        </aside>
+        <main id="main-content" class="main">
+            <header class="header">
+                <div class="header-title">
+                    <h1>Customer Support</h1>
+                    <p>Tickets, CSAT, response time, agents - Q1 2024</p>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" type="button">Reportes</button>
+                    <button class="btn btn-primary" type="button">Nuevo Ticket</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <section class="filters" aria-label="Filtros">
+                <div class="filter-group">
+                    <label class="label" for="status-filter">Estado</label>
+                    <select class="select" id="status-filter">
+                        <option value="all">Todos</option>
+                        <option value="open">Abiertos</option>
+                        <option value="pending">Pendientes</option>
+                        <option value="resolved">Resueltos</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="priority-filter">Prioridad</label>
+                    <select class="select" id="priority-filter">
+                        <option value="all">Todas</option>
+                        <option value="p1">P1 - Critico</option>
+                        <option value="p2">P2 - Alto</option>
+                        <option value="p3">P3 - Medio</option>
+                        <option value="p4">P4 - Bajo</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="label" for="agent-filter">Agente</label>
+                    <select class="select" id="agent-filter">
+                        <option value="all">Todos</option>
+                        <option value="ana">Ana Garcia</option>
+                        <option value="carlos">Carlos Lopez</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- KPIs -->
+            <section class="kpi-grid" aria-label="KPIs de soporte">
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Tickets Abiertos</div>
+                    <div class="kpi-value">127</div>
+                    <span class="badge badge-warning">+12 hoy</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">CSAT Score</div>
+                    <div class="kpi-value">4.6/5</div>
+                    <span class="badge badge-success">+0.2 vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Respuesta Prom.</div>
+                    <div class="kpi-value">2.5h</div>
+                    <span class="badge badge-success">-30min vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Resolucion Prom.</div>
+                    <div class="kpi-value">18h</div>
+                    <span class="badge badge-success">-2h vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">FCR (First Contact)</div>
+                    <div class="kpi-value">72%</div>
+                    <span class="badge badge-success">+5% vs Q4</span>
+                </div></article>
+                <article class="card"><div class="card-body">
+                    <div class="kpi-label">Agentes Activos</div>
+                    <div class="kpi-value">8/12</div>
+                    <span class="badge badge-warning">67% online</span>
+                </div></article>
+            </section>
+
+            <!-- Ticket Queue Matrix - Signature Component -->
+            <section class="card" aria-labelledby="queue-title">
+                <div class="card-header" id="queue-title">Cola de Tickets por Prioridad</div>
+                <div class="card-body">
+                    <div class="queue-matrix" role="list" aria-label="Matriz de tickets por prioridad">
+                        <div class="queue-column" role="listitem" aria-label="Prioridad 1 - Criticos">
+                            <div class="queue-header p1">P1 - Criticos <span class="queue-count">3</span></div>
+                            <div class="queue-tickets">
+                                <div class="ticket-mini p1" tabindex="0" role="button">
+                                    <div class="ticket-mini-id">#TKT-4521</div>
+                                    <div class="ticket-mini-subject">Sistema caido - produccion</div>
+                                    <div class="ticket-mini-meta"><span>Cliente A</span><span>5 min</span></div>
+                                </div>
+                                <div class="ticket-mini p1" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4518</div>
+                                    <div class="ticket-mini-subject">Perdida de datos critica</div>
+                                    <div class="ticket-mini-meta"><span>Cliente B</span><span>22 min</span></div>
+                                </div>
+                                <div class="ticket-mini p1" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4515</div>
+                                    <div class="ticket-mini-subject">Seguridad comprometida</div>
+                                    <div class="ticket-mini-meta"><span>Cliente C</span><span>45 min</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="queue-column" role="listitem" aria-label="Prioridad 2 - Alto">
+                            <div class="queue-header p2">P2 - Alto <span class="queue-count">8</span></div>
+                            <div class="queue-tickets">
+                                <div class="ticket-mini p2" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4520</div>
+                                    <div class="ticket-mini-subject">Integracion fallando</div>
+                                    <div class="ticket-mini-meta"><span>Cliente D</span><span>1h</span></div>
+                                </div>
+                                <div class="ticket-mini p2" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4517</div>
+                                    <div class="ticket-mini-subject">Performance degradado</div>
+                                    <div class="ticket-mini-meta"><span>Cliente E</span><span>2h</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="queue-column" role="listitem" aria-label="Prioridad 3 - Medio">
+                            <div class="queue-header p3">P3 - Medio <span class="queue-count">45</span></div>
+                            <div class="queue-tickets">
+                                <div class="ticket-mini p3" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4519</div>
+                                    <div class="ticket-mini-subject">Error en reporte</div>
+                                    <div class="ticket-mini-meta"><span>Cliente F</span><span>3h</span></div>
+                                </div>
+                                <div class="ticket-mini p3" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4516</div>
+                                    <div class="ticket-mini-subject">Problema de sincronizacion</div>
+                                    <div class="ticket-mini-meta"><span>Cliente G</span><span>5h</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="queue-column" role="listitem" aria-label="Prioridad 4 - Bajo">
+                            <div class="queue-header p4">P4 - Bajo <span class="queue-count">71</span></div>
+                            <div class="queue-tickets">
+                                <div class="ticket-mini p4" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4514</div>
+                                    <div class="ticket-mini-subject">Consulta general</div>
+                                    <div class="ticket-mini-meta"><span>Cliente H</span><span>1d</span></div>
+                                </div>
+                                <div class="ticket-mini p4" tabindex="0">
+                                    <div class="ticket-mini-id">#TKT-4513</div>
+                                    <div class="ticket-mini-subject">Peticion de feature</div>
+                                    <div class="ticket-mini-meta"><span>Cliente I</span><span>2d</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agent Performance -->
+            <section class="card" aria-labelledby="agents-title">
+                <div class="card-header" id="agents-title">Rendimiento de Agentes</div>
+                <div class="card-body">
+                    <div class="agents-grid">
+                        <div class="agent-card">
+                            <div class="agent-avatar">AG</div>
+                            <div class="agent-name"><span class="agent-status online"></span>Ana Garcia</div>
+                            <div class="agent-metric">Tickets: 28 | CSAT: 4.8</div>
+                        </div>
+                        <div class="agent-card">
+                            <div class="agent-avatar">CL</div>
+                            <div class="agent-name"><span class="agent-status online"></span>Carlos Lopez</div>
+                            <div class="agent-metric">Tickets: 24 | CSAT: 4.6</div>
+                        </div>
+                        <div class="agent-card">
+                            <div class="agent-avatar">MR</div>
+                            <div class="agent-name"><span class="agent-status busy"></span>Maria Ruiz</div>
+                            <div class="agent-metric">Tickets: 32 | CSAT: 4.5</div>
+                        </div>
+                        <div class="agent-card">
+                            <div class="agent-avatar">PD</div>
+                            <div class="agent-name"><span class="agent-status online"></span>Pedro Diaz</div>
+                            <div class="agent-metric">Tickets: 21 | CSAT: 4.7</div>
+                        </div>
+                        <div class="agent-card">
+                            <div class="agent-avatar">LS</div>
+                            <div class="agent-name"><span class="agent-status offline"></span>Laura Sanz</div>
+                            <div class="agent-metric">Tickets: 18 | CSAT: 4.4</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Tickets Table -->
+            <section class="card" aria-labelledby="recent-title">
+                <div class="card-header" id="recent-title">Tickets Recientes</div>
+                <div class="card-body">
+                    <table class="table" role="grid">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Asunto</th>
+                                <th scope="col">Cliente</th>
+                                <th scope="col">Prioridad</th>
+                                <th scope="col">Agente</th>
+                                <th scope="col">CSAT</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr tabindex="0">
+                                <td>#TKT-4521</td>
+                                <td>Sistema caido - produccion</td>
+                                <td>Empresa Alpha</td>
+                                <td><span class="badge badge-danger">P1</span></td>
+                                <td>Ana Garcia</td>
+                                <td>-</td>
+                                <td>Abierto</td>
+                            </tr>
+                            <tr tabindex="0">
+                                <td>#TKT-4520</td>
+                                <td>Integracion fallando</td>
+                                <td>Beta Corp</td>
+                                <td><span class="badge badge-warning">P2</span></td>
+                                <td>Carlos Lopez</td>
+                                <td>-</td>
+                                <td>En progreso</td>
+                            </tr>
+                            <tr tabindex="0">
+                                <td>#TKT-4519</td>
+                                <td>Error en reporte</td>
+                                <td>Gamma SA</td>
+                                <td><span class="badge badge-success">P3</span></td>
+                                <td>Maria Ruiz</td>
+                                <td><span class="csat-stars">****</span></td>
+                                <td>Resuelto</td>
+                            </tr>
+                            <tr tabindex="0">
+                                <td>#TKT-4518</td>
+                                <td>Perdida de datos</td>
+                                <td>Delta Inc</td>
+                                <td><span class="badge badge-danger">P1</span></td>
+                                <td>Pedro Diaz</td>
+                                <td>-</td>
+                                <td>Investigando</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        document.querySelectorAll('.ticket-mini').forEach(ticket => {
+            ticket.addEventListener('click', function() {
+                alert('Detalle de ticket: ' + this.querySelector('.ticket-mini-id').textContent);
+            });
+            ticket.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') this.click();
+            });
+        });
+    </script>
+</body>
+</html>

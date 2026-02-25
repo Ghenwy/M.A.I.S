@@ -1,0 +1,734 @@
+<!--
+MAIS+ Snippet: Header Navigation
+Source: 94-team.html, 95-testimonials.html
+Score: 94-95
+Category: navigation
+Domain: marketing
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Header Navigation - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .demo-section {
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .demo-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-lg);
+    color: var(--mais-dark);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Header Base */
+  .header {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background-color: var(--mais-light);
+    border-bottom: 1px solid #E5E7EB;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .header--scrolled {
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Header Transparent */
+  .header--transparent {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .header--transparent.header--scrolled {
+    background-color: var(--mais-light);
+    border-bottom-color: #E5E7EB;
+  }
+
+  /* Header Dark */
+  .header--dark {
+    background-color: var(--mais-dark);
+    border-bottom-color: #333333;
+  }
+
+  .header--dark .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .header--dark .nav-link:hover,
+  .header--dark .nav-link:focus {
+    color: var(--mais-light);
+  }
+
+  .header--dark .logo {
+    color: var(--mais-light);
+  }
+
+  .header--dark .logo span {
+    color: var(--mais-primary);
+  }
+
+  .header--dark .mobile-menu-btn svg {
+    stroke: var(--mais-light);
+  }
+
+  /* Header Inner */
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    padding: 0 var(--spacing-lg);
+  }
+
+  /* Logo */
+  .logo {
+    font-family: 'Clash Display', 'Inter', sans-serif;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--mais-dark);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    transition: color 0.2s ease;
+  }
+
+  .logo svg {
+    width: 32px;
+    height: 32px;
+    color: var(--mais-primary);
+  }
+
+  .logo span {
+    color: var(--mais-primary);
+  }
+
+  /* Navigation List */
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xl);
+    list-style: none;
+  }
+
+  .nav-link {
+    font-weight: 500;
+    color: #4B5563;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    font-size: var(--text-sm);
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--mais-primary);
+    transition: width 0.3s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link:focus {
+    color: var(--mais-primary);
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus::after {
+    width: 100%;
+  }
+
+  .nav-link[aria-current="page"] {
+    color: var(--mais-primary);
+  }
+
+  .nav-link[aria-current="page"]::after {
+    width: 100%;
+  }
+
+  /* Nav CTA Button */
+  .nav-cta {
+    background-color: var(--mais-primary);
+    color: var(--mais-light);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: var(--text-sm);
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .nav-cta:hover {
+    background-color: #5DA539;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(109, 190, 69, 0.3);
+  }
+
+  .nav-cta--outline {
+    background-color: transparent;
+    color: var(--mais-dark);
+    border: 1px solid #E5E7EB;
+  }
+
+  .nav-cta--outline:hover {
+    background-color: #F9FAFB;
+    border-color: var(--mais-dark);
+  }
+
+  .header--dark .nav-cta--outline {
+    color: var(--mais-light);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .header--dark .nav-cta--outline:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--mais-light);
+  }
+
+  /* Mobile Menu Button */
+  .mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    color: var(--mais-dark);
+  }
+
+  .mobile-menu-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+  }
+
+  .mobile-menu-btn[aria-expanded="true"] .menu-icon {
+    display: none;
+  }
+
+  .mobile-menu-btn[aria-expanded="true"] .close-icon {
+    display: block;
+  }
+
+  .close-icon {
+    display: none;
+  }
+
+  /* Mobile Menu Overlay */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--mais-light);
+    padding: var(--spacing-lg);
+    z-index: 99;
+    overflow-y: auto;
+  }
+
+  .mobile-menu.active {
+    display: block;
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .mobile-menu-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .mobile-menu-list a {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--mais-dark);
+    text-decoration: none;
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid #E5E7EB;
+    display: block;
+  }
+
+  .mobile-menu-list a:last-child {
+    border-bottom: none;
+  }
+
+  .mobile-menu-cta {
+    margin-top: var(--spacing-lg);
+  }
+
+  /* Header Actions */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  /* Search Button */
+  .search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    color: #6B7280;
+    transition: color 0.2s ease;
+  }
+
+  .search-btn:hover {
+    color: var(--mais-dark);
+  }
+
+  .search-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Notification Badge */
+  .notification-btn {
+    position: relative;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    color: #6B7280;
+  }
+
+  .notification-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    background: var(--mais-error);
+    border-radius: 50%;
+  }
+
+  /* User Avatar */
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mais-primary), var(--mais-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mais-light);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .user-avatar:hover {
+    border-color: var(--mais-primary);
+  }
+
+  /* Dropdown Menu */
+  .dropdown {
+    position: relative;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: var(--spacing-sm);
+    background: var(--mais-light);
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    min-width: 200px;
+    padding: var(--spacing-xs);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.2s ease;
+  }
+
+  .dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--mais-dark);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    border-radius: var(--radius-sm);
+    transition: background 0.2s ease;
+  }
+
+  .dropdown-item:hover {
+    background: #F9FAFB;
+  }
+
+  .dropdown-item svg {
+    width: 16px;
+    height: 16px;
+    color: #6B7280;
+  }
+
+  .dropdown-divider {
+    height: 1px;
+    background: #E5E7EB;
+    margin: var(--spacing-xs) 0;
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .header,
+    .nav-link::after,
+    .nav-cta,
+    .mobile-menu,
+    .dropdown-menu {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .nav-cta:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .nav-list {
+      gap: var(--spacing-lg);
+    }
+
+    .nav-link {
+      font-size: var(--text-xs);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .nav-list,
+    .header-actions {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: block;
+    }
+
+    .header-inner {
+      padding: 0 var(--spacing-md);
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Demo: Basic Header -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <a href="/" class="logo" aria-label="TechCorp - Inicio">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span>TechCorp</span>
+      </a>
+
+      <nav role="navigation" aria-label="Navegacion principal">
+        <ul class="nav-list">
+          <li><a href="/" class="nav-link" aria-current="page">Inicio</a></li>
+          <li><a href="/features" class="nav-link">Caracteristicas</a></li>
+          <li><a href="/pricing" class="nav-link">Precios</a></li>
+          <li><a href="/about" class="nav-link">Nosotros</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="search-btn" aria-label="Buscar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+        <a href="/contact" class="nav-cta">Contactar</a>
+      </div>
+
+      <button class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu">
+      <ul class="mobile-menu-list">
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/features">Caracteristicas</a></li>
+        <li><a href="/pricing">Precios</a></li>
+        <li><a href="/about">Nosotros</a></li>
+        <li><a href="/contact">Contactar</a></li>
+      </ul>
+      <div class="mobile-menu-cta">
+        <a href="/signup" class="nav-cta" style="display: block; text-align: center;">Empezar Gratis</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="demo-section">
+    <h1 class="demo-title">Header Navigation - Basic</h1>
+    <p style="color: #6B7280; max-width: 600px; margin: 0 auto;">Navegacion responsive con menu hamburguesa para moviles.</p>
+  </section>
+
+  <!-- Demo: Header with User Menu -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <a href="/" class="logo" aria-label="MAIS+ - Inicio">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+        </svg>
+        <span>MAIS+</span>
+      </a>
+
+      <nav role="navigation" aria-label="Navegacion principal">
+        <ul class="nav-list">
+          <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+          <li><a href="/projects" class="nav-link">Proyectos</a></li>
+          <li><a href="/team" class="nav-link">Equipo</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="notification-btn" aria-label="Notificaciones">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notification-badge"></span>
+        </button>
+
+        <div class="dropdown">
+          <button class="user-avatar" aria-label="Menu de usuario" aria-expanded="false">
+            JD
+          </button>
+          <div class="dropdown-menu">
+            <a href="/profile" class="dropdown-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              Mi Perfil
+            </a>
+            <a href="/settings" class="dropdown-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6"></path>
+                <path d="m4.93 4.93 4.24 4.24"></path>
+                <path d="m14.83 14.83 4.24 4.24"></path>
+                <path d="M1 12h6m6 0h6"></path>
+                <path d="m4.93 19.07 4.24-4.24"></path>
+                <path d="m14.83 9.17 4.24-4.24"></path>
+              </svg>
+              Configuracion
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="/logout" class="dropdown-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Cerrar Sesion
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <button class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu-2">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu-2">
+      <ul class="mobile-menu-list">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/projects">Proyectos</a></li>
+        <li><a href="/team">Equipo</a></li>
+        <li><a href="/profile">Mi Perfil</a></li>
+        <li><a href="/settings">Configuracion</a></li>
+        <li><a href="/logout">Cerrar Sesion</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Demo: Transparent Header -->
+  <div style="min-height: 50vh; background: linear-gradient(135deg, var(--mais-primary), var(--mais-secondary)); display: flex; align-items: center; justify-content: center; color: white; text-align: center; padding: var(--spacing-xl); margin-bottom: var(--spacing-3xl);">
+    <div>
+      <h1 style="font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--spacing-md);">Transparent Header</h1>
+      <p>El header se vuelve solido al hacer scroll</p>
+    </div>
+  </div>
+
+  <!-- Demo: Dark Header -->
+  <div style="background: #1A1A1A; padding: var(--spacing-xl); text-align: center; color: white;">
+    <h1 style="font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--spacing-md);">Dark Header</h1>
+    <p style="opacity: 0.7;">Header con tema oscuro para interfaces oscuras</p>
+  </div>
+
+  <script>
+    // Mobile menu toggle for all headers
+    document.querySelectorAll('.mobile-menu-btn').forEach(btn => {
+      const menuId = btn.getAttribute('aria-controls');
+      const menu = menuId ? document.getElementById(menuId) : btn.closest('.header').querySelector('.mobile-menu');
+
+      btn.addEventListener('click', () => {
+        const isActive = menu.classList.toggle('active');
+        btn.setAttribute('aria-expanded', isActive);
+        btn.setAttribute('aria-label', isActive ? 'Cerrar menu' : 'Abrir menu');
+      });
+
+      // Close menu when clicking a link
+      if (menu) {
+        menu.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            menu.classList.remove('active');
+            btn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    });
+
+    // Header scroll effect
+    const headers = document.querySelectorAll('.header--transparent');
+    window.addEventListener('scroll', () => {
+      headers.forEach(header => {
+        if (window.scrollY > 50) {
+          header.classList.add('header--scrolled');
+        } else {
+          header.classList.remove('header--scrolled');
+        }
+      });
+    });
+
+    // Dropdown menu handling
+    document.querySelectorAll('.dropdown').forEach(dropdown => {
+      const btn = dropdown.querySelector('.user-avatar');
+      const menu = dropdown.querySelector('.dropdown-menu');
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', !isExpanded);
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', () => {
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+</html>

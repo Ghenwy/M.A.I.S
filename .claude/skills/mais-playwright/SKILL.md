@@ -3,7 +3,7 @@ name: mais-playwright
 description: "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture. Use when automating browser flows, testing web applications, taking screenshots, or extracting data with MAIS+ quality standards."
 ---
 
-# MAIS+ Playwright v2.0
+# MAIS+ Playwright v2.1
 
 > Browser automation for testing, evidence, and responsive checks.
 > **IA-first, Claude Code native, minimal friction, MAIS+ quality.**
@@ -148,11 +148,11 @@ const TIMESTAMP = new Date().toISOString().replace(/[:.]/g, '-');
   await page.goto(TARGET_URL);
 
   const links = await page.locator('a[href^="http"]').all();
-  const results = { 
+  const results = {
     url: TARGET_URL,
     timestamp: new Date().toISOString(),
-    working: 0, 
-    broken: [] 
+    working: 0,
+    broken: []
   };
 
   for (const link of links) {
@@ -165,11 +165,57 @@ const TIMESTAMP = new Date().toISOString().replace(/[:.]/g, '-');
       results.broken.push({ url: href, error: e.message });
     }
   }
-  
-  // MAIS+ structured output
+
   console.log(JSON.stringify(results, null, 2));
   await browser.close();
 })();
+```
+
+### 2.4 Command Validator (MAIS+ Docs QA)
+```javascript
+// Validates shell commands in markdown docs
+const { exec } = require('child_process');
+const fs = require('fs');
+
+async function validateCommands(docPath) {
+  const content = fs.readFileSync(docPath, 'utf8');
+  const codeBlocks = content.match(/```(?:bash|shell|sh)\n([\s\S]*?)```/g) || [];
+
+  const results = { file: docPath, valid: 0, failed: [], skipped: 0 };
+
+  for (const block of codeBlocks) {
+    const cmd = block.replace(/```(?:bash|shell|sh)\n/, '').replace(/```$/, '').trim();
+
+    // Skip dangerous commands
+    if (/(rm -rf|sudo|mkfs|dd if=)/.test(cmd)) {
+      results.skipped++;
+      continue;
+    }
+
+    // Skip commands with variables
+    if (/\$\{?\w+/.test(cmd) && !cmd.includes('process.env')) {
+      results.skipped++;
+      continue;
+    }
+
+    try {
+      await new Promise((resolve, reject) => {
+        exec(cmd, { timeout: 5000, cwd: process.cwd() }, (err, stdout, stderr) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
+      results.valid++;
+    } catch (e) {
+      results.failed.push({ cmd: cmd.slice(0, 50), error: e.message });
+    }
+  }
+
+  console.log(JSON.stringify(results, null, 2));
+  return results;
+}
+
+// Usage: validateCommands('README.md')
 ```
 
 ---
@@ -358,4 +404,4 @@ if e2e_testing:
 
 ---
 
-*mais-playwright v2.0 | MAIS+ Framework | Browser Automation*
+*mais-playwright v2.1 | MAIS+ Framework | Browser Automation*

@@ -5,6 +5,15 @@ description: "Frontend implementation skill for React/Next.js under MAIS+ identi
 
 # Frontend Design & Patterns
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Component requirements, stack (React/Next.js), domain (product_ui/marketing) |
+| **Outputs** | Type-safe components, hooks, patterns following MAIS+ tokens |
+| **Quality Gates** | Lint pass, build success, accessibility check |
+| **Error Reference** | `.claude/templates/errors/errors.md` |
+
 ## MAIS+ Brandbook Contract (Mandatory)
 
 1. Select `domain` first: `product_ui` for internal modules, `marketing` for public pages.

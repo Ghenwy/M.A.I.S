@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Common utilities for changelog scripts
  * MAIS+ Framework - Changelog Skill v3.0

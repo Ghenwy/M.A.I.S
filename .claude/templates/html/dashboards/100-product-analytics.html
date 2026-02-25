@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard de Analitica de Producto - Metricas de uso y engagement">
+    <title>Analitica de Producto | MAIS+</title>
+    <style>
+        /* ========================================
+           CSS CUSTOM PROPERTIES - MAIS+ BRAND
+           Domain: product_ui | Mode: light
+           Pattern: Product Analytics
+           Signature: Funnel visualization
+           ======================================== */
+        :root {
+            /* Product UI Brand Tokens */
+            --mais-navy: #0B0B45;
+            --mais-blue: #1E90FF;
+            --mais-cyan: #00BFFF;
+            --mais-sky: #87CEEB;
+            --mais-green: #32CD32;
+            --mais-lime: #7FFF00;
+            --mais-ink: #333333;
+            --mais-white: #FFFFFF;
+
+            /* Light Mode Semantic Tokens */
+            --bg-base: #F7FBFF;
+            --bg-primary: #FFFFFF;
+            --bg-elevated: #FFFFFF;
+            --bg-elevated-soft: #E6F3FA;
+
+            /* Surface Tokens */
+            --surface-card: #FFFFFF;
+            --surface-card-hover: #F5FAFF;
+
+            /* Text Tokens */
+            --text-primary: var(--mais-ink);
+            --text-secondary: #4A5568;
+            --text-muted: #718096;
+
+            /* Border Tokens */
+            --border-subtle: #E2E8F0;
+            --border-accent: var(--mais-blue);
+
+            /* Spacing Scale */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+
+            /* Typography Scale */
+            --font-xs: 0.75rem;
+            --font-sm: 0.875rem;
+            --font-md: 1rem;
+            --font-lg: 1.125rem;
+            --font-xl: 1.25rem;
+            --font-2xl: 1.5rem;
+            --font-3xl: 2rem;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+        }
+
+        /* Skip Link - A11y */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--mais-blue);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            transition: top var(--transition-fast);
+        }
+        .skip-link:focus { top: 0; }
+
+        /* Reset */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Focus Visible - A11y */
+        :focus-visible {
+            outline: 2px solid var(--mais-blue);
+            outline-offset: 2px;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Typography */
+        h1, h2, h3 { font-family: 'Clash Display', 'Satoshi', sans-serif; font-weight: 600; }
+        a { color: var(--mais-blue); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Layout - Horizontal tabs layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation Bar */
+        .top-nav {
+            background: var(--mais-white);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 var(--space-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-size: var(--font-xl);
+            font-weight: 700;
+            color: var(--mais-navy);
+        }
+        .nav-tabs {
+            display: flex;
+            gap: var(--space-xs);
+            list-style: none;
+        }
+        .nav-tab {
+            padding: var(--space-sm) var(--space-lg);
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+        .nav-tab:hover { background: var(--bg-elevated-soft); }
+        .nav-tab[aria-current="page"] {
+            background: var(--mais-blue);
+            color: white;
+        }
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-elevated-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--mais-blue);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: var(--space-xl);
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-xl);
+        }
+        .page-title { font-size: var(--font-3xl); color: var(--mais-navy); margin-bottom: var(--space-xs); }
+        .page-subtitle { color: var(--text-muted); }
+
+        /* Date Range Picker */
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+        }
+        .date-picker:hover { border-color: var(--mais-blue); }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        .kpi-card {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-subtle);
+        }
+        .kpi-label {
+            font-size: var(--font-sm);
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+        .kpi-value {
+            font-size: var(--font-3xl);
+            font-weight: 700;
+            color: var(--mais-navy);
+            margin-bottom: var(--space-xs);
+        }
+        .kpi-change {
+            font-size: var(--font-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+        .kpi-change.positive { color: var(--mais-green); }
+        .kpi-change.negative { color: #E53E3E; }
+
+        /* Funnel Visualization - Signature Component */
+        .funnel-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        .funnel-container {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-md);
+        }
+        .section-title {
+            font-size: var(--font-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-lg);
+        }
+        .funnel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        .funnel-step {
+            position: relative;
+        }
+        .funnel-bar {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-lg);
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 500;
+            transition: transform var(--transition-fast);
+        }
+        .funnel-bar:hover { transform: scale(1.02); }
+        .funnel-bar.step-1 { background: var(--mais-blue); width: 100%; }
+        .funnel-bar.step-2 { background: #3B95D9; width: 85%; }
+        .funnel-bar.step-3 { background: var(--mais-cyan); width: 65%; }
+        .funnel-bar.step-4 { background: var(--mais-sky); width: 45%; color: var(--mais-ink); }
+        .funnel-bar.step-5 { background: var(--mais-green); width: 28%; }
+        .funnel-label { display: flex; align-items: center; gap: var(--space-sm); }
+        .funnel-value { font-weight: 700; }
+        .funnel-rate {
+            position: absolute;
+            right: -80px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: var(--font-sm);
+            color: var(--text-muted);
+        }
+
+        /* Side Stats */
+        .side-stats {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+        .stat-card {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .stat-title { font-size: var(--font-sm); color: var(--text-muted); margin-bottom: var(--space-md); }
+        .stat-big { font-size: var(--font-2xl); font-weight: 700; color: var(--mais-navy); }
+        .stat-detail { font-size: var(--font-sm); color: var(--text-secondary); margin-top: var(--space-sm); }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        .chart-card {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-md);
+        }
+        .chart-placeholder {
+            height: 200px;
+            background: linear-gradient(180deg, var(--bg-elevated-soft) 0%, transparent 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            margin-top: var(--space-lg);
+        }
+
+        /* Data Table */
+        .table-container {
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: var(--space-xl);
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table thead {
+            background: var(--bg-elevated-soft);
+            position: sticky;
+            top: 0;
+        }
+        .data-table th {
+            padding: var(--space-md);
+            text-align: left;
+            font-size: var(--font-sm);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .data-table td {
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: var(--font-sm);
+        }
+        .data-table tbody tr:hover { background: var(--surface-card-hover); }
+        .feature-tag {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-sm);
+            background: var(--bg-elevated-soft);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-xs);
+            margin-right: var(--space-xs);
+        }
+
+        /* Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-size: var(--font-sm);
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+        }
+        .btn-primary { background: var(--mais-blue); color: white; }
+        .btn-primary:hover { background: #1A7FE8; }
+        .btn-ghost { background: transparent; color: var(--text-secondary); }
+        .btn-ghost:hover { background: var(--bg-elevated-soft); }
+
+        /* Footer */
+        .app-footer {
+            padding: var(--space-lg);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: var(--font-sm);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .funnel-section { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .nav-tabs { display: none; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .top-nav { padding: 0 var(--space-md); }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <header class="top-nav" role="banner">
+            <div class="nav-brand">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect width="32" height="32" rx="8" fill="var(--mais-blue)"/>
+                    <circle cx="16" cy="16" r="8" stroke="white" stroke-width="2" fill="none"/>
+                </svg>
+                MAIS+ Analytics
+            </div>
+            <nav>
+                <ul class="nav-tabs" role="tablist">
+                    <li><a href="#" class="nav-tab" role="tab">Visión General</a></li>
+                    <li><a href="#" class="nav-tab" aria-current="page" role="tab">Producto</a></li>
+                    <li><a href="#" class="nav-tab" role="tab">Usuarios</a></li>
+                    <li><a href="#" class="nav-tab" role="tab">Funnels</a></li>
+                    <li><a href="#" class="nav-tab" role="tab">Retención</a></li>
+                </ul>
+            </nav>
+            <div class="nav-user">
+                <div class="date-picker" role="button" tabindex="0" aria-label="Seleccionar rango de fechas">
+                    <svg width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="12" height="10" rx="1" stroke="currentColor" fill="none"/><path d="M2 7h12M5 2v2M11 2v2" stroke="currentColor" fill="none"/></svg>
+                    <span>01 Ene - 17 Feb 2026</span>
+                </div>
+                <div class="user-avatar" aria-label="Usuario: Analista">A</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main" class="main-content">
+            <!-- Page Header -->
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Analitica de Producto</h1>
+                    <p class="page-subtitle">Metricas de uso, engagement y conversion</p>
+                </div>
+                <button class="btn btn-primary">Exportar informe</button>
+            </header>
+
+            <!-- KPI Cards -->
+            <section aria-label="Metricas principales">
+                <div class="kpi-grid">
+                    <article class="kpi-card">
+                        <div class="kpi-label">
+                            <svg width="16" height="16" fill="var(--mais-blue)" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>
+                            Usuarios Activos (DAU)
+                        </div>
+                        <div class="kpi-value">12,847</div>
+                        <div class="kpi-change positive">
+                            <svg width="12" height="12" fill="currentColor"><path d="M6 2l4 4H2l4-4z"/></svg>
+                            +15.3% vs semana anterior
+                        </div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-label">
+                            <svg width="16" height="16" fill="var(--mais-green)" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>
+                            Sesiones por Usuario
+                        </div>
+                        <div class="kpi-value">4.2</div>
+                        <div class="kpi-change positive">
+                            <svg width="12" height="12" fill="currentColor"><path d="M6 2l4 4H2l4-4z"/></svg>
+                            +8.1% vs semana anterior
+                        </div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-label">
+                            <svg width="16" height="16" fill="var(--mais-cyan)" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>
+                            Tiempo Medio en App
+                        </div>
+                        <div class="kpi-value">12m 34s</div>
+                        <div class="kpi-change positive">
+                            <svg width="12" height="12" fill="currentColor"><path d="M6 2l4 4H2l4-4z"/></svg>
+                            +2m 12s vs semana anterior
+                        </div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-label">
+                            <svg width="16" height="16" fill="var(--mais-lime)" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>
+                            Tasa de Conversión
+                        </div>
+                        <div class="kpi-value">3.8%</div>
+                        <div class="kpi-change negative">
+                            <svg width="12" height="12" fill="currentColor"><path d="M6 10l4-4H2l4 4z"/></svg>
+                            -0.4% vs semana anterior
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Funnel Visualization - Signature Component -->
+            <section class="funnel-section" aria-label="Embudo de conversión">
+                <div class="funnel-container">
+                    <h2 class="section-title">Embudo de Conversion - Registro a Pago</h2>
+                    <div class="funnel" role="list">
+                        <div class="funnel-step" role="listitem">
+                            <div class="funnel-bar step-1">
+                                <span class="funnel-label">1. Visitantes</span>
+                                <span class="funnel-value">45,230</span>
+                            </div>
+                            <span class="funnel-rate">100%</span>
+                        </div>
+                        <div class="funnel-step" role="listitem">
+                            <div class="funnel-bar step-2">
+                                <span class="funnel-label">2. Registros</span>
+                                <span class="funnel-value">12,847</span>
+                            </div>
+                            <span class="funnel-rate">28.4%</span>
+                        </div>
+                        <div class="funnel-step" role="listitem">
+                            <div class="funnel-bar step-3">
+                                <span class="funnel-label">3. Activos (7 dias)</span>
+                                <span class="funnel-value">6,234</span>
+                            </div>
+                            <span class="funnel-rate">48.5%</span>
+                        </div>
+                        <div class="funnel-step" role="listitem">
+                            <div class="funnel-bar step-4">
+                                <span class="funnel-label">4. Prueba Premium</span>
+                                <span class="funnel-value">2,156</span>
+                            </div>
+                            <span class="funnel-rate">34.6%</span>
+                        </div>
+                        <div class="funnel-step" role="listitem">
+                            <div class="funnel-bar step-5">
+                                <span class="funnel-label">5. Suscriptores</span>
+                                <span class="funnel-value">1,721</span>
+                            </div>
+                            <span class="funnel-rate">79.8%</span>
+                        </div>
+                    </div>
+                </div>
+                <aside class="side-stats">
+                    <article class="stat-card">
+                        <div class="stat-title">Conversion Total</div>
+                        <div class="stat-big">3.8%</div>
+                        <p class="stat-detail">Visitante a Suscriptor</p>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-title">Tiempo Medio</div>
+                        <div class="stat-big">4.2 dias</div>
+                        <p class="stat-detail">Registro a Primera Compra</p>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-title">Punto de Fuga</div>
+                        <div class="stat-big">Paso 3</div>
+                        <p class="stat-detail">51.5% no activa en 7 dias</p>
+                    </article>
+                </aside>
+            </section>
+
+            <!-- Charts Grid -->
+            <section class="charts-grid" aria-label="Graficos de tendencias">
+                <article class="chart-card">
+                    <h3 class="section-title">Sesiones por Dia</h3>
+                    <div class="chart-placeholder" role="img" aria-label="Grafico de barras mostrando sesiones diarias">
+                        <svg width="100%" height="180" viewBox="0 0 400 180">
+                            <g fill="var(--mais-blue)" opacity="0.8">
+                                <rect x="20" y="120" width="30" height="40" rx="4"/>
+                                <rect x="60" y="100" width="30" height="60" rx="4"/>
+                                <rect x="100" y="80" width="30" height="80" rx="4"/>
+                                <rect x="140" y="60" width="30" height="100" rx="4"/>
+                                <rect x="180" y="40" width="30" height="120" rx="4"/>
+                                <rect x="220" y="50" width="30" height="110" rx="4"/>
+                                <rect x="260" y="30" width="30" height="130" rx="4"/>
+                                <rect x="300" y="20" width="30" height="140" rx="4"/>
+                                <rect x="340" y="25" width="30" height="135" rx="4"/>
+                            </g>
+                        </svg>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3 class="section-title">Distribucion por Plataforma</h3>
+                    <div class="chart-placeholder" role="img" aria-label="Grafico circular mostrando distribucion por plataforma: Web 45%, iOS 28%, Android 27%">
+                        <svg width="160" height="160" viewBox="0 0 160 160">
+                            <circle cx="80" cy="80" r="60" fill="none" stroke="var(--mais-blue)" stroke-width="30" stroke-dasharray="169.6 376.9" transform="rotate(-90 80 80)"/>
+                            <circle cx="80" cy="80" r="60" fill="none" stroke="var(--mais-cyan)" stroke-width="30" stroke-dasharray="105.6 376.9" stroke-dashoffset="-169.6" transform="rotate(-90 80 80)"/>
+                            <circle cx="80" cy="80" r="60" fill="none" stroke="var(--mais-green)" stroke-width="30" stroke-dasharray="101.7 376.9" stroke-dashoffset="-275.2" transform="rotate(-90 80 80)"/>
+                        </svg>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <span class="feature-tag">Web 45%</span>
+                            <span class="feature-tag">iOS 28%</span>
+                            <span class="feature-tag">Android 27%</span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Features Table -->
+            <section class="table-container" aria-label="Tabla de caracteristicas mas usadas">
+                <div class="table-header">
+                    <h2 class="section-title">Caracteristicas Mas Usadas</h2>
+                    <button class="btn btn-ghost">Ver detalle</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Caracteristica</th>
+                                <th scope="col">Usuarios</th>
+                                <th scope="col">% de Total</th>
+                                <th scope="col">Sesiones/Usuario</th>
+                                <th scope="col">Tendencia</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>Dashboard Principal</strong>
+                                    <div><span class="feature-tag">core</span></div>
+                                </td>
+                                <td>11,234</td>
+                                <td>87.4%</td>
+                                <td>5.2</td>
+                                <td style="color: var(--mais-green);">+12%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Busqueda Avanzada</strong>
+                                    <div><span class="feature-tag">search</span></div>
+                                </td>
+                                <td>8,567</td>
+                                <td>66.7%</td>
+                                <td>3.8</td>
+                                <td style="color: var(--mais-green);">+8%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Exportacion de Datos</strong>
+                                    <div><span class="feature-tag">export</span></div>
+                                </td>
+                                <td>5,892</td>
+                                <td>45.9%</td>
+                                <td>2.1</td>
+                                <td style="color: var(--mais-green);">+5%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Notificaciones</strong>
+                                    <div><span class="feature-tag">notifications</span></div>
+                                </td>
+                                <td>4,123</td>
+                                <td>32.1%</td>
+                                <td>6.7</td>
+                                <td style="color: #E53E3E;">-3%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Integraciones API</strong>
+                                    <div><span class="feature-tag">api</span></div>
+                                </td>
+                                <td>2,456</td>
+                                <td>19.1%</td>
+                                <td>8.4</td>
+                                <td style="color: var(--mais-green);">+24%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                <p>MAIS+ Product Analytics v1.0 | Datos actualizados cada 5 minutos | <a href="#">Documentacion API</a></p>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!--
+MAIS+ Snippet: Nav Vertical
+Score: 100 (S-grade)
+Category: navigation
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nav Vertical - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens - Marketing Domain */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-success: #10B981;
+    --mais-warning: #F59E0B;
+    --mais-error: #EF4444;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #FAFAFA;
+    color: var(--mais-dark);
+    min-height: 100vh;
+    padding: var(--spacing-xl);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: 2px;
+  }
+
+  /* Demo Section */
+  .demo-section {
+    max-width: 300px;
+    margin: 0 auto var(--spacing-xl);
+  }
+
+  .demo-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    text-align: center;
+    color: var(--mais-dark);
+  }
+
+  /* Sidebar Nav Base */
+  .sidebar-nav {
+    list-style: none;
+    background: var(--mais-light);
+    border-radius: var(--radius-lg);
+    border: 1px solid #E5E7EB;
+    overflow: hidden;
+  }
+
+  .sidebar-nav__section {
+    padding: var(--spacing-sm);
+  }
+
+  /* Section Header */
+  .sidebar-nav__header {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: #9CA3AF;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Nav Item */
+  .nav-item {
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .nav-item:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Nav Link */
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: #4B5563;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    position: relative;
+  }
+
+  .nav-link:hover {
+    background: #F3F4F6;
+    color: var(--mais-dark);
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid var(--mais-primary);
+    outline-offset: -2px;
+  }
+
+  .nav-link[aria-current="page"] {
+    background: var(--mais-primary);
+    color: var(--mais-light);
+  }
+
+  /* Nav Link Icon */
+  .nav-link__icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  .nav-link[aria-current="page"] .nav-link__icon {
+    opacity: 1;
+  }
+
+  /* Nav Link Badge */
+  .nav-link__badge {
+    margin-left: auto;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--mais-accent);
+    color: var(--mais-light);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .nav-link__badge--warning {
+    background: var(--mais-warning);
+  }
+
+  .nav-link__badge--success {
+    background: var(--mais-success);
+  }
+
+  /* Nav Divider */
+  .nav-divider {
+    height: 1px;
+    background: #E5E7EB;
+    margin: var(--spacing-sm) var(--spacing-md);
+  }
+
+  /* Nav Group */
+  .nav-group {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .nav-group__toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: none;
+    border: none;
+    color: #4B5563;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+  }
+
+  .nav-group__toggle:hover {
+    background: #F3F4F6;
+    color: var(--mais-dark);
+  }
+
+  .nav-group__toggle[aria-expanded="true"] .nav-group__icon {
+    transform: rotate(180deg);
+  }
+
+  .nav-group__icon {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-group__items {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .nav-group__items[aria-hidden="false"] {
+    max-height: 500px;
+  }
+
+  .nav-group__items .nav-link {
+    padding-left: var(--spacing-xl);
+  }
+
+  /* Sidebar Variants */
+
+  /* Sidebar - Minimal */
+  .sidebar-nav--minimal {
+    background: transparent;
+    border: none;
+  }
+
+  .sidebar-nav--minimal .nav-link {
+    border-radius: var(--radius-sm);
+  }
+
+  /* Sidebar - Compact */
+  .sidebar-nav--compact {
+    background: transparent;
+    border: none;
+  }
+
+  .sidebar-nav--compact .nav-link {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--text-xs);
+  }
+
+  /* Sidebar - With Icons */
+  .sidebar-nav--icons {
+    padding: var(--spacing-md);
+  }
+
+  .sidebar-nav--icons .nav-link {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+
+  /* Sidebar - Dark */
+  .sidebar-nav--dark {
+    background: var(--mais-dark);
+    border-color: #374151;
+  }
+
+  .sidebar-nav--dark .sidebar-nav__header {
+    color: #6B7280;
+  }
+
+  .sidebar-nav--dark .nav-link {
+    color: #D1D5DB;
+  }
+
+  .sidebar-nav--dark .nav-link:hover {
+    background: #374151;
+    color: var(--mais-light);
+  }
+
+  .sidebar-nav--dark .nav-divider {
+    background: #374151;
+  }
+
+  /* Back to Top */
+  .nav-back {
+    padding: var(--spacing-md);
+    border-top: 1px solid #E5E7EB;
+  }
+
+  .nav-back__link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    color: #6B7280;
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .nav-back__link:hover {
+    color: var(--mais-primary);
+  }
+
+  .nav-back__link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1A1A1A;
+      color: #F5F5F5;
+    }
+
+    .demo-title {
+      color: #F5F5F5;
+    }
+
+    .sidebar-nav {
+      background: #2A2A2A;
+      border-color: #3A3A3A;
+    }
+
+    .sidebar-nav__header {
+      color: #6B7280;
+    }
+
+    .nav-link {
+      color: #D1D5DB;
+    }
+
+    .nav-link:hover {
+      background: #3A3A3A;
+      color: #F5F5F5;
+    }
+
+    .nav-divider {
+      background: #3A3A3A;
+    }
+
+    .nav-group__toggle {
+      color: #D1D5DB;
+    }
+
+    .nav-group__toggle:hover {
+      background: #3A3A3A;
+      color: #F5F5F5;
+    }
+
+    .nav-back {
+      border-color: #3A3A3A;
+    }
+
+    .nav-back__link {
+      color: #6B7280;
+    }
+
+    .sidebar-nav--minimal,
+    .sidebar-nav--compact {
+      background: transparent;
+    }
+
+    .sidebar-nav--dark {
+      background: #0A0A0A;
+      border-color: #1F2937;
+    }
+
+    .sidebar-nav--dark .nav-link:hover {
+      background: #1F2937;
+    }
+
+    .sidebar-nav--dark .nav-divider {
+      background: #1F2937;
+    }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link,
+    .nav-group__toggle,
+    .nav-group__icon,
+    .nav-group__items,
+    .nav-back__link {
+      transition: none;
+    }
+
+    .nav-link:hover,
+    .nav-group__toggle:hover {
+      transform: none;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body {
+      padding: var(--spacing-md);
+    }
+
+    .demo-section {
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-section">
+  <h2 class="demo-title">Navigation Vertical</h2>
+
+  <!-- Basic Vertical Nav -->
+  <nav class="sidebar-nav" aria-label="Navegacion principal">
+    <div class="sidebar-nav__section">
+      <div class="sidebar-nav__header">Principal</div>
+      <ul role="list">
+        <li class="nav-item">
+          <a href="#" class="nav-link" aria-current="page">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            Overview
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            P&L
+            <span class="nav-link__badge">3</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            Balance
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            Cash Flow
+            <span class="nav-link__badge nav-link__badge--warning">!</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            Budget
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+            Forecast
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="sidebar-nav__section">
+      <div class="sidebar-nav__header">Configuracion</div>
+      <ul role="list">
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            Ajustes
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <svg class="nav-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Ayuda
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-back">
+      <a href="#" class="nav-back__link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Volver al inicio
+      </a>
+    </div>
+  </nav>
+</div>
+
+<p class="sr-only" role="status">Navegacion vertical cargado</p>
+
+</body>
+</html>

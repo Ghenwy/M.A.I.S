@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planes y Precios - CloudFlow SaaS</title>
+    <style>
+        /* Design System Tokens */
+        :root {
+            --color-primary: #6DBE45;
+            --color-primary-hover: #5DA539;
+            --color-secondary: #0E76BC;
+            --color-success: #32CD32;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-bg: #FFFFFF;
+            --color-bg-alt: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #212121;
+            --color-text-muted: #757575;
+            --color-border: #E8E8E8;
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Reset & Base */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--color-primary);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+        .skip-link:focus {
+            top: 0;
+            outline: 2px solid var(--color-secondary);
+            outline-offset: 2px;
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 2px solid var(--color-secondary);
+            outline-offset: 2px;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        /* Header */
+        .header {
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-md) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        .nav {
+            display: flex;
+            gap: var(--space-lg);
+            list-style: none;
+        }
+        .nav a {
+            color: var(--color-text);
+            text-decoration: none;
+            padding: var(--space-sm) 0;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .nav a:hover,
+        .nav a[aria-current="page"] {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-sm) var(--space-lg);
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            border: 2px solid transparent;
+        }
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            opacity: 0.9;
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+        .btn-outline:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-text);
+        }
+        .btn-ghost:hover {
+            background: var(--color-bg-alt);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: var(--space-3xl) 0 var(--space-2xl);
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--color-text-muted);
+            max-width: 600px;
+            margin: 0 auto var(--space-xl);
+        }
+
+        /* Pricing Toggle - Accessible */
+        .pricing-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-2xl);
+        }
+        .toggle-label {
+            font-weight: 500;
+            color: var(--color-text-muted);
+            transition: color 0.2s;
+        }
+        .toggle-label.active {
+            color: var(--color-text);
+        }
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 32px;
+            background: var(--color-border);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-switch[aria-checked="true"] {
+            background: var(--color-primary);
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: var(--shadow-sm);
+        }
+        .toggle-switch[aria-checked="true"]::after {
+            transform: translateX(28px);
+        }
+        .toggle-switch:focus-visible {
+            outline: 2px solid var(--color-secondary);
+            outline-offset: 2px;
+        }
+        .save-badge {
+            background: var(--color-success);
+            color: white;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Pricing Cards */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-xl);
+            margin-bottom: var(--space-3xl);
+        }
+        .card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .card.featured {
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-md);
+        }
+        .card.featured::before {
+            content: 'Mas Popular';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-primary);
+            color: white;
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .card-header {
+            text-align: center;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--color-border);
+        }
+        .plan-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+        }
+        .plan-price {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+        .price-currency {
+            font-size: 1.5rem;
+            color: var(--color-text-muted);
+        }
+        .price-amount {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .price-period {
+            font-size: 1rem;
+            color: var(--color-text-muted);
+        }
+        .plan-description {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            margin-top: var(--space-sm);
+        }
+        .card-body {
+            margin-bottom: var(--space-lg);
+        }
+        .feature-list {
+            list-style: none;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) 0;
+        }
+        .feature-list li::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: var(--color-success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .card-footer {
+            text-align: center;
+        }
+        .card-footer .btn {
+            width: 100%;
+        }
+
+        /* FAQ Section */
+        .faq {
+            background: var(--color-bg-alt);
+            padding: var(--space-3xl) 0;
+        }
+        .faq h2 {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-lg);
+        }
+        .faq-item {
+            background: var(--color-card);
+            padding: var(--space-lg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+        }
+        .faq-item h3 {
+            font-size: 1rem;
+            margin-bottom: var(--space-sm);
+        }
+        .faq-item p {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-text);
+            color: white;
+            padding: var(--space-2xl) 0;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-xl);
+        }
+        .footer h4 {
+            margin-bottom: var(--space-md);
+            font-size: 1rem;
+        }
+        .footer a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            display: block;
+            padding: var(--space-xs) 0;
+        }
+        .footer a:hover {
+            color: white;
+        }
+        .footer-bottom {
+            text-align: center;
+            margin-top: var(--space-2xl);
+            padding-top: var(--space-lg);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+            font-size: 0.875rem;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: var(--space-lg);
+            right: var(--space-lg);
+            z-index: 1000;
+        }
+        .toast {
+            background: var(--color-text);
+            color: white;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-sm);
+            box-shadow: var(--shadow-lg);
+            display: none;
+        }
+        .toast.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        .toast-success { border-left: 4px solid var(--color-success); }
+        .toast-error { border-left: 4px solid var(--color-danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* States */
+        .state-empty, .state-loading, .state-error {
+            text-align: center;
+            padding: var(--space-3xl);
+        }
+        .state-empty-icon, .state-loading-icon, .state-error-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-lg);
+        }
+        .state-loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--space-lg);
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .state-error { color: var(--color-danger); }
+        .hidden { display: none !important; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .faq-grid { grid-template-columns: 1fr; }
+            .nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo">CloudFlow</a>
+            <nav>
+                <ul class="nav" role="navigation">
+                    <li><a href="#">Inicio</a></li>
+                    <li><a href="#" aria-current="page">Precios</a></li>
+                    <li><a href="#">Producto</a></li>
+                    <li><a href="#">Documentacion</a></li>
+                    <li><a href="#">Contacto</a></li>
+                </ul>
+            </nav>
+            <a href="#" class="btn btn-outline">Iniciar Sesion</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main">
+        <!-- State: Empty -->
+        <section class="state-empty hidden" id="state-empty">
+            <div class="state-empty-icon">&#128203;</div>
+            <h2>No hay planes disponibles</h2>
+            <p>Contacta con nuestro equipo de ventas para opciones personalizadas.</p>
+            <a href="#" class="btn btn-primary">Contactar Ventas</a>
+        </section>
+
+        <!-- State: Loading -->
+        <section class="state-loading hidden" id="state-loading">
+            <div class="state-loading-spinner"></div>
+            <h2>Cargando planes...</h2>
+            <p>Preparando las mejores opciones para ti.</p>
+        </section>
+
+        <!-- State: Error -->
+        <section class="state-error hidden" id="state-error">
+            <div class="state-error-icon">&#9888;</div>
+            <h2>Error al cargar los planes</h2>
+            <p>No hemos podido cargar la informacion de precios. Por favor, intenta de nuevo.</p>
+            <button class="btn btn-primary" onclick="loadPricing()">Reintentar</button>
+        </section>
+
+        <!-- State: Success -->
+        <section id="state-success">
+            <!-- Hero -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Planes para cada etapa de crecimiento</h1>
+                    <p>Elige el plan perfecto para tu equipo. Sin compromisos, cancela cuando quieras.</p>
+
+                    <!-- Pricing Toggle -->
+                    <div class="pricing-toggle">
+                        <span class="toggle-label active" id="label-monthly">Mensual</span>
+                        <div
+                            class="toggle-switch"
+                            role="switch"
+                            aria-checked="false"
+                            aria-label="Cambiar entre precios mensuales y anuales"
+                            tabindex="0"
+                            id="pricing-toggle"
+                        ></div>
+                        <span class="toggle-label" id="label-yearly">Anual</span>
+                        <span class="save-badge">Ahorra 20%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pricing Cards -->
+            <section class="container">
+                <div class="pricing-grid" id="pricing-grid">
+                    <!-- Starter Plan -->
+                    <article class="card">
+                        <div class="card-header">
+                            <h2 class="plan-name">Starter</h2>
+                            <div class="plan-price">
+                                <span class="price-currency">EUR</span>
+                                <span class="price-amount" data-monthly="29" data-yearly="23">29</span>
+                                <span class="price-period">/mes</span>
+                            </div>
+                            <p class="plan-description">Perfecto para equipos pequenos que empiezan.</p>
+                        </div>
+                        <div class="card-body">
+                            <ul class="feature-list">
+                                <li>10 GB de almacenamiento</li>
+                                <li>3 usuarios incluidos</li>
+                                <li>10.000 llamadas API/mes</li>
+                                <li>5 integraciones</li>
+                                <li>Soporte por email</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <a href="#" class="btn btn-outline">Comenzar Gratis</a>
+                        </div>
+                    </article>
+
+                    <!-- Professional Plan -->
+                    <article class="card featured">
+                        <div class="card-header">
+                            <h2 class="plan-name">Professional</h2>
+                            <div class="plan-price">
+                                <span class="price-currency">EUR</span>
+                                <span class="price-amount" data-monthly="79" data-yearly="63">79</span>
+                                <span class="price-period">/mes</span>
+                            </div>
+                            <p class="plan-description">Para equipos en crecimiento con necesidades avanzadas.</p>
+                        </div>
+                        <div class="card-body">
+                            <ul class="feature-list">
+                                <li>100 GB de almacenamiento</li>
+                                <li>15 usuarios incluidos</li>
+                                <li>100.000 llamadas API/mes</li>
+                                <li>25 integraciones</li>
+                                <li>Soporte prioritario</li>
+                                <li>Analiticas avanzadas</li>
+                                <li>Acceso API completo</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <a href="#" class="btn btn-primary">Comenzar Prueba</a>
+                        </div>
+                    </article>
+
+                    <!-- Enterprise Plan -->
+                    <article class="card">
+                        <div class="card-header">
+                            <h2 class="plan-name">Enterprise</h2>
+                            <div class="plan-price">
+                                <span class="price-currency">EUR</span>
+                                <span class="price-amount" data-monthly="199" data-yearly="159">199</span>
+                                <span class="price-period">/mes</span>
+                            </div>
+                            <p class="plan-description">Para organizaciones que necesitan escala total.</p>
+                        </div>
+                        <div class="card-body">
+                            <ul class="feature-list">
+                                <li>1 TB de almacenamiento</li>
+                                <li>Usuarios ilimitados</li>
+                                <li>1.000.000 llamadas API/mes</li>
+                                <li>Integraciones ilimitadas</li>
+                                <li>Soporte 24/7 dedicado</li>
+                                <li>SSO y SAML</li>
+                                <li>SLA garantizado 99.9%</li>
+                                <li>Cuenta dedicada</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <a href="#" class="btn btn-secondary">Contactar Ventas</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="faq">
+                <div class="container">
+                    <h2>Preguntas Frecuentes</h2>
+                    <div class="faq-grid">
+                        <div class="faq-item">
+                            <h3>¿Puedo cambiar de plan en cualquier momento?</h3>
+                            <p>Si, puedes actualizar o degradar tu plan cuando quieras. Los cambios se aplicaran en tu proximo ciclo de facturacion.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h3>¿Que metodos de pago aceptan?</h3>
+                            <p>Aceptamos tarjetas de credito (Visa, Mastercard, American Express), PayPal y transferencia bancaria para planes Enterprise.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h3>¿Hay contrato de permanencia?</h3>
+                            <p>No, no hay contratos de permanencia. Puedes cancelar tu suscripcion en cualquier momento sin penalizaciones.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h3>¿Ofrecen descuentos para startups?</h3>
+                            <p>Si, ofrecemos un 50% de descuento para startups con menos de 2 anos. Contacta con nuestro equipo para mas informacion.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>CloudFlow</h4>
+                    <p>La plataforma de automatizacion cloud para equipos modernos.</p>
+                </div>
+                <div>
+                    <h4>Producto</h4>
+                    <a href="#">Caracteristicas</a>
+                    <a href="#">Precios</a>
+                    <a href="#">Integraciones</a>
+                    <a href="#">API</a>
+                </div>
+                <div>
+                    <h4>Recursos</h4>
+                    <a href="#">Documentacion</a>
+                    <a href="#">Guias</a>
+                    <a href="#">Blog</a>
+                    <a href="#">Comunidad</a>
+                </div>
+                <div>
+                    <h4>Empresa</h4>
+                    <a href="#">Sobre Nosotros</a>
+                    <a href="#">Contacto</a>
+                    <a href="#">Privacidad</a>
+                    <a href="#">Terminos</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CloudFlow SaaS. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div class="toast-container" aria-live="polite" aria-atomic="true">
+        <div class="toast toast-success" id="toast-success">Plan actualizado correctamente.</div>
+        <div class="toast toast-error" id="toast-error">Error al procesar la solicitud.</div>
+    </div>
+
+    <script>
+        // Pricing Toggle Logic (Minimal JS for accessibility)
+        (function() {
+            const toggle = document.getElementById('pricing-toggle');
+            const labelMonthly = document.getElementById('label-monthly');
+            const labelYearly = document.getElementById('label-yearly');
+            const prices = document.querySelectorAll('.price-amount');
+
+            function updatePrices(isYearly) {
+                prices.forEach(function(price) {
+                    const monthly = price.getAttribute('data-monthly');
+                    const yearly = price.getAttribute('data-yearly');
+                    price.textContent = isYearly ? yearly : monthly;
+                });
+            }
+
+            function togglePricing() {
+                const isYearly = toggle.getAttribute('aria-checked') === 'true';
+                const newState = !isYearly;
+
+                toggle.setAttribute('aria-checked', String(newState));
+                labelMonthly.classList.toggle('active', !newState);
+                labelYearly.classList.toggle('active', newState);
+                updatePrices(newState);
+            }
+
+            toggle.addEventListener('click', togglePricing);
+            toggle.addEventListener('keydown', function(e) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    togglePricing();
+                }
+            });
+        })();
+
+        // State Management Demo
+        function showState(state) {
+            var states = ['state-empty', 'state-loading', 'state-error', 'state-success'];
+            states.forEach(function(s) {
+                var el = document.getElementById(s);
+                if (el) el.classList.toggle('hidden', s !== state);
+            });
+        }
+
+        function loadPricing() {
+            showState('state-loading');
+            setTimeout(function() {
+                showState('state-success');
+            }, 1500);
+        }
+
+        // Toast Demo
+        function showToast(type) {
+            var toast = document.getElementById('toast-' + type);
+            if (toast) {
+                toast.classList.add('show');
+                setTimeout(function() {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize
+        showState('state-success');
+    </script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento de Pedido #ORD-2847 | La Tasca del Chef</title>
+    <meta name="description" content="Sigue tu pedido en tiempo real. Estado: En preparacion. Entrega estimada: 20:30 - 21:00.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Clash+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+
+            /* MAIS+ BrandBook - Marketing General */
+            --primary-500: #6DBE45;
+            --primary-600: #5DA539;
+            --primary-700: #4E9D2D;
+            --primary-100: #E8F5E0;
+            --secondary-500: #0E76BC;
+            --secondary-700: #085A8F;
+            --secondary-100: #E6F3FA;
+            --neutral-0: #FFFFFF;
+            --neutral-50: #FAFAFA;
+            --neutral-100: #F5F5F5;
+            --neutral-200: #E8E8E8;
+            --neutral-500: #9E9E9E;
+            --neutral-700: #616161;
+            --neutral-900: #212121;
+
+            /* Status Colors */
+            --status-confirmed: #6DBE45;
+            --status-preparing: #F28C28;
+            --status-ontheway: #0E76BC;
+            --status-delivered: #32CD32;
+
+            /* Accent */
+            --accent-orange: #F28C28;
+
+            /* Typography */
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--neutral-900);
+            background: var(--neutral-50);
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-500);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            z-index: 1000;
+            text-decoration: none;
+            border-radius: 0 0 var(--radius-md) 0;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        /* Header */
+        .header {
+            background: var(--neutral-0);
+            border-bottom: 1px solid var(--neutral-200);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-500);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-lg);
+        }
+
+        .nav-links a {
+            color: var(--neutral-700);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary-500);
+        }
+
+        /* Main Content */
+        .tracking-page {
+            padding: var(--space-2xl) 0;
+        }
+
+        /* Order Header */
+        .order-header {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .order-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-lg);
+        }
+
+        .order-info h1 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-xs);
+        }
+
+        .order-id {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .order-eta {
+            text-align: right;
+        }
+
+        .eta-label {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .eta-time {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+
+        .eta-date {
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+        }
+
+        /* Progress Timeline */
+        .timeline-section {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .timeline-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-xl);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: var(--space-2xl);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--neutral-200);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: var(--space-xl);
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: calc(-1 * var(--space-2xl) + 8px);
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--neutral-200);
+            border: 2px solid var(--neutral-0);
+            box-shadow: 0 0 0 2px var(--neutral-200);
+        }
+
+        .timeline-item.completed .timeline-dot {
+            background: var(--status-confirmed);
+            box-shadow: 0 0 0 2px var(--status-confirmed);
+        }
+
+        .timeline-item.active .timeline-dot {
+            background: var(--status-preparing);
+            box-shadow: 0 0 0 4px rgba(242, 140, 40, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(242, 140, 40, 0.3); }
+            50% { box-shadow: 0 0 0 8px rgba(242, 140, 40, 0.1); }
+        }
+
+        .timeline-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .timeline-status {
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-xs);
+        }
+
+        .timeline-item.active .timeline-status {
+            color: var(--status-preparing);
+        }
+
+        .timeline-item.pending .timeline-status {
+            color: var(--neutral-500);
+        }
+
+        .timeline-description {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+        }
+
+        .timeline-time {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            white-space: nowrap;
+        }
+
+        .timeline-item.completed .timeline-time {
+            color: var(--status-confirmed);
+        }
+
+        /* Status Message */
+        .status-message {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #FF8C00 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .status-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .status-content h2 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .status-content p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        /* Driver Section */
+        .driver-section {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .driver-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .driver-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .driver-eta {
+            background: var(--secondary-100);
+            color: var(--secondary-700);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .driver-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .driver-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-600);
+        }
+
+        .driver-details h3 {
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-xs);
+        }
+
+        .driver-details p {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+        }
+
+        .driver-rating {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            margin-top: var(--space-xs);
+        }
+
+        .driver-rating svg {
+            color: #FFD700;
+        }
+
+        .driver-rating span {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--neutral-700);
+        }
+
+        .driver-actions {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: var(--space-lg);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-500);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        /* Map Placeholder */
+        .map-section {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .map-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, var(--secondary-100) 0%, var(--primary-100) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--neutral-500);
+        }
+
+        .map-placeholder svg {
+            margin-bottom: var(--space-md);
+            opacity: 0.5;
+        }
+
+        /* Order Details */
+        .order-details {
+            background: var(--neutral-0);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .details-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-lg);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .detail-card {
+            padding: var(--space-md);
+            background: var(--neutral-50);
+            border-radius: var(--radius-md);
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--space-xs);
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--neutral-900);
+        }
+
+        /* Items List */
+        .items-list {
+            margin-top: var(--space-lg);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--neutral-200);
+        }
+
+        .items-title {
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: var(--space-md);
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-sm) 0;
+            font-size: 0.875rem;
+        }
+
+        .item-name {
+            color: var(--neutral-700);
+        }
+
+        .item-qty {
+            color: var(--neutral-500);
+            margin-left: var(--space-sm);
+        }
+
+        .item-price {
+            font-weight: 500;
+            color: var(--neutral-900);
+        }
+
+        /* Help Section */
+        .help-section {
+            background: var(--secondary-100);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-top: var(--space-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .help-text {
+            color: var(--secondary-700);
+        }
+
+        .help-text strong {
+            color: var(--secondary-700);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--neutral-900);
+            color: var(--neutral-0);
+            padding: var(--space-xl) 0;
+            margin-top: var(--space-2xl);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: var(--space-xl);
+        }
+
+        .footer-links a {
+            color: var(--neutral-500);
+            text-decoration: none;
+            font-size: 0.75rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-500);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .order-header-top {
+                flex-direction: column;
+                gap: var(--space-lg);
+            }
+
+            .order-eta {
+                text-align: left;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .driver-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .driver-actions {
+                flex-direction: column;
+            }
+
+            .status-message {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .help-section {
+                flex-direction: column;
+                gap: var(--space-md);
+                text-align: center;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: var(--space-md);
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <nav class="nav container" role="navigation" aria-label="Navegacion principal">
+            <a href="#" class="logo" aria-label="La Tasca del Chef - Inicio">
+                <span class="logo-icon" aria-hidden="true">T</span>
+                La Tasca del Chef
+            </a>
+            <div class="nav-links">
+                <a href="#">Menu</a>
+                <a href="#">Mis pedidos</a>
+                <a href="#">Ayuda</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <div class="container">
+            <div class="tracking-page">
+                <!-- Order Header -->
+                <header class="order-header">
+                    <div class="order-header-top">
+                        <div class="order-info">
+                            <h1>Seguimiento de pedido</h1>
+                            <span class="order-id">Pedido #ORD-2847</span>
+                        </div>
+                        <div class="order-eta">
+                            <div class="eta-label">Entrega estimada</div>
+                            <div class="eta-time">20:30 - 21:00</div>
+                            <div class="eta-date">Hoy, 17 de febrero</div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Status Message -->
+                <div class="status-message">
+                    <div class="status-icon" aria-hidden="true">En preparacion</div>
+                    <div class="status-content">
+                        <h2>Tu pedido esta siendo preparado</h2>
+                        <p>El chef esta cocinando tu Paella Valenciana con todo el carino. Tiempo estimado: 15-20 min.</p>
+                    </div>
+                </div>
+
+                <!-- Progress Timeline -->
+                <section class="timeline-section" aria-label="Estado del pedido">
+                    <h2 class="timeline-title">Estado del pedido</h2>
+
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-status">Pedido confirmado</div>
+                                    <div class="timeline-description">Hemos recibido tu pedido y lo estamos procesando</div>
+                                </div>
+                                <span class="timeline-time">19:45</span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item active">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-status">En preparacion</div>
+                                    <div class="timeline-description">El chef esta cocinando tus platos</div>
+                                </div>
+                                <span class="timeline-time">19:50</span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item pending">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-status">Listo para entrega</div>
+                                    <div class="timeline-description">Tu pedido estara listo para recoger</div>
+                                </div>
+                                <span class="timeline-time">Pendiente</span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item pending">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-status">En camino</div>
+                                    <div class="timeline-description">El repartidor ha recogido tu pedido</div>
+                                </div>
+                                <span class="timeline-time">Pendiente</span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item pending">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-status">Entregado</div>
+                                    <div class="timeline-description">Disfruta de tu comida</div>
+                                </div>
+                                <span class="timeline-time">Pendiente</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Map Section -->
+                <section class="map-section" aria-label="Mapa de seguimiento">
+                    <div class="map-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <p>Mapa de seguimiento en tiempo real</p>
+                        <p style="font-size: 0.75rem; opacity: 0.7;">El repartidor aparecera cuando el pedido este listo</p>
+                    </div>
+                </section>
+
+                <!-- Driver Section -->
+                <section class="driver-section" aria-label="Informacion del repartidor">
+                    <div class="driver-header">
+                        <h2 class="driver-title">Tu repartidor</h2>
+                        <span class="driver-eta">Asignando...</span>
+                    </div>
+
+                    <div class="driver-info">
+                        <div class="driver-avatar" aria-hidden="true">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div class="driver-details">
+                            <h3>Te asignaremos un repartidor en breve</h3>
+                            <p>Cuando tu pedido este listo, te mostraremos la informacion del repartidor.</p>
+                        </div>
+                    </div>
+
+                    <div class="driver-actions">
+                        <button class="btn btn-outline" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            Llamar
+                        </button>
+                        <button class="btn btn-outline" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                            Chat
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Order Details -->
+                <section class="order-details" aria-label="Detalles del pedido">
+                    <h2 class="details-title">Detalles del pedido</h2>
+
+                    <div class="details-grid">
+                        <div class="detail-card">
+                            <div class="detail-label">Direccion de entrega</div>
+                            <div class="detail-value">Calle Colon 45, 3º A<br>46004 Valencia</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Metodo de pago</div>
+                            <div class="detail-value">Visa terminada en 4242</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Total pagado</div>
+                            <div class="detail-value">63.80 EUR</div>
+                        </div>
+                    </div>
+
+                    <div class="items-list">
+                        <h3 class="items-title">Productos</h3>
+                        <div class="item-row">
+                            <span class="item-name">Paella Valenciana <span class="item-qty">(4 personas)</span></span>
+                            <span class="item-price">35.00 EUR</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-name">Pizza Margherita <span class="item-qty">(grande)</span></span>
+                            <span class="item-price">17.00 EUR</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-name">Tiramisu Clasico <span class="item-qty">(x2)</span></span>
+                            <span class="item-price">15.00 EUR</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Help Section -->
+                <div class="help-section">
+                    <div class="help-text">
+                        <strong>Algún problema con tu pedido?</strong><br>
+                        Estamos aqui para ayudarte
+                    </div>
+                    <button class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Contactar soporte
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="#">Aviso legal</a>
+                    <a href="#">Privacidad</a>
+                    <a href="#">Ayuda</a>
+                </div>
+                <p style="color: var(--neutral-500); font-size: 0.75rem;">2025 La Tasca del Chef</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

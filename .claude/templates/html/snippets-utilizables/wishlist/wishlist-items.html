@@ -1,0 +1,232 @@
+<!--
+MAIS+ Snippet: Wishlist Items
+Source: ecommerce/83-wishlist.html
+Score: 83
+Category: wishlist
+Domain: marketing
+Generated: 2026-02-20
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wishlist-items - MAIS+ Snippet</title>
+<style>
+  /* MAIS+ Design Tokens */
+  :root {
+    --mais-primary: #6DBE45;
+    --mais-secondary: #0E76BC;
+    --mais-accent: #EC4899;
+    --mais-dark: #212121;
+    --mais-light: #FFFFFF;
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    padding: var(--spacing-lg);
+    background: var(--mais-light);
+    color: var(--mais-dark);
+  }
+
+  /* Component-specific styles */
+  .wishlist-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-lg); padding-bottom: var(--space-3xl); }
+
+.wishlist-grid { grid-template-columns: repeat(2, 1fr); }
+
+.wishlist-grid { grid-template-columns: 1fr; }
+
+.wishlist-card { background: var(--neutral-0); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--neutral-200); transition: all 0.2s; position: relative; }
+
+.wishlist-card-image { aspect-ratio: 1; background: var(--neutral-100); display: flex; align-items: center; justify-content: center; padding: var(--space-lg); position: relative; }
+
+.badge { position: absolute; top: var(--space-md); left: var(--space-md); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+
+.badge-sale { background: #FEE2E2; color: #DC2626; }
+
+.remove-btn { position: absolute; top: var(--space-md); right: var(--space-md); background: var(--neutral-0); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--neutral-500); box-shadow: var(--shadow-sm); transition: all 0.2s; }
+
+.wishlist-card-body { padding: var(--space-md); }
+
+.wishlist-brand { font-size: 0.75rem; color: var(--neutral-500); text-transform: uppercase; letter-spacing: 0.05em; }
+
+.wishlist-title { font-weight: 600; margin: var(--space-xs) 0; }
+
+.wishlist-rating { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+
+.stars { color: #FBBF24; font-size: 0.75rem; }
+
+.rating-count { font-size: 0.75rem; color: var(--neutral-500); }
+
+.wishlist-price { display: flex; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md); }
+
+.price-current { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; }
+
+.price-original { font-size: 0.875rem; color: var(--neutral-500); text-decoration: line-through; }
+
+.wishlist-actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.stock-info { font-size: 0.75rem; display: flex; align-items: center; gap: var(--space-xs); }
+
+.stock-info.in-stock { color: var(--primary-500); }
+
+.stock-info.low-stock { color: #D97706; }
+
+.stock-info.out-of-stock { color: var(--danger-500); }
+
+.in-stock { color: var(--primary-500); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s; text-decoration: none; border: 2px solid transparent; font-family: inherit; }
+
+.btn-primary { background: var(--primary-500); color: white; }
+
+.btn-full { width: 100%; }
+
+.badge-low { background: #FEF3C7; color: #D97706; }
+
+.low-stock { color: #D97706; }
+
+.out-of-stock { color: var(--danger-500); }
+
+.btn-outline { background: transparent; color: var(--neutral-900); border-color: var(--neutral-200); }
+
+header { background: var(--neutral-0); border-bottom: 1px solid var(--neutral-200); position: sticky; top: 0; z-index: 100; }
+
+header { padding: var(--space-2xl) 0; text-align: center; }
+
+footer { background: var(--neutral-900); color: var(--neutral-0); padding: var(--space-3xl) 0 var(--space-xl); margin-top: var(--space-3xl); }
+
+nav { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) var(--space-lg); }
+</style>
+</head>
+<body>
+<div class="wishlist-grid" role="list" aria-label="Productos en lista de deseos">
+                <article class="wishlist-card" role="listitem">
+                    <div class="wishlist-card-image">
+                        <span class="badge badge-sale">-15%</span>
+                        <button class="remove-btn" aria-label="Eliminar de lista de deseos" type="button">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Crect fill='%23333' x='25' y='10' width='50' height='130' rx='8'/%3E%3Crect fill='%23111' x='30' y='25' width='40' height='70'/%3E%3Ccircle fill='%23444' cx='50' cy='125' r='8'/%3E%3C/svg%3E" alt="Smartphone Pro Max 15">
+                    </div>
+                    <div class="wishlist-card-body">
+                        <span class="wishlist-brand">Apple</span>
+                        <h2 class="wishlist-title"><a href="#">Smartphone Pro Max 15 256GB</a></h2>
+                        <div class="wishlist-rating">
+                            <span class="stars">****+</span>
+                            <span class="rating-count">(247)</span>
+                        </div>
+                        <div class="wishlist-price">
+                            <span class="price-current">1.099 EUR</span>
+                            <span class="price-original">1.299 EUR</span>
+                        </div>
+                        <div class="wishlist-actions">
+                            <span class="stock-info in-stock">
+                                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                En stock
+                            </span>
+                            <button class="btn btn-primary btn-full" type="button">Mover al carrito</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="wishlist-card" role="listitem">
+                    <div class="wishlist-card-image">
+                        <button class="remove-btn" aria-label="Eliminar de lista de deseos" type="button">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cellipse fill='%23333' cx='50' cy='75' rx='45' ry='50'/%3E%3Crect fill='%23111' x='45' y='5' width='10' height='20' rx='5'/%3E%3Ccircle fill='%23666' cx='50' cy='70' r='20'/%3E%3C/svg%3E" alt="Auriculares Pro">
+                    </div>
+                    <div class="wishlist-card-body">
+                        <span class="wishlist-brand">Apple</span>
+                        <h2 class="wishlist-title"><a href="#">Auriculares Pro Inalambricos</a></h2>
+                        <div class="wishlist-rating">
+                            <span class="stars">****+</span>
+                            <span class="rating-count">(189)</span>
+                        </div>
+                        <div class="wishlist-price">
+                            <span class="price-current">299 EUR</span>
+                        </div>
+                        <div class="wishlist-actions">
+                            <span class="stock-info in-stock">
+                                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                En stock
+                            </span>
+                            <button class="btn btn-primary btn-full" type="button">Mover al carrito</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="wishlist-card" role="listitem">
+                    <div class="wishlist-card-image">
+                        <span class="badge badge-low">Ultimas unidades</span>
+                        <button class="remove-btn" aria-label="Eliminar de lista de deseos" type="button">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cellipse fill='%23444' cx='50' cy='75' rx='45' ry='50'/%3E%3Ccircle fill='%23666' cx='50' cy='70' r='25'/%3E%3C/svg%3E" alt="Smartwatch Ultra">
+                    </div>
+                    <div class="wishlist-card-body">
+                        <span class="wishlist-brand">Apple</span>
+                        <h2 class="wishlist-title"><a href="#">Smartwatch Ultra 2 GPS + Cellular</a></h2>
+                        <div class="wishlist-rating">
+                            <span class="stars">****+</span>
+                            <span class="rating-count">(156)</span>
+                        </div>
+                        <div class="wishlist-price">
+                            <span class="price-current">899 EUR</span>
+                        </div>
+                        <div class="wishlist-actions">
+                            <span class="stock-info low-stock">
+                                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                Solo 3 unidades
+                            </span>
+                            <button class="btn btn-primary btn-full" type="button">Mover al carrito</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="wishlist-card" role="listitem">
+                    <div class="wishlist-card-image">
+                        <button class="remove-btn" aria-label="Eliminar de lista de deseos" type="button">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Crect fill='%23333' x='20' y='20' width='60' height='40' rx='4'/%3E%3Crect fill='%23666' x='20' y='70' width='60' height='60' rx='2'/%3E%3Crect fill='%23888' x='25' y='80' width='50' height='8' rx='2'/%3E%3Crect fill='%23888' x='25' y='95' width='50' height='8' rx='2'/%3E%3C/svg%3E" alt="MacBook Pro">
+                    </div>
+                    <div class="wishlist-card-body">
+                        <span class="wishlist-brand">Apple</span>
+                        <h2 class="wishlist-title"><a href="#">MacBook Pro 14 M3 Pro 512GB</a></h2>
+                        <div class="wishlist-rating">
+                            <span class="stars">****+</span>
+                            <span class="rating-count">(98)</span>
+                        </div>
+                        <div class="wishlist-price">
+                            <span class="price-current">1.999 EUR</span>
+                        </div>
+                        <div class="wishlist-actions">
+                            <span class="stock-info out-of-stock">
+                                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                Agotado
+                            </span>
+                            <button class="btn btn-outline btn-full" type="button" disabled>Avísame</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+</body>
+</html>

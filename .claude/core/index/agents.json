@@ -1,5 +1,5 @@
 {
-  "generated": "2026-02-13T17:54:59.715Z",
+  "generated": "2026-02-24T18:15:53.609Z",
   "version": "2.0.0",
   "totalAgents": 20,
   "summary": {
@@ -288,7 +288,7 @@
     },
     {
       "name": "mais_z_legion1",
-      "description": "Legion Agent #1 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #2-#10. Ideal for parallel execution, task d...",
+      "description": "Legion Agent #1 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion1, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -311,7 +311,7 @@
     },
     {
       "name": "mais_z_legion10",
-      "description": "Legion Agent #10 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#9. Ideal for parallel execution, task d...",
+      "description": "Legion Agent #10 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task ...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion10, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -334,7 +334,7 @@
     },
     {
       "name": "mais_z_legion2",
-      "description": "Legion Agent #2 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1,#3-#10. Ideal for parallel execution, tas...",
+      "description": "Legion Agent #2 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion2, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -357,7 +357,7 @@
     },
     {
       "name": "mais_z_legion3",
-      "description": "Legion Agent #3 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#2,#4-#10. Ideal for parallel execution, ...",
+      "description": "Legion Agent #3 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion3, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -380,7 +380,7 @@
     },
     {
       "name": "mais_z_legion4",
-      "description": "Legion Agent #4 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#3,#5-#10. Ideal for parallel execution, ...",
+      "description": "Legion Agent #4 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion4, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -403,7 +403,7 @@
     },
     {
       "name": "mais_z_legion5",
-      "description": "Legion Agent #5 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#4,#6-#10. Ideal for parallel execution, ...",
+      "description": "Legion Agent #5 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion5, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -426,7 +426,7 @@
     },
     {
       "name": "mais_z_legion6",
-      "description": "Legion Agent #6 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#5,#7-#10. Ideal for parallel execution, ...",
+      "description": "Legion Agent #6 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion6, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -449,7 +449,7 @@
     },
     {
       "name": "mais_z_legion7",
-      "description": "Legion Agent #7 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#6,#8-#10. Ideal for parallel execution, ...",
+      "description": "Legion Agent #7 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion7, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -472,7 +472,7 @@
     },
     {
       "name": "mais_z_legion8",
-      "description": "Legion Agent #8 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#7,#9-#10. Ideal for parallel execution, ...",
+      "description": "Legion Agent #8 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion8, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
@@ -495,7 +495,7 @@
     },
     {
       "name": "mais_z_legion9",
-      "description": "Legion Agent #9 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#8,#10. Ideal for parallel execution, tas...",
+      "description": "Legion Agent #9 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_z_legion9, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",

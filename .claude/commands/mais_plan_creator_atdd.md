@@ -5,9 +5,10 @@ agent: mais_technical_excellence
 context: fork
 ---
 
-# MAIS+ Plan Creator ATDD v1.3
+# MAIS+ Plan Creator ATDD v1.4
 
 Acceptance Test Driven Development approach to implementation planning. Tests before code, criteria before implementation, quality built-in from the start.
+> See `.claude/templates/shared/toon-pattern.md` for TOON format details
 
 ## IA-First Contract
 
@@ -28,7 +29,7 @@ DERIVED (from PRD specs):
 ### Outputs
 ```
 PRIMARY:  .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
-TEMPLATE: .claude/core/templates/plans/implementation_plan_atdd.json
+TEMPLATE: .claude/templates/plans/implementation_plan_atdd.json
 TRACKING: .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
 ```
 
@@ -84,25 +85,28 @@ CRITERIA FIRST -> TESTS BEFORE CODE -> IMPLEMENTATION -> VALIDATION
 
 ### F0: Pre-Flight
 ```
-READ (REQUIRED):
-  - .claude/rules/rules.md
-  - .claude/CLAUDE.md
-  - .claude/core/templates/plans/implementation_plan_atdd.json
+EXECUTE: node .claude/core/scripts/shared/preflight-protocol.js --command mais_plan_creator_atdd --memory --agents --templates plans/implementation_plan_atdd.json --output json
+OUTPUT: { context, errors, warnings }
+IF errors.length > 0: ERROR PLAN-ATDD-PREFLIGHT-FAILED
 
 INPUT RESOLUTION:
   IF user provides {prd_spec_path}:
     USE specified path
   ELSE:
-    AUTO-DETECT latest PRD spec:
-      SCAN: .claude/Framework/commands/mais_prd_gen/*.json
-      SORT: by modification time (descending)
-      SELECT: most recent file
-      IF none found: ERROR PLAN-NO-SOURCE
+    AUTO-DETECT via prd-detector script:
+      EXECUTE: node .claude/core/scripts/script_plan_creator/prd-detector.js --output json
+      SCRIPT OUTPUT: { found, path, project_id, scope, stack, source }
+      IF found === false: ERROR PLAN-NO-SOURCE
+      USE: path from script output
 
 EXECUTE: node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path} --output json
 VALIDATE: spec_validated === true
 INIT: complexity_score from analyzer output
-```
+
+# F-005 FIX: SPEC VALIDATION & COMPATIBILITY CHECK (from traditional)
+# EXECUTE: node .claude/core/scripts/shared/spec-validator.js --spec prd --path {resolved_path} --output json
+# EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source prd --target plan --path {resolved_path} --output json
+# VALIDATE: score >= 0.75
 
 ### F1: Complexity Analysis
 ```
@@ -139,6 +143,9 @@ EXAMPLE:
 
 ### F3: Test Scaffolding (RED Phase)
 ```
+INIT ATDD Tracking:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --init --project-id {project_id} --tests {test_count} --output json
+
 FOR each acceptance criterion:
   CREATE acceptance test that FAILS
 
@@ -154,6 +161,9 @@ TEST STRUCTURE:
   - acceptance_criterion: AC-{TYPE}-{NNN}
   - initial_state: RED (failing)
   - type: E2E|INTEGRATION|UNIT
+
+ADD TESTS TO TRACKER:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --add-test --project-id {project_id} --test-id {test_id} --type {type}
 
 CRITICAL: ALL tests must be RED before implementation starts
 ```
@@ -171,6 +181,9 @@ RULES:
 VERIFICATION:
   - Run test: MUST PASS (GREEN)
   - No regressions: Previous tests still pass
+
+UPDATE TRACKING:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --update --project-id {project_id} --test-id {test_id} --state GREEN --reason "Implementation complete"
 ```
 
 ### F5: Refactoring (REFACTOR Phase)
@@ -207,6 +220,14 @@ VALIDATE against ALL acceptance criteria:
     EXECUTE acceptance test
     VERIFY: test result is GREEN
 
+CHECK ATDD STATUS:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --status --project-id {project_id} --output json
+  VERIFY: all_green === true
+
+VALIDATE COMPLETION:
+  EXECUTE: node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id {project_id} --output json
+  VERIFY: valid === true
+
 SIGN-OFF:
   [ ] 100% CORE acceptance tests GREEN
   [ ] 100% NICE acceptance tests GREEN (if applicable)
@@ -217,7 +238,7 @@ SIGN-OFF:
 
 ### F8: Plan Generation & Output
 ```
-USE template: .claude/core/templates/plans/implementation_plan_atdd.json
+USE template: .claude/templates/plans/implementation_plan_atdd.json
 
 POPULATE:
   - metadata (from PRD spec, methodology: "ATDD")
@@ -232,6 +253,11 @@ POPULATE:
 CREATE FILES:
   - .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
   - .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
+
+# F-004 FIX: OUTPUT COMPATIBILITY CHECK (from traditional)
+EXECUTE: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path}/implementation_plan_atdd.json --output json
+VALIDATE: score >= 0.75
+IF score < 0.75: WARN "ATDD Plan may not be compatible with Executor"
 
 OUTPUT:
     ========================================
@@ -252,6 +278,9 @@ MEMORY WRITE (MANDATORY):
     ========================================
 ```
 
+# Post-Generation Verification:
+# - Execute: node .claude/core/scripts/shared/spec-validator.js --spec plan --path {output_path}
+# - Execute: node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path {output_path}
 ---
 
 ## Error Codes
@@ -275,26 +304,25 @@ PRE-CONDITIONS:
 [ ] spec_validated === true
 [ ] project_id matches pattern
 
-AGENT ASSIGNMENT (for executor compatibility):
-[ ] ALL subphases have assigned_agent populated
-[ ] secondary_agent populated where applicable (from Agent Assignment table)
-[ ] agent field also populated (legacy compatibility)
-
+AGENT ASSIGNMENT:
+[ ] ALL subphases have assigned_agent, secondary_agent, and agent (legacy) populated
 ACCEPTANCE CRITERIA:
 [ ] ALL CORE use cases have acceptance criteria (Given-When-Then)
 [ ] ALL acceptance criteria have unique IDs (AC-{TYPE}-{NNN})
 [ ] ALL acceptance criteria are testable
 
 TEST SCAFFOLDING:
-[ ] ALL acceptance criteria have corresponding tests
-[ ] ALL tests initially RED
-[ ] Test files in correct locations
+[ ] ALL acceptance criteria have tests (initially RED) in correct locations
 
 IMPLEMENTATION:
 [ ] ALL CORE features implemented
 [ ] ALL CORE tests GREEN
 [ ] No regressions
 [ ] CleanCode limits respected
+
+ATDD TRACKING:
+[ ] atdd-cycle-tracker.js --status shows all_green=true
+[ ] atdd-cycle-tracker.js --validate shows valid=true
 
 VALIDATION:
 [ ] 100% acceptance criteria validated
@@ -303,6 +331,8 @@ VALIDATION:
 
 VERIFICATION:
   node .claude/core/scripts/planning/complexity-analyzer.js --spec {resolved_path}
+  node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --status --project-id {project_id}
+  node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id {project_id}
   cat .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json | jq '.acceptance_criteria | length'
   npm test 2>&1 | grep -E "passing|failing"
 
@@ -331,4 +361,4 @@ REFERENCE: .claude/core/index/agents.json
 
 ---
 
-*MAIS+ Framework - Plan Creator ATDD v1.3*
+*MAIS+ Framework - Plan Creator ATDD v1.4*

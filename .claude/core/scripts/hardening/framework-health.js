@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+/**
+ * MAIS+ Framework Health
+ *
+ * Consolidated reality report for hardening baseline and release readiness.
+ */
+
+const {
+  PROJECT_ROOT,
+  parseCommonArgs,
+  runNodeScript,
+  runCommand,
+  tryParseJson,
+  writeReport,
+  nowIso
+} = require('./hardening-utils');
+
+function printUsage() {
+  console.log(`
+MAIS+ Framework Health
+
+Usage:
+  node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
+
+Options:
+  --check <set>        all|hooks,scripts,drift,security,tests (default: all)
+  --output json|text   Output format (default: json)
+  --strict             Exit non-zero on blocking findings
+  --help, -h           Show this help
+`);
+}
+
+function parseArgs(argv) {
+  const common = parseCommonArgs(argv);
+  const args = {
+    ...common,
+    check: 'all'
+  };
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--check') args.check = argv[++i] || 'all';
+  }
+
+  return args;
+}
+
+function resolveChecks(checkArg) {
+  const all = ['hooks', 'scripts', 'drift', 'security', 'tests'];
+  if (!checkArg || checkArg === 'all') return all;
+  const selected = checkArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  return selected.filter(s => all.includes(s));
+}
+
+function classifySeverityToPriority(severity) {
+  if (severity === 'CRITICAL') return 'P0';
+  if (severity === 'HIGH') return 'P1';
+  if (severity === 'MEDIUM') return 'P2';
+  return 'P3';
+}
+
+function collectFindingsFromIssueList(issues, source) {
+  const findings = [];
+  for (const issue of issues || []) {
+    const severity = issue.severity || 'LOW';
+    findings.push({
+      source,
+      code: issue.code || 'UNKNOWN',
+      severity,
+      priority: classifySeverityToPriority(severity),
+      message: issue.message || 'No message',
+      details: issue
+    });
+  }
+  return findings;
+}
+
+function evaluateSecurity() {
+  const auditResult = runCommand('npm', ['audit', '--json']);
+  const auditJson = tryParseJson(auditResult.stdout || auditResult.stderr, {
+    metadata: { vulnerabilities: { high: 0, critical: 0, moderate: 0, low: 0, info: 0, total: 0 } }
+  });
+
+  const vuln = (auditJson.metadata && auditJson.metadata.vulnerabilities) || {};
+  const high = vuln.high || 0;
+  const critical = vuln.critical || 0;
+
+  const findings = [];
+  if (critical > 0) {
+    findings.push({
+      severity: 'CRITICAL',
+      code: 'SECURITY-CRITICAL-VULNERABILITIES',
+      message: `npm audit reported ${critical} critical vulnerabilities`,
+      details: { critical, high }
+    });
+  }
+  if (high > 0) {
+    findings.push({
+      severity: 'HIGH',
+      code: 'SECURITY-HIGH-VULNERABILITIES',
+      message: `npm audit reported ${high} high vulnerabilities`,
+      details: { critical, high }
+    });
+  }
+
+  const outdatedResult = runCommand('npm', ['outdated', '--json']);
+  const outdatedJson = tryParseJson(outdatedResult.stdout, {});
+  const outdatedCount = outdatedJson && typeof outdatedJson === 'object'
+    ? Object.keys(outdatedJson).length
+    : 0;
+
+  if (outdatedCount > 0) {
+    findings.push({
+      severity: 'LOW',
+      code: 'DEPENDENCIES-OUTDATED',
+      message: `${outdatedCount} outdated dependency entries detected`,
+      details: { outdated_count: outdatedCount }
+    });
+  }
+
+  return {
+    audit_exit_code: auditResult.exitCode,
+    outdated_exit_code: outdatedResult.exitCode,
+    vulnerabilities: vuln,
+    outdated_count: outdatedCount,
+    findings
+  };
+}
+
+function runChecks(selectedChecks) {
+  const results = {};
+  let allFindings = [];
+
+  if (selectedChecks.includes('hooks')) {
+    const hooksRun = runNodeScript('.claude/core/scripts/hardening/hook-health.js', ['--settings', '.claude/settings.template.json', '--output', 'json']);
+    const hooksJson = tryParseJson(hooksRun.stdout || hooksRun.stderr, { issues: [], summary: {} });
+    results.hooks = hooksJson;
+    allFindings = allFindings.concat(collectFindingsFromIssueList(hooksJson.issues, 'hook-health'));
+  }
+
+  if (selectedChecks.includes('scripts')) {
+    const scriptsRun = runNodeScript('.claude/core/scripts/hardening/script-usage-audit.js', ['--output', 'json']);
+    const scriptsJson = tryParseJson(scriptsRun.stdout || scriptsRun.stderr, { summary: {}, unknown_owner: [] });
+    results.scripts = scriptsJson;
+
+    if ((scriptsJson.summary?.unknown_owner_count || 0) > 0) {
+      allFindings.push({
+        source: 'script-usage-audit',
+        code: 'SCRIPTS-UNKNOWN-OWNER',
+        severity: 'HIGH',
+        priority: 'P1',
+        message: `${scriptsJson.summary.unknown_owner_count} scripts without owner`,
+        details: { paths: scriptsJson.unknown_owner || [] }
+      });
+    }
+    if ((scriptsJson.summary?.by_status?.ORPHAN || 0) > 0) {
+      allFindings.push({
+        source: 'script-usage-audit',
+        code: 'SCRIPTS-ORPHAN-DETECTED',
+        severity: 'MEDIUM',
+        priority: 'P2',
+        message: `${scriptsJson.summary.by_status.ORPHAN} orphan scripts detected`,
+        details: { orphan_count: scriptsJson.summary.by_status.ORPHAN }
+      });
+    }
+  }
+
+  if (selectedChecks.includes('drift')) {
+    const driftRun = runNodeScript('.claude/core/scripts/hardening/drift-detector.js', [
+      '--source', '.claude/commands',
+      '--runtime', '.claude/core/scripts',
+      '--output', 'json'
+    ]);
+    const driftJson = tryParseJson(driftRun.stdout || driftRun.stderr, { issues: [], summary: {} });
+    results.drift = driftJson;
+    allFindings = allFindings.concat(collectFindingsFromIssueList(driftJson.issues, 'drift-detector'));
+  }
+
+  if (selectedChecks.includes('security')) {
+    const security = evaluateSecurity();
+    results.security = security;
+    allFindings = allFindings.concat(
+      security.findings.map(f => ({
+        source: 'security',
+        code: f.code,
+        severity: f.severity,
+        priority: classifySeverityToPriority(f.severity),
+        message: f.message,
+        details: f.details || {}
+      }))
+    );
+  }
+
+  if (selectedChecks.includes('tests')) {
+    const testRun = runNodeScript('.claude/core/test/runner.js', ['--all']);
+    const passed = testRun.exitCode === 0;
+    results.tests = {
+      success: passed,
+      exit_code: testRun.exitCode
+    };
+    if (!passed) {
+      allFindings.push({
+        source: 'tests',
+        code: 'TESTS-FAILED',
+        severity: 'CRITICAL',
+        priority: 'P0',
+        message: 'Global test runner failed',
+        details: { exit_code: testRun.exitCode }
+      });
+    }
+  }
+
+  return { results, findings: allFindings };
+}
+
+function summarizeFindings(findings) {
+  const summary = {
+    total: findings.length,
+    by_priority: { P0: 0, P1: 0, P2: 0, P3: 0 },
+    by_severity: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 }
+  };
+  for (const f of findings) {
+    summary.by_priority[f.priority] = (summary.by_priority[f.priority] || 0) + 1;
+    summary.by_severity[f.severity] = (summary.by_severity[f.severity] || 0) + 1;
+  }
+  return summary;
+}
+
+function gateStatus(findings) {
+  const p0 = findings.filter(f => f.priority === 'P0').length;
+  const p1 = findings.filter(f => f.priority === 'P1').length;
+  if (p0 > 0 || p1 > 0) {
+    return {
+      status: 'BLOCK',
+      reason: 'P0/P1 findings present'
+    };
+  }
+  return {
+    status: 'PASS',
+    reason: 'No P0/P1 findings'
+  };
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    printUsage();
+    process.exit(0);
+  }
+
+  const selectedChecks = resolveChecks(args.check);
+  const { results, findings } = runChecks(selectedChecks);
+  const summary = summarizeFindings(findings);
+  const gate = gateStatus(findings);
+
+  const report = {
+    metadata: {
+      generated_at: nowIso(),
+      project_root: PROJECT_ROOT.replace(/\\/g, '/'),
+      checks: selectedChecks
+    },
+    taxonomy: {
+      priorities: ['P0', 'P1', 'P2', 'P3'],
+      severity: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
+    },
+    summary,
+    gate,
+    results,
+    findings
+  };
+
+  writeReport('.claude/Framework/reports/hardening/latest/framework_health_report.json', report);
+
+  if (args.output === 'text') {
+    console.log('MAIS+ Framework Health');
+    console.log(`Checks: ${selectedChecks.join(', ')}`);
+    console.log(`Findings: ${summary.total}`);
+    console.log(`P0=${summary.by_priority.P0}, P1=${summary.by_priority.P1}, P2=${summary.by_priority.P2}, P3=${summary.by_priority.P3}`);
+    console.log(`Gate: ${gate.status} (${gate.reason})`);
+  } else {
+    console.log(JSON.stringify(report, null, 2));
+  }
+
+  if (args.strict && gate.status === 'BLOCK') {
+    process.exit(1);
+  }
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  runChecks,
+  summarizeFindings,
+  gateStatus
+};

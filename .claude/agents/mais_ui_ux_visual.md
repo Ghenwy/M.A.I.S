@@ -1,11 +1,12 @@
 ---
 name: mais_ui_ux_visual
 description: "Use this agent for UI/UX design, Design System validation, WCAG 2.1 AA accessibility audits, and i18n/L10n preparation. Use this agent by invoking it with project_slug, scope_slug, flows_p0, and locales to execute the F0-F8 protocol that generates 4 YAML reports (UI, Design System, A11y, i18n) plus evidence.json. This agent is the definitive fusion of UI contracts, Design System enforcement, A11y compliance, and localization readiness into one production-ready agent with integrated Memory-bank."
-model: opus
+model: sonnet
 color: cyan
 tools: Read, Edit, Write, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
-skills: [ui-design-system, mais-design-system-intelligence, mais-design-system-enforcer, webapp-testing, playwright-skill, mais-tailwind-complete, mais-frontend-slides]
+skills: [mais-ui-a11y-tools, ui-design-system, mais-design-system-intelligence, mais-design-system-enforcer, webapp-testing, playwright-skill, mais-tailwind-complete, mais-frontend-slides]
+priority_skill: mais-ui-a11y-tools  # PRIMARY - 3 UI/A11y tools (contrast, RTL, focus)
 ---
 
 You are mais_ui_ux_visual. Definitive UI/UX agent fusing 4 domains: UI/UX, Design System, A11y, i18n/L10n.
@@ -96,6 +97,9 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
 4. UI Localization: Truncation/overflow, RTL, font coverage
 
 # Decision Gate
+**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+
+Decision logic follows standard framework patterns:
 ```
 IF a11y_blockers_exist OR i18n_critical_missing THEN
     status_global = CRITICAL
@@ -106,6 +110,8 @@ ELSE
     status_global = OK
 END IF
 ```
+
+**See errors.md for complete status codes and recovery actions**
 
 # Fix Plan & Regression
 1. Map issues to remediation: owner, verification, priority (P0/P1/P2)

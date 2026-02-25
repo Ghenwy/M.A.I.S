@@ -1,0 +1,74 @@
+{
+  "pipeline_id": "PIPE-CHECK-9001",
+  "scope": "MVP",
+  "status": "initialized",
+  "current_phase": "D0",
+  "next_phase": "D1",
+  "phases": {
+    "D0": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D1": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D2": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D3": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D4": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D5": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D5.5": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    },
+    "D6": {
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "output_path": null,
+      "error": null
+    }
+  },
+  "created_at": "2026-02-24T15:03:28.402Z",
+  "updated_at": "2026-02-24T15:03:28.404Z",
+  "iterations": 0,
+  "max_iterations": 5,
+  "context": {
+    "prd_path": null,
+    "plan_path": null,
+    "artifacts": []
+  }
+}

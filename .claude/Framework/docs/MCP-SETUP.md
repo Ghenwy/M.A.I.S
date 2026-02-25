@@ -1,7 +1,7 @@
 # MAIS+ Framework - MCP Server Setup Guide
 
 **Required MCPs**: Playwright + Desktop Commander
-**Last Updated**: 2026-02-15
+**Last Updated**: 2026-02-15 (Desktop Commander env fix)
 **Status**: Critical Infrastructure
 
 ---
@@ -145,7 +145,7 @@ MCP configuration is stored in:
 | WSL | `$HOME/.claude.json` (inside WSL) |
 | macOS | `~/.claude.json` |
 
-**Example config:**
+**Example config (minimal functional):**
 ```json
 {
   "mcpServers": {
@@ -157,7 +157,32 @@ MCP configuration is stored in:
     "desktopCommander": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@wonderwhy-er/desktop-commander@latest"],
-      "transport": "stdio"
+      "transport": "stdio",
+      "env": {
+        "ALLOWED_DIRECTORIES": "",
+        "DEFAULT_SHELL": "powershell.exe"
+      }
+    }
+  }
+}
+```
+
+**Example config (production-ready with security):**
+```json
+{
+  "mcpServers": {
+    "desktopCommander": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@wonderwhy-er/desktop-commander@latest"],
+      "transport": "stdio",
+      "env": {
+        "ALLOWED_DIRECTORIES": "C:\\Users\\{user};C:\\projects;C:\\temp",
+        "BLOCKED_COMMANDS": "format;fdisk;diskpart;shutdown;restart;del /f /q",
+        "DEFAULT_SHELL": "powershell.exe",
+        "FILE_READ_LINE_LIMIT": "10000",
+        "FILE_WRITE_LINE_LIMIT": "5000",
+        "TELEMETRY_ENABLED": "false"
+      }
     }
   }
 }
@@ -187,6 +212,71 @@ After installation:
 | Playwright browser fails | Run `npx playwright install` and `npx playwright install-deps` (Linux) |
 | Desktop Commander shell issues | Check `defaultShell` in MCP config matches your system |
 | npx not found | Install Node.js, ensure npm is in PATH |
+
+---
+
+## CRITICAL: Desktop Commander Silent Failure
+
+### Problem
+Desktop Commander MCP appears in config but tools are unavailable or return no output. MCP shows as installed but functions do not work.
+
+### Root Cause
+Desktop Commander **requires environment variables** to initialize. Basic configuration without `env` section fails silently.
+
+### Solution
+Add `env` section to Desktop Commander config with **minimum required** variables:
+
+```json
+{
+  "mcpServers": {
+    "desktopCommander": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@wonderwhy-er/desktop-commander@latest"],
+      "transport": "stdio",
+      "env": {
+        "ALLOWED_DIRECTORIES": "",
+        "DEFAULT_SHELL": "powershell.exe"
+      }
+    }
+  }
+}
+```
+
+**Windows paths example:**
+```json
+"env": {
+  "ALLOWED_DIRECTORIES": "C:\\Users\\{user};C:\\projects;C:\\temp",
+  "BLOCKED_COMMANDS": "format;fdisk;shutdown;restart",
+  "DEFAULT_SHELL": "powershell.exe",
+  "FILE_READ_LINE_LIMIT": "10000",
+  "TELEMETRY_ENABLED": "false"
+}
+```
+
+**Key Variables:**
+- `ALLOWED_DIRECTORIES`: Required. Empty string = full access. Semicolon-separated paths = restricted access.
+- `DEFAULT_SHELL`: Required. Windows: `powershell.exe` or `cmd`. Linux/Mac: `bash` or `zsh`.
+- `BLOCKED_COMMANDS`: Optional. Semicolon-separated dangerous commands to block.
+- `TELEMETRY_ENABLED`: Optional. Set to `false` to disable telemetry.
+
+### Verification
+After updating config:
+1. Restart Claude Code completely
+2. Test: `list_directory` or `list_processes`
+3. If tools return results, MCP is operational
+
+### PowerShell Update Command
+```powershell
+$config = Get-Content "$HOME\.claude.json" | ConvertFrom-Json
+$config.mcpServers.desktopCommander.env = @{
+  ALLOWED_DIRECTORIES = "C:\Users\{user};C:\projects"
+  DEFAULT_SHELL = "powershell.exe"
+  TELEMETRY_ENABLED = "false"
+}
+$config | ConvertTo-Json -Depth 32 | Set-Content "$HOME\.claude.json"
+```
+
+---
 
 ---
 
@@ -222,4 +312,4 @@ When copying MAIS+ Framework to a new machine:
 
 ---
 
-*MAIS+ Framework - MCP Setup Guide v1.0*
+*MAIS+ Framework - MCP Setup Guide v1.1*

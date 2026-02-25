@@ -1,75 +1,256 @@
 {
-    "env": {
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.6",
-        "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
-        "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
-        "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
-        "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
-        "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
-        "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",
-        "USE_BUILTIN_RIPGREP": "1",
-        "BASH_DEFAULT_TIMEOUT_MS": "60000",
-        "BASH_MAX_TIMEOUT_MS": "600000",
-        "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
-        "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
+  "env": {
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.6",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
+    "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+    "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "77",
+    "USE_BUILTIN_RIPGREP": "1",
+    "RIPGREP_CONFIG_PATH": "dummy",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000",
+    "ENABLE_TOOL_SEARCH": "auto:7",
+    "BASH_DEFAULT_TIMEOUT_MS": "60000",
+    "BASH_MAX_TIMEOUT_MS": "600000",
+    "BASH_MAX_OUTPUT_LENGTH": "12000",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
+    "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(npx:*)",
+      "Bash(claude:*)",
+      "Bash(git:*)",
+      "Bash(npm:*)",
+      "Bash(rg:*)",
+      "mcp__desktopCommander__*",
+      "mcp__playwright__*",
+      "WebSearch"
+    ],
+    "defaultMode": "default"
+  },
+  "secrets": {
+    "_comment": "API keys and tokens - Copy to settings.local.json with real values (this file is gitignored)",
+    "github_token": {
+      "value": "__GITHUB_TOKEN_FROM_ENV__",
+      "description": "GitHub Personal Access Token - scopes: repo, workflow, admin:org"
     },
-    "model": "glm-4.7",
-    "permissions": {
-        "allow": [],
-        "defaultMode": "default"
+    "cloud_manager_local": {
+      "username": "__CLOUD_MANAGER_LOCAL_USER__",
+      "password": "__CLOUD_MANAGER_LOCAL_PASS__",
+      "description": "Cloud Manager credentials - local environment"
     },
-    "hooks": {
-        "SessionStart": [],
-        "PreToolUse": [],
-        "PostToolUse": [],
-        "PostToolUseFailure": [],
-        "Notification": [],
-        "UserPromptSubmit": [],
-        "SubagentStart": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "MAIS+ PREFLIGHT (mandatory before any action):\n\n1. Read and Apply/Run rules: .claude/core/cleanCode/general.yaml\n2. Temp files MUST go to: .claude/Framework/temp/agents/\n3. Project name: package.json.name -> root folder\n4. Print: 'Validations Completed - Mais+ Agent Starting...'\n\nThen proceed with your agent protocol."
-                    }
-                ]
-            }
-        ],
-        "TaskCompleted": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "SESSION MEMORY ANALYSIS - Ejecutar al completar tarea:\n\n1. DETECTAR sesion JSONL actual:\n   - Usar variable: $CLAUDE_SESSION_FILE (si disponible)\n   - O buscar en: ~/.claude/projects/<project-slug>/\n   - El archivo JSONL mas reciente es la sesion activa\n\n2. ANALIZAR sesion:\n   node .claude/core/scripts/operativa/session-analyzer.js \"<ruta_jsonl_detectada>\"\n\n3. LEER output en: .claude/Framework/temp/agents/session-analysis-*.json\n\n4. CATEGORIZAR findings (solo confidence >= 0.7):\n   - frameworkMemory (K-XXXXXX): knowledge\n   - maisMemory positive (P-XXXXXX): exito\n   - maisMemory negative (N-XXXXXX): error\n\n5. ESCRIBIR con memory-bank-writer.js usando flags --framework o --mais\n\n6. CONFIRMAR: Imprimir 'Session Memory Analysis Complete'\n\nNOTA: Rutas relativas al proyecto. Ignorar ruido y duplicados."
-                    }
-                ]
-            }
-        ],
-        "PreCompact": [],
-        "Stop": [],
-        "SubagentStop": [
-            {
-                "matcher": "",
-                "hooks": [
-                    {
-                        "type": "prompt",
-                        "prompt": "MEMORY SAVE - OBLIGATORIO antes de parar:\n\nEjecuta este comando con TUS valores reales (no ejemplos):\n\nnode .claude/core/scripts/operativa/memory-bank-writer.js \"TU_AGENT_NAME\" \"TU_SCOPE\" \"status:ok|warn|fail\" \"TUS_REFS\" \"TU_RESUMEN\"\n\nDonde:\n- TU_AGENT_NAME = tu identificador de agente (ej: mais_ui_ux_visual)\n- TU_SCOPE = contexto en que trabajaste (ej: ui/audit, backend/api)\n- status = ok/warn/fail segun resultado\n- TUS_REFS = archivos generados separados por coma (o vacio)\n- TU_RESUMEN = que lograste en una frase\n\nDESPUES de ejecutar, imprime: 'Memory Saved'\nNO pares hasta completar este paso."
-                    }
-                ]
-            }
-        ],
-        "SessionEnd": []
-    },
-    "statusLine": {
-        "type": "command",
-        "command": "node .claude/core/scripts/operativa/status-line.js"
-    },
-    "enabledPlugins": {},
-    "outputStyle": "mais-montse",
-    "spinnerTipsEnabled": true,
-    "alwaysThinkingEnabled": true,
-    "autoUpdatesChannel": "stable",
-    "minimumVersion": "2.1.0"
+    "cloud_manager_dev": {
+      "username": "__CLOUD_MANAGER_DEV_USER__",
+      "password": "__CLOUD_MANAGER_DEV_PASS__",
+      "description": "Cloud Manager credentials - development environment"
+    }
+  },
+  "model": "glm-4.7",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "CASCADE: Context injection for session initialization",
+            "command": "node .claude/core/context/cascade-hook.js session_start"
+          },
+          {
+            "type": "command",
+            "comment": "TOON: Auto-convert JSON to .toon for token optimization (30-60% savings)",
+            "command": "node .claude/core/scripts/toon/toon-sync.js"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [],
+    "PostToolUse": [],
+    "PostToolUseFailure": [],
+    "Notification": [],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "MAIS-PROMPTS: Auto-enhance prompts with intent filter (v1.1)",
+            "command": "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "CASCADE: Context injection when spawning subagents",
+            "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
+          },
+          {
+            "type": "command",
+            "comment": "TOON: Sync JSON to TOON before subagent starts",
+            "command": "node .claude/core/scripts/toon/toon-sync.js"
+          },
+          {
+            "type": "prompt",
+            "comment": "INIT: Subagent context load - rules, SOT, memory, temp dir",
+            "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "prompt",
+            "comment": "LEARN: Remind to save learnings to memory after task completion",
+            "prompt": "Task done. Save learnings to memory if significant. `.claude/Memory`"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "mais-learn: Auto-extract learnings and save to memory (confidence >= 0.8)",
+            "command": "node .claude/core/scripts/operativa/mais-learn-auto.js"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Extract patterns before context compaction",
+            "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Update executor_memory with session patterns",
+            "command": "node .claude/core/scripts/learning/memory-sync.js --auto"
+          }
+        ]
+      }
+    ],
+    "Stop": [],
+    "SubagentStop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "MEMORY: Auto-save subagent execution to agentMemory",
+            "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
+          },
+          {
+            "type": "command",
+            "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health after each subagent",
+            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "clear|logout",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health at session end",
+            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end"
+          },
+          {
+            "type": "command",
+            "comment": "C2: Compactar deltas de memoria si aplica",
+            "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
+          },
+          {
+            "type": "command",
+            "comment": "C3: Rebuild TF-IDF index para mantener busqueda actualizada",
+            "command": "node .claude/core/scripts/context/tfidf-search.js --index"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Self-correction metrics dashboard",
+            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js"
+          },
+          {
+            "type": "command",
+            "comment": "RESEARCH-06: Check alert thresholds",
+            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
+          },
+          {
+            "type": "command",
+            "comment": "CASCADE: Cleanup stale cache entries at session end",
+            "command": "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "comment": "STATUS: Dynamic status line with MAIS+ context info",
+    "command": "node .claude/core/scripts/operativa/status-line.js"
+  },
+  "enabledPlugins": {},
+  "outputStyle": "mais-marvis",
+  "spinnerTipsEnabled": true,
+  "availableModels": [
+    "glm-4.6",
+    "glm-4.7",
+    "glm-5"
+  ],
+  "showTurnDuration": true,
+  "alwaysThinkingEnabled": true,
+  "autoUpdatesChannel": "stable",
+  "minimumVersion": "2.1.0",
+  "prefersReducedMotion": true,
+  "_mais_metadata": {
+    "framework_version": "10.1.0",
+    "preflight_scripts": [
+      ".claude/core/scripts/preflight/ucp.js",
+      ".claude/core/scripts/preflight/mws.js",
+      ".claude/core/scripts/preflight/memory-check.js",
+      ".claude/core/scripts/preflight/preflight-cert.js",
+      ".claude/core/scripts/preflight/temp-enforcer.js",
+      ".claude/core/scripts/preflight/preflight-escalate.js"
+    ],
+    "toon_sync_script": ".claude/core/scripts/toon/toon-sync.js",
+    "sot_path": ".claude/CLAUDE.md",
+    "preflight_playbook": ".claude/core/playBooks/github.md",
+    "memory_dir": ".claude/Memory/",
+    "temp_dir": ".claude/Framework/temp/agents/",
+    "features": {
+      "universal_context_provider": "GC2 - Auto-detects project type and name",
+      "memory_warmup_service": "GC3 - Validates and warms up Memory system",
+      "preflight_certificate": "MR1 - Audit trail for preflight completion",
+      "temp_file_enforcer": "MR3 - Enforces temp file location",
+      "memory_health_check": "MR5 - CLI to validate Memory health",
+      "preflight_escalation": "MR6 - Escalation on preflight skip/fail",
+      "toon_sync": "Token optimization - Auto-converts JSON to TOON for LLM context",
+      "cascade_v2": "Context retrieval with scenario detection - v2.0",
+      "context_compression": "RESEARCH-04 C1 - Sliding window memory compression",
+      "incremental_memory": "RESEARCH-04 C2 - JSONL delta-based memory updates with auto-compact",
+      "tfidf_search": "RESEARCH-04 C3 - Zero-dependency TF-IDF search for memory entries",
+      "self_correction_engine": "RESEARCH-06 GAP-007 - SC0-SC9 protocol for automatic error detection and fixing",
+      "error_classifier": "RESEARCH-06 GAP-006 - Centralized error taxonomy with 11 types and 4 severity levels",
+      "convergence_criteria": "RESEARCH-06 GAP-009 - 8 stop conditions with automatic rollback/escalation",
+      "learning_loop": "RESEARCH-06 GAP-008 - Pattern extraction and promotion to auto-recoverable",
+      "correction_metrics": "RESEARCH-06 GAP-010 - 6 metrics with targets and alert thresholds",
+      "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
+      "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
+      "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
+      "shared_utilities": "v10.1.0 - 10 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
+    }
+  }
 }

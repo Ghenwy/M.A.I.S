@@ -1,0 +1,1362 @@
+{
+  "generated": "2026-02-18T15:33:08.695Z",
+  "totalTemplates": 226,
+  "migrations": [
+    {
+      "oldPath": "advanced\\blog\\m1\\index.html",
+      "newPath": "blog\\article-list.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m10\\index.html",
+      "newPath": "blog\\article-modern.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m2\\index.html",
+      "newPath": "blog\\article-grid.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m3\\index.html",
+      "newPath": "blog\\article-featured.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m4\\index.html",
+      "newPath": "blog\\article-sidebar.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m5\\index.html",
+      "newPath": "blog\\article-minimal.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m7\\index.html",
+      "newPath": "blog\\article-cards.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\blog\\m8\\index.html",
+      "newPath": "blog\\article-masonry.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "advanced\\booking\\m1-calendar-selector.html",
+      "newPath": "booking\\calendar-selector.html",
+      "category": "booking",
+      "categoryName": "Booking & Reservations"
+    },
+    {
+      "oldPath": "advanced\\booking\\m3-room-picker.html",
+      "newPath": "booking\\room-picker.html",
+      "category": "booking",
+      "categoryName": "Booking & Reservations"
+    },
+    {
+      "oldPath": "advanced\\community\\m1-discussion-forum.html",
+      "newPath": "community\\discussion-forum.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m2-qa-platform.html",
+      "newPath": "community\\qa-platform.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m3-member-directory.html",
+      "newPath": "community\\member-directory.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m4-activity-feed.html",
+      "newPath": "community\\activity-feed.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m5-topic-categories.html",
+      "newPath": "community\\topic-categories.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m6-user-profile.html",
+      "newPath": "community\\user-profile.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m7-moderation-panel.html",
+      "newPath": "community\\moderation-panel.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m8-notification-center.html",
+      "newPath": "community\\notification-center.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\community\\m9-reputation-system.html",
+      "newPath": "community\\reputation-system.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m1\\index.html",
+      "newPath": "corporate\\homepage.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m10\\index.html",
+      "newPath": "corporate\\privacy.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m2\\index.html",
+      "newPath": "corporate\\about.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m3\\index.html",
+      "newPath": "corporate\\services.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m4\\index.html",
+      "newPath": "corporate\\team.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m5\\index.html",
+      "newPath": "corporate\\contact.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m6\\index.html",
+      "newPath": "corporate\\careers.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m7\\index.html",
+      "newPath": "corporate\\case-studies.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m8\\index.html",
+      "newPath": "corporate\\testimonials.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\corpo\\m9\\index.html",
+      "newPath": "corporate\\faq.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m1-executive-overview.html",
+      "newPath": "dashboards\\executive-overview.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m10-project-delivery.html",
+      "newPath": "dashboards\\project-delivery.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m2-product-analytics.html",
+      "newPath": "dashboards\\product-analytics.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m3-sales-crm.html",
+      "newPath": "dashboards\\sales-crm.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m4-marketing-performance.html",
+      "newPath": "dashboards\\marketing-performance.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m5-finance-pl.html",
+      "newPath": "dashboards\\finance-pl.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m6-operations-logistics.html",
+      "newPath": "dashboards\\operations-logistics.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m7-customer-support.html",
+      "newPath": "dashboards\\customer-support.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m8-security-monitoring.html",
+      "newPath": "dashboards\\security-monitoring.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\dashboards\\m9-hr-people.html",
+      "newPath": "dashboards\\hr-people.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "advanced\\directory\\m1-business-listing.html",
+      "newPath": "directory\\business-listing.html",
+      "category": "directory",
+      "categoryName": "Directory & Listings"
+    },
+    {
+      "oldPath": "advanced\\directory\\m2-comparison-table.html",
+      "newPath": "directory\\comparison-table.html",
+      "category": "directory",
+      "categoryName": "Directory & Listings"
+    },
+    {
+      "oldPath": "advanced\\directory\\m3-filter-search.html",
+      "newPath": "directory\\filter-search.html",
+      "category": "directory",
+      "categoryName": "Directory & Listings"
+    },
+    {
+      "oldPath": "advanced\\directory\\m5-review-aggregator.html",
+      "newPath": "directory\\review-aggregator.html",
+      "category": "directory",
+      "categoryName": "Directory & Listings"
+    },
+    {
+      "oldPath": "advanced\\directory\\m8-location-finder.html",
+      "newPath": "directory\\location-finder.html",
+      "category": "directory",
+      "categoryName": "Directory & Listings"
+    },
+    {
+      "oldPath": "advanced\\directory\\m9-category-browser.html",
+      "newPath": "directory\\category-browser.html",
+      "category": "directory",
+      "categoryName": "Directory & Listings"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m1\\index.html",
+      "newPath": "ecommerce\\product-page.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m10\\index.html",
+      "newPath": "ecommerce\\product-reviews.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m2\\index.html",
+      "newPath": "ecommerce\\category-listing.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m3\\index.html",
+      "newPath": "ecommerce\\shopping-cart.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m4\\index.html",
+      "newPath": "ecommerce\\checkout.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m5\\index.html",
+      "newPath": "ecommerce\\account-dashboard.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m6\\index.html",
+      "newPath": "ecommerce\\wishlist.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m8\\index.html",
+      "newPath": "ecommerce\\search-results.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\ecommerce\\m9\\index.html",
+      "newPath": "ecommerce\\order-confirmation.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m1-event-listing.html",
+      "newPath": "entertainment\\event-listing.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m10-faq-support.html",
+      "newPath": "entertainment\\faq-support.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m2-event-detail.html",
+      "newPath": "entertainment\\event-detail.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m3-venue-page.html",
+      "newPath": "entertainment\\venue-page.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m4-ticket-purchase.html",
+      "newPath": "entertainment\\ticket-purchase.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m5-artist-page.html",
+      "newPath": "entertainment\\artist-page.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m6-schedule-calendar.html",
+      "newPath": "entertainment\\schedule-calendar.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m7-membership-pass.html",
+      "newPath": "entertainment\\membership-pass.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m8-media-gallery.html",
+      "newPath": "entertainment\\media-gallery.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\entertainment\\m9-news-announcements.html",
+      "newPath": "entertainment\\news-announcements.html",
+      "category": "entertainment",
+      "categoryName": "Events & Entertainment"
+    },
+    {
+      "oldPath": "advanced\\m1\\index.html",
+      "newPath": "starters\\variant-1.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m2\\index.html",
+      "newPath": "starters\\variant-2.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m3\\index.html",
+      "newPath": "starters\\variant-3.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m4\\index.html",
+      "newPath": "starters\\variant-4.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m5\\index.html",
+      "newPath": "starters\\variant-5.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m6\\index.html",
+      "newPath": "starters\\variant-6.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m7\\index.html",
+      "newPath": "starters\\variant-7.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\m9\\index.html",
+      "newPath": "starters\\variant-9.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "advanced\\media\\m1-article-detail.html",
+      "newPath": "media\\article-detail.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m10-category-hub.html",
+      "newPath": "media\\category-hub.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m2-multimedia-embed.html",
+      "newPath": "media\\multimedia-embed.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m3-trending-popular.html",
+      "newPath": "media\\trending-popular.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m4-author-page.html",
+      "newPath": "media\\author-page.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m5-newsletter-signup.html",
+      "newPath": "media\\newsletter-signup.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m6-paywall.html",
+      "newPath": "media\\paywall.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m7-comment-section.html",
+      "newPath": "media\\comment-section.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m8-related-content.html",
+      "newPath": "media\\related-content.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\media\\m9-breaking-news.html",
+      "newPath": "media\\breaking-news.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m1\\index.html",
+      "newPath": "landing\\hero-focus.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m2\\index.html",
+      "newPath": "landing\\features-grid.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m3\\index.html",
+      "newPath": "landing\\testimonial-slider.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m4\\index.html",
+      "newPath": "landing\\pricing-table.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m5\\index.html",
+      "newPath": "landing\\cta-banner.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m6\\index.html",
+      "newPath": "landing\\video-background.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m7\\index.html",
+      "newPath": "landing\\app-showcase.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\onepager\\m8\\index.html",
+      "newPath": "landing\\countdown.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m1-portfolio-home.html",
+      "newPath": "portfolio\\portfolio-home.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m2-project-gallery.html",
+      "newPath": "portfolio\\project-gallery.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m3-case-study.html",
+      "newPath": "portfolio\\case-study.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m4-about.html",
+      "newPath": "portfolio\\about.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m5-services.html",
+      "newPath": "portfolio\\services.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m6-resume.html",
+      "newPath": "portfolio\\resume.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m7-contact.html",
+      "newPath": "portfolio\\contact.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m8-testimonials.html",
+      "newPath": "portfolio\\testimonials.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\portfolio\\m9-speaking-press.html",
+      "newPath": "portfolio\\speaking-press.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m1-restaurant-home.html",
+      "newPath": "food-delivery\\restaurant-home.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m10-account-orders.html",
+      "newPath": "food-delivery\\account-orders.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m2-menu-listing.html",
+      "newPath": "food-delivery\\menu-listing.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m3-item-detail.html",
+      "newPath": "food-delivery\\item-detail.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m4-cart.html",
+      "newPath": "food-delivery\\cart.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m5-checkout.html",
+      "newPath": "food-delivery\\checkout.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m6-order-tracking.html",
+      "newPath": "food-delivery\\order-tracking.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m7-pickup-delivery.html",
+      "newPath": "food-delivery\\pickup-delivery.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m8-offers-coupons.html",
+      "newPath": "food-delivery\\offers-coupons.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\restaurants-delivery\\m9-reviews.html",
+      "newPath": "food-delivery\\reviews.html",
+      "category": "food-delivery",
+      "categoryName": "Food & Delivery"
+    },
+    {
+      "oldPath": "advanced\\saas\\m1-pricing-tiers.html",
+      "newPath": "saas\\pricing-tiers.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m10-status-page.html",
+      "newPath": "saas\\status-page.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m2-feature-comparison.html",
+      "newPath": "saas\\feature-comparison.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m3-signup-funnel.html",
+      "newPath": "saas\\signup-funnel.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m5-onboarding-wizard.html",
+      "newPath": "saas\\onboarding-wizard.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m6-billing-portal.html",
+      "newPath": "saas\\billing-portal.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m7-usage-dashboard.html",
+      "newPath": "saas\\usage-dashboard.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m8-integration-marketplace.html",
+      "newPath": "saas\\integration-marketplace.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\saas\\m9-api-docs.html",
+      "newPath": "saas\\api-docs.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m1\\index.html",
+      "newPath": "webapp\\dashboard.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m10\\index.html",
+      "newPath": "webapp\\empty-states.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m2\\index.html",
+      "newPath": "webapp\\login.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m3\\index.html",
+      "newPath": "webapp\\signup.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m4\\index.html",
+      "newPath": "webapp\\user-profile.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m5\\index.html",
+      "newPath": "webapp\\settings.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m6\\index.html",
+      "newPath": "webapp\\notifications.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m7\\index.html",
+      "newPath": "webapp\\data-table.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m8\\index.html",
+      "newPath": "webapp\\form-wizard.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "advanced\\webapp\\m9\\index.html",
+      "newPath": "webapp\\modal-dialogs.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "basic\\animated-hero.html",
+      "newPath": "starters\\animated-hero.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\dark-neon.html",
+      "newPath": "starters\\dark-neon.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\gradient-modern.html",
+      "newPath": "starters\\gradient-modern.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\marketing-developers.html",
+      "newPath": "starters\\marketing-developers.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\marketing-general.html",
+      "newPath": "starters\\marketing-general.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\marketing-systems.html",
+      "newPath": "starters\\marketing-systems.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\minimal-typographic.html",
+      "newPath": "starters\\minimal-typographic.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\product-dashboard.html",
+      "newPath": "starters\\product-dashboard.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\product-light.html",
+      "newPath": "starters\\product-light.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "basic\\template-free-interactive.html",
+      "newPath": "starters\\variant-1-2.html",
+      "category": "starters",
+      "categoryName": "Starter Templates"
+    },
+    {
+      "oldPath": "mid\\blog\\m2\\index.html",
+      "newPath": "blog\\article-grid-2.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "mid\\blog\\m3\\index.html",
+      "newPath": "blog\\article-featured-2.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "mid\\blog\\m3\\m4\\index.html",
+      "newPath": "blog\\article-featured-3.html",
+      "category": "blog",
+      "categoryName": "Blog & Content"
+    },
+    {
+      "oldPath": "mid\\booking\\m1\\index.html",
+      "newPath": "booking\\calendar-selector-2.html",
+      "category": "booking",
+      "categoryName": "Booking & Reservations"
+    },
+    {
+      "oldPath": "mid\\booking\\m2\\index.html",
+      "newPath": "booking\\availability-grid.html",
+      "category": "booking",
+      "categoryName": "Booking & Reservations"
+    },
+    {
+      "oldPath": "mid\\booking\\mi2\\index.html",
+      "newPath": "booking\\availability-grid-2.html",
+      "category": "booking",
+      "categoryName": "Booking & Reservations"
+    },
+    {
+      "oldPath": "mid\\booking\\mi3\\index.html",
+      "newPath": "booking\\room-picker-2.html",
+      "category": "booking",
+      "categoryName": "Booking & Reservations"
+    },
+    {
+      "oldPath": "mid\\community\\m1\\index.html",
+      "newPath": "community\\discussion-forum-2.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "mid\\community\\m2\\index.html",
+      "newPath": "community\\qa-platform-2.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "mid\\community\\m3\\index.html",
+      "newPath": "community\\member-directory-2.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "mid\\community\\m4\\index.html",
+      "newPath": "community\\activity-feed-2.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "mid\\community\\m5\\index.html",
+      "newPath": "community\\topic-categories-2.html",
+      "category": "community",
+      "categoryName": "Community & Forums"
+    },
+    {
+      "oldPath": "mid\\corporate\\m1\\index.html",
+      "newPath": "corporate\\homepage-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "mid\\corporate\\m2\\index.html",
+      "newPath": "corporate\\about-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "mid\\corporate\\m3\\index.html",
+      "newPath": "corporate\\services-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "mid\\corporate\\m5\\index.html",
+      "newPath": "corporate\\contact-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "mid\\corporate\\m8\\index.html",
+      "newPath": "corporate\\testimonials-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "mid\\ecommerce\\m1\\index.html",
+      "newPath": "ecommerce\\product-page-2.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "mid\\ecommerce\\m2\\index.html",
+      "newPath": "ecommerce\\category-listing-2.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "mid\\ecommerce\\m3\\index.html",
+      "newPath": "ecommerce\\shopping-cart-2.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "mid\\ecommerce\\m4\\index.html",
+      "newPath": "ecommerce\\checkout-2.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "mid\\ecommerce\\m8\\index.html",
+      "newPath": "ecommerce\\search-results-2.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m1\\index.html",
+      "newPath": "landing\\hero-focus-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m2\\index.html",
+      "newPath": "landing\\features-grid-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m4\\index.html",
+      "newPath": "landing\\pricing-table-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m5\\index.html",
+      "newPath": "landing\\cta-banner-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m6\\index.html",
+      "newPath": "landing\\video-background-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m7\\index.html",
+      "newPath": "landing\\app-showcase-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m8\\index.html",
+      "newPath": "landing\\countdown-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\landingPage\\m9\\index.html",
+      "newPath": "landing\\newsletter.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\media\\m4\\index.html",
+      "newPath": "media\\author-page-2.html",
+      "category": "media",
+      "categoryName": "Media & News"
+    },
+    {
+      "oldPath": "mid\\onepager\\m1\\index.html",
+      "newPath": "landing\\hero-focus-3.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\onepager\\m10\\index.html",
+      "newPath": "landing\\minimal.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\onepager\\m3\\index.html",
+      "newPath": "landing\\testimonial-slider-2.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\onepager\\m5\\index.html",
+      "newPath": "landing\\cta-banner-3.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\onepager\\m6\\index.html",
+      "newPath": "landing\\video-background-3.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\onepager\\m7\\index.html",
+      "newPath": "landing\\app-showcase-3.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\onepager\\m8\\index.html",
+      "newPath": "landing\\countdown-3.html",
+      "category": "landing",
+      "categoryName": "Landing Pages"
+    },
+    {
+      "oldPath": "mid\\portfolio\\m7\\index.html",
+      "newPath": "portfolio\\contact-2.html",
+      "category": "portfolio",
+      "categoryName": "Portfolio & Personal"
+    },
+    {
+      "oldPath": "mid\\saas\\m7\\index.html",
+      "newPath": "saas\\usage-dashboard-2.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "mid\\webapp\\m5\\index.html",
+      "newPath": "webapp\\settings-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m1-homepage.html",
+      "newPath": "corporate\\homepage-3.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m2-about.html",
+      "newPath": "corporate\\about-3.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m3-services.html",
+      "newPath": "corporate\\services-3.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m4-team.html",
+      "newPath": "corporate\\team-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m5-contact.html",
+      "newPath": "corporate\\contact-3.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m6-careers.html",
+      "newPath": "corporate\\careers-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m7-casestudies.html",
+      "newPath": "corporate\\casestudies.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m8-testimonials.html",
+      "newPath": "corporate\\testimonials-3.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\corpo\\m9-faq.html",
+      "newPath": "corporate\\faq-2.html",
+      "category": "corporate",
+      "categoryName": "Corporate & Business"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m1\\index.html",
+      "newPath": "dashboards\\executive-overview-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m10\\index.html",
+      "newPath": "dashboards\\project-delivery-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m2\\index.html",
+      "newPath": "dashboards\\product-analytics-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m3\\index.html",
+      "newPath": "dashboards\\sales-crm-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m4\\index.html",
+      "newPath": "dashboards\\marketing-performance-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m5\\index.html",
+      "newPath": "dashboards\\finance-pl-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m6\\index.html",
+      "newPath": "dashboards\\operations-logistics-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m7\\index.html",
+      "newPath": "dashboards\\customer-support-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m8\\index.html",
+      "newPath": "dashboards\\security-monitoring-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\dashboards\\m9\\index.html",
+      "newPath": "dashboards\\hr-people-2.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra\\ecommerce\\m1-product-page.html",
+      "newPath": "ecommerce\\product-page-3.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "ultra\\ecommerce\\m2-category-listing.html",
+      "newPath": "ecommerce\\category-listing-3.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "ultra\\ecommerce\\m3-shopping-cart.html",
+      "newPath": "ecommerce\\shopping-cart-3.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "ultra\\ecommerce\\m4-checkout.html",
+      "newPath": "ecommerce\\checkout-3.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "ultra\\ecommerce\\m6-wishlist.html",
+      "newPath": "ecommerce\\wishlist-2.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "ultra\\ecommerce\\m8-search-results.html",
+      "newPath": "ecommerce\\search-results-3.html",
+      "category": "ecommerce",
+      "categoryName": "E-commerce"
+    },
+    {
+      "oldPath": "ultra\\saas\\m1\\index.html",
+      "newPath": "saas\\pricing-tiers-2.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "ultra\\saas\\m2\\index.html",
+      "newPath": "saas\\feature-comparison-2.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "ultra\\saas\\m3\\index.html",
+      "newPath": "saas\\signup-funnel-2.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "ultra\\saas\\m8\\index.html",
+      "newPath": "saas\\integration-marketplace-2.html",
+      "category": "saas",
+      "categoryName": "SaaS & Subscriptions"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m1-dashboard.html",
+      "newPath": "webapp\\dashboard-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m10-empty-states.html",
+      "newPath": "webapp\\empty-states-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m4-user-profile.html",
+      "newPath": "webapp\\user-profile-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m5-settings.html",
+      "newPath": "webapp\\settings-3.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m6-notifications.html",
+      "newPath": "webapp\\notifications-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m7-data-table.html",
+      "newPath": "webapp\\data-table-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m8-form-wizard.html",
+      "newPath": "webapp\\form-wizard-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra\\webapp\\m9-modal-dialogs.html",
+      "newPath": "webapp\\modal-dialogs-2.html",
+      "category": "webapp",
+      "categoryName": "Web Applications"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m1-executive-overview.html",
+      "newPath": "dashboards\\executive-overview-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m10-project-delivery.html",
+      "newPath": "dashboards\\project-delivery-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m2-product-analytics.html",
+      "newPath": "dashboards\\product-analytics-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m3-sales-crm.html",
+      "newPath": "dashboards\\sales-crm-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m4-marketing-performance.html",
+      "newPath": "dashboards\\marketing-performance-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m5-finance-pl.html",
+      "newPath": "dashboards\\finance-pl-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m6-operations-logistics.html",
+      "newPath": "dashboards\\operations-logistics-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m7-customer-support.html",
+      "newPath": "dashboards\\customer-support-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m8-security-monitoring.html",
+      "newPath": "dashboards\\security-monitoring-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    },
+    {
+      "oldPath": "ultra2\\dashboards\\m9-hr-people.html",
+      "newPath": "dashboards\\hr-people-3.html",
+      "category": "dashboards",
+      "categoryName": "Dashboards"
+    }
+  ]
+}

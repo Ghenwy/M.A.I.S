@@ -1,0 +1,155 @@
+/**
+ * Cascade v2.0 Configuration
+ * Single Source of Truth para contexto de Claude
+ *
+ * @created 2026-02-16
+ * @author Montse MAIS+ Agent
+ * @version 2.0
+ */
+
+const CASCADE_CONFIG = {
+  // Version info
+  version: '2.0.0',
+
+  // Module definitions - what can be read
+  modules: {
+    rules: {
+      path: '.claude/rules/rules.md',
+      priority: 'ALWAYS',
+      description: 'Base rules - CRITICAL',
+      hint: 'Non-negotiable rules: No Simulation, Contract Integrity, Context Required'
+    },
+    sot: {
+      path: '.claude/CLAUDE.md',
+      priority: 'ALWAYS',
+      description: 'Source of Truth - Quick reference',
+      hint: 'Read for framework overview, MCP setup, error codes'
+    },
+    agents: {
+      path: '.claude/agents/CLAUDE.md',
+      priority: 'HIGH',
+      description: '20 agents with F0-F8 protocol',
+      hint: 'Read when launching or dispatching agents',
+      read_when: ['agent_execution', 'orchestration']
+    },
+    commands: {
+      path: '.claude/commands/CLAUDE.md',
+      priority: 'HIGH',
+      description: '8 workflow commands',
+      hint: 'Read when executing workflow commands',
+      read_when: ['command_execution', 'workflow']
+    },
+    skills: {
+      path: '.claude/skills/CLAUDE.md',
+      priority: 'MEDIUM',
+      description: '28 domain-specific skills',
+      hint: 'Read when invoking specific skills',
+      read_when: ['skill_invocation']
+    },
+    memory: {
+      path: '.claude/Memory/CLAUDE.md',
+      priority: 'HIGH',
+      description: 'Three-tier memory system',
+      hint: 'Read agentMemory, frameworkMemory, maisMemory at session start',
+      read_when: ['agent_start', 'session_resume', 'session_start']
+    },
+    core: {
+      path: '.claude/core/CLAUDE.md',
+      priority: 'MEDIUM',
+      description: 'CleanCode, Scope Matrix, scripts',
+      hint: 'Check Scope Matrix for time/QA requirements',
+      read_when: ['standards_check', 'quality_gate']
+    },
+    framework: {
+      path: '.claude/Framework/CLAUDE.md',
+      priority: 'LOW',
+      description: 'Runtime outputs and temp directory',
+      hint: 'Use for debugging or artifact retrieval',
+      read_when: ['debugging', 'artifact_retrieval']
+    },
+    maisMemory: {
+      path: '.claude/Memory/maisMemory.json',
+      priority: 'HIGH',
+      description: 'Behavioral patterns - Positive/Negative entries',
+      hint: 'Read P-XXXXXX (successful) and N-XXXXXX (errors to avoid) patterns',
+      read_when: ['session_start', 'session_resume', 'agent_start']
+    },
+    frameworkMemory: {
+      path: '.claude/Memory/frameworkMemory.json',
+      priority: 'HIGH',
+      description: 'Framework knowledge base - K-XXXXXX entries',
+      hint: 'Read architectural decisions, solutions, patterns discovered',
+      read_when: ['session_start', 'session_resume', 'agent_start']
+    }
+  },
+
+  // Scenario definitions - when to read what
+  scenarios: {
+    session_start: {
+      trigger: 'session_init',
+      description: 'Initial session context load',
+      read: ['rules', 'sot', 'memory', 'maisMemory', 'frameworkMemory'],
+      hint: 'Base knowledge load for any session - includes behavioral patterns and framework knowledge'
+    },
+    agent_execution: {
+      trigger: 'tool_call:Task',
+      description: 'Launching a subagent',
+      read: ['agents', 'memory', 'core'],
+      hint: 'You are launching a subagent. Read protocol + memory for logging.'
+    },
+    command_execution: {
+      trigger: 'user_command:/mais_*',
+      description: 'User invoked workflow command',
+      read: ['commands', 'core', 'memory'],
+      hint: 'User invoked workflow command. Read spec + scripts.'
+    },
+    skill_invocation: {
+      trigger: ['tool_call:Skill', 'user_command:/*'],
+      description: 'Specific skill requested',
+      read: ['skills'],
+      hint: 'Specific skill requested. Read ONLY that skill documentation.'
+    },
+    debugging: {
+      trigger: ['error', 'exception', 'traceback'],
+      description: 'Debugging mode',
+      read: ['rules', 'core', 'framework'],
+      hint: 'Debugging mode. Check rules for error handling, framework for logs.'
+    },
+    testing: {
+      trigger: ['test', 'spec', 'e2e'],
+      description: 'Testing mode',
+      read: ['skills', 'core'],
+      hint: 'Testing mode. Read QA-related skills and Scope Matrix for gates.'
+    }
+  },
+
+  // Cache configuration
+  cache: {
+    enabled: true,
+    file: '.claude/Framework/cache/cascade-cache.json',
+    ttl_by_scenario: {
+      default: 24 * 60 * 60 * 1000,      // 24 horas
+      session_start: 4 * 60 * 60 * 1000,  // 4 horas - cambia poco
+      agent_execution: 12 * 60 * 60 * 1000, // 12 horas
+      command_execution: 6 * 60 * 60 * 1000, // 6 horas
+      skill_invocation: 48 * 60 * 60 * 1000, // 48 horas - skills son estables
+      debugging: 2 * 60 * 60 * 1000,       // 2 horas - contexto cambia rapido
+      testing: 8 * 60 * 60 * 1000          // 8 horas
+    }
+  },
+
+  // Pattern matching weights for scenario detection
+  detection_weights: {
+    // Agent patterns
+    agent_execution: 15,
+    command_execution: 12,
+    skill_invocation: 10,
+    testing: 8,
+    debugging: 6,
+
+    // Threshold for detection
+    threshold: 5
+  }
+};
+
+module.exports = { CASCADE_CONFIG };

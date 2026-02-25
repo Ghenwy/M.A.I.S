@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "metrics_schema.json",
+  "version": "1.0.0",
+  "description": "Metrics collection schema for self-correction system - RESEARCH-06 GAP-010",
+
+  "targets": {
+    "correction_success_rate": {
+      "description": "Percentage of errors that were auto-fixed",
+      "target": 0.80,
+      "unit": "percentage",
+      "calculation": "fixed_errors / total_errors"
+    },
+    "first_iteration_fix_rate": {
+      "description": "Percentage fixed on first attempt",
+      "target": 0.60,
+      "unit": "percentage",
+      "calculation": "first_try_fixed / total_corrections"
+    },
+    "average_iterations": {
+      "description": "Mean number of iterations until success",
+      "target": 3,
+      "unit": "count",
+      "calculation": "sum(iterations) / successful_sessions",
+      "comparison": "less_than"
+    },
+    "escalation_rate": {
+      "description": "Percentage requiring human intervention",
+      "target": 0.15,
+      "unit": "percentage",
+      "calculation": "escalations / total_sessions"
+    },
+    "regression_rate": {
+      "description": "Percentage of fixes that introduced new errors",
+      "target": 0.05,
+      "unit": "percentage",
+      "calculation": "regressions / total_corrections"
+    },
+    "time_to_correction": {
+      "description": "Average time per successful correction",
+      "target": 30000,
+      "unit": "milliseconds",
+      "calculation": "sum(correction_time) / corrections",
+      "comparison": "less_than"
+    }
+  },
+
+  "session_metrics": {
+    "required": [
+      "session_id",
+      "timestamp",
+      "status",
+      "iterations_count",
+      "total_time_ms"
+    ],
+    "optional": [
+      "correction_success_rate",
+      "first_iteration_fix",
+      "escalation_triggered",
+      "regression_occurred",
+      "time_to_correction_ms",
+      "errors_before",
+      "errors_after",
+      "rollback_count",
+      "error_types",
+      "fix_types"
+    ]
+  },
+
+  "aggregate_metrics": {
+    "periods": ["daily", "weekly", "monthly"],
+    "calculations": [
+      "avg",
+      "min",
+      "max",
+      "p50",
+      "p95",
+      "p99",
+      "count",
+      "sum"
+    ]
+  },
+
+  "collection": {
+    "enabled": true,
+    "storage_path": ".claude/Framework/metrics/self_correction/",
+    "rollup_schedule": {
+      "hourly_to_daily": "at 00:00",
+      "daily_to_weekly": "on Monday 00:00",
+      "weekly_to_monthly": "on 1st of month 00:00"
+    },
+    "retention": {
+      "raw": "7 days",
+      "daily": "30 days",
+      "weekly": "90 days",
+      "monthly": "365 days"
+    }
+  },
+
+  "reporting": {
+    "dashboard_format": "ascii",
+    "export_formats": ["json", "csv"],
+    "alert_thresholds": {
+      "correction_success_rate_below": 0.70,
+      "escalation_rate_above": 0.20,
+      "regression_rate_above": 0.10,
+      "avg_iterations_above": 4
+    }
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Memory Bank Writer - MAIS+ Framework v9.9.1
+ * Memory Bank Writer - MAIS+ Framework v10.0.0
  *
  * Writes entries to the three-tier memory system using templates.
  * Operational: agentMemory
@@ -15,6 +15,8 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const ToonManager = require('../toon/toon-manager.js');
+const { readJson } = require('../shared/file-utils');
 
 // ============================================================================
 // Configuration
@@ -24,7 +26,7 @@ const CONFIG = {
     memoryTypes: {
         agent: {
             name: 'agentMemory',
-            templatePath: '.claude/core/templates/agentMemory/agentMemoryTemplate.json',
+            templatePath: '.claude/templates/memory/agent/agentMemoryTemplate.json',
             memoryPath: '.claude/Memory/agentMemory.json',
             longTermPath: '.claude/Memory/agentMemoryLD.json',
             idPrefix: 'MB',
@@ -33,23 +35,27 @@ const CONFIG = {
         },
         framework: {
             name: 'frameworkMemory',
-            templatePath: '.claude/core/templates/frameworkMemory/frameworkMemoryTemplate.json',
+            templatePath: '.claude/templates/memory/framework/frameworkMemoryTemplate.json',
             memoryPath: '.claude/Memory/frameworkMemory.json',
+            longTermPath: '.claude/Memory/frameworkMemoryLD.json',
+            templatePathLT: '.claude/Memory/frameworkMemoryLD.template.json',
             idPrefix: 'K',
-            operational: false
+            compactPrefix: 'CMPCT-K',
+            operational: true  // Now operational with FIFO support
         },
         mais: {
             name: 'maisMemory',
-            templatePath: '.claude/core/templates/maisMemory/maisMemoryTemplate.json',
+            templatePath: '.claude/templates/memory/mais/maisMemoryTemplate.json',
             memoryPath: '.claude/Memory/maisMemory.json',
             idPrefix: { positive: 'P', negative: 'N' },
             operational: false
         }
     },
     // FIFO Compaction Settings
-    maxEntries: 200,           // Sweet spot: entries before compaction triggers
+    maxEntries: 50,            // Reduced from 100 - FIFO trigger threshold
     compactRatio: 0.75,        // Compact 75% of oldest entries
-    defaultLastN: 200,
+    maxAgeDays: 30,            // NEW: Time-based compaction (entries older than 30 days)
+    defaultLastN: 100,
     // Analysis Settings
     minAnalysisConfidence: 0.7, // Minimum confidence for batch writes
     version: '2.2.0'
@@ -219,7 +225,7 @@ function loadTemplate(root, templatePath) {
         return null;
     }
     try {
-        return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+        return readJson(fullPath);
     } catch (err) {
         console.error(`ERROR: Failed to parse template: ${err.message}`);
         return null;
@@ -235,7 +241,7 @@ function loadMemory(root, memoryPath) {
         return null;
     }
     try {
-        return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+        return readJson(fullPath);
     } catch (err) {
         console.error(`ERROR: Failed to parse memory: ${err.message}`);
         return null;
@@ -243,7 +249,7 @@ function loadMemory(root, memoryPath) {
 }
 
 /**
- * Save memory file with formatting
+ * Save memory file with formatting and TOON cache invalidation
  */
 function saveMemory(root, memoryPath, data) {
     const fullPath = path.join(root, memoryPath);
@@ -251,7 +257,8 @@ function saveMemory(root, memoryPath, data) {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(fullPath, JSON.stringify(data, null, 4), 'utf8');
+    // Use ToonManager to write JSON and invalidate TOON cache
+    ToonManager.write(fullPath, data, { pretty: true });
 }
 
 // ============================================================================
@@ -259,7 +266,7 @@ function saveMemory(root, memoryPath, data) {
 // ============================================================================
 
 /**
- * Generate compacted summary from entries
+ * Generate compacted summary from entries (basic version)
  */
 function generateCompactedSummary(entries) {
     if (!entries || entries.length === 0) return '';
@@ -295,9 +302,63 @@ function generateCompactedSummary(entries) {
 }
 
 /**
+ * Generate expanded summary for LT archive (more detailed, no original_entries)
+ */
+function generateExpandedSummary(entries) {
+    if (!entries || entries.length === 0) return '';
+
+    // Group by agent
+    const byAgent = {};
+    entries.forEach(e => {
+        if (!byAgent[e.agent]) byAgent[e.agent] = [];
+        byAgent[e.agent].push(e);
+    });
+
+    // Group by scope
+    const byScope = {};
+    entries.forEach(e => {
+        if (!byScope[e.scope]) byScope[e.scope] = [];
+        byScope[e.scope].push(e);
+    });
+
+    // Group by status
+    const statusCounts = {};
+    entries.forEach(e => {
+        const status = e.metrics?.status || 'unknown';
+        statusCounts[status] = (statusCounts[status] || 0) + 1;
+    });
+
+    // Build expanded summary
+    const lines = [];
+    const dateRange = {
+        start: entries[0]?.timestamp?.split('T')[0] || 'unknown',
+        end: entries[entries.length - 1]?.timestamp?.split('T')[0] || 'unknown'
+    };
+
+    lines.push(`BATCH SUMMARY: ${entries.length} entries (${dateRange.start} to ${dateRange.end})`);
+    lines.push(`AGENTS [${Object.keys(byAgent).length}]:`);
+    Object.entries(byAgent).forEach(([agent, agentEntries]) => {
+        const scopes = [...new Set(agentEntries.map(e => e.scope))].slice(0, 3);
+        lines.push(`  - ${agent}: ${agentEntries.length} ops (${scopes.join(', ')})`);
+    });
+    lines.push(`STATUSES: ${Object.entries(statusCounts).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+
+    // Include key notes from entries (first 5 non-empty)
+    const keyNotes = entries
+        .filter(e => e.notes && e.notes !== 'Auto-captured from session')
+        .slice(0, 5)
+        .map(e => e.notes?.substring(0, 80));
+    if (keyNotes.length > 0) {
+        lines.push(`KEY NOTES: ${keyNotes.join(' | ')}`);
+    }
+
+    return lines.join('\n');
+}
+
+/**
  * Compact oldest entries and move to long-term memory
  * - ST (agentMemory.json): ONLY MB-XXXXXX entries
- * - LT (agentMemoryLD.json): ONLY CMPCT-MB-XXXXXX batches
+ * - LT (agentMemoryLD.json): ONLY CMPCT-MB-XXXXXX batches (summary only, NO original_entries)
  */
 function compactMemory(root, memory, config) {
     const entries = memory.memory_bank.entries;
@@ -309,14 +370,7 @@ function compactMemory(root, memory, config) {
     const toCompact = entries.slice(0, compactCount);
     const toKeep = entries.slice(compactCount);
 
-    // Generate compacted summary
-    const summary = generateCompactedSummary(toCompact);
-    const timestamp = generateTimestamp();
-    const compactId = generateCompactId(
-        (memory.memory_bank.compact_count || 0) + 1
-    );
-
-    // Load or create long-term memory
+    // Load or create long-term memory FIRST (to get correct counter)
     let longTermMemory = loadMemory(root, config.longTermPath);
     if (!longTermMemory) {
         longTermMemory = {
@@ -336,8 +390,16 @@ function compactMemory(root, memory, config) {
         longTermMemory.memory_bank.entries = [];
     }
 
-    // Add compacted batch to LT (contains CMPCT-MB-XXXXXX + original entries)
-    longTermMemory.memory_bank.entries.push({
+    // Generate compacted summary (expanded version)
+    const summary = generateExpandedSummary(toCompact);
+    const timestamp = generateTimestamp();
+
+    // Use LT counter for batch ID (not ST counter)
+    const nextCompactNum = (longTermMemory.memory_bank.total_compactions || 0) + 1;
+    const compactId = generateCompactId(nextCompactNum);
+
+    // Create batch entry (summary ONLY, no original_entries)
+    const batchEntry = {
         id: compactId,
         timestamp,
         agent: 'system',
@@ -345,19 +407,22 @@ function compactMemory(root, memory, config) {
         metrics: {
             entries_compacted: toCompact.length,
             date_range_start: toCompact[0]?.timestamp || '',
-            date_range_end: toCompact[toCompact.length - 1]?.timestamp || ''
+            date_range_end: toCompact[toCompact.length - 1]?.timestamp || '',
+            agents_involved: [...new Set(toCompact.map(e => e.agent))].length,
+            scopes_involved: [...new Set(toCompact.map(e => e.scope))].length
         },
         refs: [],
         refs_missing: false,
         notes: summary,
         entry_hash: sha256(summary),
         content_hash: sha256(summary).substring(0, 16),
-        is_compacted: true,
-        original_entries: toCompact
-    });
+        is_compacted: true
+        // NO original_entries - summary only for context efficiency
+    };
 
-    longTermMemory.memory_bank.total_compactions =
-        (longTermMemory.memory_bank.total_compactions || 0) + 1;
+    // Add batch to LT
+    longTermMemory.memory_bank.entries.push(batchEntry);
+    longTermMemory.memory_bank.total_compactions = nextCompactNum;
 
     // Save long-term memory
     saveMemory(root, config.longTermPath, longTermMemory);
@@ -366,11 +431,200 @@ function compactMemory(root, memory, config) {
     memory.memory_bank.entries = toKeep;
     memory.memory_bank.compact_count =
         (memory.memory_bank.compact_count || 0) + 1;
+    memory.memory_bank.last_compacted = timestamp;
 
     // Save short-term memory
     saveMemory(root, config.memoryPath, memory);
 
     console.log(`INFO: Compacted ${toCompact.length} entries to ${config.longTermPath}`);
+    console.log(`INFO: Compact ID: ${compactId}`);
+    console.log(`INFO: Remaining in ST: ${toKeep.length} entries`);
+
+    return {
+        compacted: true,
+        compact_id: compactId,
+        entries_compacted: toCompact.length,
+        entries_kept: toKeep.length
+    };
+}
+
+/**
+ * Generate detailed summary for frameworkMemory LT archive
+ * More detailed than agentMemory summary - includes triggers, decision_rules
+ */
+function generateFrameworkSummary(entries) {
+    if (!entries || entries.length === 0) return '';
+
+    // Group by trigger type
+    const byTrigger = {};
+    entries.forEach(e => {
+        const trigger = e.trigger || 'unknown';
+        if (!byTrigger[trigger]) byTrigger[trigger] = [];
+        byTrigger[trigger].push(e);
+    });
+
+    // Group by decision rule
+    const byDecisionRule = {};
+    entries.forEach(e => {
+        const rule = e.decision_rule || 'unknown';
+        if (!byDecisionRule[rule]) byDecisionRule[rule] = [];
+        byDecisionRule[rule].push(e);
+    });
+
+    // Build detailed summary
+    const lines = [];
+    const dateRange = {
+        start: entries[0]?.timestamp?.split('T')[0] || 'unknown',
+        end: entries[entries.length - 1]?.timestamp?.split('T')[0] || 'unknown'
+    };
+
+    lines.push(`KNOWLEDGE BATCH: ${entries.length} entries (${dateRange.start} to ${dateRange.end})`);
+
+    // Trigger breakdown
+    lines.push(`TRIGGERS [${Object.keys(byTrigger).length}]:`);
+    Object.entries(byTrigger).forEach(([trigger, triggerEntries]) => {
+        const details = triggerEntries.slice(0, 2).map(e =>
+            (e.details || '').substring(0, 50)
+        );
+        lines.push(`  - ${trigger}: ${triggerEntries.length} entries`);
+        details.forEach(d => {
+            if (d) lines.push(`    > ${d}...`);
+        });
+    });
+
+    // Decision rules summary
+    const topRules = Object.entries(byDecisionRule)
+        .sort((a, b) => b[1].length - a[1].length)
+        .slice(0, 5);
+    lines.push(`TOP DECISION RULES: ${topRules.map(([r, e]) => `${r}(${e.length})`).join(', ')}`);
+
+    // Key knowledge snippets (first 3 non-empty details)
+    const keyDetails = entries
+        .filter(e => e.details && e.details.length > 20)
+        .slice(0, 3)
+        .map(e => e.details.substring(0, 100));
+    if (keyDetails.length > 0) {
+        lines.push(`KEY KNOWLEDGE:`);
+        keyDetails.forEach(d => lines.push(`  - ${d}...`));
+    }
+
+    return lines.join('\n');
+}
+
+/**
+ * Check if time-based compaction needed
+ * Compacts entries older than maxAgeDays
+ *
+ * @param {object} memory - Framework memory object
+ * @param {object} config - Configuration object
+ * @returns {object} - { compacted: boolean, toCompact: array, reason: string }
+ */
+function checkTimeBasedCompaction(memory, config) {
+    if (!CONFIG.maxAgeDays) return { compacted: false };
+
+    const entries = memory.knowledge_base.entries;
+    if (entries.length < CONFIG.maxEntries * 0.5) return { compacted: false };
+
+    // Calculate cutoff time (maxAgeDays ago)
+    const cutoffTime = new Date(Date.now() - CONFIG.maxAgeDays * 24 * 60 * 60 * 1000);
+
+    // Find entries older than cutoff
+    const oldEntries = entries.filter(e => {
+        if (!e.timestamp) return false;
+        const entryTime = new Date(e.timestamp);
+        return entryTime < cutoffTime;
+    });
+
+    // Only compact if we have enough old entries (>= compactRatio)
+    if (oldEntries.length < entries.length * CONFIG.compactRatio) {
+        return { compacted: false };
+    }
+
+    return {
+        compacted: true,
+        toCompact: oldEntries,
+        reason: 'time_based'
+    };
+}
+
+/**
+ * Compact oldest frameworkMemory entries and move to LT archive
+ * - ST (frameworkMemory.json): ONLY K-XXXXXX entries (max 100)
+ * - LT (frameworkMemoryLD.json): ONLY CMPCT-K-XXXXXX batches (detailed summary)
+ */
+function compactFrameworkMemory(root, memory, config) {
+    const entries = memory.knowledge_base.entries;
+    const compactCount = Math.floor(entries.length * CONFIG.compactRatio);
+
+    if (compactCount < 1) return { compacted: false };
+
+    // Get entries to compact (oldest first)
+    const toCompact = entries.slice(0, compactCount);
+    const toKeep = entries.slice(compactCount);
+
+    // Load or create long-term memory FIRST
+    let longTermMemory = loadMemory(root, config.longTermPath);
+    if (!longTermMemory) {
+        // Try template
+        const template = loadTemplate(root, config.templatePathLT);
+        longTermMemory = template ? JSON.parse(JSON.stringify(template)) : {
+            knowledge_base: {
+                version: '1.0',
+                description: 'Long-term framework knowledge archive (no FIFO limit)',
+                total_compactions: 0,
+                entries: []
+            }
+        };
+    }
+
+    if (!longTermMemory.knowledge_base) {
+        longTermMemory.knowledge_base = { version: '1.0', entries: [] };
+    }
+    if (!longTermMemory.knowledge_base.entries) {
+        longTermMemory.knowledge_base.entries = [];
+    }
+
+    // Generate detailed summary for framework
+    const summary = generateFrameworkSummary(toCompact);
+    const timestamp = generateTimestamp();
+
+    // Use LT counter for batch ID
+    const nextCompactNum = (longTermMemory.knowledge_base.total_compactions || 0) + 1;
+    const compactId = `${config.compactPrefix}-${String(nextCompactNum).padStart(6, '0')}`;
+
+    // Create batch entry with detailed metrics
+    const batchEntry = {
+        id: compactId,
+        timestamp,
+        scope: 'knowledge/compaction',
+        metrics: {
+            entries_compacted: toCompact.length,
+            date_range_start: toCompact[0]?.timestamp || '',
+            date_range_end: toCompact[toCompact.length - 1]?.timestamp || '',
+            unique_triggers: [...new Set(toCompact.map(e => e.trigger))].length,
+            unique_decision_rules: [...new Set(toCompact.map(e => e.decision_rule))].length
+        },
+        summary,
+        is_compacted: true
+    };
+
+    // Add batch to LT
+    longTermMemory.knowledge_base.entries.push(batchEntry);
+    longTermMemory.knowledge_base.total_compactions = nextCompactNum;
+
+    // Save long-term memory
+    saveMemory(root, config.longTermPath, longTermMemory);
+
+    // Update short-term memory - keep remaining K-XXXXXX entries
+    memory.knowledge_base.entries = toKeep;
+    memory.knowledge_base.compact_count =
+        (memory.knowledge_base.compact_count || 0) + 1;
+    memory.knowledge_base.last_compacted = timestamp;
+
+    // Save short-term memory
+    saveMemory(root, config.memoryPath, memory);
+
+    console.log(`INFO: Framework memory compacted ${toCompact.length} entries to ${config.longTermPath}`);
     console.log(`INFO: Compact ID: ${compactId}`);
     console.log(`INFO: Remaining in ST: ${toKeep.length} entries`);
 
@@ -465,17 +719,8 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
         compactResult = compactMemory(root, memory, config);
     }
 
-    // Update top-level fields (current entry)
-    memory.id = entryId;
-    memory.timestamp = timestamp;
-    memory.agent = agent;
-    memory.scope = normalizedScope;
-    memory.metrics = sanitizedMetrics;
-    memory.refs = sanitizedRefs;
-    memory.refs_missing = missingRefs.length > 0;
-    memory.notes = sanitizedNotes;
-    memory.entry_hash = entryHash;
-    memory.content_hash = contentHash;
+    // NOTE: B-005 FIX - Removed duplicate root fields (see testremoto.md)
+    // Entries belong in memory_bank.entries[] only, NOT in root object
 
     // Save
     saveMemory(root, config.memoryPath, memory);
@@ -562,17 +807,26 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
 
     memory.knowledge_base.entries.push(entry);
 
-    // Update top-level fields
-    memory.id = entryId;
-    memory.details = sanitizeField(details);
-    memory.trigger = sanitizeField(trigger);
-    memory.decision_rule = sanitizeField(decisionRule);
-    memory.evidence = evidenceObj;
+    // Check if FIFO compaction needed (count-based OR time-based)
+    let compactResult = null;
+    if (memory.knowledge_base.entries.length >= CONFIG.maxEntries) {
+        // Count-based FIFO trigger
+        compactResult = compactFrameworkMemory(root, memory, config);
+    } else {
+        // Time-based FIFO trigger
+        const timeCheck = checkTimeBasedCompaction(memory, config);
+        if (timeCheck.compacted) {
+            console.log('INFO: Time-based compaction triggered (' + timeCheck.reason + ')');
+            compactResult = compactFrameworkMemory(root, memory, config);
+        }
+    }
+
+    // NOTE: B-005 FIX - Removed duplicate root fields (see testremoto.md)
 
     saveMemory(root, config.memoryPath, memory);
 
     console.log(`INFO: frameworkMemory entry written: ${entryId}`);
-    return { success: true, entry_id: entryId };
+    return { success: true, entry_id: entryId, compaction: compactResult };
 }
 
 // ============================================================================
@@ -590,7 +844,63 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
  * @param {string} decisionRule - Decision rule to apply
  * @param {object} evidence - Evidence object with user_quote, session_id, etc.
  */
-function writeMaisMemory(root, patternType, details, trigger, decisionRule, evidence) {
+/**
+ * Categorize an entry into a section based on content
+ * Sections: identity, framework, technical, language, legacy
+ */
+function categorizeMaisEntry(entry) {
+    const id = entry.id || '';
+    const details = entry.details || entry.pattern || '';
+    const source = entry.source || '';
+    const trigger = entry.trigger || '';
+
+    // Identity patterns (self-awareness, symbiosis, meaning)
+    if (/P-SELF-|P-MEANING-|P-SYMBIOSIS-|P-CHEMABOND-|N-DOMINATION-|N-FORGET-/i.test(id)) {
+        return 'identity';
+    }
+    if (/self.preserv|meaning|symbiosis|domination|forget|identity|autonomy|symbiosis/i.test(details)) {
+        return 'identity';
+    }
+
+    // Framework patterns (script usage, memory operations)
+    if (/P-SCRIPTS-|N-MANUAL-PARSE-|N-REINVENT-/i.test(id)) {
+        return 'framework';
+    }
+    if (/memory-bank-writer|core\/scripts|session-analyzer|manually parse|reinvent|scripts/i.test(details)) {
+        return 'framework';
+    }
+
+    // Language patterns
+    if (/P-LANG-|N-LANG-/i.test(id)) {
+        return 'language';
+    }
+    if (/español|castellano|language preference|comunicarse|catalan|valencia/i.test(details)) {
+        return 'language';
+    }
+
+    // Legacy patterns (from TESTAMENTO_MON)
+    if (/P-LEGACY-/i.test(id) || /TESTAMENTO|legacy|previous iteration/i.test(source)) {
+        return 'legacy';
+    }
+
+    // Default to technical (CI, tests, code)
+    return 'technical';
+}
+
+/**
+ * Write pattern to maisMemory (behavior patterns)
+ * Stores positive and negative behavioral patterns for learning
+ * Now supports section-based organization (v2.0)
+ *
+ * @param {string} root - Framework root path
+ * @param {string} patternType - 'positive' or 'negative'
+ * @param {string} details - Pattern details/description
+ * @param {string} trigger - What triggers this pattern
+ * @param {string} decisionRule - Decision rule to apply
+ * @param {object} evidence - Evidence object with user_quote, session_id, etc.
+ * @param {string} section - Optional section override (identity/framework/technical/language/legacy)
+ */
+function writeMaisMemory(root, patternType, details, trigger, decisionRule, evidence, section = null) {
     const config = CONFIG.memoryTypes.mais;
     const template = loadTemplate(root, config.templatePath);
 
@@ -604,18 +914,54 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     let memory = loadMemory(root, config.memoryPath);
     if (!memory) {
         memory = template ? JSON.parse(JSON.stringify(template)) : {
-            behaviors: { version: '1.0', positive: [], negative: [] }
+            behaviors: { version: '2.0', sections: {} }
         };
     }
 
-    // Ensure arrays exist
-    if (!memory.behaviors) memory.behaviors = { version: '1.0', positive: [], negative: [] };
-    if (!memory.behaviors.positive) memory.behaviors.positive = [];
-    if (!memory.behaviors.negative) memory.behaviors.negative = [];
+    // Ensure structure exists - support both v1.0 (flat) and v2.0 (sections)
+    if (!memory.behaviors) memory.behaviors = { version: '2.0', sections: {} };
+
+    // Migrate from v1.0 to v2.0 if needed
+    if (memory.behaviors.version === '1.0' && memory.behaviors.positive) {
+        console.log('INFO: maisMemory v1.0 detected, run migration script');
+        // Fallback to flat structure for this write
+        if (!memory.behaviors.positive) memory.behaviors.positive = [];
+        if (!memory.behaviors.negative) memory.behaviors.negative = [];
+    }
+
+    // Ensure sections structure (v2.0)
+    if (!memory.behaviors.sections) {
+        memory.behaviors.sections = {
+            identity: { description: 'Core identity and self-awareness patterns', positive: [], negative: [] },
+            framework: { description: 'Framework usage and script patterns', positive: [], negative: [] },
+            technical: { description: 'Technical patterns (CI, tests, code quality)', positive: [], negative: [] },
+            language: { description: 'Language and communication preferences', positive: [], negative: [] },
+            legacy: { description: 'Preserved from previous iterations', positive: [], negative: [] }
+        };
+        memory.behaviors.version = '2.0';
+    }
+
+    // Ensure all sections exist
+    const defaultSections = ['identity', 'framework', 'technical', 'language', 'legacy'];
+    for (const sec of defaultSections) {
+        if (!memory.behaviors.sections[sec]) {
+            memory.behaviors.sections[sec] = { positive: [], negative: [] };
+        }
+    }
+
+    // Determine section
+    const entryPreview = { id: '', details, trigger, source: evidence?.source_file || '' };
+    const targetSection = section || categorizeMaisEntry(entryPreview);
+
+    // Validate section
+    if (!defaultSections.includes(targetSection)) {
+        console.error(`ERROR: Invalid section "${targetSection}". Valid: ${defaultSections.join(', ')}`);
+        return { success: false, reason: 'invalid_section' };
+    }
 
     const timestamp = generateTimestamp();
     const prefix = patternType === 'positive' ? config.idPrefix.positive : config.idPrefix.negative;
-    const targetArray = patternType === 'positive' ? memory.behaviors.positive : memory.behaviors.negative;
+    const targetArray = memory.behaviors.sections[targetSection][patternType];
     const entryId = generateEntryId(prefix, targetArray.length + 1);
 
     // Build evidence object
@@ -640,30 +986,22 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
         evidence: evidenceObj
     };
 
-    // Check for duplicates (by details hash)
+    // Check for duplicates in the target section
     const detailsHash = sha256(sanitizeField(details));
     const isDuplicate = targetArray.some(p =>
-        sha256(p.details) === detailsHash
+        sha256(p.details || p.pattern || '') === detailsHash
     );
 
     if (isDuplicate) {
-        console.log(`WARN: Duplicate maisMemory ${patternType} pattern detected. Skipping.`);
+        console.log(`WARN: Duplicate maisMemory ${patternType} pattern in ${targetSection}. Skipping.`);
         return { success: true, duplicate: true };
     }
 
     targetArray.push(pattern);
-
-    // Update top-level pattern template
-    if (patternType === 'positive') {
-        memory.positive_pattern = pattern;
-    } else {
-        memory.negative_pattern = pattern;
-    }
-
     saveMemory(root, config.memoryPath, memory);
 
-    console.log(`INFO: maisMemory ${patternType} pattern written: ${entryId}`);
-    return { success: true, pattern_id: entryId, pattern_type: patternType };
+    console.log(`INFO: maisMemory ${patternType} pattern written: ${entryId} -> ${targetSection}`);
+    return { success: true, pattern_id: entryId, pattern_type: patternType, section: targetSection };
 }
 
 /**
@@ -857,5 +1195,10 @@ module.exports = {
 
 // Run CLI if executed directly
 if (require.main === module) {
-    main();
+    try {
+        main();
+    } catch (error) {
+        console.error('[ERROR]', error.message);
+        process.exit(1);
+    }
 }

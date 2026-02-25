@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Busqueda con Filtros | MAIS+ Directory</title>
+  <style>
+    /* Design Tokens - MAIS+ Marketing General */
+    :root {
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+      --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem;
+      --space-8: 3rem; --space-10: 4rem;
+      --radius-sm: 0.25rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+      --radius-xl: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem;
+      --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem;
+      --color-primary-500: #6DBE45; --color-primary-600: #5DA539;
+      --color-secondary-500: #0E76BC;
+      --color-neutral-0: #FFFFFF; --color-neutral-50: #FAFAFA;
+      --color-neutral-100: #F5F5F5; --color-neutral-200: #E8E8E8;
+      --color-neutral-500: #9E9E9E; --color-neutral-700: #616161;
+      --color-neutral-900: #212121;
+      --mkt-bg: #FFFFFF; --mkt-bg-alt: #FAFAFA;
+      --mkt-surface: #FFFFFF; --mkt-surface-soft: #F5F5F5;
+      --mkt-border: #E8E8E8; --mkt-text-main: #212121;
+      --mkt-text-soft: #424242; --mkt-text-mute: #757575;
+      --mkt-cta: #6DBE45; --mkt-cta-hover: #5DA539;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--mkt-bg); color: var(--mkt-text-main); line-height: 1.6; }
+    .skip-link { position: absolute; top: -40px; left: 0; background: var(--mkt-cta); color: var(--color-neutral-0); padding: var(--space-2) var(--space-4); z-index: 1000; }
+    .skip-link:focus { top: 0; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-4); }
+    :focus-visible { outline: 2px solid var(--mkt-cta); outline-offset: 2px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    /* Header */
+    .header { background: var(--mkt-surface); border-bottom: 1px solid var(--mkt-border); position: sticky; top: 0; z-index: 100; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { font-size: var(--text-xl); font-weight: 700; color: var(--mkt-text-main); display: flex; align-items: center; gap: var(--space-2); text-decoration: none; }
+    .logo-icon { width: 32px; height: 32px; background: var(--mkt-cta); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--color-neutral-0); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); font-weight: 500; font-size: var(--text-sm); border: none; cursor: pointer; }
+    .btn-primary { background: var(--mkt-cta); color: var(--color-neutral-0); }
+    .btn-outline { background: transparent; border: 1px solid var(--mkt-border); color: var(--mkt-text-main); }
+
+    /* Search Layout - Signature: Split Panel */
+    .search-layout { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 64px); }
+
+    /* Filters Sidebar - Signature Component */
+    .filters-sidebar { background: var(--mkt-bg-alt); border-right: 1px solid var(--mkt-border); padding: var(--space-5); overflow-y: auto; }
+    .filters-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
+    .filters-title { font-size: var(--text-lg); font-weight: 700; }
+    .filters-clear { color: var(--mkt-cta); font-size: var(--text-sm); background: none; border: none; cursor: pointer; }
+
+    .filter-group { margin-bottom: var(--space-5); }
+    .filter-label { display: block; font-weight: 600; margin-bottom: var(--space-3); font-size: var(--text-sm); }
+    .filter-options { display: flex; flex-direction: column; gap: var(--space-2); }
+    .filter-option { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); cursor: pointer; }
+    .filter-option input { width: 18px; height: 18px; accent-color: var(--mkt-cta); }
+    .filter-count { color: var(--mkt-text-mute); font-size: var(--text-xs); }
+
+    /* Range Slider */
+    .range-slider { width: 100%; }
+    .range-values { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--mkt-text-mute); margin-top: var(--space-2); }
+    input[type="range"] { width: 100%; accent-color: var(--mkt-cta); }
+
+    /* Search Input in Sidebar */
+    .sidebar-search { position: relative; margin-bottom: var(--space-5); }
+    .sidebar-search input { width: 100%; padding: var(--space-2) var(--space-3); padding-left: var(--space-8); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: var(--text-sm); background: var(--mkt-surface); }
+    .sidebar-search input:focus { border-color: var(--mkt-cta); outline: none; }
+    .sidebar-search-icon { position: absolute; left: var(--space-2); top: 50%; transform: translateY(-50%); color: var(--mkt-text-mute); }
+
+    /* Tags Pills */
+    .filter-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .filter-tag { padding: var(--space-1) var(--space-3); background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-full); font-size: var(--text-xs); cursor: pointer; transition: all 0.2s; }
+    .filter-tag:hover, .filter-tag.active { border-color: var(--mkt-cta); background: rgba(109,190,69,0.1); color: var(--mkt-cta); }
+
+    /* Results Area */
+    .results-area { padding: var(--space-5); }
+    .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); flex-wrap: wrap; gap: var(--space-3); }
+    .results-count { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+    .results-count strong { color: var(--mkt-text-main); }
+    .results-sort { display: flex; align-items: center; gap: var(--space-2); }
+    .results-sort label { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+    .results-sort select { padding: var(--space-2) var(--space-3); border: 1px solid var(--mkt-border); border-radius: var(--radius-md); font-size: var(--text-sm); background: var(--mkt-surface); }
+
+    /* Active Filters */
+    .active-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .active-filter { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); background: rgba(109,190,69,0.15); color: var(--color-primary-600); border-radius: var(--radius-full); font-size: var(--text-xs); }
+    .active-filter button { background: none; border: none; color: inherit; cursor: pointer; font-size: 1rem; line-height: 1; }
+
+    /* Results Grid */
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+    .result-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow 0.2s; }
+    .result-card:hover { box-shadow: var(--shadow-md); }
+    .result-image { width: 100%; height: 160px; background: var(--mkt-surface-soft); object-fit: cover; }
+    .result-content { padding: var(--space-4); }
+    .result-title { font-weight: 600; margin-bottom: var(--space-2); }
+    .result-meta { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--mkt-text-mute); margin-bottom: var(--space-2); }
+    .result-rating { color: #F59E0B; }
+    .result-price { color: var(--mkt-cta); font-weight: 600; }
+    .result-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-3); }
+    .result-tag { padding: var(--space-1) var(--space-2); background: var(--mkt-surface-soft); border-radius: var(--radius-sm); font-size: var(--text-xs); }
+    .result-actions { display: flex; gap: var(--space-2); }
+    .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
+
+    /* Loading State */
+    .loading-skeleton { background: linear-gradient(90deg, var(--mkt-surface-soft) 25%, var(--mkt-bg-alt) 50%, var(--mkt-surface-soft) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-md); }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .skeleton-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--radius-lg); overflow: hidden; }
+    .skeleton-image { height: 160px; }
+    .skeleton-content { padding: var(--space-4); }
+    .skeleton-title { height: 20px; width: 70%; margin-bottom: var(--space-2); }
+    .skeleton-text { height: 14px; width: 90%; margin-bottom: var(--space-2); }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: var(--space-10); }
+    .empty-icon { font-size: 4rem; margin-bottom: var(--space-4); }
+    .empty-title { font-size: var(--text-xl); font-weight: 600; margin-bottom: var(--space-2); }
+    .empty-text { color: var(--mkt-text-mute); margin-bottom: var(--space-5); }
+    .empty-suggestions { text-align: left; max-width: 300px; margin: 0 auto; }
+    .empty-suggestions li { margin-bottom: var(--space-2); font-size: var(--text-sm); }
+
+    /* Footer */
+    .footer { background: var(--color-neutral-900); color: var(--color-neutral-500); padding: var(--space-5); text-align: center; font-size: var(--text-sm); margin-top: auto; }
+
+    @media (max-width: 900px) {
+      .search-layout { grid-template-columns: 1fr; }
+      .filters-sidebar { display: none; }
+      .filters-sidebar.show { display: block; position: fixed; top: 64px; left: 0; right: 0; bottom: 0; z-index: 50; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="/" class="logo"><span class="logo-icon">M+</span>Directory</a>
+      <nav style="display:flex;gap:var(--space-5);">
+        <a href="#" style="color:var(--mkt-text-soft);text-decoration:none;">Inicio</a>
+        <a href="#" aria-current="page" style="color:var(--mkt-cta);text-decoration:none;">Buscar</a>
+        <a href="#" style="color:var(--mkt-text-soft);text-decoration:none;">Favoritos</a>
+      </nav>
+      <button class="btn btn-primary">Registrarse</button>
+    </div>
+  </header>
+
+  <main id="main" class="search-layout">
+    <aside class="filters-sidebar" aria-label="Filtros de busqueda">
+      <div class="filters-header">
+        <h2 class="filters-title">Filtros</h2>
+        <button class="filters-clear">Limpiar todo</button>
+      </div>
+
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon" aria-hidden="true">&#128269;</span>
+        <label for="filter-search" class="visually-hidden">Buscar dentro de filtros</label>
+        <input type="search" id="filter-search" placeholder="Buscar en filtros...">
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Categoria</label>
+        <div class="filter-options">
+          <label class="filter-option"><input type="checkbox" checked> Restaurantes <span class="filter-count">(234)</span></label>
+          <label class="filter-option"><input type="checkbox"> Hoteles <span class="filter-count">(156)</span></label>
+          <label class="filter-option"><input type="checkbox"> Servicios Prof. <span class="filter-count">(89)</span></label>
+          <label class="filter-option"><input type="checkbox"> Tiendas <span class="filter-count">(312)</span></label>
+          <label class="filter-option"><input type="checkbox"> Salud <span class="filter-count">(67)</span></label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="price-range">Rango de Precio</label>
+        <input type="range" id="price-range" min="0" max="100" value="50" class="range-slider">
+        <div class="range-values"><span>0 EUR</span><span>100+ EUR</span></div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Valoracion Minima</label>
+        <div class="filter-tags">
+          <span class="filter-tag" tabindex="0" role="button">Cualquiera</span>
+          <span class="filter-tag active" tabindex="0" role="button">3+</span>
+          <span class="filter-tag" tabindex="0" role="button">4+</span>
+          <span class="filter-tag" tabindex="0" role="button">4.5+</span>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Distancia</label>
+        <div class="filter-options">
+          <label class="filter-option"><input type="radio" name="distance" checked> Menos de 1 km</label>
+          <label class="filter-option"><input type="radio" name="distance"> Menos de 5 km</label>
+          <label class="filter-option"><input type="radio" name="distance"> Menos de 10 km</label>
+          <label class="filter-option"><input type="radio" name="distance"> Cualquiera</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Servicios</label>
+        <div class="filter-options">
+          <label class="filter-option"><input type="checkbox"> Reserva Online</label>
+          <label class="filter-option"><input type="checkbox" checked> A Domicilio</label>
+          <label class="filter-option"><input type="checkbox"> Take Away</label>
+          <label class="filter-option"><input type="checkbox"> Terraza</label>
+          <label class="filter-option"><input type="checkbox"> Parking</label>
+          <label class="filter-option"><input type="checkbox"> WiFi</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Horario</label>
+        <div class="filter-options">
+          <label class="filter-option"><input type="checkbox"> Abierto Ahora</label>
+          <label class="filter-option"><input type="checkbox"> Abierto Domingos</label>
+          <label class="filter-option"><input type="checkbox"> 24 Horas</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Dietas Especiales</label>
+        <div class="filter-tags">
+          <span class="filter-tag" tabindex="0" role="button">Vegano</span>
+          <span class="filter-tag" tabindex="0" role="button">Vegetariano</span>
+          <span class="filter-tag" tabindex="0" role="button">Sin Gluten</span>
+          <span class="filter-tag" tabindex="0" role="button">Halal</span>
+          <span class="filter-tag" tabindex="0" role="button">Kosher</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:var(--space-4);">Aplicar Filtros</button>
+    </aside>
+
+    <section class="results-area" aria-labelledby="results-title">
+      <div class="results-header">
+        <div>
+          <h1 id="results-title" class="visually-hidden">Resultados de busqueda</h1>
+          <p class="results-count"><strong>234</strong> resultados para "restaurantes" en <strong>Valencia</strong></p>
+        </div>
+        <div class="results-sort">
+          <label for="sort-select">Ordenar por:</label>
+          <select id="sort-select">
+            <option>Relevancia</option>
+            <option>Mejor valorados</option>
+            <option>Mas cercanos</option>
+            <option>Precio: menor a mayor</option>
+            <option>Precio: mayor a menor</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filters" aria-label="Filtros activos">
+        <span class="active-filter">Restaurantes <button aria-label="Eliminar filtro restaurantes">&times;</button></span>
+        <span class="active-filter">A Domicilio <button aria-label="Eliminar filtro a domicilio">&times;</button></span>
+        <span class="active-filter">3+ Estrellas <button aria-label="Eliminar filtro valoracion">&times;</button></span>
+      </div>
+
+      <div class="results-grid">
+        <article class="result-card">
+          <img src="https://placehold.co/320x160/E8F5E0/4E9D2D?text=Ristorante" alt="Foto de Ristorante Milano" class="result-image" loading="lazy">
+          <div class="result-content">
+            <h3 class="result-title">Ristorante Milano</h3>
+            <div class="result-meta">
+              <span class="result-rating">&#9733; 4.7</span>
+              <span>(156 opiniones)</span>
+              <span class="result-price">$$</span>
+            </div>
+            <div class="result-tags">
+              <span class="result-tag">Italiana</span>
+              <span class="result-tag">Pizza</span>
+              <span class="result-tag">Terraza</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-primary btn-sm">Ver Detalles</button>
+              <button class="btn btn-outline btn-sm">Contactar</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="result-card">
+          <img src="https://placehold.co/320x160/E6F3FA/085A8F?text=Sushi+Bar" alt="Foto de Sushi Bar Zen" class="result-image" loading="lazy">
+          <div class="result-content">
+            <h3 class="result-title">Sushi Bar Zen</h3>
+            <div class="result-meta">
+              <span class="result-rating">&#9733; 4.9</span>
+              <span>(234 opiniones)</span>
+              <span class="result-price">$$$</span>
+            </div>
+            <div class="result-tags">
+              <span class="result-tag">Japonesa</span>
+              <span class="result-tag">Sushi</span>
+              <span class="result-tag">Reserva</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-primary btn-sm">Ver Detalles</button>
+              <button class="btn btn-outline btn-sm">Reservar</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="result-card">
+          <img src="https://placehold.co/320x160/F5F5F5/616161?text=Taco+Loco" alt="Foto de Taco Loco" class="result-image" loading="lazy">
+          <div class="result-content">
+            <h3 class="result-title">Taco Loco</h3>
+            <div class="result-meta">
+              <span class="result-rating">&#9733; 4.5</span>
+              <span>(89 opiniones)</span>
+              <span class="result-price">$</span>
+            </div>
+            <div class="result-tags">
+              <span class="result-tag">Mexicana</span>
+              <span class="result-tag">Tacos</span>
+              <span class="result-tag">Domicilio</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-primary btn-sm">Ver Detalles</button>
+              <button class="btn btn-outline btn-sm">Pedir</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="result-card">
+          <img src="https://placehold.co/320x160/E8F5E0/4E9D2D?text=Green+Bowl" alt="Foto de Green Bowl" class="result-image" loading="lazy">
+          <div class="result-content">
+            <h3 class="result-title">Green Bowl</h3>
+            <div class="result-meta">
+              <span class="result-rating">&#9733; 4.8</span>
+              <span>(112 opiniones)</span>
+              <span class="result-price">$$</span>
+            </div>
+            <div class="result-tags">
+              <span class="result-tag">Vegana</span>
+              <span class="result-tag">Saludable</span>
+              <span class="result-tag">Bowl</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-primary btn-sm">Ver Detalles</button>
+              <button class="btn btn-outline btn-sm">Contactar</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="result-card">
+          <img src="https://placehold.co/320x160/E6F3FA/085A8F?text=Burger+Co" alt="Foto de Burger Co" class="result-image" loading="lazy">
+          <div class="result-content">
+            <h3 class="result-title">Burger Co</h3>
+            <div class="result-meta">
+              <span class="result-rating">&#9733; 4.4</span>
+              <span>(345 opiniones)</span>
+              <span class="result-price">$$</span>
+            </div>
+            <div class="result-tags">
+              <span class="result-tag">Hamburguesas</span>
+              <span class="result-tag">Americana</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-primary btn-sm">Ver Detalles</button>
+              <button class="btn btn-outline btn-sm">Pedir</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="result-card">
+          <img src="https://placehold.co/320x160/F5F5F5/616161?text=Cafe+Solo" alt="Foto de Cafe Solo" class="result-image" loading="lazy">
+          <div class="result-content">
+            <h3 class="result-title">Cafe Solo</h3>
+            <div class="result-meta">
+              <span class="result-rating">&#9733; 4.6</span>
+              <span>(78 opiniones)</span>
+              <span class="result-price">$</span>
+            </div>
+            <div class="result-tags">
+              <span class="result-tag">Cafe</span>
+              <span class="result-tag">Desayuno</span>
+              <span class="result-tag">WiFi</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-primary btn-sm">Ver Detalles</button>
+              <button class="btn btn-outline btn-sm">Contactar</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <nav aria-label="Paginacion" style="margin-top:var(--space-6);display:flex;justify-content:center;gap:var(--space-2);">
+        <button class="btn btn-outline" disabled>&laquo; Anterior</button>
+        <button class="btn btn-primary">1</button>
+        <button class="btn btn-outline">2</button>
+        <button class="btn btn-outline">3</button>
+        <span style="padding:var(--space-2);">...</span>
+        <button class="btn btn-outline">24</button>
+        <button class="btn btn-outline">Siguiente &raquo;</button>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">2025 MAIS+ Directory | Todos los derechos reservados</div>
+  </footer>
+</body>
+</html>

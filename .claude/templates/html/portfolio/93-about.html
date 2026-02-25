@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre Mi | Alex Rivera - Desarrollador Full-Stack</title>
+    <style>
+/* MAIS+ Portfolio Template m4 - About Page */
+/* Brandbook: marketing/general/light */
+
+:root {
+    /* MAIS+ Marketing Tokens */
+    --primary-100: #E8F5E0;
+    --primary-500: #6DBE45;
+    --primary-600: #5DA539;
+    --primary-700: #4E9D2D;
+    --secondary-100: #E6F3FA;
+    --secondary-500: #0E76BC;
+    --secondary-700: #085A8F;
+    --neutral-0: #FFFFFF;
+    --neutral-50: #FAFAFA;
+    --neutral-100: #F5F5F5;
+    --neutral-200: #E8E8E8;
+    --neutral-500: #9E9E9E;
+    --neutral-600: #757575;
+    --neutral-700: #616161;
+    --neutral-800: #424242;
+    --neutral-900: #212121;
+
+    /* Semantic Aliases */
+    --mkt-bg: var(--neutral-0);
+    --mkt-bg-alt: var(--neutral-50);
+    --mkt-surface: var(--neutral-0);
+    --mkt-surface-soft: var(--neutral-100);
+    --mkt-border: var(--neutral-200);
+    --mkt-text-main: var(--neutral-900);
+    --mkt-text-soft: var(--neutral-800);
+    --mkt-text-mute: var(--neutral-600);
+    --mkt-cta: var(--primary-500);
+    --mkt-cta-hover: var(--primary-600);
+    --mkt-link: var(--secondary-500);
+    --mkt-link-hover: var(--secondary-700);
+
+    /* Design System Common */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --text-4xl: 2.5rem;
+    --color-success: var(--primary-500);
+    --color-info: var(--secondary-500);
+    --color-warning: #F28C28;
+    --color-error: #DC2626;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.7;
+    color: var(--mkt-text-main);
+    background: var(--mkt-bg);
+}
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: var(--space-md);
+    background: var(--mkt-cta);
+    color: var(--neutral-0);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    z-index: 1000;
+    transition: top 0.2s;
+}
+.skip-link:focus { top: var(--space-md); outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+/* Focus Visible */
+:focus-visible { outline: 2px solid var(--mkt-link); outline-offset: 2px; }
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Satoshi', 'DM Sans', sans-serif;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--mkt-text-main);
+}
+a { color: var(--mkt-link); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--mkt-link-hover); text-decoration: underline; }
+
+/* Header */
+.header {
+    background: var(--mkt-bg);
+    border-bottom: 1px solid var(--mkt-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-family: 'Clash Display', 'Satoshi', sans-serif;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--mkt-cta);
+    text-decoration: none;
+}
+.logo:hover { color: var(--mkt-cta-hover); text-decoration: none; }
+.nav-links {
+    display: flex;
+    gap: var(--space-xl);
+    list-style: none;
+}
+.nav-links a { color: var(--mkt-text-soft); font-weight: 500; padding: var(--space-xs) 0; }
+.nav-links a:hover { color: var(--mkt-cta); text-decoration: none; }
+.nav-links a[aria-current="page"] { color: var(--mkt-cta); border-bottom: 2px solid var(--mkt-cta); }
+
+/* About Hero */
+.about-hero {
+    background: linear-gradient(135deg, var(--neutral-0) 0%, var(--primary-100) 50%, var(--secondary-100) 100%);
+    padding: var(--space-3xl) var(--space-lg);
+}
+.about-hero-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: var(--space-3xl);
+    align-items: center;
+}
+.about-avatar {
+    width: 280px;
+    height: 280px;
+    background: linear-gradient(135deg, var(--mkt-cta) 0%, var(--secondary-500) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+}
+.avatar-placeholder {
+    font-size: 6rem;
+    color: var(--neutral-0);
+    font-weight: 700;
+}
+.about-intro h1 {
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-md);
+}
+.about-intro h1 span { color: var(--mkt-cta); }
+.about-tagline {
+    font-size: var(--text-xl);
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-lg);
+}
+.about-intro p {
+    font-size: var(--text-lg);
+    color: var(--mkt-text-mute);
+    line-height: 1.8;
+}
+
+/* Main Content */
+.about-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+}
+
+/* Values Section */
+.values-section {
+    margin-bottom: var(--space-3xl);
+}
+.section-title {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-xl);
+    text-align: center;
+}
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-xl);
+}
+.value-card {
+    background: var(--mkt-surface);
+    border: 1px solid var(--mkt-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.value-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.value-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary-100) 0%, var(--secondary-100) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-md);
+    font-size: 1.5rem;
+}
+.value-card h3 { font-size: var(--text-lg); margin-bottom: var(--space-sm); }
+.value-card p { font-size: var(--text-sm); color: var(--mkt-text-mute); }
+
+/* Timeline Section */
+.timeline-section {
+    margin-bottom: var(--space-3xl);
+}
+.timeline {
+    position: relative;
+    padding-left: var(--space-2xl);
+}
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--mkt-border);
+}
+.timeline-item {
+    position: relative;
+    margin-bottom: var(--space-xl);
+    padding-left: var(--space-xl);
+}
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--space-2xl) - 5px);
+    top: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--mkt-cta);
+    border-radius: 50%;
+    border: 3px solid var(--mkt-bg);
+}
+.timeline-year {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--mkt-cta);
+    margin-bottom: var(--space-xs);
+}
+.timeline-title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-xs);
+}
+.timeline-company {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-soft);
+    margin-bottom: var(--space-sm);
+}
+.timeline-description {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+}
+
+/* Stats Section */
+.stats-section {
+    background: var(--mkt-bg-alt);
+    padding: var(--space-2xl);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-3xl);
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-xl);
+    text-align: center;
+}
+.stat-value {
+    font-size: var(--text-4xl);
+    font-weight: 700;
+    color: var(--mkt-cta);
+}
+.stat-label {
+    font-size: var(--text-sm);
+    color: var(--mkt-text-mute);
+}
+
+/* CTA */
+.cta-section {
+    text-align: center;
+    padding: var(--space-2xl);
+    background: linear-gradient(135deg, var(--mkt-cta) 0%, var(--secondary-500) 100%);
+    border-radius: var(--radius-lg);
+}
+.cta-section h2 { color: var(--neutral-0); margin-bottom: var(--space-md); }
+.cta-section p { color: rgba(255,255,255,0.9); margin-bottom: var(--space-lg); }
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-white {
+    background: var(--neutral-0);
+    color: var(--mkt-cta);
+}
+.btn-white:hover { background: var(--neutral-100); text-decoration: none; }
+
+/* Footer */
+.footer {
+    background: var(--neutral-900);
+    color: var(--neutral-500);
+    padding: var(--space-2xl) var(--space-lg);
+}
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+}
+.footer-links { display: flex; gap: var(--space-xl); list-style: none; }
+.footer-links a { color: var(--neutral-400); }
+.footer-links a:hover { color: var(--neutral-0); }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav-links { display: none; }
+    .about-hero-content { grid-template-columns: 1fr; text-align: center; }
+    .about-avatar { margin: 0 auto; width: 220px; height: 220px; }
+    .about-intro h1 { font-size: var(--text-3xl); }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .footer-content { flex-direction: column; text-align: center; }
+}
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="header" role="banner">
+        <nav class="nav" aria-label="Navegacion principal">
+            <a href="m1-portfolio-home.html" class="logo">AR</a>
+            <ul class="nav-links">
+                <li><a href="m1-portfolio-home.html">Inicio</a></li>
+                <li><a href="m2-project-gallery.html">Proyectos</a></li>
+                <li><a href="#" aria-current="page">Sobre mi</a></li>
+                <li><a href="m5-services.html">Servicios</a></li>
+                <li><a href="m7-contact.html">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" role="main">
+        <!-- About Hero -->
+        <section class="about-hero" aria-labelledby="about-title">
+            <div class="about-hero-content">
+                <div class="about-avatar" aria-hidden="true">
+                    <span class="avatar-placeholder">AR</span>
+                </div>
+                <div class="about-intro">
+                    <h1 id="about-title">Hola, soy <span>Alex Rivera</span></h1>
+                    <p class="about-tagline">Desarrollador Full-Stack & Diseñador UX con mas de 5 años de experiencia</p>
+                    <p>Apasionado por crear soluciones digitales que combinan excelencia tecnica con experiencias de usuario memorables. Mi enfoque se centra en entender profundamente los problemas de negocio para traducirlos en productos que generan impacto real.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="about-content">
+            <!-- Values Section -->
+            <section class="values-section" aria-labelledby="values-title">
+                <h2 id="values-title" class="section-title">Mis Valores</h2>
+                <div class="values-grid">
+                    <div class="value-card">
+                        <div class="value-icon" aria-hidden="true">&#128161;</div>
+                        <h3>Innovacion Constante</h3>
+                        <p>Siempre explorando nuevas tecnologias y metodologias para ofrecer soluciones de vanguardia.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon" aria-hidden="true">&#127919;</div>
+                        <h3>Calidad Sin Compromisos</h3>
+                        <p>Cada linea de codigo esta escrita con altos estandares de calidad, testabilidad y mantenibilidad.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon" aria-hidden="true;&#129309;"</div>
+                        <h3>Colaboracion Efectiva</h3>
+                        <p>Creo firmemente que los mejores productos nacen de equipos diversos que comunican abiertamente.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon" aria-hidden="true">&#128218;</div>
+                        <h3>Aprendizaje Continuo</h3>
+                        <p>Dedico tiempo cada semana a aprender nuevas habilidades y mantenerme actualizado.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline Section -->
+            <section class="timeline-section" aria-labelledby="timeline-title">
+                <h2 id="timeline-title" class="section-title">Trayectoria Profesional</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <span class="timeline-year">2023 - Presente</span>
+                        <h3 class="timeline-title">Senior Full-Stack Developer</h3>
+                        <p class="timeline-company">TechScale Solutions - Remoto</p>
+                        <p class="timeline-description">Liderazgo tecnico de equipo de 5 desarrolladores. Arquitectura de microservicios y diseño de APIs. Mentoría a desarrolladores junior.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-year">2021 - 2023</span>
+                        <h3 class="timeline-title">Full-Stack Developer</h3>
+                        <p class="timeline-company">InnovateLab - Madrid</p>
+                        <p class="timeline-description">Desarrollo de aplicaciones web con React y Node.js. Implementacion de CI/CD pipelines. Integracion con servicios AWS.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-year">2020 - 2021</span>
+                        <h3 class="timeline-title">Frontend Developer</h3>
+                        <p class="timeline-company">DigitalAgency BCN - Barcelona</p>
+                        <p class="timeline-description">Desarrollo de interfaces responsivas con React. Implementacion de design systems. Optimizacion de rendimiento web.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-year">2018 - 2020</span>
+                        <h3 class="timeline-title">Junior Developer</h3>
+                        <p class="timeline-company">StartupHub - Valencia</p>
+                        <p class="timeline-description">Desarrollo de MVPs para startups. Maquetacion HTML/CSS. Introduccion a metodologias agiles.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats-section" aria-labelledby="stats-title">
+                <h2 id="stats-title" class="section-title">En Numeros</h2>
+                <div class="stats-grid">
+                    <div>
+                        <div class="stat-value">5+</div>
+                        <div class="stat-label">Años de Experiencia</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">50+</div>
+                        <div class="stat-label">Proyectos Completados</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">30+</div>
+                        <div class="stat-label">Clientes Satisfechos</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">15+</div>
+                        <div class="stat-label">Tecnologias Dominadas</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="cta-section" aria-labelledby="cta-title">
+                <h2 id="cta-title">¿Trabajamos juntos?</h2>
+                <p>Estoy siempre abierto a nuevas oportunidades y colaboraciones interesantes.</p>
+                <a href="m7-contact.html" class="btn btn-white">Contactar</a>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <p>&copy; 2025 Alex Rivera. Todos los derechos reservados.</p>
+            <ul class="footer-links">
+                <li><a href="m1-portfolio-home.html">Inicio</a></li>
+                <li><a href="m2-project-gallery.html">Proyectos</a></li>
+                <li><a href="m4-about.html">Sobre mi</a></li>
+                <li><a href="m7-contact.html">Contacto</a></li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>
