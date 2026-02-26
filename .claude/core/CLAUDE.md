@@ -51,6 +51,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js
 |   |-- executor/        # tui-dashboard.js
 |   |-- legion/          # sync-legion-agents.js
+|   |-- notifications/   # Telegram notification system (7 modules)
 |   |-- operativa/       # memory-bank-writer.js
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
@@ -113,6 +114,8 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
+| scripts/notifications/index.js | Telegram notifications (init/notify/shutdown) |
+| scripts/notifications/notification-hook.js | Lifecycle hook bridge (5 events) |
 
 ---
 
