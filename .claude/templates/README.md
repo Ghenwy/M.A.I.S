@@ -13,7 +13,7 @@ Centralized template repository for MAIS+ Framework.
 | `memory/` | Memory system templates | `agent/`, `framework/`, `mais/` |
 | `shared/` | Shared patterns and utilities | TOON patterns, DoD, contracts, schemas |
 | `errors/` | Error code definitions | Error codes catalog |
-| `prompts/` | Webpage generation prompts | `basic/`, `advancedPrompts/`, `ultra/`, `components/` |
+| `prompts/` | Generation + Operational prompts (2 domains) | `generation/` (webpages, components), `operational/` (MAIS-PROMPTS) |
 | `hardening/` | Hardening schemas | Framework health schemas |
 | `html/` | HTML templates and snippets | Analysis tools, usable snippets |
 | `scope/` | Scope criteria templates | PoC through Enterprise |

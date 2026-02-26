@@ -693,10 +693,10 @@
       "iterations": 1
     }
   ],
-  "last_sync_to_mais_memory": "2026-02-24T23:03:38.492Z",
-  "sessions_since_sync": 7,
+  "last_sync_to_mais_memory": "2026-02-26T11:56:07.683Z",
+  "sessions_since_sync": 0,
   "learning_stats": {
-    "syncs_to_mais_memory": 36,
+    "syncs_to_mais_memory": 37,
     "patterns_promoted": 0
   }
 }
