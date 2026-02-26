@@ -50,6 +50,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 - **Inputs**: Defined requirements
 - **Outputs**: Structured artifacts
 - **Error Codes**: EXEC-*, PLAN-*, PRD-*, ANALYST-*, FIXER-*
+- **Dispatch**: Heavy commands (>10K output) via Task tool, not Skill tool. See `rules.md` Rule 6.
 
 ---
 
