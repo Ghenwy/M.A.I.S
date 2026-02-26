@@ -1,0 +1,182 @@
+---
+bibliography_id: BIB-COMPETITIVE-TELEGRAM-2026
+generated: "2026-02-26"
+total_sources: 21
+
+sources:
+
+  # TIER 1 - AUTORITATIVAS (7 fuentes)
+
+  - id: S001
+    tier: 1
+    url: "https://github.com/RichardAtCT/claude-code-telegram"
+    title: "claude-code-telegram - GitHub RichardAtCT"
+    date_accessed: "2026-02-26"
+    credibility: "Official open source repository, active maintenance"
+    area: "AI Coding Remote Control"
+
+  - id: S002
+    tier: 1
+    url: "https://github.com/marketplace/actions/telegram-manual-approval"
+    title: "Telegram Manual Approval - GitHub Marketplace"
+    date_accessed: "2026-02-26"
+    credibility: "GitHub official marketplace listing"
+    area: "Telegram Developer Tools / CI/CD"
+
+  - id: S003
+    tier: 1
+    url: "https://support.pagerduty.com/main/docs/mobile-app"
+    title: "PagerDuty Mobile App - Official Documentation"
+    date_accessed: "2026-02-26"
+    credibility: "Vendor official documentation"
+    area: "Mobile Dev Dashboards UX"
+
+  - id: S004
+    tier: 1
+    url: "https://www.pagerduty.com/blog/announcements/pagerduty-mobile-incident-management/"
+    title: "PagerDuty New Mobile Incident Management App: Optimized for Speed & Usability"
+    date_accessed: "2026-02-26"
+    credibility: "Vendor official blog"
+    area: "Mobile Dev Dashboards UX"
+
+  - id: S005
+    tier: 1
+    url: "https://github.com/orgs/community/discussions/110751"
+    title: "Feature Request: Ability to approve workflow runs from the mobile app - GitHub Community"
+    date_accessed: "2026-02-26"
+    credibility: "GitHub official community forum"
+    area: "CI/CD Mobile Control"
+
+  - id: S006
+    tier: 1
+    url: "https://docs.gitlab.com/ci/chatops/"
+    title: "GitLab ChatOps - Official GitLab Docs"
+    date_accessed: "2026-02-26"
+    credibility: "Vendor official documentation"
+    area: "CI/CD / ChatOps"
+
+  - id: S007
+    tier: 1
+    url: "https://www.apple.com/newsroom/2025/06/watchos-26-delivers-more-personalized-ways-to-stay-active-and-connected/"
+    title: "watchOS 26 - Apple Newsroom"
+    date_accessed: "2026-02-26"
+    credibility: "Vendor official announcement"
+    area: "Emerging Trends - Wearables"
+
+  # TIER 2 - VERIFICADAS (8 fuentes)
+
+  - id: S008
+    tier: 2
+    url: "https://learn.ryzlabs.com/ai-coding-assistants/cursor-vs-windsurf-vs-github-copilot-which-ai-assistant-to-choose-in-2026"
+    title: "Cursor vs Windsurf vs GitHub Copilot: Which AI Assistant to Choose in 2026"
+    date_accessed: "2026-02-26"
+    credibility: "Industry blog, comparative analysis, 2026"
+    area: "AI Coding Assistants Market"
+
+  - id: S009
+    tier: 2
+    url: "https://www.augmentcode.com/tools/continue-vs-aider-vs-cline-private-ai-coding-assistants-for-regulated-teams"
+    title: "Continue vs Aider vs Cline: Private AI Coding Assistants for Regulated Teams"
+    date_accessed: "2026-02-26"
+    credibility: "Augment Code - industry vendor analysis"
+    area: "AI Coding Assistants - HITL"
+
+  - id: S010
+    tier: 2
+    url: "https://botpress.com/blog/chatops"
+    title: "Ultimate Guide to ChatOps - Botpress"
+    date_accessed: "2026-02-26"
+    credibility: "Botpress - enterprise chatbot vendor, comprehensive guide"
+    area: "ChatOps"
+
+  - id: S011
+    tier: 2
+    url: "https://medium.com/@bhpuri/github-actions-series-32-github-actions-for-chatops-integrating-slack-and-teams-for-ci-cd-1799e38edc12"
+    title: "GitHub Actions for ChatOps: Integrating Slack and Teams for CI/CD Operations"
+    date_accessed: "2026-02-26"
+    credibility: "Engineering blog, verified author, Medium publication"
+    area: "ChatOps / CI/CD"
+
+  - id: S012
+    tier: 2
+    url: "https://auth0.com/blog/secure-human-in-the-loop-interactions-for-ai-agents/"
+    title: "Secure Human in the Loop Interactions for AI Agents - Auth0"
+    date_accessed: "2026-02-26"
+    credibility: "Auth0 official blog - enterprise identity vendor"
+    area: "Human-in-the-Loop Patterns"
+
+  - id: S013
+    tier: 2
+    url: "https://www.permit.io/blog/human-in-the-loop-for-ai-agents-best-practices-frameworks-use-cases-and-demo"
+    title: "Human-in-the-Loop for AI Agents: Best Practices, Frameworks, Use Cases"
+    date_accessed: "2026-02-26"
+    credibility: "Permit.io - authorization vendor, technical depth"
+    area: "Human-in-the-Loop Patterns"
+
+  - id: S014
+    tier: 2
+    url: "https://n8n.io/workflows/3386-automate-docker-container-updates-with-telegram-approval-system/"
+    title: "Automate Docker container updates with Telegram approval system - n8n"
+    date_accessed: "2026-02-26"
+    credibility: "n8n official workflow template marketplace"
+    area: "Telegram Developer Tools"
+
+  - id: S015
+    tier: 2
+    url: "https://www.marktechpost.com/2026/02/16/how-to-build-human-in-the-loop-plan-and-execute-ai-agents-with-explicit-user-approval-using-langgraph-and-streamlit/"
+    title: "How to Build Human-in-the-Loop Plan-and-Execute AI Agents with LangGraph - MarkTechPost"
+    date_accessed: "2026-02-26"
+    date_published: "2026-02-16"
+    credibility: "MarkTechPost - AI research publication, reciente"
+    area: "Human-in-the-Loop / AI Agents"
+
+  # TIER 3 - COMUNIDAD (6 fuentes)
+
+  - id: S016
+    tier: 3
+    url: "https://claudegram.com/"
+    title: "Claudegram - Claude Code via Telegram (SaaS)"
+    date_accessed: "2026-02-26"
+    credibility: "Producto comercial - indica validacion de mercado"
+    area: "AI Coding Remote Control"
+
+  - id: S017
+    tier: 3
+    url: "https://github.com/six-ddc/ccbot"
+    title: "ccbot - Telegram tmux bridge for Claude Code"
+    date_accessed: "2026-02-26"
+    credibility: "Open source repository personal"
+    area: "AI Coding Remote Control"
+
+  - id: S018
+    tier: 3
+    url: "https://www.devopstraininginstitute.com/blog/10-chatops-tools-powering-modern-devops-teams"
+    title: "10 ChatOps Tools Powering Modern DevOps Teams"
+    date_accessed: "2026-02-26"
+    credibility: "DevOps training blog, 2025"
+    area: "ChatOps"
+
+  - id: S019
+    tier: 3
+    url: "https://www.libhunt.com/r/hubot"
+    title: "Hubot Alternatives and Reviews - LibHunt"
+    date_accessed: "2026-02-26"
+    credibility: "Open source alternatives aggregator"
+    area: "ChatOps - Hubot status"
+
+  - id: S020
+    tier: 3
+    url: "https://medium.com/@casualattitude0/from-my-desk-to-my-phone-building-a-discord-bot-to-control-ci-cd-pipelines-bd985524a823"
+    title: "Building a Discord Bot to Control CI/CD Pipelines"
+    date_accessed: "2026-02-26"
+    credibility: "Developer blog, experiencia personal"
+    area: "Discord / CI/CD"
+
+  - id: S021
+    tier: 3
+    url: "https://www.aifreeapi.com/en/posts/openclaw-telegram-setup"
+    title: "OpenClaw Telegram Setup: Personal AI Bot via Telegram"
+    date_accessed: "2026-02-26"
+    credibility: "AI service blog"
+    area: "Telegram AI Tools"
+---

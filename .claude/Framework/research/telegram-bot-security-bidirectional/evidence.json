@@ -1,0 +1,159 @@
+{
+  "research_slug": "telegram-bot-security-bidirectional",
+  "generated": "2026-02-26",
+  "agent": "mais_deep_researcher",
+  "confidence_score": 85,
+  "total_sources": 15,
+  "findings": [
+    {
+      "id": "EV-001",
+      "topic": "from.id authentication model",
+      "claim": "from.id es asignado por el servidor Telegram, no puede ser falsificado por clientes maliciosos en el protocolo estandar HTTPS Bot API",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/api",
+      "source_name": "Telegram Bot API Official Documentation",
+      "date": "2026-02"
+    },
+    {
+      "id": "EV-002",
+      "topic": "allowlist username vulnerability",
+      "claim": "Usar @username para allowlist es inseguro porque los nombres de usuario pueden cambiar o reutilizarse. Solo from.id numerico es inmutable.",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://alexhost.com/faq/what-are-the-best-practices-for-building-secure-telegram-bots/",
+      "source_name": "AlexHost - Telegram Bot Security Best Practices",
+      "date": "2025"
+    },
+    {
+      "id": "EV-003",
+      "topic": "command injection risk",
+      "claim": "CVE-2025-52572: Hikka Telegram userbot vulnerable a RCE via input no sanitizado, explotado en the wild",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://www.cvedetails.com/cve/CVE-2025-52572/",
+      "source_name": "CVE Details - NVD",
+      "date": "2025"
+    },
+    {
+      "id": "EV-004",
+      "topic": "command injection mitigation",
+      "claim": "spawn() con array de argumentos y shell:false previene inyeccion de comandos vs exec() con string",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://alexhost.com/faq/how-to-handle-user-input-validation-in-telegram-bots/",
+      "source_name": "AlexHost - User Input Validation",
+      "date": "2025"
+    },
+    {
+      "id": "EV-005",
+      "topic": "token leakage - Styx Stealer",
+      "claim": "Tokens de Telegram Bot API embebidos en malware expusieron operaciones de los propios atacantes (Styx Stealer, Agent Tesla)",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://www.scworld.com/news/hackers-leak-their-own-operations-through-exposed-telegram-bot-api-tokens",
+      "source_name": "SC Media",
+      "date": "2024-2025"
+    },
+    {
+      "id": "EV-006",
+      "topic": "token rotation",
+      "claim": "Tokens pueden revocarse via BotFather con /mybots > API Token > Revoke. El proceso toma menos de 1 minuto.",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://www.commandclaw.com/guides/rotate-telegram-bot-token",
+      "source_name": "CommandClaw - Rotate Telegram Bot Token",
+      "date": "2025"
+    },
+    {
+      "id": "EV-007",
+      "topic": "token storage best practice",
+      "claim": "GitGuardian recomienda usar variables de entorno o secrets managers, nunca incrustar tokens en codigo fuente",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://www.gitguardian.com/remediation/telegram-bot-token",
+      "source_name": "GitGuardian - Remediating Telegram Bot Token leaks",
+      "date": "2025"
+    },
+    {
+      "id": "EV-008",
+      "topic": "webhook secret token",
+      "claim": "Bot API 7.0 (Marzo 2024) introdujo secret_token en setWebhook para validar origen via header X-Telegram-Bot-Api-Secret-Token",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/webhooks",
+      "source_name": "Telegram Webhook Guide - Official",
+      "date": "2024"
+    },
+    {
+      "id": "EV-009",
+      "topic": "encryption model",
+      "claim": "Mensajes de bots usan HTTPS/TLS estandar, NO MTProto E2E. Telegram como operador puede ver el contenido.",
+      "confidence": "HIGH",
+      "tier": 3,
+      "source_url": "https://botpenguin.com/blogs/exploring-the-safety-of-telegram-bots",
+      "source_name": "BotPenguin - Are Telegram Bots Safe?",
+      "date": "2025"
+    },
+    {
+      "id": "EV-010",
+      "topic": "group vs private chat risk",
+      "claim": "En grupos cualquier miembro puede enviar comandos al bot. Recomendado usar solo chat privado para bots de control critico.",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://medium.com/@bioogrami7/telegram-bot-security-solutions-6c5b8105a0e1",
+      "source_name": "Medium - Telegram Bot Security Solutions",
+      "date": "2025"
+    },
+    {
+      "id": "EV-011",
+      "topic": "rate limiting",
+      "claim": "Telegram limita a 30 mensajes/segundo globales y 1 mensaje/segundo por chat. Para bots de control, implementar cooldown adicional por tipo de comando.",
+      "confidence": "MED",
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/faq",
+      "source_name": "Telegram Bots FAQ - Official",
+      "date": "2026"
+    },
+    {
+      "id": "EV-012",
+      "topic": "grammy RBAC middleware",
+      "claim": "grammy-middlewares ofrece onlyAdmin, onlySuperAdmin para control de acceso. Se puede implementar middleware personalizado para from.id allowlist.",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://grammy.dev/plugins/middlewares",
+      "source_name": "grammY Official Documentation - Middlewares",
+      "date": "2025"
+    },
+    {
+      "id": "EV-013",
+      "topic": "message deletion capability",
+      "claim": "Bots pueden borrar sus propios mensajes via deleteMessage API para eliminar respuestas sensibles",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/api",
+      "source_name": "Telegram Bot API Official Documentation",
+      "date": "2026"
+    },
+    {
+      "id": "EV-014",
+      "topic": "similar project - claude code telegram",
+      "claim": "Existe proyecto open source (claude-code-telegram) que da acceso remoto a Claude Code via Telegram, muy similar al caso de uso de MAIS+",
+      "confidence": "HIGH",
+      "tier": 3,
+      "source_url": "https://github.com/RichardAtCT/claude-code-telegram",
+      "source_name": "GitHub - RichardAtCT/claude-code-telegram",
+      "date": "2025"
+    },
+    {
+      "id": "EV-015",
+      "topic": "audit logging",
+      "claim": "Mantener audit logs de todos los comandos recibidos es obligatorio para compliance y analisis forense",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://bazucompany.com/blog/how-to-secure-telegram-bots-with-authentication-and-encryption-comprehensive-guide-for-businesses/",
+      "source_name": "BAZU - How to secure Telegram bots",
+      "date": "2024"
+    }
+  ]
+}
