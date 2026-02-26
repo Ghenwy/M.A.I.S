@@ -116,9 +116,10 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Dashboard
+## Dashboard & Notifications
 
-**Skill**: `/mais_dashboard` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Dashboard**: `/mais_dashboard` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Notifications**: `.claude/core/scripts/notifications/` | Telegram via hooks: SubagentStop, TaskCompleted, SessionStart, SessionEnd, idle_prompt
 
 ---
 

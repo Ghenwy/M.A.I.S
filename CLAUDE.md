@@ -144,6 +144,10 @@ node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "<
 # Hardening and release gates
 node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+
+# Telegram notifications (test hook manually)
+node .claude/core/scripts/notifications/notification-hook.js subagent-stop
+node .claude/core/scripts/notifications/notification-hook.js session-start
 ```
 
 ---

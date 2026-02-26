@@ -60,7 +60,7 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 +----------+-------------------+
 |    NOTIFICATION BUS          |
 |  notification-bus.js         |
-|  - COLON_TO_DOT_MAP (14)     |
+|  - COLON_TO_DOT_MAP (13)     |
 |  - Subscriber isolation      |
 +----------+-------------------+
            | process(event)
@@ -87,11 +87,33 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 | Module | LOC | Purpose |
 |--------|-----|---------|
 | `notification-config.js` | ~60 | Config loader, token detection |
-| `templates.js` | ~95 | 20 HTML message templates |
+| `templates.js` | ~110 | 21 HTML message templates (XSS-safe) |
 | `telegram-adapter.js` | ~156 | Transport: Telegram, Console, File |
 | `notification-pipeline.js` | ~141 | 4-stage pipeline with DEDUP |
 | `notification-bus.js` | ~114 | EventBus wrapper + COLON_TO_DOT_MAP |
 | `index.js` | ~63 | Public API: init, notify, shutdown |
+| `notification-hook.js` | ~80 | Lifecycle hook bridge (5 events) |
+
+---
+
+## Lifecycle Hooks (v1.1.0)
+
+Standalone hook script bridging Claude Code lifecycle events to Telegram.
+Direct adapter send (no pipeline overhead for single-event invocations).
+
+| Hook | Matcher | Event | Fires when |
+|------|---------|-------|------------|
+| `SessionStart` | `startup\|resume\|clear` | `framework.started` | Session opens |
+| `SubagentStop` | `""` (all agents) | `agent.completed` | Any Task tool subagent finishes |
+| `TaskCompleted` | (none) | `task.completed` | Executor task completes |
+| `Notification` | `idle_prompt` | `input.required` | Claude waits for user input |
+| `SessionEnd` | `clear\|logout` | `framework.shutdown` | Session closes |
+
+**Test manually**:
+```bash
+node .claude/core/scripts/notifications/notification-hook.js subagent-stop
+node .claude/core/scripts/notifications/notification-hook.js idle
+```
 
 ---
 
@@ -213,7 +235,7 @@ cat .claude/Framework/temp/notifications-mock.log | python3 -c "import sys,json;
 | BATCHED | Ventana 30s | Agrupar por tipo+entidad |
 | DIGEST | Cada 5 minutos | Resumen compacto |
 
-## Event Types (20)
+## Event Types (21)
 
 ```
 task.completed   task.failed    task.started      task.waiting_input
@@ -223,9 +245,9 @@ test.suite_passed test.suite_failed
 error.critical   error.recoverable
 input.required   decision.pending
 framework.started framework.shutdown
-git.commit_complete
+git.commit_complete git.pr_created
 ```
 
 ---
 
-*MAIS+ Notification System v1.0.0 | grammy@1.39.2 | Node.js >= 16*
+*MAIS+ Notification System v1.1.0 | grammy@1.39.2 | Node.js >= 16*
