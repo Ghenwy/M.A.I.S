@@ -78,7 +78,7 @@ const TEMPLATES = {
   'agent.dispatched': (p) => {
     let msg = `<b>[AGENT] Agente despachado</b>`;
     msg += `\n<code>${esc(p.agent)}</code>`;
-    if (p.task) msg += ` -> ${escapeHtml(String(p.task).substring(0, 120))}`;
+    if (p.task) msg += ` -> ${escapeHtml(String(p.task).substring(0, 160))}`;
     const meta = joinParts([
       p.type ? 'Tipo: ' + escapeHtml(p.type) : '',
       p.agent_id ? 'ID: ' + escapeHtml(String(p.agent_id).substring(0, 12)) : ''
@@ -92,7 +92,7 @@ const TEMPLATES = {
     let msg = `<b>[AGENT] Agente finalizo</b>`;
     msg += `\n<code>${esc(p.agent)}</code> | Status: ${esc(p.status, 'OK')}`;
     msg += line('Duracion', p.duration);
-    if (p.task) msg += `\n<i>${escapeHtml(String(p.task).substring(0, 200))}</i>`;
+    if (p.task) msg += `\n<i>${escapeHtml(String(p.task).substring(0, 260))}</i>`;
     return msg;
   },
 

@@ -85,13 +85,25 @@ function appendBotCommand(cmd) {
  * Read all pending commands from bot-commands.jsonl, clear the file, and return array.
  * Skips malformed JSON lines without crashing.
  *
+ * BUG-003 fix: uses atomic rename swap pattern to avoid race condition where bot writes
+ * a new command between our READ and CLEAR. renameSync atomically claims the file;
+ * any new writes by the bot go to a fresh bot-commands.jsonl, not to the tmp we hold.
+ *
  * @returns {Object[]} array of parsed command objects
  */
 function drainBotCommands() {
   const file = getCommandsFile();
+  const tmp = file + '.drain';
   try {
-    const raw = fs.readFileSync(file, 'utf8');
-    fs.writeFileSync(file, '', 'utf8'); // clear after read
+    // Atomic claim: rename original to .drain so bot writes to a fresh file.
+    fs.renameSync(file, tmp);
+  } catch (_e) {
+    // File does not exist or rename failed - no commands to drain.
+    return [];
+  }
+  try {
+    const raw = fs.readFileSync(tmp, 'utf8');
+    try { fs.unlinkSync(tmp); } catch (_e) {}
     return raw
       .split('\n')
       .filter(line => line.trim())
@@ -104,6 +116,7 @@ function drainBotCommands() {
         return acc;
       }, []);
   } catch (_e) {
+    try { fs.unlinkSync(tmp); } catch (_e2) {}
     return [];
   }
 }
@@ -112,14 +125,22 @@ function drainBotCommands() {
  * Watch state-sync.json for changes, calling callback on change.
  * Debounces rapid consecutive events (100ms).
  *
+ * BUG-005 fix: watches the DIRECTORY instead of the file. On Linux, atomic writes via
+ * renameSync(tmp -> file) generate a 'rename' event on the file inode, which causes
+ * fs.watch(file) to lose the watcher after the first rename. Watching the directory
+ * and filtering for the target filename avoids this problem entirely.
+ *
  * @param {Function} callback - Called when state file changes
  * @returns {fs.FSWatcher} watcher for cleanup
  */
 function watchState(callback) {
   const file = getStateFile();
+  const dir = path.dirname(file);
+  const targetName = path.basename(file);
   let debounceTimer = null;
   try {
-    return fs.watch(file, () => {
+    return fs.watch(dir, (eventType, filename) => {
+      if (filename !== targetName) return;
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(callback, 100);
     });
