@@ -179,7 +179,7 @@ function cleanupHeartbeat() {
       case 'subagent-stop': {
         const aType = (hookData && hookData.agent_type) || '';
         payload.agent = friendlyAgentType(aType) || aType || 'subagent';
-        payload.task = truncate((hookData && hookData.last_assistant_message) || '', 260);
+        payload.task = truncate((hookData && hookData.last_assistant_message) || '', 320);
         payload.status = 'completed';
         payload.agent_id = (hookData && hookData.agent_id) || '';
         break;
@@ -188,7 +188,7 @@ function cleanupHeartbeat() {
         payload.agent = (hookData && hookData.teammate_name) || 'executor';
         payload.task_subject = (hookData && hookData.task_subject) || '';
         payload.task_description = truncate(
-          (hookData && hookData.task_description) || '', 260
+          (hookData && hookData.task_description) || '', 320
         );
         payload.team_name = (hookData && hookData.team_name) || '';
         break;
