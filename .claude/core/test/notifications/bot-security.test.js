@@ -104,6 +104,26 @@ test('returns null for unknown token', () => {
   assert.strictEqual(result, null, 'unknown token must return null');
 });
 
+// BUG-002 fix tests: same-user (expectedUserId) validation
+test('validates token when expectedUserId matches initiator', () => {
+  const token = generateConfirmToken('stop', { userId: 42 });
+  const result = validateConfirmToken(token, 60000, 42);
+  assert.ok(result, 'token must be valid when userId matches');
+  assert.strictEqual(result.action, 'stop', 'action must match');
+});
+
+test('returns null when expectedUserId does not match initiator (SC-011)', () => {
+  const token = generateConfirmToken('stop', { userId: 42 });
+  const result = validateConfirmToken(token, 60000, 999); // different userId
+  assert.strictEqual(result, null, 'token must be invalid when userId does not match initiator');
+});
+
+test('validates token without expectedUserId (backward compat - no userId check)', () => {
+  const token = generateConfirmToken('approve', { action: 'deploy' });
+  const result = validateConfirmToken(token, 60000); // no expectedUserId
+  assert.ok(result, 'token without userId check must still validate');
+});
+
 // --- appendAuditLog ---
 console.log('\nappendAuditLog:');
 

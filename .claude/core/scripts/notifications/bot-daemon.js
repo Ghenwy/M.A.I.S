@@ -33,6 +33,7 @@ const {
 } = require('./bot-security');
 const {
   readState,
+  writeState,
   appendBotCommand,
   drainBotCommands,
   watchState,
@@ -60,6 +61,8 @@ const HB_STALE_THRESHOLD = 60;
 let _bot = null;
 let _watcher = null;
 let _tokenCleanupInterval = null;
+// SMELL-001 fix: heartbeat interval lives here in the long-lived bot-daemon process.
+let _heartbeatInterval = null;
 
 /**
  * Read heartbeat from state and classify liveness.
@@ -81,7 +84,9 @@ function readHeartbeatStatus(state) {
 
 /**
  * Create and configure the grammy Bot instance.
- * Applies rate limiter first, then auth middleware.
+ * Auth middleware FIRST (SC-001), then rate limiter (SC-005).
+ * SEC-001 fix: auth must be first so unauthorized users are silently dropped
+ * before hitting rate limiter - they must never receive rate limit responses.
  *
  * @param {Object} cfg - loadConfig() result
  * @param {Object} ctrlCfg - getControlConfig() result
@@ -90,13 +95,13 @@ function readHeartbeatStatus(state) {
 function createBot(cfg, ctrlCfg) {
   const bot = new Bot(cfg.bot_token);
 
-  // Rate limiter FIRST (SC-005)
-  const rateLimiter = createRateLimiter(ctrlCfg.rate_limit_requests, ctrlCfg.rate_limit_window_seconds * 1000);
-  bot.use(rateLimiter);
-
-  // Auth middleware second (SC-001)
+  // Auth middleware FIRST (SC-001): unauthorized users are silently dropped here.
   const authMiddleware = createAuthMiddleware(ctrlCfg.authorized_users);
   bot.use(authMiddleware);
+
+  // Rate limiter second (SC-005): only applied to authenticated users.
+  const rateLimiter = createRateLimiter(ctrlCfg.rate_limit_requests, ctrlCfg.rate_limit_window_seconds * 1000);
+  bot.use(rateLimiter);
 
   return bot;
 }
@@ -227,7 +232,8 @@ function registerStopCommand(bot, ctrlCfg) {
       await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008: clear buttons
       const token = ctx.match[1];
       const userId = ctx.from.id;
-      const result = validateConfirmToken(token, ttlMs);
+      // BUG-002 fix: pass userId as expectedUserId to enforce same-user check (SC-011).
+      const result = validateConfirmToken(token, ttlMs, userId);
       if (!result) {
         await ctx.reply('Token expirado o invalido. Usa /stop de nuevo.');
         return;
@@ -306,12 +312,15 @@ function registerHitlHandlers(bot, ctrlCfg) {
   _watcher = watchState(() => {
     const approval = readPendingApproval();
     if (!approval || !authorizedUsers.length) return;
-    const token = approval.token || generateConfirmToken('hitl', { action: approval.action });
+    // BUG-006 fix: always generate a fresh token via generateConfirmToken() so it is stored
+    // in the bot's _confirmTokens Map. The external token from state-sync.json (approval.token)
+    // is NOT in the bot's Map, so validateConfirmToken() would always return null.
+    const botToken = generateConfirmToken('hitl', { action: approval.action });
     const { text, reply_markup } = buildHitlRequestMessage(
       approval.action || 'unknown',
       approval.description || '',
-      token,
-      token
+      botToken,
+      botToken
     );
     bot.api.sendMessage(authorizedUsers[0], text, { reply_markup }).catch(() => {});
   });
@@ -322,7 +331,8 @@ function registerHitlHandlers(bot, ctrlCfg) {
       await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
       const token = ctx.match[1];
       const userId = ctx.from.id;
-      const result = validateConfirmToken(token, ttlMs);
+      // BUG-002 fix: pass userId as expectedUserId to enforce same-user check (SC-011).
+      const result = validateConfirmToken(token, ttlMs, userId);
       if (!result) {
         await ctx.reply('Token expirado. La solicitud fue rechazada automaticamente.');
         return;
@@ -364,6 +374,11 @@ function gracefulShutdown() {
     clearInterval(_tokenCleanupInterval);
     _tokenCleanupInterval = null;
   }
+  // SMELL-001 fix: clear heartbeat interval on shutdown.
+  if (_heartbeatInterval) {
+    clearInterval(_heartbeatInterval);
+    _heartbeatInterval = null;
+  }
   cleanupIpc();
   if (_bot) {
     try { _bot.stop(); } catch (_e) {}
@@ -387,6 +402,8 @@ async function main() {
   _bot = bot;
 
   // Global error handler (Gem6) - SC-011: no secrets in error messages
+  // BUG-004 fix: do NOT re-throw HttpError - it causes unhandled rejection and crashes the bot.
+  // The spec requires the bot to never crash on network errors.
   bot.catch((err) => {
     const ctx = err.ctx;
     if (err.error instanceof GrammyError) {
@@ -394,7 +411,7 @@ async function main() {
       if (ctx) ctx.reply('Error al procesar el comando.').catch(() => {});
     } else if (err.error instanceof HttpError) {
       appendAuditLog({ event: 'HTTP_ERROR', message: String(err.error.message || err.error) });
-      throw err.error; // propagate for potential retry
+      // Log and return - do NOT re-throw, bot must not crash on HTTP errors.
     } else {
       appendAuditLog({ event: 'GENERIC_ERROR', error: String(err.error && err.error.message || err.error) });
     }
@@ -414,6 +431,17 @@ async function main() {
   // Schedule token cleanup every 5 minutes
   const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
   _tokenCleanupInterval = setInterval(() => cleanExpiredTokens(ttlMs), 5 * 60 * 1000);
+
+  // SMELL-001 fix: heartbeat runs here in the long-lived daemon process.
+  // notification-hook.js only writes the initial tick; periodic writes belong here.
+  const hbIntervalSecs = ctrlCfg.heartbeat_interval_seconds || 10;
+  const heartbeatTick = () => {
+    try {
+      const state = readState();
+      writeState(Object.assign({}, state, { last_heartbeat: new Date().toISOString() }));
+    } catch (_e) {}
+  };
+  _heartbeatInterval = setInterval(heartbeatTick, hbIntervalSecs * 1000);
 
   // Graceful shutdown signals
   process.on('SIGTERM', gracefulShutdown);

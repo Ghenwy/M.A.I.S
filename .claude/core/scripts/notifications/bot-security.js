@@ -67,17 +67,24 @@ function generateConfirmToken(action, params) {
 
 /**
  * Validate a confirmation token. Single-use: token is deleted after validation.
- * Returns null if token is expired (>TTL) or not found.
+ * Returns null if token is expired (>TTL), not found, or userId does not match initiator.
  *
  * @param {string} token - Token to validate
  * @param {number} ttlMs - Time-to-live in milliseconds (SC-003)
+ * @param {number} [expectedUserId] - User ID that must match the initiator (SC-011 same-user check).
+ *   If provided and entry.params.userId is set, they must match to prevent privilege escalation.
  * @returns {{action: string, params: Object}|null}
  */
-function validateConfirmToken(token, ttlMs) {
+function validateConfirmToken(token, ttlMs, expectedUserId) {
   const entry = _confirmTokens.get(token);
   if (!entry) return null;
   _confirmTokens.delete(token); // SC-003: single-use + anti-replay
   if (Date.now() - entry.ts > ttlMs) return null;
+  // BUG-002 fix: SC-011 same-user validation - user confirming must be the initiator.
+  // Only enforce when expectedUserId is supplied and the stored entry has a userId.
+  if (expectedUserId !== undefined && entry.params && entry.params.userId !== undefined) {
+    if (entry.params.userId !== expectedUserId) return null;
+  }
   return { action: entry.action, params: entry.params };
 }
 
@@ -123,10 +130,12 @@ function appendAuditLog(entry) {
 function createRateLimiter(requests, windowMs) {
   const maxReqs = typeof requests === 'number' ? requests : 3;
   const timeFrame = typeof windowMs === 'number' ? windowMs : 2000;
+  // BUG-001 fix: do NOT pass storageClient: undefined - let ratelimiter use its built-in MEMORY_STORE.
+  // Passing undefined overrides the default 'MEMORY_STORE' value, causing RedisStore(undefined)
+  // crash on first request.
   return limit({
     timeFrame,
     limit: maxReqs,
-    storageClient: undefined,
     onLimitExceeded: async (ctx) => {
       if (ctx.callbackQuery) {
         await ctx.answerCallbackQuery({ text: 'Demasiadas solicitudes. Espera un momento.', show_alert: false });

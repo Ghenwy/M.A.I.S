@@ -105,16 +105,14 @@ function truncate(str, maxLen) {
   return str.substring(0, maxLen - 3) + '...';
 }
 
-/** Heartbeat interval handle (stored for cleanup) */
-let _heartbeatInterval = null;
-
 /**
- * Start writing heartbeat to state-sync.json every N seconds.
- * Called on session-start.
- *
- * @param {number} intervalSecs - Heartbeat interval in seconds
+ * Write a single heartbeat tick and PID to state-sync.json on session-start.
+ * SMELL-001 fix: the original startHeartbeat() used setInterval() in this short-lived
+ * hook process that exits immediately with process.exit(0). The interval never fires.
+ * Heartbeat scheduling (periodic ticks) belongs in bot-daemon.js which is long-lived.
+ * This function only performs the one-time PID registration and initial heartbeat write.
  */
-function startHeartbeat(intervalSecs) {
+function writeInitialHeartbeat() {
   try {
     const { writeState, readState, writePid } = require('./bot-ipc');
     const { getControlConfig } = require('./notification-config');
@@ -122,28 +120,18 @@ function startHeartbeat(intervalSecs) {
     if (!cfg.control_enabled) return;
 
     writePid(process.pid);
-    const tick = () => {
-      try {
-        const state = readState();
-        writeState(Object.assign({}, state, { last_heartbeat: new Date().toISOString() }));
-      } catch (_e) {}
-    };
-    tick(); // immediate first write
-    _heartbeatInterval = setInterval(tick, (intervalSecs || 10) * 1000);
+    const state = readState();
+    writeState(Object.assign({}, state, { last_heartbeat: new Date().toISOString() }));
   } catch (_e) {
     // Silent: heartbeat must not crash hook
   }
 }
 
 /**
- * Stop heartbeat and cleanup IPC PID file.
- * Called on session-end.
+ * Cleanup IPC PID file on session-end.
+ * SMELL-001 fix: clearInterval removed - no interval is registered in this process.
  */
-function stopHeartbeat() {
-  if (_heartbeatInterval) {
-    clearInterval(_heartbeatInterval);
-    _heartbeatInterval = null;
-  }
+function cleanupHeartbeat() {
   try {
     const { cleanupIpc } = require('./bot-ipc');
     const { getControlConfig } = require('./notification-config');
@@ -167,14 +155,9 @@ function stopHeartbeat() {
           payload.env = hookData.source || payload.env;
           payload.model = hookData.model || '';
         }
-        // P3.3: Start heartbeat on session start
-        try {
-          const { getControlConfig } = require('./notification-config');
-          const ctrlCfg = getControlConfig();
-          if (ctrlCfg.control_enabled) {
-            startHeartbeat(ctrlCfg.heartbeat_interval_seconds);
-          }
-        } catch (_e) {}
+        // P3.3: Write initial heartbeat + PID on session start.
+        // Periodic ticks live in bot-daemon.js (long-lived process).
+        writeInitialHeartbeat();
         break;
       case 'session-end':
         payload.session = (hookData && hookData.session_id) || '';
@@ -182,8 +165,8 @@ function stopHeartbeat() {
         if (hookData) {
           payload.reason = hookData.reason || '';
         }
-        // P3.3: Stop heartbeat and cleanup PID on session end
-        stopHeartbeat();
+        // P3.3: Cleanup PID on session end.
+        cleanupHeartbeat();
         break;
       case 'subagent-start': {
         const aType = (hookData && hookData.agent_type) || '';
@@ -196,7 +179,7 @@ function stopHeartbeat() {
       case 'subagent-stop': {
         const aType = (hookData && hookData.agent_type) || '';
         payload.agent = friendlyAgentType(aType) || aType || 'subagent';
-        payload.task = truncate((hookData && hookData.last_assistant_message) || '', 200);
+        payload.task = truncate((hookData && hookData.last_assistant_message) || '', 260);
         payload.status = 'completed';
         payload.agent_id = (hookData && hookData.agent_id) || '';
         break;
@@ -205,7 +188,7 @@ function stopHeartbeat() {
         payload.agent = (hookData && hookData.teammate_name) || 'executor';
         payload.task_subject = (hookData && hookData.task_subject) || '';
         payload.task_description = truncate(
-          (hookData && hookData.task_description) || '', 200
+          (hookData && hookData.task_description) || '', 260
         );
         payload.team_name = (hookData && hookData.team_name) || '';
         break;
