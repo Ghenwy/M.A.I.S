@@ -533,8 +533,8 @@ session_history[72]:
     errors_count: 0
     corrections_count: 0
     iterations: 1
-last_sync_to_mais_memory: "2026-02-24T23:03:38.492Z"
-sessions_since_sync: 7
+last_sync_to_mais_memory: "2026-02-26T12:43:05.923Z"
+sessions_since_sync: 0
 learning_stats:
-  syncs_to_mais_memory: 36
+  syncs_to_mais_memory: 40
   patterns_promoted: 0
