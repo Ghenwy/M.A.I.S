@@ -22,7 +22,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 // MAIS+ Notification integration (additive - does not modify existing logic)
+// Lazy singleton: init() called once, subsequent calls are noop
 let notifications = null;
+let _notifInitialized = false;
 try {
   notifications = require('../core/scripts/notifications/index.js');
 } catch (e) {
@@ -91,8 +93,13 @@ async function postExecution(session) {
     results.metrics_logged = true;
 
     // 6. Send Telegram notification (ADDITIVE - after all existing logic)
+    // Lazy init: only call init() once across all invocations (prevents timer leak)
     try {
       if (notifications) {
+        if (!_notifInitialized) {
+          await notifications.init();
+          _notifInitialized = true;
+        }
         const eventType = session.status === 'COMPLETED' ? 'task.completed' : 'task.failed';
         const payload = {
           agent: 'mais_executor',
@@ -103,7 +110,6 @@ async function postExecution(session) {
           error: (session.errors_encountered && session.errors_encountered[0] && session.errors_encountered[0].message) || 'N/A',
           snapshot: 'N/A'
         };
-        await notifications.init();
         notifications.notify(eventType, payload);
       }
     } catch (notifErr) {

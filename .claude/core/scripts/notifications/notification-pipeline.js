@@ -21,7 +21,8 @@ const PRIORITY_MAP = {
   'test.suite_failed': 'IMMEDIATE', 'error.critical': 'IMMEDIATE',
   'error.recoverable': 'BATCHED', 'input.required': 'IMMEDIATE',
   'decision.pending': 'IMMEDIATE', 'framework.started': 'IMMEDIATE',
-  'framework.shutdown': 'IMMEDIATE', 'git.commit_complete': 'DIGEST'
+  'framework.shutdown': 'IMMEDIATE', 'git.commit_complete': 'DIGEST',
+  'git.pr_created': 'IMMEDIATE'
 };
 
 const DEDUP_NS = 'notification_dedup';
@@ -33,18 +34,20 @@ let _batchTimer = null;
 let _digestTimer = null;
 let _batchQueue = [];
 let _digestQueue = [];
+let _batchWindowMs = 30000;
 
 function init(adapter, renderFn, config) {
   _adapter = adapter;
   _renderFn = renderFn;
-  const batchWindow = (config && config.batch_window_ms) || 30000;
+  _batchWindowMs = (config && config.batch_window_ms) || 30000;
   const digestInterval = (config && config.digest_interval_ms) || 300000;
+  if (_digestTimer) { clearInterval(_digestTimer); _digestTimer = null; }
   _digestTimer = setInterval(() => flushDigest(), digestInterval);
   if (_digestTimer.unref) _digestTimer.unref();
   try {
     if (!getState(DEDUP_NS)) registerState(DEDUP_NS, { seen: {} });
   } catch (e) { /* graceful */ }
-  logger.info({ batchWindow, digestInterval }, 'Pipeline initialized');
+  logger.info({ batchWindowMs: _batchWindowMs, digestInterval }, 'Pipeline initialized');
 }
 
 function shutdown() {
@@ -127,7 +130,7 @@ async function process(event) {
     } else if (priority === 'BATCHED') {
       _batchQueue.push({ event, message, start_ts });
       if (!_batchTimer) {
-        _batchTimer = setTimeout(() => flushBatch(), 30000);
+        _batchTimer = setTimeout(() => flushBatch(), _batchWindowMs);
         if (_batchTimer.unref) _batchTimer.unref();
       }
     } else {
