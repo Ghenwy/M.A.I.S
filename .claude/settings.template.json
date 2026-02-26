@@ -80,6 +80,11 @@
             "type": "command",
             "comment": "TOON: Auto-convert JSON to .toon for token optimization (30-60% savings)",
             "command": "node .claude/core/scripts/toon/toon-sync.js"
+          },
+          {
+            "type": "command",
+            "comment": "NOTIFY: Telegram notification on session start",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js session-start"
           }
         ]
       }
@@ -87,7 +92,18 @@
     "PreToolUse": [],
     "PostToolUse": [],
     "PostToolUseFailure": [],
-    "Notification": [],
+    "Notification": [
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "comment": "NOTIFY: Telegram ping when Claude is idle/waiting for user input",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js idle"
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "matcher": "",
@@ -130,6 +146,11 @@
             "type": "prompt",
             "comment": "LEARN: Remind to save learnings to memory after task completion",
             "prompt": "Task done. Save learnings to memory if significant. `.claude/Memory`"
+          },
+          {
+            "type": "command",
+            "comment": "NOTIFY: Telegram notification when task completes",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js task-completed"
           }
         ]
       }
@@ -170,6 +191,11 @@
             "type": "command",
             "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health after each subagent",
             "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
+          },
+          {
+            "type": "command",
+            "comment": "NOTIFY: Telegram notification when any subagent completes",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-stop"
           }
         ]
       }
@@ -178,6 +204,11 @@
       {
         "matcher": "clear|logout",
         "hooks": [
+          {
+            "type": "command",
+            "comment": "NOTIFY: Telegram notification on session end",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js session-end"
+          },
           {
             "type": "command",
             "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health at session end",
