@@ -1,6 +1,6 @@
 # CORE - MAIS+ Framework v10.1.0
 
-Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared utilities.
+Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ---
 
@@ -15,6 +15,7 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared u
 | Framework | `.claude/Framework/CLAUDE.md` |
 | Memory | `.claude/Memory/CLAUDE.md` |
 | Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---
@@ -57,7 +58,7 @@ Core infrastructure: cleanCode rules, scripts, templates, scope matrix, shared u
 |   |-- script_*/        # Command-specific scripts
 |   |-- setup/           # mcp-setup.js, mais-start.js
 |   `-- toon/            # toon-manager.js, toon-sync.js
-|-- templates/           # plans, progress, specs, errors
+|-- templates/           # MIGRATED -> .claude/templates/ (legacy symlink)
 `-- test/                # Test framework (22+ suites)
     |-- runner.js        # Master test runner
     |-- integration/     # Integration tests (v10.1.0+) ⭐

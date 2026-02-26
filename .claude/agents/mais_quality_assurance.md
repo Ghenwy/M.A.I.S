@@ -120,7 +120,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   E. Secrets: Git history, env exposure, pre-commit hooks
 
 ## DECISION GATES
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
   A. Critical SLO violation without mitigation -> CRITICAL, block_release=true

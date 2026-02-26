@@ -76,7 +76,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   D. Target Architecture: Boundaries, contracts, data flow, ownership
 
 ## DECISION GATES
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
   A. P0 correctness/security bug unresolved -> CRITICAL, block_release=true

@@ -97,7 +97,7 @@ Read and execute `.claude/core/AgentCommandsPreTask/f0Agents.md` if exists.
 4. UI Localization: Truncation/overflow, RTL, font coverage
 
 # Decision Gate
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
 ```

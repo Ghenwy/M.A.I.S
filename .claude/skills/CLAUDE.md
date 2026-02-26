@@ -15,6 +15,7 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 | Framework | `.claude/Framework/CLAUDE.md` |
 | Memory | `.claude/Memory/CLAUDE.md` |
 | Skills | THIS FILE |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---

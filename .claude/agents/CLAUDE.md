@@ -15,6 +15,7 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 | Framework | `.claude/Framework/CLAUDE.md` |
 | Memory | `.claude/Memory/CLAUDE.md` |
 | Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---

@@ -15,6 +15,7 @@ Runtime outputs and generated artifacts. NOT for source files.
 | Framework | THIS FILE |
 | Memory | `.claude/Memory/CLAUDE.md` |
 | Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---

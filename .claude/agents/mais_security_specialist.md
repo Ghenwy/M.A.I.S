@@ -123,7 +123,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   C. Audit trail: Who/what/when/where
 
 ## DECISION GATES
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
   A. Exploitable RCE/SQLi/Auth bypass confirmed -> CRITICAL, block_release=true
