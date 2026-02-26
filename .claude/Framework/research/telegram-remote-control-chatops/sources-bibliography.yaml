@@ -1,0 +1,146 @@
+---
+bibliography:
+  - id: S-001
+    title: "Telegram Shell Bot: Ultimate Guide to Remote Server Management"
+    url: "https://www.blog.brightcoding.dev/2025/12/04/telegram-shell-bot-the-ultimate-guide-to-remote-server-management-2024-security-first-edition/"
+    date: "2025-12-04"
+    tier: 3
+    credibility: "medium - blog post pero exhaustivo sobre el patron"
+    relevance: "HIGH - caso de uso identico a MAIS+"
+
+  - id: S-002
+    title: "RcloneView Telegram Remote Control"
+    url: "https://rcloneview.com/support/blog/rcloneview-telegram-remote-control"
+    date: "2025"
+    tier: 3
+    credibility: "medium - vendor blog"
+    relevance: "HIGH - CLI tool controlado via Telegram"
+
+  - id: S-003
+    title: "Communicating between NodeJS processes - Medium"
+    url: "https://medium.com/@NorbertdeLangen/communicating-between-nodejs-processes-4e68be42b917"
+    date: "2024"
+    tier: 3
+    credibility: "medium - community article bien citado"
+    relevance: "HIGH - IPC patterns para Node.js"
+
+  - id: S-004
+    title: "node-ipc GitHub"
+    url: "https://github.com/node-ipc/node-ipc"
+    date: "2024"
+    tier: 2
+    credibility: "high - libreria official con historia"
+    relevance: "MED - referencia pero no recomendado (protestware historia)"
+
+  - id: S-005
+    title: "write-file-atomic npm"
+    url: "https://www.npmjs.com/package/write-file-atomic"
+    date: "2025"
+    tier: 2
+    credibility: "high - package oficial de npm org"
+    relevance: "HIGH - patron atomic write para IPC file-based"
+
+  - id: S-006
+    title: "chokidar GitHub"
+    url: "https://github.com/paulmillr/chokidar"
+    date: "2025-11"
+    tier: 2
+    credibility: "high - +30M repos, muy usado"
+    relevance: "MED - file watching para detectar command-queue changes"
+
+  - id: S-007
+    title: "Node.js SQLite documentation"
+    url: "https://nodejs.org/api/sqlite.html"
+    date: "2025"
+    tier: 1
+    credibility: "highest - documentacion oficial Node.js"
+    relevance: "MED - alternativa a JSON file para shared state"
+
+  - id: S-008
+    title: "PM2 Process Manager"
+    url: "https://pm2.keymetrics.io/"
+    date: "2025"
+    tier: 1
+    credibility: "highest - herramienta oficial +100M downloads"
+    relevance: "HIGH - daemon management para bot process"
+
+  - id: S-009
+    title: "grammY Deployment Types (Long Polling vs Webhooks)"
+    url: "https://grammy.dev/guide/deployment-types"
+    date: "2025"
+    tier: 1
+    credibility: "highest - documentacion oficial grammY"
+    relevance: "HIGH - arquitectura del bot receiver"
+
+  - id: S-010
+    title: "grammY Inline Keyboards Plugin"
+    url: "https://grammy.dev/plugins/keyboard"
+    date: "2025"
+    tier: 1
+    credibility: "highest - documentacion oficial grammY"
+    relevance: "HIGH - patron approve/reject via inline keyboard"
+
+  - id: S-011
+    title: "GitHub ChatOps Agentic Workflows"
+    url: "https://github.github.com/gh-aw/patterns/chatops/"
+    date: "2025"
+    tier: 1
+    credibility: "highest - GitHub oficial"
+    relevance: "HIGH - patron ChatOps para approval workflows"
+
+  - id: S-012
+    title: "Telegram Bot Features Official"
+    url: "https://core.telegram.org/bots/features"
+    date: "2025"
+    tier: 1
+    credibility: "highest - Telegram API docs"
+    relevance: "HIGH - UX features disponibles"
+
+  - id: S-013
+    title: "n8n Control instance via Telegram workflow"
+    url: "https://n8n.io/workflows/4928-control-your-n8n-instance-remotely-with-telegram-bot-commands/"
+    date: "2025"
+    tier: 3
+    credibility: "medium - vendor workflow template"
+    relevance: "MED - patron analogo a MAIS+"
+
+  - id: S-014
+    title: "BullMQ - Background Jobs Node.js"
+    url: "https://bullmq.io/"
+    date: "2025"
+    tier: 2
+    credibility: "high - libreria establecida"
+    relevance: "LOW - overkill para single-developer, requiere Redis"
+
+  - id: S-015
+    title: "grammY runner for scaling"
+    url: "https://grammy.dev/plugins/runner"
+    date: "2025"
+    tier: 1
+    credibility: "highest - doc oficial"
+    relevance: "LOW - overkill para single-developer"
+
+  - id: S-016
+    title: "MAIS+ Notification README (codebase)"
+    url: ".claude/core/scripts/notifications/README.md"
+    date: "2026-02-26"
+    tier: 1
+    credibility: "highest - source of truth del proyecto"
+    relevance: "HIGH - infrastructure existente"
+
+  - id: S-017
+    title: "MAIS+ state-sync.js (codebase)"
+    url: ".claude/core/scripts/shared/state-sync.js"
+    date: "2026-02-26"
+    tier: 1
+    credibility: "highest - source of truth"
+    relevance: "HIGH - mecanismo IPC ya existente"
+
+  - id: S-018
+    title: "MAIS+ file-utils.js atomic write (codebase)"
+    url: ".claude/core/scripts/shared/file-utils.js"
+    date: "2026-02-26"
+    tier: 1
+    credibility: "highest - source of truth"
+    relevance: "HIGH - atomic write ya implementado"
+---

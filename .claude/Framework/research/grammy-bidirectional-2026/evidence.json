@@ -1,0 +1,236 @@
+{
+  "research_id": "grammy-bidirectional-2026",
+  "generated": "2026-02-26",
+  "agent": "mais_deep_researcher",
+  "confidence_score": 88,
+  "sources_count": 20,
+  "minimum_required": 15,
+  "status": "OK",
+  "topic": "grammy framework bidireccional - recepcion y procesamiento de comandos Telegram",
+  "context": "MAIS+ Framework - herramienta CLI local, ya tiene grammy@1.39.2 para notificaciones unidireccionales",
+
+  "findings": {
+
+    "1_command_handlers": {
+      "confidence": "HIGH(>85%)",
+      "summary": "grammy expone bot.command() para comandos slash y bot.on() para patrones de filtro genericos",
+      "api": {
+        "bot_command": {
+          "signature": "bot.command(command: string | string[], ...middleware)",
+          "description": "Registra handler para comandos /cmd. Acepta string, array de strings, o 'start' sin slash.",
+          "context_properties": [
+            "ctx.message - mensaje completo",
+            "ctx.from - datos del usuario (id, username, first_name)",
+            "ctx.chat - datos del chat (id, type)",
+            "ctx.match - texto despues del comando",
+            "ctx.reply() - responder al mensaje"
+          ],
+          "notes": "ctx.match contiene texto post-comando (ej: /start hola -> ctx.match = 'hola')"
+        },
+        "bot_on": {
+          "signature": "bot.on(filter: FilterQuery | FilterQuery[], ...middleware)",
+          "description": "Handler con filter queries avanzados. Mas de 1150 filtros disponibles.",
+          "filter_examples": [
+            "message:text - solo mensajes de texto",
+            "message:photo - mensajes con foto",
+            "message:entities:bot_command - mensajes con comandos",
+            "callback_query:data - callback queries con data",
+            ":text - texto en mensajes Y posts de canal",
+            "message - todos los mensajes"
+          ]
+        },
+        "bot_callbackQuery": {
+          "signature": "bot.callbackQuery(trigger: string | RegExp, ...middleware)",
+          "description": "Handler especifico para callback queries de botones inline",
+          "important": "SIEMPRE llamar ctx.answerCallbackQuery() para quitar progress bar de Telegram"
+        }
+      },
+      "commonjs_example": "const { Bot } = require('grammy');\nconst bot = new Bot(token);\n\nbot.command('start', (ctx) => ctx.reply('Bienvenido!'));\nbot.command('status', async (ctx) => {\n  await ctx.reply('Sistema OK');\n});\nbot.command(['help', 'ayuda'], (ctx) => ctx.reply('Comandos disponibles...'));\n\nbot.on('message:text', async (ctx) => {\n  console.log('Texto recibido:', ctx.message.text);\n});"
+    },
+
+    "2_long_polling_vs_webhook": {
+      "confidence": "HIGH(>90%)",
+      "recommendation_for_mais": "LONG POLLING",
+      "rationale": "MAIS+ corre en maquinas locales de desarrolladores, sin servidor publico. Long polling es la solucion correcta.",
+      "long_polling": {
+        "method": "bot.start()",
+        "description": "Implementacion simple de long polling. Bloquea el proceso actual.",
+        "resource_usage": "Mantiene una conexion HTTPS abierta con Telegram. Bajo consumo de CPU/memoria para volumen bajo.",
+        "blocking": "ATENCION: bot.start() es BLOQUEANTE. Para uso en background usar bot.start() en proceso separado.",
+        "for_cli_background": "Ejecutar en child_process.fork() o como proceso independiente via node subprocess",
+        "concurrent_option": "Para mayor throughput: npm i @grammyjs/runner -> usar run(bot) en lugar de bot.start()",
+        "api": {
+          "bot_start": "bot.start() - inicia long polling, bloquea proceso",
+          "bot_stop": "bot.stop() - detiene long polling limpiamente",
+          "run_bot": "const { run } = require('@grammyjs/runner'); run(bot) - concurrente, no bloqueante nativo"
+        }
+      },
+      "webhook": {
+        "description": "Telegram llama tu servidor HTTPS cuando llega update. Requiere URL publica.",
+        "local_limitation": "NO funciona en localhost. Requiere ngrok/untun/tunneling o servidor publico.",
+        "setup": "bot.api.setWebhook('https://tu-dominio.com/bot')",
+        "not_recommended_for_mais": "Descartado para MAIS+: requiere infra adicional (tunnel) que complica UX del desarrollador"
+      },
+      "child_process_pattern": "// En notification-hook.js o similar:\nconst { fork } = require('child_process');\nconst botProcess = fork('./bot-receiver.js', [], { detached: false });\nprocess.on('SIGINT', () => botProcess.kill('SIGTERM'));"
+    },
+
+    "3_conversations_plugin": {
+      "confidence": "HIGH(>80%)",
+      "version": "v2 - reescritura completa",
+      "install": "npm i @grammyjs/conversations",
+      "description": "Permite flujos multi-paso donde el bot espera respuestas del usuario usando conversation.wait()",
+      "key_concepts": {
+        "conversation_wait": "Suspende la ejecucion hasta recibir siguiente update del usuario",
+        "timeout": "conversation.wait({ maxMilliseconds: 60000 }) - timeout de 1 minuto",
+        "form": "conversation.form.* - helpers para inputs tipados (numero, texto, seleccion)",
+        "halt": "conversation.halt() - terminar conversacion sin respuesta"
+      },
+      "commonjs_caveat": "La documentacion oficial usa ES modules (import). Para CommonJS (require) necesitas transpilacion o usar .mjs",
+      "state_management": "El estado se mantiene automaticamente entre steps via serializacion/deserializacion del contexto",
+      "storage_requirement": "conversations v2 requiere session storage para persistir estado entre reinicios",
+      "example_esm": "import { conversations, createConversation } from '@grammyjs/conversations';\n\nasync function askName(conversation, ctx) {\n  await ctx.reply('Como te llamas?');\n  const nameCtx = await conversation.wait();\n  await ctx.reply(`Hola ${nameCtx.message.text}!`);\n}\n\nbot.use(conversations());\nbot.use(createConversation(askName));\nbot.command('register', (ctx) => ctx.conversation.enter('askName'));",
+      "timeout_example": "const update = await conversation.wait({ maxMilliseconds: 30000 });\nif (!update) {\n  await ctx.reply('Tiempo agotado. Usa /start para reiniciar.');\n  return;\n}"
+    },
+
+    "4_security": {
+      "confidence": "HIGH(>85%)",
+      "patterns": {
+        "allowed_chat_ids_middleware": {
+          "description": "Middleware custom que verifica ctx.from.id o ctx.chat.id contra lista blanca",
+          "approach": "Usar bot.use() con middleware que verifica identidad ANTES de otros handlers",
+          "example": "const ALLOWED_IDS = [123456789]; // Tu Telegram user ID\nbot.use(async (ctx, next) => {\n  if (!ALLOWED_IDS.includes(ctx.from?.id)) {\n    await ctx.reply('Acceso no autorizado.');\n    return; // NO llamar next()\n  }\n  await next();\n});"
+        },
+        "onlySuperAdmin": {
+          "plugin": "@grammyjs/middlewares (backmeupplz)",
+          "description": "Middleware pre-construido: onlySuperAdmin(id) verifica user ID especifico",
+          "install": "npm i grammy-middlewares"
+        },
+        "grammy_guard": {
+          "plugin": "grammy-guard (deptyped)",
+          "description": "Filtros de guards: and(), or(), not() para condiciones compuestas",
+          "url": "https://github.com/deptyped/grammy-guard"
+        },
+        "rate_limiting_incoming": {
+          "plugin": "@grammyjs/ratelimiter",
+          "description": "Limita mensajes POR USUARIO en ventana de tiempo. Descarta updates si supera limite.",
+          "install": "npm i @grammyjs/ratelimiter",
+          "example": "const { limit } = require('@grammyjs/ratelimiter');\nbot.use(limit()); // defaults: 1 update per second per user"
+        },
+        "rate_limiting_outgoing": {
+          "plugin": "@grammyjs/transformer-throttler",
+          "description": "Throttle outgoing API calls. Ya manejado por auto-retry para 429s.",
+          "note": "Para MAIS+ el auto-retry existente en telegram-adapter.js ya cubre esto"
+        },
+        "input_validation": {
+          "approach": "Validar ctx.message.text antes de procesar. Sanitizar con whitelist de comandos.",
+          "max_length": "Telegram limita mensajes a 4096 caracteres. Verificar longitud.",
+          "example": "const text = ctx.message?.text ?? '';\nif (text.length > 100) {\n  await ctx.reply('Mensaje demasiado largo.');\n  return;\n}"
+        }
+      },
+      "best_practices": [
+        "SIEMPRE registrar middleware de auth PRIMERO en la cadena",
+        "Guardar ALLOWED_IDS en settings.local.json (gitignored)",
+        "Loggear intentos de acceso no autorizado para auditoria",
+        "NO procesar updates de bots (ctx.from.is_bot == true)"
+      ]
+    },
+
+    "5_inline_keyboards": {
+      "confidence": "HIGH(>90%)",
+      "description": "InlineKeyboard crea botones que se envian adjuntos a mensajes. callbackQuery maneja las respuestas.",
+      "creation": "const { InlineKeyboard } = require('grammy');\nconst keyboard = new InlineKeyboard()\n  .text('Aprobar', 'approve')\n  .text('Rechazar', 'reject');",
+      "sending": "await ctx.reply('Confirmar accion?', { reply_markup: keyboard });",
+      "handling": "bot.callbackQuery('approve', async (ctx) => {\n  await ctx.answerCallbackQuery('Aprobado!');\n  await ctx.editMessageText('Accion APROBADA');\n});\n\nbot.callbackQuery('reject', async (ctx) => {\n  await ctx.answerCallbackQuery('Rechazado');\n  await ctx.editMessageText('Accion RECHAZADA');\n});",
+      "approve_reject_pattern": {
+        "description": "Patron completo para workflows de aprobacion/rechazo",
+        "callback_data": "Usar strings con contexto: 'approve:job-123' o 'reject:job-123' para identificar el item",
+        "regex_handler": "bot.callbackQuery(/^approve:(.+)$/, async (ctx) => {\n  const jobId = ctx.match[1];\n  // procesar aprobacion del job\n  await ctx.answerCallbackQuery();\n});",
+        "edit_message": "ctx.editMessageText() o ctx.editMessageReplyMarkup() para modificar mensaje original",
+        "important": "OBLIGATORIO llamar ctx.answerCallbackQuery() incluso si sin texto. Telegram espera respuesta."
+      },
+      "row_layout": "keyboard\n  .text('Si', 'confirm').text('No', 'deny').row()\n  .text('Cancelar', 'cancel');"
+    },
+
+    "6_session_storage": {
+      "confidence": "HIGH(>85%)",
+      "built_in_session": {
+        "import": "const { session } = require('grammy');",
+        "usage": "bot.use(session({ initial: () => ({ count: 0 }) }));",
+        "access": "ctx.session.count += 1; // disponible en todos los handlers"
+      },
+      "storage_adapters": {
+        "in_memory": "Default. Solo mientras el proceso corre. NO persiste entre reinicios.",
+        "file_based": {
+          "package": "@grammyjs/storage-file (o storage-free para simple KV)",
+          "note": "Para MAIS+ en maquinas locales, un archivo JSON local es suficiente",
+          "custom_adapter": "Implementar StorageAdapter interface: { read(key), write(key, value), delete(key) }"
+        },
+        "official_adapters": ["MongoDB", "Redis", "Postgres", "Supabase", "Firestore", "DynamoDB"],
+        "custom_file_example": "// Adapter simple con fs\nconst fileStorage = {\n  async read(key) {\n    try {\n      const data = JSON.parse(fs.readFileSync(STORAGE_FILE, 'utf8'));\n      return data[key];\n    } catch { return undefined; }\n  },\n  async write(key, value) {\n    const data = this._load();\n    data[key] = value;\n    fs.writeFileSync(STORAGE_FILE, JSON.stringify(data, null, 2));\n  },\n  async delete(key) {\n    const data = this._load();\n    delete data[key];\n    fs.writeFileSync(STORAGE_FILE, JSON.stringify(data, null, 2));\n  },\n  _load() {\n    try { return JSON.parse(fs.readFileSync(STORAGE_FILE, 'utf8')); }\n    catch { return {}; }\n  }\n};"
+      },
+      "session_key": "Por defecto: clave = chat.id. Puede customizarse: session({ getSessionKey: (ctx) => ctx.from?.id.toString() })"
+    },
+
+    "7_process_management": {
+      "confidence": "HIGH(>90%)",
+      "graceful_shutdown": {
+        "pattern": "process.once('SIGINT', () => bot.stop('SIGINT'));\nprocess.once('SIGTERM', () => bot.stop('SIGTERM'));",
+        "bot_stop": "bot.stop(reason?) - detiene long polling limpiamente, procesa updates pendientes",
+        "issue_noted": "Bug reportado #538: uncaught exception en bot.stop() en versiones antiguas. Solucion: agregar .catch() handler."
+      },
+      "error_handling": {
+        "bot_catch": "bot.catch((err) => {\n  const ctx = err.ctx;\n  console.error(`Error manejando update ${ctx.update.update_id}:`);\n  const e = err.error;\n  if (e instanceof GrammyError) {\n    console.error('Error en Telegram API:', e.description);\n  } else if (e instanceof HttpError) {\n    console.error('Error de red:', e);\n  } else {\n    console.error('Error desconocido:', e);\n  }\n});",
+        "types": ["GrammyError - error de Telegram API (4xx/5xx)", "HttpError - error de red", "Error general - cualquier otro"]
+      },
+      "running_alongside_cli": {
+        "problem": "bot.start() BLOQUEA el proceso. No puede correr en el mismo event loop que el CLI.",
+        "solutions": [
+          "child_process.fork('./bot-server.js') - proceso hijo separado",
+          "Worker thread (worker_threads) - thread separado, mismo proceso",
+          "@grammyjs/runner - run(bot) concurrente pero igual requiere proceso dedicado",
+          "Proceso independiente: node bot-server.js & (background Unix)"
+        ],
+        "recommended_for_mais": "child_process.fork() - permite comunicacion IPC entre CLI y bot, control de lifecycle",
+        "fork_example": "const { fork } = require('child_process');\n\nlet botProcess = null;\n\nfunction startBotReceiver() {\n  botProcess = fork(path.join(__dirname, 'bot-receiver.js'), [], {\n    detached: false,\n    silent: true\n  });\n  botProcess.on('message', (msg) => {\n    // IPC: bot notifica al CLI\n    console.log('Bot recibio comando:', msg);\n  });\n  botProcess.stderr.pipe(process.stderr);\n}\n\nfunction stopBotReceiver() {\n  if (botProcess) {\n    botProcess.send({ type: 'stop' });\n    botProcess.kill('SIGTERM');\n  }\n}"
+      },
+      "start_stop_programmatic": {
+        "start": "await bot.start() - async, resuelve cuando se detiene",
+        "stop": "await bot.stop() - async, espera procesamiento de updates pendientes",
+        "is_running": "bot.isRunning() - boolean, para verificar estado"
+      }
+    },
+
+    "8_middleware_pattern": {
+      "confidence": "HIGH(>85%)",
+      "description": "grammy usa Koa-style middleware con next(). Cada middleware recibe (ctx, next) y DEBE llamar await next() para continuar la cadena.",
+      "chain_order": "El ORDEN de bot.use() importa. Middleware registrado primero se ejecuta primero.",
+      "composer": {
+        "description": "Composer es la clase base de Bot. Permite agrupar middleware.",
+        "use": "const router = new Composer();\nrouter.command('start', handler);\nbot.use(router);"
+      },
+      "custom_middleware_examples": {
+        "logging": "bot.use(async (ctx, next) => {\n  const start = Date.now();\n  console.log(`[${new Date().toISOString()}] Update ${ctx.update.update_id} from ${ctx.from?.id}`);\n  await next();\n  const elapsed = Date.now() - start;\n  console.log(`Update procesado en ${elapsed}ms`);\n});",
+        "auth": "const ALLOWED = [123456789];\nbot.use(async (ctx, next) => {\n  if (!ctx.from || !ALLOWED.includes(ctx.from.id)) {\n    await ctx.reply('No autorizado');\n    return; // No llamar next\n  }\n  await next();\n});",
+        "ignore_old": "// Del plugin grammy-middlewares\nconst { ignoreOld } = require('grammy-middlewares');\nbot.use(ignoreOld()); // Ignora updates con >5 min de antiguedad"
+      },
+      "filter_chain": "bot.on('message:text').on(':forward_origin') // AND logico\nbot.on(['message:text', 'channel_post:text']) // OR logico",
+      "context_narrowing": "Cuando se usa bot.on() o bot.command(), TypeScript narrowea el tipo de ctx automaticamente"
+    }
+  },
+
+  "gaps": [
+    "No encontre benchmarks especificos de resource usage de grammy 1.39.x en 2025/2026",
+    "La documentacion de conversations v2 usa principalmente ES modules (import). CommonJS requiere workaround o .mjs",
+    "No existe adaptador de storage tipo 'file' oficial mantenido para Node.js en 2026 (usar custom o @grammyjs/storage-free)",
+    "El runner (@grammyjs/runner) es para escalar, no necesario para uso CLI/local de bajo volumen"
+  ],
+
+  "contradictions_resolved": [
+    {
+      "topic": "CommonJS vs ESM para conversations",
+      "conflict": "Docs muestran ESM, codebase MAIS+ usa CommonJS",
+      "resolution": "Usar dynamic import() en CommonJS: const { conversations } = await import('@grammyjs/conversations'). O renombrar archivo receptor a .mjs. O usar version CJS del bundle si disponible.",
+      "confidence": "MED(60%)"
+    }
+  ]
+}

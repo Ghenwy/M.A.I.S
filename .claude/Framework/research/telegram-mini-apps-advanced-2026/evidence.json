@@ -1,0 +1,228 @@
+{
+  "evidence_id": "EV-TELEGRAM-ADVANCED-2026",
+  "research_date": "2026-02-26",
+  "agent": "mais_deep_researcher",
+  "total_sources": 22,
+  "findings": [
+    {
+      "id": "F-001",
+      "topic": "Mini Apps - WebView Architecture",
+      "claim": "Mini Apps son apps web estandar (HTML/CSS/JS) corriendo en WebView dentro de Telegram. El objeto window.Telegram.WebApp da acceso a datos de usuario, tema y metodos nativos.",
+      "confidence": 95,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/webapps",
+      "date": "2025-2026",
+      "mais_rating": "MUST-HAVE (si se implementa)"
+    },
+    {
+      "id": "F-002",
+      "topic": "Mini Apps - Full Screen desde Bot API 8.0",
+      "claim": "Bot API 8.0 (2024) introduce full-screen mode para Mini Apps, launch desde home screen, y subscription plans.",
+      "confidence": 88,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/api-changelog",
+      "date": "2024",
+      "mais_rating": "NICE-TO-HAVE"
+    },
+    {
+      "id": "F-003",
+      "topic": "Mini Apps - initData Security",
+      "claim": "Validacion via HMAC-SHA256 con key 'WebAppData'+BOT_TOKEN. Expiracion 86400s (1 dia). Ed25519 como alternativa sin bot token.",
+      "confidence": 95,
+      "tier": 1,
+      "source_url": "https://docs.telegram-mini-apps.com/platform/init-data",
+      "date": "2025",
+      "mais_rating": "MUST-HAVE (si se implementa Mini App)"
+    },
+    {
+      "id": "F-004",
+      "topic": "Mini Apps - Localhost",
+      "claim": "Mini Apps requieren HTTPS publico. Telegram Test Server no requiere HTTPS para desarrollo. ngrok y tunnelmole son soluciones estandar de tunelado.",
+      "confidence": 85,
+      "tier": 2,
+      "source_url": "https://softwareengineeringstandard.com/2025/08/26/telegram-webhook/",
+      "date": "2025-08",
+      "mais_rating": "NOTA: Blocker parcial para uso offline/privado"
+    },
+    {
+      "id": "F-005",
+      "topic": "Mini Apps - Store Review desde Nov 2025",
+      "claim": "Desde noviembre 2025 las Mini Apps tienen review obligatorio via Mini-App Store. Tiempo: 18h updates, 46h primeras submissions.",
+      "confidence": 82,
+      "tier": 2,
+      "source_url": "https://ejaw.net/telegram-mini-app-development-2025/",
+      "date": "2025-12",
+      "mais_rating": "BLOCKER para distribucion publica. Uso privado via URL directa no afectado."
+    },
+    {
+      "id": "F-006",
+      "topic": "Bot API - Reactions setMessageReaction",
+      "claim": "setMessageReaction disponible para bots. Pueden poner reacciones. Para recibir reaction updates requieren ser admin del chat.",
+      "confidence": 92,
+      "tier": 1,
+      "source_url": "https://grammy.dev/guide/reactions",
+      "date": "2025",
+      "mais_rating": "NICE-TO-HAVE"
+    },
+    {
+      "id": "F-007",
+      "topic": "Bot API - Forum Topics / Threads",
+      "claim": "message_thread_id en sendMessage envia a topic especifico. Disponible en supergrupos con forum mode. Bots pueden crear/editar/borrar topics.",
+      "confidence": 88,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/api/forum",
+      "date": "2024-2025",
+      "mais_rating": "NICE-TO-HAVE"
+    },
+    {
+      "id": "F-008",
+      "topic": "Bot API - Custom Emoji restriction",
+      "claim": "Bots pueden usar custom emoji SOLO si el owner del bot tiene Telegram Premium. icon_custom_emoji_id disponible en botones.",
+      "confidence": 85,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/api/custom-emoji",
+      "date": "2025",
+      "mais_rating": "OVERKILL - prerequisito de Premium es overhead innecesario"
+    },
+    {
+      "id": "F-009",
+      "topic": "Bot API - Business Features 8.x",
+      "claim": "Checklists nativas, Channel DM Chats, Suggested Posts, Stars balance check, branding de Business Accounts. Orientado a bots comerciales.",
+      "confidence": 90,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/api-changelog",
+      "date": "2025",
+      "mais_rating": "OVERKILL para MAIS+"
+    },
+    {
+      "id": "F-010",
+      "topic": "Bot API - Stars Payments",
+      "claim": "Subscriptions via Stars disponibles para todos los bots. 0.1 Stars por mensaje sobre 30msg/s en broadcast. Minimo 10K Stars para broadcast con Stars.",
+      "confidence": 88,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/payments-stars",
+      "date": "2025",
+      "mais_rating": "OVERKILL"
+    },
+    {
+      "id": "F-011",
+      "topic": "Commands - Scopes y BotFather",
+      "claim": "setMyCommands acepta scope (default/private/group/admin/chat/member) y language_code desde Bot API 6.9+. Max 22 chars descripcion para movil.",
+      "confidence": 90,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/api/bots/commands",
+      "date": "2025",
+      "mais_rating": "MUST-HAVE"
+    },
+    {
+      "id": "F-012",
+      "topic": "Commands - Menu Button Options",
+      "claim": "Tres opciones: MenuButtonDefault, MenuButtonWebApp (abre Mini App), MenuButtonCommands (lista comandos).",
+      "confidence": 88,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/api/bots/menu",
+      "date": "2025",
+      "mais_rating": "MUST-HAVE (configurar MenuButtonCommands al menos)"
+    },
+    {
+      "id": "F-013",
+      "topic": "Inline Mode - Funcionamiento",
+      "claim": "@bot_username query en cualquier chat -> InlineQuery update -> responder con InlineQueryResult[] -> usuario selecciona y envia al chat activo.",
+      "confidence": 88,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/bots/inline",
+      "date": "2025",
+      "mais_rating": "NICE-TO-HAVE"
+    },
+    {
+      "id": "F-014",
+      "topic": "File Handling - Limites",
+      "claim": "50 MB maximo para envio via Bot API cloud. 20 MB para getFile() download. Self-hosted server: hasta 2000 MB send, 4000 MB download. file_id reutilizable.",
+      "confidence": 93,
+      "tier": 1,
+      "source_url": "https://grammy.dev/guide/files",
+      "date": "2025",
+      "mais_rating": "MUST-HAVE (logs y reports bien dentro del limite 50MB)"
+    },
+    {
+      "id": "F-015",
+      "topic": "File Handling - sendDocument para logs",
+      "claim": "sendDocument permite enviar cualquier tipo de archivo. Para logs de texto/YAML/HTML es el metodo correcto (no sendPhoto que comprime).",
+      "confidence": 93,
+      "tier": 2,
+      "source_url": "https://grammy.dev/guide/files",
+      "date": "2025",
+      "mais_rating": "MUST-HAVE"
+    },
+    {
+      "id": "F-016",
+      "topic": "Stickers - Animated TGS Format",
+      "claim": "TGS: Lottie JSON gzipado, 512x512, max 3s, 60fps, <30KB. Creacion requiere Adobe After Effects + Bodymovin-TG o LottieFiles tgskit.",
+      "confidence": 82,
+      "tier": 1,
+      "source_url": "https://core.telegram.org/animated_stickers",
+      "date": "2025",
+      "mais_rating": "OVERKILL"
+    },
+    {
+      "id": "F-017",
+      "topic": "Real World - claude-code-telegram",
+      "claim": "RichardAtCT/claude-code-telegram: 1100+ stars, Python + python-telegram-bot + claude-agent-sdk, remote access a Claude Code, whitelist seguridad, session persistence.",
+      "confidence": 90,
+      "tier": 2,
+      "source_url": "https://github.com/RichardAtCT/claude-code-telegram",
+      "date": "2026-01",
+      "mais_rating": "REFERENCIA DIRECTA - arquitectura a estudiar"
+    },
+    {
+      "id": "F-018",
+      "topic": "Real World - Jenkins ChatOps Pattern",
+      "claim": "jenkins-telegram-chatops: Spring Boot bot con comandos Telegram para listar/triggear builds Jenkins. Patron core de ChatOps.",
+      "confidence": 85,
+      "tier": 2,
+      "source_url": "https://github.com/MikeSafonov/jenkins-telegram-chatops",
+      "date": "2024-2025",
+      "mais_rating": "Patron MUST-HAVE a replicar para MAIS+"
+    },
+    {
+      "id": "F-019",
+      "topic": "Real World - UptimeRobot Integration",
+      "claim": "UptimeRobot tiene integracion nativa con Telegram via bot token + chat_id. Notificaciones push cuando monitor falla/recupera.",
+      "confidence": 88,
+      "tier": 2,
+      "source_url": "https://uptimerobot.com/blog/new-feature-telegram-integration/",
+      "date": "2025",
+      "mais_rating": "Patron ya implementado en MAIS+ (notificaciones unidireccionales)"
+    },
+    {
+      "id": "F-020",
+      "topic": "Inline Keyboards vs Mini Apps - Cost Comparison",
+      "claim": "Inline keyboards: 300ms target, 4kB payload, 5 filas max iOS. Mini Apps: 1-3 semanas minimo implementacion, requieren HTTPS server. Costo $1499-$9997 si se externaliza.",
+      "confidence": 87,
+      "tier": 2,
+      "source_url": "https://magnetto.com/blog/telegram-mini-apps-vs-bots",
+      "date": "2025",
+      "mais_rating": "Justifica NICE-TO-HAVE vs MUST-HAVE para Mini Apps"
+    },
+    {
+      "id": "F-021",
+      "topic": "ChatOps Best Practices",
+      "claim": "Patrones: respuesta inmediata + update posterior, errores con contexto, inline keyboard para confirmaciones destructivas, comandos cortos e imperativos.",
+      "confidence": 83,
+      "tier": 2,
+      "source_url": "https://botpress.com/blog/chatops",
+      "date": "2025",
+      "mais_rating": "Guia de diseno para MAIS+ command UX"
+    },
+    {
+      "id": "F-022",
+      "topic": "Mini Apps - CloudStorage API",
+      "claim": "CloudStorage API: 1024 keys, max 4096 bytes por key. localStorage del WebView disponible pero no garantizado entre sesiones.",
+      "confidence": 78,
+      "tier": 2,
+      "source_url": "https://docs.telegram-mini-apps.com/platform/methods",
+      "date": "2025",
+      "mais_rating": "Suficiente para estado simple de Mini App"
+    }
+  ]
+}
