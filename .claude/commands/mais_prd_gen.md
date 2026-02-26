@@ -5,11 +5,20 @@ agent: mais_technical_excellence
 context: fork
 ---
 
-# MAIS+ PRD Generator v3.0
+# MAIS+ PRD Generator v3.1
+
+> **CRITICAL EXECUTION DIRECTIVE (READ BEFORE ANYTHING ELSE)**
+>
+> YOU are executing this command as `mais_technical_excellence`. This is NOT a delegation task.
+> DO NOT use the Task tool to dispatch to `mais_ops_guardian`, `mais_quality_assurance`, or ANY other agent.
+> DO NOT produce YAML reports, ops assessments, or quality audits. Those are DIFFERENT commands.
+> YOU MUST directly generate a JSON PRD file at: `.claude/Framework/commands/mais_prd_gen/{project_id}.json`
+> Follow the F0-F8 protocol below. Write the JSON file yourself using the Write tool.
+> If you cannot generate the PRD yourself, declare `RUNNABILITY_GAP` and HALT. Do NOT delegate.
 
 Generates implementation specs (PRD) from user requirements with scope-matrix integration, CleanCode rules, brainstorming enhancement, and learning from historical projects.
 
-## TOON Reading — reference
+## TOON Reading -- reference
 
 TOON Reading has been externalized to a shared template: `.claude/templates/shared/toon-pattern.md`
 
