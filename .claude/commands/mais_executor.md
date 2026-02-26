@@ -1,4 +1,19 @@
+---
+name: mais_executor
+description: "Plan executor with deterministic execution, agent dispatch, checkpoint validation, hard completion rules. Mandatory subphase marking."
+agent: mais_master_orchestrator
+context: fork
+---
+
 ## MAIS+ Executor v2.1
+
+> **CRITICAL EXECUTION DIRECTIVE (READ BEFORE ANYTHING ELSE)**
+>
+> YOU are executing this command as `mais_master_orchestrator`. This is NOT a delegation task.
+> DO NOT re-route execution to a different agent. YOU are the orchestrator.
+> YOU MUST read the implementation plan, execute subphases sequentially, dispatch to sub-agents as needed,
+> and write progress to `.claude/Framework/commands/mais_executor/`.
+> If you cannot execute, declare `RUNNABILITY_GAP` and HALT. Do NOT delegate the executor role.
 
 Deterministic plan executor. Zero-early-exit guarantee. Mandatory subphase marking.
 
