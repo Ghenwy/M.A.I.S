@@ -16,10 +16,11 @@ Rules define foundational constraints for ALL MAIS+ components: Agents, Commands
 
 ```
 .claude/rules/
-|-- rules.md          # Base rules (CRITICAL - primary file)
-|-- github-rules.md   # GitHub operations (extracted from rules.md)
-|-- slash-rules.md    # Slash command handling HR-001/HR-002/HR-003
-|-- README.md         # This structural guide
+|-- rules.md              # Base rules (CRITICAL - primary file)
+|-- github-rules.md       # GitHub operations (extracted from rules.md)
+|-- slash-rules.md        # Slash command handling HR-001/HR-002/HR-003
+|-- auto-commit-rules.md  # Auto-commit after verified changes
+|-- README.md             # This structural guide
 ```
 
 ---
@@ -35,6 +36,7 @@ Rules define foundational constraints for ALL MAIS+ components: Agents, Commands
 | MCP | desktopCommander + playwright required, availability check protocol | Infrastructure |
 | GitHub | Mandatory `/mais-git-sync` usage, issue sync protocol | Operations |
 | Slash | HR-001 recognition, HR-002 invocation, HR-003 no simulation | Command handling |
+| Auto-Commit | Commit after verified changes, pre-commit evidence gate, no push by default | Workflow |
 
 ---
 

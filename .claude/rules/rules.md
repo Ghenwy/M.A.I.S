@@ -137,3 +137,4 @@ IF MCP tool NOT available:
 
 - **GitHub Operations**: `.claude/rules/github-rules.md` (mandatory skill usage, issue sync, playbook)
 - **Slash Commands**: `.claude/rules/slash-rules.md` (HR-001 recognition, HR-002 invocation, HR-003 no simulation)
+- **Auto-Commit**: `.claude/rules/auto-commit-rules.md` (commit after verified changes, pre-commit gate)
