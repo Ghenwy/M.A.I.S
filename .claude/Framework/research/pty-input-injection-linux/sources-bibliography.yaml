@@ -1,0 +1,203 @@
+---
+bibliography_id: BIB-PTY-INJECT-2026-02-26
+generated: "2026-02-26"
+total_sources: 22
+
+sources:
+  - id: S001
+    url: "https://news.ycombinator.com/item?id=38164167"
+    title: "TIOCSTI is disabled by default since Linux 6.2"
+    tier: 3
+    type: community
+    credibility: medium
+    date: "2023-11"
+    relevance: TIOCSTI status Linux 6.x
+
+  - id: S002
+    url: "https://cateee.net/lkddb/web-lkddb/LEGACY_TIOCSTI.html"
+    title: "Linux Kernel Driver DataBase: CONFIG_LEGACY_TIOCSTI"
+    tier: 2
+    type: technical_database
+    credibility: high
+    date: "2024"
+    relevance: CONFIG_LEGACY_TIOCSTI Kconfig documentation
+
+  - id: S003
+    url: "https://bugs.launchpad.net/bugs/2046192"
+    title: "Bug #2046192 Disable Legacy TIOCSTI - Ubuntu"
+    tier: 2
+    type: official_bug_tracker
+    credibility: high
+    date: "2024"
+    relevance: TIOCSTI status Ubuntu 24.04
+
+  - id: S004
+    url: "https://lore.kernel.org/lkml/20221228205726.rfevry7ud6gmttg5@begin/T/"
+    title: "[PATCH v3 0/2] tty: Allow TIOCSTI to be disabled"
+    tier: 1
+    type: kernel_mailing_list
+    credibility: very_high
+    date: "2022-12"
+    relevance: Kernel patch para deshabilitar TIOCSTI
+
+  - id: S005
+    url: "https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html"
+    title: "proc_pid_fd(5) - Linux manual page"
+    tier: 1
+    type: official_manpage
+    credibility: very_high
+    date: "2024"
+    relevance: Comportamiento de /proc/pid/fd/0
+
+  - id: S006
+    url: "https://medium.com/@chaitanyalakhchaura12/things-i-learned-about-stdin-and-stdout-in-linux-39d004c1385e"
+    title: "Things I learned about STDIN and STDOUT in Linux"
+    tier: 3
+    type: blog
+    credibility: medium
+    date: "2024"
+    relevance: Por que write a /proc/pid/fd/0 NO inyecta stdin
+
+  - id: S007
+    url: "https://man7.org/linux/man-pages/man7/pty.7.html"
+    title: "pty(7) - Linux manual page"
+    tier: 1
+    type: official_manpage
+    credibility: very_high
+    date: "2024"
+    relevance: Mecanismo fundamental PTY master write -> slave input
+
+  - id: S008
+    url: "https://kevroletin.github.io/terminal/2022/01/27/how-tty-works-stty.html"
+    title: "How terminal works. Part 3: pty, stty"
+    tier: 3
+    type: technical_blog
+    credibility: medium
+    date: "2022-01"
+    relevance: Line discipline n_tty.c kernel driver
+
+  - id: S009
+    url: "https://www.npmjs.com/package/node-pty"
+    title: "node-pty - npm"
+    tier: 2
+    type: package_registry
+    credibility: high
+    date: "2024-12"
+    relevance: node-pty version y estado activo
+
+  - id: S010
+    url: "https://www.w3tutorials.net/blog/nodejs-pty/"
+    title: "Node.js PTY: A Deep Dive"
+    tier: 3
+    type: tutorial
+    credibility: medium
+    date: "2024"
+    relevance: Como usar node-pty para inyectar input
+
+  - id: S011
+    url: "https://fossies.org/linux/socat/EXAMPLES"
+    title: "socat EXAMPLES"
+    tier: 2
+    type: official_docs
+    credibility: high
+    date: "2024"
+    relevance: socat PTY EXEC pattern
+
+  - id: S012
+    url: "http://www.dest-unreach.org/socat/doc/socat-exec.html"
+    title: "Executing programs using socat"
+    tier: 2
+    type: official_docs
+    credibility: high
+    date: "2024"
+    relevance: socat stdin injection en proceso interactivo
+
+  - id: S013
+    url: "https://raymii.org/s/snippets/Sending_commands_or_input_to_a_screen_session.html"
+    title: "Send commands or input to a detached screen session"
+    tier: 3
+    type: technical_snippet
+    credibility: medium
+    date: "2023"
+    relevance: GNU Screen stuff command syntax
+
+  - id: S014
+    url: "https://man7.org/linux/man-pages/man1/screen.1.html"
+    title: "screen(1) - Linux manual page"
+    tier: 1
+    type: official_manpage
+    credibility: very_high
+    date: "2024"
+    relevance: Documentacion oficial del comando stuff de screen
+
+  - id: S015
+    url: "https://pexpect.readthedocs.io/en/stable/api/pexpect.html"
+    title: "Core pexpect components - Pexpect 4.8 documentation"
+    tier: 2
+    type: official_docs
+    credibility: high
+    date: "2024"
+    relevance: pexpect send() y interact() para inyeccion de input
+
+  - id: S016
+    url: "https://blog.vandenakker.xyz/posts/shell-script-persistent-connection-to-fifos/"
+    title: "Create Persistent Connections to Processes Using FIFOs"
+    tier: 3
+    type: technical_blog
+    credibility: medium
+    date: "2024"
+    relevance: Named pipe FIFO como stdin persistente
+
+  - id: S017
+    url: "https://dev.to/____marcell/bidirectional-piping-how-to-make-two-programs-communicate-with-each-other-2ke9"
+    title: "Bidirectional piping - how to make two programs communicate"
+    tier: 3
+    type: tutorial
+    credibility: medium
+    date: "2024"
+    relevance: FIFO bidireccional requiere dos pipes
+
+  - id: S018
+    url: "https://github.com/anthropics/claude-code/issues/771"
+    title: "[BUG] Claude Code can't be spawned from node.js"
+    tier: 2
+    type: github_issue
+    credibility: high
+    date: "2025"
+    relevance: BUG Claude Code con Node.js spawn()
+
+  - id: S019
+    url: "https://github.com/anthropics/claude-code/issues/6295"
+    title: "Claude Code can't be spawned from node.js [BUG]"
+    tier: 2
+    type: github_issue
+    credibility: high
+    date: "2025"
+    relevance: Claude Code hang con spawn() + --print flag
+
+  - id: S020
+    url: "https://github.com/jordansissel/xdotool"
+    title: "xdotool - fake keyboard/mouse input"
+    tier: 2
+    type: github_repo
+    credibility: high
+    date: "2024"
+    relevance: xdotool limitaciones en headless/SSH
+
+  - id: S021
+    url: "https://github.com/ReimuNotMoe/ydotool"
+    title: "ydotool: Generic command-line automation tool"
+    tier: 2
+    type: github_repo
+    credibility: high
+    date: "2024"
+    relevance: ydotool via uinput para Wayland/X11
+
+  - id: S022
+    url: "https://pubs.opengroup.org/onlinepubs/009695099/functions/posix_openpt.html"
+    title: "posix_openpt - POSIX specification"
+    tier: 1
+    type: official_standard
+    credibility: very_high
+    date: "2024"
+    relevance: Mecanismo POSIX para crear PTY master/slave

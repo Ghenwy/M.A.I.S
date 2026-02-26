@@ -1,0 +1,366 @@
+---
+research_id: DR-BIDIRECTIONAL-CLI-2026
+title: "Control bidireccional CLI Agent (Claude Code) SIN tmux - Mecanismos reales 2025-2026"
+generated: "2026-02-26"
+agent: mais_deep_researcher
+confidence_overall: 88
+sources_total: 23
+min_required: 7
+status: OK
+
+executive_summary: |
+  Existen TRES patrones principales probados y funcionales para control bidireccional
+  Telegram <-> Claude Code SIN requerir tmux:
+
+  1. PATRON PRIMARIO (HIGH confidence 92%): Claude Agent SDK programmatico
+     - RichardAtCT/claude-code-telegram usa claude-agent-sdk como backend primario
+     - Claudegram (NachoSEO) usa claude-agent-sdk directamente via Grammy bot
+     - Permite sesiones persistentes, streaming, session_id nativo
+     - NO requiere tmux, NO requiere keyboard local
+
+  2. PATRON SECUNDARIO (HIGH confidence 88%): Headless CLI -p + --resume
+     - claude -p "mensaje" --resume <session_id> --output-format stream-json
+     - Lanzado como child_process.spawn() desde Node.js
+     - LIMITACION CONOCIDA: --resume en modo non-interactive tiene bugs reportados
+     - REQUIERE PTY (node-pty) si Claude Code necesita TTY detection
+
+  3. PATRON TERCIARIO (MED confidence 70%): PTY proxy wrapper (node-pty)
+     - Wrappear claude con node-pty para simular terminal completa
+     - Escribir al master PTY para inyectar mensajes
+     - Compatible con Linux 6.8+ (TIOCSTI deshabilitado por defecto en 6.2+)
+     - Proyectos como pty-mcp y heyagent siguen este patron
+
+  El patron tmux (hanxiao/claudecode-telegram, ccbot) funciona pero es el MAS LIMITADO:
+  - Solo 1 usuario simultaneo
+  - No puede ejecutar comandos interactivos (/terminal, vim)
+  - Requiere tmux en el sistema
+
+research_questions:
+  - id: Q1
+    question: "ClawCode / Claude Code Telegram bots - arquitectura real"
+    confidence: 92
+    findings:
+      - tool: "RichardAtCT/claude-code-telegram"
+        url: "https://github.com/RichardAtCT/claude-code-telegram"
+        approach: "Claude Agent SDK (primary) + CLI subprocess (fallback)"
+        tmux_required: false
+        architecture: |
+          ClaudeSDKManager: usa claude-agent-sdk async query() con streaming
+          session_ids vienen de ResultMessage del SDK (no generados localmente)
+          ClaudeProcessManager: fallback legacy CLI subprocess
+          SQLite (aiosqlite) para persistencia de sesiones por usuario/directorio
+          MessageOrchestrator enruta a agentic o classic handlers
+        bidirectional: true
+        real_time: true
+        notes: "Implementacion mas completa. SDK-first es la clave para no necesitar tmux."
+
+      - tool: "claudegram (NachoSEO)"
+        url: "https://github.com/NachoSEO/claudegram"
+        approach: "Grammy bot + Claude Agent SDK + MCP server nativo"
+        tmux_required: false
+        architecture: |
+          Grammy (bot layer) -> comando/mensaje/voz/foto handlers
+          Claude Agent SDK -> session management + request queueing + watchdog
+          MCP server nativo en TypeScript para tools adicionales
+          User whitelisting, project sandboxing al directorio configurado
+        bidirectional: true
+        real_time: true
+        notes: "Soporte /continue /resume en Telegram para restaurar sesion"
+
+      - tool: "hanxiao/claudecode-telegram"
+        url: "https://github.com/hanxiao/claudecode-telegram"
+        approach: "tmux send-keys bridge + file-based IPC via ~/.claude/"
+        tmux_required: true
+        architecture: |
+          bridge.py recibe Telegram webhooks, inyecta via tmux send-keys
+          Claude Code stop hook lee ~/.claude/ state para enviar respuesta
+          Un solo usuario activo simultaneo (limitacion disenio)
+        bidirectional: true
+        real_time: true
+        notes: "LIMITACION: requiere tmux. Comandos interactivos (/terminal, vim) no funcionan"
+
+      - tool: "ccbot (six-ddc)"
+        url: "https://github.com/six-ddc/ccbot"
+        approach: "Telegram Forum topics mode + tmux 1 topic = 1 window = 1 session"
+        tmux_required: true
+        tmux_is_core: true
+        notes: "tmux ES el mecanismo central, no alternativa valida para nuestro caso"
+
+      - tool: "heyagent (gergomiklos)"
+        url: "https://github.com/gergomiklos/heyagent"
+        approach: "Bidirectional Telegram bridge, polling-only, sin webhook, sin servidor"
+        tmux_required: false
+        architecture: |
+          CLI local que acepta input desde Telegram Y terminal simultaneamente
+          Polling-only runtime (no webhooks necesarios)
+          Attachments de Telegram (documentos, imagenes, audio, voz, video) forwardeados
+        bidirectional: true
+        real_time: true
+        notes: "Alternativa liviana. Acepta input local Y remoto al mismo tiempo."
+
+      - tool: "Claude-Code-Remote (JessyTsui)"
+        url: "https://github.com/JessyTsui/Claude-Code-Remote"
+        approach: "IPC file queue + notificacion email/discord/telegram"
+        tmux_required: false
+        notes: "Notificaciones de completado, no control real-time bidireccional puro"
+
+  - id: Q2
+    question: "Mobot / OpenClaw arquitectura"
+    confidence: 85
+    findings:
+      - tool: "OpenClaw (ex-Clawdbot/Moltbot)"
+        url: "https://github.com/openclaw/openclaw"
+        url_web: "https://openclaw.ai/"
+        history: "Clawdbot (Nov 2025) -> Moltbot (Jan 27 2026) -> OpenClaw (Jan 30 2026)"
+        approach: |
+          Gateway process permanente en maquina local o VPS
+          Conecta al LLM configurado (Claude, GPT-4, DeepSeek via OpenRouter)
+          Channels: Telegram, WhatsApp, Slack, Discord, Signal, iMessage, Teams, etc.
+          Memoria y skills como archivos Markdown/YAML bajo workspace y ~/.openclaw
+        tmux_required: false
+        architecture: "Self-hosted gateway permanente, NO wrappea Claude Code CLI"
+        notes: |
+          OpenClaw NO wrappea Claude Code CLI. Usa la API de Claude directamente.
+          Es un agente autonomo general, no un wrapper del CLI interactivo.
+          No aplica directamente para preservar sesion interactiva de Claude Code terminal.
+        confidence: 75
+        stars_estimate: "100,000+ en enero 2026"
+
+  - id: Q3
+    question: "Claude Code headless/programmatico - capacidades y limitaciones"
+    confidence: 90
+    findings:
+      - feature: "Headless mode (-p flag)"
+        url: "https://code.claude.com/docs/en/headless"
+        description: |
+          claude -p "mensaje" ejecuta non-interactivo, imprime resultado final
+          --output-format stream-json para streaming real-time
+          --resume <session_id> para continuar sesion especifica
+          --continue para continuar ultima sesion
+          session_id: UUID de 36 caracteres obtenido de output JSON
+        limitations:
+          - "--resume NO funciona en non-interactive mode (bug conocido Issue #3976)"
+          - "TTY detection: Claude Code requiere TTY por defecto, usa node-pty como solucion"
+          - "Bug Issue #9026: Claude CLI cuelga sin TTY aunque use -p"
+          - "Session conflicts si hay sesion interactiva abierta en mismo directorio"
+        workaround: |
+          Capturar session_id del primer call con --output-format json
+          Reusarlo en calls subsecuentes con --session-id
+          Para TTY: usar node-pty para wrappear el proceso
+        confidence: 88
+
+      - feature: "Claude Agent SDK (Python + TypeScript)"
+        url_pypi: "https://pypi.org/project/claude-agent-sdk/"
+        url_npm: "https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk"
+        url_docs: "https://platform.claude.com/docs/en/agent-sdk/overview"
+        description: |
+          SDK oficial de Anthropic que expone la infraestructura de Claude Code como libreria
+          ClaudeSDKClient: soporte bidireccional, conversaciones interactivas y stateful
+          Custom tools como MCP servers in-process
+          Session forking y subagents programmaticos
+          Python v0.1.34, TypeScript v0.2.37 (Feb 2026)
+        key_capability: |
+          query() acepta prompt string O async iterable de mensajes
+          session_id parameter para tracking
+          Streaming, interrupts, dynamic message sending
+          NO requiere CLI externo, NO requiere tmux
+          La solucion IDEAL para bidireccional Telegram <-> Claude Code
+        confidence: 95
+
+      - feature: "Agent Teams / Orchestration"
+        url: "https://code.claude.com/docs/en/agent-teams"
+        description: |
+          Feature experimental para orquestar equipos de sesiones Claude Code
+          CLAUDE_CODE_TASK_LIST_ID env var para compartir estado entre sesiones
+          Headless mode explicitamente recomendado para CI/CD e integraciones
+        notes: "Util para multi-agente pero no directamente para bidireccional simple"
+
+  - id: Q4
+    question: "Mecanismos de inyeccion stdin sin tmux - alternativas Linux 6.8+"
+    confidence: 78
+    findings:
+      - mechanism: "PTY proxy via node-pty"
+        description: |
+          node-pty: Microsoft PTY library para Node.js
+          Permite spawn de proceso con pseudo-terminal completa
+          Escribir al PTY master = mensaje inyectado en stdin del proceso hijo
+          Compatible con Linux 6.8+ (no usa TIOCSTI)
+          Claude Code mismo usa node-pty internamente (Issue #9881, PR #831)
+        evidence:
+          - "pty-mcp (so2liu): MCP server para controlar Claude Code, vim, TUI via PTY"
+          - "node-pty PR #831: manejo de writes a non-blocking pty"
+          - "Issue #9881: feature request PTY support para bash tool de Claude Code"
+        applicable: true
+        confidence: 82
+
+      - mechanism: "socat PTY relay"
+        description: |
+          socat EXEC:programa,pty,raw UNIX-LISTEN:/tmp/proxy.sock
+          Crea PTY conectado al proceso, expone Unix socket como endpoint de inyeccion
+          Desde Node.js: conectar al Unix socket y escribir mensajes
+          No requiere TIOCSTI
+        applicable: true
+        confidence: 72
+
+      - mechanism: "TIOCSTI status en Linux 6.8"
+        description: |
+          Linux 6.2+: sysctl kernel.tiocsti_restrict = 1 puede deshabilitarlo
+          Linux 6.8: TIOCSTI disponible pero discouraged, protegido por sysctl
+          Alternativa oficial: escribir al PTY master via write() estandar
+          NO es el camino recomendado para nuevas implementaciones
+        confidence: 70
+
+      - mechanism: "child_process.spawn + stdin.write (Node.js)"
+        description: |
+          Para procesos NO-interactivos: spawn con stdio:'pipe' y stdin.write()
+          Para procesos interactivos como Claude Code: REQUIERE node-pty
+          Claude Code Issue #771: no puede ser spawneado desde Node.js sin PTY
+          Solucion: spawn via node-pty en lugar de child_process nativo
+        applicable: true
+        with_caveat: "Requiere node-pty para Claude Code especificamente"
+        confidence: 85
+
+  - id: Q5
+    question: "Otros agentes de coding con control remoto mobile"
+    confidence: 75
+    findings:
+      - tool: "praktor (mtzanidakis)"
+        url: "https://github.com/mtzanidakis/praktor"
+        description: "Multi-agent Claude Code orchestrator con Telegram I/O, Docker isolation, swarm patterns, Mission Control UI"
+        tmux_required: false
+        notes: "Aislamiento Docker + Telegram I/O. Patron avanzado para multi-agente"
+
+      - tool: "yottoCode"
+        url: "https://www.producthunt.com/products/yottocode"
+        description: "App macOS nativa que bridgea Claude Code y Telegram via Anthropic Agent SDK oficial"
+        tmux_required: false
+        notes: "Usa Agent SDK, confirma patron SDK-first como correcto"
+
+      - tool: "oh-my-claudecode (Yeachan-Heo)"
+        url: "https://github.com/Yeachan-Heo/oh-my-claudecode"
+        description: "Teams-first Multi-agent orchestration para Claude Code"
+        notes: "Orientado a orquestacion en equipo, no mobile control individual"
+
+  - id: Q6
+    question: "Arquitectura interna Claude Code - mecanismos IPC"
+    confidence: 72
+    findings:
+      - aspect: "Session storage"
+        description: |
+          Claude Code guarda sesiones como archivos .jsonl en ~/.claude/
+          session_id es UUID de 36 caracteres
+          IPC entre procesos puede hacerse via ese directorio (file-based state)
+          hanxiao/claudecode-telegram lo usa: bridge + stop hook coordinan via ~/.claude/
+        confidence: 85
+
+      - aspect: "Hook system"
+        description: |
+          Claude Code expone hooks: SubagentStart, SubagentStop, TaskCompleted, etc.
+          Stop hook puede leer estado y enviar notificacion a Telegram
+          Este PROYECTO MAIS ya usa este patron (feature/telegram_notification branch)
+          Hooks son el mecanismo OFICIAL de extension sin modificar Claude Code
+        confidence: 92
+
+      - aspect: "TTY requirement"
+        description: |
+          Claude Code detecta si corre en TTY, cambia comportamiento
+          Sin TTY: puede colgar o salir (Issue #9026, #12507)
+          node-pty soluciona esto creando TTY sintetica
+        confidence: 88
+
+      - aspect: "Vulnerabilidades conocidas (Feb 2026)"
+        description: |
+          CVE-2025-59536 (CVSS 8.7): code injection via project files al inicializar hooks
+          CVE-2026-21852: API token exfiltration via Claude Code project files
+          IMPLICACION: al disenar injection de mensajes externos, validar INPUT estrictamente
+        source: "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/"
+        confidence: 95
+
+  - id: Q7
+    question: "Patrones wrapper/proxy - GNU Screen, script, socat"
+    confidence: 73
+    findings:
+      - mechanism: "GNU Screen stuff command"
+        description: |
+          screen -S session_name -X stuff "mensaje\n"
+          Equivalente funcional a tmux send-keys
+          Mismas limitaciones: requiere screen corriendo, un usuario
+        applicable: false
+        verdict: "Misma categoria que tmux, no resuelve el problema core"
+
+      - mechanism: "expect/interact"
+        description: |
+          expect spawn claude; interact para pasar control
+          Limitado a sesion local, no bidireccional real-time con Telegram
+        applicable: false
+
+      - mechanism: "node-pty como wrapper propio"
+        url: "https://www.npmjs.com/package/node-pty"
+        description: |
+          El camino MAS PROMETEDOR para wrapper custom bidireccional
+          Spawn claude con PTY completa
+          Leer stdout del PTY master -> enviar a Telegram
+          Recibir mensaje Telegram -> escribir al PTY master
+          No requiere tmux ni screen
+          Compatible con Claude Code (que requiere TTY)
+        applicable: true
+        confidence: 85
+        sample_pattern: |
+          const pty = require('node-pty');
+          const claude = pty.spawn('claude', [], { name: 'xterm-256color', cols: 200, rows: 50 });
+          // Recibir output de Claude
+          claude.onData((data) => { sendToTelegram(data); });
+          // Inyectar mensaje de Telegram
+          telegramBot.on('message', (msg) => { claude.write(msg.text + '\r'); });
+
+research_gaps:
+  - gap: "Confirmacion empírica de --resume en modo non-interactive (Issue #3976 abierto)"
+    impact: HIGH
+    recommendation: "Usar Claude Agent SDK en lugar de CLI -p para evitar este bug"
+
+  - gap: "Rendimiento de node-pty wrapper vs SDK directo en sesiones largas"
+    impact: MEDIUM
+    recommendation: "SDK directo es mas eficiente; node-pty solo si se necesita TTY fidelity"
+
+  - gap: "Sincronizacion de contexto cuando hay sesion interactiva Y sesion headless activas"
+    impact: HIGH
+    recommendation: "No correr dos procesos claude en el mismo directorio simultaneamente"
+
+  - gap: "Rate limits del Claude Agent SDK en modo bidireccional continuo"
+    impact: MEDIUM
+    recommendation: "Revisar documentacion de rate limiting en Agent SDK docs"
+
+recommendations:
+  primary:
+    name: "Claude Agent SDK directo (SIN CLI subprocess)"
+    confidence: 95
+    description: |
+      Usar @anthropic-ai/claude-agent-sdk (TypeScript) o claude-agent-sdk (Python)
+      Instanciar ClaudeSDKClient con session_id persistido en BD
+      Recibir mensaje de Telegram -> llamar query() del SDK -> responder con resultado
+      No requiere tmux, no requiere CLI, no requiere PTY
+      Session persistence nativa con session_id UUID
+    refs:
+      - "RichardAtCT/claude-code-telegram: implementacion de referencia completa"
+      - "claudegram (NachoSEO): implementacion TypeScript/Grammy de referencia"
+
+  secondary:
+    name: "node-pty wrapper del CLI claude"
+    confidence: 80
+    description: |
+      Si se necesita wrappear el CLI interactivo existente (e.g., sesion ya corriendo)
+      Usar node-pty para spawn con TTY completa
+      Bridge stdin/stdout entre PTY master y Telegram
+      Cuidado: una sola sesion activa, no multi-usuario
+    applicable_when: "Se requiere TTY fidelity o comandos interactivos especificos del CLI"
+
+  avoid:
+    - name: "tmux send-keys"
+      reason: "Requiere tmux, limita a 1 usuario, no puede ejecutar comandos interactivos"
+    - name: "TIOCSTI ioctl directo"
+      reason: "Deprecated en Linux 6.2+, deshabilitado por default en distros modernas"
+    - name: "claude -p --resume como mecanismo de sesion continua"
+      reason: "Bug conocido Issue #3976: --resume no funciona en non-interactive mode"
+    - name: "/proc/pid/fd/0 write"
+      reason: "Requiere root, peligroso, no portable"
+---

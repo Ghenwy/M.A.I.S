@@ -5,7 +5,7 @@
  * - Authentication middleware (bot-security.js)
  * - Rate limiting (@grammyjs/ratelimiter)
  * - Commands: /status /help /stop /log
- * - Bidirectional bridge: free text -> tmux send-keys -> Claude Code
+ * - Bidirectional bridge: free text -> Agent SDK query() -> Claude Code
  * - HITL approval gateway via IPC
  * - Heartbeat reader (LIVE/STALE/OFFLINE)
  * - Graceful shutdown on SIGTERM/SIGINT
@@ -16,7 +16,7 @@
  * Run as: node bot-daemon.js
  *
  * @module bot-daemon
- * @version 1.1.0
+ * @version 2.0.0
  */
 'use strict';
 
@@ -50,6 +50,12 @@ const {
   buildErrorMessage
 } = require('./bot-templates');
 const { loadConfig, getControlConfig } = require('./notification-config');
+const {
+  executeQuery,
+  clearSession,
+  getSessionInfo,
+  sendResultToTelegram
+} = require('./sdk-bridge');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const LOG_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'logs', 'bot-daemon.log');
@@ -118,6 +124,8 @@ async function registerCommands(bot) {
   try {
     await bot.api.setMyCommands([
       { command: 'status', description: 'Ver estado del proceso' },
+      { command: 'session', description: 'Info de sesion SDK activa' },
+      { command: 'newsession', description: 'Iniciar sesion nueva' },
       { command: 'help', description: 'Lista de comandos' },
       { command: 'stop', description: 'Parar el proceso' },
       { command: 'log', description: 'Ver ultimas lineas del log' }
@@ -188,16 +196,18 @@ function registerHelpCommand(bot, ctrlCfg) {
         return;
       }
       const helpText = [
-        'MAIS+ Telegram Control',
+        'MAIS+ Telegram Control v2.0',
         '',
         '/status - Estado del proceso',
         '/stop - Parar Claude Code',
         '/log - Ultimas lineas del log',
+        '/session - Info de sesion actual',
+        '/newsession - Iniciar sesion nueva',
         '/help - Esta ayuda',
         '',
-        'Texto libre = se envia a Claude Code',
-        '  tmux activo: inyeccion directa',
-        '  sin tmux: cola IPC (contexto en proximo prompt)'
+        'Texto libre = consulta via Agent SDK',
+        '  Claude procesa con contexto completo',
+        '  Respuesta directa a Telegram'
       ].join('\n');
       await ctx.reply(helpText);
     } catch (e) {
@@ -318,6 +328,65 @@ function registerLogCommand(bot, ctrlCfg) {
       }
     } catch (e) {
       await ctx.reply(buildErrorMessage('/log'));
+    }
+  });
+}
+
+/**
+ * Register /session command - show current SDK session info.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerSessionCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+
+  bot.command('session', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'session', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      const info = getSessionInfo(userId);
+      if (!info) {
+        await ctx.reply('Sin sesion activa. Envia un mensaje para iniciar una.');
+        return;
+      }
+      const lines = [
+        'Sesion SDK activa:',
+        'ID: ' + (info.session_id || 'N/A').substring(0, 12) + '...',
+        'Creada: ' + (info.created || 'N/A'),
+        'Ultimo uso: ' + (info.last_used || 'N/A')
+      ];
+      await ctx.reply(lines.join('\n'));
+    } catch (e) {
+      await ctx.reply('Error obteniendo info de sesion.');
+    }
+  });
+}
+
+/**
+ * Register /newsession command - clear session and start fresh.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerNewSessionCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+
+  bot.command('newsession', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'newsession', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      clearSession(userId);
+      appendAuditLog({ event: 'SESSION_CLEARED', userId });
+      await ctx.reply('Sesion limpiada. El proximo mensaje iniciara una sesion nueva.');
+    } catch (e) {
+      await ctx.reply('Error limpiando sesion.');
     }
   });
 }
@@ -447,10 +516,12 @@ async function main() {
   registerHelpCommand(bot, ctrlCfg);
   registerStopCommand(bot, ctrlCfg);
   registerLogCommand(bot, ctrlCfg);
+  registerSessionCommand(bot, ctrlCfg);
+  registerNewSessionCommand(bot, ctrlCfg);
   registerHitlHandlers(bot, ctrlCfg);
 
-  // Bidirectional bridge: free text -> inject into Claude Code via tmux send-keys.
-  // Security: execFileSync with array args avoids shell injection. -l flag = literal text.
+  // Bidirectional bridge: free text -> Agent SDK query() -> response to Telegram.
+  // Primary mode: SDK with session resume. Fallback: IPC queue.
   bot.on('message:text', async (ctx) => {
     try {
       const userId = ctx.from.id;
@@ -459,38 +530,33 @@ async function main() {
       appendAuditLog({ event: 'USER_MESSAGE', userId, text: text.substring(0, 200) });
 
       const state = readState();
+      writeState(Object.assign({}, state, {
+        claude_status: 'busy',
+        last_inject_ts: new Date().toISOString()
+      }));
 
-      // Dual mode: tmux direct inject (preferred) or IPC queue (deferred).
-      if (state.tmux_target) {
-        // MODE A: tmux send-keys -> direct inject into Claude Code pane.
-        try {
-          const { execFileSync } = require('child_process');
-          execFileSync('which', ['tmux'], { timeout: 2000, stdio: 'pipe' });
-          execFileSync('tmux', ['send-keys', '-t', state.tmux_target, '-l', text], { timeout: 5000, stdio: 'pipe' });
-          execFileSync('tmux', ['send-keys', '-t', state.tmux_target, 'Enter'], { timeout: 5000, stdio: 'pipe' });
-          writeState(Object.assign({}, state, {
-            claude_status: 'busy',
-            last_inject_ts: new Date().toISOString()
-          }));
-          await ctx.reply('-> Enviado a Claude Code (tmux)');
-          appendAuditLog({ event: 'TMUX_INJECT_OK', userId, text: text.substring(0, 200) });
-        } catch (e) {
-          const errMsg = String(e.message || e);
-          await ctx.reply('Error tmux. Encolando mensaje como fallback.');
-          appendAuditLog({ event: 'TMUX_INJECT_FAIL', userId, error: errMsg.substring(0, 200) });
-          // Fallback to IPC queue
-          appendBotCommand({ action: 'user_message', text, userId, ts: new Date().toISOString() });
-        }
-      } else {
-        // MODE B: IPC queue -> bot-bridge-hook.js reads on next UserPromptSubmit.
+      // MODE A (primary): Agent SDK query with session resume.
+      await ctx.reply('Procesando via Agent SDK...');
+      try {
+        const result = await executeQuery(text, userId, bot, ctx.chat.id);
+        await sendResultToTelegram(bot, ctx.chat.id, result.result, {
+          sessionId: result.sessionId,
+          cost: result.cost,
+          turns: result.turns
+        });
+        writeState(Object.assign({}, readState(), { claude_status: 'idle' }));
+      } catch (sdkErr) {
+        const errMsg = String(sdkErr.message || sdkErr).substring(0, 300);
+        appendAuditLog({ event: 'SDK_FALLBACK', userId, error: errMsg });
+
+        // MODE B (fallback): IPC queue for deferred processing.
         appendBotCommand({ action: 'user_message', text, userId, ts: new Date().toISOString() });
-        const statusHint = state.claude_status === 'idle'
-          ? 'Claude esta esperando input. Tu mensaje se inyectara como contexto.'
-          : 'Mensaje en cola. Se procesara en el proximo prompt.';
-        await ctx.reply('-> En cola. ' + statusHint);
-        appendAuditLog({ event: 'IPC_QUEUE_OK', userId, text: text.substring(0, 200) });
+        await ctx.reply('SDK no disponible. Mensaje en cola IPC.\nError: ' + errMsg.substring(0, 100));
+        writeState(Object.assign({}, readState(), { claude_status: 'idle' }));
       }
-    } catch (_e) {}
+    } catch (_e) {
+      appendAuditLog({ event: 'MESSAGE_HANDLER_ERROR', error: String(_e.message || _e).substring(0, 200) });
+    }
   });
 
   // Setup commands in Telegram menu + self-test

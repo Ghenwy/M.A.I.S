@@ -1,0 +1,151 @@
+{
+  "research_id": "claude-code-sdk-2026",
+  "generated": "2026-02-26",
+  "agent": "mais_deep_researcher",
+  "confidence_overall": 91,
+  "sources_total": 19,
+  "findings": [
+    {
+      "id": "F1",
+      "topic": "Package name current",
+      "claim": "El paquete @anthropic-ai/claude-code fue renombrado a @anthropic-ai/claude-agent-sdk",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://docs.anthropic.com/en/docs/claude-code/sdk",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F2",
+      "topic": "Import statement",
+      "claim": "import { query } from '@anthropic-ai/claude-agent-sdk'",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://platform.claude.com/docs/en/agent-sdk/typescript",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F3",
+      "topic": "query() function signature",
+      "claim": "function query({ prompt, options }: { prompt: string | AsyncIterable<SDKUserMessage>; options?: Options; }): Query - retorna AsyncGenerator<SDKMessage>",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://docs.claude.com/en/api/agent-sdk/typescript",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F4",
+      "topic": "resume parameter",
+      "claim": "options.resume = sessionId (string) resume sesion existente. options.forkSession = true crea nueva sesion desde estado resumido",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://platform.claude.com/docs/en/agent-sdk/sessions",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F5",
+      "topic": "session_id capture",
+      "claim": "session_id disponible en primer mensaje: message.type === 'system' && message.subtype === 'init' -> message.session_id",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://platform.claude.com/docs/en/agent-sdk/sessions",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F6",
+      "topic": "Streaming pattern",
+      "claim": "for await (const message of query({...})) - iterar async generator",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://platform.claude.com/docs/en/agent-sdk/typescript",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F7",
+      "topic": "Message types union",
+      "claim": "SDKMessage = SDKAssistantMessage | SDKUserMessage | SDKResultMessage | SDKSystemMessage | SDKPartialAssistantMessage | SDKCompactBoundaryMessage",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://docs.claude.com/en/api/agent-sdk/typescript",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F8",
+      "topic": "Result message structure",
+      "claim": "SDKResultMessage: { type:'result', subtype:'success'|'error_*', session_id, duration_ms, is_error, num_turns, result, total_cost_usd, usage }",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://docs.claude.com/en/api/agent-sdk/typescript",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F9",
+      "topic": "AbortController",
+      "claim": "options.abortController = new AbortController() - BUG conocido #2970: no siempre se respeta durante tool calls activos",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://github.com/anthropics/claude-code/issues/2970",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F10",
+      "topic": "V2 API unstable",
+      "claim": "unstable_v2_createSession() y unstable_v2_resumeSession(id) disponibles como preview. Session.send()/stream()/close()",
+      "confidence": "MED",
+      "tier": 1,
+      "source_url": "https://platform.claude.com/docs/en/agent-sdk/typescript-v2-preview",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F11",
+      "topic": "Migration breaking changes",
+      "claim": "No lee filesystem settings por defecto. No usa system prompt de Claude Code por defecto. ClaudeCodeOptions -> ClaudeAgentOptions (Python)",
+      "confidence": "HIGH",
+      "tier": 1,
+      "source_url": "https://platform.claude.com/docs/en/agent-sdk/migration-guide",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F12",
+      "topic": "settingSources option",
+      "claim": "options.settingSources = ['user','project','local'] para leer CLAUDE.md y settings.json del filesystem",
+      "confidence": "HIGH",
+      "tier": 2,
+      "source_url": "https://agnt.gg/articles/claude-agent-sdk-cheatsheet",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F13",
+      "topic": "subprocessMode parameter",
+      "claim": "GAP: subprocessMode no encontrado en la API de libreria actual. Era parametro del CLI legacy, no de la libreria programatica",
+      "confidence": "LOW",
+      "tier": 4,
+      "source_url": "GAP",
+      "date": "2026-02-26"
+    },
+    {
+      "id": "F14",
+      "topic": "outputFormat parameter",
+      "claim": "GAP: outputFormat como parametro directo en la libreria no confirmado. En CLI: --output-format text|json|stream-json. En libreria V1 no aparece en Options interface documentada",
+      "confidence": "LOW",
+      "tier": 4,
+      "source_url": "GAP",
+      "date": "2026-02-26"
+    }
+  ],
+  "contradictions": [
+    {
+      "topic": "resume parameter bug",
+      "source_a": "Docs oficiales - resume funciona correctamente",
+      "source_b": "Issue #2778 - SDK ignora el parametro resume en ciertos contextos",
+      "resolution": "DOCUMENT_BOTH - Es un bug conocido, no comportamiento esperado. La API es correcta pero tiene bugs de implementacion",
+      "resolved": true
+    }
+  ],
+  "gaps": [
+    "subprocessMode - no encontrado como parametro de libreria (probablemente solo CLI)",
+    "outputFormat como opcion directa en libreria V1 (solo CLI)",
+    "Lista completa de ToolName enum no verificada",
+    "Estado actual del bug de resume (issue #2778 - puede estar corregido)",
+    "Estado actual del bug de AbortController (issue #2970)"
+  ]
+}
