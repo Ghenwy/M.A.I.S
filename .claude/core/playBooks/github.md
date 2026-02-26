@@ -45,11 +45,12 @@ Repo:            M.A.I.S
 Default Branch:  master
 Private:         Yes
 Language:        JavaScript (169K), Python (28K), PowerShell (1K)
-Open Issues:     4
+Open Issues:     13
 Open PRs:        0
 Workflows:       1 active (Tests)
 Contributors:    1 (Ghenwy: 47 commits)
 Stars/Forks:     0/0
+Projects v2:     3 (MAIS+ tables #3, MAIS+ #2, onimal-game #1)
 ```
 
 ### Available Labels (14)
@@ -119,7 +120,7 @@ Tests (ID: 235778903, State: active)
 └── On failure: Upload test report (7 days retention)
 ```
 
-> **NOTE**: Workflow file triggers on "main" but default branch is "master". Pushes to master won't trigger CI until workflow is updated.
+> **NOTE**: Workflow triggers on both "master" and "main" (plus feature/* and develop). CI fires correctly on pushes to master.
 
 ### Workflow Graph
 
@@ -140,12 +141,16 @@ Tests (ID: 235778903, State: active)
 
 ## 3. BRANCHES
 
-### Current Branches (VERIFIED)
+### Current Branches (VERIFIED - 2026-02-26)
 
-| Branch | Last Commit | Status |
-|--------|-------------|--------|
-| feature/improvements | 9587098 | Active |
-| master | 50f1369 | Default |
+| Branch | Status |
+|--------|--------|
+| master | Default (d722ace) |
+| remotes/origin/feature/agents_refactor | Remote only |
+| remotes/origin/feature/dashboard | Remote only |
+| remotes/origin/feature/mini_ide | Remote only |
+| remotes/origin/feature/rag_graph | Remote only |
+| remotes/origin/feature/web-desktop_App | Remote only |
 
 ### Branch Commands (via git)
 
@@ -212,14 +217,22 @@ node .claude/core/scripts/github/github-actions.js issue comment \
   5 "Investigating root cause - found null pointer"
 ```
 
-### Active Issues (VERIFIED - 2026-02-19)
+### Active Issues (VERIFIED - 2026-02-26)
 
-| # | Title | Labels | Priority |
-|---|-------|--------|----------|
-| 4 | [RESEARCH-09] Desktop App / Claude Code Wrapper | enhancement, research, P3, future | Medium |
-| 3 | [RESEARCH-08] Mini IDE Implementation | enhancement, research, P2 | High |
-| 2 | [RESEARCH-07] RAG Graph Implementation | enhancement, research, P1 | Critical |
-| 1 | [RESEARCH-04] Context & Knowledge System - C4/C5 Implementation | enhancement, research, P2 | High |
+| # | Title | Labels | Board Status |
+|---|-------|--------|--------------|
+| 13 | PROMPTS | P0 | ESTATIC REFERENCES |
+| 12 | telegram control | - | Ready (2026-03-03/05) |
+| 11 | telegram notificationbot | - | Ready (2026-02-26/27) |
+| 10 | tablas | - | Backlog |
+| 9 | Dashboard | - | Ready (2026-02-28/03-02) |
+| 8 | Refactorizacion de agentes | - | Ready (2026-03-06/09) |
+| 6 | [RESEARCH-10] GitHub Actions Pipeline | enhancement, research, P2 | not in board |
+| 5 | MAIS+ Command Scripts | enhancement, research, P1 | not in board |
+| 4 | [RESEARCH-09] Desktop App / Claude Code Wrapper | enhancement, research, P3, future | Ready (2026-03-12/16) |
+| 3 | [RESEARCH-08] Mini IDE Implementation | enhancement, research, P2 | Ready (2026-03-10/11) |
+| 2 | [RESEARCH-07] RAG Graph Implementation | enhancement, research, P1 | Backlog (2026-03-17/21) |
+| 1 | [RESEARCH-04] Context & Knowledge System | enhancement, research, P2 | Backlog |
 
 ### Issue Lifecycle
 
@@ -384,7 +397,57 @@ Secret: Recommended for HMAC verification
 
 ---
 
-## 8. CONTRIBUTORS
+## 8. PROJECTS V2 (VERIFIED - 2026-02-26)
+
+> Projects v1 REST returns 404. Use GraphQL API for Projects v2.
+
+### Active Projects
+
+| # | Title | Status | Updated |
+|---|-------|--------|---------|
+| 3 | MAIS+ tables | Open (Private) | 2026-02-26 |
+| 2 | MAIS+ | Open (Private) | 2026-02-26 |
+| 1 | onimal-game | Open (Private) | 2025-06-14 |
+
+### MAIS+ tables Board (#3) — Field Schema
+
+```
+Status:     ESTATIC REFERENCES | Backlog | Ready | In progress | In review | Done
+Priority:   P0 | P1 | P2
+Size:       XS | S | M | L | XL
+Estimate:   NUMBER
+Start date: DATE
+Target date: DATE
+```
+
+### GraphQL Query (Projects v2)
+
+```javascript
+// Requires: Authorization: bearer <token>
+// Endpoint: https://api.github.com/graphql
+
+{ user(login: "Ghenwy") {
+    projectsV2(first: 20) { nodes { id number title url updatedAt } }
+    projectV2(number: 3) {
+      items(first: 50) {
+        nodes {
+          fieldValues(first: 20) {
+            nodes {
+              ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2SingleSelectField { name } } }
+              ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2Field { name } } }
+            }
+          }
+          content { ... on Issue { number title state } }
+        }
+      }
+    }
+  }
+}
+```
+
+---
+
+## 9. CONTRIBUTORS
 
 ### Current Contributors (VERIFIED)
 
@@ -622,4 +685,4 @@ All endpoints below tested with live token on 2026-02-19:
 
 ---
 
-*MAIS+ Framework v10.0.0 | GitHub Playbook | Last Verified: 2026-02-19*
+*MAIS+ Framework v10.1.0 | GitHub Playbook | Last Verified: 2026-02-26*
