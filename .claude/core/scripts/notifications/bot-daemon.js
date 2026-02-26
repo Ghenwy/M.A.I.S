@@ -5,6 +5,7 @@
  * - Authentication middleware (bot-security.js)
  * - Rate limiting (@grammyjs/ratelimiter)
  * - Commands: /status /help /stop /log
+ * - Bidirectional bridge: free text -> tmux send-keys -> Claude Code
  * - HITL approval gateway via IPC
  * - Heartbeat reader (LIVE/STALE/OFFLINE)
  * - Graceful shutdown on SIGTERM/SIGINT
@@ -15,7 +16,7 @@
  * Run as: node bot-daemon.js
  *
  * @module bot-daemon
- * @version 1.0.0
+ * @version 1.1.0
  */
 'use strict';
 
@@ -187,11 +188,16 @@ function registerHelpCommand(bot, ctrlCfg) {
         return;
       }
       const helpText = [
-        'MAIS+ Telegram Control - Comandos:',
-        '/status - Ver estado del proceso CLI',
-        '/stop - Parar el proceso (requiere confirmacion)',
-        '/log - Ver ultimas lineas del log',
-        '/help - Esta ayuda'
+        'MAIS+ Telegram Control',
+        '',
+        '/status - Estado del proceso',
+        '/stop - Parar Claude Code',
+        '/log - Ultimas lineas del log',
+        '/help - Esta ayuda',
+        '',
+        'Texto libre = se envia a Claude Code',
+        '  tmux activo: inyeccion directa',
+        '  sin tmux: cola IPC (contexto en proximo prompt)'
       ].join('\n');
       await ctx.reply(helpText);
     } catch (e) {
@@ -242,6 +248,14 @@ function registerStopCommand(bot, ctrlCfg) {
       appendAuditLog({ event: 'CMD_STOP_CONFIRMED', userId, action: 'stop' });
       await ctx.reply('Deteniendo proceso CLI...');
       appendBotCommand({ action: 'stop', userId, ts: new Date().toISOString() });
+      // Send /exit to Claude Code via tmux before shutting down bot
+      const stopState = readState();
+      if (stopState.tmux_target) {
+        try {
+          const { execFileSync } = require('child_process');
+          execFileSync('tmux', ['send-keys', '-t', stopState.tmux_target, 'C-c', ''], { timeout: 3000, stdio: 'pipe' });
+        } catch (_e) {}
+      }
       gracefulShutdown();
     } catch (e) {
       appendAuditLog({ event: 'CMD_STOP_CONFIRM_ERROR', error: String(e.message || e) });
@@ -435,12 +449,47 @@ async function main() {
   registerLogCommand(bot, ctrlCfg);
   registerHitlHandlers(bot, ctrlCfg);
 
-  // Default handler for free text (must be registered AFTER command handlers)
+  // Bidirectional bridge: free text -> inject into Claude Code via tmux send-keys.
+  // Security: execFileSync with array args avoids shell injection. -l flag = literal text.
   bot.on('message:text', async (ctx) => {
     try {
       const userId = ctx.from.id;
-      appendAuditLog({ event: 'FREE_TEXT', userId, text: String(ctx.message.text || '').substring(0, 100) });
-      await ctx.reply('Usa /help para ver los comandos disponibles.');
+      const text = String(ctx.message.text || '').trim();
+      if (!text) return;
+      appendAuditLog({ event: 'USER_MESSAGE', userId, text: text.substring(0, 200) });
+
+      const state = readState();
+
+      // Dual mode: tmux direct inject (preferred) or IPC queue (deferred).
+      if (state.tmux_target) {
+        // MODE A: tmux send-keys -> direct inject into Claude Code pane.
+        try {
+          const { execFileSync } = require('child_process');
+          execFileSync('which', ['tmux'], { timeout: 2000, stdio: 'pipe' });
+          execFileSync('tmux', ['send-keys', '-t', state.tmux_target, '-l', text], { timeout: 5000, stdio: 'pipe' });
+          execFileSync('tmux', ['send-keys', '-t', state.tmux_target, 'Enter'], { timeout: 5000, stdio: 'pipe' });
+          writeState(Object.assign({}, state, {
+            claude_status: 'busy',
+            last_inject_ts: new Date().toISOString()
+          }));
+          await ctx.reply('-> Enviado a Claude Code (tmux)');
+          appendAuditLog({ event: 'TMUX_INJECT_OK', userId, text: text.substring(0, 200) });
+        } catch (e) {
+          const errMsg = String(e.message || e);
+          await ctx.reply('Error tmux. Encolando mensaje como fallback.');
+          appendAuditLog({ event: 'TMUX_INJECT_FAIL', userId, error: errMsg.substring(0, 200) });
+          // Fallback to IPC queue
+          appendBotCommand({ action: 'user_message', text, userId, ts: new Date().toISOString() });
+        }
+      } else {
+        // MODE B: IPC queue -> bot-bridge-hook.js reads on next UserPromptSubmit.
+        appendBotCommand({ action: 'user_message', text, userId, ts: new Date().toISOString() });
+        const statusHint = state.claude_status === 'idle'
+          ? 'Claude esta esperando input. Tu mensaje se inyectara como contexto.'
+          : 'Mensaje en cola. Se procesara en el proximo prompt.';
+        await ctx.reply('-> En cola. ' + statusHint);
+        appendAuditLog({ event: 'IPC_QUEUE_OK', userId, text: text.substring(0, 200) });
+      }
     } catch (_e) {}
   });
 

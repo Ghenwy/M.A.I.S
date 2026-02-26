@@ -16,17 +16,34 @@
  *   subagent-stop    -> agent.completed     (SubagentStop hook)
  *   task-completed   -> task.completed      (TaskCompleted hook)
  *   idle             -> input.required      (Notification hook, matcher: idle_prompt)
+ *   status-busy      -> (no notification)   (UserPromptSubmit: marks Claude as busy)
+ *
+ * Bidirectional bridge (v1.3.0):
+ *   session-start: detects tmux session, stores target in state-sync.json
+ *   idle: marks claude_status='idle', extracts last response from transcript, sends to Telegram
+ *   status-busy: marks claude_status='busy' (no notification)
  *
  * Heartbeat: writes PID + updates heartbeat in state-sync.json on session-start.
  * Cleanup: removes PID on session-end.
  *
  * @module notification-hook
- * @version 1.2.0
+ * @version 1.3.0
  */
 'use strict';
 
 const event = process.argv[2];
 if (!event) process.exit(0);
+
+// Special events: state management only, no notification sent.
+if (event === 'status-busy') {
+  try {
+    const { readState, writeState } = require('./bot-ipc');
+    const state = readState();
+    state.claude_status = 'busy';
+    writeState(state);
+  } catch (_e) {}
+  process.exit(0);
+}
 
 const EVENT_MAP = {
   'session-start':  'framework.started',
@@ -140,6 +157,44 @@ function cleanupHeartbeat() {
   } catch (_e) {}
 }
 
+/**
+ * Extract last assistant text response from Claude Code transcript JSONL.
+ * Reads last 200 lines efficiently via tail for large transcripts.
+ *
+ * @param {string} transcriptPath - Absolute path to transcript JSONL
+ * @returns {string|null} Last assistant text response or null
+ */
+function extractLastResponse(transcriptPath) {
+  try {
+    const fs = require('fs');
+    if (!fs.existsSync(transcriptPath)) return null;
+    const { execFileSync } = require('child_process');
+    let content;
+    try {
+      content = execFileSync('tail', ['-n', '200', transcriptPath],
+        { encoding: 'utf8', maxBuffer: 512 * 1024, timeout: 5000 });
+    } catch (_e) {
+      return null;
+    }
+    const lines = content.split('\n').filter(l => l.trim());
+    for (let i = lines.length - 1; i >= 0; i--) {
+      try {
+        const entry = JSON.parse(lines[i]);
+        if (entry.type === 'assistant' && entry.message && entry.message.content) {
+          const blocks = Array.isArray(entry.message.content)
+            ? entry.message.content.filter(c => c.type === 'text').map(c => c.text)
+            : [String(entry.message.content)];
+          const text = blocks.join('\n').trim();
+          if (text.length > 0) return text;
+        }
+      } catch (_e) {}
+    }
+    return null;
+  } catch (_e) {
+    return null;
+  }
+}
+
 (async () => {
   try {
     const hookData = await readStdinJson();
@@ -158,6 +213,23 @@ function cleanupHeartbeat() {
         // P3.3: Write initial heartbeat + PID on session start.
         // Periodic ticks live in bot-daemon.js (long-lived process).
         writeInitialHeartbeat();
+        // Detect tmux session for bidirectional bridge (tmux send-keys pattern).
+        // Store target in state-sync.json so bot-daemon can inject messages.
+        if (process.env.TMUX) {
+          try {
+            const { execFileSync } = require('child_process');
+            const tmuxTarget = execFileSync('tmux',
+              ['display-message', '-p', '#{session_name}:#{window_index}'],
+              { encoding: 'utf8', timeout: 3000 }).trim();
+            if (tmuxTarget) {
+              const { readState: rs, writeState: ws } = require('./bot-ipc');
+              const s = rs();
+              s.tmux_target = tmuxTarget;
+              s.cli_pid = process.ppid;
+              ws(s);
+            }
+          } catch (_e) {}
+        }
         break;
       case 'session-end':
         payload.session = (hookData && hookData.session_id) || '';
@@ -195,6 +267,14 @@ function cleanupHeartbeat() {
       case 'idle':
         payload.prompt = (hookData && hookData.message) || 'Claude Code espera tu respuesta';
         payload.context = (hookData && hookData.notification_type) || 'idle';
+        // Mark Claude as idle in state for bot-daemon bidirectional bridge.
+        try {
+          const { readState: rs2, writeState: ws2 } = require('./bot-ipc');
+          const s2 = rs2();
+          s2.claude_status = 'idle';
+          s2.last_idle_ts = new Date().toISOString();
+          ws2(s2);
+        } catch (_e) {}
         break;
     }
 
@@ -210,6 +290,21 @@ function cleanupHeartbeat() {
     const adapter = new TelegramAdapter(cfg);
     const message = renderTemplate(notifType, payload);
     await adapter.send(message);
+
+    // Bidirectional bridge: send last Claude response to Telegram on idle.
+    if (event === 'idle' && hookData && hookData.transcript_path) {
+      try {
+        const responseText = extractLastResponse(hookData.transcript_path);
+        if (responseText) {
+          const maxLen = 3800;
+          const truncd = responseText.length > maxLen
+            ? responseText.substring(0, maxLen) + '\n[...truncado]'
+            : responseText;
+          const escaped = truncd.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          await adapter.send('<b>[MARVIS]</b>\n<pre>' + escaped + '</pre>');
+        }
+      } catch (_e) {}
+    }
   } catch (e) {
     // Silent: hooks must never block Claude Code
   }

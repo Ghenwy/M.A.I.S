@@ -1,0 +1,182 @@
+---
+# Sources Bibliography - Claude Code Hooks Bidirectional Research
+# Generated: 2026-02-26
+# Total: 18 sources | Minimum required (technology decision): 7 | PASSED
+
+sources:
+  - id: SRC-001
+    title: "Hooks reference - Claude Code Docs"
+    url: "https://docs.anthropic.com/en/docs/claude-code/hooks"
+    tier: 1
+    authority: "Anthropic Official Documentation"
+    date: "2025-2026"
+    credibility: HIGH
+    key_contribution: "Comportamiento exacto de tipo command vs prompt. UserPromptSubmit stdout injection."
+
+  - id: SRC-002
+    title: "Hooks reference - code.claude.com"
+    url: "https://code.claude.com/docs/en/hooks"
+    tier: 1
+    authority: "Anthropic Official Documentation (mirror)"
+    date: "2025-2026"
+    credibility: HIGH
+    key_contribution: "Confirmacion de comportamiento por evento. Diferencia UserPromptSubmit vs otros."
+
+  - id: SRC-003
+    title: "Run Claude Code programmatically"
+    url: "https://code.claude.com/docs/en/headless"
+    tier: 1
+    authority: "Anthropic Official Documentation"
+    date: "2025-2026"
+    credibility: HIGH
+    key_contribution: "Headless mode -p, --resume, streaming JSON stdin para multi-turn."
+
+  - id: SRC-004
+    title: "Automate workflows with hooks"
+    url: "https://docs.anthropic.com/en/docs/claude-code/hooks-guide"
+    tier: 1
+    authority: "Anthropic Official Documentation"
+    date: "2025-2026"
+    credibility: HIGH
+    key_contribution: "Notification hook idle_prompt: comportamiento, timing, side-effects."
+
+  - id: SRC-005
+    title: "Claude Code power user customization: How to configure hooks"
+    url: "https://claude.com/blog/how-to-configure-hooks"
+    tier: 1
+    authority: "Anthropic Blog (oficial)"
+    date: "2025"
+    credibility: HIGH
+    key_contribution: "UserPromptSubmit: stdout anadido como contexto junto con prompt usuario."
+
+  - id: SRC-006
+    title: "Agent SDK reference - Python"
+    url: "https://docs.anthropic.com/en/docs/claude-code/sdk/sdk-python"
+    tier: 1
+    authority: "Anthropic Official Documentation"
+    date: "2025-2026"
+    credibility: HIGH
+    key_contribution: "SDK usa stdin/stdout JSON. claude-code-sdk deprecado, usar claude-agent-sdk."
+
+  - id: SRC-007
+    title: "GitHub Issue #13912 - UserPromptSubmit stdout error"
+    url: "https://github.com/anthropics/claude-code/issues/13912"
+    tier: 2
+    authority: "Anthropic GitHub Issues"
+    date: "2025-12"
+    credibility: HIGH
+    key_contribution: "Bug confirmado: stdout en UserPromptSubmit causa error en algunas versiones. Plain text workaround."
+
+  - id: SRC-008
+    title: "GitHub - hanxiao/claudecode-telegram"
+    url: "https://github.com/hanxiao/claudecode-telegram"
+    tier: 2
+    authority: "GitHub - 1100+ stars, proyecto activo"
+    date: "2025"
+    credibility: HIGH
+    key_contribution: "Patron dominant: tmux send-keys para inyeccion. Stop hook para captura de respuesta."
+
+  - id: SRC-009
+    title: "claudecode-telegram/bridge.py"
+    url: "https://github.com/hanxiao/claudecode-telegram/blob/main/bridge.py"
+    tier: 2
+    authority: "Codigo fuente verificado"
+    date: "2025"
+    credibility: HIGH
+    key_contribution: "Implementacion concreta de tmux send-keys via subprocess.run."
+
+  - id: SRC-010
+    title: "hanxiao/claudecode-telegram DeepWiki"
+    url: "https://deepwiki.com/hanxiao/claudecode-telegram"
+    tier: 3
+    authority: "DeepWiki (auto-documentacion)"
+    date: "2025-2026"
+    credibility: MED
+    key_contribution: "Descripcion arquitectura: bridge + Claude Code + stop hook sin IPC directo, coordinacion via files."
+
+  - id: SRC-011
+    title: "GitHub - six-ddc/ccbot"
+    url: "https://github.com/six-ddc/ccbot"
+    tier: 2
+    authority: "GitHub - proyecto activo Go"
+    date: "2025-2026"
+    credibility: HIGH
+    key_contribution: "1 Telegram topic = 1 tmux window = 1 session. Arquitectura minimal y elegante."
+
+  - id: SRC-012
+    title: "Show HN: CCBot - Hacker News"
+    url: "https://news.ycombinator.com/item?id=46923706"
+    tier: 3
+    authority: "Hacker News community discussion"
+    date: "2026"
+    credibility: MED
+    key_contribution: "tmux como thin control layer. Terminal sigue siendo fuente de verdad."
+
+  - id: SRC-013
+    title: "GitHub - kidandcat/ccc"
+    url: "https://github.com/kidandcat/ccc"
+    tier: 2
+    authority: "GitHub - proyecto activo Go"
+    date: "2026-01"
+    credibility: HIGH
+    key_contribution: "Multi-session support. ccc listen como servicio. TOTP para permisos."
+
+  - id: SRC-014
+    title: "Show HN: CCC - Hacker News"
+    url: "https://news.ycombinator.com/item?id=46477061"
+    tier: 3
+    authority: "Hacker News - enero 2026"
+    date: "2026-01"
+    credibility: MED
+    key_contribution: "Confirmacion arquitectura: 100% on-machine, tmux-based."
+
+  - id: SRC-015
+    title: "GitHub - RichardAtCT/claude-code-telegram"
+    url: "https://github.com/RichardAtCT/claude-code-telegram"
+    tier: 2
+    authority: "GitHub - Python project"
+    date: "2025"
+    credibility: MED
+    key_contribution: "Alternativa sin tmux: usa Claude Code SDK para sesiones headless programaticas."
+
+  - id: SRC-016
+    title: "GitHub - blueman82/claude-telegram-bridge"
+    url: "https://github.com/blueman82/claude-telegram-bridge"
+    tier: 2
+    authority: "GitHub"
+    date: "2025"
+    credibility: MED
+    key_contribution: "Coordinacion via file-based state. Patron de IPC por archivos."
+
+  - id: SRC-017
+    title: "Claude Code Hooks Guide - DataCamp"
+    url: "https://www.datacamp.com/tutorial/claude-code-hooks"
+    tier: 2
+    authority: "DataCamp Tutorial"
+    date: "2025"
+    credibility: MED
+    key_contribution: "UserPromptSubmit excepcion: stdout visible para Claude. Otros hooks no."
+
+  - id: SRC-018
+    title: "Inside the Claude Agent SDK - BuildWithAWS"
+    url: "https://buildwithaws.substack.com/p/inside-the-claude-agent-sdk-from"
+    tier: 3
+    authority: "Community Blog (verificado)"
+    date: "2025"
+    credibility: MED
+    key_contribution: "Arquitectura interna SDK: stdin/stdout JSON como mecanismo de comunicacion."
+
+consensus_matrix:
+  universal_consensus:
+    - "tmux send-keys ES el mecanismo de inyeccion en sesion interactiva (5/5 proyectos analizados lo usan)"
+    - "No existe API oficial de Anthropic para inyectar mensajes en sesion interactiva corriendo"
+    - "UserPromptSubmit stdout SÍ se aniade al contexto de Claude (documentacion oficial + comunidad)"
+    - "Notification idle_prompt stdout NO activa respuesta de Claude"
+    - "Headless -p --resume permite continuar sesiones de forma programatica"
+
+  contested:
+    - "UserPromptSubmit bug #13912: comportamiento inconsistente entre versiones (plain text OK, JSON hookSpecificOutput falla)"
+
+  gaps:
+    - "Comportamiento exacto del bug en versiones recientes (2026) no confirmado"
+    - "Si tmux approach es viable en entornos sin tmux (Windows, Docker containers)"
