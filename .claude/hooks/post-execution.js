@@ -7,6 +7,7 @@
  * 2. Actualizar executor_memory
  * 3. Sincronizar con maisMemory (cada N sesiones)
  * 4. Registrar métricas
+ * 5. Enviar notificaciones Telegram (MAIS+ notification system)
  *
  * Usage:
  *   const postExecution = require('./post-execution');
@@ -19,6 +20,14 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+
+// MAIS+ Notification integration (additive - does not modify existing logic)
+let notifications = null;
+try {
+  notifications = require('../core/scripts/notifications/index.js');
+} catch (e) {
+  // Notifications module not available - no-op
+}
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
@@ -80,6 +89,26 @@ async function postExecution(session) {
     // 5. Log metrics
     logMetrics(session);
     results.metrics_logged = true;
+
+    // 6. Send Telegram notification (ADDITIVE - after all existing logic)
+    try {
+      if (notifications) {
+        const eventType = session.status === 'COMPLETED' ? 'task.completed' : 'task.failed';
+        const payload = {
+          agent: 'mais_executor',
+          plan: (session.task && session.task.subphase_id) || 'N/A',
+          branch: (session.context && session.context.branch) || 'N/A',
+          duration: session.total_time_ms ? `${Math.round(session.total_time_ms / 1000)}s` : 'N/A',
+          subphases: (session.task && session.task.subphase_id) || 'N/A',
+          error: (session.errors_encountered && session.errors_encountered[0] && session.errors_encountered[0].message) || 'N/A',
+          snapshot: 'N/A'
+        };
+        await notifications.init();
+        notifications.notify(eventType, payload);
+      }
+    } catch (notifErr) {
+      // Notification errors are swallowed - never affect hook result
+    }
 
     console.log(`[HOOK] Complete: ${results.patterns_extracted} patterns, ${results.patterns_promoted} promoted`);
 

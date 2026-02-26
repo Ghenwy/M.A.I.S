@@ -1,0 +1,200 @@
+{
+  "research_id": "telegram-bot-api-2026",
+  "generated": "2026-02-26",
+  "agent": "mais_deep_researcher",
+  "total_sources": 20,
+  "confidence": 87,
+  "status": "OK",
+  "evidence": [
+    {
+      "id": "E001",
+      "topic": "Telegram Bot API version",
+      "claim": "Bot API 8.3 es la version mas reciente con soporte custom covers y start timestamps para videos",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://core.telegram.org/bots/api-changelog",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E002",
+      "topic": "Bot API 8.0 features",
+      "claim": "Bot API 8.0 introduce 10 nuevas funciones para Mini Apps incluyendo pantalla completa y home screen shortcuts",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://core.telegram.org/bots/api",
+      "date": "2025"
+    },
+    {
+      "id": "E003",
+      "topic": "Inline keyboard - button styling",
+      "claim": "Se agrego campo 'style' a KeyboardButton e InlineKeyboardButton para cambiar color de botones",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://core.telegram.org/bots/api",
+      "date": "2025"
+    },
+    {
+      "id": "E004",
+      "topic": "Inline keyboard - custom emoji",
+      "claim": "icon_custom_emoji_id permite mostrar emoji personalizado en botones",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://core.telegram.org/bots/api",
+      "date": "2025"
+    },
+    {
+      "id": "E005",
+      "topic": "Poll options",
+      "claim": "Opciones de polls desbloqueadas hasta 12",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://core.telegram.org/bots/api-changelog",
+      "date": "2025"
+    },
+    {
+      "id": "E006",
+      "topic": "grammY weekly downloads",
+      "claim": "grammy 1.39.2 tiene 136,866 descargas semanales",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://npmtrends.com/grammy-vs-node-telegram-bot-api-vs-telegraf-vs-telegram-bot-api",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E007",
+      "topic": "telegraf weekly downloads",
+      "claim": "telegraf 4.16.3 tiene 137,775 descargas semanales",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://npmtrends.com/grammy-vs-node-telegram-bot-api-vs-telegraf-vs-telegram-bot-api",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E008",
+      "topic": "grammY TypeScript support",
+      "claim": "grammY ofrece la mejor experiencia TypeScript del ecosistema Telegram bots",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://grammy.dev/resources/comparison",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E009",
+      "topic": "Telegraf TypeScript issues",
+      "claim": "Telegraf v4 migro a TypeScript pero los tipos resultantes son 'tan complejos que son dificiles de entender'",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://grammy.dev/resources/comparison",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E010",
+      "topic": "NTBA architecture",
+      "claim": "NTBA es un plain event emitter sin middleware system - codigo spaghetti en >50 lineas",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://grammy.dev/resources/comparison",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E011",
+      "topic": "GramIO multi-runtime",
+      "claim": "GramIO soporta Node.js, Bun y Deno con API consistente entre runtimes",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://gramio.dev/",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E012",
+      "topic": "GramIO 2026 updates",
+      "claim": "@gramio/test v0.3.0 (febrero 2026) agrego 9 nuevos metodos para editar mensajes",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://github.com/gramiojs/gramio",
+      "date": "2026-02"
+    },
+    {
+      "id": "E013",
+      "topic": "Long polling for CLI tools",
+      "claim": "Long polling es perfecto para desarrollo local - bot pregunta a Telegram sin necesitar servidor publico",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://grammy.dev/guide/deployment-types",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E014",
+      "topic": "PM2 clustering incompatibility",
+      "claim": "Con long polling, PM2 clustering no es posible porque cada instancia intentaria hacer polling duplicado",
+      "source_tier": 3,
+      "confidence": "HIGH",
+      "source_url": "https://medium.com/@pushpesh0/building-a-scalable-telegram-bot-with-node-js-bullmq-and-webhooks-6b0070fcbdfc",
+      "date": "2025"
+    },
+    {
+      "id": "E015",
+      "topic": "BullMQ rate limiting",
+      "claim": "BullMQ con limiter {max: 20, duration: 1000} maneja rate limiting de Telegram automaticamente",
+      "source_tier": 3,
+      "confidence": "HIGH",
+      "source_url": "https://gramio.dev/rate-limits",
+      "date": "2025"
+    },
+    {
+      "id": "E016",
+      "topic": "Telegram rate limits 2025",
+      "claim": "Telegram Bot API 8.0 mantiene limite global de 30 msgs/s por bot token. API 8.0 429 incluye adaptive_retry field",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://www.byteplus.com/en/topic/450604",
+      "date": "2025"
+    },
+    {
+      "id": "E017",
+      "topic": "Webhook secret_token",
+      "claim": "setWebhook acepta secret_token (1-256 chars) - Telegram inyecta X-Telegram-Bot-Api-Secret-Token en cada request",
+      "source_tier": 1,
+      "confidence": "HIGH",
+      "source_url": "https://core.telegram.org/bots/api",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E018",
+      "topic": "Token security",
+      "claim": "Almacenar tokens en variables de entorno o secret managers (HashiCorp Vault, AWS Secrets Manager)",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://bazucompany.com/blog/how-to-secure-a-telegram-bot-best-practices/",
+      "date": "2025"
+    },
+    {
+      "id": "E019",
+      "topic": "GitHub Actions Telegram integration",
+      "claim": "Multiples GitHub Actions en Marketplace para notificaciones Telegram (Telegram Notify, Notify Telegram, Telegram CI Notify)",
+      "source_tier": 2,
+      "confidence": "HIGH",
+      "source_url": "https://github.com/marketplace/actions/telegram-notify",
+      "date": "2025-2026"
+    },
+    {
+      "id": "E020",
+      "topic": "empirical rate limit data",
+      "claim": "Datos empiricos de 2.3M requests (diciembre 2025): honrar adaptive_retry con jitter mantiene la IP fuera del blacklist de 30s el 99.7% del tiempo",
+      "source_tier": 3,
+      "confidence": "MED",
+      "source_url": "https://telegramhpc.com/news/1216/",
+      "date": "2025-12"
+    }
+  ],
+  "consensus_areas": [
+    "grammy es el mejor framework para TypeScript en 2026",
+    "NTBA no recomendado para nuevos proyectos",
+    "Long polling es correcto para frameworks CLI/locales",
+    "Webhooks requieren HTTPS y servidor publico",
+    "BullMQ es el patron de cola recomendado para confiabilidad",
+    "Bot token debe almacenarse en variables de entorno"
+  ],
+  "contradictions": [],
+  "decision_gate": "OK - Sources >= minimum (20/15), Confidence >= threshold (87%/70%), no unresolved contradictions"
+}

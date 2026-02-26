@@ -48,7 +48,22 @@
       "username": "__example_app_DEV_USER__",
       "password": "__example_app_DEV_PASS__",
       "description": "Cloud Manager credentials - development environment"
+    },
+    "telegram_bot_token": {
+      "value": "YOUR_BOT_TOKEN_HERE",
+      "description": "Telegram Bot Token from @BotFather - used by MAIS+ notification system"
+    },
+    "telegram_chat_id": {
+      "value": "YOUR_CHAT_ID_HERE",
+      "description": "Telegram Chat ID to receive notifications - use @userinfobot to get yours"
     }
+  },
+  "notifications": {
+    "enabled": false,
+    "verbosity": "normal",
+    "batch_window_ms": 30000,
+    "digest_interval_ms": 300000,
+    "allowed_chat_ids": []
   },
   "model": "glm-4.7",
   "hooks": {
