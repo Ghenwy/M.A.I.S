@@ -259,7 +259,7 @@ REQUIRED: [What needs to be done]
 
 ### Referencing This Document
 ```yaml
-# Error Codes: See .claude/core/templates/errors/errors.md
+# Error Codes: See .claude/templates/errors/errors.md
 # All status_global values and error codes are defined there
 ```
 
@@ -283,4 +283,4 @@ validation:
 
 **Version**: 1.1
 **Last Updated**: 2026-02-19
-**Location**: `.claude/core/templates/errors/errors.md`
+**Location**: `.claude/templates/errors/errors.md`

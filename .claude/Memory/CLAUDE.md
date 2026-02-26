@@ -15,6 +15,7 @@ Three-tier memory system for learning and context persistence.
 | Framework | `.claude/Framework/CLAUDE.md` |
 | Memory | THIS FILE |
 | Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---

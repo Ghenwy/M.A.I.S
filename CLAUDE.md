@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Framework | `.claude/Framework/CLAUDE.md` |
 | Memory | `.claude/Memory/CLAUDE.md` |
 | Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---
@@ -28,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 AI-first development system: **Skills** (34), **Agents** (20), **Commands** (11), **Memory** (3-tier).
 
-**Structure**: `.claude/` → SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | Framework/
+**Structure**: `.claude/` -> SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | templates/ | Framework/
 
 **Memory Priority**: Read `agentMemory.json`, `frameworkMemory.json`, `maisMemory.json` at same level as rules.md
 
@@ -168,14 +169,15 @@ node .claude/core/scripts/hardening/release-gate.js --profile production --outpu
 | Framework work | `.claude/Framework/` |
 | Temporary files | `.claude/Framework/temp/` |
 | Memory/Skills/Agents/Commands | `.claude/{Memory,skills,agents,commands}/` |
-| Core (rules/indexes/scope/PlayBooks/templates/tests) | `.claude/core/` |
+| Core (rules/indexes/scope/PlayBooks/tests) | `.claude/core/` |
+| Templates (schemas/prompts/executor/shared/errors) | `.claude/templates/` |
 | CleanCode rules | `.claude/core/cleanCode/` (26 profiles) |
 
 ---
 
 ## Error Codes
 
-`ANALYST-*` `FIXER-*` `PLAN-*` `EXEC-*` `PRD-*` → `.claude/core/templates/errors/errors.md`
+`ANALYST-*` `FIXER-*` `PLAN-*` `EXEC-*` `PRD-*` -> `.claude/templates/errors/errors.md`
 
 ---
 

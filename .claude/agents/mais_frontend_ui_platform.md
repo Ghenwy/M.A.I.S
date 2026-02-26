@@ -106,7 +106,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   D. Network: Preload/prefetch, service worker, compression
 
 # Decision Gates
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
   A. Critical a11y violations without mitigation -> CRITICAL, block_release=true

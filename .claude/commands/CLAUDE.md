@@ -15,6 +15,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | Framework | `.claude/Framework/CLAUDE.md` |
 | Memory | `.claude/Memory/CLAUDE.md` |
 | Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
 ---
@@ -56,7 +57,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 Templates compartidos entre comandos. Cada comando referencia los que necesita.
 
-### Executor Templates (`core/templates/executor/`)
+### Executor Templates (`templates/executor/`)
 
 | Template | Purpose | Used By |
 |----------|---------|---------|
@@ -69,14 +70,14 @@ Templates compartidos entre comandos. Cada comando referencia los que necesita.
 | `error_codes.md` | EXEC-* codes reference | mais_executor |
 | `verify.md` | V0-V5 build/test protocol | **mais_dev_team only** |
 
-### Pipeline Templates (`core/templates/pipeline/`)
+### Pipeline Templates (`templates/pipeline/`)
 
 | Template | Purpose | Used By |
 |----------|---------|---------|
 | `pipeline_context_template.json` | State persistence schema | mais_dev_team |
 | `mais_dev_team_reference.md` | States, errors, DoD, loop format | mais_dev_team |
 
-### Shared Configs (`core/templates/shared/`)
+### Shared Configs (`templates/shared/`)
 
 | Template | Purpose | Used By |
 |----------|---------|---------|

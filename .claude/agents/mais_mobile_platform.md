@@ -127,7 +127,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   C. Release Gates: Platform-specific blockers and mitigations
 
 # Decision Gates
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
   A. P0 flow unusable on target device class -> CRITICAL, block_release=true

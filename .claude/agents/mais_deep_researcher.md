@@ -132,7 +132,7 @@ Available: typescript, python, java, javascript, nodejs, express, fastapi, djang
   D. Document codebase-specific insights
 
 # Decision Gates
-**Error Codes Reference**: `.claude/core/templates/errors/errors.md`
+**Error Codes Reference**: `.claude/templates/errors/errors.md`
 
 Decision logic follows standard framework patterns:
   A. Sources < minimum required -> AT_RISK, continue research
