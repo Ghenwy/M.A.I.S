@@ -52,6 +52,7 @@ const { loadConfig, getControlConfig } = require('./notification-config');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const LOG_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'logs', 'bot-daemon.log');
+const AUDIT_LOG = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'bot-audit.jsonl');
 
 /** Heartbeat thresholds in seconds */
 const HB_LIVE_THRESHOLD = 15;
@@ -278,11 +279,21 @@ function registerLogCommand(bot, ctrlCfg) {
       appendAuditLog({ event: 'CMD_LOG', userId });
       let content = '';
       try {
-        content = fs.readFileSync(LOG_FILE, 'utf8');
-        const lines = content.split('\n');
-        content = lines.slice(-50).join('\n'); // last 50 lines
+        if (fs.existsSync(LOG_FILE)) {
+          content = fs.readFileSync(LOG_FILE, 'utf8');
+          const lines = content.split('\n');
+          content = lines.slice(-50).join('\n');
+        } else if (fs.existsSync(AUDIT_LOG)) {
+          // Fallback: show audit log (human-readable summary)
+          const raw = fs.readFileSync(AUDIT_LOG, 'utf8').trim();
+          const entries = raw.split('\n').slice(-20);
+          content = 'Audit log (ultimas ' + entries.length + ' entradas):\n' +
+            entries.map(l => { try { const e = JSON.parse(l); return e.ts + ' ' + e.event + (e.userId ? ' u:' + e.userId : ''); } catch(_) { return l; } }).join('\n');
+        } else {
+          content = 'Log no disponible. No hay bot-daemon.log ni audit log.';
+        }
       } catch (_e) {
-        content = 'Log no disponible.';
+        content = 'Error leyendo logs.';
       }
       if (content.length > MAX_REPLY_LEN) {
         await bot.api.sendDocument(ctx.chat.id, new InputFile(Buffer.from(content, 'utf8'), 'log.txt'), {
@@ -423,6 +434,15 @@ async function main() {
   registerStopCommand(bot, ctrlCfg);
   registerLogCommand(bot, ctrlCfg);
   registerHitlHandlers(bot, ctrlCfg);
+
+  // Default handler for free text (must be registered AFTER command handlers)
+  bot.on('message:text', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      appendAuditLog({ event: 'FREE_TEXT', userId, text: String(ctx.message.text || '').substring(0, 100) });
+      await ctx.reply('Usa /help para ver los comandos disponibles.');
+    } catch (_e) {}
+  });
 
   // Setup commands in Telegram menu + self-test
   await registerCommands(bot);
