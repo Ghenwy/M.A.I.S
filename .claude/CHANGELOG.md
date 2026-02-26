@@ -1,12 +1,42 @@
 +----------------------------------------------------------------------------------------------------------------------
-|                                                                                                                      
-|                                              CHANGELOG - MAIS+ FRAMEWORK                                               
-|                                                                                                                      
-|  Generated: 2026-02-26 16:21 UTC                                                                    Total Commits: 62  
-|                                                                                                                      
+|
+|                                              CHANGELOG - MAIS+ FRAMEWORK
+|
+|  Updated: 2026-02-26 18:30 UTC                                                                      Total Commits: 63
+|
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 62 commits | 26 features | 7 fixes | Last: 26 feb 2026
+## [Unreleased] - Telegram Bidirectional Control (Issue #12)
+
+### Added
+- bot-security.js: Authentication middleware (from.id whitelist), confirmation tokens
+  (crypto.randomBytes, 60s TTL, anti-replay), audit logger (JSONL), command cooldowns,
+  rate limiter factory (@grammyjs/ratelimiter)
+- bot-ipc.js: File-based IPC - state-sync.json reader/writer (atomic SC-010),
+  bot-commands.jsonl queue, PID file, HITL pending approval read/write
+- bot-daemon.js: Grammy bot with long polling, /status /stop /log /help commands,
+  HITL InlineKeyboard gateway, heartbeat reader (LIVE/STALE/OFFLINE), graceful
+  shutdown, setMyCommands, global bot.catch()
+- bot-templates.js: Pure message formatters for status, HITL, stop confirmation,
+  notifications with InlineKeyboard
+
+### Modified
+- notification-config.js: Added getControlConfig() for bidirectional control settings
+- notification-hook.js: Added startHeartbeat/stopHeartbeat for CLI liveness tracking
+- settings.local.json: Added telegram.bidirectional_control section
+- settings.template.json: Added telegram.bidirectional_control placeholder
+
+### Security
+- SC-001 to SC-011: All 11 security items implemented and verified
+- CVE-2025-52572 mitigation: no spawn() usage in new files
+- Rate limiting: 3 req/2s per user via @grammyjs/ratelimiter
+- Confirmation tokens: single-use, 60s TTL, anti-replay
+
+### Tests
+- 34 unit/integration tests, 0 failures
+- bot-security.test.js (14 tests), bot-ipc.test.js (12 tests), test-telegram-e2e.js (8 tests)
+
+[R] 63 commits | 27 features | 7 fixes | Last: 26 feb 2026
 
 +======================================================================================================================
 |
