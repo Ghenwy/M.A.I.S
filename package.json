@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@grammyjs/auto-retry": "2.0.2",
+    "@grammyjs/ratelimiter": "^1.2.1",
     "@toon-format/toon": "^2.1.0",
     "glob": "^13.0.6",
     "grammy": "1.39.2",

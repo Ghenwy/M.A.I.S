@@ -94,4 +94,40 @@ function isConfigured() {
   return !isPlaceholder(config.bot_token) && !isPlaceholder(config.chat_id);
 }
 
-module.exports = { loadConfig, isConfigured, maskToken, DEFAULT_CONFIG };
+const DEFAULT_CONTROL_CONFIG = {
+  control_enabled: false,
+  authorized_users: [],
+  confirmation_token_ttl_seconds: 60,
+  rate_limit_requests: 3,
+  rate_limit_window_seconds: 2,
+  command_cooldown_seconds: 30,
+  heartbeat_interval_seconds: 10,
+  ipc_dir: '.claude/Framework/temp/bot-ipc/'
+};
+
+/**
+ * Load bidirectional control configuration from settings.local.json.
+ * Returns defaults if not configured.
+ *
+ * @returns {Object} Control config with authorized_users, TTL, rate limits, etc.
+ */
+function getControlConfig() {
+  const settings = readJson(SETTINGS_LOCAL_PATH, null) ||
+                   readJson(SETTINGS_TEMPLATE_PATH, {});
+
+  const tg = settings.telegram || {};
+  const ctrl = tg.bidirectional_control || {};
+
+  return {
+    control_enabled: typeof ctrl.control_enabled === 'boolean' ? ctrl.control_enabled : DEFAULT_CONTROL_CONFIG.control_enabled,
+    authorized_users: Array.isArray(ctrl.authorized_users) ? ctrl.authorized_users : DEFAULT_CONTROL_CONFIG.authorized_users,
+    confirmation_token_ttl_seconds: typeof ctrl.confirmation_token_ttl_seconds === 'number' ? ctrl.confirmation_token_ttl_seconds : DEFAULT_CONTROL_CONFIG.confirmation_token_ttl_seconds,
+    rate_limit_requests: typeof ctrl.rate_limit_requests === 'number' ? ctrl.rate_limit_requests : DEFAULT_CONTROL_CONFIG.rate_limit_requests,
+    rate_limit_window_seconds: typeof ctrl.rate_limit_window_seconds === 'number' ? ctrl.rate_limit_window_seconds : DEFAULT_CONTROL_CONFIG.rate_limit_window_seconds,
+    command_cooldown_seconds: typeof ctrl.command_cooldown_seconds === 'number' ? ctrl.command_cooldown_seconds : DEFAULT_CONTROL_CONFIG.command_cooldown_seconds,
+    heartbeat_interval_seconds: typeof ctrl.heartbeat_interval_seconds === 'number' ? ctrl.heartbeat_interval_seconds : DEFAULT_CONTROL_CONFIG.heartbeat_interval_seconds,
+    ipc_dir: typeof ctrl.ipc_dir === 'string' ? ctrl.ipc_dir : DEFAULT_CONTROL_CONFIG.ipc_dir
+  };
+}
+
+module.exports = { loadConfig, isConfigured, maskToken, DEFAULT_CONFIG, getControlConfig, DEFAULT_CONTROL_CONFIG };

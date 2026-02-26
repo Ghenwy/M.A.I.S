@@ -17,8 +17,11 @@
  *   task-completed   -> task.completed      (TaskCompleted hook)
  *   idle             -> input.required      (Notification hook, matcher: idle_prompt)
  *
+ * Heartbeat: writes PID + updates heartbeat in state-sync.json on session-start.
+ * Cleanup: removes PID on session-end.
+ *
  * @module notification-hook
- * @version 1.1.0
+ * @version 1.2.0
  */
 'use strict';
 
@@ -102,6 +105,53 @@ function truncate(str, maxLen) {
   return str.substring(0, maxLen - 3) + '...';
 }
 
+/** Heartbeat interval handle (stored for cleanup) */
+let _heartbeatInterval = null;
+
+/**
+ * Start writing heartbeat to state-sync.json every N seconds.
+ * Called on session-start.
+ *
+ * @param {number} intervalSecs - Heartbeat interval in seconds
+ */
+function startHeartbeat(intervalSecs) {
+  try {
+    const { writeState, readState, writePid } = require('./bot-ipc');
+    const { getControlConfig } = require('./notification-config');
+    const cfg = getControlConfig();
+    if (!cfg.control_enabled) return;
+
+    writePid(process.pid);
+    const tick = () => {
+      try {
+        const state = readState();
+        writeState(Object.assign({}, state, { last_heartbeat: new Date().toISOString() }));
+      } catch (_e) {}
+    };
+    tick(); // immediate first write
+    _heartbeatInterval = setInterval(tick, (intervalSecs || 10) * 1000);
+  } catch (_e) {
+    // Silent: heartbeat must not crash hook
+  }
+}
+
+/**
+ * Stop heartbeat and cleanup IPC PID file.
+ * Called on session-end.
+ */
+function stopHeartbeat() {
+  if (_heartbeatInterval) {
+    clearInterval(_heartbeatInterval);
+    _heartbeatInterval = null;
+  }
+  try {
+    const { cleanupIpc } = require('./bot-ipc');
+    const { getControlConfig } = require('./notification-config');
+    const cfg = getControlConfig();
+    if (cfg.control_enabled) cleanupIpc();
+  } catch (_e) {}
+}
+
 (async () => {
   try {
     const hookData = await readStdinJson();
@@ -117,6 +167,14 @@ function truncate(str, maxLen) {
           payload.env = hookData.source || payload.env;
           payload.model = hookData.model || '';
         }
+        // P3.3: Start heartbeat on session start
+        try {
+          const { getControlConfig } = require('./notification-config');
+          const ctrlCfg = getControlConfig();
+          if (ctrlCfg.control_enabled) {
+            startHeartbeat(ctrlCfg.heartbeat_interval_seconds);
+          }
+        } catch (_e) {}
         break;
       case 'session-end':
         payload.session = (hookData && hookData.session_id) || '';
@@ -124,6 +182,8 @@ function truncate(str, maxLen) {
         if (hookData) {
           payload.reason = hookData.reason || '';
         }
+        // P3.3: Stop heartbeat and cleanup PID on session end
+        stopHeartbeat();
         break;
       case 'subagent-start': {
         const aType = (hookData && hookData.agent_type) || '';

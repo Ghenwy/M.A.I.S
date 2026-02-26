@@ -65,6 +65,18 @@
     "digest_interval_ms": 300000,
     "allowed_chat_ids": []
   },
+  "telegram": {
+    "bidirectional_control": {
+      "control_enabled": false,
+      "authorized_users": [],
+      "confirmation_token_ttl_seconds": 60,
+      "rate_limit_requests": 3,
+      "rate_limit_window_seconds": 2,
+      "command_cooldown_seconds": 30,
+      "heartbeat_interval_seconds": 10,
+      "ipc_dir": ".claude/Framework/temp/bot-ipc/"
+    }
+  },
   "model": "glm-4.7",
   "hooks": {
     "SessionStart": [

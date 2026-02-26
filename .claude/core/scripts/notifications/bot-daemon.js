@@ -1,0 +1,429 @@
+/**
+ * MAIS+ Bot Daemon - Telegram bot for bidirectional CLI control
+ *
+ * Implements grammy-based long-poll bot with:
+ * - Authentication middleware (bot-security.js)
+ * - Rate limiting (@grammyjs/ratelimiter)
+ * - Commands: /status /help /stop /log
+ * - HITL approval gateway via IPC
+ * - Heartbeat reader (LIVE/STALE/OFFLINE)
+ * - Graceful shutdown on SIGTERM/SIGINT
+ * - setMyCommands registration on startup
+ * - Global bot.catch() with 3-error-type handling
+ *
+ * Security: SC-001 to SC-011 compliant.
+ * Run as: node bot-daemon.js
+ *
+ * @module bot-daemon
+ * @version 1.0.0
+ */
+'use strict';
+
+const path = require('path');
+const fs = require('fs');
+const { Bot, GrammyError, HttpError, InputFile } = require('grammy');
+const {
+  createAuthMiddleware,
+  generateConfirmToken,
+  validateConfirmToken,
+  cleanExpiredTokens,
+  appendAuditLog,
+  createRateLimiter,
+  checkCooldown
+} = require('./bot-security');
+const {
+  readState,
+  appendBotCommand,
+  drainBotCommands,
+  watchState,
+  cleanupIpc,
+  writePendingApproval,
+  readPendingApproval,
+  clearPendingApproval
+} = require('./bot-ipc');
+const {
+  buildStatusMessage,
+  buildHitlRequestMessage,
+  buildConfirmStopMessage,
+  buildErrorMessage
+} = require('./bot-templates');
+const { loadConfig, getControlConfig } = require('./notification-config');
+
+const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
+const LOG_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'logs', 'bot-daemon.log');
+
+/** Heartbeat thresholds in seconds */
+const HB_LIVE_THRESHOLD = 15;
+const HB_STALE_THRESHOLD = 60;
+
+/** SIGTERM/SIGINT handler reference (set in main) */
+let _bot = null;
+let _watcher = null;
+let _tokenCleanupInterval = null;
+
+/**
+ * Read heartbeat from state and classify liveness.
+ *
+ * @param {Object} state - State object with last_heartbeat field
+ * @returns {{liveness: string, elapsedSecs: number}}
+ */
+function readHeartbeatStatus(state) {
+  if (!state || !state.last_heartbeat) {
+    return { liveness: 'OFFLINE', elapsedSecs: -1 };
+  }
+  const elapsedMs = Date.now() - new Date(state.last_heartbeat).getTime();
+  const elapsedSecs = Math.floor(elapsedMs / 1000);
+  let liveness = 'OFFLINE';
+  if (elapsedSecs < HB_LIVE_THRESHOLD) liveness = 'LIVE';
+  else if (elapsedSecs < HB_STALE_THRESHOLD) liveness = 'STALE';
+  return { liveness, elapsedSecs };
+}
+
+/**
+ * Create and configure the grammy Bot instance.
+ * Applies rate limiter first, then auth middleware.
+ *
+ * @param {Object} cfg - loadConfig() result
+ * @param {Object} ctrlCfg - getControlConfig() result
+ * @returns {Bot}
+ */
+function createBot(cfg, ctrlCfg) {
+  const bot = new Bot(cfg.bot_token);
+
+  // Rate limiter FIRST (SC-005)
+  const rateLimiter = createRateLimiter(ctrlCfg.rate_limit_requests, ctrlCfg.rate_limit_window_seconds * 1000);
+  bot.use(rateLimiter);
+
+  // Auth middleware second (SC-001)
+  const authMiddleware = createAuthMiddleware(ctrlCfg.authorized_users);
+  bot.use(authMiddleware);
+
+  return bot;
+}
+
+/**
+ * Register bot commands in Telegram UI menu.
+ * Failure does NOT abort startup.
+ *
+ * @param {Bot} bot
+ */
+async function registerCommands(bot) {
+  try {
+    await bot.api.setMyCommands([
+      { command: 'status', description: 'Ver estado del proceso' },
+      { command: 'help', description: 'Lista de comandos' },
+      { command: 'stop', description: 'Parar el proceso' },
+      { command: 'log', description: 'Ver ultimas lineas del log' }
+    ]);
+  } catch (e) {
+    // warning only - do not abort startup (P3.2 requirement)
+    appendAuditLog({ event: 'SETMYCOMMANDS_FAIL', error: String(e.message || e) });
+  }
+}
+
+/**
+ * Send startup self-test message to first authorized user.
+ *
+ * @param {Bot} bot
+ * @param {number[]} authorizedUsers
+ */
+async function selfTest(bot, authorizedUsers) {
+  if (!authorizedUsers || authorizedUsers.length === 0) return;
+  try {
+    await bot.api.sendMessage(authorizedUsers[0], 'MAIS+ Bot iniciado - self-test OK');
+  } catch (e) {
+    appendAuditLog({ event: 'SELFTEST_FAIL', error: String(e.message || e) });
+  }
+}
+
+/**
+ * Register /status command handler.
+ * Checks cooldown, reads IPC state, replies with formatted status.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerStatusCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+
+  bot.command('status', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'status', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      appendAuditLog({ event: 'CMD_STATUS', userId });
+      const state = readState();
+      const { liveness, elapsedSecs } = readHeartbeatStatus(state);
+      const msg = buildStatusMessage(state, liveness, elapsedSecs);
+      await ctx.reply(msg);
+    } catch (e) {
+      await ctx.reply(buildErrorMessage('/status'));
+    }
+  });
+}
+
+/**
+ * Register /help command handler.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerHelpCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+
+  bot.command('help', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'help', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      const helpText = [
+        'MAIS+ Telegram Control - Comandos:',
+        '/status - Ver estado del proceso CLI',
+        '/stop - Parar el proceso (requiere confirmacion)',
+        '/log - Ver ultimas lineas del log',
+        '/help - Esta ayuda'
+      ].join('\n');
+      await ctx.reply(helpText);
+    } catch (e) {
+      await ctx.reply(buildErrorMessage('/help'));
+    }
+  });
+}
+
+/**
+ * Register /stop command handler (2-step confirmation with InlineKeyboard).
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerStopCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+  const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
+
+  bot.command('stop', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'stop', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      appendAuditLog({ event: 'CMD_STOP_INIT', userId });
+      const token = generateConfirmToken('stop', { userId });
+      const { text, reply_markup } = buildConfirmStopMessage(token);
+      await ctx.reply(text, { reply_markup });
+    } catch (e) {
+      await ctx.reply(buildErrorMessage('/stop'));
+    }
+  });
+
+  // Callback: confirm stop
+  bot.callbackQuery(/^stop_confirm:(.+)$/, async (ctx) => {
+    try {
+      await ctx.answerCallbackQuery(); // SC-009: mandatory
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008: clear buttons
+      const token = ctx.match[1];
+      const userId = ctx.from.id;
+      const result = validateConfirmToken(token, ttlMs);
+      if (!result) {
+        await ctx.reply('Token expirado o invalido. Usa /stop de nuevo.');
+        return;
+      }
+      appendAuditLog({ event: 'CMD_STOP_CONFIRMED', userId, action: 'stop' });
+      await ctx.reply('Deteniendo proceso CLI...');
+      appendBotCommand({ action: 'stop', userId, ts: new Date().toISOString() });
+      gracefulShutdown();
+    } catch (e) {
+      appendAuditLog({ event: 'CMD_STOP_CONFIRM_ERROR', error: String(e.message || e) });
+    }
+  });
+
+  // Callback: cancel stop
+  bot.callbackQuery(/^stop_cancel:(.+)$/, async (ctx) => {
+    try {
+      await ctx.answerCallbackQuery({ text: 'Parada cancelada.' }); // SC-009
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
+    } catch (e) {
+      appendAuditLog({ event: 'CMD_STOP_CANCEL_ERROR', error: String(e.message || e) });
+    }
+  });
+}
+
+/**
+ * Register /log command handler. Uses sendDocument for large logs.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerLogCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+  const MAX_REPLY_LEN = 4096;
+
+  bot.command('log', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'log', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      appendAuditLog({ event: 'CMD_LOG', userId });
+      let content = '';
+      try {
+        content = fs.readFileSync(LOG_FILE, 'utf8');
+        const lines = content.split('\n');
+        content = lines.slice(-50).join('\n'); // last 50 lines
+      } catch (_e) {
+        content = 'Log no disponible.';
+      }
+      if (content.length > MAX_REPLY_LEN) {
+        await bot.api.sendDocument(ctx.chat.id, new InputFile(Buffer.from(content, 'utf8'), 'log.txt'), {
+          caption: 'Log (archivo adjunto)'
+        });
+      } else {
+        await ctx.reply(content || 'Log vacio.');
+      }
+    } catch (e) {
+      await ctx.reply(buildErrorMessage('/log'));
+    }
+  });
+}
+
+/**
+ * Register HITL approval/rejection callback handlers.
+ * Watches state file for pending approvals and sends inline buttons.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerHitlHandlers(bot, ctrlCfg) {
+  const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
+  const authorizedUsers = ctrlCfg.authorized_users;
+
+  // Watch state for pending approvals
+  _watcher = watchState(() => {
+    const approval = readPendingApproval();
+    if (!approval || !authorizedUsers.length) return;
+    const token = approval.token || generateConfirmToken('hitl', { action: approval.action });
+    const { text, reply_markup } = buildHitlRequestMessage(
+      approval.action || 'unknown',
+      approval.description || '',
+      token,
+      token
+    );
+    bot.api.sendMessage(authorizedUsers[0], text, { reply_markup }).catch(() => {});
+  });
+
+  bot.callbackQuery(/^approve:(.+)$/, async (ctx) => {
+    try {
+      await ctx.answerCallbackQuery(); // SC-009
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
+      const token = ctx.match[1];
+      const userId = ctx.from.id;
+      const result = validateConfirmToken(token, ttlMs);
+      if (!result) {
+        await ctx.reply('Token expirado. La solicitud fue rechazada automaticamente.');
+        return;
+      }
+      appendAuditLog({ event: 'HITL_APPROVED', userId, action: result.action });
+      appendBotCommand({ action: 'approved', token, userId, ts: new Date().toISOString() });
+      clearPendingApproval();
+      await ctx.reply('Aprobado.');
+    } catch (e) {
+      appendAuditLog({ event: 'HITL_APPROVE_ERROR', error: String(e.message || e) });
+    }
+  });
+
+  bot.callbackQuery(/^reject:(.+)$/, async (ctx) => {
+    try {
+      await ctx.answerCallbackQuery(); // SC-009
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
+      const token = ctx.match[1];
+      const userId = ctx.from.id;
+      appendAuditLog({ event: 'HITL_REJECTED', userId });
+      appendBotCommand({ action: 'rejected', token, userId, ts: new Date().toISOString() });
+      clearPendingApproval();
+      await ctx.reply('Rechazado.');
+    } catch (e) {
+      appendAuditLog({ event: 'HITL_REJECT_ERROR', error: String(e.message || e) });
+    }
+  });
+}
+
+/**
+ * Graceful shutdown: stop bot, cleanup IPC, exit.
+ */
+function gracefulShutdown() {
+  if (_watcher) {
+    try { _watcher.close(); } catch (_e) {}
+    _watcher = null;
+  }
+  if (_tokenCleanupInterval) {
+    clearInterval(_tokenCleanupInterval);
+    _tokenCleanupInterval = null;
+  }
+  cleanupIpc();
+  if (_bot) {
+    try { _bot.stop(); } catch (_e) {}
+    _bot = null;
+  }
+  process.exit(0);
+}
+
+/**
+ * Main entry point. Loads config, creates bot, registers all handlers, starts long-poll.
+ */
+async function main() {
+  const cfg = loadConfig();
+  const ctrlCfg = getControlConfig();
+
+  if (!cfg.bot_token || !ctrlCfg.control_enabled) {
+    process.exit(0);
+  }
+
+  const bot = createBot(cfg, ctrlCfg);
+  _bot = bot;
+
+  // Global error handler (Gem6) - SC-011: no secrets in error messages
+  bot.catch((err) => {
+    const ctx = err.ctx;
+    if (err.error instanceof GrammyError) {
+      appendAuditLog({ event: 'GRAMMY_ERROR', description: err.error.description });
+      if (ctx) ctx.reply('Error al procesar el comando.').catch(() => {});
+    } else if (err.error instanceof HttpError) {
+      appendAuditLog({ event: 'HTTP_ERROR', message: String(err.error.message || err.error) });
+      throw err.error; // propagate for potential retry
+    } else {
+      appendAuditLog({ event: 'GENERIC_ERROR', error: String(err.error && err.error.message || err.error) });
+    }
+  });
+
+  // Register commands
+  registerStatusCommand(bot, ctrlCfg);
+  registerHelpCommand(bot, ctrlCfg);
+  registerStopCommand(bot, ctrlCfg);
+  registerLogCommand(bot, ctrlCfg);
+  registerHitlHandlers(bot, ctrlCfg);
+
+  // Setup commands in Telegram menu + self-test
+  await registerCommands(bot);
+  await selfTest(bot, ctrlCfg.authorized_users);
+
+  // Schedule token cleanup every 5 minutes
+  const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
+  _tokenCleanupInterval = setInterval(() => cleanExpiredTokens(ttlMs), 5 * 60 * 1000);
+
+  // Graceful shutdown signals
+  process.on('SIGTERM', gracefulShutdown);
+  process.on('SIGINT', gracefulShutdown);
+
+  // Start long polling (blocking)
+  await bot.start();
+}
+
+main().catch((err) => {
+  appendAuditLog({ event: 'STARTUP_ERROR', error: String(err && err.message || err) });
+  process.exit(1);
+});
