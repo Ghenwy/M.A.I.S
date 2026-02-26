@@ -1,0 +1,278 @@
+---
+bibliography_id: BIB-BIDIRECTIONAL-CLI-2026
+research_id: DR-BIDIRECTIONAL-CLI-2026
+generated: "2026-02-26"
+total: 23
+
+sources:
+
+  - id: S-001
+    tier: 1
+    type: official_documentation
+    title: "Run Claude Code programmatically - Headless Mode"
+    url: "https://code.claude.com/docs/en/headless"
+    publisher: "Anthropic"
+    date_accessed: "2026-02-26"
+    credibility: 10
+    relevance: HIGH
+    key_insight: "Flags -p, --resume, --continue, --output-format stream-json documentados oficialmente"
+
+  - id: S-002
+    tier: 1
+    type: official_documentation
+    title: "Agent SDK overview - Claude API Docs"
+    url: "https://platform.claude.com/docs/en/agent-sdk/overview"
+    publisher: "Anthropic"
+    date_accessed: "2026-02-26"
+    credibility: 10
+    relevance: HIGH
+    key_insight: "SDK oficial con ClaudeSDKClient bidireccional, session persistence nativa"
+
+  - id: S-003
+    tier: 1
+    type: official_documentation
+    title: "Orchestrate teams of Claude Code sessions"
+    url: "https://code.claude.com/docs/en/agent-teams"
+    publisher: "Anthropic"
+    date_accessed: "2026-02-26"
+    credibility: 10
+    relevance: MEDIUM
+    key_insight: "CLAUDE_CODE_TASK_LIST_ID para coordinar multiples sesiones"
+
+  - id: S-004
+    tier: 1
+    type: bug_report
+    title: "BUG: Resuming sessions doesn't work in non-interactive mode (Claude Code SDK)"
+    url: "https://github.com/anthropics/claude-code/issues/3976"
+    publisher: "Anthropic/GitHub"
+    date_accessed: "2026-02-26"
+    credibility: 9
+    relevance: HIGH
+    key_insight: "LIMITACION CRITICA: --resume no funciona en modo non-interactive"
+
+  - id: S-005
+    tier: 1
+    type: bug_report
+    title: "BUG: Claude CLI Hangs Without TTY Despite Using -p Flag"
+    url: "https://github.com/anthropics/claude-code/issues/9026"
+    publisher: "Anthropic/GitHub"
+    date_accessed: "2026-02-26"
+    credibility: 9
+    relevance: HIGH
+    key_insight: "Claude Code requiere TTY; sin ella puede colgar aunque use -p"
+
+  - id: S-006
+    tier: 1
+    type: bug_report
+    title: "BUG: Claude Code can't be spawned from node.js, but can be from python"
+    url: "https://github.com/anthropics/claude-code/issues/771"
+    publisher: "Anthropic/GitHub"
+    date_accessed: "2026-02-26"
+    credibility: 9
+    relevance: HIGH
+    key_insight: "child_process.spawn sin node-pty NO funciona para Claude Code en Node.js"
+
+  - id: S-007
+    tier: 1
+    type: security_research
+    title: "CVE-2025-59536 - RCE and API Token Exfiltration via Claude Code Project Files"
+    url: "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/"
+    publisher: "Check Point Research"
+    date_accessed: "2026-02-26"
+    date_published: "2026-02"
+    credibility: 9
+    relevance: MEDIUM
+    key_insight: "Input externo debe validarse estrictamente antes de pasar a Claude Code"
+
+  - id: S-008
+    tier: 1
+    type: official_package
+    title: "claude-agent-sdk - PyPI"
+    url: "https://pypi.org/project/claude-agent-sdk/"
+    publisher: "Anthropic/PyPI"
+    date_accessed: "2026-02-26"
+    credibility: 10
+    relevance: HIGH
+    key_insight: "SDK Python oficial, v0.1.34 Feb 2026, bidireccional, session forking"
+
+  - id: S-009
+    tier: 1
+    type: official_package
+    title: "@anthropic-ai/claude-agent-sdk - npm"
+    url: "https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk"
+    publisher: "Anthropic/npm"
+    date_accessed: "2026-02-26"
+    credibility: 10
+    relevance: HIGH
+    key_insight: "SDK TypeScript oficial, v0.2.37, 1.85M descargas semanales Feb 2026"
+
+  - id: S-010
+    tier: 2
+    type: github_repository
+    title: "RichardAtCT/claude-code-telegram"
+    url: "https://github.com/RichardAtCT/claude-code-telegram"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 8
+    relevance: HIGH
+    key_insight: "Implementacion de referencia: SDK-primary + CLI-fallback + SQLite sessions, sin tmux"
+    architecture_tier: "PATRON_PRIMARIO"
+
+  - id: S-011
+    tier: 2
+    type: github_repository
+    title: "NachoSEO/claudegram - Telegram bot bridges to Claude Code"
+    url: "https://github.com/NachoSEO/claudegram"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 8
+    relevance: HIGH
+    key_insight: "Grammy + Claude Agent SDK TypeScript + MCP nativo. Sin tmux. /continue /resume en Telegram."
+    architecture_tier: "PATRON_PRIMARIO"
+
+  - id: S-012
+    tier: 2
+    type: github_repository
+    title: "hanxiao/claudecode-telegram - Telegram bridge via tmux"
+    url: "https://github.com/hanxiao/claudecode-telegram"
+    publisher: "Community (Jina AI founder)"
+    date_accessed: "2026-02-26"
+    credibility: 8
+    relevance: HIGH
+    key_insight: "PATRON tmux: limitado a 1 usuario, no comandos interactivos. Referencia de lo que NO usar."
+    architecture_tier: "PATRON_tmux_LIMITADO"
+
+  - id: S-013
+    tier: 2
+    type: github_repository
+    title: "six-ddc/ccbot - Telegram + tmux bridge"
+    url: "https://github.com/six-ddc/ccbot"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 7
+    relevance: MEDIUM
+    key_insight: "1 topic Telegram = 1 tmux window = 1 session. Puro tmux, no alternativa."
+
+  - id: S-014
+    tier: 2
+    type: github_repository
+    title: "gergomiklos/heyagent - Bidirectional Telegram bridge"
+    url: "https://github.com/gergomiklos/heyagent"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 8
+    relevance: HIGH
+    key_insight: "Polling-only, sin servidor, sin tmux. Acepta input Telegram Y local simultaneamente."
+    architecture_tier: "PATRON_POLLING_LIVIANO"
+
+  - id: S-015
+    tier: 2
+    type: github_repository
+    title: "JessyTsui/Claude-Code-Remote - Control via email/discord/telegram"
+    url: "https://github.com/JessyTsui/Claude-Code-Remote"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 7
+    relevance: MEDIUM
+    key_insight: "IPC file queue + notificacion cuando Claude completa. No real-time bidireccional puro."
+
+  - id: S-016
+    tier: 2
+    type: github_repository
+    title: "so2liu/pty-mcp - MCP server para PTY/TTY/TUI control"
+    url: "https://github.com/so2liu/pty-mcp"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 7
+    relevance: HIGH
+    key_insight: "Demuestra viabilidad de node-pty para wrappear Claude Code, vim y TUI apps"
+    architecture_tier: "PATRON_PTY_WRAPPER"
+
+  - id: S-017
+    tier: 2
+    type: github_repository
+    title: "openclaw/openclaw - Personal AI Assistant (ex-Clawdbot/Moltbot)"
+    url: "https://github.com/openclaw/openclaw"
+    publisher: "Peter Steinberger + Community"
+    date_accessed: "2026-02-26"
+    date_published: "2025-11"
+    credibility: 8
+    relevance: MEDIUM
+    key_insight: "Agente autonomo via API directa, NO wrapper de Claude Code CLI. Canales multiples."
+
+  - id: S-018
+    tier: 2
+    type: wiki_documentation
+    title: "hanxiao/claudecode-telegram - DeepWiki architecture analysis"
+    url: "https://deepwiki.com/hanxiao/claudecode-telegram"
+    publisher: "DeepWiki (auto-generated from code)"
+    date_accessed: "2026-02-26"
+    credibility: 7
+    relevance: HIGH
+    key_insight: "Confirma IPC file-based via ~/.claude/ como mecanismo de coordinacion entre procesos"
+
+  - id: S-019
+    tier: 2
+    type: github_repository
+    title: "mtzanidakis/praktor - Multi-agent Claude Code + Telegram + Docker"
+    url: "https://github.com/mtzanidakis/praktor"
+    publisher: "Community"
+    date_accessed: "2026-02-26"
+    credibility: 7
+    relevance: MEDIUM
+    key_insight: "Patron avanzado: multi-agent + Docker isolation + Telegram I/O sin tmux"
+
+  - id: S-020
+    tier: 3
+    type: community_discussion
+    title: "Show HN: CCBot - Control Claude Code from Telegram via tmux"
+    url: "https://news.ycombinator.com/item?id=46923706"
+    publisher: "Hacker News"
+    date_accessed: "2026-02-26"
+    credibility: 6
+    relevance: MEDIUM
+    key_insight: "Validacion comunitaria de ccbot + discusion limitaciones tmux approach"
+
+  - id: S-021
+    tier: 3
+    type: community_discussion
+    title: "Show HN: HeyAgent - continue your Codex/Claude sessions from Telegram"
+    url: "https://news.ycombinator.com/item?id=47167602"
+    publisher: "Hacker News"
+    date_accessed: "2026-02-26"
+    credibility: 6
+    relevance: HIGH
+    key_insight: "Validacion comunitaria de heyagent sin tmux. Muestra que la comunidad busca soluciones sin tmux."
+
+  - id: S-022
+    tier: 3
+    type: blog_post
+    title: "I Built a Telegram Bot That Lets Me Code From Anywhere Using Claude AI"
+    url: "https://rodrwan.medium.com/i-built-a-telegram-bot-that-lets-me-code-from-anywhere-using-claude-ai-and-it-remembers-8c51da1c2e1d"
+    publisher: "Medium (Rodrigo Fuenzalida)"
+    date_published: "2026-02"
+    date_accessed: "2026-02-26"
+    credibility: 5
+    relevance: MEDIUM
+    key_insight: "Caso de uso real Feb 2026. Bot Telegram + Claude AI con memoria persistente funcional."
+
+  - id: S-023
+    tier: 1
+    type: official_documentation
+    title: "Agent SDK reference - Python - Claude API Docs"
+    url: "https://platform.claude.com/docs/en/agent-sdk/python"
+    publisher: "Anthropic"
+    date_accessed: "2026-02-26"
+    credibility: 10
+    relevance: HIGH
+    key_insight: "ClaudeSDKClient API reference. query() con session_id, custom tools, hooks, streaming."
+
+coverage:
+  q1_claw_code: "COVERED - 6 implementaciones encontradas y analizadas"
+  q2_mobot: "COVERED - OpenClaw analizado, confirma API directa no CLI wrapper"
+  q3_headless: "COVERED - Documentacion oficial + bugs conocidos identificados"
+  q4_stdin_injection: "COVERED - TIOCSTI status, node-pty, socat patrones documentados"
+  q5_other_agents: "COVERED - praktor, yottoCode identificados"
+  q6_internals: "COVERED - Session storage, hooks, TTY req, vulnerabilidades"
+  q7_wrapper_proxy: "COVERED - GNU Screen descartado, node-pty confirmado como viable"
+---

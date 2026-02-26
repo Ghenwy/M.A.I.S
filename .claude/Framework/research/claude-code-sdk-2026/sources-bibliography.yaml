@@ -1,0 +1,185 @@
+---
+# Sources Bibliography - Claude Code SDK Research
+# Generated: 2026-02-26
+
+sources:
+  - id: S01
+    title: "Agent SDK overview - Claude API Docs"
+    url: "https://docs.anthropic.com/en/docs/claude-code/sdk"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Documentacion oficial Anthropic - overview del SDK renombrado a Agent SDK"
+
+  - id: S02
+    title: "Agent SDK reference - TypeScript - Claude API Docs"
+    url: "https://docs.anthropic.com/en/docs/claude-code/sdk/sdk-typescript"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Referencia TypeScript oficial - interfaz Options completa"
+
+  - id: S03
+    title: "@anthropic-ai/claude-agent-sdk - npm"
+    url: "https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_package_registry
+    notes: "Paquete oficial npm - version 0.2.59 al momento de investigacion"
+
+  - id: S04
+    title: "Migrate to Claude Agent SDK - Claude API Docs"
+    url: "https://platform.claude.com/docs/en/agent-sdk/migration-guide"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Guia de migracion oficial - breaking changes detallados"
+
+  - id: S05
+    title: "Agent SDK reference - TypeScript - Claude Docs (platform)"
+    url: "https://platform.claude.com/docs/en/agent-sdk/typescript"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Referencia TypeScript en platform.claude.com - firma query()"
+
+  - id: S06
+    title: "Claude Agent SDK (TypeScript/JavaScript) Cheatsheet - AGNT.gg"
+    url: "https://agnt.gg/articles/claude-agent-sdk-cheatsheet"
+    date_accessed: "2026-02-26"
+    tier: 3
+    credibility: MED
+    type: community_article
+    notes: "Cheatsheet completa con interfaz Options documentada"
+
+  - id: S07
+    title: "GitHub - anthropics/claude-agent-sdk-typescript"
+    url: "https://github.com/anthropics/claude-agent-sdk-typescript"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_source_code
+    notes: "Repositorio oficial del SDK TypeScript"
+
+  - id: S08
+    title: "Session Management - Claude API Docs"
+    url: "https://platform.claude.com/docs/en/agent-sdk/sessions"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Documentacion oficial de gestion de sesiones"
+
+  - id: S09
+    title: "Session Management - Claude Docs"
+    url: "https://docs.claude.com/en/api/agent-sdk/sessions"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Mirror de documentacion de sesiones"
+
+  - id: S10
+    title: "TypeScript SDK V2 interface (preview) - Claude API Docs"
+    url: "https://platform.claude.com/docs/en/agent-sdk/typescript-v2-preview"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "V2 API unstable - createSession/resumeSession"
+
+  - id: S11
+    title: "[BUG] TypeScript SDK ignores resume parameter - Issue #2778"
+    url: "https://github.com/anthropics/claude-code/issues/2778"
+    date_accessed: "2026-02-26"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Issue conocido con resume en ciertos contextos"
+
+  - id: S12
+    title: "Subagents in the SDK - Claude API Docs"
+    url: "https://docs.anthropic.com/en/docs/claude-code/sdk/subagents"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Documentacion de subagentes"
+
+  - id: S13
+    title: "[BUG] AbortController not respected - Issue #2970"
+    url: "https://github.com/anthropics/claude-code/issues/2970"
+    date_accessed: "2026-02-26"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Bug conocido: AbortController no siempre se respeta durante tool calls"
+
+  - id: S14
+    title: "Agent SDK reference - TypeScript - Claude Docs (docs.claude.com)"
+    url: "https://docs.claude.com/en/api/agent-sdk/typescript"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "Referencia completa TypeScript SDK con SDKMessage types"
+
+  - id: S15
+    title: "anthropics/claude-agent-sdk-typescript | DeepWiki"
+    url: "https://deepwiki.com/anthropics/claude-agent-sdk-typescript"
+    date_accessed: "2026-02-26"
+    tier: 3
+    credibility: MED
+    type: community_wiki
+    notes: "Wiki generada desde codigo fuente - utiles para tipos internos"
+
+  - id: S16
+    title: "GitHub - anthropics/claude-agent-sdk-demos"
+    url: "https://github.com/anthropics/claude-agent-sdk-demos"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_examples
+    notes: "Demos oficiales del SDK con ejemplos de uso real"
+
+  - id: S17
+    title: "Building agents with the Claude Agent SDK - Anthropic Engineering"
+    url: "https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk"
+    date_accessed: "2026-02-26"
+    tier: 1
+    credibility: HIGH
+    type: official_blog
+    notes: "Blog de ingenieria de Anthropic sobre el SDK"
+
+  - id: S18
+    title: "Upgrade to Claude Agent SDK: A Quick Migration Guide"
+    url: "https://kane.mx/posts/2025/claude-agent-sdk-update/"
+    date_accessed: "2026-02-26"
+    tier: 3
+    credibility: MED
+    type: community_blog
+    notes: "Guia practica de migracion con ejemplos de breaking changes"
+
+  - id: S19
+    title: "Claude Agent SDK setup guide - Trigger.dev"
+    url: "https://trigger.dev/docs/guides/ai-agents/claude-code-trigger"
+    date_accessed: "2026-02-26"
+    tier: 2
+    credibility: HIGH
+    type: vendor_documentation
+    notes: "Guia de integracion con Trigger.dev - ejemplos practicos"
+
+tier_summary:
+  tier1_official: 12
+  tier2_verified: 3
+  tier3_community: 4
+  total: 19
+
+minimum_required: 7
+threshold_met: true
+research_type: technology-decision

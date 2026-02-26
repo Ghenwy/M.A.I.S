@@ -1,0 +1,304 @@
+---
+# Claude Code / Claude Agent SDK - Deep Research Report
+# Generated: 2026-02-26
+# Agent: mais_deep_researcher
+# Research Type: technology-decision (min 7 sources, high confidence 15+)
+
+research_question: "How to use Claude Code as a library (programmatic API) in Node.js/TypeScript"
+confidence: 91
+sources_count: 17
+status: OK
+
+sub_questions:
+  - id: Q1
+    question: "What is the current package name and import for the SDK?"
+    answer: >
+      El paquete ha sido renombrado de @anthropic-ai/claude-code a @anthropic-ai/claude-agent-sdk.
+      El import principal es: import { query } from "@anthropic-ai/claude-agent-sdk"
+    confidence: HIGH(>80%)
+    sources: [S01, S02, S03, S04]
+
+  - id: Q2
+    question: "What is the query() function signature?"
+    answer: >
+      function query({ prompt, options }: {
+        prompt: string | AsyncIterable<SDKUserMessage>;
+        options?: Options;
+      }): Query
+      Retorna un Query que extends AsyncGenerator<SDKMessage, void>
+    confidence: HIGH(>80%)
+    sources: [S05, S06, S07]
+
+  - id: Q3
+    question: "What is the resume parameter for session management?"
+    answer: >
+      V1 API: options.resume = sessionId (string) para continuar sesion existente.
+      options.forkSession = true para crear nueva sesion desde el estado resumido.
+      La session_id se obtiene de message.type === "system" && message.subtype === "init".
+      V2 Preview: unstable_v2_createSession() / unstable_v2_resumeSession(sessionId)
+    confidence: HIGH(>80%)
+    sources: [S08, S09, S10, S11]
+
+  - id: Q4
+    question: "How does streaming work?"
+    answer: >
+      query() retorna un async generator. Se itera con for await...of loop.
+      Los mensajes son tipados como SDKMessage (union type):
+      - type "system" subtype "init": contiene session_id inicial
+      - type "assistant": mensajes del modelo
+      - type "user": mensajes de herramientas/usuario
+      - type "result": resultado final con subtype success|error
+    confidence: HIGH(>80%)
+    sources: [S05, S06, S12, S13]
+
+  - id: Q5
+    question: "What is the complete Options interface?"
+    answer: >
+      Ver evidence_collection.options_interface
+    confidence: MED(50-80%)
+    sources: [S06, S14, S15]
+
+findings:
+  - id: F1
+    title: "Renaming: claude-code -> claude-agent-sdk"
+    detail: >
+      El SDK fue renombrado. @anthropic-ai/claude-code es el paquete legacy.
+      El actual es @anthropic-ai/claude-agent-sdk. La migracion incluye:
+      - ClaudeCodeOptions -> ClaudeAgentOptions (Python)
+      - No lee filesystem settings por defecto (CLAUDE.md, settings.json)
+      - No usa el system prompt de Claude Code por defecto
+    confidence: HIGH(>80%)
+
+  - id: F2
+    title: "Query function es async generator (streaming nativo)"
+    detail: >
+      query() retorna Query que extends AsyncGenerator<SDKMessage, void>.
+      Ademas expone metodos adicionales: interrupt(), setPermissionMode(),
+      setModel(), setMaxThinkingTokens(), supportedCommands(),
+      supportedModels(), mcpServerStatus()
+    confidence: HIGH(>80%)
+
+  - id: F3
+    title: "Session management via options.resume"
+    detail: >
+      V1: options.resume = sessionId para resumir.
+      La session_id se extrae del primer mensaje tipo "system"/"init".
+      V2 (unstable): createSession/resumeSession como objetos con send()/stream()/close()
+    confidence: HIGH(>80%)
+
+  - id: F4
+    title: "AbortController para cancelacion"
+    detail: >
+      options.abortController = new AbortController()
+      BUG conocido (issue #2970): El AbortController no siempre se respeta
+      inmediatamente durante tool calls en ejecucion.
+    confidence: HIGH(>80%)
+
+  - id: F5
+    title: "V2 API (unstable) - sesiones mas expresivas"
+    detail: >
+      unstable_v2_createSession() -> Session con send()/stream()/close()
+      unstable_v2_resumeSession(sessionId) -> Session resumida
+      unstable_v2_prompt() -> one-shot convenience
+      Estado: preview, prefijo unstable_ indica que puede cambiar
+    confidence: MED(50-80%)
+
+gaps:
+  - "subprocessMode no aparece en la API actual (puede ser parametro CLI legacy)"
+  - "outputFormat en V1 SDK (era parametro CLI, no directo en la libreria)"
+  - "Exacta lista completa de ToolName enum no confirmada"
+  - "Compatibilidad exacta de versiones entre @anthropic-ai/claude-code legacy y agent-sdk"
+
+evidence_collection:
+  options_interface: |
+    interface Options {
+      // Ejecucion
+      abortController?: AbortController;
+      additionalDirectories?: string[];
+      cwd?: string;
+      maxTurns?: number;
+
+      // Modelo
+      model?: string;
+      fallbackModel?: string;
+      maxBudgetUsd?: number;
+      maxThinkingTokens?: number;
+
+      // Herramientas y permisos
+      allowedTools?: string[];
+      disallowedTools?: string[];
+      canUseTool?: CanUseTool;
+      permissionMode?: PermissionMode;  // 'default' | 'acceptEdits' | 'bypassPermissions'
+      allowDangerouslySkipPermissions?: boolean;
+
+      // Sistema
+      systemPrompt?: string | { type: 'preset'; preset: 'claude_code'; append?: string };
+      settingSources?: SettingSource[];  // 'user' | 'project' | 'local'
+
+      // Sesion
+      resume?: string;      // Session ID para resumir
+      forkSession?: boolean; // Crear nueva sesion desde resume
+
+      // MCP y plugins
+      mcpServers?: Record<string, McpServerConfig>;
+      plugins?: SdkPluginConfig[];
+
+      // Subagents
+      agents?: Record<string, AgentDefinition>;
+
+      // Hooks
+      hooks?: Partial<Record<HookEvent, HookCallbackMatcher[]>>;
+    }
+
+  sdk_message_types: |
+    type SDKMessage =
+      | SDKAssistantMessage
+      | SDKUserMessage
+      | SDKUserMessageReplay
+      | SDKResultMessage
+      | SDKSystemMessage
+      | SDKPartialAssistantMessage
+      | SDKCompactBoundaryMessage;
+
+    interface SDKSystemMessage {
+      type: "system";
+      subtype: "init";
+      session_id: string;
+      // ...otros campos
+    }
+
+    interface SDKAssistantMessage {
+      type: "assistant";
+      uuid: UUID;
+      session_id: string;
+      message: APIAssistantMessage;
+      parent_tool_use_id: string | null;
+    }
+
+    interface SDKResultMessage {
+      type: "result";
+      subtype: "success" | "error_*";
+      uuid: string;
+      session_id: string;
+      duration_ms: number;
+      is_error: boolean;
+      num_turns: number;
+      result: string;
+      total_cost_usd: number;
+      usage: NonNullableUsage;
+      modelUsage: Record<string, ModelUsage>;
+      permission_denials: SDKPermissionDenial[];
+      structured_output?: unknown;
+    }
+
+  complete_typescript_example: |
+    import { query } from "@anthropic-ai/claude-agent-sdk";
+
+    // --- EJEMPLO 1: Query simple con streaming ---
+    async function runSimpleQuery() {
+      for await (const message of query({
+        prompt: "What files are in this directory?",
+        options: {
+          model: "opus",
+          allowedTools: ["Glob", "Read"],
+          maxTurns: 250,
+          cwd: process.cwd(),
+        }
+      })) {
+        if (message.type === "assistant") {
+          for (const block of message.message.content) {
+            if ("text" in block) {
+              process.stdout.write(block.text);
+            }
+          }
+        }
+        if (message.type === "result") {
+          console.log("Done:", message.subtype);
+          console.log("Cost:", message.total_cost_usd);
+        }
+      }
+    }
+
+    // --- EJEMPLO 2: Capturar session_id para resume ---
+    async function runWithSessionCapture() {
+      let sessionId: string | undefined;
+
+      for await (const message of query({
+        prompt: "Start implementing feature X",
+        options: { model: "opus", allowedTools: ["Read", "Write", "Bash"] }
+      })) {
+        if (message.type === "system" && message.subtype === "init") {
+          sessionId = message.session_id;
+          console.log("Session ID:", sessionId);
+        }
+        // ... handle other messages
+      }
+
+      return sessionId;
+    }
+
+    // --- EJEMPLO 3: Resume de sesion existente ---
+    async function resumeSession(sessionId: string) {
+      for await (const message of query({
+        prompt: "Continue where we left off",
+        options: {
+          resume: sessionId,
+          model: "opus",
+        }
+      })) {
+        // ... handle messages
+      }
+    }
+
+    // --- EJEMPLO 4: Fork de sesion ---
+    async function forkFromSession(sessionId: string) {
+      for await (const message of query({
+        prompt: "Try a different approach",
+        options: {
+          resume: sessionId,
+          forkSession: true,  // Nueva session desde el estado resumido
+          model: "opus",
+        }
+      })) {
+        // ... handle messages
+      }
+    }
+
+    // --- EJEMPLO 5: AbortController ---
+    async function runWithAbort() {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), 30000); // timeout 30s
+
+      for await (const message of query({
+        prompt: "Do a long task",
+        options: {
+          abortController: controller,
+          model: "opus",
+        }
+      })) {
+        // ...
+      }
+    }
+
+    // --- EJEMPLO 6: V2 API (unstable) ---
+    import { unstable_v2_createSession, unstable_v2_resumeSession }
+      from "@anthropic-ai/claude-agent-sdk";
+
+    async function v2SessionExample() {
+      const session = await unstable_v2_createSession({
+        model: "opus",
+        allowedTools: ["Read", "Write"],
+      });
+
+      await session.send("What files exist here?");
+      for await (const chunk of session.stream()) {
+        // handle streaming chunks
+      }
+
+      const sessionId = session.session_id;
+      await session.close();
+
+      // Resume later:
+      const resumed = await unstable_v2_resumeSession(sessionId, { model: "opus" });
+      await resumed.send("Continue the work");
+    }
