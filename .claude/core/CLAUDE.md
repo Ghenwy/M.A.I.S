@@ -115,7 +115,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
 | scripts/notifications/index.js | Telegram notifications (init/notify/shutdown) |
-| scripts/notifications/notification-hook.js | Lifecycle hook bridge (5 events) |
+| scripts/notifications/notification-hook.js | Lifecycle hook bridge (6 events) |
 
 ---
 
