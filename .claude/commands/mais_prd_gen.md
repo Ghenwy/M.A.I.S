@@ -39,6 +39,39 @@ NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
 
 ---
 
+## Hard Rules (NON-NEGOTIABLE)
+
+```
+HR-PRD-001: OUTPUT FORMAT ENFORCEMENT
+  FORMAT: JSON only. NEVER YAML, NEVER Markdown-only, NEVER any other format.
+  PATH:   .claude/Framework/commands/mais_prd_gen/{project_id}.json
+  SCHEMA: Must validate against .claude/templates/specs/spec_plan.json
+  VIOLATION: ERROR PRD-OUTPUT-FORMAT-VIOLATION -> HALT, do not mark COMPLETED.
+
+HR-PRD-002: AGENT ROUTING ENFORCEMENT
+  AGENT: This command MUST be executed by the agent declared in frontmatter (mais_technical_excellence).
+  NEVER delegate primary PRD generation to: mais_ops_guardian, mais_quality_assurance, or any other agent.
+  Supporting agents may contribute inputs (brainstorming, research) but the FINAL output must be
+  generated and written by the frontmatter agent following the F0-F8 protocol defined below.
+  VIOLATION: ERROR PRD-AGENT-MISMATCH -> HALT, re-route to correct agent.
+
+HR-PRD-003: POST-WRITE VALIDATION (MANDATORY)
+  AFTER writing output file:
+    1. VERIFY file exists at expected path
+    2. VERIFY file parses as valid JSON (JSON.parse succeeds)
+    3. VERIFY file contains required top-level keys: metadata, objective, constraints, useCases, qa
+    4. VERIFY file is NOT empty and size > 500 bytes
+  IF any check fails: ERROR PRD-OUTPUT-CORRUPT -> DELETE invalid file, retry F6-F8.
+
+HR-PRD-004: NO ORPHAN OUTPUTS
+  ALL outputs MUST land in .claude/Framework/commands/mais_prd_gen/ directory.
+  NEVER write PRD output to agent report directories (.claude/Framework/agents/*/reports/).
+  NEVER write PRD output to research directories (.claude/Framework/research/).
+  Agent reports and research are INPUTS to PRD, not PRD outputs.
+```
+
+---
+
 ## Protocol
 
 ### F0: Pre-Flight
@@ -336,6 +369,16 @@ LEARNING UPDATE (GC2):
   - EXTRACT patterns for future use
   - UPDATE frameworkMemory.json
 
+POST-WRITE VALIDATION (HR-PRD-003):
+  SET output_path = ".claude/Framework/commands/mais_prd_gen/{project_id}.json"
+  ASSERT: fs.existsSync(output_path) === true   || ERROR PRD-OUTPUT-CORRUPT
+  ASSERT: JSON.parse(fs.readFileSync(output_path)) succeeds || ERROR PRD-OUTPUT-CORRUPT
+  ASSERT: parsed.metadata EXISTS                 || ERROR PRD-OUTPUT-CORRUPT
+  ASSERT: parsed.objective EXISTS                || ERROR PRD-OUTPUT-CORRUPT
+  ASSERT: parsed.useCases EXISTS                 || ERROR PRD-OUTPUT-CORRUPT
+  ASSERT: file.size > 500 bytes                  || ERROR PRD-OUTPUT-CORRUPT
+  IF ANY ASSERT FAILS: DELETE output_path, RETRY from F6.
+
 OUTPUT:
   FILE: .claude/Framework/commands/mais_prd_gen/{project_id}.json
   PRINT:
@@ -383,6 +426,9 @@ OUTPUT:
 | PRD-STACK-UNKNOWN | Cannot determine stack |
 | PRD-STACK-CONFLICT | Incompatible stacks |
 | PRD-CONSTRAINT-CONFLICT | Mutually exclusive constraints | F-014 |
+| PRD-OUTPUT-FORMAT-VIOLATION | Output is not JSON or not at contractual path | HR-PRD-001 |
+| PRD-AGENT-MISMATCH | Execution routed to wrong agent | HR-PRD-002 |
+| PRD-OUTPUT-CORRUPT | Post-write validation failed | HR-PRD-003 |
 ---
 
 Externalized: Quality Score Dimensions (see dod-base.md)
@@ -403,5 +449,4 @@ Score interpretation:
 
 ---
 
-*MAIS+ Framework - PRD Generator v3.0*
-*MAIS+ Framework - PRD Generator v3.0*
+*MAIS+ Framework - PRD Generator v3.1*
