@@ -1,0 +1,522 @@
+{
+  "schema_version": "3.0",
+  "project_id": "api-telegram-notification-bot-0023",
+  "prefix": "api",
+  "subprefix": "telegram-notification-bot",
+  "id": "0023",
+  "generated_by": "mais_ops_guardian",
+  "generated_at": "2026-02-26T00:00:00Z",
+  "issue": "#11",
+  "branch": "feature/telegram_notification",
+  "sot_sources": [
+    ".claude/Framework/research/telegram-notification-brainstorming/brainstorming-consolidado.md",
+    ".claude/Framework/agents/mais_ops_guardian/reports/qops-report.yaml",
+    ".claude/Framework/agents/mais_ops_guardian/reports/evidence.json",
+    ".claude/Framework/commands/mais_plan_creator/telegram-notification-bot-2026/implementation_plan.json"
+  ],
+  "confidence_score": 0.93,
+  "quality_score": 81,
+  "quality_dimensions": {
+    "completeness": 85,
+    "clarity": 82,
+    "implementability": 80,
+    "consistency": 78,
+    "mais_alignment": 82
+  },
+
+  "summary_card": "Telegram Notification Bot for MAIS+ Framework. Node.js MVP that delivers async notifications to the developer's Telegram when framework events occur: tasks completed/failed, agents dispatched, build results, input required, git operations. Uses grammY v1.39.2 with Long Polling (no public server), pino structured logging, and a 3-layer architecture (NotificationBus -> NotificationPipeline -> TelegramAdapter). 20 event types across 7 categories. 3 delivery priorities: IMMEDIATE (<1s), BATCHED (30s window), DIGEST (5min summary). Pattern Adapter for multiple transports. Graceful noop when unconfigured. Phase 2 extensibility seams for bidirectional CommandGateway.",
+
+  "tech_badge": "[Node.js v20.20.0] [grammY v1.39.2] [pino] [@grammyjs/auto-retry] [Long Polling] [MVP]",
+
+  "objective": {
+    "what": "Build a Telegram notification service embedded in the MAIS+ framework CLI that pushes asynchronous event notifications to the developer via Telegram bot messages.",
+    "why": "MAIS+ framework executes long-running agent pipelines. Developer has no visibility when away from terminal. Telegram notifications provide real-time awareness of task completions, failures, input requests, and build results without polling.",
+    "scope": "MVP",
+    "deliverables": [
+      ".claude/core/scripts/notifications/index.js (public API: init, notify, shutdown)",
+      ".claude/core/scripts/notifications/notification-bus.js (EventBus wrapper + COLON_TO_DOT_MAP)",
+      ".claude/core/scripts/notifications/notification-pipeline.js (ROUTE->GROUP->DEDUP->DELIVER)",
+      ".claude/core/scripts/notifications/notification-config.js (config loader from settings.local.json)",
+      ".claude/core/scripts/notifications/telegram-adapter.js (grammY long-polling transport)",
+      ".claude/core/scripts/notifications/templates.js (20 HTML message templates)",
+      ".claude/core/test/notifications/ (5 test files covering CONTRACT-001 through CONTRACT-006)",
+      "settings.template.json update (telegram + notifications config block)",
+      ".claude/hooks/post-execution.js integration (hook E14)"
+    ]
+  },
+
+  "constraints": {
+    "time_ia_max_hours": 5,
+    "time_human_max_hours": 20,
+    "timeline_estimation": "~285 minutes (4.75h) across 7 phases: SKELETON(35min), CORE(90min), QA(45min), INTEGRATION(30min), OBSERVABILITY(30min), FINALQA(30min), DOCS(25min)",
+    "qa_min": "LINT + BUILD + UNIT (critical modules)",
+    "scope_level": "MVP",
+    "no_webhook": "Long Polling only. No public HTTPS endpoint. No ngrok.",
+    "no_breaking_changes": "dashboard-events.js EVENTS object must not be modified",
+    "graceful_degradation": "All notify() calls must be noop-safe when bot unconfigured",
+    "existing_deps_untouched": "github_token, cloud_manager_local patterns in settings.template.json preserved",
+    "node_version_min": ">=18.20 (v20.20.0 confirmed on target system)"
+  },
+
+  "assumptions": [
+    {
+      "id": "ASS-001",
+      "assumption": "grammY v1.39.2, @grammyjs/auto-retry, and pino must be installed via npm before module runs",
+      "confidence": 1.0,
+      "source": "EV-003 confirmed deps not installed. SP-SKELETON-01 in implementation plan addresses this."
+    },
+    {
+      "id": "ASS-002",
+      "assumption": "The integration hook entry point is .claude/hooks/post-execution.js (not .claude/core/scripts/executor/hooks/)",
+      "confidence": 0.95,
+      "source": "EV-007: find command confirmed actual path is .claude/hooks/post-execution.js"
+    },
+    {
+      "id": "ASS-003",
+      "assumption": "User will supply bot_token and chat_id via settings.local.json before runtime",
+      "confidence": 1.0,
+      "source": "Existing secrets pattern (github_token) confirms this mechanism"
+    },
+    {
+      "id": "ASS-004",
+      "assumption": "Phase 2 (CommandGateway bidirectional) is out of scope for this PRD/MVP",
+      "confidence": 1.0,
+      "source": "User prompt explicitly states: Fase 2 preparada (seams only, no implementation)"
+    }
+  ],
+
+  "stack": {
+    "runtime": "Node.js v20.20.0 (>=18.20 LTS)",
+    "module_system": "CommonJS (matching existing framework scripts)",
+    "primary_library": "grammY v1.39.2 (Telegram Bot API client)",
+    "plugins": ["@grammyjs/auto-retry (rate limit + network retry)"],
+    "logging": "pino (structured JSON logger, NJS-LOG-001 compliance)",
+    "transport_mode": "Long Polling (no webhook, no public server)",
+    "existing_integration": [
+      "dashboard-events.js (EventBus, 24 colon-notation events)",
+      "state-sync.js (idempotency key tracking for DEDUP stage)",
+      "settings.local.json (secrets pattern for bot_token and chat_id)",
+      "post-execution.js (hook E14 integration point)"
+    ]
+  },
+
+  "cleancode": {
+    "profile": "nodejs.yaml v2025.12-NodeJS-v4",
+    "limits": {
+      "ccn_max": 15,
+      "loc_per_function": 125,
+      "loc_per_module": 650,
+      "max_depth": 5,
+      "max_functions_per_module": 20
+    },
+    "module_size_forecast": {
+      "notification-bus.js": "~120 LOC",
+      "notification-pipeline.js": "~180 LOC",
+      "notification-config.js": "~60 LOC",
+      "telegram-adapter.js": "~100 LOC",
+      "templates.js": "~150 LOC",
+      "index.js": "~80 LOC",
+      "total": "~690 LOC across 6 modules (within limits)"
+    },
+    "mandatory_rules": [
+      {
+        "rule_id": "NJS-LOG-001",
+        "description": "No console.log in production. Use pino structured logger with levels.",
+        "enforcement": "All log statements use pino instance with { session_id, event_id, pipeline_stage } context"
+      },
+      {
+        "rule_id": "NJS-ERR-001",
+        "description": "No floating promises. All async calls awaited.",
+        "enforcement": "TelegramAdapter.send() wrapped in try/catch/await in DELIVER stage"
+      },
+      {
+        "rule_id": "NJS-CONF-001",
+        "description": "Centralized config layer. No direct process.env access in modules.",
+        "enforcement": "All config accessed via notification-config.js loadConfig() function only"
+      },
+      {
+        "rule_id": "NJS-DEP-001",
+        "description": "Pin all dependencies. npm audit high == 0.",
+        "enforcement": "grammy@1.39.2 exact version. Verify after install: npm audit --audit-level=high"
+      }
+    ]
+  },
+
+  "architecture": {
+    "pattern": "Layered Adapter (3 layers decoupled)",
+    "layers": [
+      {
+        "name": "NotificationBus",
+        "file": "notification-bus.js",
+        "responsibility": "Subscribes to dashboard-events.js EventBus. Maps colon-notation events to dot-notation taxonomy via COLON_TO_DOT_MAP constant. Emits to NotificationPipeline.",
+        "key_constant": "COLON_TO_DOT_MAP with >= 10 entries"
+      },
+      {
+        "name": "NotificationPipeline",
+        "file": "notification-pipeline.js",
+        "responsibility": "4-stage processing: ROUTE (assign priority), GROUP (30s batch window), DEDUP (idempotency via state-sync.js), DELIVER (send via adapter). Logs latency_ms per delivery.",
+        "stages": ["ROUTE", "GROUP", "DEDUP", "DELIVER"]
+      },
+      {
+        "name": "TransportAdapters",
+        "files": ["telegram-adapter.js", "(ConsoleAdapter for dev)", "(FileAdapter for CI mock)"],
+        "responsibility": "Pattern Adapter. TelegramAdapter uses grammY long-polling with auto-retry. ConsoleAdapter for development. FileAdapter for CI tests without real token."
+      }
+    ],
+    "support_modules": [
+      {
+        "file": "notification-config.js",
+        "purpose": "Load and validate config from settings.local.json. Detect placeholder tokens. Return typed config object."
+      },
+      {
+        "file": "templates.js",
+        "purpose": "20 HTML message templates, one per event type. Prefix system: [OK], [FAIL], [WAIT], [WARN], [PHASE], [AGENT], [GIT], [BUILD], [SYSTEM], [DIGEST]."
+      },
+      {
+        "file": "index.js",
+        "purpose": "Public API: init(config?), notify(eventType, payload), shutdown(). Noop pattern when unconfigured. Phase 2 TODO stubs for CommandGateway extension points."
+      }
+    ],
+    "diagrams": {
+      "architecture_mermaid": "graph TD\n  FW[MAIS+ Framework] -->|emit event| NB[NotificationBus]\n  NB -->|COLON_TO_DOT_MAP| NP[NotificationPipeline]\n  NP -->|ROUTE| RT{Priority}\n  RT -->|IMMEDIATE| DL[DELIVER]\n  RT -->|BATCHED 30s| GR[GROUP] --> DL\n  RT -->|DIGEST 5min| DG[DIGEST] --> DL\n  DL -->|send| TA[TelegramAdapter]\n  DL -->|mock| FA[FileAdapter]\n  TA -->|grammY long-polling| TG[Telegram API]\n  NP --> DD[DEDUP via state-sync.js]",
+      "event_flow_mermaid": "sequenceDiagram\n  participant E as executor/agent\n  participant NB as NotificationBus\n  participant NP as NotificationPipeline\n  participant TA as TelegramAdapter\n  participant TG as Telegram\n  E->>NB: emit('agent:complete', payload)\n  NB->>NB: map 'agent:complete' -> 'task.completed'\n  NB->>NP: process({type:'task.completed', payload})\n  NP->>NP: ROUTE -> IMMEDIATE\n  NP->>NP: DEDUP check (state-sync.js)\n  NP->>TA: send(htmlMessage)\n  TA->>TG: bot.api.sendMessage(chat_id, html)\n  TG-->>TA: {ok: true}\n  NP->>NP: log {delivery_status:'delivered', latency_ms:142}"
+    }
+  },
+
+  "event_taxonomy": {
+    "total_events": 20,
+    "categories": 7,
+    "colon_to_dot_mapping": {
+      "agent:complete": "task.completed",
+      "agent:error": "agent.error",
+      "agent:start": "agent.dispatched",
+      "command:start": "task.started",
+      "command:error": "error.recoverable",
+      "system:error": "error.critical",
+      "system:warning": "error.recoverable",
+      "subphase:start": "task.started",
+      "subphase:end": "task.completed",
+      "quality:gate:result": "build.passed OR build.failed (conditional on payload.passed)"
+    },
+    "unmapped_dot_events_direct": [
+      "input.required",
+      "decision.pending",
+      "framework.started",
+      "framework.shutdown",
+      "git.commit_complete",
+      "git.push_complete",
+      "git.pr_created"
+    ],
+    "priority_map": {
+      "IMMEDIATE": ["task.completed", "task.failed", "task.waiting_input", "agent.error", "build.failed", "test.suite_failed", "error.critical", "input.required", "decision.pending", "framework.started", "framework.shutdown", "git.pr_created"],
+      "BATCHED": ["task.started", "agent.dispatched", "agent.completed", "build.passed", "test.suite_passed", "error.recoverable", "git.push_complete"],
+      "DIGEST": ["agent.idle", "build.started", "git.commit_complete"]
+    }
+  },
+
+  "use_cases": {
+    "core": [
+      "UC-001: Developer receives IMMEDIATE Telegram message when task.failed with error code and subphase",
+      "UC-002: Developer receives IMMEDIATE Telegram message when input.required with question text",
+      "UC-003: Developer receives BATCHED Telegram message summarizing multiple task.completed in 30s window",
+      "UC-004: Developer receives DIGEST Telegram summary of agent.idle and build.started after 5 minutes",
+      "UC-005: System enters noop mode (no errors) when bot_token is placeholder or missing",
+      "UC-006: Duplicate events within dedup window suppressed (one notification, not N)"
+    ],
+    "nice": [
+      "UC-007: DIGEST includes velocity metrics (X tasks completed in session)",
+      "UC-008: ConsoleAdapter active in development (NODE_ENV=development) for local testing without Telegram token"
+    ],
+    "stretch": [
+      "UC-009: Phase 2 CommandGateway stubs allow future bidirectional control (seams only in Phase 1)"
+    ]
+  },
+
+  "contracts": {
+    "public_api": {
+      "module": "index.js",
+      "functions": [
+        {
+          "signature": "init(config?: NotificationConfig): Promise<void>",
+          "behavior_configured": "Loads config from settings.local.json, instantiates grammY bot, starts long-polling, subscribes NotificationBus to EventBus",
+          "behavior_unconfigured": "Detects placeholder token, logs pino.info({code:'NOTIF-001'}), returns noop notify() without starting bot",
+          "throws": "NEVER - all errors caught and logged, noop fallback always available"
+        },
+        {
+          "signature": "notify(eventType: string, payload: Record<string, unknown>): void",
+          "behavior": "Emits event to NotificationBus. If noop mode, silently returns.",
+          "throws": "NEVER"
+        },
+        {
+          "signature": "shutdown(): Promise<void>",
+          "behavior": "Cancels long-polling, flushes pending BATCHED queue, cancels DIGEST timer, closes all handles",
+          "throws": "NEVER - logged if error, resolves regardless"
+        }
+      ]
+    },
+    "config_schema": {
+      "location": "settings.local.json (and settings.template.json for documentation)",
+      "fields": [
+        { "path": "secrets.telegram_bot_token", "type": "string", "default": "YOUR_BOT_TOKEN_HERE", "required_for_live": true },
+        { "path": "secrets.telegram_chat_id", "type": "string", "default": "YOUR_CHAT_ID_HERE", "required_for_live": true },
+        { "path": "notifications.enabled", "type": "boolean", "default": false },
+        { "path": "notifications.verbosity", "type": "string", "enum": ["minimal", "normal", "verbose"], "default": "normal" },
+        { "path": "notifications.batch_window_ms", "type": "number", "default": 30000 },
+        { "path": "notifications.digest_interval_ms", "type": "number", "default": 300000 },
+        { "path": "notifications.allowed_chat_ids", "type": "array", "default": [] }
+      ]
+    },
+    "existing_contract_preservation": {
+      "dashboard_events_js": "EVENTS object NOT modified. notification-bus.js subscribes as additional listener only.",
+      "settings_template_json": "Existing github_token, cloud_manager_local, cloud_manager_dev keys NOT modified. Telegram block ADDITIVE only.",
+      "post_execution_js": "Integration adds notification call AFTER existing pattern-extraction logic. No existing behavior removed."
+    }
+  },
+
+  "slo_sli": {
+    "targets": [
+      {
+        "id": "SLI-001",
+        "name": "notification_delivery_rate",
+        "target": ">= 99.0%",
+        "formula": "(delivered / attempted) * 100",
+        "window": "24h rolling",
+        "instrumentation": "pino counter {delivery_status:'delivered'} and {delivery_status:'failed'} in DELIVER stage"
+      },
+      {
+        "id": "SLI-002",
+        "name": "immediate_notification_latency_p95",
+        "target": "< 2000ms",
+        "formula": "ms from NotificationBus.emit() to TelegramAdapter.send() ack",
+        "instrumentation": "start_ts = Date.now() at ROUTE entry, log latency_ms at DELIVER exit"
+      },
+      {
+        "id": "SLI-003",
+        "name": "pipeline_error_rate",
+        "target": "< 1.0%",
+        "formula": "(failed_deliveries / attempted_deliveries) * 100",
+        "window": "1h rolling",
+        "instrumentation": "pino.error in DELIVER catch block"
+      },
+      {
+        "id": "SLI-004",
+        "name": "dedup_effectiveness",
+        "target": ">= 95%",
+        "instrumentation": "state-sync.js registerState() hit counter in DEDUP stage"
+      }
+    ],
+    "golden_signals": {
+      "latency": { "p95_immediate": "< 2000ms", "p95_batched": "< 30000ms", "p95_digest": "< 300000ms" },
+      "errors": "< 1% failed deliveries/hour",
+      "saturation": "Telegram: 30 msg/s global, 1 msg/s per chat (grammY auto-retry handles 429)"
+    },
+    "alerting": [
+      { "trigger": "delivery failure rate > 1% in 1h", "action": "pino.warn + emit system:warning to dashboard", "severity": "MEDIUM" },
+      { "trigger": "3 consecutive Telegram API failures", "action": "pino.error + disable TelegramAdapter + fallback FileAdapter", "severity": "HIGH" },
+      { "trigger": "bot_token placeholder at init()", "action": "pino.info {code:'NOTIF-001'} + noop mode", "severity": "LOW" }
+    ]
+  },
+
+  "qa": {
+    "scope_level": "MVP",
+    "gates": [
+      { "gate": "GATE_LINT", "required": true, "command": "npm run lint (or eslint .claude/core/scripts/notifications/)", "expected": "exit_code=0" },
+      { "gate": "GATE_BUILD", "required": true, "command": "node -e \"require('./.claude/core/scripts/notifications/index.js')\"", "expected": "exit_code=0, no syntax errors" },
+      { "gate": "GATE_UNIT", "required": true, "command": "node .claude/core/test/runner.js --suite=notifications", "expected": "exit_code=0, all 5 contract tests pass" }
+    ],
+    "success_criteria": [
+      { "gate": "GATE_LINT", "command": "eslint .claude/core/scripts/notifications/", "expected": "0 errors, 0 NJS-LOG-001 violations", "timeout_sec": 30, "retry": 1 },
+      { "gate": "GATE_BUILD", "command": "node -e \"require('./.claude/core/scripts/notifications/index.js')\"", "expected": "exit_code=0", "timeout_sec": 10, "retry": 1 },
+      { "gate": "GATE_UNIT_BUS", "command": "node .claude/core/test/runner.js --suite=notifications --test=bus", "expected": "COLON_TO_DOT_MAP >= 10 entries, all events route correctly", "timeout_sec": 60, "retry": 1 },
+      { "gate": "GATE_UNIT_PIPELINE", "command": "node .claude/core/test/runner.js --suite=notifications --test=pipeline", "expected": "DEDUP rejects duplicates in window using state-sync.js", "timeout_sec": 60, "retry": 1 },
+      { "gate": "GATE_UNIT_GRACEFUL", "command": "node .claude/core/test/runner.js --suite=notifications --test=graceful-degradation", "expected": "init() with placeholder token returns noop, notify() does not throw", "timeout_sec": 30, "retry": 1 },
+      { "gate": "GATE_UNIT_ISOLATION", "command": "node .claude/core/test/runner.js --suite=notifications --test=isolation", "expected": "subscriber error in notification-bus.js does NOT propagate to dashboard-server.js", "timeout_sec": 30, "retry": 1 },
+      { "gate": "GATE_UNIT_ADAPTER", "command": "node .claude/core/test/runner.js --suite=notifications --test=adapter", "expected": "FileAdapter mock simulates 429, auto-retry retries, no crash", "timeout_sec": 60, "retry": 1 }
+    ],
+    "test_files_to_create": [
+      ".claude/core/test/notifications/notification-bus.test.js (CONTRACT-001, CONTRACT-006)",
+      ".claude/core/test/notifications/notification-pipeline.test.js (CONTRACT-002)",
+      ".claude/core/test/notifications/telegram-adapter.test.js (CONTRACT-003 with FileAdapter mock)",
+      ".claude/core/test/notifications/notification-config.test.js (CONTRACT-004)",
+      ".claude/core/test/notifications/index.test.js (CONTRACT-005 graceful degradation)"
+    ]
+  },
+
+  "risks": {
+    "top_3": [
+      {
+        "id": "RISK-001",
+        "priority": "P1",
+        "severity": "HIGH",
+        "title": "EVENT NOTATION MISMATCH: colon vs dot taxonomy",
+        "description": "dashboard-events.js uses colon-notation (agent:complete). PRD/brainstorming uses dot-notation (task.completed). 7 dot-events have no colon equivalent in existing bus.",
+        "probability": "CERTAIN - structural difference confirmed in EV-008",
+        "impact": "Notifications silently dropped if mapping table is incomplete or incorrect",
+        "mitigation": "notification-bus.js MUST implement COLON_TO_DOT_MAP constant with >= 10 entries. Unmapped dot events emitted directly. Unit test: full coverage of mapping table.",
+        "validation_command": "grep -n 'COLON_TO_DOT' .claude/core/scripts/notifications/notification-bus.js",
+        "addressed_by": "SP-CORE-02"
+      },
+      {
+        "id": "RISK-002",
+        "priority": "P1",
+        "severity": "HIGH",
+        "title": "GRACEFUL DEGRADATION undefined - notify() may throw when unconfigured",
+        "description": "If bot_token is missing or Telegram unreachable, notify() throwing would break framework pipeline execution.",
+        "probability": "HIGH - first run before user configures bot",
+        "impact": "Framework pipeline crash or uncaught exception in post-execution.js",
+        "mitigation": "init() detects placeholder token, returns noop proxy. notify() wrapped in try/catch at all levels. Never throws.",
+        "validation_command": "node .claude/core/test/runner.js --suite=notifications --test=graceful-degradation",
+        "addressed_by": "SP-CORE-01 + SP-CORE-04"
+      },
+      {
+        "id": "RISK-003",
+        "priority": "P1",
+        "severity": "MEDIUM",
+        "title": "NO SLO INSTRUMENTATION - silent failures undetectable",
+        "description": "Without pino logging and latency/delivery counters, failed notifications are invisible. Error budget undefined.",
+        "probability": "CERTAIN - no instrumentation exists pre-implementation",
+        "impact": "Undetectable delivery failures. No operational visibility post-deployment.",
+        "mitigation": "pino installed (SP-SKELETON-01). All DELIVER stage entries/exits logged with {delivery_status, latency_ms, event_type, priority}. Correlation ID threaded through all layers.",
+        "validation_command": "grep -r 'latency_ms|delivery_status|pino' .claude/core/scripts/notifications/",
+        "addressed_by": "SP-CORE-02 + SP-CORE-03 + SP-OBSERVABILITY-01"
+      }
+    ],
+    "additional": [
+      {
+        "id": "RISK-004",
+        "priority": "P2",
+        "title": "CONTRACT-006 subscriber isolation",
+        "description": "notification-bus.js subscribes to existing EventBus. Error in notification handler must not affect dashboard-server.js or dashboard-state.js.",
+        "mitigation": "Wrap all EventBus event handlers in try/catch. Test isolation explicitly.",
+        "addressed_by": "SP-CORE-02 + test CONTRACT-006"
+      },
+      {
+        "id": "RISK-005",
+        "priority": "P2",
+        "title": "Telegram rate limits in high-activity sessions",
+        "description": "Telegram: 30 msg/s global, ~1 msg/s per chat. Heavy agent parallelism may generate burst events.",
+        "mitigation": "BATCHED (30s) and DIGEST (5min) priority levels absorb volume. grammY auto-retry handles 429. Token bucket 25 msg/s safety margin.",
+        "addressed_by": "SP-CORE-03 (pipeline GROUP stage)"
+      },
+      {
+        "id": "RISK-006",
+        "priority": "P3",
+        "title": "post-execution.js path ambiguity",
+        "description": "Brainstorming references hooks/post-execution.js (relative). Actual path is .claude/hooks/post-execution.js.",
+        "mitigation": "Use absolute path confirmed by EV-007: /home/eco-user/projects/M.A.I.S/.claude/hooks/post-execution.js",
+        "addressed_by": "SP-INTEGRATION-01"
+      }
+    ]
+  },
+
+  "error_catalog": {
+    "codes": [
+      { "code": "NOTIF-001", "description": "bot token missing or placeholder", "action": "Enter noop mode. Log pino.info. Continue silently." },
+      { "code": "NOTIF-002", "description": "chat_id not configured", "action": "Enter noop mode. Log pino.warn. Continue silently." },
+      { "code": "NOTIF-003", "description": "Telegram API unreachable (network error)", "action": "Log pino.error. grammY auto-retry up to 3x. After 3 failures, fallback to FileAdapter." },
+      { "code": "NOTIF-004", "description": "rate limit exceeded beyond auto-retry", "action": "Log pino.warn. Increase batch_window_ms. Skip current batch." },
+      { "code": "NOTIF-005", "description": "event type not in mapping table", "action": "Log pino.debug {code:'NOTIF-005', event_type}. Skip silently." }
+    ],
+    "integration_target": ".claude/templates/errors/errors.md"
+  },
+
+  "phase2_seams": {
+    "description": "Phase 2 (CommandGateway bidirectional) NOT implemented in this PRD. Seams documented as TODO stubs in index.js.",
+    "seam_points": [
+      "index.js TODO: registerCommandHandler(command: string, handler: Function): void",
+      "index.js TODO: CommandGateway class shell with onMessage() stub",
+      "Long Polling already supports bidirectional - no transport change needed for Phase 2"
+    ]
+  },
+
+  "runbook": {
+    "title": "Telegram Notification Bot - Operational Runbook",
+    "owner": "mais_back_api_platform",
+    "escalation": "mais_ops_guardian",
+    "scenarios": [
+      {
+        "name": "Notifications not arriving",
+        "triage": [
+          "Check settings.local.json: telegram_bot_token and telegram_chat_id populated?",
+          "Check pino logs for NOTIF-001 or NOTIF-002 entries",
+          "Run: node .claude/core/scripts/notifications/index.js --health",
+          "Verify bot via @BotFather: /mybots -> check token is active"
+        ],
+        "mitigation": "Re-populate settings.local.json. Restart notification module.",
+        "rollback": "Set notifications.enabled = false in settings.local.json. Module enters noop mode."
+      },
+      {
+        "name": "Rate limit 429 errors",
+        "triage": [
+          "Check pino logs for rate_limit_hit entries",
+          "Review BATCHED event accumulation - too many events in 30s window?"
+        ],
+        "mitigation": "Increase batch_window_ms to 60000. grammY auto-retry handles automatically.",
+        "rollback": "Increase batch_window_ms to 60000 in settings."
+      },
+      {
+        "name": "Bot token expired",
+        "triage": ["Telegram API returns 401. Check pino NOTIF-001 logs."],
+        "mitigation": "Generate new token via @BotFather. Update settings.local.json.",
+        "rollback": "Set notifications.enabled = false until new token available."
+      }
+    ]
+  },
+
+  "checkpoints": [
+    { "phase": "SKELETON", "exit_criteria": "6 JS files created, settings.template.json updated, deps installed, npm audit high==0" },
+    { "phase": "CORE", "exit_criteria": "All 6 modules implement full logic. COLON_TO_DOT_MAP >= 10 entries. Graceful degradation implemented." },
+    { "phase": "QA", "exit_criteria": "5 test files created, all CONTRACT tests pass, node .claude/core/test/runner.js --suite=notifications exit_code=0" },
+    { "phase": "INTEGRATION", "exit_criteria": "post-execution.js calls notify() after pattern extraction. Full pipeline smoke test with ConsoleAdapter passes." },
+    { "phase": "OBSERVABILITY", "exit_criteria": "pino logs structured with latency_ms, delivery_status, correlation_id in all DELIVER events" },
+    { "phase": "FINALQA", "exit_criteria": "All 3 P1 findings validated. Linter 0 errors. No console.log remaining." },
+    { "phase": "DOCS", "exit_criteria": "NOTIF-001..005 in errors.md. settings.template.json telegram section documented. BotFather setup guide present." }
+  ],
+
+  "learned_from": [
+    {
+      "source": "MB-000002",
+      "insight": "EventBus + Adapter + Command Pattern + FSM pattern validated (confidence 82%). State-sync.js reusable for DEDUP idempotency."
+    },
+    {
+      "source": "MB-000003",
+      "insight": "grammY v1.39.2 confirmed best choice for Node.js CLI (confidence 87%). Long polling correct for no-server environment."
+    },
+    {
+      "source": "MB-000004",
+      "insight": "Prior OPS assessment identified 3 P1 gaps (notation mismatch, SLO instrumentation, graceful degradation). All integrated into this PRD."
+    },
+    {
+      "source": "MB-000005",
+      "insight": "Implementation plan v1.2 (7 phases, 28 subphases) already exists and is the execution vehicle for this PRD."
+    }
+  ],
+
+  "implementation_plan_ref": ".claude/Framework/commands/mais_plan_creator/telegram-notification-bot-2026/implementation_plan.json",
+
+  "dod": {
+    "pre_implementation": [
+      "[x] SOT brainstorming-consolidado.md read (628 lines, 11 sections)",
+      "[x] qops-report.yaml read (QOPS-2026-02-26-002, 3xP1 findings)",
+      "[x] evidence.json read (13 evidence items)",
+      "[x] implementation_plan.json ref verified (7 phases, 28 subphases)",
+      "[x] cleanCode/nodejs.yaml profile applied",
+      "[x] All 3 P1 findings integrated into PRD contracts and risk section",
+      "[x] Confidence score >= 0.70: 0.93 achieved"
+    ],
+    "deliverable_validation": [
+      "[ ] api-telegram-notification-bot-0023.json created",
+      "[ ] .last_id updated to next:24",
+      "[ ] Quality score >= 50: 81/100",
+      "[ ] qa.gates[] populated",
+      "[ ] qa.success_criteria[] populated",
+      "[ ] cleanCode section present",
+      "[ ] Assumptions documented",
+      "[ ] No placeholders in required fields",
+      "[ ] Summary card present",
+      "[ ] Timeline estimated",
+      "[ ] Top risks highlighted (RISK-001, RISK-002, RISK-003)",
+      "[ ] Memory bank updated (MB-XXXXXX)"
+    ]
+  }
+}

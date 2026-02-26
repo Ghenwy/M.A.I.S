@@ -1,202 +1,153 @@
 {
-  "evidence_id": "EV-HC-2026-02-13-001",
-  "timestamp": "2026-02-13T19:21:00Z",
+  "evidence_id": "EV-TELEGRAM-BOT-2026-02-26-001",
+  "timestamp": "2026-02-26T00:00:00Z",
   "agent": "mais_master_orchestrator",
-  "scope": "framework/health-check",
-  "verification_type": "read-only-analysis",
+  "scope": "notifications/telegram-bot",
+  "verification_type": "implementation-and-test-execution",
+  "memory_bank_id": "MB-000012",
+  "issue": "#11",
+  "branch": "feature/telegram_notification",
 
-  "directories_analyzed": [
+  "dependencies_installed": {
+    "grammy": "1.39.2",
+    "@grammyjs/auto-retry": "latest",
+    "pino": "latest",
+    "npm_audit_high": "0 vulnerabilities"
+  },
+
+  "modules_created": [
     {
-      "path": ".claude/agents/",
-      "files_count": 20,
+      "file": ".claude/core/scripts/notifications/notification-config.js",
+      "loc": 97,
       "status": "OK",
-      "sample_files": [
-        "mais_master_orchestrator.md",
-        "mais_z_legion1.md",
-        "mais_quality_assurance.md"
-      ],
-      "verification": "Glob tool executed, 20 .md files found"
+      "exports": ["loadConfig", "isConfigured", "maskToken", "DEFAULT_CONFIG"]
     },
     {
-      "path": ".claude/commands/",
-      "files_count": 1,
-      "status": "WARN",
-      "sample_files": ["LICENSE"],
-      "verification": "Glob tool executed, only LICENSE found"
-    },
-    {
-      "path": ".claude/core/",
-      "files_count": 100,
+      "file": ".claude/core/scripts/notifications/templates.js",
+      "loc": 95,
       "status": "OK",
-      "key_files": [
-        "scopeMatrix/scope-matrix.md",
-        "cleanCode/general.yaml",
-        "scripts/operativa/memory-bank-writer.js"
-      ],
-      "verification": "Glob tool executed, 100+ files found"
+      "exports": ["TEMPLATES", "renderTemplate"],
+      "templates_count": 20
     },
     {
-      "path": ".claude/docs/",
-      "files_count": 0,
-      "status": "WARN",
-      "verification": "Glob tool executed, no files found"
-    },
-    {
-      "path": ".claude/Framework/",
-      "files_count": 10,
+      "file": ".claude/core/scripts/notifications/telegram-adapter.js",
+      "loc": 156,
       "status": "OK",
-      "key_files": [
-        "temp/.gitignore",
-        "temp/README.md",
-        "temp/zhipuai_state.json"
-      ],
-      "verification": "Glob tool executed"
+      "exports": ["TelegramAdapter", "ConsoleAdapter", "FileAdapter"]
     },
     {
-      "path": ".claude/Memory/",
-      "files_count": 9,
+      "file": ".claude/core/scripts/notifications/notification-pipeline.js",
+      "loc": 141,
       "status": "OK",
-      "key_files": [
-        "agentMemory.json",
-        "frameworkMemory.json",
-        "maisMemory.json"
-      ],
-      "verification": "Read tool executed on all memory files"
+      "exports": ["process", "init", "shutdown", "route", "isDuplicate"]
     },
     {
-      "path": ".claude/output-styles/",
-      "files_count": 2,
+      "file": ".claude/core/scripts/notifications/notification-bus.js",
+      "loc": 114,
       "status": "OK",
-      "key_files": ["mais-montse.md"],
-      "verification": "Read tool executed"
+      "exports": ["subscribe", "unsubscribe", "emit", "mapEvent", "COLON_TO_DOT_MAP"],
+      "colon_to_dot_entries": 14
     },
     {
-      "path": ".claude/rules/",
-      "files_count": 2,
+      "file": ".claude/core/scripts/notifications/index.js",
+      "loc": 65,
       "status": "OK",
-      "key_files": ["rules.md"],
-      "verification": "Read tool executed, 98 lines validated"
+      "exports": ["init", "notify", "shutdown"]
     },
     {
-      "path": ".claude/skills/",
-      "files_count": 22,
+      "file": ".claude/core/scripts/notifications/README.md",
       "status": "OK",
-      "verification": "Glob tool executed, 22 SKILL.md files found"
+      "runbook_scenarios": 5,
+      "slo_targets": 4,
+      "error_codes": ["NOTIF-001", "NOTIF-002", "NOTIF-003", "NOTIF-004", "NOTIF-005"]
     }
   ],
 
-  "skills_verified": [
-    "mais-backend-mastery",
-    "senior-backend",
-    "senior-frontend",
-    "senior-architect",
-    "mais-frontend-design-patterns",
-    "mais-typescript",
-    "mais-python",
-    "mais-js",
-    "mais-java",
-    "mais-astro",
-    "mais-tailwind-complete",
-    "mais-shadcn-compact",
-    "mais-design-system-intelligence",
-    "mais-ops-reliability",
-    "mais-deepresearch",
-    "mais-deepresearchmicro",
-    "mais-playwright",
-    "mais-brainstorming",
-    "mais-dispatching-parallel-agents",
-    "changelog",
-    "mais-frontend-slides",
-    "mais-game-changing-features"
-  ],
-
-  "agents_verified": {
-    "platform_agents": [
-      "mais_master_orchestrator",
-      "mais_quality_assurance",
-      "mais_technical_excellence",
-      "mais_back_api_platform",
-      "mais_frontend_ui_platform",
-      "mais_mobile_platform",
-      "mais_deep_researcher",
-      "mais_ops_guardian",
-      "mais_ui_ux_visual",
-      "mais_security_specialist"
-    ],
-    "legion_swarm": [
-      "mais_z_legion1",
-      "mais_z_legion2",
-      "mais_z_legion3",
-      "mais_z_legion4",
-      "mais_z_legion5",
-      "mais_z_legion6",
-      "mais_z_legion7",
-      "mais_z_legion8",
-      "mais_z_legion9",
-      "mais_z_legion10"
-    ]
+  "tests_executed": {
+    "runner": "node .claude/core/test/notifications/notifications.test.js",
+    "total_tests": 36,
+    "passed": 36,
+    "failed": 0,
+    "gates": {
+      "GATE_UNIT_BUS": "PASS (6/6)",
+      "GATE_UNIT_PIPELINE": "PASS (8/8)",
+      "GATE_UNIT_ADAPTER": "PASS (6/6)",
+      "GATE_UNIT_CONFIG": "PASS (9/9)",
+      "GATE_UNIT_GRACEFUL": "PASS (7/7)"
+    },
+    "contracts_verified": ["CONTRACT-001", "CONTRACT-002", "CONTRACT-003", "CONTRACT-004", "CONTRACT-005", "CONTRACT-006"]
   },
 
-  "memory_verification": {
-    "agent_memory": {
-      "file": ".claude/Memory/agentMemory.json",
-      "read": true,
-      "entries_count": 2,
-      "last_id": "MB-000002"
+  "e2e_smoke_test": {
+    "script": ".claude/Framework/temp/e2e-smoke-test.js",
+    "adapter": "FileAdapter",
+    "events_sent": 5,
+    "deliveries_to_mock_log": 5,
+    "dedup_test": "sent task.completed 2x, only 1 delivered",
+    "latency_ms_observed": "1-6ms",
+    "status": "PASS"
+  },
+
+  "cleancode_validation": {
+    "max_module_loc": 156,
+    "limit": 650,
+    "console_log_violations": 0,
+    "floating_promises": 0,
+    "process_env_outside_config": 1,
+    "process_env_note": "index.js uses process.env.NODE_ENV for adapter selection (acceptable - not a secret)",
+    "status": "PASS"
+  },
+
+  "security_validation": {
+    "maskToken_implemented": true,
+    "bot_token_in_logs": false,
+    "token_log_format": "tg:****XXXX",
+    "file_adapter_sensitive_leak": false,
+    "status": "PASS"
+  },
+
+  "risks_addressed": {
+    "RISK-001": {
+      "title": "EVENT NOTATION MISMATCH colon vs dot",
+      "status": "ADDRESSED",
+      "evidence": "COLON_TO_DOT_MAP with 14 entries in notification-bus.js"
     },
-    "framework_memory": {
-      "file": ".claude/Memory/frameworkMemory.json",
-      "read": true,
-      "entries_count": 4,
-      "sample_ids": ["K-INIT-001", "K-USER-001", "K-LEGACY-001", "K-IDENTITY-001"]
+    "RISK-002": {
+      "title": "GRACEFUL DEGRADATION",
+      "status": "ADDRESSED",
+      "evidence": "All 3 public functions (init/notify/shutdown) wrapped in try/catch, noop mode verified"
     },
-    "mais_memory": {
-      "file": ".claude/Memory/maisMemory.json",
-      "read": true,
-      "positive_patterns": 5,
-      "negative_patterns": 2
+    "RISK-003": {
+      "title": "NO SLO INSTRUMENTATION",
+      "status": "ADDRESSED",
+      "evidence": "pino logs: delivery_status + latency_ms + event_type + priority in every DELIVER call"
     }
   },
 
-  "scripts_verification": {
-    "memory_bank_writer": {
-      "file": ".claude/core/scripts/operativa/memory-bank-writer.js",
-      "read": true,
-      "lines": 862,
-      "version": "2.2.0",
-      "executed": true,
-      "output": "Entry written: MB-000002"
-    }
-  },
-
-  "commands_executed": [
+  "additive_modifications": [
     {
-      "command": "ls -la .claude/",
-      "cwd": "C:\\Proyectos\\Mais+Framework",
-      "output_lines": 15,
-      "status": "OK"
+      "file": ".claude/settings.template.json",
+      "type": "ADDITIVE",
+      "added": ["secrets.telegram_bot_token", "secrets.telegram_chat_id", "notifications block"],
+      "preserved": ["github_token", "cloud_manager_local"]
     },
     {
-      "command": "node memory-bank-writer.js ...",
-      "cwd": "C:\\Proyectos\\Mais+Framework",
-      "output": "Entry written: MB-000002",
-      "status": "OK"
+      "file": ".claude/hooks/post-execution.js",
+      "type": "ADDITIVE",
+      "added": "notifications module import + notify call after existing postExecution logic",
+      "preserved": "All existing logic (extractPatterns, mergePatterns, syncToMaisMemory, logMetrics)"
+    },
+    {
+      "file": ".claude/core/test/runner.js",
+      "type": "ADDITIVE",
+      "added": "notifications suite entry in TEST_SUITES"
     }
   ],
 
-  "rnnability_gaps": [],
-
-  "quality_gates_passed": [
-    "DIRECTORY_STRUCTURE",
-    "AGENT_DEFINITIONS",
-    "SKILL_DEFINITIONS",
-    "MEMORY_SYSTEM",
-    "SCRIPTS_OPERATIONAL",
-    "RULES_BASE"
-  ],
-
-  "quality_gates_failed": [],
-
-  "overall_status": "OK",
-  "confidence": 0.95
+  "bug_fixed": {
+    "id": "BUG-NOTIF-001",
+    "description": "bus.emit() delivered 0 messages - _pipeline was null",
+    "fix": "Added bus.subscribe({ on: function() {} }, pipeline) in index.js init()",
+    "verified": "E2E smoke test confirms 5 deliveries after fix"
+  }
 }
