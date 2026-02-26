@@ -16,19 +16,18 @@ const logger = pino({ name: 'notification-bus', level: 'info' });
 // Mapping from dashboard colon-notation to MAIS+ dot-notation (>= 10 entries)
 const COLON_TO_DOT_MAP = {
   'agent:start':        'agent.dispatched',
-  'agent:complete':     'agent.completed',
+  'agent:complete':     'task.completed',
   'agent:error':        'agent.error',
   'agent:status':       'agent.dispatched',
   'command:start':      'task.started',
   'command:end':        'task.completed',
-  'command:error':      'task.failed',
+  'command:error':      'error.recoverable',
   'subphase:start':     'task.started',
   'subphase:end':       'task.completed',
   'quality:gate:start': 'build.started',
   'quality:gate:result':'build.passed',
   'system:error':       'error.critical',
-  'system:warning':     'error.recoverable',
-  'memory:write':       'framework.started'
+  'system:warning':     'error.recoverable'
 };
 
 // Internal state
