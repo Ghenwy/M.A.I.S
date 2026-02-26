@@ -1,0 +1,150 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-02-26T00:00:00.000Z",
+  "project": "MAIS+ Framework v10.1.0",
+  "standards": {
+    "sot_line_limit": 200,
+    "secondary_line_limit": 150,
+    "max_nav_depth": 2
+  },
+  "root": {
+    "node_id": "SOT",
+    "title": "MAIS+ Framework v10.1.0 - Source Of Truth",
+    "file": ".claude/CLAUDE.md",
+    "start_line": 1,
+    "end_line": 195,
+    "summary": "Primary entry point. Framework overview, MCP, agents, commands, skills, memory, test framework, shared utilities. Navigate here first for any MAIS+ question.",
+    "children": [
+      {
+        "node_id": "RULES",
+        "title": "Base Rules",
+        "file": ".claude/rules/rules.md",
+        "start_line": 1,
+        "end_line": 139,
+        "summary": "Non-negotiable constraints: No Simulation, Contract Integrity, Root Garbage Prevention, ASCII 7-bit, MCP rules. Extended rules in github-rules.md and slash-rules.md.",
+        "children": [
+          {
+            "node_id": "RULES-GITHUB",
+            "title": "GitHub Operations Rules",
+            "file": ".claude/rules/github-rules.md",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "Mandatory /mais-git-sync usage, issue sync protocol, playbook reference. Navigate here for any GitHub operation.",
+            "children": []
+          },
+          {
+            "node_id": "RULES-SLASH",
+            "title": "Slash Command Rules",
+            "file": ".claude/rules/slash-rules.md",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "HR-001 recognition priority, HR-002 skill invocation mandate, HR-003 no simulation. Navigate here for slash command handling.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "node_id": "AGENTS",
+        "title": "Agents (20)",
+        "file": ".claude/agents/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 62,
+        "summary": "20 specialist agents: 3 orchestrators, 10 legion, 7 specialists. F0-F8 protocol phases. Navigate here when dispatching agents or choosing agent type.",
+        "children": [
+          {
+            "node_id": "AGENTS-INDEX",
+            "title": "Machine Agent Index",
+            "file": ".claude/core/index/agents.json",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "JSON index with 20 agents: scope scores, domain keywords, invocation patterns. Navigate here for programmatic agent selection.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "node_id": "COMMANDS",
+        "title": "Commands (11)",
+        "file": ".claude/commands/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 104,
+        "summary": "11 workflow commands: mais_start through mais_council. Shared template ownership and pipeline workflow. Navigate here for /mais_* command details.",
+        "children": []
+      },
+      {
+        "node_id": "CORE",
+        "title": "Core Infrastructure",
+        "file": ".claude/core/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 131,
+        "summary": "CleanCode rules (26 profiles, 15 CCN, 125 LOC), scripts directory, scope matrix, test framework (22 suites), playbooks. Navigate here for code standards and scripts.",
+        "children": [
+          {
+            "node_id": "CORE-PLAYBOOK-GH",
+            "title": "GitHub Playbook",
+            "file": ".claude/core/playBooks/github.md",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "Complete GitHub API operations guide (15 sections). Verified 2026-02-19. Navigate here for any GitHub CLI operation.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "node_id": "FRAMEWORK",
+        "title": "Framework Runtime",
+        "file": ".claude/Framework/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 95,
+        "summary": "Runtime outputs: agent reports, architecture analysis, research reports (RESEARCH-02 to 09), inventario (416 files, 33K lines), temp directory. Navigate here for output artifacts.",
+        "children": []
+      },
+      {
+        "node_id": "MEMORY",
+        "title": "Memory (3-Tier)",
+        "file": ".claude/Memory/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 55,
+        "summary": "Three-tier memory: agentMemory (MB-XXXXXX logs), frameworkMemory (K-XXXXXX knowledge), maisMemory (P/N-XXXXXX behavioral). Navigate here for memory operations.",
+        "children": []
+      },
+      {
+        "node_id": "SKILLS",
+        "title": "Skills (36)",
+        "file": ".claude/skills/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 46,
+        "summary": "36 domain skills: Frontend(4), Backend(2), Languages(4), Architecture(3), Ops(3), Research(5), Automation(11), Other(2). Navigate here for /skill-name invocation.",
+        "children": [
+          {
+            "node_id": "SKILLS-INDEX",
+            "title": "Machine Skills Index",
+            "file": ".claude/core/index/skills.json",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "JSON index with 36 skills: categories, keywords, capabilities, invocation patterns. Navigate here for programmatic skill selection.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "node_id": "TEMPLATES",
+        "title": "Templates & Prompts",
+        "file": ".claude/templates/CLAUDE.md",
+        "start_line": 1,
+        "end_line": 82,
+        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (93: 65 generation + 28 operational). Navigate here for templates, prompts, or error codes.",
+        "children": []
+      }
+    ]
+  },
+  "auxiliary": {
+    "node_id": "AUX-ROOT",
+    "title": "Root Reference",
+    "file": "CLAUDE.md",
+    "start_line": 1,
+    "end_line": 196,
+    "summary": "Project-level guidance (auto-read by Claude Code). CleanCode metrics, BrandBook reference, Common Commands, File Locations, DevFamily trio, Output Style. Supplements SoT with operational quick-reference.",
+    "children": []
+  }
+}

@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## MAIS+ Framework
 
-AI-first development system: **Skills** (34), **Agents** (20), **Commands** (11), **Memory** (3-tier).
+AI-first development system: **Skills** (36), **Agents** (20), **Commands** (11), **Memory** (3-tier).
 
 **Structure**: `.claude/` -> SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | templates/ | Framework/
 
@@ -35,7 +35,7 @@ AI-first development system: **Skills** (34), **Agents** (20), **Commands** (11)
 
 ---
 
-## Skills (34)
+## Skills (36)
 
 See `.claude/core/index/skills.json` for complete index.
 
@@ -65,6 +65,7 @@ Outputs: `.claude/Framework/agents/[AGENT]/reports/`
 | `/mais_prd_gen` | PRD/Specs from requirements |
 | `/mais_plan_creator` | Plan from PRD |
 | `/mais_plan_creator_atdd` | ATDD plan (tests first) |
+| `/mais_plan_mode` | Interactive plan mode (Claude Code) |
 | `/mais_executor` | Execute (implementation) |
 | `/mais_analyst_debug` | Analysis (bugs, smells) |
 | `/mais_fixer` | Fixes from findings |
@@ -190,6 +191,9 @@ DevFamily trio: `priority` (P0-P3) | `severity` (CRITICAL-LOW) | `horizon` (NOW/
 ## Output Style
 
 Default: `.claude/output-styles/mais-montse.md` (Spanish → Valenciano → English, deterministic, evidence-first)
+
+## Also in SoT .claude/CLAUDE.md
+Shared Utilities (v10.1.0) | Secrets Management | Test Framework | MCP Infrastructure | Dashboard
 
 ---
 

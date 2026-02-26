@@ -90,6 +90,9 @@ Runtime outputs and generated artifacts. NOT for source files.
 | docs/MCP-SETUP.md | MCP config guide |
 | inventario/00-resumen-ejecutivo.md | Framework metrics |
 | preflight/certificates/CERT-*.json | Completion certs |
+| agents/[AGENT]/reports/ | Agent execution reports (per-agent) |
+
+**Output Styles**: `.claude/output-styles/` (e.g., `mais-montse.md`)
 
 ---
 *MAIS+ Framework v10.1.0 | Framework Runtime*

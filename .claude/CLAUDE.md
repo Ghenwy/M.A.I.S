@@ -20,7 +20,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 34 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 36 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -94,7 +94,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Skills (34)
+## Skills (36)
 
 **Lista completa de skills y funciones**: [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
@@ -189,6 +189,9 @@ const data = readJson('./file.json');
 - Improved compatibility (+6% to +17%)
 
 See [CHANGELOG.md](CHANGELOG.md) for v10.1.0 details.
+
+## Also in Root CLAUDE.md
+CleanCode metrics | BrandBook reference | Common Commands | File Locations | DevFamily trio | Output Style
 
 ---
 

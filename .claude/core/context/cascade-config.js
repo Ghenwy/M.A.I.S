@@ -35,14 +35,14 @@ const CASCADE_CONFIG = {
     commands: {
       path: '.claude/commands/CLAUDE.md',
       priority: 'HIGH',
-      description: '8 workflow commands',
+      description: '11 workflow commands',
       hint: 'Read when executing workflow commands',
       read_when: ['command_execution', 'workflow']
     },
     skills: {
       path: '.claude/skills/CLAUDE.md',
       priority: 'MEDIUM',
-      description: '28 domain-specific skills',
+      description: '36 domain-specific skills',
       hint: 'Read when invoking specific skills',
       read_when: ['skill_invocation']
     },
@@ -80,6 +80,20 @@ const CASCADE_CONFIG = {
       description: 'Framework knowledge base - K-XXXXXX entries',
       hint: 'Read architectural decisions, solutions, patterns discovered',
       read_when: ['session_start', 'session_resume', 'agent_start']
+    },
+    templates: {
+      path: '.claude/templates/CLAUDE.md',
+      priority: 'MEDIUM',
+      description: 'Schemas, prompts (93), executor, pipeline, error codes',
+      hint: 'Read when working with templates, prompts, error codes',
+      read_when: ['skill_invocation', 'command_execution', 'debugging']
+    },
+    agentMemory: {
+      path: '.claude/Memory/agentMemory.json',
+      priority: 'HIGH',
+      description: 'Agent execution logs - MB-XXXXXX entries',
+      hint: 'Read agent execution history, past task results',
+      read_when: ['session_start', 'session_resume', 'agent_start']
     }
   },
 
@@ -88,7 +102,7 @@ const CASCADE_CONFIG = {
     session_start: {
       trigger: 'session_init',
       description: 'Initial session context load',
-      read: ['rules', 'sot', 'memory', 'maisMemory', 'frameworkMemory'],
+      read: ['rules', 'sot', 'memory', 'maisMemory', 'frameworkMemory', 'agentMemory'],
       hint: 'Base knowledge load for any session - includes behavioral patterns and framework knowledge'
     },
     agent_execution: {
@@ -100,20 +114,20 @@ const CASCADE_CONFIG = {
     command_execution: {
       trigger: 'user_command:/mais_*',
       description: 'User invoked workflow command',
-      read: ['commands', 'core', 'memory'],
-      hint: 'User invoked workflow command. Read spec + scripts.'
+      read: ['commands', 'core', 'memory', 'templates'],
+      hint: 'User invoked workflow command. Read spec + scripts + templates.'
     },
     skill_invocation: {
       trigger: ['tool_call:Skill', 'user_command:/*'],
       description: 'Specific skill requested',
-      read: ['skills'],
-      hint: 'Specific skill requested. Read ONLY that skill documentation.'
+      read: ['skills', 'templates'],
+      hint: 'Specific skill requested. Read skill documentation + templates if relevant.'
     },
     debugging: {
       trigger: ['error', 'exception', 'traceback'],
       description: 'Debugging mode',
-      read: ['rules', 'core', 'framework'],
-      hint: 'Debugging mode. Check rules for error handling, framework for logs.'
+      read: ['rules', 'core', 'framework', 'templates'],
+      hint: 'Debugging mode. Check rules, error codes in templates, framework for logs.'
     },
     testing: {
       trigger: ['test', 'spec', 'e2e'],

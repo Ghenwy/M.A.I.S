@@ -40,7 +40,7 @@ function loadKeywordMap() {
       'architecture': { skills: 5, agents: 10 },
       'debug': { core: 10, framework: 10 },
       'debugging': { core: 10, framework: 10 },
-      'error': { core: 10, framework: 10 },
+      'error': { core: 10, framework: 10, templates: 5 },
       'agent': { agents: 15, memory: 5 },
       'agents': { agents: 15, memory: 5 },
       'command': { commands: 15, core: 5 },
@@ -51,7 +51,7 @@ function loadKeywordMap() {
       'rules': { rules: 15 },
       'plan': { commands: 10, core: 5 },
       'prd': { commands: 10 },
-      'executor': { commands: 10 },
+      'executor': { commands: 10, templates: 5 },
       'mobile': { skills: 10, agents: 5 },
       'react': { skills: 10, agents: 3 },
       'vue': { skills: 10, agents: 3 },
@@ -62,7 +62,13 @@ function loadKeywordMap() {
       'database': { skills: 10, agents: 5 },
       'deploy': { core: 10, skills: 5 },
       'ci': { core: 10, skills: 5 },
-      'cd': { core: 10, skills: 5 }
+      'cd': { core: 10, skills: 5 },
+      'templates': { templates: 15 },
+      'template': { templates: 15 },
+      'prompts': { templates: 10, skills: 3 },
+      'prompt': { templates: 10, skills: 3 },
+      'schema': { templates: 8, core: 3 },
+      'pipeline': { templates: 8, commands: 5 }
     };
   }
 

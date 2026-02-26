@@ -12,6 +12,25 @@ const fs = require('fs');
 const path = require('path');
 const { CASCADE_CONFIG } = require('./cascade-config.js');
 
+// Line count limits
+const LINE_LIMITS = { sot: 200 };
+const DEFAULT_LINE_LIMIT = 150;
+
+/**
+ * Find project root by walking up from __dirname looking for .claude/CLAUDE.md
+ */
+function findProjectRoot() {
+  let dir = __dirname;
+  for (let i = 0; i < 10; i++) {
+    const candidate = path.join(dir, '.claude', 'CLAUDE.md');
+    if (fs.existsSync(candidate)) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return process.cwd();
+}
+
 /**
  * Validate config structure and file existence
  */
@@ -62,13 +81,20 @@ function validateConfig(config) {
     }
   }
 
-  // Check file existence
+  // Check file existence and line counts
+  const projectRoot = findProjectRoot();
   if (config.modules) {
     for (const [key, module] of Object.entries(config.modules)) {
       if (module.path) {
-        const fullPath = path.resolve(module.path);
+        const fullPath = path.resolve(projectRoot, module.path);
         if (!fs.existsSync(fullPath)) {
           errors.push(`Module ${key}: file not found: ${module.path}`);
+        } else if (module.path.endsWith('.md')) {
+          const lines = fs.readFileSync(fullPath, 'utf8').split('\n').length;
+          const limit = LINE_LIMITS[key] || DEFAULT_LINE_LIMIT;
+          if (lines > limit) {
+            warnings.push(`Module ${key}: ${lines} lines exceeds ${limit}-line limit`);
+          }
         }
       }
     }
@@ -103,8 +129,15 @@ function validateAndReport(config) {
   console.log(`  Count: ${moduleCount}`);
   if (config.modules) {
     for (const [key, mod] of Object.entries(config.modules)) {
-      const exists = fs.existsSync(path.resolve(mod.path));
-      console.log(`  - ${key}: ${exists ? 'OK' : 'MISSING'} (${mod.path})`);
+      const fullPath = path.resolve(findProjectRoot(), mod.path);
+      const exists = fs.existsSync(fullPath);
+      let lineInfo = '';
+      if (exists && mod.path.endsWith('.md')) {
+        const lines = fs.readFileSync(fullPath, 'utf8').split('\n').length;
+        const limit = LINE_LIMITS[key] || DEFAULT_LINE_LIMIT;
+        lineInfo = ` [${lines}/${limit} lines]`;
+      }
+      console.log(`  - ${key}: ${exists ? 'OK' : 'MISSING'} (${mod.path})${lineInfo}`);
     }
   }
 

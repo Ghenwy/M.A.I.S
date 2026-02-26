@@ -78,20 +78,10 @@ Agents:           `.claude/agents/`
 - **If refactor**: single evolution line (the official file) + validation. If needed, use branch/commit, not duplicate files.
 
 ## 5. Directory Creation Verification (MANDATORY)
-- **ALWAYS verify existing structure** before creating new directories or folders.
-- **NEVER create directories blindly** without searching the project for appropriate existing locations.
-- **MANDATORY steps before directory creation**:
-  1. Search project: `find . -type d -name "*keyword*"` or equivalent
-  2. Check canonical locations: `.claude/core/`, `.claude/Framework/`, `.claude/docs/`, etc.
-  3. Use established patterns: if documentation goes in `.claude/core/playBooks/`, do NOT create `/docs/` at root
-  4. Confirm with user if multiple valid locations exist
-- **Valid canonical locations in MAIS+ Framework**:
-  - Playbooks/guides: `.claude/core/playBooks/`
-  - Documentation: `.claude/docs/`, `.claude/Framework/docs/`
-  - Plans: `.claude/Framework/plans/`
-  - Temporary: `.claude/Framework/temp/`
-  - Reports: `.claude/Framework/reports/`
-- **FAILURE to verify** results in garbage accumulation and violates Root Garbage Prevention rule.
+- **ALWAYS verify existing structure** before creating new directories.
+- **Search first**: `find . -type d -name "*keyword*"`, then check canonical locations.
+- **Canonical**: playBooks/ | docs/ | Framework/docs/ | Framework/plans/ | Framework/temp/ | Framework/reports/
+- **Confirm** with user if multiple valid locations exist. Never create blindly.
 
 ---
 
@@ -143,62 +133,7 @@ IF MCP tool NOT available:
 
 ---
 
-# GitHub Operations Rules
+# Extended Rules (separate files)
 
-## 1. Mandatory Skill Usage
-- **ALL GitHub operations** (commit, push, issue comments, PRs) MUST use `/mais-git-sync` skill.
-- **NEVER** use raw `gh` CLI or direct API calls for operations covered by the skill.
-
-## 2. Issue Sync Protocol
-- **ALWAYS detect** linked issue from branch name pattern (e.g., `feature/issue-5-*`).
-- **ALWAYS post** progress comment if issue detected (unless `--no_issue` specified).
-- **USE** stored token from `settings.local.json` via `github-actions.js` helper.
-
-## 3. Playbook Reference
-- **GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide.
-
----
-
-# Slash Command Rules
-
-## 1. HR-001: Command Recognition Priority
-```
-IF user_input contains slash command token:
-  PRIORITY_1: Treat input as command invocation, not free-form chat
-  PRIORITY_2: Parse command + args exactly as written
-  PRIORITY_3: Route to matching skill/command contract immediately
-
-FORBIDDEN:
-  - Rewriting slash command into generic assistant narrative
-  - Dropping flags/args without explicit reason
-  - Ignoring slash command when command exists in inventory
-```
-
-## 2. HR-002: Skill Tool Mandatory Invocation
-```
-IF slash command detected:
-  MANDATORY: Call Skill tool with correct parameters
-  FORBIDDEN: Respond with "I'll help you..." without invoking skill
-  FORBIDDEN: Ask for clarification when command is clear
-
-EXAMPLE:
-  User: "/mais_prd_gen crear boton simple"
-  CORRECT:
-    Skill tool with skill: "mais_prd_gen", args: "crear boton simple"
-  WRONG:
-    "I'll help you create a PRD for a button..."
-```
-
-## 3. HR-003: No Simulation of Commands
-```
-NEVER simulate command execution output.
-IF skill invocation fails:
-  1. REPORT: Exact error message
-  2. SUGGEST: Corrective action (check skill exists, fix syntax)
-  3. HALT: Do not continue with simulated behavior
-
-MANDATORY FORMAT for skill invocation result:
-  - Quote actual output from skill
-  - Include success/failure status
-  - Reference output files if generated
-```
+- **GitHub Operations**: `.claude/rules/github-rules.md` (mandatory skill usage, issue sync, playbook)
+- **Slash Commands**: `.claude/rules/slash-rules.md` (HR-001 recognition, HR-002 invocation, HR-003 no simulation)
