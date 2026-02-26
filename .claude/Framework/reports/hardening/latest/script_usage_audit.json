@@ -1,21 +1,27 @@
 {
   "metadata": {
-    "generated_at": "2026-02-25T01:22:35.726Z",
-    "project_root": "C:/Proyectos/Mais+Framework",
+    "generated_at": "2026-02-26T16:21:29.201Z",
+    "project_root": "/home/eco-user/projects/M.A.I.S",
     "source": "script-usage-audit"
   },
   "summary": {
-    "total_scripts": 124,
+    "total_scripts": 130,
     "by_status": {
-      "ACTIVE": 63,
+      "ACTIVE": 61,
       "LEGACY": 1,
-      "ORPHAN": 40,
-      "INTERNAL": 20
+      "ORPHAN": 42,
+      "INTERNAL": 26
     },
-    "unknown_owner_count": 2
+    "unknown_owner_count": 8
   },
   "unknown_owner": [
     ".claude/core/scripts/monitoring/remote-monitor.js",
+    ".claude/core/scripts/notifications/index.js",
+    ".claude/core/scripts/notifications/notification-bus.js",
+    ".claude/core/scripts/notifications/notification-config.js",
+    ".claude/core/scripts/notifications/notification-pipeline.js",
+    ".claude/core/scripts/notifications/telegram-adapter.js",
+    ".claude/core/scripts/notifications/templates.js",
     ".claude/core/scripts/remote-sync.js"
   ],
   "scripts": [
@@ -196,11 +202,9 @@
     },
     {
       "path": ".claude/core/scripts/hardening/drift-detector.js",
-      "status": "ACTIVE",
+      "status": "ORPHAN",
       "owner": "mais_technical_excellence",
-      "direct_references": [
-        ".github/workflows/drift.yml"
-      ],
+      "direct_references": [],
       "imported_by": []
     },
     {
@@ -232,12 +236,9 @@
     },
     {
       "path": ".claude/core/scripts/hardening/release-gate.js",
-      "status": "ACTIVE",
+      "status": "ORPHAN",
       "owner": "mais_technical_excellence",
-      "direct_references": [
-        ".github/workflows/compat.yml",
-        ".github/workflows/release-gate.yml"
-      ],
+      "direct_references": [],
       "imported_by": []
     },
     {
@@ -315,6 +316,58 @@
       "owner": null,
       "direct_references": [],
       "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/notifications/index.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/notifications/notification-bus.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/notifications/index.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/notifications/notification-config.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/notifications/index.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/notifications/notification-pipeline.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/notifications/index.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/notifications/telegram-adapter.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/notifications/index.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/notifications/templates.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/notifications/index.js"
+      ]
     },
     {
       "path": ".claude/core/scripts/operativa/auto-memory-save.js",
@@ -981,6 +1034,7 @@
         ".claude/core/scripts/metrics/correction-metrics.js",
         ".claude/core/scripts/metrics/scheduled-metrics.js",
         ".claude/core/scripts/monitoring/remote-monitor.js",
+        ".claude/core/scripts/notifications/notification-config.js",
         ".claude/core/scripts/operativa/auto-memory-save.js",
         ".claude/core/scripts/operativa/compact-framework-memory.js",
         ".claude/core/scripts/operativa/contract-evolution-tracker.js",
@@ -1165,10 +1219,12 @@
     },
     {
       "path": ".claude/core/scripts/shared/state-sync.js",
-      "status": "ORPHAN",
+      "status": "INTERNAL",
       "owner": "mais_master_orchestrator",
       "direct_references": [],
-      "imported_by": []
+      "imported_by": [
+        ".claude/core/scripts/notifications/notification-pipeline.js"
+      ]
     },
     {
       "path": ".claude/core/scripts/shared/toon-helper.js",

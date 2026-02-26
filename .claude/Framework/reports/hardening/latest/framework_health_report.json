@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generated_at": "2026-02-25T01:22:36.077Z",
-    "project_root": "C:/Proyectos/Mais+Framework",
+    "generated_at": "2026-02-26T16:21:31.842Z",
+    "project_root": "/home/eco-user/projects/M.A.I.S",
     "checks": [
       "hooks",
       "scripts",
@@ -24,18 +24,18 @@
     ]
   },
   "summary": {
-    "total": 129,
+    "total": 137,
     "by_priority": {
       "P0": 0,
       "P1": 1,
-      "P2": 44,
-      "P3": 84
+      "P2": 45,
+      "P3": 91
     },
     "by_severity": {
       "CRITICAL": 0,
       "HIGH": 1,
-      "MEDIUM": 44,
-      "LOW": 84
+      "MEDIUM": 45,
+      "LOW": 91
     }
   },
   "gate": {
@@ -46,8 +46,8 @@
     "hooks": {
       "success": true,
       "metadata": {
-        "generated_at": "2026-02-25T01:22:35.506Z",
-        "project_root": "C:/Proyectos/Mais+Framework",
+        "generated_at": "2026-02-26T16:21:29.114Z",
+        "project_root": "/home/eco-user/projects/M.A.I.S",
         "settings_path": ".claude/settings.template.json"
       },
       "summary": {
@@ -65,22 +65,28 @@
     },
     "scripts": {
       "metadata": {
-        "generated_at": "2026-02-25T01:22:35.726Z",
-        "project_root": "C:/Proyectos/Mais+Framework",
+        "generated_at": "2026-02-26T16:21:29.201Z",
+        "project_root": "/home/eco-user/projects/M.A.I.S",
         "source": "script-usage-audit"
       },
       "summary": {
-        "total_scripts": 124,
+        "total_scripts": 130,
         "by_status": {
-          "ACTIVE": 63,
+          "ACTIVE": 61,
           "LEGACY": 1,
-          "ORPHAN": 40,
-          "INTERNAL": 20
+          "ORPHAN": 42,
+          "INTERNAL": 26
         },
-        "unknown_owner_count": 2
+        "unknown_owner_count": 8
       },
       "unknown_owner": [
         ".claude/core/scripts/monitoring/remote-monitor.js",
+        ".claude/core/scripts/notifications/index.js",
+        ".claude/core/scripts/notifications/notification-bus.js",
+        ".claude/core/scripts/notifications/notification-config.js",
+        ".claude/core/scripts/notifications/notification-pipeline.js",
+        ".claude/core/scripts/notifications/telegram-adapter.js",
+        ".claude/core/scripts/notifications/templates.js",
         ".claude/core/scripts/remote-sync.js"
       ],
       "scripts": [
@@ -261,11 +267,9 @@
         },
         {
           "path": ".claude/core/scripts/hardening/drift-detector.js",
-          "status": "ACTIVE",
+          "status": "ORPHAN",
           "owner": "mais_technical_excellence",
-          "direct_references": [
-            ".github/workflows/drift.yml"
-          ],
+          "direct_references": [],
           "imported_by": []
         },
         {
@@ -297,12 +301,9 @@
         },
         {
           "path": ".claude/core/scripts/hardening/release-gate.js",
-          "status": "ACTIVE",
+          "status": "ORPHAN",
           "owner": "mais_technical_excellence",
-          "direct_references": [
-            ".github/workflows/compat.yml",
-            ".github/workflows/release-gate.yml"
-          ],
+          "direct_references": [],
           "imported_by": []
         },
         {
@@ -380,6 +381,58 @@
           "owner": null,
           "direct_references": [],
           "imported_by": []
+        },
+        {
+          "path": ".claude/core/scripts/notifications/index.js",
+          "status": "ORPHAN",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": []
+        },
+        {
+          "path": ".claude/core/scripts/notifications/notification-bus.js",
+          "status": "INTERNAL",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": [
+            ".claude/core/scripts/notifications/index.js"
+          ]
+        },
+        {
+          "path": ".claude/core/scripts/notifications/notification-config.js",
+          "status": "INTERNAL",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": [
+            ".claude/core/scripts/notifications/index.js"
+          ]
+        },
+        {
+          "path": ".claude/core/scripts/notifications/notification-pipeline.js",
+          "status": "INTERNAL",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": [
+            ".claude/core/scripts/notifications/index.js"
+          ]
+        },
+        {
+          "path": ".claude/core/scripts/notifications/telegram-adapter.js",
+          "status": "INTERNAL",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": [
+            ".claude/core/scripts/notifications/index.js"
+          ]
+        },
+        {
+          "path": ".claude/core/scripts/notifications/templates.js",
+          "status": "INTERNAL",
+          "owner": null,
+          "direct_references": [],
+          "imported_by": [
+            ".claude/core/scripts/notifications/index.js"
+          ]
         },
         {
           "path": ".claude/core/scripts/operativa/auto-memory-save.js",
@@ -1046,6 +1099,7 @@
             ".claude/core/scripts/metrics/correction-metrics.js",
             ".claude/core/scripts/metrics/scheduled-metrics.js",
             ".claude/core/scripts/monitoring/remote-monitor.js",
+            ".claude/core/scripts/notifications/notification-config.js",
             ".claude/core/scripts/operativa/auto-memory-save.js",
             ".claude/core/scripts/operativa/compact-framework-memory.js",
             ".claude/core/scripts/operativa/contract-evolution-tracker.js",
@@ -1230,10 +1284,12 @@
         },
         {
           "path": ".claude/core/scripts/shared/state-sync.js",
-          "status": "ORPHAN",
+          "status": "INTERNAL",
           "owner": "mais_master_orchestrator",
           "direct_references": [],
-          "imported_by": []
+          "imported_by": [
+            ".claude/core/scripts/notifications/notification-pipeline.js"
+          ]
         },
         {
           "path": ".claude/core/scripts/shared/toon-helper.js",
@@ -1283,20 +1339,20 @@
     },
     "drift": {
       "metadata": {
-        "generated_at": "2026-02-25T01:22:36.029Z",
+        "generated_at": "2026-02-26T16:21:29.328Z",
         "source": ".claude/commands",
         "runtime": ".claude/core/scripts",
-        "project_root": "C:/Proyectos/Mais+Framework"
+        "project_root": "/home/eco-user/projects/M.A.I.S"
       },
       "summary": {
         "command_files": 11,
-        "runtime_scripts": 124,
-        "total_issues": 127,
+        "runtime_scripts": 130,
+        "total_issues": 134,
         "by_severity": {
           "CRITICAL": 0,
           "HIGH": 0,
-          "MEDIUM": 43,
-          "LOW": 84
+          "MEDIUM": 44,
+          "LOW": 90
         }
       },
       "issues": [
@@ -1806,6 +1862,48 @@
         {
           "severity": "LOW",
           "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/index.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/notification-bus.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/notification-config.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/notification-pipeline.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/telegram-adapter.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/templates.js",
+          "message": "Runtime script not directly referenced in command specs"
+        },
+        {
+          "severity": "MEDIUM",
+          "code": "DRIFT-UNTESTED-SCRIPT",
+          "runtime_script": ".claude/core/scripts/notifications/templates.js",
+          "message": "Runtime script has no direct reference in test suites"
+        },
+        {
+          "severity": "LOW",
+          "code": "DRIFT-UNDOCUMENTED-SCRIPT",
           "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
           "message": "Runtime script not directly referenced in command specs"
         },
@@ -2070,18 +2168,27 @@
       ]
     },
     "security": {
-      "audit_exit_code": 1,
+      "audit_exit_code": 0,
       "outdated_exit_code": 1,
       "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
         "high": 0,
         "critical": 0,
-        "moderate": 0,
-        "low": 0,
-        "info": 0,
         "total": 0
       },
-      "outdated_count": 0,
-      "findings": []
+      "outdated_count": 1,
+      "findings": [
+        {
+          "severity": "LOW",
+          "code": "DEPENDENCIES-OUTDATED",
+          "message": "1 outdated dependency entries detected",
+          "details": {
+            "outdated_count": 1
+          }
+        }
+      ]
     }
   },
   "findings": [
@@ -2090,10 +2197,16 @@
       "code": "SCRIPTS-UNKNOWN-OWNER",
       "severity": "HIGH",
       "priority": "P1",
-      "message": "2 scripts without owner",
+      "message": "8 scripts without owner",
       "details": {
         "paths": [
           ".claude/core/scripts/monitoring/remote-monitor.js",
+          ".claude/core/scripts/notifications/index.js",
+          ".claude/core/scripts/notifications/notification-bus.js",
+          ".claude/core/scripts/notifications/notification-config.js",
+          ".claude/core/scripts/notifications/notification-pipeline.js",
+          ".claude/core/scripts/notifications/telegram-adapter.js",
+          ".claude/core/scripts/notifications/templates.js",
           ".claude/core/scripts/remote-sync.js"
         ]
       }
@@ -2103,9 +2216,9 @@
       "code": "SCRIPTS-ORPHAN-DETECTED",
       "severity": "MEDIUM",
       "priority": "P2",
-      "message": "40 orphan scripts detected",
+      "message": "42 orphan scripts detected",
       "details": {
-        "orphan_count": 40
+        "orphan_count": 42
       }
     },
     {
@@ -3201,6 +3314,97 @@
       "details": {
         "severity": "LOW",
         "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/index.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/notification-bus.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/notification-config.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/notification-pipeline.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/telegram-adapter.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/templates.js",
+        "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "message": "Runtime script has no direct reference in test suites",
+      "details": {
+        "severity": "MEDIUM",
+        "code": "DRIFT-UNTESTED-SCRIPT",
+        "runtime_script": ".claude/core/scripts/notifications/templates.js",
+        "message": "Runtime script has no direct reference in test suites"
+      }
+    },
+    {
+      "source": "drift-detector",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "Runtime script not directly referenced in command specs",
+      "details": {
+        "severity": "LOW",
+        "code": "DRIFT-UNDOCUMENTED-SCRIPT",
         "runtime_script": ".claude/core/scripts/monitoring/remote-monitor.js",
         "message": "Runtime script not directly referenced in command specs"
       }
@@ -3762,6 +3966,16 @@
         "code": "DRIFT-UNDOCUMENTED-SCRIPT",
         "runtime_script": ".claude/core/scripts/a11y/a11y-quick-checks.js",
         "message": "Runtime script not directly referenced in command specs"
+      }
+    },
+    {
+      "source": "security",
+      "code": "DEPENDENCIES-OUTDATED",
+      "severity": "LOW",
+      "priority": "P3",
+      "message": "1 outdated dependency entries detected",
+      "details": {
+        "outdated_count": 1
       }
     }
   ]

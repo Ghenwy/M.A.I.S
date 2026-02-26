@@ -1,0 +1,241 @@
+{
+  "report_id": "QOPS-2026-02-26-002",
+  "agent": "mais_ops_guardian",
+  "generated": "2026-02-26",
+  "version": "v2 - PRD invocation refresh",
+  "overall_status": "AT_RISK",
+  "block_release": false,
+
+  "evidence": [
+    {
+      "id": "EV-001",
+      "dimension": "slo_sli",
+      "type": "file_read",
+      "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
+      "finding": "EventBus confirmed. 24 events in colon-notation (agent:status, agent:progress, agent:start, agent:complete, agent:error, command:start, command:progress, command:end, command:error, memory:update, memory:read, memory:write, quality:gate:start, quality:gate:result, quality:gate:all, subphase:start, subphase:progress, subphase:end, dashboard:connected, dashboard:disconnected, dashboard:state:update, dashboard:refresh, system:error, system:warning, system:info). No delivery metrics. No pino logging.",
+      "command": "grep -n 'agent:|command:|memory:|quality:|subphase:|dashboard:|system:' .claude/core/scripts/executor/dashboard/dashboard-events.js",
+      "output_sample": "169: AGENT_STATUS: 'agent:status', 170: AGENT_PROGRESS: 'agent:progress', ...",
+      "status": "OK - file confirmed, event taxonomy documented"
+    },
+    {
+      "id": "EV-002",
+      "dimension": "slo_sli",
+      "type": "file_read",
+      "path": ".claude/core/scripts/shared/state-sync.js",
+      "finding": "state-sync.js exists (376 LOC). registerState()/getState() pattern available. Suitable for idempotency key tracking in DEDUP pipeline stage.",
+      "command": "ls -la .claude/core/scripts/shared/state-sync.js",
+      "output": "state-sync.js (376 LOC) - confirmed present",
+      "status": "OK - reusable for DEDUP stage"
+    },
+    {
+      "id": "EV-003",
+      "dimension": "slo_sli",
+      "type": "dependency_check",
+      "path": "package.json",
+      "finding": "grammy NOT installed. @grammyjs/auto-retry NOT installed. pino NOT installed. Node.js v20.20.0 available (meets >=18.20 requirement). Existing deps: @toon-format/toon ^2.1.0, glob ^13.0.6.",
+      "command": "npm list grammy @grammyjs/auto-retry pino && node --version",
+      "output": "M.A.I.S@ /home/eco-user/projects/M.A.I.S\n└── (empty)\nv20.20.0",
+      "status": "RUNNABILITY_GAP - grammy + auto-retry + pino not installed",
+      "runnability_gaps": ["RG-001", "RG-002", "RG-003"]
+    },
+    {
+      "id": "EV-004",
+      "dimension": "docs_quality",
+      "type": "file_read",
+      "path": ".claude/Framework/research/telegram-notification-brainstorming/brainstorming-consolidado.md",
+      "finding": "628-line brainstorming. 11 sections. Architectural decisions with confidence scores: grammY 88%, long-polling 92%, Path A 90%. 20 event types in 7 categories with dot-notation. HTML templates for all event types. Security 4-layer model. Phase 2 extensibility. MISSING: executable npm install commands, test run commands, config validation steps.",
+      "status": "OK - high quality planning document"
+    },
+    {
+      "id": "EV-005",
+      "dimension": "docs_quality",
+      "type": "directory_check",
+      "path": ".claude/core/scripts/notifications/",
+      "finding": "Directory does not exist. Notifications module not yet created. No setup guide, runbook, or API contract docs exist.",
+      "command": "ls /home/eco-user/projects/M.A.I.S/.claude/core/scripts/notifications/ 2>&1",
+      "output": "ls: cannot access ... No such file or directory",
+      "status": "MISSING - critical gap (plan SP-SKELETON-02 addresses this)"
+    },
+    {
+      "id": "EV-006",
+      "dimension": "docs_quality",
+      "type": "file_read",
+      "path": ".claude/settings.template.json",
+      "finding": "settings.template.json exists. Contains: github_token, cloud_manager_local, cloud_manager_dev secrets. Pattern is solid (value + description per secret). telegram_bot_token and telegram_chat_id sections are ABSENT. notifications.* config block ABSENT.",
+      "command": "grep -n 'telegram|notification' .claude/settings.template.json",
+      "output": "(no output - keys not present)",
+      "status": "PARTIAL - telegram section missing (plan SP-SKELETON-03 addresses this)"
+    },
+    {
+      "id": "EV-007",
+      "dimension": "api_contracts",
+      "type": "file_read",
+      "path": ".claude/hooks/post-execution.js",
+      "finding": "post-execution.js exists at .claude/hooks/ (not .claude/core/scripts/executor/hooks/). Function: async postExecution(session). Integration point E14 confirmed. Must be modified to call notification-bus after pattern extraction.",
+      "command": "find /home/eco-user/projects/M.A.I.S -name 'post-execution.js'",
+      "output": "/home/eco-user/projects/M.A.I.S/.claude/hooks/post-execution.js",
+      "status": "WARNING - path differs from brainstorming reference. Actual: .claude/hooks/ not .claude/core/scripts/executor/hooks/"
+    },
+    {
+      "id": "EV-008",
+      "dimension": "api_contracts",
+      "type": "code_analysis",
+      "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
+      "finding": "Confirmed notation mismatch: EVENTS object uses colon (agent:complete). Brainstorming taxonomy uses dot (task.completed). Two parallel namespaces. notification-bus.js must implement COLON_TO_DOT_MAP. 7 dot-notation events from brainstorming have no colon equivalent in existing bus: input.required, decision.pending, framework.started, framework.shutdown, git.commit_complete, git.push_complete, git.pr_created.",
+      "events_in_bus_colon": [
+        "agent:status", "agent:progress", "agent:start", "agent:complete", "agent:error",
+        "command:start", "command:progress", "command:end", "command:error",
+        "memory:update", "memory:read", "memory:write",
+        "quality:gate:start", "quality:gate:result", "quality:gate:all",
+        "subphase:start", "subphase:progress", "subphase:end",
+        "dashboard:connected", "dashboard:disconnected", "dashboard:state:update", "dashboard:refresh",
+        "system:error", "system:warning", "system:info"
+      ],
+      "events_in_prd_dot": [
+        "task.started", "task.completed", "task.failed", "task.waiting_input",
+        "agent.dispatched", "agent.completed", "agent.error", "agent.idle",
+        "build.started", "build.passed", "build.failed",
+        "test.suite_passed", "test.suite_failed",
+        "error.critical", "error.recoverable",
+        "input.required", "decision.pending",
+        "framework.started", "framework.shutdown",
+        "git.commit_complete", "git.push_complete", "git.pr_created"
+      ],
+      "status": "MISMATCH - P1-002 - COLON_TO_DOT_MAP required in notification-bus.js"
+    },
+    {
+      "id": "EV-009",
+      "dimension": "api_contracts",
+      "type": "test_check",
+      "path": ".claude/core/test/",
+      "finding": "Test infrastructure exists (runner.js, 22+ suites). No notifications suite. dashboard.test.js covers existing EventBus (dependency). Notifications suite required: 5 files covering CONTRACT-001 through CONTRACT-006.",
+      "command": "ls /home/eco-user/projects/M.A.I.S/.claude/core/test/",
+      "output": "analyst build cascade changelog context critical dashboard dev_team executor fixer hardening integration memory pipeline plan_creator plan_creator_atdd prd_gen preflight report-generator.js runner.js",
+      "status": "MISSING - notifications test suite required"
+    },
+    {
+      "id": "EV-010",
+      "dimension": "cleancode",
+      "type": "profile_read",
+      "path": ".claude/core/cleanCode/nodejs.yaml",
+      "finding": "nodejs.yaml v2025.12-NodeJS-v4. Limits: CCN<=15, <=125 LOC/fn, <=650 LOC/module, depth<=5. Critical rules: NJS-LOG-001 (pino required), NJS-ERR-001 (no floating promises), NJS-CONF-001 (centralized config), NJS-DEP-001 (pin deps, audit high==0). Module size forecast for 6 planned files: ~690 total LOC across 6 modules (OK).",
+      "status": "OK - profile identified, limits within bounds"
+    },
+    {
+      "id": "EV-011",
+      "dimension": "api_contracts",
+      "type": "path_verification",
+      "finding": "Confirmed post-execution.js actual path: .claude/hooks/post-execution.js. Brainstorming reference hooks/post-execution.js is ambiguous (relative). Integration hook E14 must target .claude/hooks/ not .claude/core/scripts/executor/hooks/.",
+      "actual_path": ".claude/hooks/post-execution.js",
+      "brainstorming_reference": "hooks/post-execution.js (ambiguous)",
+      "status": "WARNING - CGAP-006 - ambiguous path clarified"
+    },
+    {
+      "id": "EV-012",
+      "dimension": "slo_sli",
+      "type": "memory_check",
+      "path": ".claude/Memory/agentMemory.json",
+      "finding": "MB-000002: notification system architecture research (EventBus+Adapter+Command+FSM, confidence 82%). MB-000003: Telegram Bot API 2026 research (grammY recommended, long-polling, confidence 87%). MB-000004: prior qops assessment (AT_RISK, 3xP1). MB-000005: implementation plan created (7 phases, 28 subphases). All confirm current direction.",
+      "status": "OK - consistent evidence base across 4 memory entries"
+    },
+    {
+      "id": "EV-013",
+      "dimension": "docs_quality",
+      "type": "implementation_plan_check",
+      "path": ".claude/Framework/commands/mais_plan_creator/telegram-notification-bot-2026/implementation_plan.json",
+      "finding": "Plan v1.2 exists. 7 phases (SKELETON, CORE, QA, INTEGRATION, OBSERVABILITY, FINALQA, DOCS), 28 subphases, 285 min estimated, Node.js/JavaScript stack, cleancode_profile: nodejs. SP-SKELETON-01 addresses RG-001/002/003 (deps). SP-CORE-02 addresses CGAP-001 (notation). SP-CORE-01+04 addresses CGAP-003 (graceful degradation). Plan references qops-report.yaml as SOT.",
+      "status": "OK - plan integrates all 3 P1 findings"
+    }
+  ],
+
+  "runnability_gaps": [
+    {
+      "id": "RG-001",
+      "description": "grammy v1.39.2 not installed in project",
+      "impact": "Cannot run TelegramAdapter without installing dependency",
+      "evidence_id": "EV-003",
+      "resolution": "npm install grammy@1.39.2",
+      "blocking": true,
+      "addressed_by_plan": "SP-SKELETON-01"
+    },
+    {
+      "id": "RG-002",
+      "description": "@grammyjs/auto-retry not installed",
+      "impact": "No automatic 429 rate limit handling for Telegram API",
+      "evidence_id": "EV-003",
+      "resolution": "npm install @grammyjs/auto-retry",
+      "blocking": true,
+      "addressed_by_plan": "SP-SKELETON-01"
+    },
+    {
+      "id": "RG-003",
+      "description": "pino structured logger not installed",
+      "impact": "NJS-LOG-001 violation if console.log used. No structured delivery metrics.",
+      "evidence_id": "EV-003",
+      "resolution": "npm install pino",
+      "blocking": false,
+      "addressed_by_plan": "SP-SKELETON-01"
+    },
+    {
+      "id": "RG-004",
+      "description": "No real Telegram bot token available for integration testing",
+      "impact": "TelegramAdapter.send() cannot be tested end-to-end",
+      "resolution": "FileAdapter mock in unit tests. Real token only in settings.local.json (gitignored).",
+      "blocking": false,
+      "addressed_by_plan": "SP-QA-01 mock strategy"
+    }
+  ],
+
+  "scores_summary": {
+    "slo_sli_observability": {
+      "score": 35,
+      "max": 100,
+      "verdict": "AT_RISK"
+    },
+    "docs_quality": {
+      "score": 42,
+      "max": 100,
+      "verdict": "AT_RISK"
+    },
+    "api_contract_integrity": {
+      "score": 48,
+      "max": 100,
+      "verdict": "AT_RISK"
+    },
+    "overall_gate": {
+      "score": 42,
+      "max": 100,
+      "verdict": "AT_RISK",
+      "block_release": false
+    }
+  },
+
+  "p1_findings_summary": [
+    {
+      "id": "P1-001",
+      "title": "No SLO/SLI instrumentation (pino, latency_ms, delivery counters) in notification pipeline",
+      "dimension": "slo_sli",
+      "owner": "mais_back_api_platform",
+      "addressed_by_plan": "SP-CORE-02, SP-CORE-03, SP-OBSERVABILITY-01"
+    },
+    {
+      "id": "P1-002",
+      "title": "Event notation mismatch: dot-notation in PRD vs colon-notation in existing EventBus",
+      "dimension": "api_contracts",
+      "owner": "mais_back_api_platform",
+      "addressed_by_plan": "SP-CORE-02 (COLON_TO_DOT_MAP constant + unit test)"
+    },
+    {
+      "id": "P1-003",
+      "title": "Graceful degradation undefined: notify() behavior when bot token is missing or placeholder",
+      "dimension": "api_contracts",
+      "owner": "mais_back_api_platform",
+      "addressed_by_plan": "SP-CORE-01 (config) + SP-CORE-04 (index.js noop pattern)"
+    }
+  ],
+
+  "output_files": [
+    "/home/eco-user/projects/M.A.I.S/.claude/Framework/agents/mais_ops_guardian/reports/qops-report.yaml",
+    "/home/eco-user/projects/M.A.I.S/.claude/Framework/agents/mais_ops_guardian/reports/evidence.json"
+  ]
+}
