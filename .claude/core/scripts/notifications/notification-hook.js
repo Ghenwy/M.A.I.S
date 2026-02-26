@@ -12,6 +12,7 @@
  * Events:
  *   session-start    -> framework.started   (SessionStart hook)
  *   session-end      -> framework.shutdown  (SessionEnd hook)
+ *   subagent-start   -> agent.dispatched    (SubagentStart hook)
  *   subagent-stop    -> agent.completed     (SubagentStop hook)
  *   task-completed   -> task.completed      (TaskCompleted hook)
  *   idle             -> input.required      (Notification hook, matcher: idle_prompt)
@@ -27,6 +28,7 @@ if (!event) process.exit(0);
 const EVENT_MAP = {
   'session-start':  'framework.started',
   'session-end':    'framework.shutdown',
+  'subagent-start': 'agent.dispatched',
   'subagent-stop':  'agent.completed',
   'task-completed': 'task.completed',
   'idle':           'input.required'
@@ -46,6 +48,14 @@ switch (event) {
   case 'session-end':
     payload.session = process.env.CLAUDE_SESSION_ID || 'N/A';
     payload.tasks = 0;
+    break;
+  case 'subagent-start':
+    payload.agent = 'subagent';
+    payload.task = 'Task tool dispatched';
+    payload.type = 'Task';
+    payload.domain = 'N/A';
+    payload.plan = 'N/A';
+    payload.subphase = 'N/A';
     break;
   case 'subagent-stop':
     payload.agent = 'subagent';

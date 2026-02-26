@@ -92,7 +92,7 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 | `notification-pipeline.js` | ~141 | 4-stage pipeline with DEDUP |
 | `notification-bus.js` | ~114 | EventBus wrapper + COLON_TO_DOT_MAP |
 | `index.js` | ~63 | Public API: init, notify, shutdown |
-| `notification-hook.js` | ~80 | Lifecycle hook bridge (5 events) |
+| `notification-hook.js` | ~95 | Lifecycle hook bridge (6 events) |
 
 ---
 
@@ -104,6 +104,7 @@ Direct adapter send (no pipeline overhead for single-event invocations).
 | Hook | Matcher | Event | Fires when |
 |------|---------|-------|------------|
 | `SessionStart` | `startup\|resume\|clear` | `framework.started` | Session opens |
+| `SubagentStart` | `""` (all agents) | `agent.dispatched` | Any Task tool subagent launches |
 | `SubagentStop` | `""` (all agents) | `agent.completed` | Any Task tool subagent finishes |
 | `TaskCompleted` | (none) | `task.completed` | Executor task completes |
 | `Notification` | `idle_prompt` | `input.required` | Claude waits for user input |

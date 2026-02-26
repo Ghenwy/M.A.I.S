@@ -134,6 +134,11 @@
             "type": "prompt",
             "comment": "INIT: Subagent context load - rules, SOT, memory, temp dir",
             "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
+          },
+          {
+            "type": "command",
+            "comment": "NOTIFY: Telegram notification when subagent starts",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-start"
           }
         ]
       }
