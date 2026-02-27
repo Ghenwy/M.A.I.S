@@ -2,7 +2,7 @@ metadata:
   plan_id: IMPL-ATDD-20260225121000
   project_id: api-json-to-csv-0022
   created: "2026-02-25T12:10:00.000Z"
-  framework_version: 10.1.0
+  framework_version: 10.2.1
   methodology: ATDD
   total_phases: 6
   total_subphases: 14

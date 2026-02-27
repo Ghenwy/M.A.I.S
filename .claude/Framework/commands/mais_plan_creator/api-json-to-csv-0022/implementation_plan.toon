@@ -2,7 +2,7 @@ metadata:
   plan_id: IMPL-20260225120655
   project_id: api-json-to-csv-0022
   created: "2026-02-25T12:06:55.135Z"
-  framework_version: 10.1.0
+  framework_version: 10.2.1
   total_phases: 4
   total_subphases: 13
   estimated_total_time_hours: 1.5
