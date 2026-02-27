@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 15:03 UTC                                                                    Total Commits: 96  
+|  Generated: 2026-02-27 15:13 UTC                                                                   Total Commits: 101  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 96 commits | 37 features | 12 fixes | Last: 27 feb 2026
+[R] 101 commits | 38 features | 13 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    49 commits  (7.0/day)
-|     Last 30d:   96 commits  (3.2/day)
-|     Last 90d:   96 commits  (1.1/day)
+|     Last 7d:    54 commits  (7.7/day)
+|     Last 30d:  101 commits  (3.4/day)
+|     Last 90d:  101 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (17)
+|   [*] NEW (18)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -45,8 +45,9 @@
 |   [424e8498] 27/02 - feat(sdk-bridge): rich system prompt builder for cold-start prevention
 |   [e08fbae7] 27/02 - feat(gateway): SH-001 Session Handoff - CLI/Telegram shared session
 |   [6c1eb791] 27/02 - feat(prompts): add 29-webos WebOS Design & Architecture Specification
+|   [746f893a] 27/02 - feat(prompts): enhance 29-webos with color corrections, loading components and brand assets
 |
-|   [!] FIX (10)
+|   [!] FIX (11)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -58,14 +59,16 @@
 |   [48ce0fda] 26/02 - fix(telegram-control): resolve 8 analyst findings including CRITICAL ratelimiter crash
 |   [a2b6a25f] 26/02 - fix(telegram-control): increase truncation to 320 chars, fix /log and add free text handler
 |   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
+|   [d9baedd2] 27/02 - fix(test): make notification-config tests environment-agnostic
 |
-|   [?] REFACTOR (3)
+|   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
+|   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |
-|   [#] DOCS (8)
+|   [#] DOCS (10)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -75,6 +78,8 @@
 |   [5e85ad15] 27/02 - docs(telegram-gateway): complete setup guide, sync template, context recovery
 |   [7694c327] 27/02 - docs(templates): update prompt counts (28->29 operational, 94 total)
 |   [9aeb737e] 27/02 - docs(brandbook): add CRITICAL AI AGENT warning block at top of file
+|   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
+|   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |
 |   [~] CHORE (6)
 |   ------------------------------------------------------------------------
@@ -122,7 +127,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 129/1000
+|                                   Auto-generated from git log | Lines: 134/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
