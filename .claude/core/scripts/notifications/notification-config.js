@@ -11,12 +11,7 @@
 
 'use strict';
 
-const path = require('path');
-const { readJson } = require('../shared/file-utils');
-
-const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
-const SETTINGS_LOCAL_PATH = path.join(PROJECT_ROOT, '.claude', 'settings.local.json');
-const SETTINGS_TEMPLATE_PATH = path.join(PROJECT_ROOT, '.claude', 'settings.template.json');
+const { getSettings } = require('../shared/settings-loader');
 
 const DEFAULT_CONFIG = {
   enabled: false,
@@ -60,8 +55,7 @@ function maskToken(token) {
  * @returns {Object} Typed config object with 7 fields
  */
 function loadConfig() {
-  const settings = readJson(SETTINGS_LOCAL_PATH, null) ||
-                   readJson(SETTINGS_TEMPLATE_PATH, {});
+  const settings = getSettings();
 
   const secrets = settings.secrets || {};
   const notif = settings.notifications || {};
@@ -112,8 +106,7 @@ const DEFAULT_CONTROL_CONFIG = {
  * @returns {Object} Control config with authorized_users, TTL, rate limits, etc.
  */
 function getControlConfig() {
-  const settings = readJson(SETTINGS_LOCAL_PATH, null) ||
-                   readJson(SETTINGS_TEMPLATE_PATH, {});
+  const settings = getSettings();
 
   const tg = settings.telegram || {};
   const ctrl = tg.bidirectional_control || {};
@@ -146,8 +139,7 @@ const DEFAULT_GATEWAY_CONFIG = {
  * @returns {Object} Gateway config with port, queue limits, timeout
  */
 function getGatewayConfig() {
-  const settings = readJson(SETTINGS_LOCAL_PATH, null) ||
-                   readJson(SETTINGS_TEMPLATE_PATH, {});
+  const settings = getSettings();
 
   const tg = settings.telegram || {};
   const gw = tg.gateway || {};
