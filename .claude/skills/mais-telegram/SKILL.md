@@ -1,6 +1,6 @@
 ---
 name: mais-telegram
-description: Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK. Shared session across Telegram + HTTP. Checks if already running, starts if not, verifies process health.
+description: Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK. Shared session across Telegram + HTTP. Session Handoff (SH-001) inherits CLI session. Context recovery on stop.
 user-invokable: true
 ---
 
@@ -9,6 +9,10 @@ user-invokable: true
 ## Description
 
 Manages the MAIS+ Telegram bot Gateway daemon (v3.0.0). Single Node.js process that owns ONE Agent SDK session shared across Telegram (mobile) and localhost HTTP (PC). Session portability: send from phone, continue on PC.
+
+**Session Handoff (SH-001)**: The daemon inherits the CLI session that started it. Telegram and CLI share the same conversational context. When CLI is busy, the daemon waits or falls back to its own session.
+
+**Context Recovery**: When stopping the daemon, the skill automatically reads all Telegram user messages from the audit log and presents them to the CLI. This ensures zero context loss between Telegram and CLI usage.
 
 ## Invocation
 
@@ -27,8 +31,10 @@ Run process detection:
 ps aux | grep "bot-daemon" | grep -v grep | grep -v "bash -c"
 ```
 
-If a process is found, report it and ask whether to restart or just show status.
-If no process found, proceed to start.
+**If daemon IS running**: proceed to Context Recovery + Stop (Step 4).
+**If daemon is NOT running**: proceed to Start (Step 2).
+**If argument is `status`**: proceed to Status (Step 5).
+**If argument is `stop`**: proceed to Context Recovery + Stop (Step 4).
 
 ### Step 2: Start Bot Daemon
 
@@ -44,33 +50,54 @@ Wait 2 seconds, then verify:
 ps aux | grep "bot-daemon" | grep -v grep | grep -v "bash -c"
 ```
 
-### Step 3: Report Result
+### Step 3: Report Start Result
 
 Report to user:
 - PID of running process
 - Bot username (@mais_framework_bot)
-- Available commands: /status, /help, /session, /newsession, /stop, /log
-- SDK model: opus with M.A.R.V.I.S identity
-- Gateway HTTP status (if enabled): http://localhost:3334
+- Available commands: /status, /help, /session, /newsession, /sync, /stop, /log
+- SDK model: sonnet with M.A.R.V.I.S identity
+- Gateway HTTPS status (if enabled): https://127.0.0.1:3334
+- Session Handoff: CLI session ID inherited
 
-### Arguments
+### Step 4: Context Recovery + Stop (CRITICAL)
 
-| Argument | Action |
-|----------|--------|
-| (none) | Start daemon if not running, report status if running |
-| `stop` | Kill running daemon gracefully |
-| `status` | Show daemon process info + session state + gateway |
+This step runs BEFORE killing the daemon when the daemon is already running.
 
-### Stop Workflow
-
+**4a. Read gateway session info:**
 ```bash
-# Find and kill bot-daemon process
-pkill -f "node.*bot-daemon.js"
+cat .claude/Framework/temp/bot-ipc/gateway-session.json 2>/dev/null
 ```
 
-Verify process terminated after 2 seconds.
+**4b. Read ALL Telegram user messages from audit log:**
 
-### Status Workflow
+Use the Grep tool to extract all `USER_MESSAGE` entries from the audit log:
+```
+pattern: USER_MESSAGE
+path: .claude/Framework/temp/bot-ipc/bot-audit.jsonl
+output_mode: content
+```
+
+**4c. Present context to CLI:**
+
+Parse the USER_MESSAGE entries and present them chronologically. For each message show:
+- Timestamp (human-readable)
+- User text
+
+Format as a compact conversation log so the CLI session absorbs the full context of what happened on Telegram. Include the gateway session info (session_id, query_count, cli_parent).
+
+**4d. Kill daemon:**
+```bash
+pkill -f "node.*bot-daemon.js"
+sleep 2
+# Verify
+ps aux | grep "bot-daemon" | grep -v grep | grep -v "bash -c"
+```
+
+**4e. Report:**
+Confirm daemon stopped. State that context has been recovered and the CLI now has full visibility of the Telegram conversation.
+
+### Step 5: Status Workflow
 
 ```bash
 # Process check
@@ -79,22 +106,44 @@ ps aux | grep "bot-daemon" | grep -v grep | grep -v "bash -c"
 # Gateway session file
 cat .claude/Framework/temp/bot-ipc/gateway-session.json 2>/dev/null || echo "No session"
 
-# Gateway HTTP health (if enabled)
-curl -s http://localhost:3334/health 2>/dev/null || echo "Gateway not running"
+# State sync (CLI session info)
+cat .claude/Framework/temp/bot-ipc/state-sync.json 2>/dev/null || echo "No state"
+
+# Gateway HTTPS health (if enabled)
+curl -sk https://127.0.0.1:3334/health 2>/dev/null || echo "Gateway not running"
 
 # Last audit entries
-tail -5 .claude/Framework/temp/bot-ipc/audit.jsonl 2>/dev/null || echo "No audit log"
+tail -5 .claude/Framework/temp/bot-ipc/bot-audit.jsonl 2>/dev/null || echo "No audit log"
 ```
 
-## Gateway Mode (v3.0.0)
+### Arguments
 
-Single process, ONE session, TWO input channels:
+| Argument | Action |
+|----------|--------|
+| (none) | Toggle: start if not running, context recovery + stop if running |
+| `stop` | Context recovery + kill running daemon |
+| `status` | Show daemon process info + session state + gateway |
+
+## Gateway Mode (v3.0.0) + Session Handoff (SH-001)
+
+Single process, ONE session, TWO input channels. CLI session inherited via handoff:
 
 ```
-[Phone/Telegram] --grammY--> |                    |
-                              | bot-daemon.js v3.0 | --QueryMutex--> [Agent SDK] --> JSONL
-[PC/Browser]   --HTTP:3334--> |   (single process)  |                  (one session)
+[CLI session abc-123] --hook--> state-sync.json {cli_session_id: "abc-123"}
+                                       |
+[Phone/Telegram] --grammY--> |         v              |
+                              | bot-daemon.js v3.0     | --resume "abc-123"--> [Agent SDK] --> JSONL
+[PC/Browser]   --HTTP:3334--> |   (single process)     |                       (shared session)
+                              |                        |
+                              | Context Recovery <--------- bot-audit.jsonl (on stop)
 ```
+
+**Session Handoff flow:**
+1. CLI starts daemon -> `notification-hook.js` writes `cli_session_id` to `state-sync.json`
+2. First Telegram query -> `sdk-bridge.js` reads `cli_session_id` -> `waitForCliIdle()` -> `resume: cli_session_id`
+3. Telegram inherits full CLI context (same session, same transcript)
+4. If CLI is busy > 60s -> fallback to own session (no error)
+5. `/sync` command -> re-inherit latest CLI session
 
 ### HTTP API (localhost:3334)
 
@@ -127,6 +176,18 @@ In `settings.local.json` under `telegram`:
 - **File permissions (SEC-003)**: `settings.local.json` and IPC files set to `chmod 600`
 - **Input sanitization (SEC-005)**: Null bytes, CRLF, Unicode homoglyphs, template injection stripped
 
+### Telegram Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/status` | CLI + daemon status |
+| `/help` | Command reference |
+| `/session` | Gateway session info (includes CLI handoff data) |
+| `/newsession` | Clear session, start fresh |
+| `/sync` | Re-inherit latest CLI session (SH-001) |
+| `/stop` | Stop daemon from Telegram |
+| `/log` | Last audit entries |
+
 ### HTTP Usage Example
 
 ```bash
@@ -158,17 +219,18 @@ FIFO serialization ensures only one SDK query runs at a time. If Telegram sends 
 
 ```
 .claude/core/scripts/notifications/
-+-- bot-daemon.js          # Gateway daemon (v3.0.0, ~610 LOC)
-+-- sdk-bridge.js          # Agent SDK + QueryMutex (v2.0.0, ~310 LOC)
++-- bot-daemon.js          # Gateway daemon (v3.0.0, ~640 LOC)
++-- sdk-bridge.js          # Agent SDK + QueryMutex + Session Handoff (v2.1.0, ~370 LOC)
 +-- gateway-http.js        # HTTP REST API (v1.0.0, ~160 LOC)
-+-- bot-templates.js       # Message formatters (~143 LOC)
++-- bot-templates.js       # Message formatters (~165 LOC)
 +-- bot-security.js        # Auth + rate limit (~120 LOC)
 +-- bot-bridge-hook.js     # IPC fallback hook (~38 LOC)
++-- notification-hook.js   # Lifecycle hooks - captures cli_session_id (v1.3.0)
 
 .claude/Framework/temp/bot-ipc/
-+-- gateway-session.json   # Global session (shared across channels)
-+-- audit.jsonl            # Interaction audit log
-+-- state-sync.json        # Framework state
++-- gateway-session.json   # Global session (shared, includes cli_parent)
++-- bot-audit.jsonl        # Interaction audit log (USER_MESSAGE + SDK_QUERY_OK/FAIL)
++-- state-sync.json        # Framework state (cli_session_id, claude_status)
 +-- bot-commands.jsonl     # IPC command queue (fallback)
 ```
 

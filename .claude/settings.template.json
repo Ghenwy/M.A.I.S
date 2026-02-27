@@ -1,23 +1,21 @@
 {
   "env": {
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.6",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
-    "ANTHROPIC_DEFAULT_MODEL": "glm-4.7",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6",
+    "ANTHROPIC_MODEL": "claude-sonnet-4-6",
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
     "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "77",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75",
     "USE_BUILTIN_RIPGREP": "1",
     "RIPGREP_CONFIG_PATH": "dummy",
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
     "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000",
-    "ENABLE_TOOL_SEARCH": "auto:7",
+    "ENABLE_TOOL_SEARCH": "auto:5",
     "BASH_DEFAULT_TIMEOUT_MS": "60000",
     "BASH_MAX_TIMEOUT_MS": "600000",
     "BASH_MAX_OUTPUT_LENGTH": "12000",
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "ANTHROPIC_BASE_URL": "__BASE_URL_FROM_ENV__",
-    "ANTHROPIC_AUTH_TOKEN": "__AUTH_TOKEN_FROM_ENV__"
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "permissions": {
     "allow": [
@@ -29,14 +27,202 @@
       "Bash(rg:*)",
       "mcp__desktopCommander__*",
       "mcp__playwright__*",
-      "WebSearch"
+      "WebSearch",
+      "Bash(gh auth status:*)",
+      "Bash(python3:*)",
+      "Bash(TOKEN=\"__GITHUB_TOKEN__\")",
+      "Bash(curl:*)",
+      "Bash(gh issue view:*)"
     ],
     "defaultMode": "default"
   },
+  "model": "sonnet",
+  "availableModels": [
+    "haiku",
+    "sonnet",
+    "opus"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/context/cascade-hook.js session_start"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/toon/toon-sync.js"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js session-start"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [],
+    "PostToolUse": [],
+    "PostToolUseFailure": [],
+    "Notification": [
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js idle"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/bot-bridge-hook.js"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js status-busy"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/toon/toon-sync.js"
+          },
+          {
+            "type": "prompt",
+            "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-start"
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Task done. Save learnings to memory if significant. `.claude/Memory`"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js task-completed"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/operativa/mais-learn-auto.js"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/learning/memory-sync.js --auto"
+          }
+        ]
+      }
+    ],
+    "Stop": [],
+    "SubagentStop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-stop"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "clear|logout",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/notifications/notification-hook.js session-end"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/context/tfidf-search.js --index"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node .claude/core/scripts/operativa/status-line.js"
+  },
+  "enabledPlugins": {},
+  "outputStyle": "mais-marvis",
+  "spinnerTipsEnabled": true,
+  "alwaysThinkingEnabled": true,
+  "autoUpdatesChannel": "latest",
+  "minimumVersion": "2.1.0",
+  "prefersReducedMotion": false,
   "secrets": {
-    "_comment": "API keys and tokens - Copy to settings.local.json with real values (this file is gitignored)",
+    "_comment": "API keys and tokens - Copy to settings.local.json with real values (settings.local.json is gitignored)",
     "github_token": {
-      "value": "__GITHUB_TOKEN_FROM_ENV__",
+      "value": "__GITHUB_PAT_HERE__",
       "description": "GitHub Personal Access Token - scopes: repo, workflow, admin:org"
     },
     "cloud_manager_local": {
@@ -49,13 +235,70 @@
       "password": "__CLOUD_MANAGER_DEV_PASS__",
       "description": "Cloud Manager credentials - development environment"
     },
+    "develop_2_server": {
+      "host": "__SERVER_HOST_IP__",
+      "port": "__SSH_PORT__",
+      "username": "__SSH_USERNAME__",
+      "password": "__SSH_PASSWORD__",
+      "ssh_key": "~/.ssh/id_ed25519",
+      "notes": "VPN only, SSH key configured (no password needed). Full sudo access available.",
+      "description": "Develop-2 server - eco-user access via VPN",
+      "verified": "__DATE_VERIFIED__",
+      "system": {
+        "hostname": "Develop-2",
+        "os": "Ubuntu 24.04",
+        "kernel": "6.8.0-101-generic",
+        "architecture": "x86_64"
+      },
+      "installed_software": {
+        "git": "2.43.0",
+        "nodejs": "v14.21.3 (LTS, NVM managed)",
+        "nodejs_available": "v20.20.0, v24.14.0",
+        "npm": "6.14.18",
+        "claude_cli": "2.1.44 (installed in ~/.local/bin/claude)",
+        "nvm": "installed",
+        "sdkman": "installed"
+      },
+      "directories": {
+        "home": "/home/eco-user",
+        "projects": "~/projects/MAIS+",
+        "services": "~/services",
+        "logs": "~/logs",
+        "temp": "~/temp"
+      },
+      "ssh_config": {
+        "local_alias": "develop2",
+        "config_file": "~/.ssh/config",
+        "connection_test": "ssh develop2 'whoami && hostname'",
+        "quick_commands": {
+          "connect": "ssh develop2",
+          "list_projects": "ssh develop2 'ls -la ~/projects/'",
+          "check_node": "ssh develop2 'node --version && npm --version'",
+          "check_claude": "ssh develop2 'claude --version'"
+        }
+      }
+    },
     "telegram_bot_token": {
-      "value": "YOUR_BOT_TOKEN_HERE",
-      "description": "Telegram Bot Token from @BotFather - used by MAIS+ notification system"
+      "value": "__TELEGRAM_BOT_TOKEN__",
+      "description": "Telegram Bot Token from @BotFather - MAIS+ notification system"
     },
     "telegram_chat_id": {
-      "value": "YOUR_CHAT_ID_HERE",
-      "description": "Telegram Chat ID to receive notifications - use @userinfobot to get yours"
+      "value": "__TELEGRAM_CHAT_ID__",
+      "description": "Telegram Chat ID (your user) - MAIS+ notification recipient"
+    },
+    "claudeAiOauth": {
+      "accessToken": "__CLAUDE_OAUTH_ACCESS_TOKEN__",
+      "refreshToken": "__CLAUDE_OAUTH_REFRESH_TOKEN__",
+      "expiresAt": 0,
+      "scopes": [
+        "user:inference",
+        "user:mcp_servers",
+        "user:profile",
+        "user:sessions:claude_code"
+      ],
+      "subscriptionType": "__SUBSCRIPTION_TYPE__",
+      "rateLimitTier": "__RATE_LIMIT_TIER__",
+      "description": "Claude AI OAuth credentials from global .claude/.credentials.json"
     }
   },
   "notifications": {
@@ -85,207 +328,7 @@
       "tls_enabled": true
     }
   },
-  "model": "glm-4.7",
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup|resume|clear",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "CASCADE: Context injection for session initialization",
-            "command": "node .claude/core/context/cascade-hook.js session_start"
-          },
-          {
-            "type": "command",
-            "comment": "TOON: Auto-convert JSON to .toon for token optimization (30-60% savings)",
-            "command": "node .claude/core/scripts/toon/toon-sync.js"
-          },
-          {
-            "type": "command",
-            "comment": "NOTIFY: Telegram notification on session start",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js session-start"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [],
-    "PostToolUse": [],
-    "PostToolUseFailure": [],
-    "Notification": [
-      {
-        "matcher": "idle_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "NOTIFY: Telegram ping when Claude is idle/waiting for user input",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js idle"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "MAIS-PROMPTS: Auto-enhance prompts with intent filter (v1.1)",
-            "command": "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "CASCADE: Context injection when spawning subagents",
-            "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
-          },
-          {
-            "type": "command",
-            "comment": "TOON: Sync JSON to TOON before subagent starts",
-            "command": "node .claude/core/scripts/toon/toon-sync.js"
-          },
-          {
-            "type": "prompt",
-            "comment": "INIT: Subagent context load - rules, SOT, memory, temp dir",
-            "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
-          },
-          {
-            "type": "command",
-            "comment": "NOTIFY: Telegram notification when subagent starts",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-start"
-          }
-        ]
-      }
-    ],
-    "TaskCompleted": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "prompt",
-            "comment": "LEARN: Remind to save learnings to memory after task completion",
-            "prompt": "Task done. Save learnings to memory if significant. `.claude/Memory`"
-          },
-          {
-            "type": "command",
-            "comment": "NOTIFY: Telegram notification when task completes",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js task-completed"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "mais-learn: Auto-extract learnings and save to memory (confidence >= 0.8)",
-            "command": "node .claude/core/scripts/operativa/mais-learn-auto.js"
-          },
-          {
-            "type": "command",
-            "comment": "RESEARCH-06: Extract patterns before context compaction",
-            "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
-          },
-          {
-            "type": "command",
-            "comment": "RESEARCH-06: Update executor_memory with session patterns",
-            "command": "node .claude/core/scripts/learning/memory-sync.js --auto"
-          }
-        ]
-      }
-    ],
-    "Stop": [],
-    "SubagentStop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "MEMORY: Auto-save subagent execution to agentMemory",
-            "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
-          },
-          {
-            "type": "command",
-            "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health after each subagent",
-            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
-          },
-          {
-            "type": "command",
-            "comment": "NOTIFY: Telegram notification when any subagent completes",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-stop"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "matcher": "clear|logout",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "NOTIFY: Telegram notification on session end",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js session-end"
-          },
-          {
-            "type": "command",
-            "comment": "MEMORY-MAINTENANCE: Auto-fix garbage and check memory health at session end",
-            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end"
-          },
-          {
-            "type": "command",
-            "comment": "C2: Compactar deltas de memoria si aplica",
-            "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
-          },
-          {
-            "type": "command",
-            "comment": "C3: Rebuild TF-IDF index para mantener busqueda actualizada",
-            "command": "node .claude/core/scripts/context/tfidf-search.js --index"
-          },
-          {
-            "type": "command",
-            "comment": "RESEARCH-06: Self-correction metrics dashboard",
-            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js"
-          },
-          {
-            "type": "command",
-            "comment": "RESEARCH-06: Check alert thresholds",
-            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
-          },
-          {
-            "type": "command",
-            "comment": "CASCADE: Cleanup stale cache entries at session end",
-            "command": "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent"
-          }
-        ]
-      }
-    ]
-  },
-  "statusLine": {
-    "type": "command",
-    "comment": "STATUS: Dynamic status line with MAIS+ context info",
-    "command": "node .claude/core/scripts/operativa/status-line.js"
-  },
-  "enabledPlugins": {},
-  "outputStyle": "mais-marvis",
-  "spinnerTipsEnabled": true,
-  "availableModels": [
-    "glm-4.6",
-    "glm-4.7",
-    "glm-5"
-  ],
   "showTurnDuration": true,
-  "alwaysThinkingEnabled": true,
-  "autoUpdatesChannel": "stable",
-  "minimumVersion": "2.1.0",
-  "prefersReducedMotion": true,
   "_mais_metadata": {
     "framework_version": "10.1.0",
     "preflight_scripts": [

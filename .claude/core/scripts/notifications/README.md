@@ -5,45 +5,117 @@ Two independent channels coexist without interference.
 
 ---
 
-## Setup
+## Setup Guide (Step by Step)
 
-### 1. Create a Telegram Bot
+Complete guide to configure MAIS+ Telegram integration on a new machine.
+Covers both channels: one-way notifications AND bidirectional Gateway control.
 
-1. Message @BotFather on Telegram: `/newbot`
-2. Copy the token (format: `1234567890:ABCDEFGHijklmnop...`)
-3. Get your chat ID: message @userinfobot on Telegram
+### Step 1: Create your Telegram Bot
 
-### 2. Configure settings.local.json
+1. Open Telegram, search for `@BotFather`, start a conversation
+2. Send `/newbot`, follow prompts (name + username ending in `bot`)
+3. Copy the token BotFather gives you (format: `1234567890:ABCDEFGHijklmnop...`)
+4. Get your numeric chat ID: message `@userinfobot` on Telegram, it replies with your ID
 
-Copy `settings.template.json` to `settings.local.json` (gitignored) and fill in:
+### Step 2: Install npm dependencies
 
-```json
-{
-  "secrets": {
-    "telegram_bot_token": {
-      "value": "1234567890:YOUR_ACTUAL_TOKEN",
-      "description": "Telegram Bot Token from @BotFather"
-    },
-    "telegram_chat_id": {
-      "value": "987654321",
-      "description": "Your Telegram Chat ID"
-    }
-  },
-  "notifications": {
-    "enabled": true,
-    "verbosity": "normal",
-    "batch_window_ms": 30000,
-    "digest_interval_ms": 300000,
-    "allowed_chat_ids": []
-  }
-}
+From the project root:
+```bash
+cd /path/to/M.A.I.S
+npm install
+```
+This installs `grammy`, `@grammyjs/auto-retry`, `@anthropic-ai/claude-agent-sdk`, and `pino`.
+
+### Step 3: Create settings.local.json
+
+Copy the template and fill in your real credentials:
+```bash
+cp .claude/settings.template.json .claude/settings.local.json
+chmod 600 .claude/settings.local.json
 ```
 
-### 3. Validate configuration
+Edit `.claude/settings.local.json` and replace these placeholders with real values:
+
+| Placeholder | Replace with | Where to find it |
+|-------------|-------------|-----------------|
+| `__TELEGRAM_BOT_TOKEN__` | Your bot token | BotFather (Step 1) |
+| `__TELEGRAM_CHAT_ID__` | Your numeric chat ID | @userinfobot (Step 1) |
+| `__GITHUB_PAT_HERE__` | GitHub Personal Access Token | github.com/settings/tokens |
+| `__GENERATE_WITH_openssl_rand_hex_32__` | Random API key | Run: `openssl rand -hex 32` |
+
+Then enable the features you want:
+
+```json
+"notifications": { "enabled": true, "allowed_chat_ids": ["YOUR_CHAT_ID"] }
+"telegram.bidirectional_control": { "control_enabled": true, "authorized_users": [YOUR_CHAT_ID_AS_NUMBER] }
+"telegram.gateway": { "gateway_enabled": true }
+```
+
+### Step 4: Validate configuration
 
 ```bash
 node -e "const c=require('./.claude/core/scripts/notifications/notification-config.js'); console.log('configured:', c.isConfigured())"
 node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('syntax OK')"
+```
+Both must print `true` / `syntax OK`. If not, check your token format and file path.
+
+### Step 5: Test notifications (one-way)
+
+Start a Claude Code session. The `SessionStart` hook fires automatically and sends
+a Telegram notification. If you receive it, one-way notifications are working.
+
+Manual test:
+```bash
+node .claude/core/scripts/notifications/notification-hook.js session-start
+```
+
+### Step 6: Start the Gateway daemon (bidirectional)
+
+```bash
+cd /path/to/M.A.I.S
+CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &
+```
+
+Verify:
+```bash
+ps aux | grep bot-daemon | grep -v grep
+curl -sk https://127.0.0.1:3334/health
+```
+
+Send any message to your bot on Telegram. It responds via Agent SDK.
+Use `/status`, `/help`, `/session`, `/sync`, `/stop` for control.
+
+### Step 7: Use the skill (recommended)
+
+Instead of manual daemon management, use the skill toggle:
+```
+/mais-telegram        # Start if stopped, Context Recovery + Stop if running
+/mais-telegram stop   # Force stop with context recovery
+/mais-telegram status # Check daemon + session + gateway state
+```
+
+Session Handoff (SH-001): the daemon inherits the CLI session. Telegram and CLI
+share the same conversation. When stopping, the CLI absorbs all Telegram messages.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| No notifications arrive | Check `notifications.enabled: true` and real token (not placeholder) |
+| Bot does not respond | Verify `control_enabled: true` and your chat ID in `authorized_users` |
+| `CLAUDECODE` nesting error | Always start with `CLAUDECODE=` prefix (empty value) |
+| Port 3334 in use | Kill existing process or change `local_port` in settings |
+| `grammy` not found | Run `npm install` from project root |
+| Timeout on first message | CLI may be busy; wait for idle or use `/sync` after CLI finishes |
+
+### File Reference
+
+```
+.claude/settings.template.json          # Template (committed, placeholders)
+.claude/settings.local.json             # Real config (gitignored, secrets)
+.claude/core/scripts/notifications/     # 14 modules, 3259 LOC
+.claude/skills/mais-telegram/SKILL.md   # Skill definition
+.claude/Framework/temp/bot-ipc/         # Runtime: session, audit, state
 ```
 
 ---
@@ -96,16 +168,17 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 | `index.js` | ~63 | Public API: init, notify, shutdown |
 | `notification-hook.js` | ~310 | Lifecycle hook bridge (6 events) |
 
-### Channel 2: Gateway (Bidirectional Control + Session Portability)
+### Channel 2: Gateway (Bidirectional Control + Session Handoff)
 
 | Module | LOC | Purpose |
 |--------|-----|---------|
-| `sdk-bridge.js` | ~310 | Agent SDK + QueryMutex: global session, FIFO serialization |
-| `bot-daemon.js` | ~610 | Gateway daemon: Telegram + HTTP, SDK primary mode |
+| `sdk-bridge.js` | ~370 | Agent SDK + QueryMutex + Session Handoff (SH-001) |
+| `bot-daemon.js` | ~640 | Gateway daemon: Telegram + HTTP, SDK primary mode, /sync |
 | `gateway-http.js` | ~160 | HTTP REST API: /api/query, /api/session, /health, SSE |
-| `bot-templates.js` | ~143 | Message formatters including gateway status |
+| `bot-templates.js` | ~165 | Message formatters + CLI handoff display |
 | `bot-bridge-hook.js` | ~38 | UserPromptSubmit context injector (IPC fallback) |
 | `bot-security.js` | ~120 | Auth, rate limiting, audit logging |
+| `notification-hook.js` | ~330 | Lifecycle hooks + cli_session_id capture (SH-001) |
 
 ---
 
@@ -145,11 +218,13 @@ Single Node.js process owns ONE Agent SDK session shared across Telegram (mobile
                               | Notifications (21) | ---> Telegram (unchanged)
 ```
 
-**Key behavior**: The SDK creates a **parallel Claude session** (not the active VSCode session). This session:
-- Shares the same project directory and files
-- Has ONE conversation history shared across ALL channels (persisted via `resume=sessionId`)
-- Uses `permissionMode: bypassPermissions` for unattended operation
-- File changes made from any channel are visible everywhere
+**Key behavior (v3.1.0 - Session Handoff SH-001)**: The daemon inherits the CLI session that started it:
+- `notification-hook.js` captures `cli_session_id` on session-start -> writes to `state-sync.json`
+- First Telegram query: `sdk-bridge.js` reads `cli_session_id` -> `waitForCliIdle()` -> `resume: cli_session_id`
+- Same conversation across CLI terminal and Telegram (shared JSONL transcript)
+- If CLI busy > 60s: fallback to own session (no error, just separate context)
+- `/sync` command: re-inherit latest CLI session after CLI restart
+- Context Recovery: on daemon stop, `/mais-telegram` skill reads `bot-audit.jsonl` -> CLI absorbs full Telegram context
 - QueryMutex serializes access: only one query runs at a time (FIFO)
 
 ### Bot Commands
@@ -160,8 +235,9 @@ Single Node.js process owns ONE Agent SDK session shared across Telegram (mobile
 | `/help` | Command reference |
 | `/stop` | Graceful daemon shutdown |
 | `/log` | Last 15 audit log entries |
-| `/session` | Gateway session info (ID, queries, last channel, mutex status) |
+| `/session` | Gateway session info (ID, queries, last channel, CLI handoff, mutex) |
 | `/newsession` | Clear global session and start fresh conversation |
+| `/sync` | Re-inherit latest CLI session (SH-001) |
 | Free text | Processed via Agent SDK `query()` through QueryMutex |
 
 ### Gateway HTTP API (localhost:3334)
