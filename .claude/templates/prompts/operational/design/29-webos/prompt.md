@@ -625,13 +625,48 @@ Acceptance criteria per phase:
 - Phase 4: Terminal executes all commands against VFS,
   File Explorer reflects VFS changes in real time,
   both apps render correctly in light + dark
-- Phase 5-6: Each app opens, features work, error states handled,
-  MAIS tokens applied correctly in both modes
+- Phase 5 — Text Editor:
+    multi-tab open/close/switch + unsaved dot indicator works
+    syntax highlight renders for all 8 languages
+    auto-save (off/30s/on-change) configurable and functional
+    Ctrl+S / Ctrl+Z / Ctrl+Shift+Z / Ctrl+D / Ctrl+/ all respond
+    VFS open and save cycle completes correctly
+    L1 status bar warning / L2 safe mode >5MB / L3 empty reset verified
+    MAIS tokens correct in light + dark
+  Phase 5 — Image Viewer:
+    zoom Ctrl+scroll 10%-800% smooth, fit + actual size + fullscreen work
+    prev/next navigates within same VFS directory
+    slideshow starts, respects interval, stops on close
+    info panel toggles filename + dimensions + size
+    unsupported format shows placeholder with var(--os-accent) icon
+    MAIS tokens correct in light + dark
+- Phase 6 — Calculator:
+    standard + scientific mode toggle works
+    keyboard input accepted for all operations
+    division by zero triggers "Error" + shake animation in var(--os-error)
+    history displays last 20 calculations
+    button press feedback: scale(0.95) + ripple var(--os-accent-muted)
+    MAIS tokens correct in light + dark
+  Phase 6 — System Monitor:
+    CPU ring gauge animates on 2s refresh cycle
+    memory bar renders used / cached / free proportions
+    process list reflects open app windows in real time
+    kill button triggers L3 force close on target app
+    mini mode renders correctly (compact bars only)
+    MAIS tokens correct in light + dark
 - Phase 7: Notifications appear/dismiss, launcher finds all apps,
   settings toggle switches full token set
 - Phase 8: All performance targets met on mid-range device,
   zero hardcoded colors found in audit,
   light mode indistinguishable in quality from dark mode
+
+Cross-cutting QA (verified at Phase 8):
+- VFS sync: file created in Terminal appears immediately in File Explorer
+  (vfs:change event propagates correctly across apps)
+- Multi-window stability: 3+ apps open simultaneously,
+  OS shell panel + dock remain responsive and correctly rendered
+- Theme switch mid-session: toggle at any app state produces
+  no layout shift, no flash, no token leakage between apps
 
 ---
 
