@@ -160,7 +160,7 @@ function saveGatewaySession(sessionId, channel, cliParent) {
       cli_parent: cliParent || existing.cli_parent || null
     };
     const tmp = GATEWAY_SESSION_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(tmp, GATEWAY_SESSION_FILE);
   } catch (_e) {}
 }
@@ -497,9 +497,7 @@ async function sendResultToTelegram(bot, chatId, result, meta) {
   }
 
   // Send metadata footer
-  const footer = '[' + meta.turns + ' turns | $' +
-    (meta.cost || 0).toFixed(4) + ' | session: ' +
-    (meta.sessionId || 'new').substring(0, 8) + '...]';
+  const footer = '[' + meta.turns + ' turns]';
   try {
     await bot.api.sendMessage(chatId, footer);
   } catch (_e) {}

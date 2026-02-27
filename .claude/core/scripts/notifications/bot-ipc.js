@@ -30,7 +30,12 @@ const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
  */
 function getIpcDir() {
   const cfg = getControlConfig();
-  return path.resolve(PROJECT_ROOT, cfg.ipc_dir);
+  const resolved = path.resolve(PROJECT_ROOT, cfg.ipc_dir);
+  // SEC-013: Prevent path traversal outside project root
+  if (!resolved.startsWith(PROJECT_ROOT + path.sep) && resolved !== PROJECT_ROOT) {
+    return path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc');
+  }
+  return resolved;
 }
 
 /** @returns {string} absolute path to state-sync.json */
@@ -67,7 +72,7 @@ function writeState(state) {
   const file = getStateFile();
   const tmp = file + '.tmp';
   const data = Object.assign({}, state, { last_update: new Date().toISOString() });
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
   fs.renameSync(tmp, file); // SC-010: atomic rename
 }
 
