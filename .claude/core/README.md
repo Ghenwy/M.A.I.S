@@ -1,4 +1,4 @@
-# CORE - MAIS+ Framework v10.1.0
+# CORE - MAIS+ Framework v10.2.1
 
 Core infrastructure: cleanCode rules, scripts, templates, scope matrix, brandBook.
 
@@ -327,4 +327,4 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 
 ---
 
-*MAIS+ Framework v10.1.0 | Core Module*
+*MAIS+ Framework v10.2.1 | Core Module*

@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
 **Fecha**: 2026-02-27
-**Version Framework**: v10.1.0
+**Version Framework**: v10.2.1
 **Agente**: mais_master_orchestrator
 
 ---
@@ -81,7 +81,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ---
 
-## Telegram Notification System (NUEVO v10.1.0)
+## Telegram Notification System (NUEVO v10.2.1)
 
 | Componente | Descripcion |
 |------------|-------------|
@@ -103,7 +103,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ---
 
-## Novedades v10.1.0 (2026-02-27)
+## Novedades v10.2.1 (2026-02-27)
 
 | Feature | Descripcion |
 |---------|-------------|

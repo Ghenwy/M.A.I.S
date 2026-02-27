@@ -1,4 +1,4 @@
-# RULES - MAIS+ Framework v10.1.0
+# RULES - MAIS+ Framework v10.2.1
 
 Base rules (AI-first) for all MAIS+ operations. Non-negotiable constraints.
 
@@ -63,4 +63,4 @@ Rules define foundational constraints for ALL MAIS+ components: Agents, Commands
 
 ---
 
-*MAIS+ Framework v10.1.0 | Rules Module*
+*MAIS+ Framework v10.2.1 | Rules Module*

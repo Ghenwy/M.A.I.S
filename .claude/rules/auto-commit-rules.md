@@ -46,4 +46,4 @@ IF verification FAILS:
 - Secrets or credentials (`.env`, `settings.local.json`)
 
 ---
-*MAIS+ Framework v10.1.0 | Auto-Commit Rules*
+*MAIS+ Framework v10.2.1 | Auto-Commit Rules*

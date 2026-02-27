@@ -204,7 +204,7 @@ function extractLastResponse(transcriptPath) {
 
     switch (event) {
       case 'session-start':
-        payload.version = 'MAIS+ v10.1.0';
+        payload.version = 'MAIS+ v10.2.1';
         payload.env = process.env.NODE_ENV || 'production';
         if (hookData) {
           payload.env = hookData.source || payload.env;

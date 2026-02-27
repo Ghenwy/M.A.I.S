@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "generated": "2026-02-26T00:00:00.000Z",
-  "project": "MAIS+ Framework v10.1.0",
+  "project": "MAIS+ Framework v10.2.1",
   "standards": {
     "sot_line_limit": 200,
     "secondary_line_limit": 150,
@@ -9,7 +9,7 @@
   },
   "root": {
     "node_id": "SOT",
-    "title": "MAIS+ Framework v10.1.0 - Source Of Truth",
+    "title": "MAIS+ Framework v10.2.1 - Source Of Truth",
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
     "end_line": 195,

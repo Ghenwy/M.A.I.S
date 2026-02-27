@@ -13,4 +13,4 @@
 - **GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide.
 
 ---
-*MAIS+ Framework v10.1.0 | GitHub Rules*
+*MAIS+ Framework v10.2.1 | GitHub Rules*

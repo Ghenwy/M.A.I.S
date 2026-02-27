@@ -200,8 +200,8 @@ DevFamily trio: `priority` (P0-P3) | `severity` (CRITICAL-LOW) | `horizon` (NOW/
 Default: `.claude/output-styles/mais-montse.md` (Spanish → Valenciano → English, deterministic, evidence-first)
 
 ## Also in SoT .claude/CLAUDE.md
-Shared Utilities (v10.1.0) | Secrets Management | Test Framework | MCP Infrastructure | Dashboard
+Shared Utilities (v10.2.1) | Secrets Management | Test Framework | MCP Infrastructure | Dashboard
 
 ---
 
-*MAIS+ Framework v10.1.0*
+*MAIS+ Framework v10.2.1*
