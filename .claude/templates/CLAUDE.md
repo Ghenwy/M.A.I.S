@@ -47,7 +47,7 @@ Two domains separated by purpose:
 | Domain | Path | Prompts | Content |
 |--------|------|---------|---------|
 | Generation | `prompts/generation/` | 65 | HTML/CSS webpages + UI components |
-| Operational | `prompts/operational/` | 29 | MAIS-PROMPTS: audits, security, orchestration, docs |
+| Operational | `prompts/operational/` | 30 | MAIS-PROMPTS: audits, security, orchestration, docs |
 
 **Generation tiers**: basic (standalone) / advanced (10 patterns per vertical) / ultra (m1..m10, anti-triviality)
 
