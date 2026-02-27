@@ -2,7 +2,7 @@ evidence_metadata:
   project_slug: pokedex-javier
   assessment_date: "2026-02-21T05:20:00Z"
   agent: mais_ops_guardian
-  framework_version: 10.2.1
+  framework_version: 10.2.2
 files:
   ops_reliability_assessment:
     path: "C:/Proyectos/Mais+Framework/.claude/Framework/commands/mais_prd_gen/ops-reliability-assessment.md"

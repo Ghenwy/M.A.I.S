@@ -1,0 +1,228 @@
+{
+  "id": "v-2026-02-27T16-04-00-590Z",
+  "timestamp": 1772208240607,
+  "date": "2026-02-27T16:04:00.607Z",
+  "description": "manual snapshot",
+  "git": {
+    "branch": "master",
+    "commit": "444a745"
+  },
+  "config": {
+    "version": "2.0.0",
+    "modules": {
+      "rules": {
+        "path": ".claude/rules/rules.md",
+        "priority": "ALWAYS",
+        "description": "Base rules - CRITICAL",
+        "hint": "Non-negotiable rules: No Simulation, Contract Integrity, Context Required"
+      },
+      "sot": {
+        "path": ".claude/CLAUDE.md",
+        "priority": "ALWAYS",
+        "description": "Source of Truth - Quick reference",
+        "hint": "Read for framework overview, MCP setup, error codes"
+      },
+      "agents": {
+        "path": ".claude/agents/CLAUDE.md",
+        "priority": "HIGH",
+        "description": "20 agents with F0-F8 protocol",
+        "hint": "Read when launching or dispatching agents",
+        "read_when": [
+          "agent_execution",
+          "orchestration"
+        ]
+      },
+      "commands": {
+        "path": ".claude/commands/CLAUDE.md",
+        "priority": "HIGH",
+        "description": "11 workflow commands",
+        "hint": "Read when executing workflow commands",
+        "read_when": [
+          "command_execution",
+          "workflow"
+        ]
+      },
+      "skills": {
+        "path": ".claude/skills/CLAUDE.md",
+        "priority": "MEDIUM",
+        "description": "36 domain-specific skills",
+        "hint": "Read when invoking specific skills",
+        "read_when": [
+          "skill_invocation"
+        ]
+      },
+      "memory": {
+        "path": ".claude/Memory/CLAUDE.md",
+        "priority": "HIGH",
+        "description": "Three-tier memory system",
+        "hint": "Read agentMemory, frameworkMemory, maisMemory at session start",
+        "read_when": [
+          "agent_start",
+          "session_resume",
+          "session_start"
+        ]
+      },
+      "core": {
+        "path": ".claude/core/CLAUDE.md",
+        "priority": "MEDIUM",
+        "description": "CleanCode, Scope Matrix, scripts",
+        "hint": "Check Scope Matrix for time/QA requirements",
+        "read_when": [
+          "standards_check",
+          "quality_gate"
+        ]
+      },
+      "framework": {
+        "path": ".claude/Framework/CLAUDE.md",
+        "priority": "LOW",
+        "description": "Runtime outputs and temp directory",
+        "hint": "Use for debugging or artifact retrieval",
+        "read_when": [
+          "debugging",
+          "artifact_retrieval"
+        ]
+      },
+      "maisMemory": {
+        "path": ".claude/Memory/maisMemory.json",
+        "priority": "HIGH",
+        "description": "Behavioral patterns - Positive/Negative entries",
+        "hint": "Read P-XXXXXX (successful) and N-XXXXXX (errors to avoid) patterns",
+        "read_when": [
+          "session_start",
+          "session_resume",
+          "agent_start"
+        ]
+      },
+      "frameworkMemory": {
+        "path": ".claude/Memory/frameworkMemory.json",
+        "priority": "HIGH",
+        "description": "Framework knowledge base - K-XXXXXX entries",
+        "hint": "Read architectural decisions, solutions, patterns discovered",
+        "read_when": [
+          "session_start",
+          "session_resume",
+          "agent_start"
+        ]
+      },
+      "templates": {
+        "path": ".claude/templates/CLAUDE.md",
+        "priority": "MEDIUM",
+        "description": "Schemas, prompts (93), executor, pipeline, error codes",
+        "hint": "Read when working with templates, prompts, error codes",
+        "read_when": [
+          "skill_invocation",
+          "command_execution",
+          "debugging"
+        ]
+      },
+      "agentMemory": {
+        "path": ".claude/Memory/agentMemory.json",
+        "priority": "HIGH",
+        "description": "Agent execution logs - MB-XXXXXX entries",
+        "hint": "Read agent execution history, past task results",
+        "read_when": [
+          "session_start",
+          "session_resume",
+          "agent_start"
+        ]
+      }
+    },
+    "scenarios": {
+      "session_start": {
+        "trigger": "session_init",
+        "description": "Initial session context load",
+        "read": [
+          "rules",
+          "sot",
+          "memory",
+          "maisMemory",
+          "frameworkMemory",
+          "agentMemory"
+        ],
+        "hint": "Base knowledge load for any session - includes behavioral patterns and framework knowledge"
+      },
+      "agent_execution": {
+        "trigger": "tool_call:Task",
+        "description": "Launching a subagent",
+        "read": [
+          "agents",
+          "memory",
+          "core"
+        ],
+        "hint": "You are launching a subagent. Read protocol + memory for logging."
+      },
+      "command_execution": {
+        "trigger": "user_command:/mais_*",
+        "description": "User invoked workflow command",
+        "read": [
+          "commands",
+          "core",
+          "memory",
+          "templates"
+        ],
+        "hint": "User invoked workflow command. Read spec + scripts + templates."
+      },
+      "skill_invocation": {
+        "trigger": [
+          "tool_call:Skill",
+          "user_command:/*"
+        ],
+        "description": "Specific skill requested",
+        "read": [
+          "skills",
+          "templates"
+        ],
+        "hint": "Specific skill requested. Read skill documentation + templates if relevant."
+      },
+      "debugging": {
+        "trigger": [
+          "error",
+          "exception",
+          "traceback"
+        ],
+        "description": "Debugging mode",
+        "read": [
+          "rules",
+          "core",
+          "framework",
+          "templates"
+        ],
+        "hint": "Debugging mode. Check rules, error codes in templates, framework for logs."
+      },
+      "testing": {
+        "trigger": [
+          "test",
+          "spec",
+          "e2e"
+        ],
+        "description": "Testing mode",
+        "read": [
+          "skills",
+          "core"
+        ],
+        "hint": "Testing mode. Read QA-related skills and Scope Matrix for gates."
+      }
+    },
+    "cache": {
+      "enabled": true,
+      "file": ".claude/Framework/cache/cascade-cache.json",
+      "ttl_by_scenario": {
+        "default": 86400000,
+        "session_start": 14400000,
+        "agent_execution": 43200000,
+        "command_execution": 21600000,
+        "skill_invocation": 172800000,
+        "debugging": 7200000,
+        "testing": 28800000
+      }
+    },
+    "detection_weights": {
+      "agent_execution": 15,
+      "command_execution": 12,
+      "skill_invocation": 10,
+      "testing": 8,
+      "debugging": 6,
+      "threshold": 5
+    }
+  }
+}
