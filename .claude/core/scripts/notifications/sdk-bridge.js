@@ -1,27 +1,30 @@
 /**
- * MAIS+ SDK Bridge - Claude Agent SDK integration for Telegram bot
+ * MAIS+ SDK Bridge v2.0 - Gateway Mode
  *
- * Connects Grammy bot to Claude Code via @anthropic-ai/claude-agent-sdk.
- * Uses query() with resume for session continuity across Telegram messages.
+ * Connects Grammy bot + HTTP API to Claude Code via @anthropic-ai/claude-agent-sdk.
+ * Uses query() with resume for session continuity across ALL channels.
  *
- * Architecture:
- *   Telegram message -> sanitizeInput() -> executeQuery() -> stream to Telegram
- *   Session IDs stored per-user in sdk-sessions.json for cross-restart persistence.
+ * Architecture (Gateway Puro):
+ *   [Telegram | HTTP] -> sanitizeInput() -> QueryMutex -> executeQuery() -> response
+ *   ONE global session in gateway-session.json shared across all input channels.
+ *   QueryMutex serializes access: only one SDK query runs at a time (FIFO).
  *
  * Security: CVE-2025-59536 input sanitization, CLAUDECODE env stripping.
+ * Bugs handled: #8069/#12235 (session_id changes on resume), #19364 (no native lock).
  *
  * @module sdk-bridge
- * @version 1.0.0
+ * @version 2.0.0
  */
 'use strict';
 
 const path = require('path');
 const fs = require('fs');
 const { appendAuditLog } = require('./bot-security');
+const { getGatewayConfig } = require('./notification-config');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
-const SESSIONS_FILE = path.join(
-  PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'sdk-sessions.json'
+const GATEWAY_SESSION_FILE = path.join(
+  PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'gateway-session.json'
 );
 
 /** Max Telegram message length */
@@ -59,177 +62,246 @@ function sanitizeInput(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Session Store (file-based, atomic writes)
+// Global Gateway Session (file-based, atomic writes)
 // ---------------------------------------------------------------------------
 
 /**
- * Load session store from disk.
- * @returns {Object} Map of userId -> { session_id, created, last_used }
+ * Load gateway session from disk.
+ * @returns {Object|null} Session object or null if no session exists
  */
-function loadSessions() {
+function loadGatewaySession() {
   try {
-    if (fs.existsSync(SESSIONS_FILE)) {
-      return JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf8'));
+    if (fs.existsSync(GATEWAY_SESSION_FILE)) {
+      return JSON.parse(fs.readFileSync(GATEWAY_SESSION_FILE, 'utf8'));
     }
   } catch (_e) {}
-  return {};
+  return null;
 }
 
 /**
- * Save session store to disk (atomic write via tmp + rename).
- * @param {Object} sessions
+ * Save gateway session to disk (atomic write via tmp + rename).
+ * Handles SDK Bug #8069/#12235: session_id may change on resume.
+ *
+ * @param {string} sessionId - Session ID from SDK
+ * @param {string} channel - Channel that triggered save ('telegram' | 'http')
  */
-function saveSessions(sessions) {
+function saveGatewaySession(sessionId, channel) {
   try {
-    const dir = path.dirname(SESSIONS_FILE);
+    const dir = path.dirname(GATEWAY_SESSION_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    const tmp = SESSIONS_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(sessions, null, 2), 'utf8');
-    fs.renameSync(tmp, SESSIONS_FILE);
+    const existing = loadGatewaySession() || {};
+    const data = {
+      session_id: sessionId,
+      created: existing.created || new Date().toISOString(),
+      last_used: new Date().toISOString(),
+      query_count: (existing.query_count || 0) + 1,
+      channel_last: channel
+    };
+    const tmp = GATEWAY_SESSION_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmp, GATEWAY_SESSION_FILE);
   } catch (_e) {}
 }
 
 /**
- * Get existing session ID for a user.
- * @param {number|string} userId
- * @returns {string|null}
+ * Clear the global gateway session (used by /newsession and POST /api/newsession).
  */
-function getSessionId(userId) {
-  const sessions = loadSessions();
-  const entry = sessions[String(userId)];
-  return (entry && entry.session_id) || null;
+function clearGatewaySession() {
+  try { fs.unlinkSync(GATEWAY_SESSION_FILE); } catch (_e) {}
 }
 
 /**
- * Save session ID after query captures it from system/init message.
- * @param {number|string} userId
- * @param {string} sessionId
+ * Get gateway session info (read-only).
+ * @returns {Object|null} Session info or null
  */
-function saveSessionId(userId, sessionId) {
-  const sessions = loadSessions();
-  const key = String(userId);
-  const existing = sessions[key] || {};
-  sessions[key] = {
-    session_id: sessionId,
-    created: existing.created || new Date().toISOString(),
-    last_used: new Date().toISOString()
-  };
-  saveSessions(sessions);
-}
-
-/**
- * Clear session for a user (used by /newsession command).
- * @param {number|string} userId
- */
-function clearSession(userId) {
-  const sessions = loadSessions();
-  delete sessions[String(userId)];
-  saveSessions(sessions);
-}
-
-/**
- * Get session info for a user.
- * @param {number|string} userId
- * @returns {Object|null}
- */
-function getSessionInfo(userId) {
-  const sessions = loadSessions();
-  return sessions[String(userId)] || null;
+function getGatewaySessionInfo() {
+  return loadGatewaySession();
 }
 
 // ---------------------------------------------------------------------------
-// SDK Query Execution
+// QueryMutex - FIFO serialization for SDK access (Issue #19364)
 // ---------------------------------------------------------------------------
 
 /**
- * Execute a query via Claude Agent SDK with streaming.
+ * FIFO mutex ensuring only one SDK query runs at a time.
+ * Prevents JSONL interleaving when Telegram and HTTP send concurrently.
+ */
+class QueryMutex {
+  constructor() {
+    const cfg = getGatewayConfig();
+    this._maxQueueSize = cfg.max_queue_size || 5;
+    this._timeoutMs = cfg.query_queue_timeout_ms || 120000;
+    this._active = false;
+    this._currentChannel = null;
+    this._queue = [];
+  }
+
+  /**
+   * Acquire the mutex. Resolves when it is this caller's turn.
+   * Rejects if queue is full or timeout expires.
+   *
+   * @param {string} channel - 'telegram' | 'http'
+   * @returns {Promise<void>}
+   */
+  acquire(channel) {
+    if (!this._active) {
+      this._active = true;
+      this._currentChannel = channel;
+      return Promise.resolve();
+    }
+    if (this._queue.length >= this._maxQueueSize) {
+      return Promise.reject(new Error('QUEUE_FULL: Too many pending queries'));
+    }
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const idx = this._queue.findIndex(w => w.resolve === resolve);
+        if (idx !== -1) this._queue.splice(idx, 1);
+        reject(new Error('QUEUE_TIMEOUT: Query waited too long'));
+      }, this._timeoutMs);
+      this._queue.push({ resolve, reject, timer, channel });
+    });
+  }
+
+  /**
+   * Release the mutex and wake the next waiter in FIFO order.
+   */
+  release() {
+    if (this._queue.length > 0) {
+      const next = this._queue.shift();
+      clearTimeout(next.timer);
+      this._currentChannel = next.channel;
+      next.resolve();
+    } else {
+      this._active = false;
+      this._currentChannel = null;
+    }
+  }
+
+  /**
+   * Get current mutex status.
+   * @returns {{active: boolean, queue_depth: number, current_channel: string|null}}
+   */
+  getStatus() {
+    return {
+      active: this._active,
+      queue_depth: this._queue.length,
+      current_channel: this._currentChannel
+    };
+  }
+}
+
+// Singleton mutex instance shared across all channels
+const queryMutex = new QueryMutex();
+
+// ---------------------------------------------------------------------------
+// SDK Query Execution (Gateway Mode)
+// ---------------------------------------------------------------------------
+
+/**
+ * Execute a query via Claude Agent SDK with mutex serialization.
  *
  * @param {string} text - User message (will be sanitized)
- * @param {number|string} userId - Telegram user ID
- * @param {Object} bot - Grammy Bot instance (for typing actions)
- * @param {number} chatId - Telegram chat ID
+ * @param {string} channel - Input channel: 'telegram' | 'http'
+ * @param {Object} [typingTarget] - Optional typing callbacks {sendTyping: fn}
  * @returns {Promise<{result: string, sessionId: string, cost: number, turns: number}>}
  */
-async function executeQuery(text, userId, bot, chatId) {
+async function executeQuery(text, channel, typingTarget) {
   // Strip CLAUDECODE env to prevent nesting error
   delete process.env.CLAUDECODE;
-
-  const { query } = require('@anthropic-ai/claude-agent-sdk');
 
   const sanitized = sanitizeInput(text);
   if (!sanitized) throw new Error('Empty input after sanitization');
 
-  const existingSessionId = getSessionId(userId);
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), QUERY_TIMEOUT_MS);
-
-  // Send typing action periodically while query runs
-  const typingInterval = setInterval(() => {
-    bot.api.sendChatAction(chatId, 'typing').catch(() => {});
-  }, TYPING_INTERVAL_MS);
+  // Acquire mutex - wait if another query is running
+  await queryMutex.acquire(channel);
 
   try {
-    const options = {
-      cwd: PROJECT_ROOT,
-      model: 'opus',
-      systemPrompt: 'You are M.A.R.V.I.S, the AI assistant of the MAIS+ Framework. '
-        + 'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted. '
-        + 'Spanish (castellano) by default. You have full access to the MAIS+ project at '
-        + PROJECT_ROOT + '. Read .claude/CLAUDE.md for framework context.',
-      maxTurns: MAX_TURNS,
-      allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],
-      permissionMode: 'bypassPermissions',
-      abortController: controller,
-    };
+    const { query } = require('@anthropic-ai/claude-agent-sdk');
 
-    if (existingSessionId) {
-      options.resume = existingSessionId;
+    const session = loadGatewaySession();
+    const existingSessionId = session ? session.session_id : null;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), QUERY_TIMEOUT_MS);
+
+    // Typing indicator (only meaningful for Telegram channel)
+    let typingInterval = null;
+    if (typingTarget && typeof typingTarget.sendTyping === 'function') {
+      typingInterval = setInterval(() => {
+        try { typingTarget.sendTyping(); } catch (_e) {}
+      }, TYPING_INTERVAL_MS);
     }
 
-    let sessionId = existingSessionId;
-    let resultText = '';
-    let totalCost = 0;
-    let numTurns = 0;
+    try {
+      const options = {
+        cwd: PROJECT_ROOT,
+        model: 'opus',
+        systemPrompt: 'You are M.A.R.V.I.S, the AI assistant of the MAIS+ Framework. '
+          + 'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted. '
+          + 'Spanish (castellano) by default. You have full access to the MAIS+ project at '
+          + PROJECT_ROOT + '. Read .claude/CLAUDE.md for framework context.',
+        maxTurns: MAX_TURNS,
+        allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],
+        permissionMode: 'bypassPermissions',
+        abortController: controller,
+      };
 
-    for await (const message of query({ prompt: sanitized, options })) {
-      if (message.type === 'system' && message.subtype === 'init') {
-        sessionId = message.session_id;
-        saveSessionId(userId, sessionId);
+      if (existingSessionId) {
+        options.resume = existingSessionId;
       }
 
-      if (message.type === 'result') {
-        resultText = message.result || '';
-        totalCost = message.total_cost_usd || 0;
-        numTurns = message.num_turns || 0;
+      let sessionId = existingSessionId;
+      let resultText = '';
+      let totalCost = 0;
+      let numTurns = 0;
+
+      for await (const message of query({ prompt: sanitized, options })) {
+        if (message.type === 'system' && message.subtype === 'init') {
+          // SDK Bug #8069/#12235: session_id may change on resume
+          sessionId = message.session_id;
+          saveGatewaySession(sessionId, channel);
+        }
+
+        if (message.type === 'result') {
+          resultText = message.result || '';
+          totalCost = message.total_cost_usd || 0;
+          numTurns = message.num_turns || 0;
+        }
       }
+
+      // Update session with latest usage even if ID didn't change
+      if (sessionId) {
+        saveGatewaySession(sessionId, channel);
+      }
+
+      appendAuditLog({
+        event: 'SDK_QUERY_OK',
+        channel,
+        sessionId,
+        turns: numTurns,
+        cost: totalCost,
+        promptLen: sanitized.length
+      });
+
+      return { result: resultText, sessionId, cost: totalCost, turns: numTurns };
+    } finally {
+      clearTimeout(timeout);
+      if (typingInterval) clearInterval(typingInterval);
     }
-
-    appendAuditLog({
-      event: 'SDK_QUERY_OK',
-      userId: String(userId),
-      sessionId,
-      turns: numTurns,
-      cost: totalCost,
-      promptLen: sanitized.length
-    });
-
-    return { result: resultText, sessionId, cost: totalCost, turns: numTurns };
   } catch (err) {
     appendAuditLog({
       event: 'SDK_QUERY_FAIL',
-      userId: String(userId),
+      channel,
       error: String(err.message || err).substring(0, 300)
     });
     throw err;
   } finally {
-    clearTimeout(timeout);
-    clearInterval(typingInterval);
+    queryMutex.release();
   }
 }
 
 // ---------------------------------------------------------------------------
-// Telegram Response Delivery
+// Telegram Response Delivery (preserved from v1.0)
 // ---------------------------------------------------------------------------
 
 /**
@@ -302,11 +374,12 @@ async function sendResultToTelegram(bot, chatId, result, meta) {
 module.exports = {
   executeQuery,
   sanitizeInput,
-  getSessionId,
-  saveSessionId,
-  clearSession,
-  getSessionInfo,
-  loadSessions,
+  loadGatewaySession,
+  saveGatewaySession,
+  clearGatewaySession,
+  getGatewaySessionInfo,
+  QueryMutex,
+  queryMutex,
   splitForTelegram,
   sendResultToTelegram,
   QUERY_TIMEOUT_MS,

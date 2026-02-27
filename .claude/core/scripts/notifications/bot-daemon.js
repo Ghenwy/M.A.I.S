@@ -16,7 +16,7 @@
  * Run as: node bot-daemon.js
  *
  * @module bot-daemon
- * @version 2.0.0
+ * @version 3.0.0
  */
 'use strict';
 
@@ -47,15 +47,18 @@ const {
   buildStatusMessage,
   buildHitlRequestMessage,
   buildConfirmStopMessage,
-  buildErrorMessage
+  buildErrorMessage,
+  buildGatewayStatusMessage
 } = require('./bot-templates');
-const { loadConfig, getControlConfig } = require('./notification-config');
+const { loadConfig, getControlConfig, getGatewayConfig } = require('./notification-config');
 const {
   executeQuery,
-  clearSession,
-  getSessionInfo,
+  clearGatewaySession,
+  getGatewaySessionInfo,
+  queryMutex,
   sendResultToTelegram
 } = require('./sdk-bridge');
+const { createGatewayServer } = require('./gateway-http');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const LOG_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'logs', 'bot-daemon.log');
@@ -71,6 +74,8 @@ let _watcher = null;
 let _tokenCleanupInterval = null;
 // SMELL-001 fix: heartbeat interval lives here in the long-lived bot-daemon process.
 let _heartbeatInterval = null;
+/** Gateway HTTP server reference (set in main if gateway_enabled) */
+let _gatewayServer = null;
 
 /**
  * Read heartbeat from state and classify liveness.
@@ -348,18 +353,13 @@ function registerSessionCommand(bot, ctrlCfg) {
         await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
         return;
       }
-      const info = getSessionInfo(userId);
+      const info = getGatewaySessionInfo();
       if (!info) {
         await ctx.reply('Sin sesion activa. Envia un mensaje para iniciar una.');
         return;
       }
-      const lines = [
-        'Sesion SDK activa:',
-        'ID: ' + (info.session_id || 'N/A').substring(0, 12) + '...',
-        'Creada: ' + (info.created || 'N/A'),
-        'Ultimo uso: ' + (info.last_used || 'N/A')
-      ];
-      await ctx.reply(lines.join('\n'));
+      const msg = buildGatewayStatusMessage(info, queryMutex.getStatus());
+      await ctx.reply(msg);
     } catch (e) {
       await ctx.reply('Error obteniendo info de sesion.');
     }
@@ -382,7 +382,7 @@ function registerNewSessionCommand(bot, ctrlCfg) {
         await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
         return;
       }
-      clearSession(userId);
+      clearGatewaySession();
       appendAuditLog({ event: 'SESSION_CLEARED', userId });
       await ctx.reply('Sesion limpiada. El proximo mensaje iniciara una sesion nueva.');
     } catch (e) {
@@ -460,6 +460,10 @@ function registerHitlHandlers(bot, ctrlCfg) {
  * Graceful shutdown: stop bot, cleanup IPC, exit.
  */
 function gracefulShutdown() {
+  if (_gatewayServer) {
+    try { _gatewayServer.close(); } catch (_e) {}
+    _gatewayServer = null;
+  }
   if (_watcher) {
     try { _watcher.close(); } catch (_e) {}
     _watcher = null;
@@ -520,14 +524,15 @@ async function main() {
   registerNewSessionCommand(bot, ctrlCfg);
   registerHitlHandlers(bot, ctrlCfg);
 
-  // Bidirectional bridge: free text -> Agent SDK query() -> response to Telegram.
-  // Primary mode: SDK with session resume. Fallback: IPC queue.
+  // Gateway bridge: free text -> QueryMutex -> Agent SDK query() -> response to Telegram.
+  // Uses shared global session (Gateway mode). Fallback: IPC queue.
   bot.on('message:text', async (ctx) => {
     try {
       const userId = ctx.from.id;
+      const chatId = ctx.chat.id;
       const text = String(ctx.message.text || '').trim();
       if (!text) return;
-      appendAuditLog({ event: 'USER_MESSAGE', userId, text: text.substring(0, 200) });
+      appendAuditLog({ event: 'USER_MESSAGE', userId, channel: 'telegram', text: text.substring(0, 200) });
 
       const state = readState();
       writeState(Object.assign({}, state, {
@@ -535,11 +540,21 @@ async function main() {
         last_inject_ts: new Date().toISOString()
       }));
 
-      // MODE A (primary): Agent SDK query with session resume.
-      await ctx.reply('Procesando via Agent SDK...');
+      const queueStatus = queryMutex.getStatus();
+      if (queueStatus.active) {
+        await ctx.reply('En cola (posicion ' + (queueStatus.queue_depth + 1) + '). Esperando turno...');
+      } else {
+        await ctx.reply('Procesando via Gateway...');
+      }
+
+      // Typing target adapter for Telegram channel
+      const typingTarget = {
+        sendTyping: () => bot.api.sendChatAction(chatId, 'typing').catch(() => {})
+      };
+
       try {
-        const result = await executeQuery(text, userId, bot, ctx.chat.id);
-        await sendResultToTelegram(bot, ctx.chat.id, result.result, {
+        const result = await executeQuery(text, 'telegram', typingTarget);
+        await sendResultToTelegram(bot, chatId, result.result, {
           sessionId: result.sessionId,
           cost: result.cost,
           turns: result.turns
@@ -547,11 +562,11 @@ async function main() {
         writeState(Object.assign({}, readState(), { claude_status: 'idle' }));
       } catch (sdkErr) {
         const errMsg = String(sdkErr.message || sdkErr).substring(0, 300);
-        appendAuditLog({ event: 'SDK_FALLBACK', userId, error: errMsg });
+        appendAuditLog({ event: 'SDK_FALLBACK', userId, channel: 'telegram', error: errMsg });
 
-        // MODE B (fallback): IPC queue for deferred processing.
+        // Fallback: IPC queue for deferred processing.
         appendBotCommand({ action: 'user_message', text, userId, ts: new Date().toISOString() });
-        await ctx.reply('SDK no disponible. Mensaje en cola IPC.\nError: ' + errMsg.substring(0, 100));
+        await ctx.reply('Gateway no disponible. Mensaje en cola IPC.\nError: ' + errMsg.substring(0, 100));
         writeState(Object.assign({}, readState(), { claude_status: 'idle' }));
       }
     } catch (_e) {
@@ -577,6 +592,20 @@ async function main() {
     } catch (_e) {}
   };
   _heartbeatInterval = setInterval(heartbeatTick, hbIntervalSecs * 1000);
+
+  // Start Gateway HTTP server if enabled
+  const gatewayCfg = getGatewayConfig();
+  if (gatewayCfg.gateway_enabled) {
+    const gwDeps = {
+      executeQuery,
+      getGatewaySessionInfo,
+      clearGatewaySession,
+      getQueueStatus: () => queryMutex.getStatus()
+    };
+    const gw = createGatewayServer(gatewayCfg, gwDeps);
+    _gatewayServer = gw;
+    appendAuditLog({ event: 'GATEWAY_STARTED', port: gatewayCfg.local_port });
+  }
 
   // Graceful shutdown signals
   process.on('SIGTERM', gracefulShutdown);
