@@ -8,7 +8,7 @@
  * @license MIT
  */
 
-const readline = require('readline');
+// readline removed (dead import)
 
 /**
  * ANSI color codes for terminal output
@@ -63,9 +63,9 @@ class ProgressBar {
 
     const bar = Colors.bold +
       Colors.green +
-      '█'.repeat(filled) +
+      '#'.repeat(filled) +
       Colors.dim +
-      '░'.repeat(empty) +
+      '-'.repeat(empty) +
       Colors.reset;
 
     let output = `\r${this.label}: [${bar}]`;
@@ -98,7 +98,7 @@ class ProgressBar {
 class Spinner {
   constructor(options = {}) {
     this.message = options.message || 'Working...';
-    this.frames = options.frames || ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+    this.frames = options.frames || ['|', '/', '-', '\\'];
     this.interval = options.interval || 80;
     this.frameIndex = 0;
     this.timer = null;
@@ -132,7 +132,7 @@ class Spinner {
     process.stdout.write('\r\x1b[K');
 
     if (finalMessage) {
-      process.stdout.write(`${Colors.green}${Colors.bold}✓${Colors.reset} ${finalMessage}\n`);
+      process.stdout.write(`${Colors.green}${Colors.bold}+${Colors.reset} ${finalMessage}\n`);
     } else {
       // Show cursor
       process.stdout.write('\x1b[?25h');
@@ -194,9 +194,9 @@ class StepCounter {
     const output = `${this.label}: [${this.current}/${this.total}] ${percent}%`;
 
     if (message) {
-      console.log(`${Colors.blue}➜${Colors.reset} ${output} - ${message}`);
+      console.log(`${Colors.blue}>${Colors.reset} ${output} - ${message}`);
     } else {
-      console.log(`${Colors.blue}➜${Colors.reset} ${output}`);
+      console.log(`${Colors.blue}>${Colors.reset} ${output}`);
     }
   }
 
@@ -204,7 +204,7 @@ class StepCounter {
    * Complete all steps
    */
   complete() {
-    console.log(`${Colors.green}${Colors.bold}✓${Colors.reset} ${this.label}: Complete [${this.current}/${this.current}]`);
+    console.log(`${Colors.green}${Colors.bold}+${Colors.reset} ${this.label}: Complete [${this.current}/${this.current}]`);
   }
 }
 
@@ -262,9 +262,7 @@ EXAMPLES:
       const bar = new ProgressBar(options);
       for (let i = 0; i <= (options.total || 100); i += 5) {
         bar.update(i);
-        // Simulate work
-        const start = Date.now();
-        while (Date.now() - start < 100) { /* wait */ }
+        await new Promise(resolve => setTimeout(resolve, 100));
       }
       break;
 

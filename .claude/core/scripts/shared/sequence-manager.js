@@ -47,7 +47,9 @@ function saveSequence(sequenceFile, sequence) {
   }
 
   sequence.last_used = new Date().toISOString();
-  fs.writeFileSync(sequenceFile, JSON.stringify(sequence, null, 2), 'utf8');
+  const tmp = sequenceFile + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(sequence, null, 2), 'utf8');
+  fs.renameSync(tmp, sequenceFile);
 }
 
 /**

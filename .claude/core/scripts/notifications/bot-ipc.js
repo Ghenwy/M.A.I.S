@@ -24,18 +24,23 @@ const { getControlConfig } = require('./notification-config');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 
+let _cachedIpcDir = null;
+
 /**
- * Resolve IPC directory from config.
+ * Resolve IPC directory from config (cached after first resolution).
  * @returns {string} absolute path to IPC directory
  */
 function getIpcDir() {
+  if (_cachedIpcDir) return _cachedIpcDir;
   const cfg = getControlConfig();
   const resolved = path.resolve(PROJECT_ROOT, cfg.ipc_dir);
   // SEC-013: Prevent path traversal outside project root
   if (!resolved.startsWith(PROJECT_ROOT + path.sep) && resolved !== PROJECT_ROOT) {
-    return path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc');
+    _cachedIpcDir = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc');
+    return _cachedIpcDir;
   }
-  return resolved;
+  _cachedIpcDir = resolved;
+  return _cachedIpcDir;
 }
 
 /** @returns {string} absolute path to state-sync.json */
@@ -190,14 +195,23 @@ function cleanupIpc() {
 }
 
 /**
+ * Merge partial fields into current state (read-modify-write shorthand).
+ *
+ * @param {Object} partial - Fields to merge into current state
+ */
+function updateState(partial) {
+  const state = readState();
+  Object.assign(state, partial);
+  writeState(state);
+}
+
+/**
  * Write a pending HITL approval request to state-sync.json.
  *
  * @param {Object} request - { action, description, token, ts }
  */
 function writePendingApproval(request) {
-  const state = readState();
-  state.pending_approval = Object.assign({}, request, { ts: new Date().toISOString() });
-  writeState(state);
+  updateState({ pending_approval: Object.assign({}, request, { ts: new Date().toISOString() }) });
 }
 
 /**
@@ -219,9 +233,13 @@ function clearPendingApproval() {
   writeState(state);
 }
 
+/** Reset IPC dir cache (useful for testing). */
+function resetCache() { _cachedIpcDir = null; }
+
 module.exports = {
   readState,
   writeState,
+  updateState,
   appendBotCommand,
   drainBotCommands,
   watchState,
@@ -231,5 +249,6 @@ module.exports = {
   writePendingApproval,
   readPendingApproval,
   clearPendingApproval,
-  getIpcDir
+  getIpcDir,
+  resetCache
 };

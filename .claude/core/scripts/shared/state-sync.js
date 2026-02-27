@@ -279,7 +279,6 @@ class StateSyncManager {
    * Set a specific key in command state
    */
   set(key, value) {
-    const current = this.get() || {};
     return this.update({ [key]: value });
   }
 

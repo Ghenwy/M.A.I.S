@@ -354,9 +354,14 @@ try {
   const mbwPath = path.join(SCRIPTS_DIR, 'memory-bank-writer.js');
 
   if (fs.existsSync(mbwPath)) {
-    const content = fs.readFileSync(mbwPath, 'utf8');
+    // Read all sub-modules (facade + extracted files) to check FIFO functions
+    const subModules = ['memory-bank-writer.js', 'memory-compaction.js', 'memory-utils.js', 'memory-writers.js'];
+    const content = subModules.map(f => {
+      const p = path.join(SCRIPTS_DIR, f);
+      return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+    }).join('\n');
 
-    // Check for FIFO-related functions and config
+    // Check for FIFO-related functions and config across all sub-modules
     const fifoChecks = [
       { name: 'compactMemory function', pattern: /function compactMemory/ },
       { name: 'compactFrameworkMemory function', pattern: /function compactFrameworkMemory/ },

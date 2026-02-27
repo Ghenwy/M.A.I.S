@@ -108,7 +108,7 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.9: 17 suites (consolidated from 24)
+// v2.16: 27 suites
 // - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
 // - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {
@@ -345,7 +345,7 @@ function runAllTests(options = {}) {
 
   console.log(colors.cyan + '\n' + '='.repeat(60));
   console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 2.6.0 | ' + new Date().toISOString().split('T')[0]);
+  console.log('  Version: 2.16.0 | ' + new Date().toISOString().split('T')[0]);
   console.log('='.repeat(60) + colors.reset);
 
   const results = {
@@ -451,7 +451,8 @@ function runAllTests(options = {}) {
   }
 
   // Generate HTML report
-  const reportPath = path.join(__dirname, '../../Framework/temp/test-report.html');
+  const { getProjectRoot } = require('../scripts/shared/project-root');
+  const reportPath = path.join(getProjectRoot(), '.claude', 'Framework', 'temp', 'test-report.html');
   if (html || process.env.MAIS_HTML_REPORT) {
     try {
       const dir = path.dirname(reportPath);

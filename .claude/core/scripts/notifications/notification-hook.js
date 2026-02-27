@@ -37,10 +37,8 @@ if (!event) process.exit(0);
 // Special events: state management only, no notification sent.
 if (event === 'status-busy') {
   try {
-    const { readState, writeState } = require('./bot-ipc');
-    const state = readState();
-    state.claude_status = 'busy';
-    writeState(state);
+    const { updateState } = require('./bot-ipc');
+    updateState({ claude_status: 'busy' });
   } catch (_e) {}
   process.exit(0);
 }
@@ -129,14 +127,13 @@ function truncate(str, maxLen) {
  */
 function writeInitialHeartbeat() {
   try {
-    const { writeState, readState, writePid } = require('./bot-ipc');
+    const { updateState, writePid } = require('./bot-ipc');
     const { getControlConfig } = require('./notification-config');
     const cfg = getControlConfig();
     if (!cfg.control_enabled) return;
 
     writePid(process.pid);
-    const state = readState();
-    writeState(Object.assign({}, state, { last_heartbeat: new Date().toISOString() }));
+    updateState({ last_heartbeat: new Date().toISOString() });
   } catch (_e) {
     // Silent: heartbeat must not crash hook
   }
@@ -213,11 +210,8 @@ function extractLastResponse(transcriptPath) {
         // Session Handoff (SH-001): capture CLI session_id for daemon resume
         if (hookData && hookData.session_id) {
           try {
-            const { readState: rs2, writeState: ws2 } = require('./bot-ipc');
-            const s2 = rs2();
-            s2.cli_session_id = hookData.session_id;
-            s2.cli_session_ts = new Date().toISOString();
-            ws2(s2);
+            const { updateState: us1 } = require('./bot-ipc');
+            us1({ cli_session_id: hookData.session_id, cli_session_ts: new Date().toISOString() });
           } catch (_e) {}
         }
         // Detect tmux session for bidirectional bridge (tmux send-keys pattern).
@@ -229,11 +223,8 @@ function extractLastResponse(transcriptPath) {
               ['display-message', '-p', '#{session_name}:#{window_index}'],
               { encoding: 'utf8', timeout: 3000 }).trim();
             if (tmuxTarget) {
-              const { readState: rs, writeState: ws } = require('./bot-ipc');
-              const s = rs();
-              s.tmux_target = tmuxTarget;
-              s.cli_pid = process.ppid;
-              ws(s);
+              const { updateState: us2 } = require('./bot-ipc');
+              us2({ tmux_target: tmuxTarget, cli_pid: process.ppid });
             }
           } catch (_e) {}
         }
@@ -284,11 +275,8 @@ function extractLastResponse(transcriptPath) {
         payload.context = (hookData && hookData.notification_type) || 'idle';
         // Mark Claude as idle in state for bot-daemon bidirectional bridge.
         try {
-          const { readState: rs2, writeState: ws2 } = require('./bot-ipc');
-          const s2 = rs2();
-          s2.claude_status = 'idle';
-          s2.last_idle_ts = new Date().toISOString();
-          ws2(s2);
+          const { updateState: us3 } = require('./bot-ipc');
+          us3({ claude_status: 'idle', last_idle_ts: new Date().toISOString() });
         } catch (_e) {}
         break;
     }
@@ -311,11 +299,12 @@ function extractLastResponse(transcriptPath) {
       try {
         const responseText = extractLastResponse(hookData.transcript_path);
         if (responseText) {
-          const maxLen = 3800;
-          const truncd = responseText.length > maxLen
-            ? responseText.substring(0, maxLen) + '\n[...truncado]'
+          const { TELEGRAM_MAX_MSG_LEN } = require('./constants');
+          const truncd = responseText.length > TELEGRAM_MAX_MSG_LEN
+            ? responseText.substring(0, TELEGRAM_MAX_MSG_LEN) + '\n[...truncado]'
             : responseText;
-          const escaped = truncd.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const { escapeHtml } = require('./templates');
+          const escaped = escapeHtml(truncd);
           await adapter.send('<b>[MARVIS]</b>\n<pre>' + escaped + '</pre>');
         }
       } catch (_e) {}
