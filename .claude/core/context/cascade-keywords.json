@@ -3,7 +3,7 @@
   "last_updated": "2026-02-26T00:00:00.000Z",
   "metadata": {
     "description": "Keyword to module boost mapping for Cascade scenario detection",
-    "total_keywords": 36,
+    "total_keywords": 46,
     "supported_modules": ["rules", "sot", "agents", "commands", "skills", "memory", "core", "framework", "templates", "maisMemory", "frameworkMemory", "agentMemory"]
   },
   "keyword_boosts": {
@@ -48,7 +48,17 @@
     "prompts": { "templates": 10, "skills": 3 },
     "prompt": { "templates": 10, "skills": 3 },
     "schema": { "templates": 8, "core": 3 },
-    "pipeline": { "templates": 8, "commands": 5 }
+    "pipeline": { "templates": 8, "commands": 5 },
+    "maismemory": { "maisMemory": 15, "memory": 5 },
+    "mais_memory": { "maisMemory": 12 },
+    "behavioral": { "maisMemory": 10 },
+    "frameworkmemory": { "frameworkMemory": 15 },
+    "framework_memory": { "frameworkMemory": 12 },
+    "agentmemory": { "agentMemory": 15 },
+    "agent_memory": { "agentMemory": 12 },
+    "sot": { "sot": 15 },
+    "source of truth": { "sot": 12 },
+    "knowledge base": { "frameworkMemory": 10 }
   },
   "memory_config": {
     "recent_entries_limit": 50,
@@ -65,6 +75,10 @@
     { "pattern": "rules", "module": "rules" },
     { "pattern": "framework", "module": "framework" },
     { "pattern": "templates", "module": "templates" },
-    { "pattern": "prompts", "module": "templates" }
+    { "pattern": "prompts", "module": "templates" },
+    { "pattern": "sot", "module": "sot" },
+    { "pattern": "maismemory", "module": "maisMemory" },
+    { "pattern": "frameworkmemory", "module": "frameworkMemory" },
+    { "pattern": "agentmemory", "module": "agentMemory" }
   ]
 }

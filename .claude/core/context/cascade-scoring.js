@@ -88,7 +88,8 @@ function loadKeywordMap() {
 function calculateRelevanceWithMemory(query) {
   const scores = {
     rules: 0, sot: 0, agents: 0, commands: 0,
-    skills: 0, memory: 0, core: 0, framework: 0
+    skills: 0, memory: 0, core: 0, framework: 0,
+    maisMemory: 0, frameworkMemory: 0, agentMemory: 0, templates: 0
   };
 
   // 1. Keyword matching
@@ -229,20 +230,42 @@ function getNegativePenalties(query) {
 
 /**
  * Extract module references from notes
+ * Reads patterns from cascade-keywords.json; falls back to expanded hardcoded list.
  */
 function extractModulesFromNotes(notes) {
   const modules = [];
   const notes_lower = notes.toLowerCase();
 
-  const modulePatterns = [
-    { pattern: 'agents', module: 'agents' },
-    { pattern: 'commands', module: 'commands' },
-    { pattern: 'skills', module: 'skills' },
-    { pattern: 'memory', module: 'memory' },
-    { pattern: 'core', module: 'core' },
-    { pattern: 'rules', module: 'rules' },
-    { pattern: 'framework', module: 'framework' }
-  ];
+  // Try to read patterns from cascade-keywords.json (single source of truth)
+  const configPath = path.join(__dirname, 'cascade-keywords.json');
+  let modulePatterns;
+
+  if (fs.existsSync(configPath)) {
+    try {
+      const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      modulePatterns = config.module_patterns || [];
+    } catch (e) {
+      modulePatterns = [];
+    }
+  }
+
+  // Fallback: expanded 12-module hardcoded list
+  if (!modulePatterns || modulePatterns.length === 0) {
+    modulePatterns = [
+      { pattern: 'agents', module: 'agents' },
+      { pattern: 'commands', module: 'commands' },
+      { pattern: 'skills', module: 'skills' },
+      { pattern: 'memory', module: 'memory' },
+      { pattern: 'core', module: 'core' },
+      { pattern: 'rules', module: 'rules' },
+      { pattern: 'framework', module: 'framework' },
+      { pattern: 'templates', module: 'templates' },
+      { pattern: 'sot', module: 'sot' },
+      { pattern: 'maismemory', module: 'maisMemory' },
+      { pattern: 'frameworkmemory', module: 'frameworkMemory' },
+      { pattern: 'agentmemory', module: 'agentMemory' }
+    ];
+  }
 
   for (const { pattern, module } of modulePatterns) {
     if (notes_lower.includes(pattern)) {

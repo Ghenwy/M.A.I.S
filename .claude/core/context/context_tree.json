@@ -12,7 +12,7 @@
     "title": "MAIS+ Framework v10.2.2 - Source Of Truth",
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
-    "end_line": 195,
+    "end_line": 204,
     "summary": "Primary entry point. Framework overview, MCP, agents, commands, skills, memory, test framework, shared utilities. Navigate here first for any MAIS+ question.",
     "children": [
       {
@@ -20,7 +20,7 @@
         "title": "Base Rules",
         "file": ".claude/rules/rules.md",
         "start_line": 1,
-        "end_line": 139,
+        "end_line": 145,
         "summary": "Non-negotiable constraints: No Simulation, Contract Integrity, Root Garbage Prevention, ASCII 7-bit, MCP rules. Extended rules in github-rules.md and slash-rules.md.",
         "children": [
           {
@@ -67,7 +67,7 @@
         "title": "Commands (11)",
         "file": ".claude/commands/CLAUDE.md",
         "start_line": 1,
-        "end_line": 104,
+        "end_line": 106,
         "summary": "11 workflow commands: mais_start through mais_council. Shared template ownership and pipeline workflow. Navigate here for /mais_* command details.",
         "children": []
       },
@@ -76,7 +76,7 @@
         "title": "Core Infrastructure",
         "file": ".claude/core/CLAUDE.md",
         "start_line": 1,
-        "end_line": 131,
+        "end_line": 132,
         "summary": "CleanCode rules (26 profiles, 15 CCN, 125 LOC), scripts directory, scope matrix, test framework (22 suites), playbooks. Navigate here for code standards and scripts.",
         "children": [
           {
@@ -95,7 +95,7 @@
         "title": "Framework Runtime",
         "file": ".claude/Framework/CLAUDE.md",
         "start_line": 1,
-        "end_line": 95,
+        "end_line": 97,
         "summary": "Runtime outputs: agent reports, architecture analysis, research reports (RESEARCH-02 to 09), inventario (416 files, 33K lines), temp directory. Navigate here for output artifacts.",
         "children": []
       },
@@ -105,8 +105,36 @@
         "file": ".claude/Memory/CLAUDE.md",
         "start_line": 1,
         "end_line": 55,
-        "summary": "Three-tier memory: agentMemory (MB-XXXXXX logs), frameworkMemory (K-XXXXXX knowledge), maisMemory (P/N-XXXXXX behavioral). Navigate here for memory operations.",
-        "children": []
+        "summary": "Three-tier memory: agentMemory (MB-XXXXXX logs), frameworkMemory (K-XXXXXX knowledge), maisMemory (P/N-XXXXXX behavioral). Navigate here for memory operations. Children: MEMORY-MAIS (behaviors P/N), MEMORY-FRAMEWORK (knowledge K), MEMORY-AGENT (logs MB).",
+        "children": [
+          {
+            "node_id": "MEMORY-MAIS",
+            "title": "Behavioral Patterns (maisMemory)",
+            "file": ".claude/Memory/maisMemory.json",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "P/N-XXXXXX behavioral patterns. Positive entries (successful strategies) and Negative entries (errors to avoid). Navigate here for learning-based context adjustment.",
+            "children": []
+          },
+          {
+            "node_id": "MEMORY-FRAMEWORK",
+            "title": "Framework Knowledge Base (frameworkMemory)",
+            "file": ".claude/Memory/frameworkMemory.json",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "K-XXXXXX knowledge entries. Architectural decisions, solutions, patterns discovered across sessions. Navigate here for framework-level institutional knowledge.",
+            "children": []
+          },
+          {
+            "node_id": "MEMORY-AGENT",
+            "title": "Agent Execution Logs (agentMemory)",
+            "file": ".claude/Memory/agentMemory.json",
+            "start_line": 1,
+            "end_line": null,
+            "summary": "MB-XXXXXX agent execution logs. Task results, metrics, scope outcomes. Navigate here for past agent execution history and similar session discovery.",
+            "children": []
+          }
+        ]
       },
       {
         "node_id": "SKILLS",
@@ -133,7 +161,7 @@
         "file": ".claude/templates/CLAUDE.md",
         "start_line": 1,
         "end_line": 82,
-        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (93: 65 generation + 28 operational). Navigate here for templates, prompts, or error codes.",
+        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (95: 65 generation + 30 operational). Navigate here for templates, prompts, or error codes.",
         "children": []
       }
     ]
@@ -143,7 +171,7 @@
     "title": "Root Reference",
     "file": "CLAUDE.md",
     "start_line": 1,
-    "end_line": 196,
+    "end_line": 207,
     "summary": "Project-level guidance (auto-read by Claude Code). CleanCode metrics, BrandBook reference, Common Commands, File Locations, DevFamily trio, Output Style. Supplements SoT with operational quick-reference.",
     "children": []
   }
