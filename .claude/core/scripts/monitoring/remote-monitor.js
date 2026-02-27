@@ -341,7 +341,7 @@ function printReport(metrics, maxMinHistory = null) {
 }
 
 // History storage for max/min values
-const dataBaseDir = path.join(__dirname, '../../Framework/temp/monitoring');
+const dataBaseDir = path.join(__dirname, '../../../Framework/temp/monitoring');
 const historyFile = path.join(dataBaseDir, 'remote-monitor-history.json');
 
 /**
@@ -808,7 +808,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
 }
 
 function saveHTML(html) {
-  const outputDir = path.join(__dirname, '../../Framework/monitoring');
+  const outputDir = path.join(__dirname, '../../../Framework/monitoring');
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }

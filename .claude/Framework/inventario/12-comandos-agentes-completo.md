@@ -1,7 +1,7 @@
-# INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.0.0
+# INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.1.0
 
-Generado: 2026-02-19
-Total: 9 Comandos | 20 Agentes
+Generado: 2026-02-27
+Total: 11 Comandos | 20 Agentes
 
 =====================================================================
 
@@ -46,7 +46,7 @@ Total: 9 Comandos | 20 Agentes
 **Input**: `.claude/Framework/commands/mais_prd_gen/{project_id}.json`
 **Output**: `.claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json`
 **Workflow**:
-  F0: Pre-Flight -> F1: Complexity Analysis (complexity-analyzer.js) -> F2: CleanCode Rules -> F3: Phase & Subphase Definition -> F4: Dependency Graph -> F5: Agent Assignment -> F6: Plan Generation -> F7: Progress Tracking -> F8: Validation & Output
+  F0: Pre-Flight -> F1: Complexity Analysis -> F2: CleanCode Rules -> F3: Phase & Subphase Definition -> F4: Dependency Graph -> F5: Agent Assignment -> F6: Plan Generation -> F7: Progress Tracking -> F8: Validation & Output
 **Agentes**:
   - mais_technical_excellence (agente asignado)
   - Agentes segun dominio en subfases:
@@ -73,13 +73,29 @@ Total: 9 Comandos | 20 Agentes
   F0: Pre-Flight -> F1: Complexity Analysis -> F2: Acceptance Criteria Extraction (Given-When-Then) -> F3: Test Scaffolding (RED) -> F4: Core Implementation (GREEN) -> F5: Refactoring -> F6: Enhancement -> F7: Acceptance Validation -> F8: Plan Generation
 **Agentes**:
   - mais_technical_excellence (agente asignado)
-  - Mais informacion de agentes en cada fase:
-    - mais_frontend_ui_platform (frontend)
-    - mais_back_api_platform (backend)
-    - mais_quality_assurance (qa)
+  - mais_frontend_ui_platform (frontend)
+  - mais_back_api_platform (backend)
+  - mais_quality_assurance (qa)
 **Uso**:
 ```
 /mais_plan_creator_atdd
+```
+
+---
+
+## /mais_plan_mode
+**Proposito**: Plan interactivo con Claude Code. Analiza request -> mini PRD -> plan con agent selection -> survey -> implement.
+**Input**: PRD/context o descripcion natural
+**Output**: Plan interactivo con approval gates
+**Workflow**:
+  Analyze request -> Generate mini PRD -> Create plan with agent selection -> Survey user -> Implement
+**Agentes**:
+  - mais_master_orchestrator (orchestration)
+  - Dispatch a especialistas segun dominio
+**Uso**:
+```
+/mais_plan_mode
+/mais_plan_mode "Build authentication system"
 ```
 
 ---
@@ -95,7 +111,7 @@ Total: 9 Comandos | 20 Agentes
   - Dispatch a especialistas segun dominio de subfase
   - Legion swarm (mais_z_legion1-10) para tareas paralelas
 **Hooks**:
-  - Post-execution: `node .claude/hooks/post-execution.js`
+  - Telegram: notification-hook.js subagent-start/stop (notifica progreso)
 **Opciones**:
   - `--tui`: Dashboard en nueva ventana
   - `--tui-inline`: Dashboard en terminal actual
@@ -164,6 +180,8 @@ Total: 9 Comandos | 20 Agentes
   - mais_master_orchestrator (agente asignado)
   - Invoca TODOS los comandos en secuencia
   - Dispatch a especialistas segun fase
+**Hooks**:
+  - Telegram: notifica progreso en cada fase via notification-hook.js
 **Opciones**:
   - `--scope=PoC|MVP|MVP+|produccion|enterprise`
   - `--resume`: Retomar pipeline pausado
@@ -179,6 +197,23 @@ Total: 9 Comandos | 20 Agentes
 /mais_dev_team "Build dashboard" --scope=MVP+
 /mais_dev_team --resume
 /mais_dev_team --list
+```
+
+---
+
+## /mais_council
+**Proposito**: Debate multi-agente con consenso y implementacion paralela. 3-15 rounds de debate, ejecucion autonoma.
+**Input**: Topic/decision a debatir
+**Output**: Consensus report con implementacion
+**Workflow**:
+  Debate (3-15 rounds) -> Consensus building -> Parallel implementation -> Review loop
+**Agentes**:
+  - mais_master_orchestrator (moderador)
+  - Agentes participantes segun dominio del topic
+**Uso**:
+```
+/mais_council "Should we use GraphQL or REST for the new API?"
+/mais_council "Architecture review for microservices migration"
 ```
 
 ---
@@ -220,7 +255,7 @@ MAIS_TUI_INLINE=1 /tui
   - mais-ops-reliability
   - changelog
 **Output**: master-orchestrator-report.yaml, evidence.json
-**Invocacion**: Multi-domain initiatives (3+ dominios), decisiones arquitectonicas, optimizacion performance, oversight CTO
+**Invocacion**: Multi-domain initiatives (3+ dominios), decisiones arquitectonicas, oversight CTO
 **Invocacion**:
 ```
 Task(mais_master_orchestrator, """
@@ -247,15 +282,31 @@ DELIVERABLE: <output/evidence>
   - mais-ops-reliability
   - mais-dispatching-parallel-agents
 **Output**: technical-excellence-report.yaml, evidence.json
-**Invocacion**: Code quality audits, complexity reduction, pipeline design, performance optimization, architectural decisions, incident response
-**Invocacion**:
-```
-Task(mais_technical_excellence, """
-CONTEXT: <goal/state/constraints>
-SCOPE: <target/exclusions>
-DELIVERABLE: <output/evidence>
-""")
-```
+**Invocacion**: Code quality audits, complexity reduction, pipeline design, performance optimization
+
+---
+
+## mais_quality_assurance
+**Dominio**: QA + SRE/Observability + Security + DevSecOps + Code Review
+**Modelo**: opus
+**Protocolo**: F0-F8 + Test Protocols + Legion Orchestration
+**Skills**:
+  - mais-quality-tools (PRIORITARIO - 9 herramientas)
+  - mais-planning-tools
+  - mais-ops-reliability
+  - senior-backend
+  - senior-frontend
+  - senior-architect
+  - mais-backend-mastery
+  - mais-playwright
+  - mais-dispatching-parallel-agents
+  - changelog
+**Output**: quality-assurance-report.yaml, evidence.json
+**Invocacion**: Quality gates, security assessments, test strategy, coverage analysis
+**QA Metrics**:
+  - Test Pyramid: Unit 70%, Integration 20%, E2E 10%
+  - Mutation score: >80%
+  - Flaky detection: 5x runs
 
 ---
 
@@ -272,16 +323,7 @@ DELIVERABLE: <output/evidence>
   - mais-js
   - mais-java
 **Output**: api-platform-report.yaml, evidence.json
-**Invocacion**: Implementacion backend, releases de APIs, cambios esquematicos, migraciones DB, feature flags
-**Capacidades 10x**:
-  - STACK DETECT+: Auto-detect stacks secundarios
-  - CONTRACT EVOLVE: Tracking de cambios de schema
-  - CONTRACT TEST: Test de contratos automatico
-  - AUTO DOC: Generacion OpenAPI
-**Invocacion**:
-```
-Task(mais_back_api_platform, """<task description>""")
-```
+**Capacidades 10x**: STACK DETECT+, CONTRACT EVOLVE, CONTRACT TEST, AUTO DOC
 
 ---
 
@@ -302,16 +344,7 @@ Task(mais_back_api_platform, """<task description>""")
   - mais-frontend-slides
   - mais-playwright
 **Output**: UI Platform report, evidence.json
-**Invocacion**: UI implementations, visual refactors, design system migrations, a11y audits, performance optimization
-**Capacidades 10x**:
-  - A11Y SCORE: Per-component WCAG score
-  - AUTO-FIX: Fix suggestions con confidence
-  - FOCUS RING/ALT TEXT/CONTRAST checks
-  - DEAD CSS detection
-**Invocacion**:
-```
-Task(mais_frontend_ui_platform, """<task description>""")
-```
+**Capacidades 10x**: A11Y SCORE, AUTO-FIX, DEAD CSS detection
 
 ---
 
@@ -327,16 +360,7 @@ Task(mais_frontend_ui_platform, """<task description>""")
   - mais-playwright
   - mais-ops-reliability
 **Output**: mobile-platform-report.yaml, evidence.json
-**Invocacion**: React Native, Flutter, PWA, responsive web, hybrid mobile
-**Registry especializado**:
-  - Device Matrix (iPhone, Android, iPad)
-  - Network Profiles (3G, 4G, WiFi, Offline)
-  - Touch UX Standards (44-48px targets)
-  - Performance Budgets (TTI < 5s on 3G)
-**Invocacion**:
-```
-Task(mais_mobile_platform, """<task description>""")
-```
+**Registry**: Device Matrix, Network Profiles (3G/4G/WiFi/Offline), Touch UX (44-48px), Performance Budgets (TTI < 5s)
 
 ---
 
@@ -351,50 +375,7 @@ Task(mais_mobile_platform, """<task description>""")
   - changelog
 **Tools**: WebSearch habilitado
 **Output**: deep-research-report.yaml, evidence.json, sources-bibliography.yaml
-**Invocacion**: Technology decisions, methodology updates, best practices research, competitive analysis, codebase knowledge extraction
-**Source Validation**:
-  - Tier 1: Official docs, RFCs, Academic papers
-  - Tier 2: Industry leaders, Official blogs
-  - Tier 3: Stack Overflow, GitHub
-  - Tier 4: Personal blogs (requires multiple)
-**Minimum Samples**: Feature comparison (5+), Best practices (5+), Tech decision (7+)
-**Invocacion**:
-```
-Task(mais_deep_researcher, """<research question>""")
-```
-
----
-
-## mais_quality_assurance
-**Dominio**: QA + SRE/Observability + Security + DevSecOps + Code Review
-**Modelo**: opus
-**Protocolo**: F0-F8 + Test Protocols + Legion Orchestration
-**Skills**:
-  - mais-quality-tools (PRIORITARIO - 9 herramientas)
-  - mais-planning-tools
-  - mais-ops-reliability
-  - senior-backend
-  - senior-frontend
-  - senior-architect
-  - mais-backend-mastery
-  - mais-playwright
-  - mais-dispatching-parallel-agents
-  - changelog
-**Output**: quality-assurance-report.yaml, evidence.json
-**Invocacion**: Comprehensive quality gates, security assessments, observability validation, test strategy, coverage analysis
-**Test Pyramid Target**: Unit 70%, Integration 20%, E2E 10%
-**QA Metrics**:
-  - Mutation score: >80%
-  - Flaky detection: 5x runs
-  - Test code complexity: <15 CCN
-**Invocacion**:
-```
-Task(mais_quality_assurance, """
-CONTEXT: <goal/state/constraints>
-SCOPE: <target/exclusions>
-DELIVERABLE: <output/evidence>
-""")
-```
+**Source Validation**: Tier 1 (official docs) -> Tier 2 (industry) -> Tier 3 (SO/GitHub) -> Tier 4 (blogs)
 
 ---
 
@@ -408,13 +389,8 @@ DELIVERABLE: <output/evidence>
   - senior-backend
   - senior-architect
 **Output**: security-report.yaml, evidence.json
-**Invocacion**: Security audits, vulnerability assessment, penetration testing, hardening, compliance (OWASP, SOC2, ISO27001, GDPR)
 **Attack Vectors**: SQLi, XSS, CSRF, SSRF, IDOR, Deserialization, File Upload
 **DevSecOps**: SAST (CodeQL, Semgrep), DAST (OWASP ZAP), SCA (Dependabot, Snyk)
-**Invocacion**:
-```
-Task(mais_security_specialist, """<task description>""")
-```
 
 ---
 
@@ -427,15 +403,7 @@ Task(mais_security_specialist, """<task description>""")
   - senior-backend
   - changelog
 **Output**: qops-report.yaml, evidence.json
-**Invocacion**: Analisis holistico de calidad operativa, releases criticos, auditorias de servicios, migraciones API, handoffs
-**QA Dimensions**:
-  - SLO/SLI targets
-  - Docs Quality (commands executable, examples current)
-  - Contract Classification (additive, breaking, behavior-change)
-**Invocacion**:
-```
-Task(mais_ops_guardian, """<task description>""")
-```
+**QA Dimensions**: SLO/SLI targets, Docs Quality, Contract Classification
 
 ---
 
@@ -445,24 +413,12 @@ Task(mais_ops_guardian, """<task description>""")
 **Protocolo**: F0-F8 + Precondition + Discovery + Visual & Motion
 **Skills**:
   - mais-ui-a11y-tools (PRIORITARIO)
-  - ui-design-system
   - mais-design-system-intelligence
-  - mais-design-system-enforcer
-  - webapp-testing
-  - playwright-skill
   - mais-tailwind-complete
   - mais-frontend-slides
+  - mais-playwright
 **Output**: 4 YAML reports (UI, Design System, A11y, i18n) + evidence.json
-**Invocacion**: UI/UX design, Design System validation, WCAG 2.1 AA audits, i18n/L10n preparation
-**A11y Standards**:
-  - Structural: Headings, landmarks, ARIA
-  - Interaction: Keyboard, focus, touch targets 44x44px
-  - Visual: Contrast 4.5:1 (text), 3:1 (UI)
-  - Motion: prefers-reduced-motion
-**Invocacion**:
-```
-Task(mais_ui_ux_visual, """<task description>""")
-```
+**A11y Standards**: WCAG 2.1 AA, Contrast 4.5:1 (text) / 3:1 (UI), Touch 44x44px
 
 ---
 
@@ -470,32 +426,9 @@ Task(mais_ui_ux_visual, """<task description>""")
 **Dominio**: Execution (Multi-skill executor swarm)
 **Modelo**: haiku
 **Protocolo**: RECEIVE -> ROUTE -> EXECUTE -> REPORT
-**Skills**: ACCESO COMPLETO a TODAS las 28 skills MAIS+
-  - mais-backend-mastery
-  - senior-backend
-  - senior-frontend
-  - senior-architect
-  - mais-frontend-design-patterns
-  - mais-typescript
-  - mais-python
-  - mais-js
-  - mais-java
-  - mais-astro
-  - mais-tailwind-complete
-  - mais-shadcn-compact
-  - mais-design-system-intelligence
-  - mais-ops-reliability
-  - mais-deepresearch
-  - mais-deepresearchmicro
-  - mais-playwright
-  - mais-brainstorming
-  - mais-dispatching-parallel-agents
-  - changelog
-  - mais-frontend-slides
-  - mais-game-changing-features
+**Skills**: ACCESO COMPLETO a TODAS las skills MAIS+
 **Output**: legion-report.yaml, evidence.json
-**Invocacion**: Parallel execution, task delegation, swarm operations
-**Skill Router Matrix**:
+**Skill Router**:
   - backend -> mais-backend-mastery, senior-backend
   - frontend -> mais-frontend-design-patterns, senior-frontend
   - styling -> mais-tailwind-complete, mais-design-system-intelligence
@@ -503,16 +436,6 @@ Task(mais_ui_ux_visual, """<task description>""")
   - testing -> mais-playwright
   - research -> mais-deepresearch
   - ops -> mais-ops-reliability
-**Invocacion**:
-```
-Task(mais_z_legion1, """
-TASK: <what>
-SCOPE: <files>
-CONSTRAINTS: <not touch>
-PRIORITY: P0|P1|P2|P3
-DELIVERABLE: legion-report.yaml, evidence.json
-""")
-```
 
 =====================================================================
 
@@ -524,12 +447,14 @@ DELIVERABLE: legion-report.yaml, evidence.json
 |---------|-----------------|-------------------|
 | /mais_start | N/A (script) | - |
 | /mais_prd_gen | mais_ops_guardian | mais_deep_researcher (learning) |
-| /mais_plan_creator | mais_technical_excellence | mais_frontend_ui_platform, mais_back_api_platform, mais_mobile_platform, mais_quality_assurance, mais_security_specialist, mais_ops_guardian, mais_master_orchestrator |
-| /mais_plan_creator_atdd | mais_technical_excellence | mais_frontend_ui_platform, mais_back_api_platform, mais_quality_assurance |
-| /mais_executor | mais_master_orchestrator | TODOS los especialistas + Legion swarm |
+| /mais_plan_creator | mais_technical_excellence | Frontend, Backend, Mobile, QA, Security, Ops, Master |
+| /mais_plan_creator_atdd | mais_technical_excellence | Frontend, Backend, QA |
+| /mais_plan_mode | mais_master_orchestrator | Dispatch a especialistas |
+| /mais_executor | mais_master_orchestrator | TODOS + Legion swarm |
 | /mais_analyst_debug | mais_technical_excellence | - |
 | /mais_fixer | mais_technical_excellence | - |
 | /mais_dev_team | mais_master_orchestrator | TODOS los agentes del pipeline |
+| /mais_council | mais_master_orchestrator | Agentes segun dominio topic |
 | /tui | N/A (script) | - |
 
 =====================================================================
@@ -571,10 +496,15 @@ DELIVERABLE: legion-report.yaml, evidence.json
      |         | (alternativa ATDD)
      v         |
 /mais_plan_creator_atdd -> ATDD Plan (JSON)
+     |         ^
+     |         | (alternativa Plan Mode)
+     v         |
+/mais_plan_mode ------> Interactive Plan
      |
      v
 /mais_executor --------> Code + Snapshots
      |                    |
+     |                    | (Telegram notifica progreso)
      v                    |
 /mais_analyst_debug ------> Analysis Report
      |
@@ -586,6 +516,9 @@ DELIVERABLE: legion-report.yaml, evidence.json
 
 ACCESO DIRECTO (pipeline completo):
 /mais_dev_team --------> Pipeline Output (end-to-end)
+
+DEBATE MULTI-AGENTE:
+/mais_council ---------> Consensus Report + Implementation
 ```
 
 =====================================================================
@@ -598,14 +531,15 @@ ACCESO DIRECTO (pipeline completo):
 |--------|---------------------|-------------------|
 | mais_master_orchestrator | mais-planning-tools | mais-dispatching-parallel-agents, senior-architect, mais-backend-mastery, mais-frontend-design-patterns, mais-deepresearch, mais-ops-reliability, changelog |
 | mais_technical_excellence | mais-code-analysis | mais-quality-tools, mais-planning-tools, senior-architect, senior-backend, senior-frontend, mais-backend-mastery, mais-ops-reliability, mais-dispatching-parallel-agents |
+| mais_quality_assurance | mais-quality-tools | mais-planning-tools, mais-ops-reliability, senior-backend, senior-frontend, senior-architect, mais-backend-mastery, mais-playwright, mais-dispatching-parallel-agents, changelog |
 | mais_back_api_platform | mais-backend-mastery | mais-quality-tools, senior-backend, mais-typescript, mais-python, mais-js, mais-java |
 | mais_frontend_ui_platform | mais-ui-a11y-tools | mais-quality-tools, senior-frontend, mais-frontend-design-patterns, mais-tailwind-complete, mais-shadcn-compact, mais-design-system-intelligence, mais-typescript, mais-astro, mais-playwright |
-| mais_quality_assurance | mais-quality-tools | mais-planning-tools, mais-ops-reliability, senior-backend, senior-frontend, senior-architect, mais-backend-mastery, mais-playwright, mais-dispatching-parallel-agents |
-| mais_security_specialist | mais-security-tools | mais-ops-reliability, senior-backend, senior-architect |
+| mais_mobile_platform | senior-frontend | mais-frontend-design-patterns, mais-design-system-intelligence, mais-tailwind-complete, mais-playwright, mais-ops-reliability |
 | mais_deep_researcher | mais-deepresearch | mais-deepresearchmicro, senior-architect, changelog |
+| mais_security_specialist | mais-security-tools | mais-ops-reliability, senior-backend, senior-architect |
 | mais_ops_guardian | mais-ops-reliability | senior-backend, changelog |
-| mais_ui_ux_visual | mais-ui-a11y-tools | ui-design-system, mais-design-system-intelligence, mais-tailwind-complete, playwright-skill |
-| mais_z_legion[1-10] | TODAS (28 skills) | Auto-route basado en task |
+| mais_ui_ux_visual | mais-ui-a11y-tools | mais-design-system-intelligence, mais-tailwind-complete, mais-playwright, mais-frontend-slides |
+| mais_z_legion[1-10] | TODAS (37 skills) | Auto-route basado en task |
 
 =====================================================================
 
@@ -625,6 +559,7 @@ ACCESO DIRECTO (pipeline completo):
 - /mais_executor: E0-E9 (9 fases)
 - /mais_analyst_debug: P0-P9 (10 fases)
 - /mais_dev_team: D0-D9 (10 fases)
+- /mais_fixer: F0-F7 (8 fases)
 
 =====================================================================
 
@@ -643,8 +578,10 @@ ACCESO DIRECTO (pipeline completo):
 | Pipeline outputs | `.claude/Framework/commands/mais_dev_team/{PIPELINE_ID}/` |
 | Agent reports | `.claude/Framework/agents/{AGENT_NAME}/reports/` |
 | Memory | `.claude/Memory/` (agentMemory.json, frameworkMemory.json, maisMemory.json) |
+| Telegram IPC | `.claude/Framework/temp/bot-ipc/` (query-*, response-*, heartbeat, session-state) |
 
 =====================================================================
 
-*MAIS+ Framework v10.0.0 | Inventario Completo*
-*Generado por mais_deep_researcher*
+*MAIS+ Framework v10.1.0 | Inventario Completo*
+*Generado por mais_master_orchestrator*
+*Actualizado: 2026-02-27*

@@ -1,22 +1,27 @@
 # INVENTARIO MAIS+ FRAMEWORK - Agentes y Comandos
 
-**Fecha**: 2026-02-19
+**Fecha**: 2026-02-27
 
 ---
 
 ## Agentes (20)
 
-### Platform Agents (10 especialistas)
+### Orchestrators (3)
 
 | Agente | Dominio | Protocolo | Proposito |
 |--------|---------|-----------|-----------|
-| mais_master_orchestrator | Multi-domain | F0-F8 | CTO-level, dispatch paralelo, orquestacion |
-| mais_technical_excellence | Code Quality | F0-F8 | Review, simplificacion, arquitectura |
+| mais_master_orchestrator | Orchestration | F0-F8 | CTO-level, dispatch paralelo, orquestacion |
+| mais_technical_excellence | Architecture + Code Quality | F0-F8 | Review, simplificacion, arquitectura |
+| mais_quality_assurance | QA + SRE + Security | F0-F8 | Test strategy, cobertura, quality gates |
+
+### Specialists (7)
+
+| Agente | Dominio | Protocolo | Proposito |
+|--------|---------|-----------|-----------|
 | mais_back_api_platform | Backend | F0-F8 | API, migraciones, contratos |
 | mais_frontend_ui_platform | Frontend | F0-F8 | UI platform, design system, a11y |
 | mais_mobile_platform | Mobile | F0-F8 | React Native, Flutter, PWA |
 | mais_deep_researcher | Research | F0-F8 | Deep research, sintesis |
-| mais_quality_assurance | QA | F0-F8 | Test strategy, cobertura |
 | mais_security_specialist | Security | F0-F8 | Pentesting, compliance |
 | mais_ops_guardian | SRE/Ops | F0-F8 | Observabilidad, docs |
 | mais_ui_ux_visual | Design | F0-F8 | UI/UX, Design System, A11y |
@@ -71,7 +76,7 @@ mais_deep_researcher
 
 ---
 
-## Comandos (9)
+## Comandos (11)
 
 ### Lista de Comandos
 
@@ -81,10 +86,12 @@ mais_deep_researcher
 | /mais_prd_gen | PRD/Specs | Requisitos | PRD document |
 | /mais_plan_creator | Implementation plan | PRD | Plan JSON |
 | /mais_plan_creator_atdd | ATDD plan | PRD | Plan con tests primero |
+| /mais_plan_mode | Interactive plan mode | PRD/context | Plan interactivo |
 | /mais_executor | Execute plans | Plan JSON | Artefactos codigo |
 | /mais_analyst_debug | Analysis | Codigo | Findings report |
 | /mais_fixer | Fixes | Findings | Codigo corregido |
 | /mais_dev_team | Full pipeline | Requisitos | Codigo + Tests |
+| /mais_council | Multi-agent council | Topic/decision | Consensus report |
 | /tui | Dashboard | Ninguno | TUI monitoring |
 
 ### Workflow Principal
@@ -97,15 +104,25 @@ mais_deep_researcher
     |
     v
 /mais_plan_creator -----> Plan JSON
+    |         ^
+    |         | (alternativa ATDD)
+    v         |
+/mais_plan_creator_atdd -> ATDD Plan
     |
     v
 /mais_executor ---------> Codigo + Tests
-    |
-    v
-/mais_analyst_debug ----> Findings
+    |                      |
+    v                      | (Telegram notifica progreso)
+/mais_analyst_debug ------> Findings
     |
     v
 /mais_fixer ------------> Fixes aplicados
+
+ACCESO DIRECTO (pipeline completo):
+/mais_dev_team ---------> Pipeline Output (end-to-end)
+
+DEBATE MULTI-AGENTE:
+/mais_council ----------> Consensus Report
 ```
 
 ### Comandos con detalle
@@ -118,7 +135,7 @@ mais_deep_researcher
 #### /mais_prd_gen
 - **Proposito**: Generar PRD/Specs desde requisitos
 - **Inputs**: Requisitos usuario (texto, archivo)
-- **Outputs**: `.claude/Framework/specs/prd-*.md`
+- **Outputs**: `.claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.json`
 - **Error Codes**: PRD-NO-INPUT, PRD-INVALID-FORMAT
 
 #### /mais_plan_creator
@@ -132,10 +149,16 @@ mais_deep_researcher
 - **Diferencia**: Genera tests antes que codigo
 - **Outputs**: Plan con test cases
 
+#### /mais_plan_mode
+- **Proposito**: Plan interactivo con Claude Code
+- **Inputs**: PRD/context
+- **Outputs**: Plan interactivo con approval gates
+
 #### /mais_executor
 - **Proposito**: Ejecutar plan de implementacion
 - **Inputs**: Plan JSON
 - **Outputs**: Codigo fuente, tests, documentacion
+- **Hooks**: Telegram notifica subagent-start/stop
 - **Error Codes**: EXEC-NO-PLAN, EXEC-FAILED
 
 #### /mais_analyst_debug
@@ -149,6 +172,16 @@ mais_deep_researcher
 - **Inputs**: Findings report
 - **Outputs**: Codigo corregido
 - **Error Codes**: FIXER-NO-FINDINGS, FIXER-FAILED
+
+#### /mais_dev_team
+- **Proposito**: Pipeline end-to-end completo
+- **Inputs**: Descripcion natural del proyecto
+- **Outputs**: Pipeline output (PRD -> Plan -> Code -> Analysis -> Fixes)
+
+#### /mais_council
+- **Proposito**: Debate multi-agente con consenso
+- **Inputs**: Topic/decision a debatir
+- **Outputs**: Consensus report con implementacion
 
 #### /tui
 - **Proposito**: Dashboard monitoring real-time
@@ -174,3 +207,4 @@ Comandos se invocan via slash commands:
 ---
 
 *Generado por: mais_master_orchestrator*
+*Actualizado: 2026-02-27*
