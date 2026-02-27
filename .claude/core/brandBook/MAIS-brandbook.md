@@ -6,6 +6,38 @@ Purpose
 - Defaults: `product_ui=light`, `marketing=general/light`.
 
 ------------------------------------------------------------
+!! CRITICAL FOR AI AGENTS — MAIS IS NOT ONLY BLUE !!
+------------------------------------------------------------
+
+READ THIS FILE COMPLETELY before generating any UI, template, or component.
+The brand has three structural color families that must all appear correctly.
+Defaulting to blue is the most common AI mistake — it produces off-brand output.
+
+WHITE / NEUTRAL  (dominant — 75 to 82 percent of all surface area)
+  - Backgrounds, cards, and surfaces in light mode across BOTH domains.
+  - marketing light:  mkt-bg=#FFFFFF, mkt-bg-alt=#FAFAFA, mkt-surface=#FFFFFF
+  - product_ui light: page-bg=#F7FBFF -> #FFFFFF, bg-elevated=#FFFFFF
+  - White is NOT a fallback. It is the primary canvas of the brand.
+
+GREEN  (primary brand action color in marketing — NOT blue)
+  - Marketing CTA in general and administration variants: primary-500 = #6DBE45
+  - General ratio:        80% neutral | 15% GREEN | 5% blue
+  - Administration ratio: 82% neutral/white | 15% GREEN | 3% blue
+  - product_ui token:     mais-green=#32CD32 (success, positive KPIs, up-trends)
+  - mais-lime=#7FFF00 (warnings, sparse accent — use sparingly)
+  - Ignoring green produces an off-brand result in every marketing context.
+
+BLUE  (secondary — links and system-critical states, NOT dominant surfaces)
+  - product_ui dark: mais-navy=#0B0B45 (dark bg), mais-blue=#1E90FF (primary actions)
+  - marketing:       secondary-500=#0E76BC (links only in general/admin variants)
+  - Systems variant is the ONLY context where blue becomes the primary CTA
+    (ratio 75 neutral / 20 blue / 5 green). Do not apply that ratio elsewhere.
+  - NEVER flood surfaces with solid saturated blue blocks — see Section D card contract.
+
+RULE: If your output is predominantly blue in a marketing or product_ui light context,
+      it is WRONG. Verify ratios against Sections B, D, and E before finalizing.
+
+------------------------------------------------------------
 Table of Contents
 ------------------------------------------------------------
 1. AI Quickstart
