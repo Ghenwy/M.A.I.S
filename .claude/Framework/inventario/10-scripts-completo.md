@@ -75,7 +75,7 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 
 ## SCRIPTS POR CATEGORIA
 
-### notifications/ (14 scripts - NUEVO v10.1.0) ~2,970 LOC
+### notifications/ (14 scripts - NUEVO v10.2.1) ~2,970 LOC
 
 | Script | Tipo | Proposito |
 |--------|------|-----------|
@@ -94,7 +94,7 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 | sdk-bridge.js | Modulo | SDK Bridge: session portability, cold-start prevention (~350 LOC) |
 | gateway-http.js | CLI/Server | HTTP API gateway en localhost:3334 (~320 LOC) |
 
-### shared/ (17 scripts - v10.1.0) ~1,376 LOC
+### shared/ (17 scripts - v10.2.1) ~1,376 LOC
 
 | Script | Tipo | Proposito |
 |--------|------|-----------|

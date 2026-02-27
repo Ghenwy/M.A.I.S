@@ -72,4 +72,4 @@ Generar 10 variantes de button component m1..m10 standalone HTML/CSS/JS(min) cub
 
 ---
 
-*MAIS+ Framework v10.1.0 | Ultra Components Series*
+*MAIS+ Framework v10.2.1 | Ultra Components Series*

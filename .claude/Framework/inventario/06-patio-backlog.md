@@ -44,7 +44,7 @@
 
 ---
 
-## Nuevos Items del Backlog (v10.1.0)
+## Nuevos Items del Backlog (v10.2.1)
 
 ### Telegram Control System (Issue #12)
 - **Estado**: IMPLEMENTADO

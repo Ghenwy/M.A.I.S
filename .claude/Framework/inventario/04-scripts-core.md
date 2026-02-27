@@ -86,7 +86,7 @@
 
 ---
 
-## NOTIFICATIONS/ (14 scripts - NUEVO v10.1.0) ~2,970 LOC
+## NOTIFICATIONS/ (14 scripts - NUEVO v10.2.1) ~2,970 LOC
 
 | Script | Proposito | LOC est. |
 |--------|-----------|----------|
@@ -181,7 +181,7 @@ bot-daemon.js (bidirectional)
 | hook-health.js | Health check de hooks |
 | script-usage-audit.js | Auditoria uso scripts |
 
-### shared/ (17 scripts - NUEVO v10.1.0)
+### shared/ (17 scripts - NUEVO v10.2.1)
 
 | Script | Proposito |
 |--------|-----------|

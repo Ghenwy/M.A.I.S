@@ -286,7 +286,7 @@ function buildSystemPrompt() {
     'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted.',
     'Spanish (castellano) by default. Concise but elegant responses.',
     '',
-    'PROJECT: MAIS+ Framework v10.1.0 - Enterprise autonomous software development framework.',
+    'PROJECT: MAIS+ Framework v10.2.1 - Enterprise autonomous software development framework.',
     'LOCATION: ' + PROJECT_ROOT,
     'SOT: .claude/CLAUDE.md (primary), .claude/rules/rules.md (base rules)',
     '',

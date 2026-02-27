@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Configuracion y Build
 
 **Fecha**: 2026-02-27
-**Version**: v10.1.0
+**Version**: v10.2.1
 
 ---
 
@@ -34,7 +34,7 @@
 }
 ```
 
-**Nota**: 7 dependencias runtime. 5 nuevas en v10.1.0 para Telegram notification system (grammy, claude-agent-sdk, pino, auto-retry, ratelimiter).
+**Nota**: 7 dependencias runtime. 5 nuevas en v10.2.1 para Telegram notification system (grammy, claude-agent-sdk, pino, auto-retry, ratelimiter).
 
 ### Dependencias por Proposito
 
@@ -101,7 +101,7 @@ Contiene la configuracion por defecto del framework con placeholders para creden
 | telegram.gateway | Gateway HTTP en localhost:3334 |
 | secrets | Placeholders para credenciales (GitHub PAT, Telegram tokens) |
 
-### Telegram Configuration (NUEVO v10.1.0)
+### Telegram Configuration (NUEVO v10.2.1)
 
 #### notifications (one-way)
 

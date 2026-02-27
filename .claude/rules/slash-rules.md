@@ -43,4 +43,4 @@ MANDATORY FORMAT for skill invocation result:
 ```
 
 ---
-*MAIS+ Framework v10.1.0 | Slash Command Rules*
+*MAIS+ Framework v10.2.1 | Slash Command Rules*

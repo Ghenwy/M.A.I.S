@@ -186,4 +186,4 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 
 ---
 
-*MAIS+ Framework v10.1.0 / 94 prompts / 2 dominios / 2026-02-27*
+*MAIS+ Framework v10.2.1 / 94 prompts / 2 dominios / 2026-02-27*

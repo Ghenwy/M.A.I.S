@@ -1,4 +1,4 @@
-# Scripts - MAIS+ Framework v10.1.0
+# Scripts - MAIS+ Framework v10.2.1
 
 Operational JavaScript tools for framework operations. Zero external dependencies.
 
@@ -1057,4 +1057,4 @@ All scripts follow MAIS+ quality standards:
 
 ---
 
-*MAIS+ Framework v10.1.0 | Core Scripts | Includes hardening and release-gate tooling*
+*MAIS+ Framework v10.2.1 | Core Scripts | Includes hardening and release-gate tooling*

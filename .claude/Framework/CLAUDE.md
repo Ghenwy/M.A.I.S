@@ -1,4 +1,4 @@
-# FRAMEWORK - MAIS+ Framework v10.1.0
+# FRAMEWORK - MAIS+ Framework v10.2.1
 
 Runtime outputs and generated artifacts. NOT for source files.
 
@@ -94,4 +94,4 @@ Runtime outputs and generated artifacts. NOT for source files.
 **Output Styles**: `.claude/output-styles/` (e.g., `mais-montse.md`)
 
 ---
-*MAIS+ Framework v10.1.0 | Framework Runtime*
+*MAIS+ Framework v10.2.1 | Framework Runtime*

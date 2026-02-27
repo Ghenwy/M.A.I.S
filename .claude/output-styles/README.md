@@ -1,4 +1,4 @@
-# OUTPUT-STYLES - MAIS+ Framework v10.1.0
+# OUTPUT-STYLES - MAIS+ Framework v10.2.1
 
 Persona-based output formatting for MAIS+ agents and responses.
 
@@ -134,4 +134,4 @@ To create a new output style:
 
 ---
 
-*MAIS+ Framework v10.1.0 | Output Styles Module*
+*MAIS+ Framework v10.2.1 | Output Styles Module*

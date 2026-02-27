@@ -190,7 +190,7 @@
 
 ---
 
-## Telegram Bot IPC (NUEVO v10.1.0)
+## Telegram Bot IPC (NUEVO v10.2.1)
 
 El directorio `.claude/Framework/temp/bot-ipc/` se usa para comunicacion inter-proceso entre el bot daemon de Telegram y los hooks de Claude Code.
 

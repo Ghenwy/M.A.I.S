@@ -45,4 +45,4 @@ node .claude/core/scripts/remote-sync.js
 
 ---
 
-*MAIS+ Framework v10.1.0*
+*MAIS+ Framework v10.2.1*

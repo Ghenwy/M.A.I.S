@@ -87,7 +87,7 @@
 
 ## Detalle de Skills Principales
 
-### mais-telegram (NUEVO v10.1.0)
+### mais-telegram (NUEVO v10.2.1)
 
 **Contrato**:
 - **Inputs**: Bot daemon commands (start/stop/status)

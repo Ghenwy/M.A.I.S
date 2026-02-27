@@ -1,4 +1,4 @@
-# SKILLS - MAIS+ Framework v10.1.0
+# SKILLS - MAIS+ Framework v10.2.1
 
 Domain-specific capabilities invoked via `/skill-name` or Skill tool. 37 skills across 8 categories.
 
@@ -210,4 +210,4 @@ SELECT: skills WHERE SCORE >= 0.5, sorted DESC, limit 5
 
 ---
 
-*MAIS+ Framework v10.1.0 | Skills Module*
+*MAIS+ Framework v10.2.1 | Skills Module*

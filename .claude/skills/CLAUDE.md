@@ -1,4 +1,4 @@
-# SKILLS - MAIS+ Framework v10.1.0
+# SKILLS - MAIS+ Framework v10.2.1
 
 Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
@@ -43,4 +43,4 @@ For detailed skill information, consult the JSON index at:
 ```
 
 ---
-*MAIS+ Framework v10.1.0 | Skills Module*
+*MAIS+ Framework v10.2.1 | Skills Module*

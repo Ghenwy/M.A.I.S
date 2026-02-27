@@ -322,4 +322,4 @@ Antes de cerrar (Fase B):
 
 ---
 
-*MAIS+ Framework v10.1.0 | 28-defDashboard | Fusión: advanced + ultra + operational/06*
+*MAIS+ Framework v10.2.1 | 28-defDashboard | Fusión: advanced + ultra + operational/06*
