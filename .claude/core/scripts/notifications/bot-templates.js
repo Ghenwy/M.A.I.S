@@ -117,21 +117,23 @@ function buildErrorMessage(context) {
 /**
  * Format a Gateway session status message.
  *
- * @param {Object|null} session - Gateway session info {session_id, created, last_used, query_count, channel_last}
+ * @param {Object|null} session - Gateway session info {session_id, created, last_used, query_count, channel_last, cli_parent}
  * @param {Object} queueStatus - QueryMutex status {active, queue_depth, current_channel}
+ * @param {string|null} [cliSessionId] - Current CLI session ID from state-sync (SH-001)
  * @returns {string}
  */
-function buildGatewayStatusMessage(session, queueStatus) {
+function buildGatewayStatusMessage(session, queueStatus, cliSessionId) {
   const sid = (session && session.session_id) ? session.session_id.substring(0, 8) + '...' : 'none';
   const created = (session && session.created) || '-';
   const lastUsed = (session && session.last_used) || '-';
   const queries = (session && session.query_count) || 0;
   const lastChannel = (session && session.channel_last) || '-';
+  const cliParent = (session && session.cli_parent) || null;
   const active = queueStatus && queueStatus.active ? 'BUSY' : 'IDLE';
   const depth = (queueStatus && queueStatus.queue_depth) || 0;
   const channel = (queueStatus && queueStatus.current_channel) || '-';
 
-  return [
+  const lines = [
     'MAIS+ Gateway Status',
     `Session: ${sid}`,
     `Created: ${created}`,
@@ -139,7 +141,19 @@ function buildGatewayStatusMessage(session, queueStatus) {
     `Queries: ${queries}`,
     `Last channel: ${lastChannel}`,
     `Mutex: ${active} (queue: ${depth}, current: ${channel})`
-  ].join('\n');
+  ];
+
+  if (cliParent) lines.push(`CLI parent: ${cliParent.substring(0, 8)}...`);
+  if (cliSessionId) {
+    lines.push(`CLI session (live): ${cliSessionId.substring(0, 8)}...`);
+    if (cliParent && cliParent !== cliSessionId) {
+      lines.push('! CLI changed since handoff. Use /sync.');
+    }
+  } else {
+    lines.push('CLI session: not detected');
+  }
+
+  return lines.join('\n');
 }
 
 module.exports = {

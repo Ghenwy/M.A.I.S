@@ -39,6 +39,59 @@ const QUERY_TIMEOUT_MS = 5 * 60 * 1000;
 /** Typing action interval (Telegram shows "typing..." for ~5s) */
 const TYPING_INTERVAL_MS = 4000;
 
+/** CLI-busy polling interval (ms) */
+const CLI_IDLE_POLL_MS = 2000;
+
+/** CLI-busy polling timeout (ms) */
+const CLI_IDLE_TIMEOUT_MS = 60000;
+
+// ---------------------------------------------------------------------------
+// Session Handoff (SH-001) - CLI session detection + busy guard
+// ---------------------------------------------------------------------------
+
+/**
+ * Read the CLI session_id from state-sync.json (written by notification-hook.js).
+ * @returns {string|null} CLI session_id or null
+ */
+function getCliSessionId() {
+  try {
+    const { readState } = require('./bot-ipc');
+    const state = readState();
+    return state.cli_session_id || null;
+  } catch (_e) { return null; }
+}
+
+/**
+ * Check if the CLI is currently mid-turn (busy).
+ * @returns {boolean}
+ */
+function isCliBusy() {
+  try {
+    const { readState } = require('./bot-ipc');
+    const state = readState();
+    return state.claude_status === 'busy';
+  } catch (_e) { return false; }
+}
+
+/**
+ * Wait for CLI to become idle, polling state-sync.json.
+ * Resolves immediately if already idle. Rejects after timeout.
+ * @returns {Promise<void>}
+ */
+function waitForCliIdle() {
+  return new Promise((resolve, reject) => {
+    if (!isCliBusy()) return resolve();
+    const start = Date.now();
+    const interval = setInterval(() => {
+      if (!isCliBusy()) { clearInterval(interval); resolve(); }
+      else if (Date.now() - start > CLI_IDLE_TIMEOUT_MS) {
+        clearInterval(interval);
+        reject(new Error('CLI busy timeout (60s)'));
+      }
+    }, CLI_IDLE_POLL_MS);
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Input Sanitization (CVE-2025-59536)
 // ---------------------------------------------------------------------------
@@ -91,8 +144,9 @@ function loadGatewaySession() {
  *
  * @param {string} sessionId - Session ID from SDK
  * @param {string} channel - Channel that triggered save ('telegram' | 'http')
+ * @param {string} [cliParent] - CLI session ID this was inherited from (SH-001)
  */
-function saveGatewaySession(sessionId, channel) {
+function saveGatewaySession(sessionId, channel, cliParent) {
   try {
     const dir = path.dirname(GATEWAY_SESSION_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -102,7 +156,8 @@ function saveGatewaySession(sessionId, channel) {
       created: existing.created || new Date().toISOString(),
       last_used: new Date().toISOString(),
       query_count: (existing.query_count || 0) + 1,
-      channel_last: channel
+      channel_last: channel,
+      cli_parent: cliParent || existing.cli_parent || null
     };
     const tmp = GATEWAY_SESSION_FILE + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
@@ -123,6 +178,21 @@ function clearGatewaySession() {
  */
 function getGatewaySessionInfo() {
   return loadGatewaySession();
+}
+
+/**
+ * Re-sync gateway session from the current CLI session.
+ * Clears existing gateway session so next query inherits CLI.
+ * CLI must be idle.
+ * @returns {{success: boolean, cli_session?: string, error?: string}}
+ */
+function syncFromCliSession() {
+  const cliSid = getCliSessionId();
+  if (!cliSid) return { success: false, error: 'No CLI session detected. Is Claude Code running?' };
+  if (isCliBusy()) return { success: false, error: 'CLI busy (mid-turn). Wait for idle.' };
+  clearGatewaySession();
+  appendAuditLog({ event: 'SESSION_SYNC', cli_session: cliSid });
+  return { success: true, cli_session: cliSid };
 }
 
 // ---------------------------------------------------------------------------
@@ -270,8 +340,23 @@ async function executeQuery(text, channel, typingTarget) {
   try {
     const { query } = require('@anthropic-ai/claude-agent-sdk');
 
-    const session = loadGatewaySession();
-    const existingSessionId = session ? session.session_id : null;
+    let session = loadGatewaySession();
+    let existingSessionId = session ? session.session_id : null;
+
+    // Session Handoff (SH-001): if no gateway session, inherit CLI session
+    if (!existingSessionId) {
+      const cliSid = getCliSessionId();
+      if (cliSid) {
+        try {
+          await waitForCliIdle();
+          existingSessionId = cliSid;
+          appendAuditLog({ event: 'SESSION_HANDOFF', cli_session: cliSid, channel });
+        } catch (_busyErr) {
+          // CLI busy timeout: fallback to own session (no handoff)
+          appendAuditLog({ event: 'SESSION_HANDOFF_TIMEOUT', cli_session: cliSid, channel });
+        }
+      }
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), QUERY_TIMEOUT_MS);
@@ -308,7 +393,7 @@ async function executeQuery(text, channel, typingTarget) {
         if (message.type === 'system' && message.subtype === 'init') {
           // SDK Bug #8069/#12235: session_id may change on resume
           sessionId = message.session_id;
-          saveGatewaySession(sessionId, channel);
+          saveGatewaySession(sessionId, channel, getCliSessionId());
         }
 
         if (message.type === 'result') {
@@ -427,6 +512,9 @@ module.exports = {
   saveGatewaySession,
   clearGatewaySession,
   getGatewaySessionInfo,
+  getCliSessionId,
+  isCliBusy,
+  syncFromCliSession,
   QueryMutex,
   queryMutex,
   splitForTelegram,

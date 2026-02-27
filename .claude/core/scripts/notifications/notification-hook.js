@@ -213,6 +213,16 @@ function extractLastResponse(transcriptPath) {
         // P3.3: Write initial heartbeat + PID on session start.
         // Periodic ticks live in bot-daemon.js (long-lived process).
         writeInitialHeartbeat();
+        // Session Handoff (SH-001): capture CLI session_id for daemon resume
+        if (hookData && hookData.session_id) {
+          try {
+            const { readState: rs2, writeState: ws2 } = require('./bot-ipc');
+            const s2 = rs2();
+            s2.cli_session_id = hookData.session_id;
+            s2.cli_session_ts = new Date().toISOString();
+            ws2(s2);
+          } catch (_e) {}
+        }
         // Detect tmux session for bidirectional bridge (tmux send-keys pattern).
         // Store target in state-sync.json so bot-daemon can inject messages.
         if (process.env.TMUX) {
@@ -239,6 +249,14 @@ function extractLastResponse(transcriptPath) {
         }
         // P3.3: Cleanup PID on session end.
         cleanupHeartbeat();
+        // Session Handoff: clear CLI session_id on session end
+        try {
+          const { readState: rs3, writeState: ws3 } = require('./bot-ipc');
+          const s3 = rs3();
+          delete s3.cli_session_id;
+          delete s3.cli_session_ts;
+          ws3(s3);
+        } catch (_e) {}
         break;
       case 'subagent-start': {
         const aType = (hookData && hookData.agent_type) || '';
