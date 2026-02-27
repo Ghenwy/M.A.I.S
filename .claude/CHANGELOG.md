@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 10:57 UTC                                                                    Total Commits: 82  
+|  Generated: 2026-02-27 12:35 UTC                                                                    Total Commits: 86  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 82 commits | 35 features | 11 fixes | Last: 27 feb 2026
+[R] 86 commits | 36 features | 11 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    35 commits  (5.0/day)
-|     Last 30d:   82 commits  (2.7/day)
-|     Last 90d:   82 commits  (0.9/day)
+|     Last 7d:    39 commits  (5.6/day)
+|     Last 30d:   86 commits  (2.9/day)
+|     Last 90d:   86 commits  (1.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (15)
+|   [*] NEW (16)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -43,6 +43,7 @@
 |   [971af54e] 27/02 - feat(skills): add mais-telegram skill for bot daemon management
 |   [35801136] 27/02 - feat(gateway): implement Gateway Puro - shared session across Telegram + HTTP
 |   [424e8498] 27/02 - feat(sdk-bridge): rich system prompt builder for cold-start prevention
+|   [e08fbae7] 27/02 - feat(gateway): SH-001 Session Handoff - CLI/Telegram shared session
 |
 |   [!] FIX (9)
 |   ------------------------------------------------------------------------
@@ -60,12 +61,14 @@
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |
-|   [#] DOCS (4)
+|   [#] DOCS (6)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
 |   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
 |   [804c66bc] 27/02 - docs(telegram-gateway): complete technical documentation via op-doc-20
+|   [794fcd30] 27/02 - docs(audit): align all README and CLAUDE.md to v10.1.0
+|   [5e85ad15] 27/02 - docs(telegram-gateway): complete setup guide, sync template, context recovery
 |
 |   [~] CHORE (3)
 |   ------------------------------------------------------------------------
@@ -73,11 +76,12 @@
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
 |   [37d1a384] 27/02 - chore(audit): deprecation candidates report - Feb 27
 |
-|   [=] OTHER (3)
+|   [=] OTHER (4)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
+|   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -108,7 +112,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 115/1000
+|                                   Auto-generated from git log | Lines: 119/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
