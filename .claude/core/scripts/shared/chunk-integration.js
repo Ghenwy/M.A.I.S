@@ -20,6 +20,8 @@ const path = require('path');
 const { readJson } = require('./file-utils');
 const { OutputChunker, ChunkResumer } = require('./output-chunker');
 
+const CHUNK_DIR = '.claude/Framework/chunks';
+
 // Parse CLI args
 function parseArgs() {
   const args = process.argv.slice(2);
