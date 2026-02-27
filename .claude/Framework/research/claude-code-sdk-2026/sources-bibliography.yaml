@@ -1,93 +1,85 @@
 ---
-# Sources Bibliography - Claude Code SDK Research
-# Generated: 2026-02-26
+# Sources Bibliography - Claude Code SDK Research (v2 - Resume Mechanism)
+# Generated: 2026-02-27
 
 sources:
   - id: S01
     title: "Agent SDK overview - Claude API Docs"
     url: "https://docs.anthropic.com/en/docs/claude-code/sdk"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
-    notes: "Documentacion oficial Anthropic - overview del SDK renombrado a Agent SDK"
 
   - id: S02
     title: "Agent SDK reference - TypeScript - Claude API Docs"
     url: "https://docs.anthropic.com/en/docs/claude-code/sdk/sdk-typescript"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
-    notes: "Referencia TypeScript oficial - interfaz Options completa"
 
   - id: S03
     title: "@anthropic-ai/claude-agent-sdk - npm"
     url: "https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_package_registry
-    notes: "Paquete oficial npm - version 0.2.59 al momento de investigacion"
 
   - id: S04
     title: "Migrate to Claude Agent SDK - Claude API Docs"
     url: "https://platform.claude.com/docs/en/agent-sdk/migration-guide"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
-    notes: "Guia de migracion oficial - breaking changes detallados"
 
   - id: S05
     title: "Agent SDK reference - TypeScript - Claude Docs (platform)"
     url: "https://platform.claude.com/docs/en/agent-sdk/typescript"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
-    notes: "Referencia TypeScript en platform.claude.com - firma query()"
 
   - id: S06
     title: "Claude Agent SDK (TypeScript/JavaScript) Cheatsheet - AGNT.gg"
     url: "https://agnt.gg/articles/claude-agent-sdk-cheatsheet"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 3
     credibility: MED
     type: community_article
-    notes: "Cheatsheet completa con interfaz Options documentada"
 
   - id: S07
-    title: "GitHub - anthropics/claude-agent-sdk-typescript"
-    url: "https://github.com/anthropics/claude-agent-sdk-typescript"
-    date_accessed: "2026-02-26"
+    title: "Session Management - Claude API Docs (platform.claude.com)"
+    url: "https://platform.claude.com/docs/en/agent-sdk/sessions"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
-    type: official_source_code
-    notes: "Repositorio oficial del SDK TypeScript"
+    type: official_documentation
+    notes: "Documentacion oficial de gestion de sesiones - resume y forkSession"
 
   - id: S08
-    title: "Session Management - Claude API Docs"
-    url: "https://platform.claude.com/docs/en/agent-sdk/sessions"
-    date_accessed: "2026-02-26"
+    title: "Session Management - Claude API Docs (docs.anthropic.com)"
+    url: "https://docs.anthropic.com/en/docs/claude-code/sdk/sdk-sessions"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
-    notes: "Documentacion oficial de gestion de sesiones"
 
   - id: S09
-    title: "Session Management - Claude Docs"
+    title: "Session Management - Claude Docs (docs.claude.com)"
     url: "https://docs.claude.com/en/api/agent-sdk/sessions"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
-    notes: "Mirror de documentacion de sesiones"
 
   - id: S10
     title: "TypeScript SDK V2 interface (preview) - Claude API Docs"
     url: "https://platform.claude.com/docs/en/agent-sdk/typescript-v2-preview"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_documentation
@@ -96,89 +88,230 @@ sources:
   - id: S11
     title: "[BUG] TypeScript SDK ignores resume parameter - Issue #2778"
     url: "https://github.com/anthropics/claude-code/issues/2778"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 2
     credibility: HIGH
     type: github_issue
-    notes: "Issue conocido con resume en ciertos contextos"
 
   - id: S12
-    title: "Subagents in the SDK - Claude API Docs"
-    url: "https://docs.anthropic.com/en/docs/claude-code/sdk/subagents"
-    date_accessed: "2026-02-26"
+    title: "GitHub - anthropics/claude-agent-sdk-typescript"
+    url: "https://github.com/anthropics/claude-agent-sdk-typescript"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
-    type: official_documentation
-    notes: "Documentacion de subagentes"
+    type: official_source_code
 
   - id: S13
     title: "[BUG] AbortController not respected - Issue #2970"
     url: "https://github.com/anthropics/claude-code/issues/2970"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 2
     credibility: HIGH
     type: github_issue
-    notes: "Bug conocido: AbortController no siempre se respeta durante tool calls"
 
   - id: S14
-    title: "Agent SDK reference - TypeScript - Claude Docs (docs.claude.com)"
-    url: "https://docs.claude.com/en/api/agent-sdk/typescript"
-    date_accessed: "2026-02-26"
-    tier: 1
-    credibility: HIGH
-    type: official_documentation
-    notes: "Referencia completa TypeScript SDK con SDKMessage types"
-
-  - id: S15
-    title: "anthropics/claude-agent-sdk-typescript | DeepWiki"
-    url: "https://deepwiki.com/anthropics/claude-agent-sdk-typescript"
-    date_accessed: "2026-02-26"
-    tier: 3
-    credibility: MED
-    type: community_wiki
-    notes: "Wiki generada desde codigo fuente - utiles para tipos internos"
-
-  - id: S16
-    title: "GitHub - anthropics/claude-agent-sdk-demos"
-    url: "https://github.com/anthropics/claude-agent-sdk-demos"
-    date_accessed: "2026-02-26"
-    tier: 1
-    credibility: HIGH
-    type: official_examples
-    notes: "Demos oficiales del SDK con ejemplos de uso real"
-
-  - id: S17
     title: "Building agents with the Claude Agent SDK - Anthropic Engineering"
     url: "https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk"
-    date_accessed: "2026-02-26"
+    date_accessed: "2026-02-27"
     tier: 1
     credibility: HIGH
     type: official_blog
-    notes: "Blog de ingenieria de Anthropic sobre el SDK"
 
-  - id: S18
-    title: "Upgrade to Claude Agent SDK: A Quick Migration Guide"
-    url: "https://kane.mx/posts/2025/claude-agent-sdk-update/"
-    date_accessed: "2026-02-26"
-    tier: 3
-    credibility: MED
-    type: community_blog
-    notes: "Guia practica de migracion con ejemplos de breaking changes"
-
-  - id: S19
-    title: "Claude Agent SDK setup guide - Trigger.dev"
-    url: "https://trigger.dev/docs/guides/ai-agents/claude-code-trigger"
-    date_accessed: "2026-02-26"
+  - id: S15
+    title: "Feature Request: API to retrieve historical messages - Issue #14 (agent-sdk-typescript)"
+    url: "https://github.com/anthropics/claude-agent-sdk-typescript/issues/14"
+    date_accessed: "2026-02-27"
     tier: 2
     credibility: HIGH
-    type: vendor_documentation
-    notes: "Guia de integracion con Trigger.dev - ejemplos practicos"
+    type: github_issue
+    notes: "Feature request para getSessionMessages() y includeHistory option"
+
+  - id: S16
+    title: "[Bug] Resumable agents fork from checkpoint - Issue #10856"
+    url: "https://github.com/anthropics/claude-code/issues/10856"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Subagentes no acumulan contexto entre resumes - BUG confirmado Nov 2025"
+
+  - id: S17
+    title: "[BUG] 2.1.27 session resume logic is losing context - Issue #22107"
+    url: "https://github.com/anthropics/claude-code/issues/22107"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+
+  - id: S18
+    title: "How Claude Code Manages Local Storage for AI Agents - Milvus Blog"
+    url: "https://milvus.io/blog/why-claude-code-feels-so-stable-a-developers-deep-dive-into-its-local-storage-design.md"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: technical_blog
+    notes: "Analisis detallado del formato JSONL y tipos de entrada"
+
+  - id: S19
+    title: "Inside Claude Code: The Session File Format - Yi Huang (Medium)"
+    url: "https://databunny.medium.com/inside-claude-code-the-session-file-format-and-how-to-inspect-it-b9998e66d56b"
+    date_accessed: "2026-02-27"
+    tier: 3
+    credibility: MED
+    type: community_article
+    notes: "Analisis del formato JSONL - Feb 2026"
+
+  - id: S20
+    title: "What Actually Happens When You Run /compact in Claude Code - DEV Community"
+    url: "https://dev.to/rigby_/what-actually-happens-when-you-run-compact-in-claude-code-3kl9"
+    date_accessed: "2026-02-27"
+    tier: 3
+    credibility: MED
+    type: community_article
+    notes: "Mecanismo de compactacion y compact_boundary entry"
+
+  - id: S21
+    title: "[Feature Request] Add --include-history flag - Issue #5135"
+    url: "https://github.com/anthropics/claude-code/issues/5135"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Propuesta de isReplay flag para distinguir mensajes historicos"
+
+  - id: S22
+    title: "Session resume freezes with 100% CPU - Issue #22149"
+    url: "https://github.com/anthropics/claude-code/issues/22149"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Progress events duplican historia - JSONL de 100-400 MB - freeze en resume"
+
+  - id: S23
+    title: "Session resume loads blank - 4.5 MB JSONL file intact - Issue #28577"
+    url: "https://github.com/anthropics/claude-code/issues/28577"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+
+  - id: S24
+    title: "[QUESTION] How to access historical messages from resumed sessions - Issue #109 (python SDK)"
+    url: "https://github.com/anthropics/claude-agent-sdk-python/issues/109"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+
+  - id: S25
+    title: "[FEATURE] Add session lock file - Issue #19364"
+    url: "https://github.com/anthropics/claude-code/issues/19364"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Feature request para lock files - NUNCA implementado"
+
+  - id: S26
+    title: "Claude Code Session Management - Steve Kinney"
+    url: "https://stevekinney.com/courses/ai-development/claude-code-session-management"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: verified_course
+    notes: "Descripcion de comportamiento de concurrencia: dos procesos en mismo session = interleaving"
+
+  - id: S27
+    title: "Claude Code CLI fails - lock contention + OOM in multi-agent - Issue #513 (python SDK)"
+    url: "https://github.com/anthropics/claude-agent-sdk-python/issues/513"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+
+  - id: S28
+    title: "[BUG] Claude Code SDK resume gives different session_id - Issue #8069"
+    url: "https://github.com/anthropics/claude-code/issues/8069"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "BUG: resumed session recibe nuevo session_id diferente al original"
+
+  - id: S29
+    title: "Session ID changes when resuming a conversation via --resume - Issue #12235"
+    url: "https://github.com/anthropics/claude-code/issues/12235"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+
+  - id: S30
+    title: "Resuming forked sessions loads 0 messages - Issue #25085"
+    url: "https://github.com/anthropics/claude-code/issues/25085"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "Regresion v2.1.20+: resume de fork carga 0 mensajes"
+
+  - id: S31
+    title: "Infinite queue-operation loop when user sends message during tool execution - Issue #22357"
+    url: "https://github.com/anthropics/claude-code/issues/22357"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+
+  - id: S32
+    title: "Context windows - Claude API Docs"
+    url: "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    date_accessed: "2026-02-27"
+    tier: 1
+    credibility: HIGH
+    type: official_documentation
+    notes: "200K tokens todos los modelos, 500K Sonnet 4.5 Enterprise"
+
+  - id: S33
+    title: "Claude Code Limits - ClaudeLog"
+    url: "https://claudelog.com/claude-code-limits/"
+    date_accessed: "2026-02-27"
+    tier: 3
+    credibility: MED
+    type: community_article
+
+  - id: S34
+    title: "Web->CLI teleported sessions not appearing in Resume - Issue #28039"
+    url: "https://github.com/anthropics/claude-code/issues/28039"
+    date_accessed: "2026-02-27"
+    tier: 2
+    credibility: HIGH
+    type: github_issue
+    notes: "sessions-index.json skipea archivos cuyo primer entry es file-history-snapshot"
+
+  - id: S35
+    title: "GitHub - RichardAtCT/claude-code-telegram"
+    url: "https://github.com/RichardAtCT/claude-code-telegram"
+    date_accessed: "2026-02-27"
+    tier: 3
+    credibility: MED
+    type: community_project
+    notes: "Implementacion real del SDK con SQLite para session management"
+
+  - id: S36
+    title: "GitHub - NachoSEO/claudegram"
+    url: "https://github.com/NachoSEO/claudegram"
+    date_accessed: "2026-02-27"
+    tier: 3
+    credibility: MED
+    type: community_project
 
 tier_summary:
-  tier1_official: 12
-  tier2_verified: 3
-  tier3_community: 4
-  total: 19
+  tier1_official: 10
+  tier2_verified: 15
+  tier3_community: 5
+  total: 30
 
 minimum_required: 7
 threshold_met: true

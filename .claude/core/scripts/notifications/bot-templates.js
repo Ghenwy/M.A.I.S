@@ -114,10 +114,39 @@ function buildErrorMessage(context) {
   return `MAIS+ Error en: ${context}\nIntenta de nuevo o usa /help.`;
 }
 
+/**
+ * Format a Gateway session status message.
+ *
+ * @param {Object|null} session - Gateway session info {session_id, created, last_used, query_count, channel_last}
+ * @param {Object} queueStatus - QueryMutex status {active, queue_depth, current_channel}
+ * @returns {string}
+ */
+function buildGatewayStatusMessage(session, queueStatus) {
+  const sid = (session && session.session_id) ? session.session_id.substring(0, 8) + '...' : 'none';
+  const created = (session && session.created) || '-';
+  const lastUsed = (session && session.last_used) || '-';
+  const queries = (session && session.query_count) || 0;
+  const lastChannel = (session && session.channel_last) || '-';
+  const active = queueStatus && queueStatus.active ? 'BUSY' : 'IDLE';
+  const depth = (queueStatus && queueStatus.queue_depth) || 0;
+  const channel = (queueStatus && queueStatus.current_channel) || '-';
+
+  return [
+    'MAIS+ Gateway Status',
+    `Session: ${sid}`,
+    `Created: ${created}`,
+    `Last used: ${lastUsed}`,
+    `Queries: ${queries}`,
+    `Last channel: ${lastChannel}`,
+    `Mutex: ${active} (queue: ${depth}, current: ${channel})`
+  ].join('\n');
+}
+
 module.exports = {
   buildNotificationWithActions,
   buildStatusMessage,
   buildHitlRequestMessage,
   buildConfirmStopMessage,
-  buildErrorMessage
+  buildErrorMessage,
+  buildGatewayStatusMessage
 };

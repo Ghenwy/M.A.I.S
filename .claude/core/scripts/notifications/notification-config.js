@@ -130,4 +130,32 @@ function getControlConfig() {
   };
 }
 
-module.exports = { loadConfig, isConfigured, maskToken, DEFAULT_CONFIG, getControlConfig, DEFAULT_CONTROL_CONFIG };
+const DEFAULT_GATEWAY_CONFIG = {
+  gateway_enabled: false,
+  local_port: 3334,
+  max_queue_size: 5,
+  query_queue_timeout_ms: 120000
+};
+
+/**
+ * Load Gateway configuration from settings.local.json.
+ * Gateway enables shared-session access via localhost HTTP alongside Telegram.
+ *
+ * @returns {Object} Gateway config with port, queue limits, timeout
+ */
+function getGatewayConfig() {
+  const settings = readJson(SETTINGS_LOCAL_PATH, null) ||
+                   readJson(SETTINGS_TEMPLATE_PATH, {});
+
+  const tg = settings.telegram || {};
+  const gw = tg.gateway || {};
+
+  return {
+    gateway_enabled: typeof gw.gateway_enabled === 'boolean' ? gw.gateway_enabled : DEFAULT_GATEWAY_CONFIG.gateway_enabled,
+    local_port: typeof gw.local_port === 'number' ? gw.local_port : DEFAULT_GATEWAY_CONFIG.local_port,
+    max_queue_size: typeof gw.max_queue_size === 'number' ? gw.max_queue_size : DEFAULT_GATEWAY_CONFIG.max_queue_size,
+    query_queue_timeout_ms: typeof gw.query_queue_timeout_ms === 'number' ? gw.query_queue_timeout_ms : DEFAULT_GATEWAY_CONFIG.query_queue_timeout_ms
+  };
+}
+
+module.exports = { loadConfig, isConfigured, maskToken, DEFAULT_CONFIG, getControlConfig, DEFAULT_CONTROL_CONFIG, getGatewayConfig, DEFAULT_GATEWAY_CONFIG };

@@ -88,7 +88,7 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 
 | Module | LOC | Purpose |
 |--------|-----|---------|
-| `notification-config.js` | ~60 | Config loader, token detection |
+| `notification-config.js` | ~155 | Config loader, token detection, gateway config |
 | `templates.js` | ~110 | 21 HTML message templates (XSS-safe) |
 | `telegram-adapter.js` | ~156 | Transport: Telegram, Console, File |
 | `notification-pipeline.js` | ~141 | 4-stage pipeline with DEDUP |
@@ -96,12 +96,14 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 | `index.js` | ~63 | Public API: init, notify, shutdown |
 | `notification-hook.js` | ~310 | Lifecycle hook bridge (6 events) |
 
-### Channel 2: Bidirectional Control (SDK Bridge)
+### Channel 2: Gateway (Bidirectional Control + Session Portability)
 
 | Module | LOC | Purpose |
 |--------|-----|---------|
-| `sdk-bridge.js` | ~230 | Agent SDK wrapper: query, sessions, sanitization |
-| `bot-daemon.js` | ~580 | Grammy bot: SDK primary mode, IPC fallback |
+| `sdk-bridge.js` | ~310 | Agent SDK + QueryMutex: global session, FIFO serialization |
+| `bot-daemon.js` | ~610 | Gateway daemon: Telegram + HTTP, SDK primary mode |
+| `gateway-http.js` | ~160 | HTTP REST API: /api/query, /api/session, /health, SSE |
+| `bot-templates.js` | ~143 | Message formatters including gateway status |
 | `bot-bridge-hook.js` | ~38 | UserPromptSubmit context injector (IPC fallback) |
 | `bot-security.js` | ~120 | Auth, rate limiting, audit logging |
 
@@ -129,54 +131,81 @@ node .claude/core/scripts/notifications/notification-hook.js idle
 
 ---
 
-## Bidirectional Control (v2.0.0)
+## Gateway Architecture (v3.0.0)
 
-Real-time Claude Code control from Telegram via `@anthropic-ai/claude-agent-sdk`.
+Single Node.js process owns ONE Agent SDK session shared across Telegram (mobile) and localhost HTTP (PC). Session portability: send a message from phone, return to PC, continue the same conversation.
 
-### How It Works
+### Architecture
 
 ```
-Telegram message -> Grammy bot -> sanitizeInput() -> Agent SDK query()
-                                                        |
-                                                        v
-                                                  Claude (opus) with MARVIS identity
-                                                        |
-                                                        v
-                                          splitForTelegram() -> Telegram reply
+[Phone/Telegram] --grammY--> |                    |
+                              | bot-daemon.js v3.0 | --QueryMutex--> [Agent SDK] --> JSONL
+[PC/Browser]   --HTTP:3334--> |   (single process)  |                  (one session)
+                              |                    |
+                              | Notifications (21) | ---> Telegram (unchanged)
 ```
 
 **Key behavior**: The SDK creates a **parallel Claude session** (not the active VSCode session). This session:
 - Shares the same project directory and files
-- Has its own conversation history (persisted via `resume=sessionId`)
+- Has ONE conversation history shared across ALL channels (persisted via `resume=sessionId`)
 - Uses `permissionMode: bypassPermissions` for unattended operation
-- File changes made from Telegram are visible in VSCode and vice versa
+- File changes made from any channel are visible everywhere
+- QueryMutex serializes access: only one query runs at a time (FIFO)
 
 ### Bot Commands
 
 | Command | Function |
 |---------|----------|
-| `/status` | Framework + bot + SDK session state |
+| `/status` | Framework + bot + gateway session state |
 | `/help` | Command reference |
 | `/stop` | Graceful daemon shutdown |
 | `/log` | Last 15 audit log entries |
-| `/session` | Current SDK session info (ID, created, last used) |
-| `/newsession` | Clear session and start fresh conversation |
-| Free text | Processed via Agent SDK `query()` with streaming |
+| `/session` | Gateway session info (ID, queries, last channel, mutex status) |
+| `/newsession` | Clear global session and start fresh conversation |
+| Free text | Processed via Agent SDK `query()` through QueryMutex |
 
-### Session Management
+### Gateway HTTP API (localhost:3334)
 
-Sessions are persisted in `.claude/Framework/temp/bot-ipc/sdk-sessions.json`:
+| Method | Route | Body/Response |
+|--------|-------|---------------|
+| POST | `/api/query` | `{"text":"..."}` -> `{"result","sessionId","cost","turns"}` |
+| GET | `/api/session` | Session info + mutex queue status |
+| POST | `/api/newsession` | `{"ok":true}` - clears global session |
+| GET | `/health` | `{"status":"ok","gateway":true,"session_active":bool}` |
+| GET | `/events` | SSE stream: query_start, query_complete, query_error |
+
+Enable in `settings.local.json`:
 ```json
-{
-  "1295523134": {
-    "session_id": "abc123...",
-    "created": "2026-02-27T10:00:00.000Z",
-    "last_used": "2026-02-27T12:30:00.000Z"
+"telegram": {
+  "gateway": {
+    "gateway_enabled": true,
+    "local_port": 3334
   }
 }
 ```
 
-Each Telegram user gets a separate Claude session. Use `/newsession` to reset.
+### Session Management
+
+ONE global session persisted in `.claude/Framework/temp/bot-ipc/gateway-session.json`:
+```json
+{
+  "session_id": "abc123...",
+  "created": "2026-02-27T10:00:00.000Z",
+  "last_used": "2026-02-27T12:30:00.000Z",
+  "query_count": 42,
+  "channel_last": "telegram"
+}
+```
+
+All channels (Telegram + HTTP) share this single session. Use `/newsession` or `POST /api/newsession` to reset.
+
+### QueryMutex (Concurrency Control)
+
+FIFO queue ensuring only one SDK query runs at a time. Prevents JSONL interleaving when Telegram and HTTP send concurrently.
+
+- **Max queue size**: 5 (configurable via `max_queue_size`)
+- **Queue timeout**: 120s (configurable via `query_queue_timeout_ms`)
+- **Errors**: `QUEUE_FULL` if queue exceeds max, `QUEUE_TIMEOUT` if wait exceeds timeout
 
 ### Starting the Bot Daemon
 
@@ -184,8 +213,11 @@ Each Telegram user gets a separate Claude session. Use `/newsession` to reset.
 # From project root (CLAUDECODE env must be unset to prevent nesting)
 CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &
 
-# Verify
+# Verify bot
 ps aux | grep bot-daemon | grep -v grep
+
+# Verify Gateway HTTP (if enabled)
+curl -s http://localhost:3334/health
 ```
 
 ### Security
@@ -195,6 +227,7 @@ ps aux | grep bot-daemon | grep -v grep
 - **Rate limiting**: Per-user cooldown via bot-security.js
 - **Audit log**: All interactions logged to `.claude/Framework/temp/bot-ipc/audit.jsonl`
 - **CLAUDECODE env**: Stripped before SDK calls to prevent process nesting
+- **HTTP binding**: Gateway bound to 127.0.0.1 only (not exposed to network)
 
 ### SDK Configuration
 
@@ -365,4 +398,4 @@ tail -5 .claude/Framework/temp/bot-ipc/audit.jsonl
 
 ---
 
-*MAIS+ Notification & Control System v2.0.0 | grammy@1.39.2 | claude-agent-sdk@0.2.61 | Node.js >= 16*
+*MAIS+ Notification & Control System v3.0.0 | Gateway Mode | grammy@1.39.2 | claude-agent-sdk@0.2.61 | Node.js >= 16*

@@ -1,304 +1,216 @@
 ---
-# Claude Code / Claude Agent SDK - Deep Research Report
-# Generated: 2026-02-26
+# Claude Code / Claude Agent SDK - Deep Research Report (v2 - ACTUALIZADO)
+# Generated: 2026-02-27
 # Agent: mais_deep_researcher
 # Research Type: technology-decision (min 7 sources, high confidence 15+)
+# Focus: Mecanismo interno del parametro resume en query()
 
-research_question: "How to use Claude Code as a library (programmatic API) in Node.js/TypeScript"
-confidence: 91
-sources_count: 17
+research_question: "Como funciona exactamente el parametro resume en la funcion query() del SDK"
+confidence: 87
+sources_count: 28
 status: OK
 
 sub_questions:
   - id: Q1
-    question: "What is the current package name and import for the SDK?"
+    question: "Cuando llamas query({ resume: sessionId }), reproduce el historial COMPLETO o usa un resumen compactado?"
     answer: >
-      El paquete ha sido renombrado de @anthropic-ai/claude-code a @anthropic-ai/claude-agent-sdk.
-      El import principal es: import { query } from "@anthropic-ai/claude-agent-sdk"
+      El SDK carga el archivo JSONL completo de la sesion (~/.claude/projects/<slug>/<session-id>.jsonl)
+      y reproduce la conversacion completa. Si la sesion fue compactada con /compact, el JSONL contiene
+      una entrada compact_boundary con el resumen; en ese caso el resume carga la historia HASTA el
+      punto de compactacion MAS el resumen, no la historia raw anterior al compact.
+      IMPORTANTE: sesiones no compactadas se cargan completas incluyendo TODOS los tipos de entrada.
+      Una sesion de 100-400 MB (con progress events redundantes) puede causar freeze al 100% CPU durante el resume.
     confidence: HIGH(>80%)
-    sources: [S01, S02, S03, S04]
+    sources: [S07, S08, S20, S21, S22, S23]
 
   - id: Q2
-    question: "What is the query() function signature?"
+    question: "Es el archivo JSONL el estado real de la sesion? resume carga todo el JSONL en contexto?"
     answer: >
-      function query({ prompt, options }: {
-        prompt: string | AsyncIterable<SDKUserMessage>;
-        options?: Options;
-      }): Query
-      Retorna un Query que extends AsyncGenerator<SDKMessage, void>
-    confidence: HIGH(>80%)
-    sources: [S05, S06, S07]
+      SI. El archivo JSONL es el estado canonical de la sesion. Al hacer resume, el SDK lee el
+      archivo JSONL completo y reconstruye el historial de conversacion. Esto implica:
+      - Archivos grandes (100-400 MB en sesiones largas) se parsean completos
+      - Issue #22149 confirma que progress events almacenan normalizedMessages duplicados causando
+        archivos de cientos de MB y freeze al resumir
+      - El sistema usa append-only (cada mensaje se escribe inmediatamente al disco, no al cerrar)
+      SUPUESTO: El SDK probablemente filtra ciertos tipos de entrada (queue-operation, file-history-snapshot)
+      al reconstruir el contexto de conversacion enviado al modelo. No confirmado documentacion oficial.
+    confidence: MED(50-80%)
+    sources: [S20, S22, S23, S24]
 
   - id: Q3
-    question: "What is the resume parameter for session management?"
+    question: "Pueden DOS procesos resumir el MISMO session_id concurrentemente? Que ocurre?"
     answer: >
-      V1 API: options.resume = sessionId (string) para continuar sesion existente.
-      options.forkSession = true para crear nueva sesion desde el estado resumido.
-      La session_id se obtiene de message.type === "system" && message.subtype === "init".
-      V2 Preview: unstable_v2_createSession() / unstable_v2_resumeSession(sessionId)
+      SI pueden dos procesos resumir el mismo session_id concurrentemente. NO hay file lock documentado.
+      Resultado: ambos procesos escriben en el mismo archivo JSONL. Los mensajes se INTERLEAVAN -
+      como dos personas escribiendo en el mismo cuaderno. Nada se corrompe a nivel de disco (append atomico
+      por linea), pero la conversacion queda desordenada/incoherente.
+      Issue #19364 existe como feature request para agregar session lock files - NUNCA implementado aun.
+      Issue #513 (python SDK) reporta lock contention + OOM en entornos multi-agent.
+      CONCLUSION: Concurrencia en el mismo session_id ES POSIBLE pero produce comportamiento indefinido/incoherente.
+      NO hay proteccion nativa. Responsabilidad del caller serializar acceso.
     confidence: HIGH(>80%)
-    sources: [S08, S09, S10, S11]
+    sources: [S25, S26, S27]
 
   - id: Q4
-    question: "How does streaming work?"
+    question: "Cual es el mecanismo exacto - fork de sesion, append, o sidechain?"
     answer: >
-      query() retorna un async generator. Se itera con for await...of loop.
-      Los mensajes son tipados como SDKMessage (union type):
-      - type "system" subtype "init": contiene session_id inicial
-      - type "assistant": mensajes del modelo
-      - type "user": mensajes de herramientas/usuario
-      - type "result": resultado final con subtype success|error
+      RESUME (sin forkSession): Append al mismo archivo JSONL. La sesion resumida recibe un NUEVO
+      session_id aunque el contenido del JSONL original se reutilice. Issue #8069 y #12235 confirman
+      que el session_id cambia al hacer resume - es un BUG conocido, no comportamiento esperado.
+      El contenido previo SI se carga correctamente aunque el ID cambie.
+
+      FORK (resume + forkSession:true): Crea un nuevo archivo JSONL con copia del historial hasta el
+      punto de resume, luego escribe mensajes nuevos en ese nuevo archivo. El session original queda
+      intacto e inmutable. Bug #25085 (regresion en v2.1.20+): al resumir una sesion forkeada,
+      el resume logic filtra solo mensajes con el session_id del fork, excluyendo los mensajes
+      heredados del parent - resultado: 0 mensajes cargados.
+
+      SUBAGENTS (bug #10856): Los subagentes no acumulan contexto entre resumes. Cada resume carga
+      solo la conversacion original del checkpoint, NO las interacciones previas del resume.
+      El archivo JSONL del subagente nunca se actualiza tras el primer checkpoint.
     confidence: HIGH(>80%)
-    sources: [S05, S06, S12, S13]
+    sources: [S28, S29, S30, S31]
 
   - id: Q5
-    question: "What is the complete Options interface?"
+    question: "Hay un max documentado de tamano de sesion o limite de contexto para sesiones resumidas?"
     answer: >
-      Ver evidence_collection.options_interface
+      No hay limite de tamano de archivo JSONL documentado (se han reportado archivos de 4.5 MB que
+      fallan al cargar - issue #28577 - y archivos de 100-400 MB que causan freeze).
+      El limite es el CONTEXT WINDOW del modelo: 200K tokens para todos los modelos/planes.
+      Excepcion: Claude Sonnet 4.5 en Enterprise = 500K tokens.
+      Claude Code reserva ~40-45K tokens como buffer antes de auto-compact.
+      Al resumir, si el historial cargado supera el context window, el comportamiento no esta documentado
+      oficialmente - SUPUESTO: probablemente recorta los mensajes mas antiguos o falla con error de
+      context limit (issue #6559: "API Error: Context limit exceeded").
     confidence: MED(50-80%)
-    sources: [S06, S14, S15]
+    sources: [S32, S33]
+
+  - id: Q6
+    question: "Los entries JSONL (queue-operation, file-history-snapshot, user, assistant) se reproducen todos en resume o solo ciertos tipos?"
+    answer: >
+      Tipos documentados en el JSONL de sesion:
+      - user: mensajes del usuario + resultados de herramientas
+      - assistant: respuestas del modelo con content blocks (text, tool_use, thinking)
+      - file-history-snapshot: checkpoint de seguridad ANTES de modificar archivos (para undo/rollback)
+      - queue-operation: operaciones de la cola interna de mensajes (enqueue/dequeue)
+        - causa bug #22357: loop infinito queue-operation cuando user envia mensaje durante tool execution
+      - compact_boundary: marca el punto de compactacion con el resumen generado
+      - system/init: mensaje inicial con session_id
+
+      SUPUESTO (no documentado oficialmente): En el resume, el SDK probablemente envia al modelo
+      SOLO user + assistant + compact_boundary (resumen si existe). Los file-history-snapshot y
+      queue-operation parecen ser metadata interna del cliente, no contexto de conversacion.
+      EVIDENCIA INDIRECTA: El indexer de sesiones (sessions-index.json) falla cuando el primer entry
+      es file-history-snapshot - lo que sugiere que este tipo es tratado diferente al tipo user/assistant.
+      NO HAY DOCUMENTACION OFICIAL sobre que tipos se envian al modelo vs cuales son solo locales.
+    confidence: LOW(<50%)
+    sources: [S20, S21, S34, S35]
 
 findings:
-  - id: F1
-    title: "Renaming: claude-code -> claude-agent-sdk"
+  - id: F_NEW_1
+    title: "resume carga JSONL completo - sin compresion si no hay compact"
     detail: >
-      El SDK fue renombrado. @anthropic-ai/claude-code es el paquete legacy.
-      El actual es @anthropic-ai/claude-agent-sdk. La migracion incluye:
-      - ClaudeCodeOptions -> ClaudeAgentOptions (Python)
-      - No lee filesystem settings por defecto (CLAUDE.md, settings.json)
-      - No usa el system prompt de Claude Code por defecto
+      El mecanismo de resume lee el archivo JSONL completo de ~/.claude/projects/<folder-slug>/<session-id>.jsonl
+      y reconstruye el historial. NO hay resumen automatico pre-resume. Si la sesion fue compactada
+      (manual /compact o auto-compact), el JSONL contiene compact_boundary con el resumen generado, y ese
+      resumen es lo que se carga como "historia antigua" en lugar del historial raw.
+      Consecuencia practica: sesiones largas sin compact = JSONL gigante = resume lento o freeze.
     confidence: HIGH(>80%)
 
-  - id: F2
-    title: "Query function es async generator (streaming nativo)"
+  - id: F_NEW_2
+    title: "session_id cambia en resume - BUG conocido"
     detail: >
-      query() retorna Query que extends AsyncGenerator<SDKMessage, void>.
-      Ademas expone metodos adicionales: interrupt(), setPermissionMode(),
-      setModel(), setMaxThinkingTokens(), supportedCommands(),
-      supportedModels(), mcpServerStatus()
+      Al hacer resume con options.resume = sessionId, el SDK genera un NUEVO session_id para la sesion
+      resumida. El ID original NO se preserva. Issues #8069 y #12235 lo confirman como bug.
+      El contenido del historial SI se carga correctamente. Solo el ID cambia.
+      Impacto: si tu codigo depende de que el session_id permanezca igual entre resumes, FALLARA.
+      Workaround: ignorar el nuevo session_id para tracking propio, usar el original como referencia.
     confidence: HIGH(>80%)
 
-  - id: F3
-    title: "Session management via options.resume"
+  - id: F_NEW_3
+    title: "Concurrencia en mismo session_id: sin lock, interleaving silencioso"
     detail: >
-      V1: options.resume = sessionId para resumir.
-      La session_id se extrae del primer mensaje tipo "system"/"init".
-      V2 (unstable): createSession/resumeSession como objetos con send()/stream()/close()
+      No existe mecanismo de locking para sesiones. Dos procesos pueden resumir el mismo session_id.
+      El resultado es interleaving de mensajes en el mismo JSONL, sin corrupcion de archivo pero con
+      conversacion incoherente. Feature request #19364 para session lock file esta ABIERTO sin implementar.
+      Issue #513 en python SDK reporta lock contention en entornos multi-agent.
     confidence: HIGH(>80%)
 
-  - id: F4
-    title: "AbortController para cancelacion"
+  - id: F_NEW_4
+    title: "forkSession crea nuevo JSONL independiente - pero tiene bug en v2.1.20+"
     detail: >
-      options.abortController = new AbortController()
-      BUG conocido (issue #2970): El AbortController no siempre se respeta
-      inmediatamente durante tool calls en ejecucion.
+      forkSession: true crea un nuevo archivo JSONL copiando la historia hasta ese punto.
+      BUG regresion v2.1.20+ (issue #25085): al resumir un fork, el resume logic filtra mensajes
+      por session_id del fork, descartando los mensajes heredados del parent. Resultado: 0 mensajes.
+      El original queda intacto. El fork es un sidechain aislado en archivo separado.
     confidence: HIGH(>80%)
 
-  - id: F5
-    title: "V2 API (unstable) - sesiones mas expresivas"
+  - id: F_NEW_5
+    title: "Subagentes: resume NO acumula - cada resume carga solo checkpoint original (BUG #10856)"
     detail: >
-      unstable_v2_createSession() -> Session con send()/stream()/close()
-      unstable_v2_resumeSession(sessionId) -> Session resumida
-      unstable_v2_prompt() -> one-shot convenience
-      Estado: preview, prefijo unstable_ indica que puede cambiar
-    confidence: MED(50-80%)
+      Para subagentes (no sesion principal), el archivo JSONL del subagente NUNCA se actualiza tras
+      el primer checkpoint. Cada resume carga solo la conversacion original, descartando todas las
+      interacciones de resumes previos. Es un comportamiento de fork-desde-checkpoint, no de append.
+      Reportado como bug en noviembre 2025, estado actual desconocido (puede estar corregido en versiones recientes).
+    confidence: HIGH(>80%)
+
+  - id: F_NEW_6
+    title: "queue-operation puede causar crecimiento ilimitado del JSONL (bug #22357)"
+    detail: >
+      Si el usuario envia un mensaje mientras Claude esta en medio de una tool execution, se puede generar
+      un loop infinito de entries queue-operation en el JSONL, causando que el archivo crezca ilimitadamente.
+      Issue #22149 reporta que progress events duplican el historial completo (normalizedMessages) en cada
+      evento, causando archivos de 100-400 MB y freeze al 100% CPU durante resume.
+    confidence: HIGH(>80%)
 
 gaps:
-  - "subprocessMode no aparece en la API actual (puede ser parametro CLI legacy)"
-  - "outputFormat en V1 SDK (era parametro CLI, no directo en la libreria)"
-  - "Exacta lista completa de ToolName enum no confirmada"
-  - "Compatibilidad exacta de versiones entre @anthropic-ai/claude-code legacy y agent-sdk"
+  - "Documentacion oficial sobre cuales JSONL entry types se envian al modelo vs cuales son metadata cliente"
+  - "Comportamiento exacto cuando el JSONL cargado excede el context window del modelo"
+  - "Estado actual del bug #10856 (subagentes no acumulan) - puede estar corregido en versiones recientes"
+  - "Estado actual del bug #8069 (session_id cambia en resume)"
+  - "Estado actual del bug #25085 (forked session resume carga 0 mensajes)"
+  - "Si queue-operation y file-history-snapshot se filtran antes de enviar al modelo o se incluyen como contexto"
+  - "Limite maximo documentado de tamano de archivo JSONL o politica de truncacion"
 
 evidence_collection:
-  options_interface: |
-    interface Options {
-      // Ejecucion
-      abortController?: AbortController;
-      additionalDirectories?: string[];
-      cwd?: string;
-      maxTurns?: number;
+  jsonl_entry_types: |
+    Tipos de entrada en archivos JSONL de sesion (confirmados por multiple fuentes):
+    - user: { type:"user", uuid, session_id, parentUuid, message: {role:"user", content:[...]}, timestamp }
+    - assistant: { type:"assistant", uuid, session_id, parentUuid, message: {role:"assistant", content:[...]}, usage }
+    - file-history-snapshot: checkpoint de seguridad pre-modificacion de archivos (para undo)
+    - queue-operation: { type:"queue-operation", operation:"enqueue"|"dequeue", timestamp, sessionId, content }
+    - compact_boundary: { type:"system", subtype:"compact_boundary", ... } + compactMetadata
+    - system/init: { type:"system", subtype:"init", session_id, ... }
 
-      // Modelo
-      model?: string;
-      fallbackModel?: string;
-      maxBudgetUsd?: number;
-      maxThinkingTokens?: number;
+  session_storage_path: |
+    ~/.claude/projects/<folder-slug>/<session-id>.jsonl
+    Donde <folder-slug> es el path del cwd con / reemplazados por - (ej: home-user-projects = /home/user/projects)
 
-      // Herramientas y permisos
-      allowedTools?: string[];
-      disallowedTools?: string[];
-      canUseTool?: CanUseTool;
-      permissionMode?: PermissionMode;  // 'default' | 'acceptEdits' | 'bypassPermissions'
-      allowDangerouslySkipPermissions?: boolean;
+  concurrent_access_behavior: |
+    - Sin lock file nativo
+    - Dos procesos escriben en el mismo JSONL
+    - Append atomico por linea (sin corrupcion de archivo)
+    - Pero conversacion se interleava/mezcla
+    - Feature request #19364 para lock no implementado
 
-      // Sistema
-      systemPrompt?: string | { type: 'preset'; preset: 'claude_code'; append?: string };
-      settingSources?: SettingSource[];  // 'user' | 'project' | 'local'
+  resume_vs_fork: |
+    resume (sin forkSession):
+    - Lee JSONL del session_id original
+    - Append nuevos mensajes al mismo JSONL
+    - GENERA nuevo session_id (bug - deberia mantener el mismo)
+    - Sesion original sigue siendo el mismo archivo
 
-      // Sesion
-      resume?: string;      // Session ID para resumir
-      forkSession?: boolean; // Crear nueva sesion desde resume
+    resume + forkSession:true:
+    - Lee JSONL del session_id original
+    - Crea NUEVO archivo JSONL con copia del historial
+    - Nuevos mensajes van al nuevo archivo
+    - Original queda intacto e inmutable
+    - BUG v2.1.20+: resume de fork carga 0 mensajes (filtra por nuevo session_id)
 
-      // MCP y plugins
-      mcpServers?: Record<string, McpServerConfig>;
-      plugins?: SdkPluginConfig[];
-
-      // Subagents
-      agents?: Record<string, AgentDefinition>;
-
-      // Hooks
-      hooks?: Partial<Record<HookEvent, HookCallbackMatcher[]>>;
-    }
-
-  sdk_message_types: |
-    type SDKMessage =
-      | SDKAssistantMessage
-      | SDKUserMessage
-      | SDKUserMessageReplay
-      | SDKResultMessage
-      | SDKSystemMessage
-      | SDKPartialAssistantMessage
-      | SDKCompactBoundaryMessage;
-
-    interface SDKSystemMessage {
-      type: "system";
-      subtype: "init";
-      session_id: string;
-      // ...otros campos
-    }
-
-    interface SDKAssistantMessage {
-      type: "assistant";
-      uuid: UUID;
-      session_id: string;
-      message: APIAssistantMessage;
-      parent_tool_use_id: string | null;
-    }
-
-    interface SDKResultMessage {
-      type: "result";
-      subtype: "success" | "error_*";
-      uuid: string;
-      session_id: string;
-      duration_ms: number;
-      is_error: boolean;
-      num_turns: number;
-      result: string;
-      total_cost_usd: number;
-      usage: NonNullableUsage;
-      modelUsage: Record<string, ModelUsage>;
-      permission_denials: SDKPermissionDenial[];
-      structured_output?: unknown;
-    }
-
-  complete_typescript_example: |
-    import { query } from "@anthropic-ai/claude-agent-sdk";
-
-    // --- EJEMPLO 1: Query simple con streaming ---
-    async function runSimpleQuery() {
-      for await (const message of query({
-        prompt: "What files are in this directory?",
-        options: {
-          model: "opus",
-          allowedTools: ["Glob", "Read"],
-          maxTurns: 250,
-          cwd: process.cwd(),
-        }
-      })) {
-        if (message.type === "assistant") {
-          for (const block of message.message.content) {
-            if ("text" in block) {
-              process.stdout.write(block.text);
-            }
-          }
-        }
-        if (message.type === "result") {
-          console.log("Done:", message.subtype);
-          console.log("Cost:", message.total_cost_usd);
-        }
-      }
-    }
-
-    // --- EJEMPLO 2: Capturar session_id para resume ---
-    async function runWithSessionCapture() {
-      let sessionId: string | undefined;
-
-      for await (const message of query({
-        prompt: "Start implementing feature X",
-        options: { model: "opus", allowedTools: ["Read", "Write", "Bash"] }
-      })) {
-        if (message.type === "system" && message.subtype === "init") {
-          sessionId = message.session_id;
-          console.log("Session ID:", sessionId);
-        }
-        // ... handle other messages
-      }
-
-      return sessionId;
-    }
-
-    // --- EJEMPLO 3: Resume de sesion existente ---
-    async function resumeSession(sessionId: string) {
-      for await (const message of query({
-        prompt: "Continue where we left off",
-        options: {
-          resume: sessionId,
-          model: "opus",
-        }
-      })) {
-        // ... handle messages
-      }
-    }
-
-    // --- EJEMPLO 4: Fork de sesion ---
-    async function forkFromSession(sessionId: string) {
-      for await (const message of query({
-        prompt: "Try a different approach",
-        options: {
-          resume: sessionId,
-          forkSession: true,  // Nueva session desde el estado resumido
-          model: "opus",
-        }
-      })) {
-        // ... handle messages
-      }
-    }
-
-    // --- EJEMPLO 5: AbortController ---
-    async function runWithAbort() {
-      const controller = new AbortController();
-      setTimeout(() => controller.abort(), 30000); // timeout 30s
-
-      for await (const message of query({
-        prompt: "Do a long task",
-        options: {
-          abortController: controller,
-          model: "opus",
-        }
-      })) {
-        // ...
-      }
-    }
-
-    // --- EJEMPLO 6: V2 API (unstable) ---
-    import { unstable_v2_createSession, unstable_v2_resumeSession }
-      from "@anthropic-ai/claude-agent-sdk";
-
-    async function v2SessionExample() {
-      const session = await unstable_v2_createSession({
-        model: "opus",
-        allowedTools: ["Read", "Write"],
-      });
-
-      await session.send("What files exist here?");
-      for await (const chunk of session.stream()) {
-        // handle streaming chunks
-      }
-
-      const sessionId = session.session_id;
-      await session.close();
-
-      // Resume later:
-      const resumed = await unstable_v2_resumeSession(sessionId, { model: "opus" });
-      await resumed.send("Continue the work");
-    }
+  compact_behavior: |
+    /compact (manual) o auto-compact (cuando context llena ~85%):
+    - Genera un resumen de la conversacion hasta ese punto
+    - Almacena compact_boundary entry en el JSONL con el resumen
+    - Futuras API requests usan el resumen en lugar de la historia raw anterior
+    - Reduccion tipica: ~87% de tokens, ~85% de payload
+    - Al hacer resume, se carga el resumen (no la historia original) + mensajes posteriores al compact
