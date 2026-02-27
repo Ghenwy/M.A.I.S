@@ -29,7 +29,6 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |-- context/             # Cascade v2.0 context system
 |-- index/               # Machine-readable indexes (agents.json)
 |-- playBooks/           # Operational guides (VERIFIED)
-|   |-- agentsPreflight.md
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
@@ -51,6 +50,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js
 |   |-- executor/        # tui-dashboard.js
 |   |-- legion/          # sync-legion-agents.js
+|   |-- notifications/   # Telegram notification system (7 modules)
 |   |-- operativa/       # memory-bank-writer.js
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
@@ -113,6 +113,8 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
+| scripts/notifications/index.js | Telegram notifications (init/notify/shutdown) |
+| scripts/notifications/notification-hook.js | Lifecycle hook bridge (6 events) |
 
 ---
 
@@ -122,7 +124,6 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 | PlayBook | Purpose | Verified |
 |----------|---------|----------|
-| agentsPreflight.md | Agent preflight protocol | - |
 | github.md | GitHub API operations (15 sections) | 2026-02-19 |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.

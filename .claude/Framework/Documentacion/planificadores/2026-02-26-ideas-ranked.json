@@ -1,0 +1,117 @@
+{
+  "topic": "Telegram <-> Claude Code Bidireccional en Tiempo Real SIN tmux",
+  "date": "2026-02-26",
+  "method": "Six Hats + SCAMPER",
+  "research_sources": 63,
+  "repos_analyzed": 22,
+  "ideas": [
+    {
+      "rank": 1,
+      "name": "Agent SDK Bridge",
+      "score": 92,
+      "feasibility": 9,
+      "impact": "high",
+      "unique": true,
+      "mais_fit": "high",
+      "priority": "NOW",
+      "confidence": "95%",
+      "implementation_days": "1-2",
+      "references": ["RichardAtCT/claude-code-telegram", "NachoSEO/claudegram"],
+      "key_dependency": "@anthropic-ai/claude-agent-sdk"
+    },
+    {
+      "rank": 2,
+      "name": "Hibrido IPC+SDK",
+      "score": 82,
+      "feasibility": 6,
+      "impact": "high",
+      "unique": true,
+      "mais_fit": "high",
+      "priority": "NEXT",
+      "confidence": "75%",
+      "implementation_days": "3-5",
+      "references": [],
+      "key_dependency": "session_id sharing CLI<->SDK"
+    },
+    {
+      "rank": 3,
+      "name": "Dual-Process Sync",
+      "score": 80,
+      "feasibility": 7,
+      "impact": "high",
+      "unique": true,
+      "mais_fit": "high",
+      "priority": "NEXT",
+      "confidence": "78%",
+      "implementation_days": "2-3",
+      "references": [],
+      "key_dependency": "MAIS+ Memory system as sync channel"
+    },
+    {
+      "rank": 4,
+      "name": "node-pty Wrapper",
+      "score": 78,
+      "feasibility": 7,
+      "impact": "high",
+      "unique": false,
+      "mais_fit": "high",
+      "priority": "NEXT",
+      "confidence": "82%",
+      "implementation_days": "2-3",
+      "references": ["so2liu/pty-mcp", "gergomiklos/heyagent"],
+      "key_dependency": "node-pty npm package"
+    },
+    {
+      "rank": 5,
+      "name": "node-pty Daemon",
+      "score": 75,
+      "feasibility": 5,
+      "impact": "high",
+      "unique": true,
+      "mais_fit": "medium",
+      "priority": "LATER",
+      "confidence": "70%",
+      "implementation_days": "5-7",
+      "references": [],
+      "key_dependency": "WebSocket server + ANSI parser"
+    },
+    {
+      "rank": 6,
+      "name": "Auto-tmux Launcher",
+      "score": 72,
+      "feasibility": 10,
+      "impact": "medium",
+      "unique": false,
+      "mais_fit": "medium",
+      "priority": "NOW",
+      "confidence": "98%",
+      "implementation_days": "0.1",
+      "references": ["hanxiao/claudecode-telegram", "six-ddc/ccbot"],
+      "key_dependency": "tmux (already installed)"
+    },
+    {
+      "rank": 7,
+      "name": "Grammy SDK Rewrite",
+      "score": 68,
+      "feasibility": 7,
+      "impact": "medium",
+      "unique": false,
+      "mais_fit": "high",
+      "priority": "LATER",
+      "confidence": "65%",
+      "implementation_days": "5-7",
+      "references": ["RichardAtCT/claude-code-telegram"],
+      "key_dependency": "Full rewrite of bot architecture"
+    }
+  ],
+  "winner": {
+    "name": "Agent SDK Bridge",
+    "score": 92,
+    "rationale": "Patron oficial Anthropic, 2 refs completas, real-time, session resume, zero tmux"
+  },
+  "quick_win": {
+    "name": "Auto-tmux Launcher",
+    "score": 72,
+    "rationale": "30 min implementacion, todo el codigo ya funciona, tmux verificado"
+  }
+}

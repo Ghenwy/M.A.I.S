@@ -1,0 +1,125 @@
+---
+research_id: DR-PTY-INJECT-2026-02-26
+title: "PTY Proxy and Process Input Injection on Modern Linux (Ubuntu 24.04 / Kernel 6.8)"
+date: "2026-02-26"
+researcher: "maisDeepResearcher"
+confidence_overall: 82
+sources_total: 22
+status: OK
+
+research_question: >
+  Como inyectar texto en un proceso CLI interactivo (Claude Code, Node.js) en Linux 6.8
+  (Ubuntu 24.04) SIN usar tmux, preservando el contexto de la sesion interactiva.
+
+sub_questions:
+  - id: SQ1
+    question: "Estado de TIOCSTI en Linux 6.x - esta deshabilitado?"
+    confidence: 92
+    status: HIGH
+
+  - id: SQ2
+    question: "Puede /proc/pid/fd/0 usarse para inyectar input?"
+    confidence: 90
+    status: HIGH
+
+  - id: SQ3
+    question: "PTY proxy con socat o node-pty - viabilidad"
+    confidence: 85
+    status: HIGH
+
+  - id: SQ4
+    question: "GNU Screen como alternativa a tmux"
+    confidence: 88
+    status: HIGH
+
+  - id: SQ5
+    question: "expect/pexpect para wrapping con input externo"
+    confidence: 80
+    status: HIGH
+
+  - id: SQ6
+    question: "Named pipes (FIFO) como stdin"
+    confidence: 85
+    status: HIGH
+
+  - id: SQ7
+    question: "Unix domain socket como proxy stdin"
+    confidence: 72
+    status: MED
+
+  - id: SQ8
+    question: "Node.js child_process.spawn con stdin pipe para Claude Code"
+    confidence: 88
+    status: HIGH
+
+  - id: SQ9
+    question: "xdotool / ydotool para inyeccion grafica"
+    confidence: 78
+    status: MED
+
+  - id: SQ10
+    question: "D-Bus / IPC de sistema para input de terminal"
+    confidence: 40
+    status: LOW
+
+mechanisms_summary:
+  - name: "TIOCSTI ioctl"
+    verdict: "DEPRECATED / BLOQUEADO en Ubuntu 24.04"
+    feasibility: "NO VIABLE"
+    confidence: 92
+
+  - name: "write /proc/pid/fd/0"
+    verdict: "ESCRIBE AL TERMINAL (pantalla), NO al stdin del proceso"
+    feasibility: "NO VIABLE para inyeccion real de input"
+    confidence: 90
+
+  - name: "PTY proxy con node-pty"
+    verdict: "VIABLE - mecanismo mas robusto"
+    feasibility: "RECOMENDADO"
+    confidence: 85
+
+  - name: "socat EXEC PTY"
+    verdict: "VIABLE - buena opcion si Claude Code es lanzado por socat"
+    feasibility: "VIABLE con limitaciones"
+    confidence: 83
+
+  - name: "GNU Screen stuff"
+    verdict: "VIABLE - alternativa directa a tmux send-keys"
+    feasibility: "VIABLE"
+    confidence: 88
+
+  - name: "expect/pexpect"
+    verdict: "VIABLE para wrap inicial, limitado para input externo asincrono"
+    feasibility: "VIABLE CON LIMITACIONES"
+    confidence: 78
+
+  - name: "Named pipe (FIFO) como stdin"
+    verdict: "VIABLE para sesiones no-interactivas; problemas con readline/raw mode"
+    feasibility: "VIABLE CON LIMITACIONES"
+    confidence: 82
+
+  - name: "Node.js child_process.spawn"
+    verdict: "PROBLEMATICO - Claude Code tiene BUG conocido con spawn() en Node.js"
+    feasibility: "WORKAROUND REQUERIDO (usar node-pty en su lugar)"
+    confidence: 88
+
+  - name: "xdotool / ydotool"
+    verdict: "REQUIERE DISPLAY X11/Wayland - no viable en headless/SSH"
+    feasibility: "NO VIABLE en escenarios sin GUI"
+    confidence: 78
+
+  - name: "D-Bus / systemd IPC"
+    verdict: "NO existe mecanismo estandar para inyeccion de stdin via D-Bus"
+    feasibility: "NO VIABLE"
+    confidence: 40
+
+top_recommendation: >
+  Usar node-pty como PTY proxy. Lanzar Claude Code a traves de node-pty
+  (pty.spawn('claude', [], {name: 'xterm-color', ...})). El pty.write() del
+  master inyecta input directamente al proceso como si fuera tecleo real.
+  Esto resuelve el BUG de spawn() y preserva el modo interactivo completo.
+
+gaps:
+  - "No se encontro documentacion oficial de Anthropic sobre integracion con node-pty"
+  - "Comportamiento exacto de Claude Code en raw/readline mode no esta documentado publicamente"
+  - "No se investigo completamente el mecanismo D-Bus (fuera de scope practico)"

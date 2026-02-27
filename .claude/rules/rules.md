@@ -83,6 +83,11 @@ Agents:           `.claude/agents/`
 - **Canonical**: playBooks/ | docs/ | Framework/docs/ | Framework/plans/ | Framework/temp/ | Framework/reports/
 - **Confirm** with user if multiple valid locations exist. Never create blindly.
 
+## 6. Heavy Command Dispatch (Token Limit Protection)
+- **Commands producing >10K tokens** (mais_prd_gen, mais_plan_creator, mais_executor, mais_dev_team): use **Task tool** (no output limit) instead of Skill tool (capped by `CLAUDE_CODE_MAX_OUTPUT_TOKENS`).
+- **Skill tool**: valid for lightweight invocations (<10K output). If truncation detected, retry via Task tool with the correct `subagent_type` from the command frontmatter `agent:` field.
+- **NEVER increase** `CLAUDE_CODE_MAX_OUTPUT_TOKENS` globally beyond 16K to compensate. Use Task dispatch.
+
 ---
 
 # Spec Maintenance Rules

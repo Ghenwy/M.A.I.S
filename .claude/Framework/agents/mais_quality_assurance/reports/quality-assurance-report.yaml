@@ -1,0 +1,352 @@
+---
+# MAIS+ QA Audit Report - Telegram Notification Bot
+# Agent: mais_quality_assurance
+# Scope: .claude/core/scripts/notifications/ (6 modules) + .claude/core/test/notifications/ (6 tests)
+# Date: 2026-02-26
+# PRD: api-telegram-notification-bot-0023.json
+
+audit:
+  status: AT_RISK
+  block_release: false
+  overall_score: 74
+  grade: C+
+  auditor: mais_quality_assurance
+  date: "2026-02-26"
+
+# ===========================================================
+# DIMENSION 1: QA / TEST COVERAGE
+# ===========================================================
+qa:
+  test_suite:
+    run_status: PASS
+    total_tests: 36
+    passed: 36
+    failed: 0
+    gates:
+      GATE_UNIT_BUS: PASS       # 6/6
+      GATE_UNIT_PIPELINE: PASS  # 8/8
+      GATE_UNIT_ADAPTER: PASS   # 6/6
+      GATE_UNIT_CONFIG: PASS    # 9/9
+      GATE_UNIT_GRACEFUL: PASS  # 7/7
+    e2e_noop_test: PASS         # "E2E-NOOP: OK"
+    runner_suite: PASS          # 925/925 (27 suites)
+
+  coverage_assessment:
+    templates_tested: PARTIAL
+    note: "20 templates exist. Tests verify FileAdapter writes and index contracts. No per-template rendering validation exists (only 3-4 event types indirectly exercised)."
+    templates_directly_tested: 3
+    templates_untested: 17
+    adapters_tested:
+      TelegramAdapter: PARTIAL  # only bad-token path, no real API call
+      ConsoleAdapter: YES
+      FileAdapter: YES
+    pipeline_stages_tested:
+      ROUTE: YES
+      DEDUP: YES
+      BATCHED: NO  # batch flush behavior not directly tested
+      DIGEST: NO   # flushDigest() not directly tested
+      DELIVER: PARTIAL  # only through file adapter mock
+
+  pyramid_analysis:
+    unit: 100%  # all 36 tests are unit
+    integration: 0%
+    e2e: 0%     # only noop smoke test
+    status: INVERTED_RISK
+    note: "Pure unit layer. No integration test with real grammY API or dashboard-events.js EventBus. No E2E with live Telegram."
+
+  missing_tests:
+    - name: "All 20 templates rendering validation"
+      severity: MEDIUM
+      note: "renderTemplate() tested for 3 types; 17 templates have zero test coverage"
+    - name: "flushDigest() behavior"
+      severity: MEDIUM
+      note: "DIGEST queue flush not exercised in any test"
+    - name: "flushBatch() behavior"
+      severity: MEDIUM
+      note: "BATCHED queue flush via timer not exercised"
+    - name: "Double-init idempotency"
+      severity: HIGH
+      note: "init() called twice leaks _digestTimer - not tested"
+    - name: "rate limiter exhaustion"
+      severity: LOW
+      note: "25-token bucket exhaustion path not tested"
+    - name: "quality:gate:result conditional routing"
+      severity: HIGH
+      note: "PRD requires conditional build.passed/build.failed routing - not tested"
+
+# ===========================================================
+# DIMENSION 2: OBSERVABILITY / SLO
+# ===========================================================
+observability:
+  slo_instrumentation: PARTIAL
+  logging: YES  # pino structured throughout
+  latency_tracking: YES  # latency_ms logged in DELIVER
+  delivery_status_tracking: YES  # delivered/failed/deduped
+  correlation_id: NO  # missing session_id/event_id threading per PRD NJS-LOG-001
+  metrics_aggregation: NO  # no counter, no prometheus, no dashboard metric
+  slo_compliance:
+    SLI-001_delivery_rate: UNMEASURED  # no counter export
+    SLI-002_latency_p95: LOGGED_NOT_AGGREGATED
+    SLI-003_pipeline_error_rate: UNMEASURED
+    SLI-004_dedup_effectiveness: UNMEASURED
+
+  alerting:
+    consecutive_failure_fallback: NO  # PRD requires fallback to FileAdapter after 3 failures
+    delivery_rate_alert: NO
+    NOTIF-001_noop_log: YES  # logged correctly
+
+  golden_signals:
+    latency: PARTIAL  # logged per-message but not aggregated
+    errors: PARTIAL   # logged but no threshold alerting
+    saturation: YES   # token bucket rate limiter implemented (25 msg/s)
+
+# ===========================================================
+# DIMENSION 3: SECURITY
+# ===========================================================
+security:
+  overall: MEDIUM_RISK
+  token_exposure_in_logs: NO  # maskToken() used correctly in index.js
+  credential_hardcoding: NO   # secrets from settings.local.json only
+  html_injection_in_templates: YES  # FINDING - payload fields unsanitized
+  allowed_chat_ids_enforcement: NO  # FINDING - config field loaded but never checked
+  dependency_audit: PASS       # npm audit: 0 vulnerabilities
+  dep_version_pinning: PARTIAL # caret (^) used, PRD requires exact pin per NJS-DEP-001
+  attack_vectors:
+    html_injection: MEDIUM     # payload.error, payload.message can inject HTML tags
+    telegram_api_abuse: LOW    # rate limiter + auto-retry implemented
+    token_leak: LOW            # maskToken used in all log calls
+    SSRF: NOT_APPLICABLE       # no user-controlled URL construction
+    injection: NOT_APPLICABLE  # no DB queries
+
+# ===========================================================
+# DIMENSION 4: DEVSECOPS
+# ===========================================================
+devsecops:
+  sast: NOT_CONFIGURED  # no eslint config found
+  dependency_scanning: YES  # npm audit clean
+  secrets_management: YES   # settings.local.json + gitignore pattern
+  log_rotation: NO          # FileAdapter appends unboundedly
+  ci_pipeline_integration: PARTIAL  # post-execution.js hook integrated
+  lint_gate: UNVERIFIED     # no .eslintrc found, GATE_LINT cannot be verified
+  build_gate: PASS          # module loads cleanly
+
+# ===========================================================
+# DIMENSION 5: CODE REVIEW / QUALITY
+# ===========================================================
+code_quality:
+  modules_reviewed: 6
+  total_loc: 668
+  loc_per_module_limit: 650  # 668 total (within limit per-module, all under 156 LOC each)
+  nesting_depth: COMPLIANT   # max depth 3 observed
+  function_size: COMPLIANT   # max function ~20 LOC
+  ccn_estimate: COMPLIANT    # no function exceeds CCN 5
+
+  cleancode_violations:
+    NJS-LOG-001: PASS  # pino used throughout, no console.log in production modules
+    NJS-ERR-001: PASS  # async calls properly awaited
+    NJS-CONF-001: PASS # no direct process.env access
+    NJS-DEP-001: PARTIAL  # caret versions used, not exact pin
+
+  dead_code: NONE
+  code_smells:
+    - location: "notification-pipeline.js:130"
+      type: "Hardcoded magic number"
+      description: "setTimeout hardcodes 30000 instead of using _batchWindow variable"
+      severity: MEDIUM
+
+# ===========================================================
+# FINDINGS MATRIX
+# ===========================================================
+findings:
+  critical: []
+
+  high:
+    - id: FIND-001
+      severity: HIGH
+      category: BUG
+      file: "notification-pipeline.js"
+      line: 130
+      title: "batch_window_ms config ignored - hardcoded 30000ms"
+      description: "init() reads config.batch_window_ms into local batchWindow variable (line 40) but process() hardcodes setTimeout(() => flushBatch(), 30000). Config parameter has zero effect on BATCHED delivery timing."
+      impact: "Cannot tune batch window per environment. Tests with short windows will not work."
+      fix: "Store batchWindow as module-level var in init(); use it in setTimeout call."
+
+    - id: FIND-002
+      severity: HIGH
+      category: CONTRACT_DRIFT
+      file: "notification-bus.js"
+      line: 24
+      title: "command:error maps to task.failed - PRD specifies error.recoverable"
+      description: "COLON_TO_DOT_MAP maps 'command:error' to 'task.failed' (IMMEDIATE priority). PRD event_taxonomy maps it to 'error.recoverable' (BATCHED priority). This causes command errors to trigger IMMEDIATE notifications instead of batched."
+      impact: "Higher notification noise than intended. Developer receives IMMEDIATE ping for recoverable command errors."
+      fix: "Change mapping: 'command:error': 'error.recoverable'"
+
+    - id: FIND-003
+      severity: HIGH
+      category: CONTRACT_DRIFT
+      file: "notification-bus.js"
+      line: 21
+      title: "agent:complete maps to agent.completed - PRD specifies task.completed"
+      description: "PRD event_taxonomy maps 'agent:complete' to 'task.completed'. Implementation maps it to 'agent.completed'. Both are BATCHED priority so no urgency impact, but template rendered differs (agent vs task template)."
+      impact: "Wrong template rendered for agent completion events."
+      fix: "Change mapping: 'agent:complete': 'task.completed'"
+
+    - id: FIND-004
+      severity: HIGH
+      category: BUG
+      file: "post-execution.js"
+      line: 106
+      title: "notifications.init() called on every hook invocation"
+      description: "post-execution.js calls notifications.init() inside the per-execution handler instead of at module load. Each execution creates a new _digestTimer (setInterval) without clearing the previous one, causing timer accumulation and memory leak over long sessions."
+      impact: "Memory leak: N _digestTimers running after N hook invocations. Multiple overlapping digest deliveries."
+      fix: "Move notifications.init() to module-level initialization. Only call once at startup."
+
+    - id: FIND-005
+      severity: HIGH
+      category: CONTRACT_DRIFT
+      file: "notification-pipeline.js"
+      line: 14-25
+      title: "git.pr_created missing from PRIORITY_MAP - defaults to BATCHED instead of IMMEDIATE"
+      description: "PRD specifies git.pr_created as IMMEDIATE priority. PRIORITY_MAP does not include this event type. Default fallback is BATCHED. PR creation notifications arrive with 30s delay instead of immediately."
+      impact: "PR creation notifications delayed 30 seconds."
+      fix: "Add 'git.pr_created': 'IMMEDIATE' to PRIORITY_MAP."
+
+  medium:
+    - id: FIND-006
+      severity: MEDIUM
+      category: SECURITY
+      file: "templates.js"
+      lines: [19-76]
+      title: "HTML injection via unsanitized payload fields"
+      description: "All 20 template functions directly interpolate payload fields (p.error, p.message, p.agent, p.plan etc.) into HTML strings without escaping. Payload fields containing </code><b>INJECT</b><code> sequences will inject arbitrary HTML into Telegram messages. Confirmed with task.failed template."
+      impact: "Malicious agent names or error messages can inject HTML into notifications. Low external attack surface (internal framework only) but risk of confusion/phishing in group chats."
+      fix: "Add escapeHtml() helper that replaces <, >, & with HTML entities. Apply to all interpolated payload fields."
+
+    - id: FIND-007
+      severity: MEDIUM
+      category: SECURITY
+      file: "notification-config.js + telegram-adapter.js"
+      title: "allowed_chat_ids loaded but never enforced"
+      description: "Config loads allowed_chat_ids array correctly. TelegramAdapter.send() does not check if chat_id is in allowed_chat_ids. If a bot token is compromised and used with a different chat_id, messages are still delivered."
+      impact: "Security control is ineffective - token compromise can redirect notifications to unauthorized chats."
+      fix: "Add validation in TelegramAdapter.send(): if config.allowed_chat_ids.length > 0 and chat_id not in list, log warn and return false."
+
+    - id: FIND-008
+      severity: MEDIUM
+      category: BUG
+      file: "notification-pipeline.js"
+      line: 37-48
+      title: "Double-init leaks _digestTimer - no cleanup guard in init()"
+      description: "init() does not check if _digestTimer already exists. Calling init() twice (as post-execution.js does on every hook invocation) creates a second setInterval without clearing the first. Over time, N invocations = N concurrent digest timers."
+      impact: "Memory leak + duplicate digest notifications delivered every 5 minutes per active timer."
+      fix: "Add to init(): if (_digestTimer) { clearInterval(_digestTimer); _digestTimer = null; }"
+
+    - id: FIND-009
+      severity: MEDIUM
+      category: CONTRACT_DRIFT
+      file: "notification-bus.js"
+      line: 33
+      title: "memory:write -> framework.started mapping semantically incorrect"
+      description: "COLON_TO_DOT_MAP maps 'memory:write' to 'framework.started'. A memory write event is not a framework start event. This causes spurious [SYSTEM] framework started notifications on every memory bank write."
+      impact: "Notification spam: every memory write emits a [SYSTEM] MAIS+ Framework iniciado message."
+      fix: "Remove or remap to a more appropriate event type, or exclude from map entirely."
+
+    - id: FIND-010
+      severity: MEDIUM
+      category: COVERAGE
+      file: "notifications test suite"
+      title: "17 of 20 templates have no rendering test"
+      description: "Only task.completed, task.failed, error.critical are indirectly exercised via index.test.js smoke calls. The other 17 template functions (agent.idle, build.started, git.commit_complete, etc.) have zero test coverage."
+      impact: "Template regressions will not be caught. A payload field name typo in any untested template is invisible."
+      fix: "Add a templates.test.js that calls renderTemplate() for all 20 event types with sample payloads and asserts output contains expected prefix tags."
+
+    - id: FIND-011
+      severity: MEDIUM
+      category: DEVSECOPS
+      file: "package.json"
+      title: "NJS-DEP-001 violation: caret ranges instead of exact pins"
+      description: "PRD rule NJS-DEP-001 requires exact version pinning. grammy: '^1.39.2', @grammyjs/auto-retry: '^2.0.2', pino: '^10.3.1' all use caret ranges allowing breaking changes on npm install."
+      impact: "Reproducibility risk. A future patch could introduce breaking changes or new vulnerabilities."
+      fix: "Remove caret: grammy: '1.39.2', @grammyjs/auto-retry: '2.0.2'. Run npm install --save-exact."
+
+  low:
+    - id: FIND-012
+      severity: LOW
+      category: OBSERVABILITY
+      file: "notification-pipeline.js"
+      title: "session_id and event_id not threaded through logs (NJS-LOG-001 incomplete)"
+      description: "PRD NJS-LOG-001 specifies pino context with { session_id, event_id, pipeline_stage }. Log entries only include delivery_status, latency_ms, event_type, priority. Correlation IDs missing."
+      impact: "Cannot correlate logs across layers or trace a single notification end-to-end."
+      fix: "Add session_id (UUID at init) and event_id (per-process() call) to pino context."
+
+    - id: FIND-013
+      severity: LOW
+      category: OBSERVABILITY
+      file: "telegram-adapter.js"
+      title: "No fallback to FileAdapter after 3 consecutive TelegramAdapter failures"
+      description: "PRD alerting rule specifies: '3 consecutive Telegram API failures -> disable TelegramAdapter + fallback FileAdapter'. No such counter or fallback logic exists."
+      impact: "Silent degradation without automatic recovery path."
+      fix: "Add _consecutiveFailures counter in TelegramAdapter. On 3 failures, emit system:warning and optionally swap adapter."
+
+    - id: FIND-014
+      severity: LOW
+      category: QUALITY
+      file: "telegram-adapter.js"
+      title: "FileAdapter has no log rotation - unbounded file growth"
+      description: "notifications-mock.log grows indefinitely via appendFileSync. No max size check, no rotation, no cleanup."
+      impact: "Disk space exhaustion in long-running CI environments."
+      fix: "Add size check before append: if file > 10MB, truncate or rotate."
+
+    - id: FIND-015
+      severity: LOW
+      category: QUALITY
+      file: "notification-bus.js"
+      title: "agent:status extra mapping not in PRD - duplicates agent:start behavior"
+      description: "COLON_TO_DOT_MAP includes 'agent:status' -> 'agent.dispatched' which is not in the PRD event taxonomy. Unclear if this covers a real dashboard event."
+      impact: "Potential duplicate dispatched notifications if both agent:start and agent:status fire."
+      fix: "Verify if dashboard-events.js emits 'agent:status'. If not, remove the mapping."
+
+# ===========================================================
+# GATE DECISION
+# ===========================================================
+decision:
+  status: AT_RISK
+  block_release: false
+  rationale: >
+    No CRITICAL findings. 5 HIGH findings identified: 2 contract drift bugs
+    (command:error routing, agent:complete template), 1 config bug (batch_window_ms ignored),
+    1 integration bug (init() per-invocation in hook), 1 missing priority (git.pr_created).
+    All are functional regressions below the CRITICAL threshold.
+    Security posture is LOW-MEDIUM risk (HTML injection is internal-only surface).
+    Test suite passes 100% (36/36) but coverage gaps exist for 17 templates and
+    BATCHED/DIGEST flush paths. Release to MVP is acceptable with HIGH findings
+    remediated before Production scope upgrade.
+  required_before_production:
+    - FIND-001  # batch_window_ms bug
+    - FIND-002  # command:error contract drift
+    - FIND-003  # agent:complete contract drift
+    - FIND-004  # init() per-invocation leak
+    - FIND-005  # git.pr_created priority
+    - FIND-006  # HTML injection
+    - FIND-007  # allowed_chat_ids enforcement
+    - FIND-008  # double-init timer leak
+    - FIND-010  # template test coverage
+
+slo_assessment:
+  availability: NOT_MEASURABLE  # no instrumentation export
+  latency_p95: LOGGED_ONLY
+  error_budget: NOT_DEFINED
+
+test_execution:
+  command: "node .claude/core/test/runner.js --suite=notifications --verbose"
+  cwd: "/home/eco-user/projects/M.A.I.S"
+  result: "36/36 PASS"
+  e2e_command: "node -e \"const n = require('./.claude/core/scripts/notifications/index.js'); n.init(); n.notify('task.completed', {agent:'test'}); n.shutdown(); console.log('E2E-NOOP: OK')\""
+  e2e_result: "E2E-NOOP: OK"
+
+dependency_audit:
+  command: "npm audit --audit-level=high"
+  result: "found 0 vulnerabilities"
+  grammy: "^1.39.2 (installed)"
+  auto_retry: "^2.0.2 (installed)"
+  pino: "^10.3.1 (installed)"

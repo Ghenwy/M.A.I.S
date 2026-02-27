@@ -116,9 +116,16 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Dashboard
+## Dashboard & Notifications
 
-**Skill**: `/mais_dashboard` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Dashboard**: `/mais_dashboard` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Notifications** (one-way): `.claude/core/scripts/notifications/` | Telegram via hooks: SubagentStart/Stop, TaskCompleted, SessionStart/End, idle_prompt
+**SDK Bridge** (bidirectional): `sdk-bridge.js` + `bot-daemon.js` | Telegram <-> Claude via `@anthropic-ai/claude-agent-sdk`
+
+## Telegram Control (`/mais-telegram`)
+
+**Skill**: `/mais-telegram` (toggle start/stop). Session Handoff (SH-001): daemon hereda sesion CLI -- misma conversacion en terminal y Telegram. Context Recovery: al apagar, CLI lee mensajes de Telegram desde `bot-audit.jsonl` automaticamente. Cero perdida de contexto.
+**Comandos**: /status /help /session /newsession /sync (re-heredar CLI) /stop /log
 
 ---
 
@@ -194,5 +201,4 @@ See [CHANGELOG.md](CHANGELOG.md) for v10.1.0 details.
 CleanCode metrics | BrandBook reference | Common Commands | File Locations | DevFamily trio | Output Style
 
 ---
-
 *MAIS+ Framework v10.1.0*

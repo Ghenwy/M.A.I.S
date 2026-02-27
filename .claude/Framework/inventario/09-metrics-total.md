@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Metricas Totales
 
-**Fecha**: 2026-02-19
-**Version**: v10.0.0
+**Fecha**: 2026-02-27
+**Version**: v10.1.0
 
 ---
 
@@ -11,29 +11,44 @@
 
 | Tipo | Cantidad | % Total |
 |------|----------|---------|
-| Markdown (.md) | 208 | 40% |
-| JavaScript (.js) | 72 | 12% |
-| YAML (.yaml) | 37 | 7% |
-| JSON (.json) | 106 | 20% |
-| SVG (.svg) | 69 | 13% |
-| TOON (.toon) | 17 | 3% |
-| JPEG (.jpeg) | 7 | 1% |
-| MP4 (.mp4) | 6 | 1% |
-| Otros | 20+ | 5% |
-| **Total** | **520+** | **100%** |
+| Markdown (.md) | 352 | 24.4% |
+| JavaScript (.js) | 202 | 14.0% |
+| JSON (.json) | 195 | 13.5% |
+| TOON (.toon) | 160 | 11.1% |
+| SVG (.svg) | 69 | 4.8% |
+| YAML (.yaml) | 68 | 4.7% |
+| JPEG (.jpeg) | 8 | 0.6% |
+| MP4 (.mp4) | 6 | 0.4% |
+| Otros | 382 | 26.5% |
+| **Total** | **1,442** | **100%** |
 
 ### Por Directorio
 
-| Directorio | Archivos | Notas |
-|------------|----------|-------|
-| .claude/agents/ | 21 | 20 agents + CLAUDE.md |
-| .claude/commands/ | 9 | 8 commands + CLAUDE.md |
-| .claude/skills/ | 62 | 30 skills + subdirs |
-| .claude/core/scripts/ | 61 | changelog, operativa, preflight... |
-| .claude/core/context/ | 11 | cascade system v2 |
+| Directorio | Archivos est. | Notas |
+|------------|---------------|-------|
+| .claude/agents/ | 22 | 20 agents + CLAUDE.md + README |
+| .claude/commands/ | 13 | 11 commands + CLAUDE.md + README |
+| .claude/skills/ | 120+ | 37 skills + subdirs con refs |
+| .claude/core/scripts/ | 138 | 34 categorias + 1 root |
+| .claude/core/context/ | 14 | cascade system v2 |
 | .claude/core/cleanCode/ | 26 | 26 perfiles lenguaje |
-| .claude/Memory/ | 9 | 3 JSON + 3 templates + docs |
-| .claude/Framework/ | 100+ | inventario, docs, temp... |
+| .claude/core/test/ | 45 | 22 suites + helpers |
+| .claude/Memory/ | 9 | 3 JSON + templates + docs |
+| .claude/Framework/ | 150+ | inventario, docs, temp, cache |
+| .claude/templates/ | 100+ | schemas, prompts, html, errors |
+
+---
+
+## Metricas de LOC
+
+### Por Tipo de Archivo
+
+| Tipo | LOC Total | Promedio/Archivo |
+|------|-----------|------------------|
+| JavaScript (.js) | 66,688 | ~330 |
+| Markdown (.md) | 66,310 | ~188 |
+| core/scripts/ JS | 46,482 | ~337 |
+| notifications/ JS | 2,970 | ~212 |
 
 ---
 
@@ -43,7 +58,8 @@
 
 | Categoria | Cantidad |
 |-----------|----------|
-| Platform agents | 10 |
+| Orchestrators | 3 |
+| Specialists | 7 |
 | Legion swarm | 10 |
 | **Total** | **20** |
 
@@ -51,15 +67,15 @@
 
 | Categoria | Cantidad |
 |-----------|----------|
-| Frontend | 5 |
+| Frontend | 4 |
 | Backend | 2 |
-| Languages | 4 |
-| Architecture | 2 |
-| Design | 1 |
+| Languages | 5 |
+| Architecture | 3 |
 | Ops | 3 |
 | Research/Planning | 5 |
-| Automation/Tooling | 9 |
-| **Total** | **32** |
+| Automation/Tooling | 12 |
+| Other | 3 |
+| **Total** | **37** |
 
 ### Commands
 
@@ -69,29 +85,55 @@
 | /mais_prd_gen | PRD |
 | /mais_plan_creator | Plan |
 | /mais_plan_creator_atdd | ATDD |
+| /mais_plan_mode | Plan Mode interactivo |
 | /mais_executor | Execute |
 | /mais_analyst_debug | Analyze |
 | /mais_fixer | Fix |
+| /mais_dev_team | Full pipeline |
+| /mais_council | Multi-agent council |
 | /tui | Dashboard |
-| **Total** | **8** |
+| **Total** | **11** |
 
 ### Scripts
 
 | Categoria | Cantidad |
 |-----------|----------|
-| changelog | 5 |
-| operativa | 6 |
-| context | 11 |
-| preflight | 6 |
-| executor | 3 |
-| setup | 2 |
+| a11y | 1 |
+| build | 2 |
+| changelog | 10 |
+| context | 2 |
+| executor | 2 |
+| github | 1 |
+| hardening | 6 |
+| learning | 3 |
+| legion | 1 |
+| memory | 1 |
+| metrics | 2 |
+| monitoring | 1 |
+| **notifications** | **14** |
+| operativa | 9 |
+| plan-mode | 4 |
 | planning | 2 |
+| preflight | 6 |
+| prompt-enhancer | 12 |
+| quality | 1 |
+| research | 1 |
+| scope | 1 |
+| script_analyst | 4 |
+| script_council | 1 |
+| script_dev_team | 7 |
+| script_executor | 4 |
+| script_fixer | 4 |
+| script_plan_creator | 4 |
+| script_plan_creator_atdd | 1 |
+| script_prd_gen | 3 |
+| setup | 2 |
+| shared | 17 |
+| snippets | 1 |
 | toon | 2 |
-| scope | 2 |
-| learning | 1 |
 | validation | 1 |
-| Otros | 21 |
-| **Total** | **72** |
+| root (remote-sync.js) | 1 |
+| **Total** | **138** |
 
 ### CleanCode Profiles
 
@@ -101,7 +143,7 @@
 | Frontend | 5 (React, Vue, Angular, Astro, HTML5) |
 | Backend | 6 (Node, Express, FastAPI, Flask, Django, Spring) |
 | Mobile | 2 (Dart, Flutter) |
-| Other | 7 (.NET, PHP, MCP, Testing, Styles, General, Index) |
+| Other | 7 (.NET, PHP, MCP, Testing, Styles, General) |
 | **Total** | **26** |
 
 ---
@@ -112,32 +154,48 @@
 
 | Metrica | Valor |
 |---------|-------|
-| Entradas | **164** |
-| Agentes unicos | 20+ |
+| Entradas | **36** |
+| Agentes unicos | 10+ |
 
 ### frameworkMemory.json
 
 | Metrica | Valor |
 |---------|-------|
-| Entradas | **31** |
-| Tipos | user, legacy, identity, init, knowledge |
+| Entradas | **4** |
+| Tipos | init, user, legacy, identity |
 
 ### maisMemory.json
 
 | Metrica | Valor |
 |---------|-------|
-| Patrones positivos | 15 |
-| Patrones negativos | 16 |
-| **Total** | **31** |
+| Patrones positivos | 1 |
+| Patrones negativos | 1 |
+| **Total** | **2** |
 
 ### Total Memory Entries
 
 | Archivo | Entradas |
 |---------|----------|
-| agentMemory.json | 164 |
-| frameworkMemory.json | 31 |
-| maisMemory.json | 31 |
-| **Total** | **226** |
+| agentMemory.json | 36 |
+| frameworkMemory.json | 4 |
+| maisMemory.json | 2 |
+| **Total** | **42** |
+
+**Nota**: Las memorias fueron compactadas/migradas a schema v2.0. Los conteos reflejan el estado actual post-migracion.
+
+---
+
+## Metricas de Telegram Notification System (NUEVO v10.1.0)
+
+| Metrica | Valor |
+|---------|-------|
+| Scripts totales | 14 |
+| LOC estimado | ~2,970 |
+| Hooks lifecycle | 6 (SessionStart, SubagentStart, TaskCompleted, idle_prompt, SubagentStop, SessionEnd) |
+| Dependencias nuevas | 5 (grammy, claude-agent-sdk, pino, auto-retry, ratelimiter) |
+| Canales | 3 (Telegram one-way, SDK Bridge bidirectional, HTTP Gateway) |
+| Puerto HTTP | 3334 |
+| Puerto Dashboard | 3333 |
 
 ---
 
@@ -145,13 +203,17 @@
 
 | Codigo | Fuentes | Confianza | Estado |
 |--------|---------|-----------|--------|
-| RESEARCH-04 | 45 | 85% | Completado |
-| RESEARCH-07 | 39 | 85% | Completado |
-| RESEARCH-08 | 25 | 82% | Completado |
-| RESEARCH-09 | 25 | 88% | Completado |
-| **Total activos** | **4** | **~85%** | **100%** |
+| RESEARCH-01 | - | - | IMPLEMENTADO |
+| RESEARCH-02 | 20 | 85% | IMPLEMENTADO |
+| RESEARCH-03 | - | - | IMPLEMENTADO |
+| RESEARCH-04 | 45 | 85% | WIP (C1-C3 done) |
+| RESEARCH-05 | - | - | IMPLEMENTADO |
+| RESEARCH-06 | - | - | IMPLEMENTADO |
+| RESEARCH-07 | 39 | 85% | WIP |
+| RESEARCH-08 | 25 | 82% | WIP |
+| RESEARCH-09 | 25 | 88% | WIP |
 
-**Nota**: RESEARCH-02, RESEARCH-03, RESEARCH-05, RESEARCH-06 fueron completados y archivados. |
+**Progreso**: 5/9 IMPLEMENTADOS, 4 WIP
 
 ---
 
@@ -161,7 +223,7 @@
 
 | Aspecto | Score | Detalle |
 |---------|-------|---------|
-| Cobertura | 10/10 | 228 archivos MD, todos componentes documentados |
+| Cobertura | 10/10 | 352 archivos MD, todos componentes documentados |
 | Estructura | 10/10 | Cascade v2 jerarquico, CLAUDE.md por modulo |
 | Consistencia | 9/10 | Formato IA-first consistente |
 
@@ -169,17 +231,19 @@
 
 | Aspecto | Score | Detalle |
 |---------|-------|---------|
-| Simplicidad | 10/10 | Zero dependencies, scripts focos |
-| Portabilidad | 10/10 | Windows compatible |
-| Testing | 6/10 | Test suite basica |
+| Simplicidad | 9/10 | 7 dependencias (5 para Telegram), scripts focalizados |
+| Portabilidad | 9/10 | Multiplataforma, paths portatiles |
+| Testing | 7/10 | 22 test suites, mejorable cobertura individual |
+| Shared utilities | 10/10 | 17 modulos, ~1,376 LOC deduplicacion eliminada |
 
 ### Arquitectura
 
 | Aspecto | Score | Detalle |
 |---------|-------|---------|
-| Modularidad | 10/10 | Separacion clara agentes/skills/commands |
-| Extensibilidad | 10/10 | Templates, perfiles configurables |
-| Mantenibilidad | 10/10 | Documentacion exhaustiva |
+| Modularidad | 10/10 | Separacion clara agentes/skills/commands/scripts |
+| Extensibilidad | 10/10 | Templates, perfiles configurables, pipeline hooks |
+| Mantenibilidad | 10/10 | Documentacion exhaustiva, inventario completo |
+| Telegram system | 9/10 | Arquitectura pipeline, security layer, IPC |
 
 ---
 
@@ -187,47 +251,53 @@
 
 | KPI | Valor | Estado |
 |-----|-------|--------|
-| **Total archivos** | 520+ | OK |
-| **Archivos MD** | 208 | EXCELENTE |
-| **Archivos JSON** | 106 | OK |
-| **Scripts JS** | 72 | OPTIMO |
-| **Dependencias** | 2 | MINIMO |
+| **Total archivos** | 1,442 | OK |
+| **Archivos MD** | 352 | EXCELENTE |
+| **Archivos JS** | 202 | OK |
+| **Archivos JSON** | 195 | OK |
+| **Scripts core/** | 138 | OPTIMO |
+| **Dependencias** | 7 | MINIMO (5 para Telegram) |
 | **Agents** | 20 | COMPLETO |
-| **Skills** | 32 | COMPLETO |
-| **Commands** | 8 | COMPLETO |
+| **Skills** | 37 | COMPLETO |
+| **Commands** | 11 | COMPLETO |
 | **CleanCode profiles** | 26 | COMPLETO |
-| **Memory entries** | 226 | OPERATIVO |
-| **Research activos** | 4 | COMPLETADO |
-| **Quality score** | 9.2/10 | EXCELENTE |
+| **Memory entries** | 42 | OPERATIVO |
+| **Research completados** | 5/9 | EN PROGRESO |
+| **Test suites** | 22 | OPERATIVO |
+| **Notification scripts** | 14 | NUEVO v10.1.0 |
+| **Quality score** | 9.3/10 | EXCELENTE |
 
 ---
 
 ## Comparativa con Benchmarks
 
-| Metrica | MAIS+ | Tipico | Evaluacion |
-|---------|-------|--------|------------|
-| Dependencias | 2 | 50+ | Mucho mejor |
-| Documentacion | 208 archivos | 50 archivos | Mucho mejor |
-| Scripts zero-dep | 100% | 10% | Mucho mejor |
-| Profile coverage | 26 lenguajes | 1-3 | Mucho mejor |
-| Agent protocol | F0-F8 | Ad-hoc | Mucho mejor |
-| JSON validation | Auto | Manual | Mucho mejor |
+| Metrica | MAIS+ v10.1.0 | MAIS+ v10.0.0 | Tipico | Evaluacion |
+|---------|---------------|---------------|--------|------------|
+| Total archivos | 1,442 | 520+ | 200 | Mucho mejor |
+| Dependencias | 7 | 2 | 50+ | Mucho mejor |
+| Documentacion | 352 archivos | 208 archivos | 50 archivos | Mucho mejor |
+| Scripts | 138 | 72 | 20 | Mucho mejor |
+| Profile coverage | 26 lenguajes | 26 | 1-3 | Mucho mejor |
+| Agent protocol | F0-F8 | F0-F8 | Ad-hoc | Mucho mejor |
+| Notification channels | 3 | 0 | 1 | Mejor |
 
 ---
 
 ## Proyeccion
 
-| Aspecto | Actual | Proyeccion v10 |
-|---------|--------|----------------|
-| Skills | 32 | 35+ |
-| Research tasks | 7/9 | 9/9 |
-| Quality score | 9.2/10 | 9.5/10 |
-| Testing coverage | 6/10 | 8/10 |
-| Memory entries | 226 | 300+ |
+| Aspecto | v10.0.0 | v10.1.0 (actual) | Proyeccion v11 |
+|---------|---------|-------------------|----------------|
+| Skills | 32 | 37 | 40+ |
+| Commands | 8 | 11 | 12+ |
+| Scripts | 72 | 138 | 150+ |
+| Research completados | 4/9 | 5/9 | 7/9 |
+| Quality score | 9.2/10 | 9.3/10 | 9.5/10 |
+| Memory entries | 226 | 42 (post-compact) | 100+ |
+| Dependencias | 2 | 7 | 7-10 |
 
 ---
 
 *Generado por: mais_master_orchestrator*
 *Metodo: Analisis directo con evidencia*
 *Ubicacion: .claude/Framework/inventario/*
-*Actualizado: 2026-02-19*
+*Actualizado: 2026-02-27*

@@ -1,4 +1,4 @@
-# FRAMEWORK - MAIS+ Framework v10.0.0
+# FRAMEWORK - MAIS+ Framework v10.1.0
 
 Runtime outputs and generated artifacts. NOT for source files.
 
@@ -205,4 +205,4 @@ rm -rf .claude/Framework/agents/*
 
 ---
 
-*MAIS+ Framework v10.0.0 | Framework Runtime*
+*MAIS+ Framework v10.1.0 | Framework Runtime*

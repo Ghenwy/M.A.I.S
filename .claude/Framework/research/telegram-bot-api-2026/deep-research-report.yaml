@@ -1,0 +1,575 @@
+---
+# Deep Research Report - Telegram Bot API for Node.js (2026)
+# Generated: 2026-02-26
+# Agent: mais_deep_researcher
+# Confidence: 87%
+# Sources: 20
+
+metadata:
+  topic: "Telegram Bot API estado actual para Node.js en 2026"
+  research_slug: "telegram-bot-api-2026"
+  depth: "comprehensive"
+  scope: "broad"
+  date: "2026-02-26"
+  agent: "mais_deep_researcher"
+  confidence_score: 87
+  sources_count: 20
+  minimum_required: 15
+  status: "OK"
+
+sections:
+
+  # -----------------------------------------------
+  # 1. TELEGRAM BOT API - VERSION Y CAPACIDADES
+  # -----------------------------------------------
+  telegram_bot_api:
+    latest_version: "8.3"
+    confidence: "HIGH (>80%)"
+    key_versions:
+      - version: "8.3"
+        description: "Soporte custom covers y start timestamps para videos"
+        notable: "Bots pueden especificar cover y start_timestamp al enviar, editar y reenviar videos"
+      - version: "8.0"
+        description: "10 nuevas funciones para Mini Apps"
+        notable: "Pantalla completa, shortcuts en home screen, planes de suscripcion"
+      - version: "7.x"
+        description: "Business 2.0, Paid Gifts, Checklists nativos"
+        notable: "Bots pueden personalizar branding de Business Accounts"
+
+    notification_features:
+      text_messages:
+        - "sendMessage con formato HTML o MarkdownV2"
+        - "Entidades de mensaje anidadas (nested Message entities)"
+        - "Soporte bold, italic, code, pre, links, mentions"
+      rich_messages:
+        - "Fotos, videos, documentos, audio, voz, stickers"
+        - "Media groups (albums)"
+        - "Custom covers para videos (v8.3)"
+        - "VideoQuality: informacion sobre calidades disponibles"
+      inline_keyboards:
+        - "InlineKeyboardButton con callback_data, url, switch_inline_query"
+        - "icon_custom_emoji_id en botones (emoji personalizado)"
+        - "Campo 'style' para cambiar color de botones"
+        - "answerCallbackQuery para notificaciones top-of-chat o alertas"
+      message_formatting:
+        html_mode:
+          - "<b>bold</b>"
+          - "<i>italic</i>"
+          - "<code>inline code</code>"
+          - "<pre>code block</pre>"
+          - "<a href='url'>link</a>"
+          - "<tg-spoiler>spoiler</tg-spoiler>"
+        markdownv2_mode:
+          - "**bold** -> *bold*"
+          - "_italic_"
+          - "`code`"
+          - "```pre block```"
+          - "Requiere escape de caracteres especiales"
+      polls:
+        - "Hasta 12 opciones en polls (aumentado recientemente)"
+      business_features:
+        - "Checklists nativos: crear, editar, detectar progreso via service messages"
+        - "Verificar balance de Telegram Stars"
+        - "Gestionar Paid Gifts"
+        - "Regalar Telegram Premium (desde abril 2025)"
+
+  # -----------------------------------------------
+  # 2. LIBRERIAS NODE.JS - COMPARACION
+  # -----------------------------------------------
+  nodejs_libraries:
+
+    node_telegram_bot_api:
+      npm_name: "node-telegram-bot-api"
+      aliases: ["NTBA", "yagop/node-telegram-bot-api"]
+      maintenance_status: "BAJO - comunidad, no recomendado para proyectos nuevos"
+      confidence: "HIGH (>80%)"
+      typescript_support: "Solo via DefinitelyTyped (community types), NO nativo"
+      architecture: "Event emitter simple, NO middleware system"
+      strengths:
+        - "Simple para bots pequenos (<50 lineas)"
+        - "API conocida y documentada"
+      weaknesses:
+        - "Sin TypeScript nativo - tipos complejos y poco precisos"
+        - "Sin middleware system - codigo spaghetti en proyectos >50 lineas"
+        - "No escala bien - sin path claro de crecimiento"
+        - "No hay mejoras activas significativas"
+      verdict: "NO RECOMENDADO para nuevos proyectos en 2026"
+
+    telegraf:
+      npm_name: "telegraf"
+      current_version: "4.16.3"
+      weekly_downloads: "~137,775"
+      github_stars: "~15k+"
+      maintenance_status: "ACTIVO - mantenido pero con deuda TypeScript"
+      confidence: "HIGH (>80%)"
+      typescript_support: "TypeScript nativo desde v4, pero tipos muy complejos"
+      architecture: "Middleware system maduro (similar a Koa/Express)"
+      features:
+        - "Middleware-based: bot.use(), bot.command(), bot.on()"
+        - "Scenes y sessions integradas"
+        - "Webhook y polling soportados"
+        - "typegram package para tipos de Telegram API"
+        - "Context-based approach"
+      strengths:
+        - "Ecosistema maduro y estable"
+        - "Arquitectura middleware bien conocida"
+        - "Gran comunidad y recursos"
+        - "~137k descargas semanales"
+      weaknesses:
+        - "Tipos TypeScript dificiles de usar (migracion v4 genero tipos complejos)"
+        - "Documentacion fragmentada"
+        - "Tipos tan complejos que son 'dificiles de entender'"
+      verdict: "RECOMENDADO - maduro, gran comunidad, middleware solido"
+
+    grammy:
+      npm_name: "grammy"
+      current_version: "1.39.2"
+      weekly_downloads: "~136,866"
+      github_stars: "~3,238"
+      maintenance_status: "MUY ACTIVO - desarrollo continuo 2025-2026"
+      confidence: "HIGH (>80%)"
+      typescript_support: "TypeScript first - mejor experiencia TS del ecosistema"
+      architecture: "Middleware moderno + plugin system extenso"
+      features:
+        - "Types que 'simplemente funcionan' con TypeScript"
+        - "Plugin ecosystem: runner, session, hydrate, conversations, etc."
+        - "Soporte Node.js, Deno y Browser"
+        - "grammY runner para concurrencia avanzada"
+        - "Conversations plugin para flujos de dialogo"
+        - "Documentacion excelente y completa"
+        - "Deployment types guide: webhook vs long polling"
+      strengths:
+        - "MEJOR experiencia TypeScript del ecosistema"
+        - "Documentacion superior a Telegraf"
+        - "Plugin ecosystem muy extenso"
+        - "Ligero y optimizado para alto trafico"
+        - "Soporte activo y comunidad creciente"
+        - "Smart assumptions reducen codigo boilerplate"
+      weaknesses:
+        - "Menos descargas que Telegraf (~136k vs 137k, practicamente igual)"
+        - "Bun NO soportado oficialmente (a diferencia de GramIO)"
+      verdict: "RECOMENDADO #1 para nuevos proyectos en 2026 - TypeScript first"
+
+    gramio:
+      npm_name: "gramio"
+      github: "gramiojs/gramio"
+      maintenance_status: "ACTIVO - en desarrollo activo 2025-2026"
+      confidence: "MED (50-80%)"
+      typescript_support: "TypeScript first - code-generated types"
+      architecture: "Multi-runtime, extensible, type-safe"
+      runtimes_supported:
+        - "Node.js"
+        - "Bun"
+        - "Deno"
+      recent_updates_2026:
+        - "@gramio/test v0.3.0: 9 nuevos metodos para editar mensajes, reenviar, pinear, etc."
+        - "@gramio/callback-data v0.1.0: safeUnpack() para prevenir crashes en botones obsoletos"
+      features:
+        - "Multi-runtime (Node.js, Bun, Deno)"
+        - "Tipos auto-generados desde Telegram Bot API schema"
+        - "API consistente entre todos los runtimes"
+        - "Plugin system"
+      verdict: "ALTERNATIVA EMERGENTE - ideal si se necesita Bun/Deno support"
+
+    comparison_matrix:
+      typescript:
+        grammy: "Tier 1 - mejor del ecosistema"
+        telegraf: "Tier 2 - funcional pero complejo"
+        gramio: "Tier 1 - code-generated"
+        ntba: "Tier 3 - community types"
+      middleware:
+        grammy: "SI - moderno"
+        telegraf: "SI - maduro"
+        gramio: "SI"
+        ntba: "NO - solo event emitter"
+      webhook:
+        grammy: "SI"
+        telegraf: "SI"
+        gramio: "SI"
+        ntba: "SI (limitado)"
+      long_polling:
+        grammy: "SI"
+        telegraf: "SI"
+        gramio: "SI"
+        ntba: "SI"
+      plugin_ecosystem:
+        grammy: "MUY EXTENSO"
+        telegraf: "Bueno"
+        gramio: "Creciente"
+        ntba: "Minimo"
+      community_2026:
+        grammy: "MUY ACTIVA"
+        telegraf: "ACTIVA"
+        gramio: "ACTIVA EMERGENTE"
+        ntba: "MANTENIMIENTO BAJO"
+      recommendation_2026: "grammy > telegraf > gramio >> ntba"
+
+  # -----------------------------------------------
+  # 3. PATRONES DE ARQUITECTURA PARA BOTS
+  # -----------------------------------------------
+  architecture_patterns:
+
+    webhook_vs_long_polling:
+      confidence: "HIGH (>80%)"
+
+      long_polling:
+        description: "Bot pregunta a Telegram periodicamente si hay mensajes"
+        mechanism: "getUpdates con timeout largo"
+        pros:
+          - "Sin necesidad de servidor publico"
+          - "Ideal para desarrollo local"
+          - "Sin configuracion SSL"
+          - "Facil setup inicial"
+          - "Perfecto para bots de notificacion unidireccional"
+        cons:
+          - "Consume mas recursos (conexion permanente)"
+          - "Latencia ligera con alta carga"
+          - "NO compatible con PM2 clustering (duplicacion de mensajes)"
+          - "No recomendado para produccion de alta escala"
+        best_for:
+          - "Bots CLI/framework como MAIS+ (notificaciones internas)"
+          - "Desarrollo local"
+          - "Servidores sin dominio publico"
+          - "Bots de baja frecuencia de mensajes"
+
+      webhooks:
+        description: "Telegram envia actualizaciones directamente al servidor"
+        mechanism: "HTTP POST a URL configurada"
+        pros:
+          - "Real-time - sin latencia"
+          - "Eficiente en recursos"
+          - "Escalable y production-ready"
+          - "Compatible con PM2 clustering"
+          - "Compatible con serverless (AWS Lambda, Vercel, etc.)"
+        cons:
+          - "Requiere servidor publico con HTTPS"
+          - "Requiere SSL/TLS valido"
+          - "Mas complejo de configurar"
+          - "Necesita ngrok o similar para desarrollo local"
+        best_for:
+          - "Produccion con alta escala"
+          - "Plataformas serverless"
+          - "Bots de alta frecuencia"
+
+      recommendation_for_mais_plus:
+        mode: "LONG POLLING"
+        rationale: >
+          Para un bot de notificaciones de un framework CLI como MAIS+,
+          Long Polling es la eleccion correcta: no requiere servidor publico,
+          funciona en cualquier entorno de desarrollo, y el caso de uso
+          (notificaciones outbound desde el framework) no requiere escala masiva.
+
+    event_driven_patterns:
+      confidence: "HIGH (>80%)"
+      patterns:
+        event_emitter_integration:
+          description: "Bot Node.js como EventEmitter"
+          pattern: |
+            // Patron recomendado para MAIS+
+            class MaisNotificationBot extends EventEmitter {
+              constructor(token, chatId) {
+                super();
+                this.bot = new Bot(token); // grammy
+                this.chatId = chatId;
+              }
+              async notify(event, payload) {
+                this.emit('notification:sent', { event, payload });
+                await this.bot.api.sendMessage(this.chatId, formatMessage(event, payload));
+              }
+            }
+        middleware_chain:
+          description: "Cadena de middleware para procesar mensajes"
+          pattern: |
+            bot.use(logger());
+            bot.use(rateLimiter());
+            bot.use(errorHandler());
+            bot.command('status', statusHandler);
+            bot.on('message', genericHandler);
+        plugin_architecture:
+          description: "Sistema de plugins para extensibilidad"
+          pattern: |
+            // Patron de extension para bidireccional futuro
+            class BotPlugin {
+              install(bot) { /* registrar handlers */ }
+            }
+            const commandPlugin = new CommandPlugin();
+            bot.install(commandPlugin);
+
+    message_queue_patterns:
+      confidence: "HIGH (>80%)"
+      recommended_library: "BullMQ (Redis-backed)"
+      telegram_rate_limits:
+        global: "30 mensajes por segundo por bot token"
+        per_chat: "1 mensaje por segundo por chat (recomendado)"
+        bulk_broadcast: "Hasta 30 msgs/s con throttling"
+        error_code_429: "Too Many Requests - incluye retry_after"
+        adaptive_retry_field: "API 8.0 incluye adaptive_retry field"
+
+      bullmq_pattern:
+        description: "Cola de mensajes con BullMQ para confiabilidad"
+        advantages:
+          - "Mensajes persisten aunque el bot este offline"
+          - "Retry automatico en fallos"
+          - "Rate limiting integrado"
+          - "Prioridades de mensajes"
+          - "Jobs programados (delayed jobs)"
+        pattern: |
+          const queue = new Queue('telegram-notifications', { connection: redis });
+          const worker = new Worker('telegram-notifications', async (job) => {
+            await bot.api.sendMessage(job.data.chatId, job.data.message);
+          }, {
+            limiter: { max: 20, duration: 1000 }, // 20 msgs/segundo
+            connection: redis
+          });
+          // Encolar notificacion
+          await queue.add('notify', { chatId, message }, { attempts: 3 });
+
+      token_bucket_pattern:
+        description: "Rate limiter local sin dependencia externa"
+        pattern: |
+          // Token bucket simple para rate limiting
+          class TelegramRateLimiter {
+            constructor() {
+              this.tokens = 30;
+              this.maxTokens = 30;
+              setInterval(() => { this.tokens = this.maxTokens; }, 1000);
+            }
+            async throttle(fn) {
+              if (this.tokens <= 0) await sleep(1000);
+              this.tokens--;
+              return fn();
+            }
+          }
+
+    extensibility_for_bidirectional:
+      confidence: "HIGH (>80%)"
+      approach: "Plugin/Handler registration pattern"
+      description: >
+        Para hacer el bot extensible hacia comunicacion bidireccional futura,
+        se debe separar claramente la capa de notificaciones outbound del
+        handler de comandos inbound. El patron de middleware de grammy/telegraf
+        lo facilita naturalmente.
+      pattern: |
+        // Fase 1: Solo notificaciones (outbound)
+        class MaisBot {
+          constructor(config) {
+            this.bot = new Bot(config.token);
+            this.notifier = new NotificationService(this.bot, config.chatId);
+          }
+          async start() {
+            this.bot.start(); // long polling
+          }
+        }
+
+        // Fase 2: Extension bidireccional (agregar sin romper)
+        class MaisBot {
+          registerCommand(command, handler) {
+            this.bot.command(command, handler); // grammy/telegraf API
+          }
+        }
+        // Uso:
+        bot.registerCommand('status', ctx => ctx.reply(getFrameworkStatus()));
+        bot.registerCommand('run', ctx => executeTask(ctx.message.text));
+
+  # -----------------------------------------------
+  # 4. SEGURIDAD
+  # -----------------------------------------------
+  security:
+    confidence: "HIGH (>80%)"
+
+    token_management:
+      critical_rules:
+        - "NUNCA hardcodear el token en codigo fuente"
+        - "Usar variables de entorno (.env) o secret managers"
+        - "Secret managers recomendados: HashiCorp Vault, AWS Secrets Manager, Azure Key Vault"
+        - "Rotar token periodicamente o inmediatamente si se sospecha compromiso"
+        - "En MAIS+: usar settings.local.json (gitignored) siguiendo patron existente"
+      example: |
+        # .env (gitignored)
+        TELEGRAM_BOT_TOKEN=1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        TELEGRAM_CHAT_ID=-100xxxxxxxxxx
+
+        # settings.local.json (ya existe en MAIS+)
+        {
+          "secrets": {
+            "telegram_bot_token": { "value": "...", "description": "MAIS+ notification bot" },
+            "telegram_chat_id": { "value": "...", "description": "Developer chat ID" }
+          }
+        }
+
+    chat_id_validation:
+      description: "Validar que el Chat ID es legitimo antes de procesar comandos"
+      pattern: |
+        // Whitelist de chat IDs autorizados
+        const ALLOWED_CHAT_IDS = new Set([
+          process.env.TELEGRAM_CHAT_ID,
+          process.env.TELEGRAM_ADMIN_CHAT_ID
+        ]);
+
+        bot.use(async (ctx, next) => {
+          const chatId = ctx.chat?.id?.toString();
+          if (!ALLOWED_CHAT_IDS.has(chatId)) {
+            console.warn(`Unauthorized access from chat ${chatId}`);
+            return; // Ignorar silenciosamente o ctx.reply('Unauthorized')
+          }
+          await next();
+        });
+
+    webhook_security:
+      secret_token:
+        description: "Parametro secret_token en setWebhook para verificar autenticidad"
+        format: "String 1-256 chars, alfanumerico y guiones"
+        mechanism: "Telegram inyecta X-Telegram-Bot-Api-Secret-Token en cada request"
+        verification_pattern: |
+          app.post('/webhook', (req, res) => {
+            const secretToken = req.headers['x-telegram-bot-api-secret-token'];
+            // Usar comparacion constant-time para evitar timing attacks
+            if (!timingSafeEqual(secretToken, process.env.WEBHOOK_SECRET)) {
+              return res.status(403).send('Forbidden');
+            }
+            // Procesar update...
+          });
+      ssl_requirement: "HTTPS obligatorio con SSL/TLS valido (Let's Encrypt es suficiente)"
+
+    rate_limiting_security:
+      description: "Rate limiting para prevenir abuso"
+      telegram_limits:
+        global: "30 msgs/s por bot token"
+        per_chat_recommendation: "1 msg/s por chat"
+      implementation: |
+        // grammy auto-retry plugin
+        import { autoRetry } from '@grammyjs/auto-retry';
+        bot.api.config.use(autoRetry());
+
+        // O manual con retry_after
+        try {
+          await bot.api.sendMessage(chatId, text);
+        } catch (err) {
+          if (err.error_code === 429) {
+            await sleep(err.parameters.retry_after * 1000);
+            await bot.api.sendMessage(chatId, text); // retry
+          }
+        }
+
+    input_validation:
+      - "Validar todos los inputs del usuario"
+      - "Whitelist validation cuando sea posible"
+      - "Sanitizar inputs para strip de caracteres maliciosos"
+      - "Logging centralizado de interacciones y eventos de seguridad"
+      - "Alertas para patrones anomalos (auth fallida repetida, rate excesivo)"
+
+  # -----------------------------------------------
+  # 5. PATRONES REALES - CI/CD Y MONITORING
+  # -----------------------------------------------
+  real_world_patterns:
+    confidence: "HIGH (>80%)"
+
+    cicd_integration:
+      github_actions:
+        description: "Notificaciones de GitHub Actions via Telegram"
+        available_actions:
+          - name: "Telegram Notify"
+            url: "https://github.com/marketplace/actions/telegram-notify"
+            pattern: "Envia mensajes de status al chat"
+          - name: "Notify Telegram"
+            url: "https://github.com/marketplace/actions/notify-telegram"
+            pattern: "Notificaciones con custom messages para success/failure/cancelled"
+          - name: "Telegram CI Notify"
+            url: "https://github.com/marketplace/actions/telegram-ci-notify"
+            pattern: "Tracking de stages del pipeline"
+        common_pattern: |
+          # .github/workflows/notify.yml
+          - name: Notify Telegram
+            uses: telegram-notify-action@v1
+            with:
+              token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+              to: ${{ secrets.TELEGRAM_CHAT_ID }}
+              message: |
+                Build ${{ job.status }}
+                Repo: ${{ github.repository }}
+                Branch: ${{ github.ref_name }}
+                Commit: ${{ github.sha }}
+            if: always()
+        secrets_setup: "BOT_TOKEN y CHAT_ID en repository Secrets"
+
+    monitoring_patterns:
+      description: "Bots de monitoring que notifican via Telegram"
+      common_use_cases:
+        - "Alertas de uptime/downtime de servicios"
+        - "Notificaciones de errores en produccion"
+        - "Reports periodicos de metricas"
+        - "Alertas de deploys exitosos o fallidos"
+      message_structure: |
+        // Patron de mensaje estructurado para notificaciones
+        function formatNotification(type, data) {
+          const icons = { success: '[OK]', error: '[ERROR]', warning: '[WARN]', info: '[INFO]' };
+          const icon = icons[type] || '[INFO]';
+          return [
+            `${icon} <b>${data.title}</b>`,
+            ``,
+            data.body,
+            ``,
+            `<i>${new Date().toISOString()}</i>`
+          ].join('\n');
+        }
+
+        // Para MAIS+:
+        function formatMaisNotification(event) {
+          switch(event.type) {
+            case 'task:completed':
+              return `[OK] <b>Tarea completada</b>\n\n${event.task}\nTiempo: ${event.duration}`;
+            case 'task:waiting':
+              return `[WAIT] <b>Esperando input</b>\n\n${event.message}`;
+            case 'task:error':
+              return `[ERROR] <b>Error en tarea</b>\n\n<code>${event.error}</code>`;
+            case 'plan:started':
+              return `[RUN] <b>Plan iniciado</b>\n\n${event.plan}`;
+          }
+        }
+
+    developer_notification_bot_patterns:
+      description: "Patrones especificos para bots de notificacion de developer tools"
+      key_patterns:
+        outbound_only_start:
+          description: "Empezar solo outbound (notificaciones), extender a bidireccional despues"
+          advantage: "Simple, sin complejidad de gestion de estado"
+        message_types_for_mais:
+          - type: "task:completed"
+            format: "[OK] Tarea completada: {task_name} ({duration})"
+          - type: "task:waiting_input"
+            format: "[WAIT] Se requiere input: {question}\n/reply {answer} para responder"
+          - type: "task:error"
+            format: "[ERROR] Error en {task_name}:\n{error_details}\nStack: {abbreviated_stack}"
+          - type: "plan:phase_complete"
+            format: "[PHASE] Fase {n}/{total}: {phase_name} completada"
+          - type: "agent:spawned"
+            format: "[AGENT] Agente {agent_name} iniciado para {task}"
+          - type: "build:success"
+            format: "[BUILD] Build exitoso - {project} v{version}"
+
+  # -----------------------------------------------
+  # GAPS IDENTIFICADOS
+  # -----------------------------------------------
+  gaps:
+    - gap: "Telegram Bot API v8.x changelog completo no accesible directamente en busqueda"
+      severity: "LOW"
+      how_to_fill: "Visitar https://core.telegram.org/bots/api-changelog directamente"
+    - gap: "Weekly downloads exactos de grammy en npm (136k vs 137k telegraf - muy similar)"
+      severity: "LOW"
+      how_to_fill: "Verificar en https://npmtrends.com para datos en tiempo real"
+    - gap: "GramIO (gramiojs) no tiene benchmarks publicos vs grammy/telegraf"
+      severity: "MEDIUM"
+      how_to_fill: "Testing directo o buscar en issues del repo"
+    - gap: "Soporte oficial de Telegram para bots en redes internas/privadas"
+      severity: "LOW"
+      how_to_fill: "Documentacion de Telegram Bot API Local Server"
+
+  decision:
+    recommendation: "grammy + long polling para MAIS+ Framework notification bot"
+    confidence: "HIGH (87%)"
+    rationale:
+      - "grammy: mejor TypeScript support del ecosistema (critico para MAIS+)"
+      - "long polling: no requiere servidor publico, perfecto para framework CLI"
+      - "BullMQ opcional: agregar si se necesita confiabilidad cuando bot offline"
+      - "settings.local.json: ya existe en MAIS+ para almacenar BOT_TOKEN de forma segura"
+      - "Extension bidireccional: grammy middleware permite agregar command handlers sin reescribir"

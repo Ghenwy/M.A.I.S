@@ -1,0 +1,166 @@
+---
+# Bibliography - IPC State Sync Node.js Research
+# Generated: 2026-02-26
+# Total sources: 22
+
+sources:
+
+  tier_1_authoritative:
+
+    - id: "S-001"
+      title: "Node.js net Module - Official Documentation v25.7.0"
+      url: "https://nodejs.org/api/net.html"
+      date: "2026"
+      credibility: 10
+      notes: "Documentacion oficial Node.js - IPC via Unix domain socket, net.createServer/createConnection"
+
+    - id: "S-002"
+      title: "Node.js process - Official Documentation v25.7.0"
+      url: "https://nodejs.org/api/process.html"
+      date: "2026"
+      credibility: 10
+      notes: "process.kill(pid, 0) para test de existencia, process.pid, señales SIGTERM/SIGINT"
+
+    - id: "S-003"
+      title: "Node.js SQLite - Official Documentation v25.7.0"
+      url: "https://nodejs.org/api/sqlite.html"
+      date: "2026"
+      credibility: 10
+      notes: "node:sqlite builtin - experimental status en 2026"
+
+    - id: "S-004"
+      title: "better-sqlite3 performance.md - WiseLibs GitHub"
+      url: "https://github.com/WiseLibs/better-sqlite3/blob/master/docs/performance.md"
+      date: "2024-2025"
+      credibility: 9
+      notes: "WAL mode concurrencia, checkpoint, benchmarks"
+
+    - id: "S-005"
+      title: "Codebase - state-sync.js MAIS+"
+      url: "local:/.claude/core/scripts/shared/state-sync.js"
+      date: "2026-02-26"
+      credibility: 10
+      notes: "API existente: registerState, updateState, getState, getStaleStates, StateSyncManager"
+
+    - id: "S-006"
+      title: "Codebase - file-utils.js MAIS+"
+      url: "local:/.claude/core/scripts/shared/file-utils.js"
+      date: "2026-02-26"
+      credibility: 10
+      notes: "writeJson atomic (temp + renameSync), readJson con default fallback"
+
+    - id: "S-007"
+      title: "Codebase - notification-config.js MAIS+"
+      url: "local:/.claude/core/scripts/notifications/notification-config.js"
+      date: "2026-02-26"
+      credibility: 10
+      notes: "loadConfig() ya lee bot_token, chat_id, allowed_chat_ids de settings.local.json"
+
+    - id: "S-008"
+      title: "ZeroMQ Official - Node.js language guide"
+      url: "https://zeromq.org/languages/nodejs/"
+      date: "2024-2025"
+      credibility: 9
+      notes: "zeromq.js: async/await, TypeScript, IPC transport local"
+
+  tier_2_verified:
+
+    - id: "S-009"
+      title: "The Node.js Developer's Guide to Unix Domain Sockets"
+      url: "https://nodevibe.substack.com/p/the-nodejs-developers-guide-to-unix"
+      date: "2024-2025"
+      credibility: 7
+      notes: "50% lower latency vs TCP, file system visibility, cleanup on close"
+
+    - id: "S-010"
+      title: "proper-lockfile - GitHub moxystudio"
+      url: "https://github.com/moxystudio/node-proper-lockfile"
+      date: "2024"
+      credibility: 8
+      notes: "fs.mkdir atomico para locks, stale detection via mtime, release en exit"
+
+    - id: "S-011"
+      title: "Node.js File Locking 2024 - somethingsblog.com"
+      url: "https://www.somethingsblog.com/2024/10/22/node-js-file-locking-ensuring-data-integrity-with-proper-lockfile/"
+      date: "2024-10-22"
+      credibility: 7
+      notes: "proper-lockfile: mtime update periodico, no limpia en SIGKILL"
+
+    - id: "S-012"
+      title: "chokidar v4/v5 - GitHub paulmillr"
+      url: "https://github.com/paulmillr/chokidar"
+      date: "2025-11"
+      credibility: 8
+      notes: "v4 sep 2024: deps 13->1, v5 nov 2025: ESM-only, awaitWriteFinish para chunks"
+
+    - id: "S-013"
+      title: "better-sqlite3 - Understanding the fastest SQLite library for Node.js"
+      url: "https://dev.to/lovestaco/understanding-better-sqlite3-the-fastest-sqlite-library-for-nodejs-4n8"
+      date: "2024-2025"
+      credibility: 7
+      notes: "API sincrona, WAL mode recomendado, 2000+ queries/s en DB de 60GB"
+
+    - id: "S-014"
+      title: "The Write-Ahead Log: Foundation for Reliability - architecture-weekly.com"
+      url: "https://www.architecture-weekly.com/p/the-write-ahead-log-a-foundation"
+      date: "2024-2025"
+      credibility: 7
+      notes: "WAL pattern: write-work-commit cycle, crash recovery via replay"
+
+    - id: "S-015"
+      title: "steno - Super fast async file writer with atomic write (typicode)"
+      url: "https://github.com/typicode/steno"
+      date: "2024"
+      credibility: 7
+      notes: "Patron atomic: temp file + fs.rename garantiza atomicidad en mismo FS"
+
+    - id: "S-016"
+      title: "Node.js Process Lifecycle - thenodebook.com"
+      url: "https://www.thenodebook.com/node-arch/node-process-lifecycle"
+      date: "2024"
+      credibility: 7
+      notes: "Orphan process detection, PID 1 adoption, SIGTERM handling"
+
+    - id: "S-017"
+      title: "Telegraf.js - Modern Telegram Bot Framework for Node.js"
+      url: "https://telegraf.js.org/"
+      date: "2025"
+      credibility: 8
+      notes: "Framework Telegram mas activo; alternativa: grammY (grammy.dev)"
+
+    - id: "S-018"
+      title: "fs.watch vs fs.watchFile performance analysis"
+      url: "https://www.w3tutorials.net/blog/nodejs-fs-watch/"
+      date: "2024-2025"
+      credibility: 7
+      notes: "fs.watch usa inotify (Linux), fs.watchFile usa polling 5007ms por defecto"
+
+  tier_3_community:
+
+    - id: "S-019"
+      title: "GitHub nodejs/help - Issue #717: Read from named pipe FIFO"
+      url: "https://github.com/nodejs/help/issues/717"
+      date: "2024"
+      credibility: 6
+      notes: "FIFOs bloqueantes, riesgo deadlock bidireccional mismo proceso"
+
+    - id: "S-020"
+      title: "JSONL.help - Use cases log processing"
+      url: "https://jsonl.help/use-cases/log-processing/"
+      date: "2024"
+      credibility: 5
+      notes: "JSONL formato idoneo para append-only logs y command queues"
+
+    - id: "S-021"
+      title: "Scaling SQLite with Node worker threads and better-sqlite3 - DEV Community"
+      url: "https://dev.to/lovestaco/scaling-sqlite-with-node-worker-threads-and-better-sqlite3-4189"
+      date: "2024-2025"
+      credibility: 6
+      notes: "Multi-process con better-sqlite3: una conexion por worker"
+
+    - id: "S-022"
+      title: "How to Use SQLite in Node.js Applications - OneUptime Blog"
+      url: "https://oneuptime.com/blog/post/2026-02-02-sqlite-nodejs/view"
+      date: "2026-02-02"
+      credibility: 6
+      notes: "Estado actual SQLite en Node.js Feb 2026, WAL recomendado"

@@ -68,12 +68,11 @@
 | **ratings** | 0 |  |
 | **tracking** | 0 |  |
 
-
 **Total: 95 snippets in 45 categories**## Usage
 
 ```bash
 # Copy a snippet to your project
-cp .claude/core/templates/html/snippets-utilizables/heroes/gradient-hero.html /your/project/
+cp .claude/templates/html/snippets-utilizables/heroes/gradient-hero.html /your/project/
 
 # Use in your HTML
 <iframe src="gradient-hero.html"></iframe>
@@ -128,4 +127,4 @@ Domain: [product_ui|marketing]
 
 *Generated: 2026-02-18*
 *Updated: 2026-02-18*
-*MAIS+ Framework v10.0.0*
+*MAIS+ Framework v10.1.0*
