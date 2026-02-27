@@ -145,4 +145,4 @@ notes: "Code review + QA + Security review + Stakeholder approval"
 
 ---
 
-*MAIS+ Framework v10.0.0 | Enterprise Template*
+*MAIS+ Framework v10.1.0 | Enterprise Template*
