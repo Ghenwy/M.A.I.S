@@ -68,13 +68,17 @@ logomarks, or wallpapers to avoid drifting from the MAIS visual identity.
   imagenes/svg/iconos/mono/   24 mono brand icons: same set + clock, docs, email,
                                command, framework, download, link, soul
   imagenes/svg/sprites/       maisplus-icons.sprite.svg — SVG sprite (production-ready)
-  imagenes/Fondos/            Wallpaper backgrounds: maiswp.jpeg, yurt6.jpg
+  imagenes/Fondos/            Wallpaper backgrounds:
+    - maiswp.jpeg   1536x1024px — MAIS branded wallpaper (candidate for default desktop bg)
+    - yurt6.jpg     7000x4000px — high-resolution photographic background (print-grade)
+                    suitable as full desktop wallpaper at any display resolution
   videos/                     Brand motion: MAISblueTech.mp4, MAISvideoParticulasVerdes.mp4
 
 Key reference for this project:
 - Boot screen loader -> consult loader-animated.svg for ring style and timing
 - App icons in dock  -> consult iconos/ for style language before custom-drawing
-- Wallpaper defaults -> consult Fondos/ for tonality reference
+- Default wallpaper  -> maiswp.jpeg (MAIS branded) or yurt6.jpg (high-res photo)
+                       Settings wallpaper picker should include both as built-in options
 
 ---
 
