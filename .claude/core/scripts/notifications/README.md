@@ -1,7 +1,7 @@
-# MAIS+ Notification System
+# MAIS+ Notification & Control System
 
-Telegram notification module for the MAIS+ Framework.
-Sends structured HTML messages to a Telegram chat when framework events occur.
+Telegram module for the MAIS+ Framework: one-way notifications (hooks) + bidirectional control (Agent SDK).
+Two independent channels coexist without interference.
 
 ---
 
@@ -84,6 +84,8 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 
 ## Module Overview
 
+### Channel 1: Notifications (one-way, hooks-based)
+
 | Module | LOC | Purpose |
 |--------|-----|---------|
 | `notification-config.js` | ~60 | Config loader, token detection |
@@ -92,7 +94,16 @@ node -e "require('./.claude/core/scripts/notifications/index.js'); console.log('
 | `notification-pipeline.js` | ~141 | 4-stage pipeline with DEDUP |
 | `notification-bus.js` | ~114 | EventBus wrapper + COLON_TO_DOT_MAP |
 | `index.js` | ~63 | Public API: init, notify, shutdown |
-| `notification-hook.js` | ~95 | Lifecycle hook bridge (6 events) |
+| `notification-hook.js` | ~310 | Lifecycle hook bridge (6 events) |
+
+### Channel 2: Bidirectional Control (SDK Bridge)
+
+| Module | LOC | Purpose |
+|--------|-----|---------|
+| `sdk-bridge.js` | ~230 | Agent SDK wrapper: query, sessions, sanitization |
+| `bot-daemon.js` | ~580 | Grammy bot: SDK primary mode, IPC fallback |
+| `bot-bridge-hook.js` | ~38 | UserPromptSubmit context injector (IPC fallback) |
+| `bot-security.js` | ~120 | Auth, rate limiting, audit logging |
 
 ---
 
@@ -115,6 +126,88 @@ Direct adapter send (no pipeline overhead for single-event invocations).
 node .claude/core/scripts/notifications/notification-hook.js subagent-stop
 node .claude/core/scripts/notifications/notification-hook.js idle
 ```
+
+---
+
+## Bidirectional Control (v2.0.0)
+
+Real-time Claude Code control from Telegram via `@anthropic-ai/claude-agent-sdk`.
+
+### How It Works
+
+```
+Telegram message -> Grammy bot -> sanitizeInput() -> Agent SDK query()
+                                                        |
+                                                        v
+                                                  Claude (opus) with MARVIS identity
+                                                        |
+                                                        v
+                                          splitForTelegram() -> Telegram reply
+```
+
+**Key behavior**: The SDK creates a **parallel Claude session** (not the active VSCode session). This session:
+- Shares the same project directory and files
+- Has its own conversation history (persisted via `resume=sessionId`)
+- Uses `permissionMode: bypassPermissions` for unattended operation
+- File changes made from Telegram are visible in VSCode and vice versa
+
+### Bot Commands
+
+| Command | Function |
+|---------|----------|
+| `/status` | Framework + bot + SDK session state |
+| `/help` | Command reference |
+| `/stop` | Graceful daemon shutdown |
+| `/log` | Last 15 audit log entries |
+| `/session` | Current SDK session info (ID, created, last used) |
+| `/newsession` | Clear session and start fresh conversation |
+| Free text | Processed via Agent SDK `query()` with streaming |
+
+### Session Management
+
+Sessions are persisted in `.claude/Framework/temp/bot-ipc/sdk-sessions.json`:
+```json
+{
+  "1295523134": {
+    "session_id": "abc123...",
+    "created": "2026-02-27T10:00:00.000Z",
+    "last_used": "2026-02-27T12:30:00.000Z"
+  }
+}
+```
+
+Each Telegram user gets a separate Claude session. Use `/newsession` to reset.
+
+### Starting the Bot Daemon
+
+```bash
+# From project root (CLAUDECODE env must be unset to prevent nesting)
+CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &
+
+# Verify
+ps aux | grep bot-daemon | grep -v grep
+```
+
+### Security
+
+- **Auth**: `from.id` verification against `authorized_users` in settings.local.json
+- **Input sanitization**: CVE-2025-59536 protection (strips XML injection tags, code fences)
+- **Rate limiting**: Per-user cooldown via bot-security.js
+- **Audit log**: All interactions logged to `.claude/Framework/temp/bot-ipc/audit.jsonl`
+- **CLAUDECODE env**: Stripped before SDK calls to prevent process nesting
+
+### SDK Configuration
+
+In `sdk-bridge.js`:
+- **Model**: `opus` (Claude Opus 4.6)
+- **Identity**: M.A.R.V.I.S systemPrompt (Spanish, British cadence)
+- **Max turns**: 25 per query
+- **Timeout**: 5 minutes per query
+- **Allowed tools**: Read, Write, Edit, Bash, Glob, Grep
+
+### IPC Fallback
+
+If the SDK is unavailable, messages are queued in `.claude/Framework/temp/bot-ipc/bot-commands.jsonl` and injected via the `UserPromptSubmit` hook (`bot-bridge-hook.js`) when the active CLI session receives input.
 
 ---
 
@@ -251,4 +344,25 @@ git.commit_complete git.pr_created
 
 ---
 
-*MAIS+ Notification System v1.1.0 | grammy@1.39.2 | Node.js >= 16*
+### Escenario 6: SDK Bridge no responde
+
+**Sintomas**: Mensajes de texto en Telegram no reciben respuesta del SDK.
+
+**Diagnostico**:
+```bash
+# Verificar que bot-daemon esta corriendo
+ps aux | grep bot-daemon | grep -v grep
+
+# Verificar que CLAUDECODE no esta seteado
+ps aux | grep bot-daemon | grep CLAUDECODE
+
+# Verificar audit log
+tail -5 .claude/Framework/temp/bot-ipc/audit.jsonl
+```
+
+**Resolucion**: Si el daemon no corre, reiniciar con `CLAUDECODE= nohup node ...`. Si CLAUDECODE esta seteado, matar el proceso y reiniciar sin la variable. Verificar que `@anthropic-ai/claude-agent-sdk` esta instalado en node_modules.
+**Codigo de error**: NOTIF-006
+
+---
+
+*MAIS+ Notification & Control System v2.0.0 | grammy@1.39.2 | claude-agent-sdk@0.2.61 | Node.js >= 16*
