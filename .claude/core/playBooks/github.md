@@ -1,5 +1,5 @@
 # GitHub Operations Playbook
-**MAIS+ Framework v10.0.0**
+**MAIS+ Framework v10.1.0**
 
 > All content verified via GitHub API v3 with live token (2026-02-19)
 

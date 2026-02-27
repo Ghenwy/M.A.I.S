@@ -35,7 +35,7 @@ P - Paths (ToT) | T - Tests        | S - Selection
 ## Files
 
 ```
-.claude/commands/enhance/
+.claude/skills/mais-enhance/
   SKILL.md          # This skill definition
 
 .claude/core/scripts/prompt-enhancer/
@@ -61,4 +61,4 @@ const analysis = analyze('REST vs GraphQL');
 
 ---
 
-*MAIS+ Framework v10.0.0*
+*MAIS+ Framework v10.1.0*

@@ -1,4 +1,4 @@
-# CORE - MAIS+ Framework v10.0.0
+# CORE - MAIS+ Framework v10.1.0
 
 Core infrastructure: cleanCode rules, scripts, templates, scope matrix, brandBook.
 
@@ -56,7 +56,6 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |-- hooks/
 |   |-- subagent-preflight.md
 |-- playBooks/
-|   |-- agentsPreflight.md      # Agent preflight protocol
 |   |-- github.md               # GitHub API operations (VERIFIED)
 ```
 
@@ -252,7 +251,6 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 
 | PlayBook | Purpose | Status |
 |----------|---------|--------|
-| `agentsPreflight.md` | Agent preflight protocol (F0-F8) | Active |
 | `github.md` | GitHub API operations - Workflows, Issues, PRs, Branches, Releases, Webhooks | **VERIFIED** 2026-02-19 |
 
 ### GitHub PlayBook Content
@@ -329,4 +327,4 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 
 ---
 
-*MAIS+ Framework v10.1.0 | Core Module | Hardening-enabled*
+*MAIS+ Framework v10.1.0 | Core Module*

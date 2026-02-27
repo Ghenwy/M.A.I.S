@@ -1,4 +1,4 @@
-# COMMANDS - MAIS+ Framework v10.0.0
+# COMMANDS - MAIS+ Framework v10.1.0
 
 Workflow commands for MAIS+ development cycle. IA-First contracts with deterministic execution.
 

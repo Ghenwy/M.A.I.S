@@ -28,7 +28,6 @@ Runtime outputs and generated artifacts. NOT for source files.
 |-- architecture-analysis/  # ADRs, structure reports, gap analysis
 |-- cache/               # Cascade cache, versioning
 |-- commands/            # Command artifacts (executor logs, PRDs, plans)
-|-- DocContratos/        # Contract documentation
 |-- docs/
 |   |-- ai/cascade-v2/   # Cascade evolution docs
 |   |-- research/        # RESEARCH-02 to RESEARCH-09 reports

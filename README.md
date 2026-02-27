@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>34 Specialized Skills + 20 Expert Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>37 Specialized Skills + 20 Expert Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -87,7 +87,7 @@ No built-in standards or architecture rules
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="48">
 
-### 34 Domain Skills
+### 37 Domain Skills
 
 Specialized capabilities invoked with `/skill-name`
 
@@ -211,6 +211,7 @@ Full development lifecycle automation:
 | `/mais_plan_creator` | Create implementation plan from PRD |
 | `/mais_plan_creator_atdd` | Create ATDD plan (tests first) |
 | `/mais_executor` | Execute plan with agent dispatch |
+| `/mais_plan_mode` | **Interactive plan mode** - analyze -> mini PRD -> plan -> implement |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security) |
 | `/mais_fixer` | Automated fixer for analysis findings |
 | `/mais_dev_team` | **Full pipeline** - PRD to Fix automatically |
@@ -340,6 +341,8 @@ Full development lifecycle automation:
 │   └── CLAUDE.md        # Claude Cascade - Agents module
 ├── commands/            # 11 Workflow commands
 │   └── CLAUDE.md        # Claude Cascade - Commands module
+├── templates/           # Schemas, prompts, shared patterns
+│   └── CLAUDE.md        # Claude Cascade - Templates module
 ├── core/
 │   ├── brandBook/       # MAIS+ design system tokens
 │   ├── cleanCode/       # 26 language-specific standards
@@ -359,8 +362,14 @@ Full development lifecycle automation:
 │   ├── frameworkMemory.json
 │   └── maisMemory.json
 ├── rules/               # Base rules (rules.md)
-├── skills/              # 34 domain-specific skills
+├── skills/              # 37 domain-specific skills
 │   └── CLAUDE.md        # Claude Cascade - Skills module
+├── rules/               # Base rules for all operations
+│   └── rules.md         # Critical MAIS+ Framework rules
+├── Memory/              # Three-tier memory system
+│   ├── agentMemory.json
+│   ├── frameworkMemory.json
+│   └── maisMemory.json
 └── output-styles/       # Output format definitions
 ```
 
@@ -372,11 +381,11 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 |--------|-----------|---------|
 | SOT | `.claude/CLAUDE.md` | Index, routing, critical rules |
 | Agents | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 protocol |
-| Commands | `.claude/commands/CLAUDE.md` | 10 commands, workflow |
+| Commands | `.claude/commands/CLAUDE.md` | 11 commands, workflow |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
 | Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier memory |
-| Skills | `.claude/skills/CLAUDE.md` | 34 skills catalog |
+| Skills | `.claude/skills/CLAUDE.md` | 37 skills catalog |
 
 <br>
 
@@ -470,7 +479,7 @@ MAIS+ Framework is proprietary software. See [LICENSE](LICENSE) for terms. Educa
 
 - **Claude Cascade**: Native RAG-like system for efficient token usage
 - **Persistent Memory**: 3-tier system remembers across sessions
-- **Specialized Skills**: 34 domain-specific capabilities, not generic coding
+- **Specialized Skills**: 37 domain-specific capabilities, not generic coding
 - **Specialist Agents**: 20 autonomous agents with F0-F8 protocols
 - **Workflow Commands**: 11 commands for full development lifecycle
 - **Quality Gates**: Built-in validation from PoC to Enterprise

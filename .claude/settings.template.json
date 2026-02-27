@@ -80,7 +80,9 @@
       "gateway_enabled": false,
       "local_port": 3334,
       "max_queue_size": 5,
-      "query_queue_timeout_ms": 120000
+      "query_queue_timeout_ms": 120000,
+      "gateway_api_key": "__GENERATE_WITH_openssl_rand_hex_32__",
+      "tls_enabled": true
     }
   },
   "model": "glm-4.7",

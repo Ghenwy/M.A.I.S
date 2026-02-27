@@ -98,13 +98,15 @@ Single process, ONE session, TWO input channels:
 
 ### HTTP API (localhost:3334)
 
-| Method | Route | Purpose |
-|--------|-------|---------|
-| POST | `/api/query` | Send message (body: `{"text":"..."}`) |
-| GET | `/api/session` | Current session info + queue status |
-| POST | `/api/newsession` | Clear session, start fresh |
-| GET | `/health` | Liveness check |
-| GET | `/events` | SSE stream (query_start, query_complete, query_error) |
+| Method | Route | Auth | Purpose |
+|--------|-------|------|---------|
+| POST | `/api/query` | API Key | Send message (body: `{"text":"..."}`) |
+| GET | `/api/session` | API Key | Current session info + queue status |
+| POST | `/api/newsession` | API Key | Clear session, start fresh |
+| GET | `/health` | None | Liveness check |
+| GET | `/events` | API Key | SSE stream (query_start, query_complete, query_error) |
+
+All routes except `/health` require `X-API-Key` header with the configured key.
 
 ### Enable Gateway
 
@@ -112,8 +114,27 @@ In `settings.local.json` under `telegram`:
 ```json
 "gateway": {
   "gateway_enabled": true,
-  "local_port": 3334
+  "local_port": 3334,
+  "gateway_api_key": "<openssl rand -hex 32>",
+  "tls_enabled": true
 }
+```
+
+### Security (v1.1.0)
+
+- **API Key auth (SEC-001)**: All routes except `/health` require `X-API-Key` header
+- **TLS/HTTPS (SEC-006)**: Auto-generated self-signed certs in `bot-ipc/tls/`. Falls back to HTTP if openssl unavailable
+- **File permissions (SEC-003)**: `settings.local.json` and IPC files set to `chmod 600`
+- **Input sanitization (SEC-005)**: Null bytes, CRLF, Unicode homoglyphs, template injection stripped
+
+### HTTP Usage Example
+
+```bash
+# With API key and self-signed cert
+curl -sk -H "X-API-Key: YOUR_KEY" https://127.0.0.1:3334/api/session
+
+# Health check (no auth needed)
+curl -sk https://127.0.0.1:3334/health
 ```
 
 ### QueryMutex

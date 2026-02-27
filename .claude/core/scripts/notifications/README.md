@@ -222,17 +222,20 @@ curl -s http://localhost:3334/health
 
 ### Security
 
-- **Auth**: `from.id` verification against `authorized_users` in settings.local.json
-- **Input sanitization**: CVE-2025-59536 protection (strips XML injection tags, code fences)
-- **Rate limiting**: Per-user cooldown via bot-security.js
-- **Audit log**: All interactions logged to `.claude/Framework/temp/bot-ipc/audit.jsonl`
+- **Auth (Telegram)**: `from.id` verification against `authorized_users` in settings.local.json (SC-001)
+- **Auth (HTTP)**: API Key via `X-API-Key` header, configured in `telegram.gateway.gateway_api_key` (SEC-001)
+- **TLS/HTTPS**: Auto-generated self-signed certs for localhost (SEC-006). Falls back to HTTP if unavailable
+- **Input sanitization**: CVE-2025-59536 + SEC-005 (null bytes, CRLF, Unicode NFC, template injection, XML tags, code fences)
+- **Rate limiting**: Per-user cooldown via bot-security.js (SC-005/SC-006)
+- **Audit log**: All interactions logged to `.claude/Framework/temp/bot-ipc/bot-audit.jsonl` (SC-004)
 - **CLAUDECODE env**: Stripped before SDK calls to prevent process nesting
 - **HTTP binding**: Gateway bound to 127.0.0.1 only (not exposed to network)
+- **File permissions**: `settings.local.json` and IPC files set to `chmod 600` (SEC-003)
 
 ### SDK Configuration
 
 In `sdk-bridge.js`:
-- **Model**: `opus` (Claude Opus 4.6)
+- **Model**: `sonnet` (Claude Sonnet 4.6)
 - **Identity**: M.A.R.V.I.S systemPrompt (Spanish, British cadence)
 - **Max turns**: 25 per query
 - **Timeout**: 5 minutes per query

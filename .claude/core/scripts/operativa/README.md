@@ -155,7 +155,7 @@ Execution logs with metrics, refs, and notes.
 ### frameworkMemory (K-XXXXXX)
 Knowledge base entries with triggers and decision rules.
 - **Operational**: Yes
-- **FIFO**: No (unlimited)
+- **FIFO**: Yes (100 max, compacts to frameworkMemoryLD.json)
 - **Source**: Session analysis + manual
 - **Hook**: TaskCompleted
 
@@ -194,4 +194,4 @@ TaskCompleted
 
 ---
 
-*MAIS+ Framework v10.0.0 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*
+*MAIS+ Framework v10.1.0 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*

@@ -314,7 +314,7 @@ sequenceDiagram
     M-->>G: Acquired
     G->>F: loadGatewaySession()
     F-->>G: sessionId (or null)
-    G->>C: query(prompt, {resume: sessionId, model: opus})
+    G->>C: query(prompt, {resume: sessionId, model: sonnet})
 
     loop Streaming
         C-->>S: message.type=system (init)
@@ -427,13 +427,13 @@ sequenceDiagram
 
 **Security:**
 - `CLAUDECODE` env stripped before every query to prevent nesting detection error.
-- Input sanitized: length cap (2000), XML tag stripping, backtick neutralization.
+- Input sanitized (SEC-005): length cap (2000), null bytes, CRLF, Unicode NFC, XML tag stripping, backtick neutralization, template injection.
 
 ---
 
-### 5.3 gateway-http.js (v1.0.0, ~160 LOC)
+### 5.3 gateway-http.js (v1.1.0, ~270 LOC)
 
-**Purpose:** Localhost HTTP REST API for the shared Gateway session. Enables non-Telegram access.
+**Purpose:** Localhost HTTPS REST API for the shared Gateway session. Enables non-Telegram access with API Key auth and TLS.
 
 **Public interface:**
 
@@ -443,7 +443,7 @@ sequenceDiagram
 | `broadcastSSE(event, data)` | function | Send SSE event to all connected clients |
 
 **Dependencies (inbound):** `bot-daemon.js` (creates server in `main()`).
-**Dependencies (outbound):** None (Node.js builtins only: `http`, `url`). Receives `executeQuery`, `getGatewaySessionInfo`, `clearGatewaySession`, `getQueueStatus` via dependency injection.
+**Dependencies (outbound):** `bot-security.js` (`appendAuditLog`). Node.js builtins: `http`, `https`, `fs`, `path`, `crypto`, `url`, `child_process`. Receives `executeQuery`, `getGatewaySessionInfo`, `clearGatewaySession`, `getQueueStatus` via dependency injection.
 
 **Configuration:** `telegram.gateway` in `settings.local.json`:
 ```json
@@ -451,15 +451,22 @@ sequenceDiagram
   "gateway_enabled": true,
   "local_port": 3334,
   "max_queue_size": 5,
-  "query_queue_timeout_ms": 120000
+  "query_queue_timeout_ms": 120000,
+  "gateway_api_key": "<openssl rand -hex 32>",
+  "tls_enabled": true
 }
 ```
 
+**Security (v1.1.0):**
+- API Key auth via `X-API-Key` header (SEC-001). `/health` exempt for liveness probes.
+- TLS/HTTPS with auto-generated self-signed certs in `bot-ipc/tls/` (SEC-006). Falls back to HTTP if openssl unavailable.
+- `HTTP_AUTH_DENIED` events logged to audit trail (SC-004).
+
 **Known limitations:**
 - Binds to `127.0.0.1` only (no remote access by design).
-- No authentication (localhost trust model).
 - Body size limit: 8192 bytes.
 - CORS restricted to `http://localhost`.
+- Self-signed cert requires `-k` flag with curl.
 
 ---
 
@@ -583,7 +590,7 @@ sequenceDiagram
 |--------|---------|-------------|
 | `loadConfig()` | `{enabled, bot_token, chat_id, verbosity, batch_window_ms, digest_interval_ms, allowed_chat_ids}` | Main notification config |
 | `getControlConfig()` | `{control_enabled, authorized_users, confirmation_token_ttl_seconds, rate_limit_requests, rate_limit_window_seconds, command_cooldown_seconds, heartbeat_interval_seconds, ipc_dir}` | Bidirectional control config |
-| `getGatewayConfig()` | `{gateway_enabled, local_port, max_queue_size, query_queue_timeout_ms}` | HTTP Gateway config |
+| `getGatewayConfig()` | `{gateway_enabled, local_port, max_queue_size, query_queue_timeout_ms, gateway_api_key, tls_enabled}` | HTTPS Gateway config |
 | `isConfigured()` | `boolean` | True if token + chat_id are non-placeholder |
 | `maskToken(token)` | `string` | Safe logging: `tg:****XXXX` |
 
@@ -595,7 +602,7 @@ sequenceDiagram
 .claude/core/scripts/notifications/
 |-- bot-daemon.js          # v3.0.0  ~610 LOC  Gateway orchestrator (Grammy + HTTP)
 |-- sdk-bridge.js          # v2.0.0  ~310 LOC  Agent SDK wrapper + QueryMutex + session
-|-- gateway-http.js        # v1.0.0  ~160 LOC  HTTP REST API (Node.js builtins only)
+|-- gateway-http.js        # v1.1.0  ~270 LOC  HTTPS REST API + API Key auth + TLS
 |-- bot-security.js        # v1.0.0  ~175 LOC  Auth + tokens + rate limit + audit
 |-- bot-ipc.js             # v1.0.0  ~230 LOC  File-based IPC (fallback mode)
 |-- bot-templates.js       # v1.0.0  ~143 LOC  Pure message formatters
