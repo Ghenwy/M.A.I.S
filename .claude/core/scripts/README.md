@@ -1,4 +1,4 @@
-# Scripts - MAIS+ Framework v10.0.0
+# Scripts - MAIS+ Framework v10.1.0
 
 Operational JavaScript tools for framework operations. Zero external dependencies.
 

@@ -1,0 +1,504 @@
+---
+# Deep Research Report - Telegram Bot Security & Bidirectional Patterns (2026)
+# Generated: 2026-02-26
+# Agent: mais_deep_researcher
+# Confidence: 85%
+# Sources: 15
+# Topic: Seguridad Telegram Bot API para control bidireccional en MAIS+ Framework
+
+metadata:
+  topic: "Telegram Bot API security y patrones bidireccionales para developer tools 2025-2026"
+  research_slug: "telegram-bot-security-bidirectional"
+  depth: "comprehensive"
+  scope: "broad"
+  date: "2026-02-26"
+  agent: "mais_deep_researcher"
+  confidence_score: 85
+  sources_count: 15
+  minimum_required: 7
+  status: "OK"
+
+# -----------------------------------------------
+# 1. MODELO DE AUTENTICACION TELEGRAM BOT API
+# -----------------------------------------------
+authentication_model:
+  confidence: "HIGH (>80%)"
+
+  from_id_security:
+    summary: >
+      El campo from.id es un entero de 64 bits asignado permanentemente por Telegram a cada usuario.
+      No puede ser falsificado por un cliente malicioso porque el servidor de Telegram es el origen
+      del objeto Update: el bot nunca recibe el mensaje directamente del cliente, sino del servidor
+      Telegram despues de autenticacion MTProto. El from.id llega dentro del objeto Update firmado
+      por el servidor de Telegram via HTTPS.
+    verdict: "from.id NO puede ser spoofed en el protocolo Bot API estandar (HTTPS)."
+    caveats:
+      - "Si el servidor Bot API propio (self-hosted) tiene una vulnerabilidad, podria alterarse"
+      - "Un atacante con acceso al token del bot podria enviar updates falsos via /sendMessage o similar"
+      - "Nombres de usuario (@username) SI pueden cambiar o reutilizarse - usar SOLO from.id numerico"
+    tier: 1
+    source: "https://core.telegram.org/bots/api"
+
+  chat_id_verification:
+    summary: >
+      chat_id por si solo NO es suficiente para control de acceso. chat_id identifica el chat
+      (privado, grupo, canal) pero no al usuario. En chats privados chat_id coincide con from.id,
+      pero en grupos son diferentes. La validacion correcta combina from.id + chat_id.
+    pattern_recommended: "verificar from.id contra allowlist de IDs numericos autorizados"
+    tier: 1
+    source: "https://core.telegram.org/bots/api"
+
+  group_vs_private_security:
+    private_chat:
+      risk_level: "BAJO"
+      notes: >
+        Solo el usuario autorizado puede enviar mensajes. chat_id == user_id.
+        Recomendado para bots de control de herramientas de desarrollo.
+    group_chat:
+      risk_level: "ALTO"
+      notes: >
+        Cualquier miembro del grupo puede enviar comandos. Si el bot no filtra por from.id,
+        cualquier participante puede ejecutar comandos. No recomendado para bots de control
+        critico sin validacion estricta de from.id.
+      mitigations:
+        - "Filtrar siempre por from.id contra allowlist"
+        - "Deshabilitar comandos en grupos si no son necesarios"
+        - "Usar privacy mode en grupos (el bot solo ve mensajes con @mention o comandos)"
+    recommendation: "Para MAIS+ Framework: usar SOLO chat privado con el desarrollador autorizado"
+
+# -----------------------------------------------
+# 2. RIESGOS DE INYECCION DE COMANDOS
+# -----------------------------------------------
+command_injection:
+  confidence: "HIGH (>80%)"
+
+  risk_level: "CRITICO si no se implementa correctamente"
+
+  attack_vectors:
+    - "Inyeccion shell via parametros de comandos: /run && rm -rf /"
+    - "Path traversal: /read ../../etc/passwd"
+    - "Command chaining: /run echo test; cat /etc/shadow"
+    - "Prompt injection via texto libre que se pasa a subprocess"
+
+  allowlist_vs_blocklist:
+    recommendation: "SIEMPRE usar allowlist (lista blanca), nunca blocklist"
+    rationale: >
+      Un blocklist puede ser eludido con variantes (mayusculas, encoding, concatenacion).
+      Un allowlist que define exactamente los comandos permitidos es determinista y seguro.
+    pattern:
+      - "Definir enum de comandos permitidos: ['status', 'approve', 'cancel', 'run_tests']"
+      - "Nunca pasar input del usuario directamente a shell o exec()"
+      - "Parametros: validar contra regex estricta, longitud maxima, caracteres permitidos"
+      - "Si se necesita ejecutar procesos: usar spawn() con array de argumentos, no exec() con string"
+
+  safe_execution_nodejs:
+    wrong: "exec(`git ${userInput}`)"
+    correct: "spawn('git', ['status'], { shell: false, timeout: 30000 })"
+    notes: >
+      Con shell: false y array de argumentos, el input del usuario no puede inyectar comandos.
+      Agregar timeout para evitar procesos zombies.
+
+  sandboxing_strategies:
+    - "Correr el proceso bot con usuario sin privilegios (no root)"
+    - "Usar chroot o Docker container para aislar ejecucion"
+    - "Restringir capabilities del proceso (seccomp, AppArmor)"
+    - "Definir allowlist de binarios ejecutables"
+    - "Loggear cada ejecucion con usuario, timestamp, argumentos"
+
+  cve_reference:
+    cve: "CVE-2025-52572"
+    description: "Hikka Telegram userbot - RCE via input no sanitizado, explotado en the wild"
+    lesson: "Incluso bots de usuario (no solo server-side) son vulnerables a RCE"
+    source: "https://www.cvedetails.com/cve/CVE-2025-52572/"
+
+# -----------------------------------------------
+# 3. RATE LIMITING Y PREVENCION DE ABUSO
+# -----------------------------------------------
+rate_limiting:
+  confidence: "MED (50-80%)"
+
+  telegram_api_limits:
+    bot_global: "30 mensajes/segundo a todos los chats"
+    per_chat: "1 mensaje/segundo por chat"
+    group_messages: "20 mensajes/minuto por grupo"
+    notes: >
+      Exceder estos limites resulta en error 429 Too Many Requests con retry_after.
+      Para bots de control (reciben comandos, no solo envian) el limite es mas relajado.
+
+  recommended_patterns_for_developer_bots:
+    per_command_cooldown:
+      description: "Periodo de cooldown entre ejecuciones del mismo comando"
+      implementation: "Map<commandName, lastExecutedTimestamp>"
+      recommended_values:
+        status: "5 segundos"
+        approve: "30 segundos"
+        cancel: "10 segundos"
+        run_tests: "60 segundos"
+        deploy: "300 segundos"
+
+    anti_flooding:
+      description: "Limite de N comandos por ventana de tiempo"
+      implementation: "sliding window counter en memoria o Redis"
+      recommended: "Max 10 comandos por minuto para uso normal de dev"
+
+    destructive_command_confirmation:
+      description: "Comandos destructivos requieren confirmacion con token de un solo uso"
+      pattern:
+        - "1. Usuario envia /cancel"
+        - "2. Bot responde: 'Confirmar con /confirm_abc123 (valido 60s)'"
+        - "3. Token generado con crypto.randomBytes(8).toString('hex')"
+        - "4. Token almacenado con TTL de 60 segundos"
+        - "5. Solo se ejecuta si el mismo from.id envia el token correcto"
+      anti_replay: "Token de un solo uso - se invalida despues del primer uso"
+
+    anti_replay:
+      description: "Proteccion contra replay de comandos"
+      telegram_built_in: >
+        Los updates de Telegram tienen update_id incremental. Si se usa getUpdates con offset,
+        los updates ya procesados no se vuelven a recibir. El servidor de Telegram garantiza
+        entrega al menos una vez - implementar idempotencia en el bot.
+      recommendation: "Mantener ultimo update_id procesado. Rechazar updates con update_id <= ultimo_procesado"
+
+# -----------------------------------------------
+# 4. PATRONES DE AUTORIZACION
+# -----------------------------------------------
+authorization_patterns:
+  confidence: "HIGH (>80%)"
+
+  single_user_model:
+    description: "El modelo mas simple y seguro para bots de developer tools personales"
+    implementation: |
+      const AUTHORIZED_USER_ID = parseInt(process.env.TELEGRAM_AUTHORIZED_USER_ID);
+
+      bot.use(async (ctx, next) => {
+        const userId = ctx.from?.id;
+        if (userId !== AUTHORIZED_USER_ID) {
+          // NO responder a usuarios no autorizados (evitar fingerprinting)
+          return;
+        }
+        await next();
+      });
+    security_notes:
+      - "ID numerico en variable de entorno, NO hardcodeado"
+      - "No responder a usuarios no autorizados (evitar que sepan que el bot existe)"
+      - "Loggear intentos de acceso no autorizado con from.id para auditoria"
+
+  multi_user_rbac:
+    description: "Para equipos con roles diferentes"
+    roles:
+      admin: "Puede ejecutar todos los comandos incluyendo destructivos"
+      developer: "Puede ejecutar comandos de lectura y operaciones no destructivas"
+      viewer: "Solo puede ver /status"
+    implementation_note: "Almacenar mapa role->Set<userId> en configuracion"
+
+  two_factor_confirmation:
+    description: "Confirmacion de dos pasos para operaciones destructivas"
+    pattern: |
+      // Paso 1: comando inicial
+      bot.command('deploy', async (ctx) => {
+        if (!isAuthorized(ctx.from.id)) return;
+        const token = crypto.randomBytes(6).toString('hex');
+        pendingConfirmations.set(token, {
+          action: 'deploy',
+          userId: ctx.from.id,
+          expiresAt: Date.now() + 60_000
+        });
+        await ctx.reply(`Confirmar deploy: /confirm_${token} (expira en 60s)`);
+      });
+
+      // Paso 2: confirmacion
+      bot.hears(/^\/confirm_([a-f0-9]{12})$/, async (ctx) => {
+        const token = ctx.match[1];
+        const pending = pendingConfirmations.get(token);
+        if (!pending || pending.expiresAt < Date.now() || pending.userId !== ctx.from.id) {
+          await ctx.reply('Token invalido o expirado');
+          return;
+        }
+        pendingConfirmations.delete(token); // anti-replay: invalidar inmediatamente
+        await executeDeploy();
+        await ctx.reply('Deploy iniciado');
+      });
+    security_properties:
+      - "Token de un solo uso (anti-replay)"
+      - "TTL de 60 segundos"
+      - "Vinculado al from.id del solicitante (no puede ser usado por otro usuario)"
+
+  time_limited_tokens:
+    description: "Tokens con ventana temporal para operaciones programadas"
+    use_case: "Autorizar operaciones que expiran si no se ejecutan en N minutos"
+    implementation: "JWT con exp claim o Map con TTL"
+
+# -----------------------------------------------
+# 5. SEGURIDAD EN TRANSITO DE DATOS
+# -----------------------------------------------
+data_transit_security:
+  confidence: "HIGH (>80%)"
+
+  encryption_model:
+    transport: "HTTPS/TLS 1.2+ entre el bot y api.telegram.org"
+    storage: "Telegram almacena mensajes encriptados en sus servidores (MTProto)"
+    e2e: "Los mensajes de bot NO son end-to-end encrypted (solo Secret Chats tienen E2E)"
+    implication: >
+      Telegram como operador puede ver el contenido de los mensajes enviados a bots.
+      El bot operator (desarrollador) tambien ve el contenido.
+
+  what_telegram_stores:
+    - "Todos los mensajes enviados al bot (disponibles via getUpdates hasta que se consumen)"
+    - "Metadatos: from.id, chat_id, timestamps, IP del servidor bot si usa webhook"
+    - "Archivos enviados (hasta el periodo de retencion)"
+    retention_policy: "Telegram retiene mensajes; no hay garantia de borrado inmediato"
+
+  sensitive_data_recommendations:
+    do_not_send_via_telegram:
+      - "Tokens de API o credenciales"
+      - "Claves SSH o certificados"
+      - "Contenido de archivos de configuracion con secretos"
+      - "Output de comandos que incluya secrets"
+    safe_alternatives:
+      - "Enviar solo el estado/resultado (OK/FAIL) sin el detalle sensible"
+      - "Enviar logs truncados sin secretos"
+      - "Usar ephemeral responses que el bot borra despues de N segundos"
+
+  message_deletion:
+    capability: "Los bots pueden borrar sus propios mensajes via deleteMessage"
+    pattern: |
+      // Auto-borrar mensajes sensibles despues de 30 segundos
+      const msg = await ctx.reply('Output del comando...');
+      setTimeout(async () => {
+        try {
+          await bot.api.deleteMessage(msg.chat.id, msg.message_id);
+        } catch (e) {
+          // El mensaje puede ya haber sido borrado manualmente
+        }
+      }, 30_000);
+    caveat: "El receptor puede hacer screenshot antes del borrado - no es garantia de privacidad"
+
+  webhook_security:
+    secret_token:
+      description: "Header X-Telegram-Bot-Api-Secret-Token para validar origen"
+      implementation: |
+        // Al configurar webhook:
+        await bot.api.setWebhook(url, {
+          secret_token: process.env.WEBHOOK_SECRET_TOKEN
+        });
+
+        // Al recibir requests:
+        const receivedToken = req.headers['x-telegram-bot-api-secret-token'];
+        if (receivedToken !== process.env.WEBHOOK_SECRET_TOKEN) {
+          return res.status(403).end();
+        }
+      introduced_in: "Bot API 7.0 (Marzo 2024)"
+    ip_whitelist:
+      description: "Telegram publica sus IP ranges para webhooks"
+      recommendation: "Combinar secret_token + IP whitelist en produccion"
+
+# -----------------------------------------------
+# 6. INCIDENTES Y VULNERABILIDADES REALES
+# -----------------------------------------------
+real_world_incidents:
+  confidence: "HIGH (>80%)"
+
+  token_leakage_incidents:
+    - incident: "Styx Stealer / Agent Tesla (2024)"
+      description: >
+        Investigadores encontraron token de Telegram Bot API en archivo de configuracion de malware.
+        Esto expuso las operaciones de los propios atacantes.
+      source: "https://www.scworld.com/news/hackers-leak-their-own-operations-through-exposed-telegram-bot-api-tokens"
+      lesson: "Tokens embebidos en codigo/configuracion son extremadamente riesgosos"
+
+    - incident: "Google Docs compartido (Enero 2024)"
+      description: >
+        Tienda online añadio token de bot a Google Docs sin restricciones de acceso.
+        En 3 dias el bot empezo a enviar spam. Telegram bloqueo el bot y la cuenta.
+      source: "https://medium.com/@bioogrami7/telegram-bot-security-solutions-6c5b8105a0e1"
+      lesson: "Nunca almacenar tokens en documentos compartidos. Usar secrets manager."
+
+    - incident: "Malicious RubyGems (2024-2025)"
+      description: >
+        Gems maliciosas que imitaban plugins de Fastlane redirigian requests a servidores
+        atacantes para interceptar y robar tokens de bots de Telegram.
+      source: "https://www.darkreading.com/cyberattacks-data-breaches/attackers-impersonate-ruby-packages-telegram-data"
+      lesson: "Verificar integridad de dependencias. Usar lockfiles. Auditar supply chain."
+
+    - incident: "Star Health Insurance Data Leak (2024)"
+      description: >
+        Hackers usaron chatbots de Telegram para filtrar datos sensibles de 31 millones
+        de clientes del mayor asegurador de salud de India.
+      lesson: "Bots sin autorizacion adecuada pueden convertirse en vectores de exfiltracion"
+
+  cves_relevant:
+    - cve: "CVE-2025-52572"
+      product: "Hikka Telegram userbot"
+      severity: "CRITICAL"
+      description: "RCE via input no sanitizado en userbot - explotado in the wild"
+      source: "https://www.cvedetails.com/cve/CVE-2025-52572/"
+
+    - cve: "CVE-2024-7014"
+      product: "Telegram Android <= 10.14.4"
+      severity: "HIGH"
+      description: "EvilVideo - APK disfrazado de video para instalar malware"
+      patched: "2024-07-11 con version 10.14.5"
+      relevance: "Bajo para bots server-side, relevante para clientes"
+
+    - cve: "CVE-2025-13068"
+      product: "Telegram Bot & Channel plugin para WordPress"
+      severity: "MEDIUM"
+      description: "Plugin WordPress con vulnerabilidades en manejo de updates"
+      source: "https://github.com/advisories/GHSA-mhf4-25mj-9r4x"
+
+  common_developer_mistakes:
+    - "Hardcodear el token en el codigo fuente (subido a GitHub)"
+    - "Usar @username en lugar de user ID numerico para allowlist"
+    - "No validar from.id - cualquier usuario puede ejecutar comandos"
+    - "Pasar input del usuario directamente a exec() o shell"
+    - "No tener confirmacion para comandos destructivos"
+    - "No loggear comandos recibidos (sin auditoria)"
+    - "Token almacenado en variables de entorno NO encriptadas en produccion"
+    - "No rotar tokens periodicamente ni despues de sospechar compromiso"
+
+# -----------------------------------------------
+# 7. MEJORES PRACTICAS PARA DEVELOPER TOOL BOTS
+# -----------------------------------------------
+developer_tool_bot_best_practices:
+  confidence: "HIGH (>80%)"
+
+  architecture_recommendations:
+    use_case: "MAIS+ Framework bidirectional control bot"
+    update_method: "Long polling (getUpdates) - adecuado para un solo desarrollador"
+    rationale: >
+      Para uso personal de un solo desarrollador, long polling es mas simple de operar
+      que webhook (no requiere HTTPS endpoint publico ni cert management).
+      La latencia adicional (~1s) es aceptable para comandos manuales.
+    library: "grammy@1.39.2 - ya instalado en el proyecto"
+
+  authorization_for_mais:
+    pattern: "Single-user allowlist con from.id numerico"
+    config: |
+      # En .env (gitignored):
+      TELEGRAM_BOT_TOKEN=123456:ABC-DEF...
+      TELEGRAM_AUTHORIZED_USER_ID=987654321
+      TELEGRAM_AUTHORIZED_CHAT_ID=987654321
+    middleware: |
+      // grammy middleware de autorizacion
+      bot.use(async (ctx, next) => {
+        const fromId = ctx.from?.id;
+        const chatId = ctx.chat?.id;
+        const authorizedUserId = parseInt(process.env.TELEGRAM_AUTHORIZED_USER_ID);
+
+        if (fromId !== authorizedUserId) {
+          // Silent drop - no revelar existencia del bot
+          console.warn(`[SECURITY] Unauthorized access attempt from user ${fromId} in chat ${chatId}`);
+          return; // No llamar next()
+        }
+        await next();
+      });
+
+  command_allowlist:
+    safe_commands:
+      - "/status - Estado del framework (solo lectura)"
+      - "/logs [N] - Ultimas N lineas de logs (solo lectura)"
+      - "/cancel [job_id] - Cancelar trabajo en curso"
+      - "/approve [task_id] - Aprobar tarea pendiente"
+      - "/run [test|build|lint] - Ejecutar tarea de la allowlist"
+    implementation_note: >
+      Para /run, el argumento DEBE ser uno de ['test', 'build', 'lint', 'format'].
+      Nunca ejecutar el argumento como string de shell.
+
+  audit_logging:
+    mandatory: true
+    what_to_log:
+      - "Timestamp ISO8601"
+      - "from.id del usuario"
+      - "chat.id"
+      - "Comando recibido (tipo + argumentos normalizados)"
+      - "Resultado de ejecucion (OK/FAIL/REJECTED)"
+      - "Duracion de ejecucion"
+    storage: ".claude/Framework/logs/telegram-bot-audit.log"
+    format: "JSON Lines para facil parseo"
+    retention: "30 dias minimo"
+
+  principle_of_least_privilege:
+    - "El proceso del bot debe correr con usuario sin privilegios"
+    - "Acceso solo a directorios especificos del proyecto"
+    - "No acceso a credenciales del sistema fuera del scope"
+    - "Timeout en todos los procesos ejecutados (max 60s para la mayoria)"
+
+  grammy_specific:
+    authorization_middleware: |
+      // Usando grammy middlewares
+      import { Bot } from 'grammy';
+
+      const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN!);
+
+      // Middleware de autorizacion (PRIMER middleware)
+      const AUTHORIZED_ID = parseInt(process.env.TELEGRAM_AUTHORIZED_USER_ID!);
+
+      bot.use(async (ctx, next) => {
+        if (ctx.from?.id !== AUTHORIZED_ID) return;
+        await next();
+      });
+
+      // Comandos con confirmacion para operaciones destructivas
+      const pendingConfirmations = new Map<string, {action: string, userId: number, expiresAt: number}>();
+
+      bot.command('cancel', async (ctx) => {
+        const token = crypto.randomBytes(6).toString('hex');
+        pendingConfirmations.set(token, {
+          action: 'cancel',
+          userId: ctx.from!.id,
+          expiresAt: Date.now() + 60_000
+        });
+        await ctx.reply(`Enviar /confirm_${token} para confirmar (60s)`);
+      });
+
+    error_handling: >
+      Nunca exponer errores internos al usuario (pueden contener paths, tokens, info sensible).
+      Loggear el error completo internamente, responder solo "Error interno" al usuario.
+
+  similar_projects_reference:
+    - project: "claude-code-telegram (GitHub: RichardAtCT)"
+      description: "Bot que da acceso remoto a Claude Code desde Telegram"
+      url: "https://github.com/RichardAtCT/claude-code-telegram"
+      relevance: "Muy similar al caso de uso de MAIS+ bidireccional"
+
+    - project: "n8n RBAC Telegram workflow"
+      description: "Template de control de acceso basado en roles para Telegram"
+      url: "https://n8n.io/workflows/10171-role-based-access-control-rbac-for-telegram-automations/"
+      relevance: "Patron RBAC para bots de automatizacion"
+
+# -----------------------------------------------
+# GAPS IDENTIFICADOS
+# -----------------------------------------------
+gaps:
+  - "Documentacion oficial Telegram sobre modelo de seguridad interno de servidores (no publicada)"
+  - "Politica exacta de retencion de mensajes de Telegram para bots (no especificada publicamente)"
+  - "Comparativa de rendimiento entre grammy v1.x y grammY v2 (si existe) para long polling security"
+  - "Audit trail oficial de Telegram sobre acceso de empleados a mensajes de bots"
+
+# -----------------------------------------------
+# RECOMENDACIONES ACCIONABLES PARA MAIS+
+# -----------------------------------------------
+actionable_recommendations:
+  priority_p0_critical:
+    - "Usar from.id numerico como UNICA fuente de autorizacion (no username)"
+    - "Implementar middleware de autorizacion como PRIMER layer en grammy"
+    - "Almacenar token en .env gitignored, nunca en codigo fuente"
+    - "Usar allowlist estricta de comandos permitidos (no blocklist)"
+    - "Nunca pasar input de usuario a exec() - usar spawn() con array"
+
+  priority_p1_high:
+    - "Implementar confirmacion con token de un solo uso para comandos destructivos"
+    - "Loggear TODOS los comandos recibidos (audit log en .claude/Framework/logs/)"
+    - "Implementar cooldown por comando (especialmente para deploy/cancel)"
+    - "Operar bot con usuario sin privilegios en el sistema"
+
+  priority_p2_medium:
+    - "No responder a usuarios no autorizados (silent drop)"
+    - "Borrar mensajes con output sensible despues de 30s via deleteMessage"
+    - "Implementar anti-replay con update_id tracking"
+    - "Rotar token periodicamente (cada 90 dias o despues de sospechar leak)"
+
+  priority_p3_low:
+    - "Usar SOLO chat privado (no grupos) para comandos de control"
+    - "Considerar webhook con secret_token si se mueve a produccion con HTTPS"
+    - "Mantener inventario de servicios que usan el token para rotacion coordinada"

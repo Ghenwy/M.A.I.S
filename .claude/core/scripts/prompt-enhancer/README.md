@@ -254,4 +254,4 @@ enhancer.resetMetrics();
 
 ---
 
-*MAIS+ Framework v10.0.0 | Prompt Enhancer v1.1.0*
+*MAIS+ Framework v10.1.0 | Prompt Enhancer v1.1.0*

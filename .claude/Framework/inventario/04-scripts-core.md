@@ -1,51 +1,151 @@
 # INVENTARIO MAIS+ FRAMEWORK - Scripts Core
 
-**Fecha**: 2026-02-20
-**Ultima actualizacion**: 2026-02-20
+**Fecha**: 2026-02-27
+**Ultima actualizacion**: 2026-02-27
 
 ---
 
-## Scripts (76 archivos JS en .claude/core/scripts/)
+## Scripts (138 archivos JS en .claude/core/scripts/)
 
 **Resumen por categoria**:
-- a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 2 | github: 1
-- learning: 3 | legion: 1 | memory: 1 | metrics: 2 | operativa: 6 | planning: 2
-- preflight: 6 | prompt-enhancer: 12 | quality: 1 | research: 1 | scope: 1
-- script_executor: 4 | script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
-- script_prd_gen: 3 | setup: 2 | snippets: 1 | toon: 2 | validation: 1
+- a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 6
+- github: 1 | hardening: 6 | learning: 3 | legion: 1 | memory: 1
+- metrics: 2 | monitoring: 1 | **notifications: 14** | operativa: 9
+- plan-mode: 4 | planning: 2 | preflight: 6 | prompt-enhancer: 12
+- quality: 1 | research: 1 | scope: 1 | script_analyst: 4
+- script_council: 1 | script_dev_team: 7 | script_executor: 4
+- script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
+- script_prd_gen: 3 | setup: 2 | shared: 17 | snippets: 1 | toon: 2 | validation: 1
+- root: 1 (remote-sync.js)
 
-**Nota**: executor/ tiene subdirectorio dashboard/ con 4 scripts adicionales.
+**Total LOC (scripts/)**: ~46,482
+
+---
+
+## HOOKS CLAUDE CODE ACTIVOS
+
+### SessionStart
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| cascade-hook.js | `node .claude/core/context/cascade-hook.js session_start` | Carga contexto inicial |
+| toon-sync.js | `node .claude/core/scripts/toon/toon-sync.js` | Sincroniza TOON tokens |
+| **notification-hook.js** | **`node .claude/core/scripts/notifications/notification-hook.js session-start`** | **Telegram: notifica inicio sesion** |
+
+### SubagentStart
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| cascade-hook.js | `node .claude/core/context/cascade-hook.js tool_call:Task` | Carga contexto para Task |
+| toon-sync.js | `node .claude/core/scripts/toon/toon-sync.js` | Sincroniza TOON tokens |
+| **notification-hook.js** | **`node .claude/core/scripts/notifications/notification-hook.js subagent-start`** | **Telegram: notifica inicio subagente** |
+
+### UserPromptSubmit
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| prompt-enhancer-hook.js | `node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js` | Auto-enhance con two-filter intent |
+
+### PreCompact
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| mais-learn-auto.js | `node .claude/core/scripts/operativa/mais-learn-auto.js` | Auto-extrae learnings (confidence >= 0.8) |
+| pattern-extractor.js | `node .claude/core/scripts/learning/pattern-extractor.js --from-session` | Extrae patrones |
+| memory-sync.js | `node .claude/core/scripts/learning/memory-sync.js --auto` | Sincroniza memoria |
+
+### TaskCompleted
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| **notification-hook.js** | **`node .claude/core/scripts/notifications/notification-hook.js task-completed`** | **Telegram: notifica tarea completada** |
+
+### Notification (idle_prompt)
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| **notification-hook.js** | **`node .claude/core/scripts/notifications/notification-hook.js idle`** | **Telegram: ping cuando Claude espera input** |
+
+### SubagentStop
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| auto-memory-save.js | `node .claude/core/scripts/operativa/auto-memory-save.js` | Guarda memoria automaticamente |
+| memory-maintenance-hook.js | `node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop` | Auto-fix garbage |
+| **notification-hook.js** | **`node .claude/core/scripts/notifications/notification-hook.js subagent-stop`** | **Telegram: notifica fin subagente** |
+
+### SessionEnd
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| **notification-hook.js** | **`node .claude/core/scripts/notifications/notification-hook.js session-end`** | **Telegram: notifica fin sesion** |
+| memory-maintenance-hook.js | `node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end` | Auto-fix garbage |
+| incremental-updater.js | `node .claude/core/scripts/memory/incremental-updater.js compact` | Compacta deltas |
+| tfidf-search.js | `node .claude/core/scripts/context/tfidf-search.js --index` | Rebuild TF-IDF |
+| scheduled-metrics.js | `node .claude/core/scripts/metrics/scheduled-metrics.js` | Genera metricas |
+| scheduled-metrics.js | `node .claude/core/scripts/metrics/scheduled-metrics.js --alert` | Check alertas |
+| cascade-cache-cleanup-hook.js | `node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent` | Limpia cache stale |
+
+### Hooks VACIOS
+- **PreToolUse**: `[]`
+- **PostToolUse**: `[]`
+- **PostToolUseFailure**: `[]`
+- **Stop**: `[]`
+
+---
+
+## NOTIFICATIONS/ (14 scripts - NUEVO v10.1.0) ~2,970 LOC
+
+| Script | Proposito | LOC est. |
+|--------|-----------|----------|
+| index.js | Entry point: init(), notify(), shutdown() | ~150 |
+| notification-hook.js | Lifecycle hook bridge (6 eventos) | ~200 |
+| notification-bus.js | Event bus para enrutamiento de notificaciones | ~180 |
+| notification-config.js | Configuracion centralizada (tokens, chat IDs) | ~120 |
+| notification-pipeline.js | Pipeline de procesamiento: filter -> format -> send | ~250 |
+| telegram-adapter.js | Adaptador grammy para Telegram Bot API | ~200 |
+| templates.js | Templates de mensajes con Markdown formatting | ~150 |
+| bot-daemon.js | Bot daemon bidireccional con Agent SDK | ~400 |
+| bot-bridge-hook.js | Hook bridge para integracion con Claude Code | ~180 |
+| bot-ipc.js | IPC (Inter-Process Communication) entre daemon y hooks | ~150 |
+| bot-security.js | Seguridad: auth, rate limiting, token validation | ~200 |
+| bot-templates.js | Templates especificos del bot daemon | ~120 |
+| sdk-bridge.js | SDK Bridge: session portability, cold-start prevention | ~350 |
+| gateway-http.js | HTTP API gateway en localhost:3334 | ~320 |
+
+### Arquitectura Telegram
+
+```
+Claude Code Hooks (6 lifecycle events)
+    |
+    v
+notification-hook.js --> notification-pipeline.js --> telegram-adapter.js --> Telegram
+    |                         |
+    |                         +-> notification-bus.js (event routing)
+    |
+bot-daemon.js (bidirectional)
+    |
+    +-> sdk-bridge.js (Agent SDK session)
+    |       |
+    |       +-> gateway-http.js (REST API :3334)
+    |
+    +-> bot-ipc.js (IPC with hooks)
+    +-> bot-security.js (auth + rate limiting)
+    +-> bot-templates.js (message formatting)
+```
+
+---
+
+## SCRIPTS POR CATEGORIA
 
 ### changelog/ (10 scripts)
 
-| Script | Proposito | Lineas |
-|--------|-----------|--------|
-| common.js | Modulo comun (git, parsing, validation) | ~300 |
-| generate.js | Generador principal changelog | ~450 |
-| commit-quality-gate.js | Validador mensajes commit | ~60 |
-| install-hook.js | Instalador/desinstalador hooks | ~80 |
-| release-notes.js | Generador release notes | ~180 |
-| compact.js | Compresion de changelog | ~50 |
-| formatter.js | Formateador salida | ~100 |
-| git-runner.js | Runner comandos git | ~80 |
-| parser.js | Parser commits | ~150 |
-| validator.js | Validador formato | ~60 |
+| Script | Proposito |
+|--------|-----------|
+| generate.js | Generador principal changelog |
+| common.js | Modulo comun (git, parsing, validation) |
+| commit-quality-gate.js | Validador mensajes commit |
+| install-hook.js | Instalador git hooks |
+| install-pre-push-hook.js | Instalador pre-push hook |
+| release-notes.js | Generador release notes |
+| test-hook.js | Testea git hooks |
+| test-hook-interactive.js | Test interactivo |
+| diagnose-hook.js | Diagnostica problemas hooks |
+| pre-push-wrapper.js | Wrapper pre-push |
 
-**Features**:
-- Zero dependencies (Node.js puro)
-- Windows compatible (PowerShell/CMD)
-- FIFO automatico (max 1000 lineas)
-- Categorizacion automatica (feat, fix, refactor, docs, etc.)
-- Velocity metrics (commits/dia)
-
-**Uso**:
-```bash
-node .claude/core/scripts/changelog/generate.js
-node .claude/core/scripts/changelog/generate.js --compact
-node .claude/core/scripts/changelog/install-hook.js
-```
-
-### operativa/ (5 scripts)
+### operativa/ (9 scripts)
 
 | Script | Proposito |
 |--------|-----------|
@@ -54,11 +154,10 @@ node .claude/core/scripts/changelog/install-hook.js
 | status-line.js | Status line para output |
 | auto-memory-save.js | Auto-save memoria |
 | contract-evolution-tracker.js | Tracking evolucion contratos |
-
-**Uso memory-bank-writer**:
-```bash
-node .claude/core/scripts/operativa/memory-bank-writer.js "agent_name" "scope" "status:ok" "refs" "notes"
-```
+| mais-learn-auto.js | Auto-extrae learnings en PreCompact |
+| compact-framework-memory.js | Compactacion framework memory |
+| memory-maintenance.js | Mantenimiento de memoria |
+| memory-maintenance-hook.js | Hook de mantenimiento memoria |
 
 ### preflight/ (6 scripts)
 
@@ -71,188 +170,120 @@ node .claude/core/scripts/operativa/memory-bank-writer.js "agent_name" "scope" "
 | preflight-escalate.js | Escalacion preflight |
 | temp-enforcer.js | Enforcer archivos temporales |
 
-### executor/ (2 scripts)
+### hardening/ (6 scripts - NUEVO)
+
+| Script | Proposito |
+|--------|-----------|
+| framework-health.js | Consolidated framework health check |
+| release-gate.js | Production PASS/BLOCK decision |
+| drift-detector.js | Deteccion de drift en configuracion |
+| hardening-utils.js | Utilidades compartidas hardening |
+| hook-health.js | Health check de hooks |
+| script-usage-audit.js | Auditoria uso scripts |
+
+### shared/ (17 scripts - NUEVO v10.1.0)
+
+| Script | Proposito |
+|--------|-----------|
+| file-utils.js | JSON I/O operations |
+| sequence-manager.js | ID generation |
+| resolver-base.js | File resolution |
+| preflight-protocol.js | Standardized F0 phase |
+| spec-validator.js | PRD/Plan validation |
+| compatibility-bridge.js | Pipeline compatibility |
+| toon-helper.js | TOON compression |
+| state-sync.js | Cross-command state |
+| batch-runner.js | Parallel execution |
+| progress-indicator.js | Visual feedback |
+| project-root.js | Project root resolution |
+| state-bridge.js | State bridge between commands |
+| output-chunker.js | Output chunking for large outputs |
+| chunk-integration.js | Chunk integration utilities |
+| phase-checkpoint.js | Phase checkpoint management |
+| minimum-subphases.js | Minimum subphases validation |
+| constraint-validator.js | Constraint validation |
+
+### executor/ (6 scripts incl dashboard/)
 
 | Script | Proposito |
 |--------|-----------|
 | tui-dashboard.js | Dashboard TUI real-time |
 | launch-tui.js | Launcher dashboard |
+| dashboard/dashboard-server.js | Servidor web SSE puerto 3333 |
+| dashboard/dashboard-events.js | Event bus dashboard |
+| dashboard/dashboard-state.js | State manager |
+| dashboard/dashboard-metrics.js | Collector metricas |
 
-**Subdirectorios**:
-- `executor/dashboard/` (3 scripts) - dashboard-events.js, dashboard-metrics.js, dashboard-server.js, dashboard-state.js
-
-**Uso**:
-```bash
-# Nueva ventana terminal
-node .claude/core/scripts/executor/launch-tui.js
-
-# Modo inline
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
-```
-
-### setup/ (2 scripts)
+### plan-mode/ (4 scripts - NUEVO)
 
 | Script | Proposito |
 |--------|-----------|
-| mais-start.js | Inicializacion framework |
-| mcp-setup.js | Setup MCP (desktopCommander, playwright) |
+| exit-plan-mode.js | Exit survey handler |
+| reentry-detector.js | Re-entry detection |
+| hash-validator.js | Plan integrity validation |
+| executor-bridge.js | Executor compatibility bridge |
 
-**Uso**:
-```bash
-node .claude/core/scripts/setup/mais-start.js
-node .claude/core/scripts/setup/mcp-setup.js --install
-```
-
-### planning/ (2 scripts)
+### script_dev_team/ (7 scripts)
 
 | Script | Proposito |
 |--------|-----------|
-| complexity-analyzer.js | Analisis complejidad codigo |
-| learning-prd-engine.js | Motor PRD con aprendizaje |
-
-### toon/ (2 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| toon-manager.js | Gestion formato TOON |
-| toon-sync.js | Sincronizacion JSON <-> TOON |
-
-**TOON**: Token-Optimized Object Notation. Ahorra 30-60% tokens por archivo.
-
-### build/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| agent-indexer.js | Indexacion agentes |
-
-### legion/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| sync-legion-agents.js | Sincronizacion agentes legion |
-
-### a11y/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| a11y-quick-checks.js | Chequeos accesibilidad rapidos |
-
-### research/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| parallel-aggregator.js | Agregacion research paralelo |
-
-### context/ (2 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| compressor.js | Compresion de contexto para cascade |
-| tfidf-search.js | Busqueda TF-IDF en memoria |
-
-### learning/ (3 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| evidence-collector.js | Colector de evidencia para aprendizaje |
-| memory-sync.js | Sincronizacion entre memoria y aprendizajes |
-| pattern-extractor.js | Extraccion de patrones de comportamiento |
-
-### metrics/ (2 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| correction-metrics.js | Metricas de autocorrecion |
-| scheduled-metrics.js | Metricas programadas |
+| pipeline-init.js | Inicializacion pipeline |
+| pipeline-state.js | Estado pipeline |
+| pipeline-resume.js | Resume pipeline pausado |
+| pipeline-verify.js | Verificacion pipeline |
+| pipeline-finalize.js | Finalizacion pipeline |
+| pipeline-convergence.js | Convergencia pipeline |
+| pipeline-artifacts.js | Artefactos pipeline |
 
 ### prompt-enhancer/ (12 scripts)
 
 | Script | Proposito |
 |--------|-----------|
 | cli.js | CLI para prompt-enhancer |
+| index.js | Entry point |
+| mais-prompt-enhancer.js | Core del prompt enhancer |
+| mode-detector.js | Deteccion modo (Linear/ToT) |
+| task-classifier.js | Clasificacion tareas |
 | component-templates.js | Templates de componentes |
 | enhancement-matrix.js | Matriz de mejora |
-| environment-detector.js | Deteccion de entorno |
-| enhance-suggestion-hook.js | Hook para sugerencias |
-| index.js | Entry point |
 | intent-filter.js | Filtrado de intenciones |
-| mais-prompt-enhancer.js | Core del prompt enhancer |
-| mode-detector.js | Deteccion de modo (Linear/ToT) |
+| environment-detector.js | Deteccion de entorno |
 | prompt-enhancer-hook.js | Hook principal |
-| task-classifier.js | Clasificacion de tareas |
+| enhance-suggestion-hook.js | Hook para sugerencias |
 | test.js | Tests del prompt enhancer |
 
-### scope/ (1 script)
+### Otros scripts
 
-| Script | Proposito |
-|--------|-----------|
-| scope-calculator.js | Calculadora de scope (PoC/MVP/etc) |
-
-### validation/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| gate-runner.js | Runner de quality gates |
-
-### script_executor/ (4 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts para ejecucion de planes | Plan execution |
-
-### script_fixer/ (4 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts para reparacion de issues | Issue fixing |
-
-### script_plan_creator/ (4 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts para creacion de planes | Plan creation |
-
-### script_plan_creator_atdd/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts para creacion de planes ATDD | ATDD plan creation |
-
-### script_prd_gen/ (3 scripts)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts para generacion de PRD | PRD generation |
-
-### github/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| github-actions.js | Helper para GitHub Actions API |
-
-### quality/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts de calidad | Quality automation |
-
-### snippets/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| Scripts de snippets | Snippet management |
-
-### memory/ (1 script)
-
-| Script | Proposito |
-|--------|-----------|
-| incremental-updater.js | Actualizacion incremental de memoria |
+| Categoria | Scripts | Proposito |
+|-----------|---------|-----------|
+| build/ | agent-indexer.js, skills-indexer.js | Indexacion |
+| context/ | compressor.js, tfidf-search.js | Context management |
+| github/ | github-actions.js | GitHub API helper |
+| learning/ | evidence-collector.js, memory-sync.js, pattern-extractor.js | Aprendizaje |
+| legion/ | sync-legion-agents.js | Sync agentes legion |
+| memory/ | incremental-updater.js | Updates incrementales |
+| metrics/ | correction-metrics.js, scheduled-metrics.js | Metricas |
+| monitoring/ | remote-monitor.js | Monitoreo remoto |
+| planning/ | complexity-analyzer.js, learning-prd-engine.js | Planificacion |
+| quality/ | snippet-quality-scorer.js | Calidad snippets |
+| research/ | parallel-aggregator.js | Research paralelo |
+| scope/ | scope-calculator.js | Scope calculator |
+| script_analyst/ | 4 scripts | Analysis tools |
+| script_council/ | dod-verify.js | DoD verification |
+| script_executor/ | 4 scripts | Executor tools |
+| script_fixer/ | 4 scripts | Fixer tools |
+| script_plan_creator/ | 4 scripts | Plan creation |
+| script_plan_creator_atdd/ | atdd-cycle-tracker.js | ATDD cycles |
+| script_prd_gen/ | 3 scripts | PRD generation |
+| setup/ | mais-start.js, mcp-setup.js | Setup |
+| snippets/ | snippet-quality-scorer.js | Snippet scoring |
+| toon/ | toon-manager.js, toon-sync.js | TOON format |
+| validation/ | gate-runner.js | Quality gates |
+| a11y/ | a11y-quick-checks.js | Accessibility |
 
 ---
 
 ## CleanCode Profiles (26 YAML)
-
-**Nota**: Lista completa sin duplicados. Se elimino duplicado de vue.yaml.
 
 | Perfil | Dominio |
 |--------|---------|
@@ -281,7 +312,6 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 | mcp.yaml | MCP servers |
 | testing.yaml | Test frameworks |
 | styles.yaml | CSS/SCSS/Tailwind |
-| vue.yaml | Vue 3 Composition API |
 
 ### Metricas Limite (General)
 
@@ -296,41 +326,37 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 
 ---
 
-## Assets Graficos
+## Flujo de Ejecucion por Evento
 
-### SVG Iconos (color + mono)
+```
+SessionStart:
+  cascade-hook.js session_start -> toon-sync.js -> notification-hook.js session-start
 
-| Categoria | Cantidad |
-|-----------|----------|
-| Iconos color | 21 |
-| Iconos mono | 21 |
-| Graficos | 14 |
-| Logos | 12 |
-| **Total SVG** | **69** |
+UserPromptSubmit:
+  prompt-enhancer-hook.js (two-filter intent)
 
-### Imagenes
+SubagentStart:
+  cascade-hook.js tool_call:Task -> toon-sync.js -> notification-hook.js subagent-start
 
-| Archivo | Tipo |
-|---------|------|
-| MAISFRAMEWORKBLANCO.jpeg | Logo |
-| MAISFRAMEWORKNEGRO.jpeg | Logo |
-| MAISNETWORK.jpeg | Logo |
-| MAISNETWORK@.jpeg | Logo |
-| Maislogo.jpeg | Logo |
-| MAISblanco.jpeg | Logo |
-| MAISnegro.jpeg | Logo |
+PreCompact:
+  mais-learn-auto.js -> pattern-extractor.js -> memory-sync.js
 
-### Videos
+TaskCompleted:
+  notification-hook.js task-completed
 
-| Archivo | Duracion |
-|---------|----------|
-| MAISblueTech.mp4 | Branding |
-| MAISLOGOVIDEO.mp4 | Logo animado |
-| MAISLOGOVIDEO2.mp4 | Logo animado |
-| MAISWELCOME.mp4 | Welcome |
-| MAISvideoParticulasVerdes.mp4 | Particulas |
-| MAISVIDEOTEXTO.mp4 | Texto |
+Notification(idle_prompt):
+  notification-hook.js idle
+
+SubagentStop:
+  auto-memory-save.js -> memory-maintenance-hook.js -> notification-hook.js subagent-stop
+
+SessionEnd:
+  notification-hook.js session-end -> memory-maintenance-hook.js ->
+  incremental-updater.js -> tfidf-search.js -> scheduled-metrics.js ->
+  scheduled-metrics.js --alert -> cascade-cache-cleanup-hook.js
+```
 
 ---
 
 *Generado por: mais_master_orchestrator*
+*Verificado contra settings.template.json - 2026-02-27*

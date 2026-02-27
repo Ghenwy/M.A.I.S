@@ -1,10 +1,10 @@
 # INVENTARIO MAIS+ FRAMEWORK - Skills y Documentacion
 
-**Fecha**: 2026-02-19
+**Fecha**: 2026-02-27
 
 ---
 
-## Skills (34)
+## Skills (37)
 
 ### Frontend (4)
 
@@ -22,7 +22,7 @@
 | mais-backend-mastery | API, DB, security, OWASP 2025 | REFERENCES.md |
 | senior-backend | Production review, patterns | api_design_patterns.md, backend_security_practices.md, database_optimization_guide.md |
 
-### Languages (4)
+### Languages (5)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
@@ -30,6 +30,7 @@
 | mais-python | Style, ruff, mypy, async | REFERENCES.md |
 | mais-java | Spring Boot, JPA, WebFlux | spring-boot-setup.md, spring-security.md, jpa-optimization.md, testing-patterns.md, reactive-webflux.md |
 | mais-js | Node.js, ES modules | - |
+| **mais-telegram** | **Telegram bot daemon management** | **SKILL.md** |
 
 ### Architecture & Design (3)
 
@@ -57,20 +58,41 @@
 | mais-brainstorming | Ideation, creative sessions | README.md |
 | mais-planning-tools | Plan tracking, complexity analysis | - |
 
-### Automation & Tooling (7)
+### Automation & Tooling (12)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-dispatching-parallel-agents | Parallel execution, load balancing | - |
+| mais-git-sync | Git synchronization, safe commits | SKILL.md |
+| **mais-github-actions** | **GitHub Actions API helper** | **SKILL.md** |
 | changelog | Git changelog generation | - |
 | mais-code-analysis | Dead code, leak detection | - |
 | mais-quality-tools | Test generation, coverage | - |
 | mais-security-tools | Pentest, compliance scanning | - |
-| mais-astro | Astro framework, islands | components.md, client-directives.md, content-collections.md, routing.md, ssr-adapters.md |
+| mais-enhance | Prompt enhancement MAIS-PROMPTS | - |
+| mais-learn | Extract learnings to memory | - |
+| mais-context | Context management orchestrator | - |
+| mais-dashboard | Dashboard launcher (Web/TUI) | - |
+| **remote-sync** | **Remote sync operations** | **SKILL.md** |
+
+### Other (3)
+
+| Skill | Proposito | Referencias |
+|-------|-----------|-------------|
+| mais-astro | Astro framework, islands architecture | components.md, client-directives.md, content-collections.md, routing.md, ssr-adapters.md |
+| **remote-monitor** | **Remote monitoring operations** | **SKILL.md** |
+| senior-frontend | Senior frontend review and patterns | - |
 
 ---
 
 ## Detalle de Skills Principales
+
+### mais-telegram (NUEVO v10.1.0)
+
+**Contrato**:
+- **Inputs**: Bot daemon commands (start/stop/status)
+- **Outputs**: Bot status, session info
+- **Capabilities**: Start/stop bot daemon, check status, manage Telegram <-> Claude sessions
 
 ### mais-frontend-design-patterns
 
@@ -126,32 +148,18 @@
 - **Outputs**: dispatch-plan.json, consolidation-report.md, metrics.json
 - **Constraints**: MIN 3, MAX 7 agents, no file overlap
 
-**Pattern Library**:
-| Pattern | Confidence | Use Case |
-|---------|------------|----------|
-| testByFile | HIGH | Test failures by file |
-| testByDomain | MED | Auth/data/ui tests |
-| codeByModule | HIGH | Code errors by module |
-| microservices | V-HIGH | Multi-service errors |
-| legion | V-HIGH | Generic parallel |
+### mais-git-sync
 
-### mais-ops-reliability
-
-**Capacidades v2.1**:
-1. SLO/SLI Definition Engine
-2. Error Budget Tracker
-3. Rollback Validator
-4. Incident Coordinator
-5. Friction Detector
-6. Auto-Runbook Generator
-7. Alert Fatigue Analyzer
-8. Dependency Risk Scorer
+**Contrato**:
+- **Inputs**: commit message, files, push flag
+- **Outputs**: commit hash, push status, sync report
+- **Features**: JSON validation, issue sync, conventional commits
 
 ---
 
-## Documentacion (130 archivos MD)
+## Documentacion (352 archivos MD)
 
-### CLAUDE Cascade (8 archivos)
+### CLAUDE Cascade (10 archivos)
 
 | Archivo | Proposito |
 |---------|-----------|
@@ -162,25 +170,39 @@
 | .claude/Framework/CLAUDE.md | Indice outputs |
 | .claude/Memory/CLAUDE.md | Indice memoria |
 | .claude/skills/CLAUDE.md | Indice skills |
+| .claude/templates/CLAUDE.md | Indice templates |
 | .claude/rules/rules.md | Reglas base |
+| CLAUDE.md (root) | Root instructions |
 
-### Reglas (1 archivo)
+### Reglas (5 archivos)
 
 | Archivo | Proposito |
 |---------|-----------|
 | rules/rules.md | Reglas criticas NO negociables |
+| rules/github-rules.md | Reglas operaciones GitHub |
+| rules/slash-rules.md | Reglas slash commands (HR-001/002/003) |
+| rules/auto-commit-rules.md | Reglas auto-commit |
+| rules/README.md | Guia estructural |
+
+### Telegram Documentation (3 archivos - NUEVO)
+
+| Archivo | Proposito |
+|---------|-----------|
+| docs/ai/telegram-control/bot-setup-guide.md | Guia setup bot |
+| docs/ai/telegram-control/implementation-spec.md | Spec tecnica |
+| docs/ai/telegram-control/10x/session-1.md | Sesion analisis 10x |
 
 ### Templates
 
 | Directorio | Contenido |
 |------------|-----------|
-| templates/agentMemory/ | Plantilla logs agentes |
-| templates/frameworkMemory/ | Plantilla base conocimiento |
-| templates/maisMemory/ | Plantilla patrones comportamiento |
-| templates/plans/ | Plantillas planes implementacion |
-| templates/progress/ | Plantillas tracking progreso |
-| templates/specs/ | Plantillas especificaciones |
-| templates/errors/ | Codigos error (ANALYST-*, FIXER-*, etc.) |
+| templates/memory/ | Plantillas 3-tier memory |
+| templates/schemas/ | Plans, progress, specs |
+| templates/prompts/ | Generation + operational prompts |
+| templates/html/ | HTML layouts, snippets, starters |
+| templates/errors/ | Codigos error |
+| templates/pipeline/ | Pipeline templates |
+| templates/plan-mode/ | Plan mode templates |
 
 ### Brandbook (1 archivo)
 
@@ -198,17 +220,19 @@
 
 ## Metricas Documentacion
 
-| Categoria | Archivos | Lineas |
-|-----------|----------|--------|
-| Agent specs | 21 | ~4,200 |
-| Command specs | 9 | ~1,800 |
-| Skill specs | 65 | ~13,000 |
-| Core docs | 10 | ~2,000 |
-| Rules | 2 | ~250 |
-| Framework outputs | 12 | ~3,000 |
-| Research | 9 | ~8,000 |
-| **Total** | **130** | **33,358** |
+| Categoria | Archivos | Lineas est. |
+|-----------|----------|-------------|
+| Agent specs | 22 | ~4,500 |
+| Command specs | 13 | ~2,600 |
+| Skill specs | 40+ | ~13,000 |
+| Core docs | 15 | ~3,000 |
+| Rules | 5 | ~500 |
+| Framework outputs | 25+ | ~5,000 |
+| Templates | 100+ | ~20,000 |
+| Telegram docs | 3 | ~1,000 |
+| **Total** | **352** | **~66,133** |
 
 ---
 
 *Generado por: mais_master_orchestrator*
+*Actualizado: 2026-02-27*

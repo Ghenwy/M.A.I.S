@@ -14,7 +14,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 | Core | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier |
-| Skills | `.claude/skills/CLAUDE.md` | 34 skills |
+| Skills | `.claude/skills/CLAUDE.md` | 37 skills |
 | **Templates** | THIS FILE | Schemas, prompts, shared |
 | Rules | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -47,13 +47,13 @@ Two domains separated by purpose:
 | Domain | Path | Prompts | Content |
 |--------|------|---------|---------|
 | Generation | `prompts/generation/` | 65 | HTML/CSS webpages + UI components |
-| Operational | `prompts/operational/` | 28 | MAIS-PROMPTS: audits, security, orchestration, docs |
+| Operational | `prompts/operational/` | 29 | MAIS-PROMPTS: audits, security, orchestration, docs |
 
 **Generation tiers**: basic (standalone) / advanced (10 patterns per vertical) / ultra (m1..m10, anti-triviality)
 
 **Operational categories**: quality / architecture / security / ai-agents / documentation / design
 
-**Indexes**: `prompts/README.md` (clickable catalog) / `prompts/prompts-index.json` (machine-readable)
+**Indexes**: `prompts/README.md` (clickable catalog, 94 prompts) / `prompts/prompts-index.json` (machine-readable)
 
 ---
 

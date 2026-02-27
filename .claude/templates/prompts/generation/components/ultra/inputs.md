@@ -72,4 +72,4 @@ Generar 10 variantes de input component m1..m10 standalone HTML/CSS/JS(min) cubr
 
 ---
 
-*MAIS+ Framework v10.0.0 | Ultra Components Series*
+*MAIS+ Framework v10.1.0 | Ultra Components Series*

@@ -1,0 +1,196 @@
+---
+# Sources Bibliography - Telegram Bot Security Bidirectional
+# Generated: 2026-02-26
+# Research: telegram-bot-security-bidirectional
+
+sources:
+  - id: "SRC-001"
+    url: "https://core.telegram.org/bots/api"
+    title: "Telegram Bot API Official Documentation"
+    tier: 1
+    credibility: "HIGH"
+    date_accessed: "2026-02-26"
+    relevance: "Modelo de autenticacion, update_id, deleteMessage, setWebhook"
+
+  - id: "SRC-002"
+    url: "https://core.telegram.org/bots/webhooks"
+    title: "Marvin's Marvellous Guide to All Things Webhook - Telegram Official"
+    tier: 1
+    credibility: "HIGH"
+    date_accessed: "2026-02-26"
+    relevance: "secret_token en webhooks, seguridad de webhooks vs polling"
+
+  - id: "SRC-003"
+    url: "https://core.telegram.org/bots/faq"
+    title: "Telegram Bots FAQ - Official"
+    tier: 1
+    credibility: "HIGH"
+    date_accessed: "2026-02-26"
+    relevance: "Rate limits oficiales"
+
+  - id: "SRC-004"
+    url: "https://www.gitguardian.com/remediation/telegram-bot-token"
+    title: "Remediating Telegram Bot Token leaks - GitGuardian"
+    tier: 2
+    credibility: "HIGH"
+    date_accessed: "2026-02-26"
+    relevance: "Token leakage, deteccion, remediacion, rotacion"
+
+  - id: "SRC-005"
+    url: "https://www.scworld.com/news/hackers-leak-their-own-operations-through-exposed-telegram-bot-api-tokens"
+    title: "Hackers leak their own operations through exposed Telegram Bot API tokens - SC Media"
+    tier: 2
+    credibility: "HIGH"
+    date: "2024"
+    date_accessed: "2026-02-26"
+    relevance: "Caso real de token leakage - Styx Stealer, Agent Tesla"
+
+  - id: "SRC-006"
+    url: "https://www.cvedetails.com/cve/CVE-2025-52572/"
+    title: "CVE-2025-52572 - Hikka Telegram userbot RCE"
+    tier: 1
+    credibility: "HIGH"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Vulnerabilidad RCE real en bot Telegram por input no sanitizado"
+
+  - id: "SRC-007"
+    url: "https://alexhost.com/faq/what-are-the-best-practices-for-building-secure-telegram-bots/"
+    title: "Best Practices for Building Secure Telegram Bots - AlexHost"
+    tier: 2
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Practicas de seguridad, username vs ID, input validation"
+
+  - id: "SRC-008"
+    url: "https://alexhost.com/faq/how-to-handle-user-input-validation-in-telegram-bots/"
+    title: "How to Handle User Input Validation in Telegram Bots - AlexHost"
+    tier: 2
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Validacion de input, prevencion de inyeccion"
+
+  - id: "SRC-009"
+    url: "https://grammy.dev/plugins/middlewares"
+    title: "grammY Middlewares Plugin - Official Documentation"
+    tier: 1
+    credibility: "HIGH"
+    date_accessed: "2026-02-26"
+    relevance: "Middleware de autorizacion en grammy"
+
+  - id: "SRC-010"
+    url: "https://grammy.dev/guide/middleware"
+    title: "grammY Middleware Guide - Official Documentation"
+    tier: 1
+    credibility: "HIGH"
+    date_accessed: "2026-02-26"
+    relevance: "Patron de middleware, next(), stack de autorizacion"
+
+  - id: "SRC-011"
+    url: "https://botpenguin.com/blogs/exploring-the-safety-of-telegram-bots"
+    title: "Are Telegram Bots Safe? Risks, Privacy & How to Stay Secure - BotPenguin"
+    tier: 3
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Modelo de encriptacion de mensajes de bots (HTTPS vs MTProto)"
+
+  - id: "SRC-012"
+    url: "https://medium.com/@bioogrami7/telegram-bot-security-solutions-6c5b8105a0e1"
+    title: "Telegram bot security solutions - Medium"
+    tier: 3
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Caso Google Docs compartido, riesgos grupos, mejores practicas"
+
+  - id: "SRC-013"
+    url: "https://github.com/RichardAtCT/claude-code-telegram"
+    title: "claude-code-telegram - GitHub (RichardAtCT)"
+    tier: 3
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Proyecto similar - Claude Code accesible via Telegram bot"
+
+  - id: "SRC-014"
+    url: "https://n8n.io/workflows/10171-role-based-access-control-rbac-for-telegram-automations/"
+    title: "Role-based access control (RBAC) for Telegram automations - n8n"
+    tier: 3
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Patron RBAC para bots de automatizacion"
+
+  - id: "SRC-015"
+    url: "https://bazucompany.com/blog/how-to-secure-telegram-bots-with-authentication-and-encryption-comprehensive-guide-for-businesses/"
+    title: "How to secure Telegram bots with authentication and encryption - BAZU"
+    tier: 2
+    credibility: "MED"
+    date: "2024"
+    date_accessed: "2026-02-26"
+    relevance: "Audit logging, autenticacion, confirmacion de operaciones criticas"
+
+  # FUENTES ADICIONALES DE CONTEXTO (no incluidas en conteo minimo)
+  - id: "SRC-016"
+    url: "https://www.commandclaw.com/guides/rotate-telegram-bot-token"
+    title: "Rotate Your Telegram Bot Token (BotFather) - CommandClaw"
+    tier: 3
+    credibility: "MED"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "Procedimiento de rotacion de token via BotFather"
+
+  - id: "SRC-017"
+    url: "https://www.darkreading.com/cyberattacks-data-breaches/attackers-impersonate-ruby-packages-telegram-data"
+    title: "Attackers Impersonate Ruby Packages to Steal Telegram Data - Dark Reading"
+    tier: 2
+    credibility: "HIGH"
+    date: "2024"
+    date_accessed: "2026-02-26"
+    relevance: "Supply chain attack para robar tokens de Telegram"
+
+  - id: "SRC-018"
+    url: "https://github.com/advisories/GHSA-mhf4-25mj-9r4x"
+    title: "CVE-2025-13068 - Telegram Bot Channel WordPress Plugin"
+    tier: 1
+    credibility: "HIGH"
+    date: "2025"
+    date_accessed: "2026-02-26"
+    relevance: "CVE en plugin WordPress para Telegram bots"
+
+coverage_analysis:
+  topics_covered:
+    - topic: "Modelo de autenticacion (from.id, chat_id)"
+      coverage: "COMPLETO"
+      sources: ["SRC-001", "SRC-007"]
+
+    - topic: "Riesgos de inyeccion de comandos"
+      coverage: "COMPLETO"
+      sources: ["SRC-006", "SRC-007", "SRC-008"]
+
+    - topic: "Rate limiting y prevencion de abuso"
+      coverage: "COMPLETO"
+      sources: ["SRC-003"]
+
+    - topic: "Patrones de autorizacion"
+      coverage: "COMPLETO"
+      sources: ["SRC-007", "SRC-009", "SRC-010", "SRC-014"]
+
+    - topic: "Datos en transito (HTTPS/TLS)"
+      coverage: "COMPLETO"
+      sources: ["SRC-002", "SRC-011"]
+
+    - topic: "Incidentes reales y CVEs"
+      coverage: "COMPLETO"
+      sources: ["SRC-004", "SRC-005", "SRC-006", "SRC-012", "SRC-017"]
+
+    - topic: "Mejores practicas para developer tool bots"
+      coverage: "COMPLETO"
+      sources: ["SRC-007", "SRC-009", "SRC-013", "SRC-014", "SRC-015"]
+
+  gaps:
+    - "Politica exacta de retencion de mensajes de Telegram (no publicada)"
+    - "Documentacion de seguridad interna de servidores Telegram (no publica)"

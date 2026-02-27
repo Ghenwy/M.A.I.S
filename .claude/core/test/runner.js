@@ -241,6 +241,11 @@ const TEST_SUITES = {
     name: 'Hardening Scripts',
     path: 'hardening/hardening-scripts.test.js',
     critical: true
+  },
+  notifications: {
+    name: 'Notifications System',
+    path: 'notifications/notifications.test.js',
+    critical: true
   }
 };
 

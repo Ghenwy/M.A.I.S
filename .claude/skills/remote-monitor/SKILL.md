@@ -47,7 +47,7 @@ node .claude/core/scripts/monitoring/remote-monitor.js --watch
 ## Ubicaciones
 
 - **Script**: `.claude/core/scripts/monitoring/remote-monitor.js`
-- **HTML output**: `.claude/core/Framework/monitoring/remote-monitor.html`
+- **HTML output**: `.claude/Framework/monitoring/remote-monitor.html`
 - **Historial**: `.claude/core/scripts/monitoring/dataBase/remote-monitor-history.json`
 
 ## Configuración

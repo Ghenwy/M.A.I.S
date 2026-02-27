@@ -1,0 +1,149 @@
+---
+bibliography_id: BIB-OPENCLAW-2026-001
+generated: "2026-02-27"
+total_sources: 18
+
+sources:
+  - id: S-001
+    title: "Session Management - OpenClaw Official Docs"
+    url: "https://docs.openclaw.ai/concepts/session"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial. dmScope, identityLinks, session key format"
+
+  - id: S-002
+    title: "Gateway Runbook - OpenClaw Official Docs"
+    url: "https://docs.openclaw.ai/gateway"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial. Arquitectura del Gateway, WebSocket, puerto 18789"
+
+  - id: S-003
+    title: "Security - OpenClaw Official Docs"
+    url: "https://docs.openclaw.ai/gateway/security"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial. Auth tokens, OPENCLAW_GATEWAY_TOKEN, device tokens"
+
+  - id: S-004
+    title: "Telegram Channel - OpenClaw Official Docs"
+    url: "https://docs.openclaw.ai/channels/telegram"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial. dmPolicy, groupPolicy, message format, grammY"
+
+  - id: S-005
+    title: "OpenAI Chat Completions - OpenClaw Official Docs"
+    url: "https://docs.openclaw.ai/gateway/openai-http-api"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial. HTTP API OpenAI-compatible, session derivation"
+
+  - id: S-006
+    title: "Compaction - OpenClaw Official Docs"
+    url: "https://docs.openclaw.ai/concepts/compaction"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial. Auto-compaction, context window management"
+
+  - id: S-007
+    title: "OpenClaw Integration - Ollama Official Docs"
+    url: "https://docs.ollama.com/integrations/openclaw"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Documentacion oficial Ollama. LLM backends soportados"
+
+  - id: S-008
+    title: "Session Management - OpenClaw Fossies (docs/concepts/session.md)"
+    url: "https://fossies.org/linux/openclaw/docs/concepts/session.md"
+    tier: 2
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Codigo fuente docs. identityLinks, session key format detallado"
+
+  - id: S-009
+    title: "Gateway Configuration - DeepWiki openclaw/openclaw"
+    url: "https://deepwiki.com/openclaw/openclaw/3.1-gateway-configuration"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "DeepWiki indexado Feb 2026. Stack tecnico, WebSocket RPC"
+
+  - id: S-010
+    title: "Context Overflow and Auto-Compaction - DeepWiki openclaw/openclaw"
+    url: "https://deepwiki.com/openclaw/openclaw/5.5-context-overflow-and-auto-compaction"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "DeepWiki. Context window management, auto-compaction, groupHistories"
+
+  - id: S-011
+    title: "Operations and Troubleshooting - DeepWiki openclaw/openclaw"
+    url: "https://deepwiki.com/openclaw/openclaw/14-operations-and-troubleshooting"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "DeepWiki. Session locks, openclaw doctor, restart behavior"
+
+  - id: S-012
+    title: "OpenClaw Configuration Guide 2026 - Molt Founders"
+    url: "https://moltfounders.com/openclaw-configuration"
+    tier: 2
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "Guia configuracion detallada. openclaw.json reference, dmScope config"
+
+  - id: S-013
+    title: "OpenClaw Architecture, Explained: How It Works - ppaolo.substack"
+    url: "https://ppaolo.substack.com/p/openclaw-system-architecture-overview"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "Analisis arquitectura. Stack TypeScript/Node.js, Gateway centralizado"
+
+  - id: S-014
+    title: "Deep dive into the OpenClaw Gateway architecture - practiceoverflow"
+    url: "https://practiceoverflow.substack.com/p/deep-dive-into-the-openclaw-gateway"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "Deep dive Gateway. JSONL session transcripts, SQLite memory"
+
+  - id: S-015
+    title: "How to set up OpenClaw across WhatsApp, Telegram, Discord, Slack - LumaDock"
+    url: "https://lumadock.com/tutorials/openclaw-multi-channel-setup"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "Tutorial multi-canal. Sesion compartida CLI+Telegram con dmScope:main"
+
+  - id: S-016
+    title: "OpenClaw systemd Linux Service - ClawTank"
+    url: "https://clawtank.dev/blog/openclaw-systemd-linux-service"
+    tier: 3
+    date_accessed: "2026-02-27"
+    credibility: MEDIUM
+    notes: "Daemon management Linux. systemd user service, lingering"
+
+  - id: S-017
+    title: "OpenClaw (Formerly Clawdbot & Moltbot) Explained - Milvus"
+    url: "https://milvus.io/blog/openclaw-formerly-clawdbot-moltbot-explained-a-complete-guide-to-the-autonomous-ai-agent.md"
+    tier: 2
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Empresa tech conocida. Historia, stack tecnologico, 116k+ stars GitHub"
+
+  - id: S-018
+    title: "MAIS+ sdk-bridge.js - Codigo fuente interno MAIS+"
+    url: "/home/eco-user/projects/M.A.I.S/.claude/core/scripts/notifications/sdk-bridge.js"
+    tier: 1
+    date_accessed: "2026-02-27"
+    credibility: HIGH
+    notes: "Codigo fuente primario. Arquitectura actual MAIS+, sdk-sessions.json per-userId"

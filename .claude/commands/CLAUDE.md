@@ -28,6 +28,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_prd_gen | PRD/Specs | From requirements |
 | /mais_plan_creator | Plan | From PRD |
 | /mais_plan_creator_atdd | ATDD plan | Tests first |
+| /mais_plan_mode | **Interactive plan mode** | Plan + survey |
 | /mais_executor | Execute | Implementation |
 | /mais_analyst_debug | Analysis | Bugs, smells |
 | /mais_fixer | Fixes | From findings |
@@ -50,6 +51,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 - **Inputs**: Defined requirements
 - **Outputs**: Structured artifacts
 - **Error Codes**: EXEC-*, PLAN-*, PRD-*, ANALYST-*, FIXER-*
+- **Dispatch**: Heavy commands (>10K output) via Task tool, not Skill tool. See `rules.md` Rule 6.
 
 ---
 

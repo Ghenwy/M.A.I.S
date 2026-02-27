@@ -1,0 +1,218 @@
+---
+# Sources Bibliography - MAIS+ Deep Research
+# research_id: DR-TELEGRAM-ADVANCED-2026
+# date: 2026-02-26
+
+sources:
+
+  - id: "S-001"
+    title: "Telegram Mini Apps - Official Documentation"
+    url: "https://core.telegram.org/bots/webapps"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.5
+    notes: "Fuente primaria para toda la API de Mini Apps"
+
+  - id: "S-002"
+    title: "Bot API Changelog - Telegram"
+    url: "https://core.telegram.org/bots/api-changelog"
+    tier: 1
+    type: "official_changelog"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+    notes: "Changelog oficial de todos los cambios del Bot API 7.0-8.x"
+
+  - id: "S-003"
+    title: "Telegram Bot API Reference"
+    url: "https://core.telegram.org/bots/api"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-004"
+    title: "Telegram Bot Commands API"
+    url: "https://core.telegram.org/api/bots/commands"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-005"
+    title: "Telegram Bot Menu Button"
+    url: "https://core.telegram.org/api/bots/menu"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-006"
+    title: "Telegram Inline Bots Documentation"
+    url: "https://core.telegram.org/bots/inline"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-007"
+    title: "Telegram Forum Topics API"
+    url: "https://core.telegram.org/api/forum"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-008"
+    title: "Telegram Animated Stickers - Creating TGS"
+    url: "https://core.telegram.org/animated_stickers"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.5
+
+  - id: "S-009"
+    title: "Telegram Custom Emoji API"
+    url: "https://core.telegram.org/api/custom-emoji"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-010"
+    title: "Bot Payments API - Telegram Stars"
+    url: "https://core.telegram.org/bots/payments-stars"
+    tier: 1
+    type: "official_documentation"
+    domain: "core.telegram.org"
+    date_accessed: "2026-02-26"
+    credibility: 9.8
+
+  - id: "S-011"
+    title: "Telegram Mini Apps - Init Data Documentation"
+    url: "https://docs.telegram-mini-apps.com/platform/init-data"
+    tier: 1
+    type: "community_official_docs"
+    domain: "docs.telegram-mini-apps.com"
+    date_accessed: "2026-02-26"
+    credibility: 8.5
+    notes: "Documentacion del SDK oficial de la comunidad TMA"
+
+  - id: "S-012"
+    title: "grammY - File Handling Guide"
+    url: "https://grammy.dev/guide/files"
+    tier: 2
+    type: "library_documentation"
+    domain: "grammy.dev"
+    date_accessed: "2026-02-26"
+    credibility: 8.5
+    notes: "La libreria que usa MAIS+ actualmente"
+
+  - id: "S-013"
+    title: "grammY - Reactions Guide"
+    url: "https://grammy.dev/guide/reactions"
+    tier: 2
+    type: "library_documentation"
+    domain: "grammy.dev"
+    date_accessed: "2026-02-26"
+    credibility: 8.5
+
+  - id: "S-014"
+    title: "grammY - Inline Query Plugin"
+    url: "https://grammy.dev/plugins/inline-query"
+    tier: 2
+    type: "library_documentation"
+    domain: "grammy.dev"
+    date_accessed: "2026-02-26"
+    credibility: 8.5
+
+  - id: "S-015"
+    title: "GitHub - RichardAtCT/claude-code-telegram"
+    url: "https://github.com/RichardAtCT/claude-code-telegram"
+    tier: 2
+    type: "github_project"
+    domain: "github.com"
+    date_accessed: "2026-02-26"
+    credibility: 8.0
+    stars: "1100+"
+    language: "Python"
+    notes: "Proyecto mas relevante: remote Claude Code via Telegram"
+
+  - id: "S-016"
+    title: "How to Use Claude Code From Your Phone With a Telegram Bot"
+    url: "https://medium.com/@amirilovic/how-to-use-claude-code-from-your-phone-with-a-telegram-bot-dde2ac8783d0"
+    tier: 2
+    type: "blog_post"
+    domain: "medium.com"
+    date_accessed: "2026-02-26"
+    date_published: "2026-01"
+    credibility: 7.5
+
+  - id: "S-017"
+    title: "Telegram Mini App Development - Ultimate Guide 2025"
+    url: "https://ejaw.net/telegram-mini-app-development-2025/"
+    tier: 2
+    type: "industry_blog"
+    domain: "ejaw.net"
+    date_accessed: "2026-02-26"
+    date_published: "2025"
+    credibility: 7.5
+
+  - id: "S-018"
+    title: "Everything You Need to Know About Telegram Mini Apps - 2026 Guide"
+    url: "https://magnetto.com/blog/everything-you-need-to-know-about-telegram-mini-apps"
+    tier: 2
+    type: "industry_blog"
+    domain: "magnetto.com"
+    date_accessed: "2026-02-26"
+    date_published: "2026"
+    credibility: 7.5
+
+  - id: "S-019"
+    title: "Telegram Mini Apps vs Bots - Key Differences 2025"
+    url: "https://magnetto.com/blog/telegram-mini-apps-vs-bots"
+    tier: 2
+    type: "industry_blog"
+    domain: "magnetto.com"
+    date_accessed: "2026-02-26"
+    date_published: "2025"
+    credibility: 7.5
+
+  - id: "S-020"
+    title: "GitHub - MikeSafonov/jenkins-telegram-chatops"
+    url: "https://github.com/MikeSafonov/jenkins-telegram-chatops"
+    tier: 2
+    type: "github_project"
+    domain: "github.com"
+    date_accessed: "2026-02-26"
+    credibility: 7.5
+    notes: "Patron ChatOps de referencia para control de CI desde Telegram"
+
+  - id: "S-021"
+    title: "Telegram Webhook - Developer's Guide to Local Testing"
+    url: "https://softwareengineeringstandard.com/2025/08/26/telegram-webhook/"
+    tier: 2
+    type: "technical_blog"
+    domain: "softwareengineeringstandard.com"
+    date_accessed: "2026-02-26"
+    date_published: "2025-08"
+    credibility: 7.0
+
+  - id: "S-022"
+    title: "UptimeRobot Telegram Integration Blog"
+    url: "https://uptimerobot.com/blog/new-feature-telegram-integration/"
+    tier: 2
+    type: "vendor_blog"
+    domain: "uptimerobot.com"
+    date_accessed: "2026-02-26"
+    credibility: 8.0
+    notes: "Caso de uso real de notificaciones Telegram en herramienta de devops"

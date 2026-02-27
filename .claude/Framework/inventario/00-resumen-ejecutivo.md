@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
-**Fecha**: 2026-02-19
-**Version Framework**: v10.0.0
+**Fecha**: 2026-02-27
+**Version Framework**: v10.1.0
 **Agente**: mais_master_orchestrator
 
 ---
@@ -10,31 +10,37 @@
 
 | Metrica | Valor |
 |---------|-------|
-| **Total archivos** | 520+ |
-| **Archivos .claude** | ~450 |
-| **Archivos Markdown (MD)** | 208 |
-| **Archivos JSON** | 106 |
-| **Lineas codigo (JS)** | 15,000+ |
-| **Activos graficos (SVG/MP4/JPEG)** | 69 |
+| **Total archivos (.claude/)** | 1,443 |
+| **Total archivos (proyecto)** | 1,452+ |
+| **Archivos Markdown (MD)** | 352 |
+| **Archivos JavaScript (JS)** | 202 |
+| **Archivos JSON** | 194 |
+| **Archivos YAML** | 68 |
+| **Archivos TOON** | 162 |
+| **Activos graficos (SVG/MP4/JPEG)** | 84 |
+| **LOC JavaScript** | 66,688 |
+| **LOC Markdown** | 66,133 |
 
 ---
 
 ## Componentes Principales
 
 ### Agents (20)
-- 10 platform agents (especialistas)
+- 3 orchestrators (master, technical_excellence, quality_assurance)
 - 10 legion swarm (mais_z_legion1-10)
+- 7 specialists (backend, frontend, mobile, research, security, ops, ui_ux)
 - Protocolo F0-F8 implementado
 - DoD con evidencia obligatoria
 
-### Skills (34)
-- 5 Frontend (design-patterns, shadcn, tailwind, slides, senior-frontend)
+### Skills (37)
+- 4 Frontend (design-patterns, shadcn, tailwind, slides)
 - 2 Backend (mastery, senior-backend)
-- 4 Languages (typescript, python, java, js)
-- 2 Architecture (senior-architect, design-system)
-- 4 Ops (reliability, tools, playwright, dashboard)
-- 5 Research/Planning (deepresearch, brainstorming, planning-tools, game-changing, micro)
-- 11 Automation/Tooling (parallel-dispatch, changelog, code-analysis, quality, security, ui-a11y, git-sync, enhance, context, dashboard, **mais-learn**)
+- 5 Languages (typescript, python, java, js, **mais-telegram**)
+- 3 Architecture (senior-architect, design-system, ui-a11y)
+- 3 Ops (reliability, ops-tools, playwright)
+- 5 Research (deepresearch, deepresearchmicro, game-changing, brainstorming, planning-tools)
+- 12 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, enhance, learn, context, dashboard, **remote-sync**)
+- 3 Other (astro, remote-monitor, senior-frontend)
 
 ### Commands (11)
 - /mais_start - Init framework
@@ -49,16 +55,15 @@
 - /mais_council - Multi-agent council (debate + consensus)
 - /tui - Dashboard monitoring
 
-### Core Scripts (60+)
-- 5 changelog (generate, common, hooks, release-notes, install-hooks)
-- 6 operativa (memory-bank-writer, session-analyzer, status-line, auto-memory-save, contract-evolution, **mais-learn-auto**)
-- 6 preflight (ucp, mws, memory-check, temp-enforcer, preflight-cert, preflight-escalate)
-- 3 executor (tui-dashboard, launch-tui, dashboard-server)
-- 2 setup (mais-start, mcp-setup)
-- 2 planning (complexity-analyzer, learning-prd-engine)
-- 2 toon (toon-manager, toon-sync)
-- 2 scope (scope-calculator, gate-runner)
-- Otros (legion-sync, a11y-checks, research-aggregator, evidence-collector)
+### Core Scripts (138 en scripts/ + 14 en context/)
+- a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 6
+- github: 1 | hardening: 6 | learning: 3 | legion: 1 | memory: 1
+- metrics: 2 | monitoring: 1 | **notifications: 14** | operativa: 9
+- plan-mode: 4 | planning: 2 | preflight: 6 | prompt-enhancer: 12
+- quality: 1 | research: 1 | scope: 1 | script_analyst: 4
+- script_council: 1 | script_dev_team: 7 | script_executor: 4
+- script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
+- script_prd_gen: 3 | setup: 2 | **shared: 17** | snippets: 1 | toon: 2 | validation: 1
 
 ### CleanCode Profiles (26)
 angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, styles, testing, typescript, vue
@@ -69,45 +74,65 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Archivo | Proposito | Entradas |
 |---------|-----------|----------|
-| agentMemory.json | Logs de ejecucion | **164** |
-| frameworkMemory.json | Base de conocimiento | **31** |
-| maisMemory.json | Patrones de comportamiento | **31** |
-| **Total** | **Memory System** | **226** |
+| agentMemory.json | Logs de ejecucion | **36** |
+| frameworkMemory.json | Base de conocimiento | **4** |
+| maisMemory.json | Patrones de comportamiento | **2** |
+| **Total** | **Memory System** | **42** |
 
 ---
 
-## Novedades v10.0.0 (2026-02-18)
+## Telegram Notification System (NUEVO v10.1.0)
+
+| Componente | Descripcion |
+|------------|-------------|
+| **Notification Hook** | 6 lifecycle hooks (session-start/end, subagent-start/stop, task-completed, idle) |
+| **Bot Daemon** | Bidirectional Telegram <-> Claude via @anthropic-ai/claude-agent-sdk |
+| **SDK Bridge** | Session portability, cold-start prevention, rich system prompt builder |
+| **Gateway HTTP** | REST API en localhost:3334 para queries externas |
+| **Gateway Puro v3.0.0** | Shared session across Telegram + HTTP con queue management |
+| **Scripts** | 14 archivos JS, ~2,970 LOC |
+| **Dependencias** | grammy 1.39.2, @anthropic-ai/claude-agent-sdk ^0.2.61, pino 10.3.1 |
+
+### Hooks Telegram Activos
+- SessionStart: notification-hook.js session-start
+- SubagentStart: notification-hook.js subagent-start
+- SubagentStop: notification-hook.js subagent-stop
+- TaskCompleted: notification-hook.js task-completed
+- Notification(idle_prompt): notification-hook.js idle
+- SessionEnd: notification-hook.js session-end
+
+---
+
+## Novedades v10.1.0 (2026-02-27)
 
 | Feature | Descripcion |
 |---------|-------------|
-| **mais-learn** | Skill para extraer learnings de sesiones y guardar en memoria (auto en PreCompact) |
-| **mais-learn-auto.js** | Script automatico para PreCompact hook con confidence >= 0.8 |
-| **mais-git-sync** | Skill para commits seguros con validacion JSON |
-| **mais-enhance v1.1** | Skill para enhancement de prompts MAIS-PROMPTS con two-filter intent |
-| **prompt-enhancer-hook** | UserPromptSubmit hook activo con two-filter intent detection |
-| **CI/CD Fixes** | Memory template initialization, hooks tests skip in CI |
-| **TOON Sync** | Optimizacion de tokens con conversion automatica |
-| **Dashboard Dual** | Web (SSE) + TUI (ASCII) para monitoring |
-| **Cascade v2** | Context retrieval con scenario detection |
+| **Telegram Notifications** | Sistema completo one-way con 6 lifecycle hooks |
+| **SDK Bridge** | Bidirectional control via Claude Agent SDK |
+| **Bot Daemon** | Telegram bot daemon con session portability |
+| **Gateway Puro v3.0.0** | Shared session across Telegram + HTTP |
+| **HTTP API Gateway** | REST API en localhost:3334 para queries externas |
+| **mais-telegram skill** | Skill para gestion del bot daemon |
+| **Shared Utilities** | 17 modulos compartidos eliminando ~1,376 LOC duplicadas |
+| **Hardening Suite** | 6 scripts: framework-health, release-gate, drift-detector, etc. |
+| **Plan Mode** | 4 utilities: exit-plan-mode, reentry-detector, hash-validator, executor-bridge |
+| **Memory Maintenance** | Auto-fix garbage y health check hooks |
 
 ---
 
-## Patio/Backlog
+## Research Artifacts
 
-**Nota**: El directorio patio/ fue removido. Las propuestas fueron procesadas o archivadas.
-
----
-
-## Research Artifacts (Framework/docs/research)
-
-| Codigo | Tema | Fuentes | Confianza |
-|--------|------|---------|-----------|
-| RESEARCH-04 | Context Knowledge System | 45 | 85% |
-| RESEARCH-07 | RAG Graph Implementation | 39 | 85% |
-| RESEARCH-08 | Mini IDE Implementation | 25 | 82% |
-| RESEARCH-09 | Desktop App Wrapper | 25 | 88% |
-
-**Nota**: RESEARCH-02, RESEARCH-03, RESEARCH-05, RESEARCH-06 fueron completados y archivados.
+| Codigo | Tema | Estado |
+|--------|------|--------|
+| RESEARCH-01 | JSON vs TOML | IMPLEMENTADO |
+| RESEARCH-02 | Dashboard Architecture | IMPLEMENTADO |
+| RESEARCH-03 | Prompt Enhancer | IMPLEMENTADO |
+| RESEARCH-04 | Context Knowledge System | WIP (C1-C3 done) |
+| RESEARCH-05 | Pipeline Command Router | IMPLEMENTADO |
+| RESEARCH-06 | Self-Correction System | IMPLEMENTADO |
+| RESEARCH-07 | RAG Graph Implementation | WIP |
+| RESEARCH-08 | Mini IDE Implementation | WIP |
+| RESEARCH-09 | Desktop App Wrapper | WIP |
 
 ---
 
@@ -115,9 +140,9 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Tipo | Cantidad | Severidad |
 |------|----------|-----------|
-| Placeholders MB-XXXXXX | 41 | LOW (templates) |
-| Documentacion incompleta | 0 skills | RESUELTO |
-| Scripts sin tests | ~50 | LOW |
+| Placeholders MB-XXXXXX | ~40 | LOW (templates) |
+| Scripts sin tests unitarios | ~90 | LOW |
+| Research pendientes (WIP) | 4 | MEDIUM |
 
 ---
 
@@ -125,26 +150,26 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 | Aspecto | Estado | Nota |
 |---------|--------|------|
-| Documentacion | EXCELENTE | 228 archivos MD, cobertura completa |
+| Documentacion | EXCELENTE | 352 archivos MD |
 | Estructura | EXCELENTE | Modular, jerarquica, Cascade v2 |
-| Scripts | EXCELENTE | Zero dependencies, Windows compatible |
-| Memoria | OPERATIVO | Three-tier activo con 226 entradas |
+| Scripts | EXCELENTE | 138 scripts en core, 17 shared utils |
+| Memoria | OPERATIVO | Three-tier activo con 42 entradas |
 | CleanCode | COMPLETO | 26 perfiles lenguaje |
-| Validacion | NUEVO | JSON/BOM check en git-sync |
-| Auto-learning | NUEVO | mais-learn-auto en PreCompact hook |
+| Telegram | OPERATIVO | 14 scripts, 6 hooks, bidirectional control |
+| Testing | BUENO | 42 test scripts, 22+ suites |
 
 ---
 
 ## Stack Tecnologico
 
 - **Runtime**: Node.js v22+
-- **Dependencias**: glob, @toon-format/toon (2 minimas)
+- **Dependencias**: grammy, @anthropic-ai/claude-agent-sdk, pino, glob, @toon-format/toon, @grammyjs/auto-retry, @grammyjs/ratelimiter (7)
 - **Formatos**: Markdown, YAML, JSON, TOON
 - **Graficos**: SVG, MP4, JPEG
 
 ---
 
 *Generado por: mais_master_orchestrator*
-*Metodo: Paralel dispatch + analisis directo*
+*Metodo: Analisis directo con evidencia del filesystem*
 *Ubicacion: .claude/Framework/inventario/*
-*Actualizado: 2026-02-19*
+*Actualizado: 2026-02-27*

@@ -1,0 +1,186 @@
+---
+# Sources Bibliography - Telegram Bot API Research 2026
+# Generated: 2026-02-26
+# Agent: mais_deep_researcher
+
+bibliography:
+
+  tier_1_authoritative:
+    - id: "S001"
+      title: "Telegram Bot API - Official Documentation"
+      url: "https://core.telegram.org/bots/api"
+      tier: 1
+      credibility: "CRITICAL - fuente oficial Telegram"
+      date_accessed: "2026-02-26"
+      topics: ["API version", "message formatting", "inline keyboards", "webhook security"]
+
+    - id: "S002"
+      title: "Telegram Bot API - Official Changelog"
+      url: "https://core.telegram.org/bots/api-changelog"
+      tier: 1
+      credibility: "CRITICAL - changelog oficial"
+      date_accessed: "2026-02-26"
+      topics: ["version history", "v8.0", "v8.3", "feature releases"]
+
+    - id: "S003"
+      title: "Telegram Bot Features - Official"
+      url: "https://core.telegram.org/bots/features"
+      tier: 1
+      credibility: "CRITICAL - documentacion oficial"
+      date_accessed: "2026-02-26"
+      topics: ["features", "capabilities"]
+
+    - id: "S004"
+      title: "Bots: An introduction for developers - Telegram APIs"
+      url: "https://core.telegram.org/bots"
+      tier: 1
+      credibility: "CRITICAL - introduccion oficial"
+      date_accessed: "2026-02-26"
+      topics: ["bot overview", "capabilities"]
+
+    - id: "S005"
+      title: "grammY - How grammY Compares to Other Bot Frameworks"
+      url: "https://grammy.dev/resources/comparison"
+      tier: 1
+      credibility: "HIGH - documentacion oficial del framework"
+      date_accessed: "2026-02-26"
+      topics: ["library comparison", "TypeScript support", "NTBA", "telegraf", "grammy"]
+
+    - id: "S006"
+      title: "grammY - Long Polling vs Webhooks Guide"
+      url: "https://grammy.dev/guide/deployment-types"
+      tier: 1
+      credibility: "HIGH - guia oficial grammy"
+      date_accessed: "2026-02-26"
+      topics: ["webhook vs polling", "deployment", "architecture"]
+
+    - id: "S007"
+      title: "grammY Official Site"
+      url: "https://grammy.dev/"
+      tier: 1
+      credibility: "HIGH - sitio oficial"
+      date_accessed: "2026-02-26"
+      topics: ["grammy features", "TypeScript", "plugin ecosystem"]
+
+  tier_2_verified:
+    - id: "S008"
+      title: "GitHub - grammyjs/grammY: The Telegram Bot Framework"
+      url: "https://github.com/grammyjs/grammY"
+      tier: 2
+      credibility: "HIGH - repositorio oficial"
+      date_accessed: "2026-02-26"
+      topics: ["grammy", "maintenance", "releases"]
+
+    - id: "S009"
+      title: "GitHub - telegraf/telegraf: Modern Telegram Bot Framework for Node.js"
+      url: "https://github.com/telegraf/telegraf"
+      tier: 2
+      credibility: "HIGH - repositorio oficial"
+      date_accessed: "2026-02-26"
+      topics: ["telegraf", "middleware", "TypeScript", "version 4.16.3"]
+
+    - id: "S010"
+      title: "GitHub - yagop/node-telegram-bot-api"
+      url: "https://github.com/yagop/node-telegram-bot-api"
+      tier: 2
+      credibility: "HIGH - repositorio oficial"
+      date_accessed: "2026-02-26"
+      topics: ["NTBA", "maintenance status"]
+
+    - id: "S011"
+      title: "GramIO - Telegram Bot API framework for Node.js, Bun and Deno"
+      url: "https://gramio.dev/"
+      tier: 2
+      credibility: "HIGH - sitio oficial"
+      date_accessed: "2026-02-26"
+      topics: ["GramIO", "multi-runtime", "Node.js Bun Deno", "rate limits"]
+
+    - id: "S012"
+      title: "GitHub - gramiojs/gramio: Powerful, extensible and really type-safe framework"
+      url: "https://github.com/gramiojs/gramio"
+      tier: 2
+      credibility: "HIGH - repositorio oficial"
+      date_accessed: "2026-02-26"
+      topics: ["GramIO", "2026 updates", "TypeScript"]
+
+    - id: "S013"
+      title: "npm trends - grammy vs node-telegram-bot-api vs telegraf"
+      url: "https://npmtrends.com/grammy-vs-node-telegram-bot-api-vs-telegraf-vs-telegram-bot-api"
+      tier: 2
+      credibility: "HIGH - datos objetivos npm"
+      date_accessed: "2026-02-26"
+      topics: ["download statistics", "popularity comparison"]
+
+    - id: "S014"
+      title: "How to secure a Telegram bot: best practices - BAZU"
+      url: "https://bazucompany.com/blog/how-to-secure-a-telegram-bot-best-practices/"
+      tier: 2
+      credibility: "MEDIUM - blog especializado en seguridad"
+      date_accessed: "2026-02-26"
+      topics: ["security", "token management", "best practices"]
+
+    - id: "S015"
+      title: "Understanding Telegram API Rate Limits: A Comprehensive Developer Guide"
+      url: "https://www.byteplus.com/en/topic/450604"
+      tier: 2
+      credibility: "MEDIUM - guia tecnica"
+      date_accessed: "2026-02-26"
+      topics: ["rate limits", "API 8.0", "429 errors", "adaptive_retry"]
+
+    - id: "S016"
+      title: "Polling vs Webhook in Telegram Bots - Hostman"
+      url: "https://hostman.com/tutorials/difference-between-polling-and-webhook-in-telegram-bots/"
+      tier: 2
+      credibility: "MEDIUM - tutorial tecnico"
+      date_accessed: "2026-02-26"
+      topics: ["webhook vs polling", "architecture", "pros cons"]
+
+    - id: "S017"
+      title: "Telegram Notify - GitHub Marketplace"
+      url: "https://github.com/marketplace/actions/telegram-notify"
+      tier: 2
+      credibility: "MEDIUM - GitHub oficial"
+      date_accessed: "2026-02-26"
+      topics: ["CI/CD", "GitHub Actions", "notification patterns"]
+
+  tier_3_community:
+    - id: "S018"
+      title: "Building a Scalable Telegram Bot with Node.js, BullMQ, and Webhooks"
+      url: "https://medium.com/@pushpesh0/building-a-scalable-telegram-bot-with-node-js-bullmq-and-webhooks-6b0070fcbdfc"
+      tier: 3
+      credibility: "MEDIUM - articulo tecnico Medium con implementacion real"
+      date_accessed: "2026-02-26"
+      topics: ["BullMQ", "message queue", "scalability", "webhooks"]
+
+    - id: "S019"
+      title: "GramIO Rate Limits Guide"
+      url: "https://gramio.dev/rate-limits"
+      tier: 2
+      credibility: "HIGH - documentacion oficial GramIO"
+      date_accessed: "2026-02-26"
+      topics: ["rate limiting", "BullMQ integration", "error handling"]
+
+    - id: "S020"
+      title: "How to Optimize Telegram Bot Rate Limits Without Errors"
+      url: "https://telegramhpc.com/news/1216/"
+      tier: 3
+      credibility: "MEDIUM - datos empiricos 2.3M requests diciembre 2025"
+      date_accessed: "2026-02-26"
+      topics: ["rate limits", "empirical data", "adaptive retry", "jitter"]
+
+additional_references:
+  - title: "Remediating Telegram Bot Token leaks - GitGuardian"
+    url: "https://www.gitguardian.com/remediation/telegram-bot-token"
+    notes: "Guia para recuperarse de token leaks"
+
+  - title: "Secret Token in Telegram API: Secure Webhook Verification"
+    url: "https://nguyenthanhluan.com/en/glossary/secret_token-for-setwebhook-en/"
+    notes: "Detalle de implementacion del secret_token"
+
+  - title: "Implementing Telegram Bot in Python and Javascript with deployment to AWS"
+    url: "https://www.glukhov.org/post/2025/09/implementing-telegram-bot-python-javascript/"
+    notes: "Septiembre 2025 - patrones de deployment"
+
+  - title: "Telegram Bots FAQ"
+    url: "https://core.telegram.org/bots/faq"
+    notes: "FAQ oficial con limites y restricciones"

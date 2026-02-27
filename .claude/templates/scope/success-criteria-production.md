@@ -121,4 +121,4 @@ notes: "Code review + QA manual obligatorio"
 
 ---
 
-*MAIS+ Framework v10.0.0 | Production Template*
+*MAIS+ Framework v10.1.0 | Production Template*
