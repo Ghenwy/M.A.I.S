@@ -163,4 +163,4 @@ Bot `/status` shows:
 
 ---
 
-*MAIS+ Framework v10.2.1 | Telegram Bidirectional Control*
+*MAIS+ Framework v10.2.2 | Telegram Bidirectional Control*

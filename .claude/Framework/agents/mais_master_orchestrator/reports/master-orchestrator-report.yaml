@@ -5,7 +5,7 @@
 # Issue: #11 - Telegram Notification Bot
 
 metadata:
-  framework_version: "10.2.1"
+  framework_version: "10.2.2"
   execution_mode: "sequential-critical-path"
   project_id: "telegram-notification-bot-2026"
   scope: "MVP"

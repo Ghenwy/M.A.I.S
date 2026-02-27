@@ -330,7 +330,7 @@
   },
   "showTurnDuration": true,
   "_mais_metadata": {
-    "framework_version": "10.2.1",
+    "framework_version": "10.2.2",
     "preflight_scripts": [
       ".claude/core/scripts/preflight/ucp.js",
       ".claude/core/scripts/preflight/mws.js",
@@ -364,7 +364,7 @@
       "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
       "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
       "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
-      "shared_utilities": "v10.2.1 - 10 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
+      "shared_utilities": "v10.2.2 - 10 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
     }
   }
 }

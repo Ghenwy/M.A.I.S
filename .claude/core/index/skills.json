@@ -1,16 +1,16 @@
 {
-  "generated": "2026-02-27T00:15:12.593Z",
+  "generated": "2026-02-27T15:21:38.853Z",
   "version": "1.0.0",
   "totalSkills": 37,
   "summary": {
     "byCategory": {
       "frontend": 4,
       "backend": 2,
-      "languages": 5,
+      "languages": 4,
       "architecture": 3,
       "ops": 3,
       "research": 5,
-      "automation": 12,
+      "automation": 13,
       "other": 3
     }
   },
@@ -76,7 +76,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 5
+      "count": 4
     },
     {
       "id": "architecture",
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 12
+      "count": 13
     },
     {
       "id": "other",
@@ -386,20 +386,6 @@
         "cli": "/mais-python",
         "tool": "Skill",
         "args": "skill: \"mais-python\""
-      }
-    },
-    {
-      "name": "mais-telegram",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Start/stop the MAIS+ Telegram bot daemon for bidirectional control via Agent SDK. Checks if already running, starts if not, verifies process health.",
-      "purpose": "Start/stop the MAIS+ Telegram bot daemon for bidirectional control via Agent SDK",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-telegram",
-        "tool": "Skill",
-        "args": "skill: \"mais-telegram\""
       }
     },
     {
@@ -839,6 +825,20 @@
         "cli": "/mais-security-tools",
         "tool": "Skill",
         "args": "skill: \"mais-security-tools\""
+      }
+    },
+    {
+      "name": "mais-telegram",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK. Shared session across Telegram + HTTP. Session Handoff (SH-001) inherits CLI session. Context recovery on stop.",
+      "purpose": "Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-telegram",
+        "tool": "Skill",
+        "args": "skill: \"mais-telegram\""
       }
     },
     {

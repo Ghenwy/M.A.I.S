@@ -234,7 +234,7 @@ Guia completa de configuracion de hooks en Claude Code con todos los matchers di
           },
           {
             "type": "prompt",
-            "prompt": "MAIS+ v10.2.1 Session Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/\n4. Ready."
+            "prompt": "MAIS+ v10.2.2 Session Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/\n4. Ready."
           }
         ]
       }
@@ -445,4 +445,4 @@ Guia completa de configuracion de hooks en Claude Code con todos los matchers di
 
 ---
 
-*Documento creado: 2026-02-18 | MAIS+ Framework v10.2.1*
+*Documento creado: 2026-02-18 | MAIS+ Framework v10.2.2*

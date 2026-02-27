@@ -1,4 +1,4 @@
-# AGENTS - MAIS+ Framework v10.2.1
+# AGENTS - MAIS+ Framework v10.2.2
 
 Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decision | Fix
 
@@ -59,4 +59,4 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 Via Task tool with `subagent_type` parameter.
 
 ---
-*MAIS+ Framework v10.2.1 | Agents Module*
+*MAIS+ Framework v10.2.2 | Agents Module*

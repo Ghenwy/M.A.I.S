@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Memory Utils - MAIS+ Framework v10.0.0
+ * Memory Utils - MAIS+ Framework v10.2.2
  *
  * Shared configuration and utility functions for the memory bank system.
  * Extracted from memory-bank-writer.js to comply with 650 LOC module limit.

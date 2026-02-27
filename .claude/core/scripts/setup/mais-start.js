@@ -505,7 +505,7 @@ class MaisInitializer {
 
   run(mode = 'full') {
     console.log('');
-    console.log('=== MAIS+ FRAMEWORK INITIALIZER v10.2.1 ===');
+    console.log('=== MAIS+ FRAMEWORK INITIALIZER v10.2.2 ===');
     console.log(`Mode: ${mode}`);
     console.log(`Project: ${PROJECT_ROOT}`);
     console.log('');
