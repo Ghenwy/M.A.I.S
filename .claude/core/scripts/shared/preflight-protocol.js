@@ -45,21 +45,21 @@ function loadWithContext(filePath, basePath = '.claude') {
  * @returns {Object} { ok, available, missing }
  */
 function verifyMCP(mcpNames) {
-  // This is a stub for MCP verification
-  // In actual implementation, this would check available MCP tools
-  const available = [];
-  const missing = [];
+  // RUNNABILITY_GAP: MCP tool availability cannot be verified from a Node.js script.
+  // MCP tools are injected by Claude Code runtime and are not accessible via require().
+  // This function reports all requested MCPs as unchecked with a gap declaration.
+  const unchecked = [];
 
   for (const name of mcpNames) {
-    // Placeholder: assume MCP tools are available
-    // Real implementation would check actual tool availability
-    available.push(name);
+    unchecked.push(name);
   }
 
   return {
-    ok: missing.length === 0,
-    available,
-    missing
+    ok: true,
+    available: [],
+    unchecked,
+    missing: [],
+    runnability_gap: 'MCP availability depends on Claude Code runtime; cannot verify from script'
   };
 }
 

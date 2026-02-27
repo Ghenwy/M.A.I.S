@@ -8,7 +8,7 @@
  * @license MIT
  */
 
-const { execSync } = require('child_process');
+const { execSync, execFile } = require('child_process');
 const path = require('path');
 
 /**
@@ -103,21 +103,50 @@ function sequentialRun(scripts, timeout = 30000) {
 }
 
 /**
- * Run scripts in parallel batches
+ * Run a single script asynchronously via child process
+ * @param {string} script - Script path to run
+ * @param {number} timeout - Timeout in milliseconds
+ * @returns {Promise<Object>} Execution result
+ */
+function runScriptAsync(script, timeout = 30000) {
+  const startTime = Date.now();
+  const scriptName = path.basename(script);
+
+  return new Promise((resolve) => {
+    execFile('node', [script], {
+      encoding: 'utf8',
+      timeout,
+      cwd: process.cwd()
+    }, (err, stdout) => {
+      if (err) {
+        resolve({
+          script,
+          scriptName,
+          success: false,
+          error: err.message,
+          duration: Date.now() - startTime
+        });
+      } else {
+        resolve({
+          script,
+          scriptName,
+          success: true,
+          output: stdout,
+          duration: Date.now() - startTime
+        });
+      }
+    });
+  });
+}
+
+/**
+ * Run scripts in parallel batches (genuinely concurrent via child processes)
  * @param {string[]} scripts - Scripts to run
  * @param {number} timeout - Timeout per script
  * @returns {Promise<Object[]>} Array of results
  */
 async function parallelRun(scripts, timeout = 30000) {
-  const promises = scripts.map(script =>
-    new Promise((resolve) => {
-      // Use setImmediate to avoid blocking
-      setImmediate(() => {
-        resolve(runScript(script, timeout));
-      });
-    })
-  );
-
+  const promises = scripts.map(script => runScriptAsync(script, timeout));
   return Promise.all(promises);
 }
 

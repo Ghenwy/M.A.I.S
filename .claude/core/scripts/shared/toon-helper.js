@@ -13,32 +13,49 @@ const fs = require('fs');
 const path = require('path');
 const { fileExists } = require('./file-utils');
 
+let _toon = null;
+function getToon() {
+  if (!_toon) {
+    try {
+      _toon = require('@toon-format/toon');
+    } catch (_e) {
+      _toon = null;
+    }
+  }
+  return _toon;
+}
+
 /**
- * Encode data to TOON format (placeholder implementation)
- * Real implementation would use compression library
+ * Encode data to TOON format
+ * Uses @toon-format/toon package for real compression (30-60% token savings).
+ * Falls back to JSON.stringify if package unavailable.
  *
  * @param {any} data - Data to encode
- * @returns {Buffer} Encoded buffer
+ * @returns {string} Encoded TOON string or JSON fallback
  */
 function encode(data) {
-  // Placeholder: return JSON stringified
-  // Real implementation would use actual compression
+  const toon = getToon();
+  if (toon) {
+    return toon.encode(data);
+  }
   return JSON.stringify(data);
 }
 
 /**
- * Decode TOON format to data (placeholder implementation)
+ * Decode TOON format to data
+ * Uses @toon-format/toon package for real decoding.
+ * Falls back to JSON.parse if package unavailable.
  *
  * @param {Buffer|string} toonData - TOON encoded data
  * @returns {any} Decoded data
  */
 function decode(toonData) {
-  // Placeholder: parse JSON
-  // Real implementation would use actual decompression
-  if (Buffer.isBuffer(toonData)) {
-    return JSON.parse(toonData.toString('utf8'));
+  const toon = getToon();
+  const str = Buffer.isBuffer(toonData) ? toonData.toString('utf8') : toonData;
+  if (toon) {
+    return toon.decode(str);
   }
-  return JSON.parse(toonData);
+  return JSON.parse(str);
 }
 
 /**
