@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 14:47 UTC                                                                    Total Commits: 94  
+|  Generated: 2026-02-27 15:03 UTC                                                                    Total Commits: 96  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 94 commits | 36 features | 12 fixes | Last: 27 feb 2026
+[R] 96 commits | 37 features | 12 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    47 commits  (6.7/day)
-|     Last 30d:   94 commits  (3.1/day)
-|     Last 90d:   94 commits  (1.0/day)
+|     Last 7d:    49 commits  (7.0/day)
+|     Last 30d:   96 commits  (3.2/day)
+|     Last 90d:   96 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (16)
+|   [*] NEW (17)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -44,6 +44,7 @@
 |   [35801136] 27/02 - feat(gateway): implement Gateway Puro - shared session across Telegram + HTTP
 |   [424e8498] 27/02 - feat(sdk-bridge): rich system prompt builder for cold-start prevention
 |   [e08fbae7] 27/02 - feat(gateway): SH-001 Session Handoff - CLI/Telegram shared session
+|   [6c1eb791] 27/02 - feat(prompts): add 29-webos WebOS Design & Architecture Specification
 |
 |   [!] FIX (10)
 |   ------------------------------------------------------------------------
@@ -58,10 +59,11 @@
 |   [a2b6a25f] 26/02 - fix(telegram-control): increase truncation to 320 chars, fix /log and add free text handler
 |   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
 |
-|   [?] REFACTOR (2)
+|   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
+|   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |
 |   [#] DOCS (8)
 |   ------------------------------------------------------------------------
@@ -120,7 +122,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 127/1000
+|                                   Auto-generated from git log | Lines: 129/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

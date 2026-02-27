@@ -51,6 +51,31 @@ VISUAL IDENTITY HIERARCHY — mandatory before any styling decision:
 - Domain default mode: light (per MAIS brandbook product_ui contract)
   Dark mode is fully supported as toggle, not as default
 
+MAIS BRAND ASSETS REFERENCE (consultation + inspiration):
+Path: .claude/core/assetsGraficos/
+These assets are NOT mandatory to use verbatim. They exist for brand coherence reference
+and as inspiration source — consult them before making visual decisions on icons, loaders,
+logomarks, or wallpapers to avoid drifting from the MAIS visual identity.
+
+  imagenes/logos/           SVG logos: framework / network / dark / light variants
+  imagenes/svg/graficos/    Brand graphics:
+    - loader-animated.svg   <- MAIS animated loader — reference for Spinner + boot screen
+    - isotipo.svg / isotipo-dark.svg / isotipo-minimal.svg  <- logomark variants
+    - favicon.svg, icon-square.svg, badge-round.svg
+    - monogram-black.svg / monogram-white.svg
+  imagenes/svg/iconos/color/  16 color brand icons: bell, settings, search, dashboard,
+                               chart, cloud, server, shield, user, calendar, etc.
+  imagenes/svg/iconos/mono/   24 mono brand icons: same set + clock, docs, email,
+                               command, framework, download, link, soul
+  imagenes/svg/sprites/       maisplus-icons.sprite.svg — SVG sprite (production-ready)
+  imagenes/Fondos/            Wallpaper backgrounds: maiswp.jpeg, yurt6.jpg
+  videos/                     Brand motion: MAISblueTech.mp4, MAISvideoParticulasVerdes.mp4
+
+Key reference for this project:
+- Boot screen loader -> consult loader-animated.svg for ring style and timing
+- App icons in dock  -> consult iconos/ for style language before custom-drawing
+- Wallpaper defaults -> consult Fondos/ for tonality reference
+
 ---
 
 ## INSTRUCTIONS
@@ -96,6 +121,7 @@ LIGHT MODE TOKENS (primary experience — brandbook Section D product_ui light):
   --os-warning:          #7FFF00    <- mais-lime (use with dark text, never alone)
   --os-error:            #CC2244    <- derived dark red (navy family, readable on light)
   --os-shadow-base:      rgba(11,11,69,0.10)      <- mais-navy tinted shadows
+  --os-green-soft:       rgba(50,205,50,0.08)      <- soft green wash — system health, positive areas, synced states
 
 DARK MODE TOKENS (full quality, full parity — brandbook Section D product_ui dark):
   --os-bg:               #0A0D1A    <- deep space base
@@ -152,7 +178,7 @@ COMPONENT COLOR MAP — where each MAIS color lives:
   Primary buttons:    --os-accent (#1E90FF) bg, mais-white text
   Secondary buttons:  --os-surface-soft bg, --os-accent text
   Active indicator:   --os-cyan (#00BFFF) glow or ring
-  Running dot (dock): --os-accent (#1E90FF)
+  Running dot (dock): --os-success (#32CD32)   <- mais-green — semantically correct (app running = healthy = green)
   Success states:     --os-success (#32CD32)
   Warning states:     --os-warning (#7FFF00) with --os-text-primary label
   Error states:       --os-error (#CC2244)
@@ -193,11 +219,13 @@ MAIS BRAND COMPLIANCE CHECK — before leaving Phase 1:
   [x] Desktop breathes in #F7FBFF -> #FFFFFF -> #E6F3FA (white/sky/cyan family)
   [x] mais-blue (#1E90FF) is the only action color — not decorative
   [x] mais-sky (#87CEEB) and mais-cyan (#00BFFF) are ambient and info — not structural
-  [x] mais-green (#32CD32) appears only on success/positive/running states
+  [x] mais-green (#32CD32) visible on dock running dots AND success/positive states
+  [x] --os-green-soft defined — soft green wash for system health ambient areas
   [x] mais-lime (#7FFF00) appears only on warnings — never as background alone
   [x] mais-navy (#0B0B45) appears only on dark backgrounds and danger — not light surfaces
   [x] mais-ink (#333333) is the only body text color on light surfaces
   [x] No hardcoded hex outside token file
+  [x] Clean UI mandate verified: whitespace ratio, padding contract, icon scale
   [x] Light mode indistinguishable in quality from dark mode
 
 ---
@@ -214,7 +242,7 @@ TOP PANEL (Plasma-style, 28px):
 
 BOTTOM DOCK (Zorin/macOS hybrid, floating):
 - Centered, 48px icons -> 64px on hover, neighbors 56px
-- Running indicator: 3px dot below icon, color: var(--os-accent)
+- Running indicator: 3px dot below icon, color: var(--os-success)   <- mais-green
 - Pinned + open apps combined
 - Glass background with blur and var(--os-border)
 - Autohide option (in Settings)
@@ -420,6 +448,17 @@ Quality gate: phase N cannot start until phase N-1 passes its acceptance tests.
 - Code: TypeScript strict, no any, interfaces for all data shapes
 - No subsystem crash propagates to another subsystem
 
+CLEAN UI MANDATE — non-negotiable:
+- Content padding: 16px minimum for app panels, 8px for compact elements
+- Line height: 1.5 body text, 1.2 labels
+- Whitespace ratio: 60% minimum for any non-list view
+- Borders only where structurally necessary — no decorative dividers
+- Icon sizes: 16px / 20px / 24px / 32px / 48px only — no arbitrary sizes
+- Information hierarchy: max 3 font sizes per view
+- Density: every view has visible breathing room — no dense, packed UI
+Any implementation step that produces a visually dense, cramped, or
+noisy interface is considered incomplete — not a preference.
+
 MAIS BRAND COMPLIANCE MANDATE — non-negotiable:
 WebOS is product_ui domain per MAIS brandbook (Section C).
 Token application order: base scales -> semantic aliases -> mode tokens.
@@ -502,8 +541,25 @@ Forbidden:
 
 4. Component Library Plan:
    Window, TitleBar, TrafficLights, Dock, DockIcon, TopPanel,
-   ContextMenu, Toast, Modal, SearchOverlay, Scrollbar
+   ContextMenu, Toast, Modal, SearchOverlay, Scrollbar,
+   Spinner, ProgressBar
    Per component: TypeScript interface, variants, states, MAIS tokens used
+
+   SPINNER spec:
+   - Sizes: 16px / 24px / 32px
+   - Animation: ring stroke rotation, var(--os-accent) fill, var(--os-accent-muted) track
+   - Duration: 800ms linear infinite
+   - Reference: loader-animated.svg in brand assets for ring style
+   - Contexts: VFS operations >200ms, image loading, App Launcher search, file save
+   - Threshold: show only after 200ms delay — never flash on fast operations
+
+   PROGRESS BAR spec:
+   - Variants: determinate (known duration) / indeterminate (unknown duration)
+   - Fill: var(--os-accent) | complete state: var(--os-success)
+   - Track: var(--os-accent-muted)
+   - Heights: 3px compact inline / 6px prominent
+   - Contexts: File Explorer copy/move, Image Viewer large file load, boot progress
+   - Indeterminate: shimmer animation left-to-right, var(--os-accent) pulse
 
 5. Implementation Roadmap:
    Phases 0-8 as defined, each with acceptance tests.
