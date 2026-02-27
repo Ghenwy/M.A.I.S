@@ -30,6 +30,9 @@ const {
   clearCache
 } = require('./smart-cascade-provider.js');
 
+// Bridge layer (v2.1)
+const cascadeBridge = require('./cascade-bridge.js');
+
 // Utilities
 const { CascadeTester } = require('./cascade-test.js');
 const { validateConfig, validateAndReport } = require('./cascade-validate.js');
@@ -47,10 +50,13 @@ const {
 
 module.exports = {
   // Version
-  version: '2.0.0',
+  version: '2.1.0',
 
   // Core
   CASCADE_CONFIG,
+
+  // Bridge layer (v2.1)
+  cascadeBridge,
   generateCascadePrompt,
   detectScenario,
   getModulesForScenario,

@@ -14,18 +14,21 @@ const CASCADE_CONFIG = {
   // Module definitions - what can be read
   modules: {
     rules: {
+      node_id: 'RULES',
       path: '.claude/rules/rules.md',
       priority: 'ALWAYS',
       description: 'Base rules - CRITICAL',
       hint: 'Non-negotiable rules: No Simulation, Contract Integrity, Context Required'
     },
     sot: {
+      node_id: 'SOT',
       path: '.claude/CLAUDE.md',
       priority: 'ALWAYS',
       description: 'Source of Truth - Quick reference',
       hint: 'Read for framework overview, MCP setup, error codes'
     },
     agents: {
+      node_id: 'AGENTS',
       path: '.claude/agents/CLAUDE.md',
       priority: 'HIGH',
       description: '20 agents with F0-F8 protocol',
@@ -33,6 +36,7 @@ const CASCADE_CONFIG = {
       read_when: ['agent_execution', 'orchestration']
     },
     commands: {
+      node_id: 'COMMANDS',
       path: '.claude/commands/CLAUDE.md',
       priority: 'HIGH',
       description: '11 workflow commands',
@@ -40,6 +44,7 @@ const CASCADE_CONFIG = {
       read_when: ['command_execution', 'workflow']
     },
     skills: {
+      node_id: 'SKILLS',
       path: '.claude/skills/CLAUDE.md',
       priority: 'MEDIUM',
       description: '36 domain-specific skills',
@@ -47,6 +52,7 @@ const CASCADE_CONFIG = {
       read_when: ['skill_invocation']
     },
     memory: {
+      node_id: 'MEMORY',
       path: '.claude/Memory/CLAUDE.md',
       priority: 'HIGH',
       description: 'Three-tier memory system',
@@ -54,6 +60,7 @@ const CASCADE_CONFIG = {
       read_when: ['agent_start', 'session_resume', 'session_start']
     },
     core: {
+      node_id: 'CORE',
       path: '.claude/core/CLAUDE.md',
       priority: 'MEDIUM',
       description: 'CleanCode, Scope Matrix, scripts',
@@ -61,6 +68,7 @@ const CASCADE_CONFIG = {
       read_when: ['standards_check', 'quality_gate']
     },
     framework: {
+      node_id: 'FRAMEWORK',
       path: '.claude/Framework/CLAUDE.md',
       priority: 'LOW',
       description: 'Runtime outputs and temp directory',
@@ -68,6 +76,7 @@ const CASCADE_CONFIG = {
       read_when: ['debugging', 'artifact_retrieval']
     },
     maisMemory: {
+      node_id: 'MEMORY-MAIS',
       path: '.claude/Memory/maisMemory.json',
       priority: 'HIGH',
       description: 'Behavioral patterns - Positive/Negative entries',
@@ -75,6 +84,7 @@ const CASCADE_CONFIG = {
       read_when: ['session_start', 'session_resume', 'agent_start']
     },
     frameworkMemory: {
+      node_id: 'MEMORY-FRAMEWORK',
       path: '.claude/Memory/frameworkMemory.json',
       priority: 'HIGH',
       description: 'Framework knowledge base - K-XXXXXX entries',
@@ -82,13 +92,15 @@ const CASCADE_CONFIG = {
       read_when: ['session_start', 'session_resume', 'agent_start']
     },
     templates: {
+      node_id: 'TEMPLATES',
       path: '.claude/templates/CLAUDE.md',
       priority: 'MEDIUM',
-      description: 'Schemas, prompts (93), executor, pipeline, error codes',
+      description: 'Schemas, prompts (95), executor, pipeline, error codes',
       hint: 'Read when working with templates, prompts, error codes',
       read_when: ['skill_invocation', 'command_execution', 'debugging']
     },
     agentMemory: {
+      node_id: 'MEMORY-AGENT',
       path: '.claude/Memory/agentMemory.json',
       priority: 'HIGH',
       description: 'Agent execution logs - MB-XXXXXX entries',
