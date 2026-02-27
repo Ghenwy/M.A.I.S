@@ -61,4 +61,4 @@ artifacts:
 
 ---
 
-*MAIS+ Framework v10.0.0 | PoC Template*
+*MAIS+ Framework v10.1.0 | PoC Template*

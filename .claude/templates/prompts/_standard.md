@@ -1,4 +1,4 @@
-# EXTRA_ACCEPTANCE - Estándar Universal MAIS+ Framework v10.0.0
+# EXTRA_ACCEPTANCE - Estándar Universal MAIS+ Framework v10.1.0
 
 Este archivo define los EXTRA_ACCEPTANCE para todas las verticales de templates HTML/CSS.
 
@@ -31,4 +31,4 @@ EXTRA_ACCEPTANCE=Ver estandar en .claude/templates/prompts/_standard.md
 
 ---
 
-*MAIS+ Framework v10.0.0 | Templates Prompts Standard*
+*MAIS+ Framework v10.1.0 | Templates Prompts Standard*

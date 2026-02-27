@@ -124,7 +124,6 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 | PlayBook | Purpose | Verified |
 |----------|---------|----------|
-| agentsPreflight.md | Agent preflight protocol | - |
 | github.md | GitHub API operations (15 sections) | 2026-02-19 |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.

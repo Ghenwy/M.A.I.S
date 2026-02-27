@@ -14,7 +14,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 | Core | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier |
-| Skills | `.claude/skills/CLAUDE.md` | 34 skills |
+| Skills | `.claude/skills/CLAUDE.md` | 37 skills |
 | **Templates** | THIS FILE | Schemas, prompts, shared |
 | Rules | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
