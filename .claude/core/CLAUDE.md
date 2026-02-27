@@ -29,7 +29,6 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |-- context/             # Cascade v2.0 context system
 |-- index/               # Machine-readable indexes (agents.json)
 |-- playBooks/           # Operational guides (VERIFIED)
-|   |-- agentsPreflight.md
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/

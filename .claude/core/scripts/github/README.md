@@ -4,10 +4,15 @@ CLI tool to monitor and control GitHub Actions workflows.
 
 ## Setup
 
-1. Create `.env` file with your GitHub token:
+1. Ensure `settings.local.json` contains your GitHub token:
+   ```json
+   {
+     "secrets": {
+       "github_token": { "value": "ghp_xxxx...", "description": "GitHub PAT - scopes: repo, workflow" }
+     }
+   }
    ```
-   GITHUB_TOKEN=ghp_xxxx...
-   ```
+   The script reads this via the `secrets.github_token.value` key.
 
 2. The token needs these scopes:
    - `repo` - Repository access
@@ -62,4 +67,4 @@ node .claude/core/scripts/github/github-actions.js runs 1 | grep -q "\[OK\]" && 
 ```
 
 ---
-*MAIS+ Framework v10.0.0*
+*MAIS+ Framework v10.1.0*

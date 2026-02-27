@@ -134,7 +134,9 @@ const DEFAULT_GATEWAY_CONFIG = {
   gateway_enabled: false,
   local_port: 3334,
   max_queue_size: 5,
-  query_queue_timeout_ms: 120000
+  query_queue_timeout_ms: 120000,
+  gateway_api_key: '',
+  tls_enabled: true
 };
 
 /**
@@ -154,7 +156,9 @@ function getGatewayConfig() {
     gateway_enabled: typeof gw.gateway_enabled === 'boolean' ? gw.gateway_enabled : DEFAULT_GATEWAY_CONFIG.gateway_enabled,
     local_port: typeof gw.local_port === 'number' ? gw.local_port : DEFAULT_GATEWAY_CONFIG.local_port,
     max_queue_size: typeof gw.max_queue_size === 'number' ? gw.max_queue_size : DEFAULT_GATEWAY_CONFIG.max_queue_size,
-    query_queue_timeout_ms: typeof gw.query_queue_timeout_ms === 'number' ? gw.query_queue_timeout_ms : DEFAULT_GATEWAY_CONFIG.query_queue_timeout_ms
+    query_queue_timeout_ms: typeof gw.query_queue_timeout_ms === 'number' ? gw.query_queue_timeout_ms : DEFAULT_GATEWAY_CONFIG.query_queue_timeout_ms,
+    gateway_api_key: typeof gw.gateway_api_key === 'string' ? gw.gateway_api_key : DEFAULT_GATEWAY_CONFIG.gateway_api_key,
+    tls_enabled: typeof gw.tls_enabled === 'boolean' ? gw.tls_enabled : DEFAULT_GATEWAY_CONFIG.tls_enabled
   };
 }
 

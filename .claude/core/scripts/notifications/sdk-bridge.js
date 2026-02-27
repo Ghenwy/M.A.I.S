@@ -54,10 +54,17 @@ function sanitizeInput(text) {
   if (typeof text !== 'string') return '';
   let clean = text.trim();
   if (clean.length > 2000) clean = clean.substring(0, 2000);
+  // SEC-005: Strip null bytes and CRLF injection
+  clean = clean.replace(/\x00/g, '');
+  clean = clean.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  // SEC-005: Normalize Unicode to NFC (prevents homoglyph attacks)
+  if (typeof clean.normalize === 'function') clean = clean.normalize('NFC');
   // Strip XML-like tags that could inject tool_use or system blocks
   clean = clean.replace(/<\/?(?:tool_use|tool_result|system|antml)[^>]*>/gi, '');
   // Strip triple backtick code fences (prevent markdown injection)
   clean = clean.replace(/```/g, "'''");
+  // SEC-005: Strip template literal injection
+  clean = clean.replace(/\$\{[^}]*\}/g, '');
   return clean;
 }
 
@@ -280,7 +287,7 @@ async function executeQuery(text, channel, typingTarget) {
     try {
       const options = {
         cwd: PROJECT_ROOT,
-        model: 'opus',
+        model: 'sonnet',
         systemPrompt: buildSystemPrompt(),
         maxTurns: MAX_TURNS,
         allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],

@@ -246,4 +246,4 @@ MEMORY:
 
 ---
 
-*MAIS+ Framework v10.0.0 | Fixer v1.1*
+*MAIS+ Framework v10.1.0 | Fixer v1.1*
