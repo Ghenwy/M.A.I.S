@@ -242,9 +242,24 @@ const TEST_SUITES = {
     path: 'hardening/hardening-scripts.test.js',
     critical: true
   },
-  notifications: {
-    name: 'Notifications System',
-    path: 'notifications/notifications.test.js',
+  notificationConfig: {
+    name: 'Notification Config',
+    path: 'notifications/notification-config.test.js',
+    critical: true
+  },
+  telegramAdapter: {
+    name: 'Telegram Adapter',
+    path: 'notifications/telegram-adapter.test.js',
+    critical: true
+  },
+  botIpc: {
+    name: 'Bot IPC',
+    path: 'notifications/bot-ipc.test.js',
+    critical: true
+  },
+  botSecurity: {
+    name: 'Bot Security',
+    path: 'notifications/bot-security.test.js',
     critical: true
   }
 };

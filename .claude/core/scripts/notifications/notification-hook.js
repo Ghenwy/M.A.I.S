@@ -124,10 +124,8 @@ function truncate(str, maxLen) {
 
 /**
  * Write a single heartbeat tick and PID to state-sync.json on session-start.
- * SMELL-001 fix: the original startHeartbeat() used setInterval() in this short-lived
- * hook process that exits immediately with process.exit(0). The interval never fires.
- * Heartbeat scheduling (periodic ticks) belongs in bot-daemon.js which is long-lived.
  * This function only performs the one-time PID registration and initial heartbeat write.
+ * Periodic heartbeat ticks run in bot-daemon.js (long-lived process).
  */
 function writeInitialHeartbeat() {
   try {
@@ -146,7 +144,6 @@ function writeInitialHeartbeat() {
 
 /**
  * Cleanup IPC PID file on session-end.
- * SMELL-001 fix: clearInterval removed - no interval is registered in this process.
  */
 function cleanupHeartbeat() {
   try {

@@ -74,7 +74,6 @@ const HB_STALE_THRESHOLD = 60;
 let _bot = null;
 let _watcher = null;
 let _tokenCleanupInterval = null;
-// SMELL-001 fix: heartbeat interval lives here in the long-lived bot-daemon process.
 let _heartbeatInterval = null;
 /** Gateway HTTP server reference (set in main if gateway_enabled) */
 let _gatewayServer = null;
@@ -514,7 +513,6 @@ function gracefulShutdown() {
     clearInterval(_tokenCleanupInterval);
     _tokenCleanupInterval = null;
   }
-  // SMELL-001 fix: clear heartbeat interval on shutdown.
   if (_heartbeatInterval) {
     clearInterval(_heartbeatInterval);
     _heartbeatInterval = null;
@@ -625,8 +623,6 @@ async function main() {
   const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
   _tokenCleanupInterval = setInterval(() => cleanExpiredTokens(ttlMs), 5 * 60 * 1000);
 
-  // SMELL-001 fix: heartbeat runs here in the long-lived daemon process.
-  // notification-hook.js only writes the initial tick; periodic writes belong here.
   const hbIntervalSecs = ctrlCfg.heartbeat_interval_seconds || 10;
   const heartbeatTick = () => {
     try {
