@@ -5,7 +5,7 @@
 
 metadata:
   audit_date: "2026-02-21"
-  framework_version: "10.1.0"
+  framework_version: "10.2.1"
   audit_type: "COMPREHENSIVE"
   files_analyzed: 796
   framework_size: "28MB"
