@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 15:13 UTC                                                                   Total Commits: 101  
+|  Generated: 2026-02-27 15:21 UTC                                                                   Total Commits: 102  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 101 commits | 38 features | 13 fixes | Last: 27 feb 2026
+[R] 102 commits | 39 features | 13 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    54 commits  (7.7/day)
-|     Last 30d:  101 commits  (3.4/day)
-|     Last 90d:  101 commits  (1.1/day)
+|     Last 7d:    55 commits  (7.9/day)
+|     Last 30d:  102 commits  (3.4/day)
+|     Last 90d:  102 commits  (1.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (18)
+|   [*] NEW (19)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -46,6 +46,7 @@
 |   [e08fbae7] 27/02 - feat(gateway): SH-001 Session Handoff - CLI/Telegram shared session
 |   [6c1eb791] 27/02 - feat(prompts): add 29-webos WebOS Design & Architecture Specification
 |   [746f893a] 27/02 - feat(prompts): enhance 29-webos with color corrections, loading components and brand assets
+|   [9d241750] 27/02 - feat(prompts): expand 29-webos acceptance tests and add cross-cutting QA
 |
 |   [!] FIX (11)
 |   ------------------------------------------------------------------------
@@ -127,7 +128,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 134/1000
+|                                   Auto-generated from git log | Lines: 135/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

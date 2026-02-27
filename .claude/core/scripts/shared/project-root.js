@@ -1,6 +1,6 @@
 /**
  * project-root.js - Canonical Project Root Resolver
- * MAIS+ Framework v10.2.1
+ * MAIS+ Framework v10.2.2
  *
  * Purpose: Provides a single source of truth for project root resolution.
  * Prevents writes outside repository boundaries.

@@ -314,4 +314,4 @@ MAIS+ Command finished successfully.
 
 ---
 
-*MAIS+ Framework v10.2.1 | Analyst Debug v1.0*
+*MAIS+ Framework v10.2.2 | Analyst Debug v1.0*

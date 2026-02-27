@@ -61,7 +61,7 @@ Generates certificate for audit trail.
 ## Output
 
 ```
-=== MAIS+ FRAMEWORK INITIALIZER v10.2.1 ===
+=== MAIS+ FRAMEWORK INITIALIZER v10.2.2 ===
 ...
 Status: READY
 MAIS+ Framework is ready for operation.
@@ -87,4 +87,4 @@ node .claude/core/scripts/setup/mais-start.js
 > **Note**: The TOON sync script requires `@toon-format/toon` and `glob` packages. Install them once per project.
 
 ---
-*MAIS+ Framework v10.2.1*
+*MAIS+ Framework v10.2.2*

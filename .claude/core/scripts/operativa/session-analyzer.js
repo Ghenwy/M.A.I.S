@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Session Analyzer - MAIS+ Framework v10.0.0
+ * Session Analyzer - MAIS+ Framework v10.2.2
  *
  * Parses session JSONL files with BRUTAL heuristics to extract:
  * - Knowledge patterns (frameworkMemory)
