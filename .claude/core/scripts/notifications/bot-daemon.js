@@ -55,6 +55,8 @@ const {
   executeQuery,
   clearGatewaySession,
   getGatewaySessionInfo,
+  getCliSessionId,
+  syncFromCliSession,
   queryMutex,
   sendResultToTelegram
 } = require('./sdk-bridge');
@@ -131,6 +133,7 @@ async function registerCommands(bot) {
       { command: 'status', description: 'Ver estado del proceso' },
       { command: 'session', description: 'Info de sesion SDK activa' },
       { command: 'newsession', description: 'Iniciar sesion nueva' },
+      { command: 'sync', description: 'Re-sincronizar con sesion CLI' },
       { command: 'help', description: 'Lista de comandos' },
       { command: 'stop', description: 'Parar el proceso' },
       { command: 'log', description: 'Ver ultimas lineas del log' }
@@ -208,6 +211,7 @@ function registerHelpCommand(bot, ctrlCfg) {
         '/log - Ultimas lineas del log',
         '/session - Info de sesion actual',
         '/newsession - Iniciar sesion nueva',
+        '/sync - Re-sincronizar con sesion CLI',
         '/help - Esta ayuda',
         '',
         'Texto libre = consulta via Agent SDK',
@@ -358,7 +362,8 @@ function registerSessionCommand(bot, ctrlCfg) {
         await ctx.reply('Sin sesion activa. Envia un mensaje para iniciar una.');
         return;
       }
-      const msg = buildGatewayStatusMessage(info, queryMutex.getStatus());
+      const cliSession = getCliSessionId();
+      const msg = buildGatewayStatusMessage(info, queryMutex.getStatus(), cliSession);
       await ctx.reply(msg);
     } catch (e) {
       await ctx.reply('Error obteniendo info de sesion.');
@@ -387,6 +392,41 @@ function registerNewSessionCommand(bot, ctrlCfg) {
       await ctx.reply('Sesion limpiada. El proximo mensaje iniciara una sesion nueva.');
     } catch (e) {
       await ctx.reply('Error limpiando sesion.');
+    }
+  });
+}
+
+/**
+ * Register /sync command - re-sync gateway session from CLI session (SH-001).
+ * Clears current session so next query inherits the active CLI session.
+ *
+ * @param {Bot} bot
+ * @param {Object} ctrlCfg
+ */
+function registerSyncCommand(bot, ctrlCfg) {
+  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
+
+  bot.command('sync', async (ctx) => {
+    try {
+      const userId = ctx.from.id;
+      if (checkCooldown(userId, 'sync', cooldownMs)) {
+        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
+        return;
+      }
+      appendAuditLog({ event: 'CMD_SYNC', userId });
+
+      const result = syncFromCliSession();
+      if (result.success) {
+        await ctx.reply(
+          'Sync completado.\n' +
+          'CLI session: ' + (result.cli_session || '').substring(0, 8) + '...\n' +
+          'Proximo mensaje heredara contexto CLI.'
+        );
+      } else {
+        await ctx.reply('Sync fallido: ' + (result.error || 'unknown'));
+      }
+    } catch (e) {
+      await ctx.reply(buildErrorMessage('/sync'));
     }
   });
 }
@@ -522,6 +562,7 @@ async function main() {
   registerLogCommand(bot, ctrlCfg);
   registerSessionCommand(bot, ctrlCfg);
   registerNewSessionCommand(bot, ctrlCfg);
+  registerSyncCommand(bot, ctrlCfg);
   registerHitlHandlers(bot, ctrlCfg);
 
   // Gateway bridge: free text -> QueryMutex -> Agent SDK query() -> response to Telegram.
