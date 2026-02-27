@@ -1,189 +1,96 @@
 # INVENTARIO MAIS+ FRAMEWORK - Patio/Backlog
 
-**Fecha**: 2026-02-19
+**Fecha**: 2026-02-27
 
-**NOTA**: El directorio `patio/` fue removido del repositorio. Las propuestas listadas abajo fueron procesadas o archivadas en otros locations. Este archivo se mantiene por referencia historica.
-
----
-
-## Directorio Patio (REMOVIDO)
-
-**Estado**: El directorio `patio/` ya no existe en el repositorio.
-
-Contenido historico que se encontraba en `patio/`:
-
-```
-patio/
-|-- 2m0rr0w.md                        # Research backlog ordenado por dificultad
-|-- cascade-v2-proposal.md            # Propuesta evolucion cascade
-|-- scope-matrix-implementation-guide.md  # Guia implementacion
-|-- bootstrap-learning-data.json      # Datos aprendizaje inicial
-```
+**NOTA**: El directorio `patio/` fue removido del repositorio. Este archivo documenta el backlog activo via GitHub Issues.
 
 ---
 
-## Research Backlog (2m0rr0w.md)
+## GitHub Issues (Open)
 
-### Orden por Dificultad
+| # | Titulo | Labels | Prioridad |
+|---|--------|--------|-----------|
+| 13 | PROMPTS | - | - |
+| 12 | telegram control | - | - |
+| 10 | tablas | - | - |
+| 9 | Dashboard | - | - |
+| 8 | Refactorizacion de agentes | - | - |
+| 4 | [RESEARCH-09] Desktop App / Claude Code Wrapper | enhancement, research | P3 |
+| 3 | [RESEARCH-08] Mini IDE Implementation | enhancement, research | P2 |
+| 2 | [RESEARCH-07] RAG Graph Implementation | enhancement, research | P1 |
+| 1 | [RESEARCH-04] Context & Knowledge System - C4/C5 | enhancement, research | P2 |
 
-| # | Task | Dificultad | Tiempo Research | Tiempo Implementacion |
-|---|------|------------|-----------------|----------------------|
-| 1 | Dashboard | 3/10 | 3-5h | 8-16h |
-| 2 | Prompt Enhancer | 4/10 | 4-6h | 8-12h |
-| 3 | Context Improvement | 5/10 | 5-8h | 16-24h |
-| 4 | Pipeline Command | 6/10 | 6-10h | 20-40h |
-| 5 | Self-Correction | 7/10 | 8-12h | 30-50h |
-| 6 | RAG Graph | 8/10 | 10-15h | 40-80h |
-| 7 | Mini IDE | 8/10 | 12-20h | 80-160h |
-| 8 | Desktop/Wrapper | 9/10 | 15-25h | 120-240h |
-| 9 | 10x Analysis | FINAL | Depende | Depende |
-
-### Quick Wins (Start Here)
-
-1. **Dashboard** - Ya hay base TUI, extension natural
-2. **Prompt Enhancer** - Hooks ya existen, solo aplicar patron
-3. **Context Improvement** - Cascade ya operativo
-
-### Execution Order Recomendado
-
-```
-Week 1: Tasks 1, 2, 3 (Easy - Build momentum)
-Week 2: Tasks 4, 5 (Medium - Core improvements)
-Week 3-4: Tasks 6, 7 (Hard - Deep research)
-Week 5-8: Task 8 (Very Hard - Major features)
-Final: Task 9 (Framework evolution)
-```
+**Total issues abiertas**: 9
 
 ---
 
-## Task 1: Dashboard (Difficulty: 3/10)
+## Research Backlog (historico)
 
-**Por que es facil**: Patrones de dashboard muy conocidos, ya hay TUI dashboard.
+### Estado de Investigacion por Task
 
-### Research Required
-- [ ] Dashboard architecture patterns
-- [ ] Real-time metrics collection
-- [ ] TUI vs Web dashboard tradeoffs
-- [ ] Integration with existing TUI
+| # | Task | Dificultad | Estado |
+|---|------|------------|--------|
+| 1 | Dashboard | 3/10 | IMPLEMENTADO (RESEARCH-02) |
+| 2 | Prompt Enhancer | 4/10 | IMPLEMENTADO (RESEARCH-03) |
+| 3 | Context Improvement | 5/10 | PARCIAL (C1-C3 done, C4/C5 WIP - Issue #1) |
+| 4 | Pipeline Command | 6/10 | IMPLEMENTADO (RESEARCH-05, /mais_council) |
+| 5 | Self-Correction | 7/10 | IMPLEMENTADO (RESEARCH-06) |
+| 6 | RAG Graph | 8/10 | WIP (Issue #2) |
+| 7 | Mini IDE | 8/10 | WIP (Issue #3) |
+| 8 | Desktop/Wrapper | 9/10 | WIP (Issue #4) |
+| 9 | 10x Analysis | FINAL | 2 sesiones completadas |
 
-**Estado**: RESEARCH-02 completado (85% confianza, Hybrid TUI+Web recomendado)
-
----
-
-## Task 3: Prompt Enhancer (Difficulty: 4/10)
-
-**Por que es medio-facil**: Patrones documentados, hooks ya implementados.
-
-### Patterns to Evaluate
-- ROSE: Role, Objective, Steps, Expected output
-- CO-STAR: Context, Objective, Style, Tone, Audience, Response
-- CREATE: Context, Role, Explicit instructions, Additional, Type, Examples
-- RTF, TAG, PECRA, CoT, ToT
-
-**Estado**: RESEARCH-03 completado (85% confianza, MAIS-PROMPT propuesto)
+### Progreso Research: 5/9 tasks IMPLEMENTADOS, 4 WIP
 
 ---
 
-## Task 4: Context Improvement (Difficulty: 5/10)
+## Nuevos Items del Backlog (v10.1.0)
 
-### Areas to Review
-- Three-tier memory system
-- Claude Cascade efficiency
-- Preflight context loading
-- Memory warmup service
+### Telegram Control System (Issue #12)
+- **Estado**: IMPLEMENTADO
+- **Componentes**: 14 scripts, 6 hooks, SDK Bridge, Gateway Puro v3.0.0
+- **Pendiente**: Refinamiento de Gateway, mejorar cold-start time
 
-**Estado**: RESEARCH-04 completado (45 fuentes, 85% confianza, 5 propuestas)
+### PROMPTS (Issue #13)
+- **Estado**: Abierto
+- **Descripcion**: Mejoras en sistema de prompts
 
----
+### Tablas (Issue #10)
+- **Estado**: Abierto
+- **Descripcion**: Mejoras en tablas
 
-## Task 5: Pipeline Command (Difficulty: 6/10)
+### Dashboard (Issue #9)
+- **Estado**: Abierto
+- **Descripcion**: Mejoras adicionales dashboard
 
-### Key Challenge
-Como hacer que NUNCA se interrumpa el workflow hasta resultado final.
-
-### Example
-```
-/mais_dev_team: /mais_prd_gen -> /mais_plan_creator -> /mais_executor -> /mais_analyst_debug -> /mais_fixer
-```
-
-**Estado**: RESEARCH-05 pendiente
-
----
-
-## Task 6: Self-Correction (Difficulty: 7/10)
-
-### Agents to Study
-- GLM 5, Codex, Kimi K2, Lovable, Cursor, Replit Agent, v0.dev
-
-**Estado**: RESEARCH-06 pendiente
+### Refactorizacion de Agentes (Issue #8)
+- **Estado**: Abierto
+- **Descripcion**: Refactorizacion de agentes del framework
 
 ---
 
-## Task 7: RAG Graph (Difficulty: 8/10)
+## Quick Wins Completados (historico)
 
-**Estado**: RESEARCH-07 completado (39 fuentes, 85% confianza, Hybrid Memgraph+LlamaIndex+LangGraph)
-
----
-
-## Task 8: Mini IDE (Difficulty: 8/10)
-
-### Paths to Evaluate
-- A. Desktop App Nativa (Electron, Tauri, Neutralino)
-- B. WebOS + Local Backend (xterm.js + pty + filesystem bridge)
-
-**Estado**: RESEARCH-08 completado (25+ fuentes, 82% confianza, LOCAL execution mandatory)
+1. **Dashboard** - IMPLEMENTADO (TUI + Web SSE en puerto 3333)
+2. **Prompt Enhancer** - IMPLEMENTADO (two-filter intent, auto-enhance)
+3. **Context Improvement** - PARCIAL (C1-C3 implementados)
+4. **Pipeline Command** - IMPLEMENTADO (/mais_council, /mais_dev_team)
+5. **Self-Correction** - IMPLEMENTADO (SC0-SC9 protocol)
+6. **Telegram Notifications** - IMPLEMENTADO (6 hooks, bidirectional control)
 
 ---
 
-## Task 9: Desktop/Wrapper (Difficulty: 9/10)
-
-### Enfoques
-- A. Desktop Nativa (Claude Desktop, Cursor, Goose style)
-- B. Wrapper SaaS (Lovable, v0.dev, Bolt.new style)
-- C. Hibrido WebOS (Wrapper UI + backend local)
-
-**Estado**: RESEARCH-09 completado (25 fuentes, 88% confianza, Hybrid WebOS recomendado)
-
----
-
-## Task 10: 10x Analysis (FINAL)
-
-**Depende de**: Tasks 1-9 completados
-
-### Output Expected
-- 4 Game-Changers para v10.x
-- 6 Mid-Range Improvements
-- 10 Quick Wins (Gems)
-- Strategic roadmap
-
-**Estado**: 2 sesiones completadas (session-01, session-02)
-
-### Findings Session 01
+## Findings Session 01 (10x Analysis)
 - 4 Game-Changers: Self-Describing Cascade, Predictive Context, Bidirectional Learning, Semantic Graph
 - 6 Mid-Range improvements
 - 10 Gems
 
-### Findings Session 02
+## Findings Session 02 (10x Analysis)
 - Recommendation: HYBRID approach
 - Gem 1 first (2h), then Nivel 1 foundation (4-8h)
 - NOT mutually exclusive - Nivel 1 establishes base, GC1-4 build on it
 
 ---
 
-## Cascade v2 Proposal
-
-**Ubicacion**: patio/cascade-v2-proposal.md
-
-**Contenido**: Propuesta de evolucion del sistema de cascade.
-
----
-
-## Bootstrap Learning Data
-
-**Ubicacion**: patio/bootstrap-learning-data.json
-
-**Proposito**: Datos iniciales para sistema de aprendizaje.
-
----
-
 *Generado por: mais_master_orchestrator*
+*Actualizado: 2026-02-27*

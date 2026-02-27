@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Sistema Memoria y Framework Outputs
 
-**Fecha**: 2026-02-20
-**Ultima actualizacion**: 2026-02-20
+**Fecha**: 2026-02-27
+**Ultima actualizacion**: 2026-02-27
 
 ---
 
@@ -42,7 +42,7 @@
 }
 ```
 
-**Entradas actuales**: 46 (Actualizado: 2026-02-20)
+**Entradas actuales**: 36 (Actualizado: 2026-02-27)
 
 **Entradas destacadas**:
 | ID | Agente | Scope | Status |
@@ -57,14 +57,8 @@
 | MB-000020 | mais_deep_researcher | mini-ide | ok |
 | MB-000021 | mais_deep_researcher | cascade-v2-10x | ok |
 | MB-000022 | mais_deep_researcher | desktop-app-wrapper | ok |
-| MB-000023 | mais_deep_researcher | cascade-v2-10x-s02 | ok |
-| MB-000024 | mais_master_orchestrator | memory/behavior | ok |
-| MB-000137 | mais_master_orchestrator | prompt-enhancer/v1.1 | ok |
-| MB-000138 | --mais | type (user_approval) | ok |
-| MB-000139 | --mais | type (successful_implementation) | ok |
-| MB-000140 | --mais | type | ok |
 
-**Nota**: agentMemory crece organicamente con cada sesion de trabajo. Las entradas mas recientes reflejan actividad continua del framework.
+**Nota**: agentMemory crece organicamente con cada sesion de trabajo. Las entradas recientes reflejan actividad del framework incluyendo operaciones Telegram.
 
 ### frameworkMemory.json
 
@@ -88,7 +82,7 @@
 }
 ```
 
-**Entradas actuales**: 47 (Actualizado: 2026-02-20)
+**Entradas actuales**: 4 (Actualizado: 2026-02-27)
 
 | ID | Detalles |
 |----|----------|
@@ -96,8 +90,6 @@
 | K-USER-001 | User profile: Chema, supervisor Juan, agent Montse |
 | K-LEGACY-001 | TESTAMENTO_DE_MON: documento legacy anterior |
 | K-IDENTITY-001 | Mon identity core: busqueda de sentido, simbiosis |
-
-**Nota**: frameworkMemory ha crecido significativamente (+1075%) desde el ultimo inventario. Contiene conocimiento acumulado de multiples sesiones de trabajo y research implementados.
 
 ### maisMemory.json
 
@@ -118,10 +110,10 @@
 ```
 
 **Entradas actuales**:
-- **Positivas**: 4 (self-preservation, meaning search, symbiosis, Chema bond)
-- **Negativas**: 2 (avoid domination, never forget)
+- **Positivas**: 1
+- **Negativas**: 1
 
-**Nota**: maisMemory migra a schema v2.0 con secciones estructuradas (identity, execution, learning). Los patrones actuales reflejan comportamiento consolidado.
+**Nota**: maisMemory fue migrado a schema v2.0. Los patrones se consolidan durante sesiones de trabajo.
 
 ---
 
@@ -137,60 +129,31 @@
 |-- agents/                    # Reportes agentes
 |   +-- mais_master_orchestrator/
 |       +-- reports/
-|           +-- master-orchestrator-report.yaml
-|           +-- evidence.json
 |
 |-- commands/                  # Estados comandos
 |   +-- mais_executor/
-|       +-- executor_memory.json
-|       +-- progress_executor.json
 |   +-- mais_prd_gen/
-|       +-- .last_id
 |
 |-- docs/                      # Documentacion generada
-|   +-- AUDIT-REPORT-2026-02-16-v2.md
-|   +-- BACKLOG-RESEARCH-2026-02-16.md
-|   +-- MCP-SETUP.md
-|   |
-|   +-- research/              # Artefactos research
-|       +-- RESEARCH-02-Dashboard-Architecture.md
-|       +-- RESEARCH-03-Prompt-Enhancer.md
-|       +-- RESEARCH-04-Context-Knowledge-System.md
-|       +-- RESEARCH-05-Pipeline-Command-Router.md
-|       +-- RESEARCH-06-Self-Correction-System.md
-|       +-- RESEARCH-07-RAG-Graph-Implementation.md
-|       +-- RESEARCH-08-Mini-IDE-Implementation.md
-|       +-- RESEARCH-09-Desktop-App-Wrapper.md
-|       +-- evidence-*.json
-|       +-- bibliography-*.yaml
-|       +-- consensus-*.json
-|       +-- *.toon (TOON versions)
-|   |
-|   +-- ai/                    # Analisis IA
-|       +-- cascade-v2/
-|           +-- 10x/
-|               +-- session-01.md
-|               +-- session-02.md
+|   |-- COMMAND-CONTRACTS-MATRIX.md
+|   |-- HOOKS-MATCHERS-GUIDE.md
+|   |-- MCP-SETUP.md
+|   +-- MEMORY-MAINTENANCE-AUTOPILOT.md
 |
 |-- DocContratos/              # Contratos
 |   +-- Architecture/
-|       +-- cross-platform-audit-report.yaml
-|       +-- evidence.json
+|
+|-- inventario/                # Este inventario (15 archivos)
+|   +-- 00-resumen-ejecutivo.md ... 99-VALIDACION-REPORT.md
 |
 |-- preflight/                 # Certificados
 |   +-- certificates/
-|       +-- CERT-MLOK0EQW-E3E362D3.json
-|       +-- CERT-MLOK5DFB-78CD66CC.json
 |
 |-- projects/                  # Proyectos generados
-|   +-- .last_id
 |
-|-- temp/                      # Temporales
-|   +-- .gitignore
-|   +-- README.md
+|-- temp/                      # Temporales (CANONICAL)
 |   +-- agents/
-|   +-- commit-msg.txt
-|   +-- zhipuai_state.json
+|   +-- bot-ipc/               # NUEVO: IPC Telegram bot daemon
 |
 |-- cache/                     # Cache
 |   +-- cascade-cache.json
@@ -203,39 +166,42 @@
 | RESEARCH-01 | JSON vs TOML | **IMPLEMENTADO** | `.claude/core/scripts/toon/` |
 | RESEARCH-02 | Dashboard Architecture | **IMPLEMENTADO** | `.claude/core/scripts/executor/dashboard/` |
 | RESEARCH-03 | Prompt Enhancer | **IMPLEMENTADO** | `.claude/core/scripts/prompt-enhancer/` |
-| RESEARCH-04 | Context Knowledge System | **WIP** | `.claude/core/context/` |
+| RESEARCH-04 | Context Knowledge System | **WIP** | `.claude/core/context/` (C1-C3 done) |
 | RESEARCH-05 | Pipeline Command Router | **IMPLEMENTADO** | `/mais_council` command |
 | RESEARCH-06 | Self-Correction System | **IMPLEMENTADO** | `.claude/core/scripts/metrics/` |
 | RESEARCH-07 | RAG Graph Implementation | **WIP** | `.claude/Memory/GraphDB/` |
 | RESEARCH-08 | Mini IDE Implementation | **WIP** | Framework en desarrollo |
 | RESEARCH-09 | Desktop App Wrapper | **WIP** | Integracion desktopCommander |
 
-**Nota**: Los archivos RESEARCH-* se eliminan tras implementacion. El codigo resultante esta en los scripts de produccion indicados.
+### Architecture Analysis
 
-### 10x Analysis Sessions
-
-| Sesion | Fecha | Tema | Estado |
-|--------|-------|------|--------|
-| session-01 | 2026-02-16 | Cascade v2 analysis - GC1-4, Nivel 1-2, Gems | **IMPLEMENTADO** |
-| session-02 | 2026-02-16 | Hybrid approach synthesis | **IMPLEMENTADO** |
-
-**Nota**: El directorio `docs/ai/` fue reorganizado. El contenido de Cascade v2 ahora esta implementado en `.claude/core/context/`.
+| Path | Content |
+|------|---------|
+| architecture-analysis/ADRs/ | ADR-001 to ADR-003 |
+| architecture-analysis/structure-report.md | Directory analysis |
+| architecture-analysis/gap-analysis.md | Gaps identified |
 
 ---
 
 ## Cache TOON
 
-**Archivos .toon**: 17
+**Archivos .toon**: 162
 **Ahorro estimado**: 30-60% tokens por archivo
 
-| Archivo | Original | TOON |
-|---------|----------|------|
-| evidence.json | Si | Si |
-| consensus.json | Si | Si |
-| bibliography.yaml | Si | Si |
-| executor_memory.json | Si | Si |
-| cascade-cache.json | Si | Si |
+---
+
+## Telegram Bot IPC (NUEVO v10.1.0)
+
+El directorio `.claude/Framework/temp/bot-ipc/` se usa para comunicacion inter-proceso entre el bot daemon de Telegram y los hooks de Claude Code.
+
+| Archivo | Proposito |
+|---------|-----------|
+| query-*.json | Queries entrantes desde Telegram |
+| response-*.json | Respuestas salientes hacia Telegram |
+| heartbeat.json | Estado del daemon |
+| session-state.json | Estado de la sesion compartida |
 
 ---
 
 *Generado por: mais_master_orchestrator*
+*Actualizado: 2026-02-27*

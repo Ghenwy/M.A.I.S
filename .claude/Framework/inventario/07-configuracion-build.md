@@ -1,6 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Configuracion y Build
 
-**Fecha**: 2026-02-19
+**Fecha**: 2026-02-27
+**Version**: v10.1.0
 
 ---
 
@@ -10,7 +11,7 @@
 
 | Archivo | Proposito |
 |---------|-----------|
-| package.json | Dependencias (2: glob, @toon-format/toon) |
+| package.json | Dependencias (7: grammy, claude-agent-sdk, pino, glob, toon-format, auto-retry, ratelimiter) |
 | .gitignore | Exclusiones git |
 | CLAUDE.md | Root instructions |
 
@@ -19,13 +20,33 @@
 ```json
 {
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.61",
+    "@grammyjs/auto-retry": "2.0.2",
+    "@grammyjs/ratelimiter": "^1.2.1",
     "@toon-format/toon": "^2.1.0",
-    "glob": "^13.0.3"
+    "glob": "^13.0.6",
+    "grammy": "1.39.2",
+    "pino": "10.3.1"
+  },
+  "overrides": {
+    "minimatch": "^10.2.1"
   }
 }
 ```
 
-**Nota**: Zero runtime dependencies. Solo 2 dependencias para scripts auxiliares.
+**Nota**: 7 dependencias runtime. 5 nuevas en v10.1.0 para Telegram notification system (grammy, claude-agent-sdk, pino, auto-retry, ratelimiter).
+
+### Dependencias por Proposito
+
+| Dependencia | Version | Proposito |
+|-------------|---------|-----------|
+| grammy | 1.39.2 | Telegram Bot API framework |
+| @anthropic-ai/claude-agent-sdk | ^0.2.61 | SDK Bridge para bidirectional control |
+| pino | 10.3.1 | Structured logging para bot daemon |
+| @grammyjs/auto-retry | 2.0.2 | Auto-retry para Telegram API calls |
+| @grammyjs/ratelimiter | ^1.2.1 | Rate limiting para bot commands |
+| @toon-format/toon | ^2.1.0 | TOON format (Token-Optimized Object Notation) |
+| glob | ^13.0.6 | File globbing para scripts |
 
 ### .gitignore
 
@@ -64,6 +85,70 @@ debug_*
 
 ---
 
+## Settings Configuration
+
+### settings.template.json (Committed)
+
+Contiene la configuracion por defecto del framework con placeholders para credenciales.
+
+**Secciones principales**:
+
+| Seccion | Proposito |
+|---------|-----------|
+| hooks | Configuracion de hooks Claude Code (8+ eventos) |
+| notifications | Configuracion Telegram one-way (enabled, verbosity, batch_window) |
+| telegram.bidirectional_control | Control bidireccional via Agent SDK |
+| telegram.gateway | Gateway HTTP en localhost:3334 |
+| secrets | Placeholders para credenciales (GitHub PAT, Telegram tokens) |
+
+### Telegram Configuration (NUEVO v10.1.0)
+
+#### notifications (one-way)
+
+```json
+"notifications": {
+  "enabled": false,
+  "verbosity": "normal",
+  "batch_window_ms": 30000,
+  "digest_interval_ms": 300000,
+  "allowed_chat_ids": []
+}
+```
+
+#### telegram.bidirectional_control
+
+```json
+"telegram": {
+  "bidirectional_control": {
+    "control_enabled": false,
+    "authorized_users": [],
+    "confirmation_token_ttl_seconds": 60,
+    "rate_limit_requests": 3,
+    "rate_limit_window_seconds": 2,
+    "command_cooldown_seconds": 30,
+    "heartbeat_interval_seconds": 10,
+    "ipc_dir": ".claude/Framework/temp/bot-ipc/"
+  },
+  "gateway": {
+    "gateway_enabled": false,
+    "local_port": 3334,
+    "max_queue_size": 5,
+    "query_queue_timeout_ms": 120000
+  }
+}
+```
+
+### settings.local.json (Gitignored)
+
+Para credenciales reales y configuracion personal. Incluye:
+- `secrets.github_token` - GitHub PAT
+- `secrets.telegram_bot_token` - Bot token de @BotFather
+- `secrets.telegram_chat_id` - Chat ID para notificaciones
+- `notifications.enabled` - true/false
+- `telegram.bidirectional_control.control_enabled` - true/false
+
+---
+
 ## Configuracion MCP
 
 ### MCPs Requeridos
@@ -89,18 +174,19 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 
 ### Branch Actual
 
-- **Branch**: feature/improvements
-- **Main**: main
-- **Status**: clean (no uncommitted changes)
+- **Branch**: feature/telegram_notification
+- **Main**: master
+- **Remote**: origin (github.com/Ghenwy/M.A.I.S.git)
+- **Status**: clean
 
 ### Commits Recientes
 
 ```
-b374c74 docs(backlog): update difficulty-ordered research backlog
-1f6a84a docs(backlog): add difficulty-ordered research backlog and session artifacts
-59f9668 docs(backlog): expand Task 6 to Claude Code wrapper research
-f6a8006 docs(backlog): add WebOS hybrid approach for mini IDE
-b47a35e docs(backlog): clarify mini IDE must be LOCAL PC, not web-based
+804c66b docs(telegram-gateway): complete technical documentation via op-doc-20
+424e849 feat(sdk-bridge): rich system prompt builder for cold-start prevention
+3580113 feat(gateway): implement Gateway Puro - shared session across Telegram + HTTP
+971af54 feat(skills): add mais-telegram skill for bot daemon management
+824c8af docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
 ```
 
 ### Conventional Commits
@@ -112,7 +198,7 @@ El framework usa Conventional Commits:
 - `refactor`: Code refactoring
 - `chore`: Maintenance
 
-### Hooks
+### Git Hooks
 
 | Hook | Proposito |
 |------|-----------|
@@ -123,6 +209,30 @@ El framework usa Conventional Commits:
 ```bash
 node .claude/core/scripts/changelog/install-hook.js
 ```
+
+---
+
+## Hooks Claude Code (settings.template.json)
+
+### Hooks con Telegram (6 eventos)
+
+| Evento | Scripts | Incluye Telegram |
+|--------|---------|-----------------|
+| SessionStart | cascade-hook.js, toon-sync.js, notification-hook.js | SI |
+| SubagentStart | cascade-hook.js, toon-sync.js, notification-hook.js | SI |
+| UserPromptSubmit | prompt-enhancer-hook.js | NO |
+| PreCompact | mais-learn-auto.js, pattern-extractor.js, memory-sync.js | NO |
+| TaskCompleted | notification-hook.js | SI |
+| Notification (idle_prompt) | notification-hook.js | SI |
+| SubagentStop | auto-memory-save.js, memory-maintenance-hook.js, notification-hook.js | SI |
+| SessionEnd | notification-hook.js, memory-maintenance-hook.js, incremental-updater.js, tfidf-search.js, scheduled-metrics.js (x2), cascade-cache-cleanup-hook.js | SI |
+
+### Hooks Vacios
+
+- **PreToolUse**: `[]`
+- **PostToolUse**: `[]`
+- **PostToolUseFailure**: `[]`
+- **Stop**: `[]`
 
 ---
 
@@ -139,6 +249,12 @@ No hay scripts de build definidos. El framework es interpretable directamente.
 node .claude/core/scripts/changelog/generate.js
 node .claude/core/scripts/executor/tui-dashboard.js
 node .claude/core/scripts/operativa/memory-bank-writer.js
+
+# Telegram bot daemon
+CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &
+
+# Notification hook manual
+node .claude/core/scripts/notifications/notification-hook.js session-start
 ```
 
 ---
@@ -146,18 +262,24 @@ node .claude/core/scripts/operativa/memory-bank-writer.js
 ## Estructura Templates
 
 ```
-.claude/core/templates/
-|-- agentMemory/
-|   +-- agentMemoryTemplate.json
-|-- frameworkMemory/
-|   +-- frameworkMemoryTemplate.json
-|-- maisMemory/
-|   +-- maisMemoryTemplate.json
-|-- plans/
-|-- progress/
-|-- specs/
+.claude/templates/
+|-- memory/
+|   |-- agentMemory/
+|   |   +-- agentMemoryTemplate.json
+|   |-- frameworkMemory/
+|   |   +-- frameworkMemoryTemplate.json
+|   +-- maisMemory/
+|       +-- maisMemoryTemplate.json
+|-- schemas/
+|   |-- plans/
+|   |-- progress/
+|   +-- specs/
+|-- prompts/
+|-- html/
 |-- errors/
-    +-- errors.md
+|   +-- errors.md
+|-- pipeline/
++-- plan-mode/
 ```
 
 ### Error Codes
@@ -177,18 +299,6 @@ node .claude/core/scripts/operativa/memory-bank-writer.js
 
 ---
 
-## Settings
-
-### Template
-
-`.claude/settings.template.json` contiene configuracion por defecto.
-
-### Local (No versionado)
-
-`.claude/settings.local.json` para credenciales y configuracion personal.
-
----
-
 ## CleanCode Configuration
 
 ### Perfiles Disponibles (26)
@@ -197,6 +307,7 @@ node .claude/core/scripts/operativa/memory-bank-writer.js
 |-------|---------|
 | General | general.yaml |
 | TypeScript | typescript.yaml |
+| JavaScript | javascript.yaml |
 | Python | python.yaml |
 | Java | java.yaml |
 | Go | go.yaml |
@@ -219,7 +330,6 @@ node .claude/core/scripts/operativa/memory-bank-writer.js
 | MCP | mcp.yaml |
 | Testing | testing.yaml |
 | Styles | styles.yaml |
-| JavaScript | javascript.yaml |
 
 ### Metricas Limite
 
@@ -238,8 +348,8 @@ node .claude/core/scripts/operativa/memory-bank-writer.js
 
 | Scope | Time (IA) | QA Requirements |
 |-------|-----------|-----------------|
-| PoC | <2.5h | LINT + BUILD + SMOKE |
-| MVP | <5h | + UNIT (critical) |
+| PoC | <2.5h | LINT + BUILD + SMOKE + UNIT/FUNC |
+| MVP | <5h | + UNIT (critical modules) |
 | MVP+ | <8.3h | + E2E; VISUAL if UI |
 | Production | <20h | + MANUAL + LOG + A11Y |
 | Enterprise | <50h | Same as Production |
@@ -247,3 +357,4 @@ node .claude/core/scripts/operativa/memory-bank-writer.js
 ---
 
 *Generado por: mais_master_orchestrator*
+*Actualizado: 2026-02-27*
