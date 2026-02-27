@@ -170,4 +170,4 @@ function renderTemplate(eventType, payload) {
   return `<b>[SYSTEM] Evento MAIS+</b>\nTipo: <code>${escapeHtml(eventType || 'unknown')}</code>\nPayload: <code>${escapeHtml(JSON.stringify(payload || {}).substring(0, 100))}</code>`;
 }
 
-module.exports = { TEMPLATES, renderTemplate };
+module.exports = { TEMPLATES, renderTemplate, escapeHtml };

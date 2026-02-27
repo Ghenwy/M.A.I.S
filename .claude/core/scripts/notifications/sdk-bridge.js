@@ -27,17 +27,14 @@ const GATEWAY_SESSION_FILE = path.join(
   PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'gateway-session.json'
 );
 
-/** Max Telegram message length */
-const MAX_TG_LEN = 4000;
-
-/** Max SDK turns per query (safety limit) */
-const MAX_TURNS = 25;
+const {
+  TELEGRAM_MAX_MSG_LEN: MAX_TG_LEN,
+  TYPING_INTERVAL_MS,
+  MAX_TURNS
+} = require('./constants');
 
 /** Query timeout in ms (5 minutes) */
 const QUERY_TIMEOUT_MS = 5 * 60 * 1000;
-
-/** Typing action interval (Telegram shows "typing..." for ~5s) */
-const TYPING_INTERVAL_MS = 4000;
 
 /** CLI-busy polling interval (ms) */
 const CLI_IDLE_POLL_MS = 2000;
@@ -286,7 +283,7 @@ function buildSystemPrompt() {
     'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted.',
     'Spanish (castellano) by default. Concise but elegant responses.',
     '',
-    'PROJECT: MAIS+ Framework v10.2.1 - Enterprise autonomous software development framework.',
+    'PROJECT: MAIS+ Framework - Enterprise autonomous software development framework.',
     'LOCATION: ' + PROJECT_ROOT,
     'SOT: .claude/CLAUDE.md (primary), .claude/rules/rules.md (base rules)',
     '',

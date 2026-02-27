@@ -4,9 +4,9 @@
  * Implements grammy-based long-poll bot with:
  * - Authentication middleware (bot-security.js)
  * - Rate limiting (@grammyjs/ratelimiter)
- * - Commands: /status /help /stop /log
+ * - Commands: /status /help /stop /log (via bot-commands.js)
  * - Bidirectional bridge: free text -> Agent SDK query() -> Claude Code
- * - HITL approval gateway via IPC
+ * - HITL approval gateway via IPC (via bot-hitl.js)
  * - Heartbeat reader (LIVE/STALE/OFFLINE)
  * - Graceful shutdown on SIGTERM/SIGINT
  * - setMyCommands registration on startup
@@ -21,50 +21,39 @@
 'use strict';
 
 const path = require('path');
-const fs = require('fs');
-const { Bot, GrammyError, HttpError, InputFile } = require('grammy');
+const { Bot, GrammyError, HttpError } = require('grammy');
 const {
   createAuthMiddleware,
-  generateConfirmToken,
-  validateConfirmToken,
   cleanExpiredTokens,
   appendAuditLog,
-  createRateLimiter,
-  checkCooldown
+  createRateLimiter
 } = require('./bot-security');
 const {
   readState,
   writeState,
-  appendBotCommand,
-  drainBotCommands,
-  watchState,
-  cleanupIpc,
-  writePendingApproval,
-  readPendingApproval,
-  clearPendingApproval
+  cleanupIpc
 } = require('./bot-ipc');
-const {
-  buildStatusMessage,
-  buildHitlRequestMessage,
-  buildConfirmStopMessage,
-  buildErrorMessage,
-  buildGatewayStatusMessage
-} = require('./bot-templates');
 const { loadConfig, getControlConfig, getGatewayConfig } = require('./notification-config');
 const {
   executeQuery,
   clearGatewaySession,
   getGatewaySessionInfo,
-  getCliSessionId,
-  syncFromCliSession,
   queryMutex,
   sendResultToTelegram
 } = require('./sdk-bridge');
 const { createGatewayServer } = require('./gateway-http');
+const {
+  registerStatusCommand,
+  registerHelpCommand,
+  registerStopCommand,
+  registerLogCommand,
+  registerSessionCommand,
+  registerNewSessionCommand,
+  registerSyncCommand
+} = require('./bot-commands');
+const { registerHitlHandlers } = require('./bot-hitl');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
-const LOG_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'logs', 'bot-daemon.log');
-const AUDIT_LOG = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'bot-audit.jsonl');
 
 /** Heartbeat thresholds in seconds */
 const HB_LIVE_THRESHOLD = 15;
@@ -159,345 +148,6 @@ async function selfTest(bot, authorizedUsers) {
 }
 
 /**
- * Register /status command handler.
- * Checks cooldown, reads IPC state, replies with formatted status.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerStatusCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-
-  bot.command('status', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'status', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      appendAuditLog({ event: 'CMD_STATUS', userId });
-      const state = readState();
-      const { liveness, elapsedSecs } = readHeartbeatStatus(state);
-      const msg = buildStatusMessage(state, liveness, elapsedSecs);
-      await ctx.reply(msg);
-    } catch (e) {
-      await ctx.reply(buildErrorMessage('/status'));
-    }
-  });
-}
-
-/**
- * Register /help command handler.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerHelpCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-
-  bot.command('help', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'help', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      const helpText = [
-        'MAIS+ Telegram Control v2.0',
-        '',
-        '/status - Estado del proceso',
-        '/stop - Parar Claude Code',
-        '/log - Ultimas lineas del log',
-        '/session - Info de sesion actual',
-        '/newsession - Iniciar sesion nueva',
-        '/sync - Re-sincronizar con sesion CLI',
-        '/help - Esta ayuda',
-        '',
-        'Texto libre = consulta via Agent SDK',
-        '  Claude procesa con contexto completo',
-        '  Respuesta directa a Telegram'
-      ].join('\n');
-      await ctx.reply(helpText);
-    } catch (e) {
-      await ctx.reply(buildErrorMessage('/help'));
-    }
-  });
-}
-
-/**
- * Register /stop command handler (2-step confirmation with InlineKeyboard).
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerStopCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-  const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
-
-  bot.command('stop', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'stop', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      appendAuditLog({ event: 'CMD_STOP_INIT', userId });
-      const token = generateConfirmToken('stop', { userId });
-      const { text, reply_markup } = buildConfirmStopMessage(token);
-      await ctx.reply(text, { reply_markup });
-    } catch (e) {
-      await ctx.reply(buildErrorMessage('/stop'));
-    }
-  });
-
-  // Callback: confirm stop
-  bot.callbackQuery(/^stop_confirm:(.+)$/, async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery(); // SC-009: mandatory
-      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008: clear buttons
-      const token = ctx.match[1];
-      const userId = ctx.from.id;
-      // BUG-002 fix: pass userId as expectedUserId to enforce same-user check (SC-011).
-      const result = validateConfirmToken(token, ttlMs, userId);
-      if (!result) {
-        await ctx.reply('Token expirado o invalido. Usa /stop de nuevo.');
-        return;
-      }
-      appendAuditLog({ event: 'CMD_STOP_CONFIRMED', userId, action: 'stop' });
-      await ctx.reply('Deteniendo proceso CLI...');
-      appendBotCommand({ action: 'stop', userId, ts: new Date().toISOString() });
-      // Send /exit to Claude Code via tmux before shutting down bot
-      const stopState = readState();
-      // SEC-008: Validate tmux target format before exec
-      const isValidTmuxTarget = (t) => typeof t === 'string' && /^[a-zA-Z0-9_\-]+:[0-9]+(\.[0-9]+)?$/.test(t);
-      if (stopState.tmux_target && isValidTmuxTarget(stopState.tmux_target)) {
-        try {
-          const { execFileSync } = require('child_process');
-          execFileSync('tmux', ['send-keys', '-t', stopState.tmux_target, 'C-c', ''], { timeout: 3000, stdio: 'pipe' });
-        } catch (_e) {}
-      }
-      gracefulShutdown();
-    } catch (e) {
-      appendAuditLog({ event: 'CMD_STOP_CONFIRM_ERROR', error: String(e.message || e) });
-    }
-  });
-
-  // Callback: cancel stop
-  bot.callbackQuery(/^stop_cancel:(.+)$/, async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery({ text: 'Parada cancelada.' }); // SC-009
-      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
-    } catch (e) {
-      appendAuditLog({ event: 'CMD_STOP_CANCEL_ERROR', error: String(e.message || e) });
-    }
-  });
-}
-
-/**
- * Register /log command handler. Uses sendDocument for large logs.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerLogCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-  const MAX_REPLY_LEN = 4096;
-
-  bot.command('log', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'log', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      appendAuditLog({ event: 'CMD_LOG', userId });
-      let content = '';
-      try {
-        if (fs.existsSync(LOG_FILE)) {
-          content = fs.readFileSync(LOG_FILE, 'utf8');
-          const lines = content.split('\n');
-          content = lines.slice(-50).join('\n');
-        } else if (fs.existsSync(AUDIT_LOG)) {
-          // Fallback: show audit log (human-readable summary)
-          const raw = fs.readFileSync(AUDIT_LOG, 'utf8').trim();
-          const entries = raw.split('\n').slice(-20);
-          content = 'Audit log (ultimas ' + entries.length + ' entradas):\n' +
-            entries.map(l => { try { const e = JSON.parse(l); return e.ts + ' ' + e.event + (e.userId ? ' u:' + e.userId : ''); } catch(_) { return l; } }).join('\n');
-        } else {
-          content = 'Log no disponible. No hay bot-daemon.log ni audit log.';
-        }
-      } catch (_e) {
-        content = 'Error leyendo logs.';
-      }
-      if (content.length > MAX_REPLY_LEN) {
-        await bot.api.sendDocument(ctx.chat.id, new InputFile(Buffer.from(content, 'utf8'), 'log.txt'), {
-          caption: 'Log (archivo adjunto)'
-        });
-      } else {
-        await ctx.reply(content || 'Log vacio.');
-      }
-    } catch (e) {
-      await ctx.reply(buildErrorMessage('/log'));
-    }
-  });
-}
-
-/**
- * Register /session command - show current SDK session info.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerSessionCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-
-  bot.command('session', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'session', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      const info = getGatewaySessionInfo();
-      if (!info) {
-        await ctx.reply('Sin sesion activa. Envia un mensaje para iniciar una.');
-        return;
-      }
-      const cliSession = getCliSessionId();
-      const msg = buildGatewayStatusMessage(info, queryMutex.getStatus(), cliSession);
-      await ctx.reply(msg);
-    } catch (e) {
-      await ctx.reply('Error obteniendo info de sesion.');
-    }
-  });
-}
-
-/**
- * Register /newsession command - clear session and start fresh.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerNewSessionCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-
-  bot.command('newsession', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'newsession', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      clearGatewaySession();
-      appendAuditLog({ event: 'SESSION_CLEARED', userId });
-      await ctx.reply('Sesion limpiada. El proximo mensaje iniciara una sesion nueva.');
-    } catch (e) {
-      await ctx.reply('Error limpiando sesion.');
-    }
-  });
-}
-
-/**
- * Register /sync command - re-sync gateway session from CLI session (SH-001).
- * Clears current session so next query inherits the active CLI session.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerSyncCommand(bot, ctrlCfg) {
-  const cooldownMs = ctrlCfg.command_cooldown_seconds * 1000;
-
-  bot.command('sync', async (ctx) => {
-    try {
-      const userId = ctx.from.id;
-      if (checkCooldown(userId, 'sync', cooldownMs)) {
-        await ctx.reply('Espera un momento antes de usar este comando de nuevo.');
-        return;
-      }
-      appendAuditLog({ event: 'CMD_SYNC', userId });
-
-      const result = syncFromCliSession();
-      if (result.success) {
-        await ctx.reply(
-          'Sync completado.\n' +
-          'CLI session: ' + (result.cli_session || '').substring(0, 8) + '...\n' +
-          'Proximo mensaje heredara contexto CLI.'
-        );
-      } else {
-        await ctx.reply('Sync fallido: ' + (result.error || 'unknown'));
-      }
-    } catch (e) {
-      await ctx.reply(buildErrorMessage('/sync'));
-    }
-  });
-}
-
-/**
- * Register HITL approval/rejection callback handlers.
- * Watches state file for pending approvals and sends inline buttons.
- *
- * @param {Bot} bot
- * @param {Object} ctrlCfg
- */
-function registerHitlHandlers(bot, ctrlCfg) {
-  const ttlMs = ctrlCfg.confirmation_token_ttl_seconds * 1000;
-  const authorizedUsers = ctrlCfg.authorized_users;
-
-  // Watch state for pending approvals
-  _watcher = watchState(() => {
-    const approval = readPendingApproval();
-    if (!approval || !authorizedUsers.length) return;
-    // BUG-006 fix: always generate a fresh token via generateConfirmToken() so it is stored
-    // in the bot's _confirmTokens Map. The external token from state-sync.json (approval.token)
-    // is NOT in the bot's Map, so validateConfirmToken() would always return null.
-    const botToken = generateConfirmToken('hitl', { action: approval.action });
-    const { text, reply_markup } = buildHitlRequestMessage(
-      approval.action || 'unknown',
-      approval.description || '',
-      botToken,
-      botToken
-    );
-    bot.api.sendMessage(authorizedUsers[0], text, { reply_markup }).catch(() => {});
-  });
-
-  bot.callbackQuery(/^approve:(.+)$/, async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery(); // SC-009
-      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
-      const token = ctx.match[1];
-      const userId = ctx.from.id;
-      // BUG-002 fix: pass userId as expectedUserId to enforce same-user check (SC-011).
-      const result = validateConfirmToken(token, ttlMs, userId);
-      if (!result) {
-        await ctx.reply('Token expirado. La solicitud fue rechazada automaticamente.');
-        return;
-      }
-      appendAuditLog({ event: 'HITL_APPROVED', userId, action: result.action });
-      appendBotCommand({ action: 'approved', token, userId, ts: new Date().toISOString() });
-      clearPendingApproval();
-      await ctx.reply('Aprobado.');
-    } catch (e) {
-      appendAuditLog({ event: 'HITL_APPROVE_ERROR', error: String(e.message || e) });
-    }
-  });
-
-  bot.callbackQuery(/^reject:(.+)$/, async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery(); // SC-009
-      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }); // SC-008
-      const token = ctx.match[1];
-      const userId = ctx.from.id;
-      appendAuditLog({ event: 'HITL_REJECTED', userId });
-      appendBotCommand({ action: 'rejected', token, userId, ts: new Date().toISOString() });
-      clearPendingApproval();
-      await ctx.reply('Rechazado.');
-    } catch (e) {
-      appendAuditLog({ event: 'HITL_REJECT_ERROR', error: String(e.message || e) });
-    }
-  });
-}
-
-/**
  * Graceful shutdown: stop bot, cleanup IPC, exit.
  */
 function gracefulShutdown() {
@@ -555,15 +205,15 @@ async function main() {
     }
   });
 
-  // Register commands
-  registerStatusCommand(bot, ctrlCfg);
+  // Register commands (pass readHeartbeatStatus to status handler via bot-commands)
+  registerStatusCommand(bot, ctrlCfg, readHeartbeatStatus);
   registerHelpCommand(bot, ctrlCfg);
-  registerStopCommand(bot, ctrlCfg);
+  registerStopCommand(bot, ctrlCfg, gracefulShutdown);
   registerLogCommand(bot, ctrlCfg);
   registerSessionCommand(bot, ctrlCfg);
   registerNewSessionCommand(bot, ctrlCfg);
   registerSyncCommand(bot, ctrlCfg);
-  registerHitlHandlers(bot, ctrlCfg);
+  _watcher = registerHitlHandlers(bot, ctrlCfg);
 
   // Gateway bridge: free text -> QueryMutex -> Agent SDK query() -> response to Telegram.
   // Uses shared global session (Gateway mode). Fallback: IPC queue.
@@ -606,6 +256,7 @@ async function main() {
         appendAuditLog({ event: 'SDK_FALLBACK', userId, channel: 'telegram', error: errMsg });
 
         // Fallback: IPC queue for deferred processing.
+        const { appendBotCommand } = require('./bot-ipc');
         appendBotCommand({ action: 'user_message', text, userId, ts: new Date().toISOString() });
         await ctx.reply('Gateway no disponible. Mensaje en cola IPC.\nError: ' + errMsg.substring(0, 100));
         writeState(Object.assign({}, readState(), { claude_status: 'idle' }));

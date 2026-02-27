@@ -196,7 +196,8 @@ function addMCPDirect(mcpName, platform) {
 
 function removeMCP(mcpName) {
   try {
-    execSync(`claude mcp remove ${mcpName}`, { encoding: 'utf8', stdio: 'pipe' });
+    const { execFileSync } = require('child_process');
+    execFileSync('claude', ['mcp', 'remove', mcpName], { encoding: 'utf8', stdio: 'pipe' });
     return true;
   } catch (e) {
     // Try direct config edit

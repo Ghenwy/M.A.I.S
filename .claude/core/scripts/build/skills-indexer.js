@@ -10,8 +10,10 @@ const fs = require('fs');
 const path = require('path');
 
 // Configuration
-const SKILLS_DIR = path.join(__dirname, '..', '..', '..', 'skills');
-const OUTPUT_FILE = path.join(__dirname, '..', '..', 'index', 'skills.json');
+const { getProjectRoot } = require('../shared/project-root');
+const _root = getProjectRoot();
+const SKILLS_DIR = path.join(_root, '.claude', 'skills');
+const OUTPUT_FILE = path.join(_root, '.claude', 'core', 'index', 'skills.json');
 const VERSION = '1.0.0';
 
 // Category definitions with keyword matching
