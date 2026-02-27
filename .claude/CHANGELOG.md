@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 15:21 UTC                                                                   Total Commits: 102  
+|  Generated: 2026-02-27 16:47 UTC                                                                   Total Commits: 106  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 102 commits | 39 features | 13 fixes | Last: 27 feb 2026
+[R] 106 commits | 41 features | 14 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    55 commits  (7.9/day)
-|     Last 30d:  102 commits  (3.4/day)
-|     Last 90d:  102 commits  (1.1/day)
+|     Last 7d:    59 commits  (8.4/day)
+|     Last 30d:  106 commits  (3.5/day)
+|     Last 90d:  106 commits  (1.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (19)
+|   [*] NEW (21)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -47,8 +47,10 @@
 |   [6c1eb791] 27/02 - feat(prompts): add 29-webos WebOS Design & Architecture Specification
 |   [746f893a] 27/02 - feat(prompts): enhance 29-webos with color corrections, loading components and brand assets
 |   [9d241750] 27/02 - feat(prompts): expand 29-webos acceptance tests and add cross-cutting QA
+|   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
+|   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
 |
-|   [!] FIX (11)
+|   [!] FIX (12)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -61,6 +63,7 @@
 |   [a2b6a25f] 26/02 - fix(telegram-control): increase truncation to 320 chars, fix /log and add free text handler
 |   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
 |   [d9baedd2] 27/02 - fix(test): make notification-config tests environment-agnostic
+|   [52adc167] 27/02 - fix(cascade): CA-01..CA-07 audit remediation - line drift, scoring coverage, keyword gaps...
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -82,7 +85,7 @@
 |   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |
-|   [~] CHORE (6)
+|   [~] CHORE (7)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -90,6 +93,7 @@
 |   [01860e2e] 27/02 - chore(release): version bump 10.1.0 -> 10.2.1 across 96 files
 |   [ff157c44] 27/02 - chore(release): pre-release cleanup for v10.2.1
 |   [3630d4dd] 27/02 - chore(release): fix remaining version refs in Framework command artifacts
+|   [444a7456] 27/02 - chore(release): version bump 10.2.1 -> 10.2.2 across 107 files
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -128,7 +132,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 135/1000
+|                                   Auto-generated from git log | Lines: 139/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
