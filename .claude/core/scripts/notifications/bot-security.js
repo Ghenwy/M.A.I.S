@@ -110,10 +110,21 @@ function cleanExpiredTokens(ttlMs) {
  *
  * @param {Object} entry - Audit entry data (event, userId, etc.)
  */
+const MAX_AUDIT_SIZE = 5 * 1024 * 1024; // SEC-009: 5MB rotation limit
+
 function appendAuditLog(entry) {
   try {
     const line = JSON.stringify(Object.assign({}, entry, { ts: new Date().toISOString() })) + '\n';
-    fs.appendFileSync(AUDIT_FILE, line, 'utf8');
+    // SEC-009: Rotate if over limit to prevent unbounded growth
+    try {
+      const stat = fs.statSync(AUDIT_FILE);
+      if (stat.size > MAX_AUDIT_SIZE) {
+        const rotated = AUDIT_FILE + '.1';
+        try { fs.unlinkSync(rotated); } catch (_re) {}
+        fs.renameSync(AUDIT_FILE, rotated);
+      }
+    } catch (_se) {} // file doesn't exist yet, ok
+    fs.appendFileSync(AUDIT_FILE, line, { encoding: 'utf8', mode: 0o600 });
   } catch (_e) {
     // Silent: audit failures must not crash the bot
   }

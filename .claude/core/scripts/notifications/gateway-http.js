@@ -205,8 +205,7 @@ function createGatewayServer(gatewayCfg, deps) {
 
     // --- /health exempt from auth (liveness probe) ---
     if (req.method === 'GET' && route === '/health') {
-      const session = getGatewaySessionInfo();
-      jsonResponse(res, 200, { status: 'ok', gateway: true, session_active: !!session, tls: !!server._tlsActive });
+      jsonResponse(res, 200, { status: 'ok' });
       return;
     }
 

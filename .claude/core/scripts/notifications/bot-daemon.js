@@ -269,7 +269,9 @@ function registerStopCommand(bot, ctrlCfg) {
       appendBotCommand({ action: 'stop', userId, ts: new Date().toISOString() });
       // Send /exit to Claude Code via tmux before shutting down bot
       const stopState = readState();
-      if (stopState.tmux_target) {
+      // SEC-008: Validate tmux target format before exec
+      const isValidTmuxTarget = (t) => typeof t === 'string' && /^[a-zA-Z0-9_\-]+:[0-9]+(\.[0-9]+)?$/.test(t);
+      if (stopState.tmux_target && isValidTmuxTarget(stopState.tmux_target)) {
         try {
           const { execFileSync } = require('child_process');
           execFileSync('tmux', ['send-keys', '-t', stopState.tmux_target, 'C-c', ''], { timeout: 3000, stdio: 'pipe' });
