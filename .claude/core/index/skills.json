@@ -1,12 +1,12 @@
 {
-  "generated": "2026-02-26T16:21:19.472Z",
+  "generated": "2026-02-27T00:15:12.593Z",
   "version": "1.0.0",
-  "totalSkills": 36,
+  "totalSkills": 37,
   "summary": {
     "byCategory": {
       "frontend": 4,
       "backend": 2,
-      "languages": 4,
+      "languages": 5,
       "architecture": 3,
       "ops": 3,
       "research": 5,
@@ -76,7 +76,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 4
+      "count": 5
     },
     {
       "id": "architecture",
@@ -386,6 +386,20 @@
         "cli": "/mais-python",
         "tool": "Skill",
         "args": "skill: \"mais-python\""
+      }
+    },
+    {
+      "name": "mais-telegram",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Start/stop the MAIS+ Telegram bot daemon for bidirectional control via Agent SDK. Checks if already running, starts if not, verifies process health.",
+      "purpose": "Start/stop the MAIS+ Telegram bot daemon for bidirectional control via Agent SDK",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-telegram",
+        "tool": "Skill",
+        "args": "skill: \"mais-telegram\""
       }
     },
     {
