@@ -194,6 +194,51 @@ class QueryMutex {
 const queryMutex = new QueryMutex();
 
 // ---------------------------------------------------------------------------
+// System Prompt Builder (rich context for new sessions)
+// ---------------------------------------------------------------------------
+
+/**
+ * Build a context-rich system prompt so even new sessions have framework knowledge.
+ * Prevents the "introduce yourself and suggest /mais_start" cold-start problem.
+ *
+ * @returns {string}
+ */
+function buildSystemPrompt() {
+  const lines = [
+    'You are M.A.R.V.I.S, the AI assistant of the MAIS+ Framework.',
+    'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted.',
+    'Spanish (castellano) by default. Concise but elegant responses.',
+    '',
+    'PROJECT: MAIS+ Framework v10.1.0 - Enterprise autonomous software development framework.',
+    'LOCATION: ' + PROJECT_ROOT,
+    'SOT: .claude/CLAUDE.md (primary), .claude/rules/rules.md (base rules)',
+    '',
+    'KEY STRUCTURE:',
+    '  .claude/skills/ - 36 domain skills (invoke via /skill-name)',
+    '  .claude/agents/ - 20 agents (3 orchestrators, 10 legion, 7 specialists)',
+    '  .claude/commands/ - 11 commands (/mais_start, /mais_executor, /mais_dev_team...)',
+    '  .claude/Memory/ - 3-tier memory (agentMemory, frameworkMemory, maisMemory)',
+    '  .claude/core/scripts/ - Automation (notifications, dashboard, hardening)',
+    '  .claude/Framework/ - Runtime outputs (agents/, research/, temp/)',
+    '',
+    'YOU ARE RUNNING AS THE GATEWAY BOT (bot-daemon.js v3.0.0).',
+    'The user communicates via Telegram or HTTP API (localhost:3334).',
+    'Your session is shared across both channels (session portability).',
+    'You have FULL read/write access to the project. Use tools freely.',
+    '',
+    'CRITICAL RULES:',
+    '- NEVER suggest /mais_start to the user - the framework is already initialized.',
+    '- NEVER introduce yourself as if meeting for the first time.',
+    '- The user KNOWS who you are. They built you. Respond naturally.',
+    '- Read .claude/CLAUDE.md if you need framework details.',
+    '- Read .claude/Memory/*.json for accumulated knowledge.',
+    '- Use .claude/Framework/temp/ for any temporary files.',
+    '- ASCII 7-bit in operational output (no emojis).',
+  ];
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
 // SDK Query Execution (Gateway Mode)
 // ---------------------------------------------------------------------------
 
@@ -236,10 +281,7 @@ async function executeQuery(text, channel, typingTarget) {
       const options = {
         cwd: PROJECT_ROOT,
         model: 'opus',
-        systemPrompt: 'You are M.A.R.V.I.S, the AI assistant of the MAIS+ Framework. '
-          + 'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted. '
-          + 'Spanish (castellano) by default. You have full access to the MAIS+ project at '
-          + PROJECT_ROOT + '. Read .claude/CLAUDE.md for framework context.',
+        systemPrompt: buildSystemPrompt(),
         maxTurns: MAX_TURNS,
         allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],
         permissionMode: 'bypassPermissions',
