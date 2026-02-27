@@ -172,7 +172,11 @@ async function executeQuery(text, userId, bot, chatId) {
   try {
     const options = {
       cwd: PROJECT_ROOT,
-      model: 'sonnet',
+      model: 'opus',
+      systemPrompt: 'You are M.A.R.V.I.S, the AI assistant of the MAIS+ Framework. '
+        + 'Address the user as "Senor". British cadence. Calm. Precise. Dry wit permitted. '
+        + 'Spanish (castellano) by default. You have full access to the MAIS+ project at '
+        + PROJECT_ROOT + '. Read .claude/CLAUDE.md for framework context.',
       maxTurns: MAX_TURNS,
       allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],
       permissionMode: 'bypassPermissions',

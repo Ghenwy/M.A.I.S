@@ -148,6 +148,9 @@ node .claude/core/scripts/hardening/release-gate.js --profile production --outpu
 # Telegram notifications (test hook manually)
 node .claude/core/scripts/notifications/notification-hook.js subagent-stop
 node .claude/core/scripts/notifications/notification-hook.js session-start
+
+# Telegram bot daemon (bidirectional control via Agent SDK)
+CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &
 ```
 
 ---
