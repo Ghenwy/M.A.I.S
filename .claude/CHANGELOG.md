@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 12:35 UTC                                                                    Total Commits: 86  
+|  Generated: 2026-02-27 14:47 UTC                                                                    Total Commits: 94  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 86 commits | 36 features | 11 fixes | Last: 27 feb 2026
+[R] 94 commits | 36 features | 12 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    39 commits  (5.6/day)
-|     Last 30d:   86 commits  (2.9/day)
-|     Last 90d:   86 commits  (1.0/day)
+|     Last 7d:    47 commits  (6.7/day)
+|     Last 30d:   94 commits  (3.1/day)
+|     Last 90d:   94 commits  (1.0/day)
 |
 +======================================================================================================================
 
@@ -45,7 +45,7 @@
 |   [424e8498] 27/02 - feat(sdk-bridge): rich system prompt builder for cold-start prevention
 |   [e08fbae7] 27/02 - feat(gateway): SH-001 Session Handoff - CLI/Telegram shared session
 |
-|   [!] FIX (9)
+|   [!] FIX (10)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -56,12 +56,14 @@
 |   [b3cb0e1e] 26/02 - fix(notifications): read stdin data from Claude Code hooks, eliminate N/A fields
 |   [48ce0fda] 26/02 - fix(telegram-control): resolve 8 analyst findings including CRITICAL ratelimiter crash
 |   [a2b6a25f] 26/02 - fix(telegram-control): increase truncation to 320 chars, fix /log and add free text handler
+|   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
 |
-|   [?] REFACTOR (1)
+|   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
+|   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
 |
-|   [#] DOCS (6)
+|   [#] DOCS (8)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -69,19 +71,25 @@
 |   [804c66bc] 27/02 - docs(telegram-gateway): complete technical documentation via op-doc-20
 |   [794fcd30] 27/02 - docs(audit): align all README and CLAUDE.md to v10.1.0
 |   [5e85ad15] 27/02 - docs(telegram-gateway): complete setup guide, sync template, context recovery
+|   [7694c327] 27/02 - docs(templates): update prompt counts (28->29 operational, 94 total)
+|   [9aeb737e] 27/02 - docs(brandbook): add CRITICAL AI AGENT warning block at top of file
 |
-|   [~] CHORE (3)
+|   [~] CHORE (6)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
 |   [37d1a384] 27/02 - chore(audit): deprecation candidates report - Feb 27
+|   [01860e2e] 27/02 - chore(release): version bump 10.1.0 -> 10.2.1 across 96 files
+|   [ff157c44] 27/02 - chore(release): pre-release cleanup for v10.2.1
+|   [3630d4dd] 27/02 - chore(release): fix remaining version refs in Framework command artifacts
 |
-|   [=] OTHER (4)
+|   [=] OTHER (5)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
 |   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
+|   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -112,7 +120,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 119/1000
+|                                   Auto-generated from git log | Lines: 127/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
