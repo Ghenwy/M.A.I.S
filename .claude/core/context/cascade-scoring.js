@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const logger = require('./cascade-logger.js');
 const { CASCADE_CONFIG } = require('./cascade-config.js');
+const { getAllModulePaths } = require('./cascade-bridge.js');
 
 // Load keyword map from external JSON config
 const KEYWORD_MAP = loadKeywordMap();
@@ -86,11 +87,23 @@ function loadKeywordMap() {
  * Calcula relevancia considerando keywords + sesiones pasadas + patrones negativos
  */
 function calculateRelevanceWithMemory(query) {
-  const scores = {
-    rules: 0, sot: 0, agents: 0, commands: 0,
-    skills: 0, memory: 0, core: 0, framework: 0,
-    maisMemory: 0, frameworkMemory: 0, agentMemory: 0, templates: 0
-  };
+  // Initialize scores dynamically from the tree via bridge
+  let scores;
+  try {
+    const modulePaths = getAllModulePaths();
+    scores = {};
+    for (const key of Object.keys(modulePaths)) {
+      scores[key] = 0;
+    }
+  } catch (e) {
+    logger.warn(`cascade-scoring: bridge failed, using fallback scores: ${e.message}`);
+    // Fallback: 12-module list (CA-03 fix guarantees coverage)
+    scores = {
+      rules: 0, sot: 0, agents: 0, commands: 0,
+      skills: 0, memory: 0, core: 0, framework: 0,
+      maisMemory: 0, frameworkMemory: 0, agentMemory: 0, templates: 0
+    };
+  }
 
   // 1. Keyword matching
   const query_lower = query.toLowerCase();
