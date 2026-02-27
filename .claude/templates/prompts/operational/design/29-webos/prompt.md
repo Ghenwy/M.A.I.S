@@ -69,7 +69,10 @@ logomarks, or wallpapers to avoid drifting from the MAIS visual identity.
                                command, framework, download, link, soul
   imagenes/svg/sprites/       maisplus-icons.sprite.svg — SVG sprite (production-ready)
   imagenes/Fondos/            Wallpaper backgrounds:
-    - maiswp.jpeg   1536x1024px — MAIS branded wallpaper (candidate for default desktop bg)
+    - maiswp.jpeg   1536x1024px — MAIS branded wallpaper — USE AS DEFAULT DESKTOP BACKGROUND
+                    Content: white background (~60% top area, ideal for window visibility),
+                    mais-blue + mais-green fluid waves flowing across bottom third,
+                    MAIS+ Network logo bottom-right. Perfectly embodies the OS color system.
     - yurt6.jpg     7000x4000px — high-resolution photographic background (print-grade)
                     suitable as full desktop wallpaper at any display resolution
   videos/                     Brand motion: MAISblueTech.mp4, MAISvideoParticulasVerdes.mp4
