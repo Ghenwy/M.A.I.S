@@ -1,12 +1,12 @@
 # MAIS+ Prompts Library
 
-93 prompts en 2 dominios: **generation** (HTML/CSS) y **operational** (MAIS-PROMPTS framework).
+94 prompts en 2 dominios: **generation** (HTML/CSS) y **operational** (MAIS-PROMPTS framework).
 
 Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance criteria: [_standard.md](_standard.md)
 
 ---
 
-## OPERATIONAL - MAIS-PROMPTS (28 prompts)
+## OPERATIONAL - MAIS-PROMPTS (29 prompts)
 
 ### Quality
 
@@ -65,6 +65,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 |---|--------|------|---------|
 | 06 | [Dashboard & Data Visualization](operational/design/06-dashboard-data-visualization/prompt.md) | Plan Mode | Disena o audita dashboards: relevancia de metricas, tipos de visualizacion, rendimiento de queries, accesibilidad. |
 | 19 | [Brand Book Generation](operational/design/19-brand-book-generation/prompt.md) | Plan + Ask | Extrae design system (color, tipografia, spacing) de codigo/URL real usando Playwright. Genera brand book tecnico verificado. |
+| 28 | [Dashboard Definitivo — Estrategia, Auditoria y Generacion](operational/design/28-defDashboard/prompt.md) | AUDIT/DESIGN/GENERATE/FULL | Fusion definitiva: Metric Map obligatorio antes de generar HTML. Modos AUDIT, DESIGN, GENERATE y FULL encadenado. Anti-triviality + A11y + budgets + QA Delta. |
 
 ---
 
@@ -185,4 +186,4 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 
 ---
 
-*MAIS+ Framework v10.1.0 / 93 prompts / 2 dominios / 2026-02-26*
+*MAIS+ Framework v10.1.0 / 94 prompts / 2 dominios / 2026-02-27*

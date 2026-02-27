@@ -47,13 +47,13 @@ Two domains separated by purpose:
 | Domain | Path | Prompts | Content |
 |--------|------|---------|---------|
 | Generation | `prompts/generation/` | 65 | HTML/CSS webpages + UI components |
-| Operational | `prompts/operational/` | 28 | MAIS-PROMPTS: audits, security, orchestration, docs |
+| Operational | `prompts/operational/` | 29 | MAIS-PROMPTS: audits, security, orchestration, docs |
 
 **Generation tiers**: basic (standalone) / advanced (10 patterns per vertical) / ultra (m1..m10, anti-triviality)
 
 **Operational categories**: quality / architecture / security / ai-agents / documentation / design
 
-**Indexes**: `prompts/README.md` (clickable catalog) / `prompts/prompts-index.json` (machine-readable)
+**Indexes**: `prompts/README.md` (clickable catalog, 94 prompts) / `prompts/prompts-index.json` (machine-readable)
 
 ---
 
