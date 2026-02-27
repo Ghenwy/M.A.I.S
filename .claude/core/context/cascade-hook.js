@@ -9,8 +9,58 @@
  * @version 2.0
  */
 
+const fs = require('fs');
+const path = require('path');
 const { CASCADE_CONFIG } = require('./cascade-config.js');
 const logger = require('./cascade-logger.js');
+
+/**
+ * Builds a compact navigation map from context_tree.json.
+ * Injected into additionalContext for hook-mode invocations.
+ * Format is human-readable for Claude to parse quickly.
+ * @returns {string} Formatted tree section, or '' on error
+ */
+function buildTreeSection() {
+  const treePath = path.join(__dirname, 'context_tree.json');
+  if (!fs.existsSync(treePath)) return '';
+
+  try {
+    const tree = JSON.parse(fs.readFileSync(treePath, 'utf8'));
+    let section = '\n---\n**MAIS+ Navigation Map** (context_tree.json)\n\n';
+    section += `Framework: ${tree.project || 'MAIS+ Framework'}\n\n`;
+
+    // Root node
+    const root = tree.root;
+    section += `[${root.node_id}] ${root.file}`;
+    if (root.end_line) section += ` (L1-${root.end_line})`;
+    section += `\n  ${root.summary}\n\n`;
+
+    // Primary children with their summaries
+    for (const child of (root.children || [])) {
+      section += `  [${child.node_id}] ${child.file}`;
+      if (child.end_line) section += ` (L1-${child.end_line})`;
+      section += `\n    ${child.summary}\n`;
+
+      // Level-2 children (sub-nodes)
+      for (const grandchild of (child.children || [])) {
+        section += `    [${grandchild.node_id}] ${grandchild.file}`;
+        section += `\n      ${grandchild.summary}\n`;
+      }
+    }
+
+    // Auxiliary
+    if (tree.auxiliary) {
+      const aux = tree.auxiliary;
+      section += `\n  [${aux.node_id}] ${aux.file}\n    ${aux.summary}\n`;
+    }
+
+    section += '\n---\n';
+    return section;
+  } catch (e) {
+    logger.warn(`buildTreeSection: failed to load context_tree.json: ${e.message}`);
+    return '';
+  }
+}
 
 /**
  * Genera prompt de contexto basado en trigger y user input
@@ -154,8 +204,9 @@ function main() {
 
   if (isHookMode) {
     // Output JSON format for Claude Code hooks
+    const treeSection = buildTreeSection();
     const jsonOutput = {
-      additionalContext: output
+      additionalContext: output + treeSection
     };
     console.log(JSON.stringify(jsonOutput));
   } else {
@@ -172,6 +223,7 @@ module.exports = {
   generateCascadePrompt,
   detectScenario,
   getModulesForScenario,
+  buildTreeSection,
   CASCADE_CONFIG
 };
 
