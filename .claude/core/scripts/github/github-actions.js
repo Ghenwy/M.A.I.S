@@ -13,9 +13,10 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
+const { getProjectRoot } = require('../shared/project-root');
 
 // Token from settings.local.json (gitignored)
-const SETTINGS_PATH = path.join(__dirname, '..', '..', '..', 'settings.local.json');
+const SETTINGS_PATH = path.join(getProjectRoot(), '.claude', 'settings.local.json');
 
 /**
  * Get stored token from settings.local.json

@@ -17,7 +17,7 @@
  *   GET  /events           - SSE stream (query lifecycle events)
  *
  * @module gateway-http
- * @version 1.1.0
+ * @version 1.2.0
  */
 'use strict';
 
@@ -25,9 +25,11 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const { URL } = require('url');
+const pino = require('pino');
 const { appendAuditLog } = require('./bot-security');
+
+const logger = pino({ name: 'gateway-http', level: 'info' });
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const TLS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'tls');
@@ -64,10 +66,10 @@ function ensureTLSCerts() {
     fs.chmodSync(TLS_KEY, 0o600);
     fs.chmodSync(TLS_CERT, 0o600);
 
-    console.log('[Gateway] TLS certificates generated in', TLS_DIR);
+    logger.info({ dir: TLS_DIR }, 'TLS certificates generated');
     return true;
   } catch (err) {
-    console.warn(`[Gateway] TLS cert generation failed (${err.message}), falling back to HTTP`);
+    logger.warn({ err: err.message }, 'TLS cert generation failed, falling back to HTTP');
     return false;
   }
 }
@@ -168,6 +170,65 @@ function validateApiKey(req, res, apiKey) {
 }
 
 // ---------------------------------------------------------------------------
+// Route Handlers (T-28: extracted from createGatewayServer closure)
+// ---------------------------------------------------------------------------
+
+/** GET /api/session - Current session info + queue status */
+function handleSession(res, deps) {
+  const session = deps.getGatewaySessionInfo();
+  const queue = deps.getQueueStatus();
+  jsonResponse(res, 200, { session: session || null, queue });
+}
+
+/** POST /api/newsession - Clear session, start fresh */
+function handleNewSession(res, deps) {
+  deps.clearGatewaySession();
+  jsonResponse(res, 200, { cleared: true });
+}
+
+/** POST /api/query - Submit message to Gateway */
+async function handleQuery(req, res, deps) {
+  let body;
+  try { body = await parseBody(req); } catch (e) {
+    jsonResponse(res, 400, { error: e.message });
+    return;
+  }
+  if (!body.text || typeof body.text !== 'string' || !body.text.trim()) {
+    jsonResponse(res, 400, { error: 'Missing or empty "text" field' });
+    return;
+  }
+
+  broadcastSSE('query_start', { channel: 'http', ts: new Date().toISOString() });
+
+  try {
+    const { result, sessionId, cost, turns } = await deps.executeQuery(body.text, 'http', {
+      sendTyping: () => {},
+      sendResult: () => {},
+      sendError: () => {}
+    });
+    broadcastSSE('query_complete', { channel: 'http', turns, cost, ts: new Date().toISOString() });
+    jsonResponse(res, 200, { result, sessionId, cost, turns });
+  } catch (err) {
+    broadcastSSE('query_error', { channel: 'http', error: String(err.message || err).substring(0, 300), ts: new Date().toISOString() });
+    jsonResponse(res, 500, { error: String(err.message || err).substring(0, 300) });
+  }
+}
+
+/** GET /events - SSE stream (query lifecycle events) */
+function handleEvents(req, res) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'Connection': 'keep-alive',
+    'Access-Control-Allow-Origin': 'http://localhost'
+  });
+  sseClients.add(res);
+  res.write(`event: connected\ndata: {"ts":"${new Date().toISOString()}"}\n\n`);
+  req.on('close', () => sseClients.delete(res));
+  req.on('error', () => sseClients.delete(res));
+}
+
+// ---------------------------------------------------------------------------
 // Server Factory
 // ---------------------------------------------------------------------------
 
@@ -183,7 +244,6 @@ function validateApiKey(req, res, apiKey) {
  * @returns {{server: http.Server, close: Function, broadcastSSE: Function}}
  */
 function createGatewayServer(gatewayCfg, deps) {
-  const { executeQuery, getGatewaySessionInfo, clearGatewaySession, getQueueStatus } = deps;
   const port = gatewayCfg.local_port || 3334;
   const apiKey = gatewayCfg.gateway_api_key || '';
   const tlsEnabled = gatewayCfg.tls_enabled !== false;
@@ -203,77 +263,25 @@ function createGatewayServer(gatewayCfg, deps) {
       return;
     }
 
-    // --- /health exempt from auth (liveness probe) ---
+    // /health exempt from auth (liveness probe)
     if (req.method === 'GET' && route === '/health') {
       jsonResponse(res, 200, { status: 'ok' });
       return;
     }
 
-    // --- SEC-001: API Key authentication for all other routes ---
+    // SEC-001: API Key authentication for all other routes
     if (!validateApiKey(req, res, apiKey)) return;
 
-    // --- Routes ---
+    // Route dispatch
+    if (req.method === 'GET' && route === '/api/session') { handleSession(res, deps); return; }
+    if (req.method === 'POST' && route === '/api/newsession') { handleNewSession(res, deps); return; }
+    if (req.method === 'POST' && route === '/api/query') { await handleQuery(req, res, deps); return; }
+    if (req.method === 'GET' && route === '/events') { handleEvents(req, res); return; }
 
-    if (req.method === 'GET' && route === '/api/session') {
-      const session = getGatewaySessionInfo();
-      const queue = getQueueStatus();
-      jsonResponse(res, 200, { session: session || null, queue });
-      return;
-    }
-
-    if (req.method === 'POST' && route === '/api/newsession') {
-      clearGatewaySession();
-      jsonResponse(res, 200, { cleared: true });
-      return;
-    }
-
-    if (req.method === 'POST' && route === '/api/query') {
-      let body;
-      try { body = await parseBody(req); } catch (e) {
-        jsonResponse(res, 400, { error: e.message });
-        return;
-      }
-      if (!body.text || typeof body.text !== 'string' || !body.text.trim()) {
-        jsonResponse(res, 400, { error: 'Missing or empty "text" field' });
-        return;
-      }
-
-      broadcastSSE('query_start', { channel: 'http', ts: new Date().toISOString() });
-
-      try {
-        const { result, sessionId, cost, turns } = await executeQuery(body.text, 'http', {
-          sendTyping: () => {},
-          sendResult: () => {},
-          sendError: () => {}
-        });
-        broadcastSSE('query_complete', { channel: 'http', turns, cost, ts: new Date().toISOString() });
-        jsonResponse(res, 200, { result, sessionId, cost, turns });
-      } catch (err) {
-        broadcastSSE('query_error', { channel: 'http', error: String(err.message || err).substring(0, 300), ts: new Date().toISOString() });
-        jsonResponse(res, 500, { error: String(err.message || err).substring(0, 300) });
-      }
-      return;
-    }
-
-    if (req.method === 'GET' && route === '/events') {
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-        'Access-Control-Allow-Origin': 'http://localhost'
-      });
-      sseClients.add(res);
-      res.write(`event: connected\ndata: {"ts":"${new Date().toISOString()}"}\n\n`);
-      req.on('close', () => sseClients.delete(res));
-      req.on('error', () => sseClients.delete(res));
-      return;
-    }
-
-    // 404 fallback
     jsonResponse(res, 404, { error: 'Not found' });
   };
 
-  // --- TLS/HTTPS setup (SEC-006) ---
+  // TLS/HTTPS setup (SEC-006)
   let server;
   let protocol = 'http';
 
@@ -293,16 +301,16 @@ function createGatewayServer(gatewayCfg, deps) {
   }
 
   server.listen(port, '127.0.0.1', () => {
-    console.log(`[Gateway] ${protocol.toUpperCase()} server listening on ${protocol}://127.0.0.1:${port}`);
+    logger.info({ protocol: protocol.toUpperCase(), port }, 'Gateway server listening on %s://127.0.0.1:%d', protocol, port);
     if (apiKey) {
-      console.log('[Gateway] API Key authentication: ENABLED');
+      logger.info('API Key authentication: ENABLED');
     } else {
-      console.log('[Gateway] API Key authentication: DISABLED (no gateway_api_key configured)');
+      logger.info('API Key authentication: DISABLED (no gateway_api_key configured)');
     }
   });
 
   server.on('error', (err) => {
-    console.error(`[Gateway] Server error: ${err.message}`);
+    logger.error({ err: err.message }, 'Gateway server error');
   });
 
   function close() {
