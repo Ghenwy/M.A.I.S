@@ -236,6 +236,61 @@ class MaisInitializer {
     return true;
   }
 
+  /**
+   * PASO 0b: Ensure WebOS dependencies (conditional on webos/ presence)
+   * Checks build-essential on Linux and installs webos/node_modules if missing.
+   * Skips silently if webos/ directory does not exist.
+   */
+  ensureWebOSDependencies() {
+    const webosPath = path.join(PROJECT_ROOT, 'webos');
+    if (!fs.existsSync(webosPath)) {
+      return;
+    }
+
+    this.log('Checking WebOS dependencies...');
+
+    // Check Node.js >= 18 (Vite 6 requirement)
+    const nodeMajor = parseInt(process.version.replace('v', '').split('.')[0], 10);
+    if (nodeMajor < 18) {
+      this.results.checks.errors.push(
+        `WebOS: Node.js >= 18 required (found ${process.version}). Install: https://nodejs.org`
+      );
+    } else {
+      this.results.checks.passed.push(`WebOS: Node.js ${process.version} OK`);
+    }
+
+    // Check build-essential on Linux (node-pty requires make, gcc, g++)
+    if (process.platform === 'linux') {
+      const tools = ['make', 'gcc', 'g++'];
+      const missing = tools.filter(t => {
+        try { execSync(`which ${t}`, { stdio: 'pipe' }); return false; }
+        catch (_) { return true; }
+      });
+      if (missing.length > 0) {
+        this.results.checks.errors.push(
+          `WebOS: build-essential missing (${missing.join(', ')}). Run: sudo apt-get install -y build-essential`
+        );
+      } else {
+        this.results.checks.passed.push('WebOS: build-essential (make/gcc/g++) OK');
+      }
+    }
+
+    // Install webos/node_modules if missing
+    const webosModules = path.join(webosPath, 'node_modules');
+    if (!fs.existsSync(webosModules)) {
+      this.log('webos/node_modules not found - running npm install in webos/...', 'warn');
+      try {
+        execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: webosPath });
+        this.log('webos npm install completed', 'ok');
+        this.results.checks.passed.push('WebOS: npm install OK');
+      } catch (error) {
+        this.results.checks.errors.push(`WebOS: npm install failed: ${error.message}`);
+      }
+    } else {
+      this.results.checks.passed.push('WebOS: node_modules OK');
+    }
+  }
+
   ensureDirectories() {
     this.log('Checking directories...');
 
@@ -512,6 +567,9 @@ class MaisInitializer {
 
     // PASO 0: Ensure npm dependencies (CRITICAL for hooks)
     this.ensureNpmDependencies();
+
+    // PASO 0b: Ensure WebOS dependencies (conditional)
+    this.ensureWebOSDependencies();
 
     this.ensureDirectories();
     this.ensureMemoryFiles();
