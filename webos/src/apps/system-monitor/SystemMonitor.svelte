@@ -23,7 +23,7 @@
     memoryTotal: 8192,
   });
   let processes: ProcessMetric[] = $state([]);
-  let diskMetrics: DiskMetrics = $state({ used: 204800, total: 512000, readSpeed: 0, writeSpeed: 0 });
+  let diskMetrics: DiskMetrics = $state({ used: 204800, total: 512000 });
   let isMiniMode = $state(false);
   let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -156,7 +156,7 @@
       </div>
       <div class="disk-stats">
         <span>{Math.round(diskMetrics.used / 1024)} / {Math.round(diskMetrics.total / 1024)} GB</span>
-        <span class="disk-speeds">R: {diskMetrics.readSpeed} MB/s | W: {diskMetrics.writeSpeed} MB/s</span>
+        <span class="disk-usage-pct">{Math.round(diskMetrics.used / diskMetrics.total * 100)}% used</span>
       </div>
     </div>
 
@@ -347,7 +347,7 @@
     color: var(--os-text-muted);
   }
 
-  .disk-speeds {
+  .disk-usage-pct {
     font-family: var(--os-font-mono);
     font-size: var(--os-text-xs);
   }

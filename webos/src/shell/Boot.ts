@@ -47,7 +47,9 @@ function buildAppProps(
     case 'text-editor':
       return { vfs, filePath: args?.filePath };
     case 'image-viewer':
-      return { imageList: args?.imageList ?? [] };
+      return {
+        imageList: args?.filePath ? [args.filePath] : (args?.imageList ?? []),
+      };
     case 'system-monitor':
       return { wmState: StateStore.getState(), bus };
     case 'calculator':

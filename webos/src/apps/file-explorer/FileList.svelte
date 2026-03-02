@@ -13,11 +13,14 @@
     selectEntry: string;
     selectAll: void;
     contextmenu: { x: number; y: number; entry: FSEntry };
+    openFile: FSEntry;
   }>();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
       dispatch('navigate', entry.path);
+    } else {
+      dispatch('openFile', entry);
     }
   }
 

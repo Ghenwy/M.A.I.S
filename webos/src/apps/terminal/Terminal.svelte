@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
   import type { EventBus } from '../../ipc/types';
   import CommandInterpreter from './CommandInterpreter';
@@ -33,7 +33,8 @@
 
   let scrollContainer: HTMLDivElement;
 
-  function scrollToBottom() {
+  async function scrollToBottom() {
+    await tick();
     if (scrollContainer) {
       scrollContainer.scrollTop = scrollContainer.scrollHeight;
     }
@@ -66,10 +67,10 @@
     isProcessing = false;
     isReverseSearch = false;
     reverseQuery = '';
-    scrollToBottom();
+    await scrollToBottom();
   }
 
-  function handleTabCompletion() {
+  async function handleTabCompletion() {
     const partial = inputValue;
     if (!partial) return;
 
@@ -80,18 +81,18 @@
     } else if (matches.length > 1) {
       outputLines.push(`${currentPath}$ ${partial}`);
       outputLines.push(matches.join('  '));
-      scrollToBottom();
+      await scrollToBottom();
     }
   }
 
-  function handleKeydown(e: KeyboardEvent) {
+  async function handleKeydown(e: KeyboardEvent) {
     // Ctrl+R reverse search toggle
     if (e.ctrlKey && e.key === 'r') {
       e.preventDefault();
       isReverseSearch = true;
       reverseQuery = '';
       outputLines.push('(reverse-i-search): ');
-      scrollToBottom();
+      await scrollToBottom();
       return;
     }
 
@@ -179,13 +180,13 @@
     }
 
     outputLines.push('Type "help" for available commands');
-    scrollToBottom();
+    await scrollToBottom();
   });
 </script>
 
 <div class="terminal-container">
   <div class="terminal-output" bind:this={scrollContainer}>
-    {#each outputLines as line (outputLines.indexOf(line))}
+    {#each outputLines as line, i (i)}
       <div class="terminal-line">{line}</div>
     {/each}
   </div>
