@@ -55,6 +55,13 @@
     if (sortColumn !== column) return '';
     return sortDescending ? ' ▼' : ' ▲';
   }
+
+  function handleHeaderKeydown(event: KeyboardEvent, column: 'name' | 'cpu' | 'memory') {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleSort(column);
+    }
+  }
 </script>
 
 <div class="process-list-container">
@@ -68,13 +75,13 @@
       <thead>
         <tr>
           <th class="col-pid">PID</th>
-          <th class="col-name" onclick={() => handleSort('name')} role="button" tabindex="0">
+          <th class="col-name" onclick={() => handleSort('name')} onkeydown={(e) => handleHeaderKeydown(e, 'name')} role="button" tabindex="0">
             Name{getSortIndicator('name')}
           </th>
-          <th class="col-cpu" onclick={() => handleSort('cpu')} role="button" tabindex="0">
+          <th class="col-cpu" onclick={() => handleSort('cpu')} onkeydown={(e) => handleHeaderKeydown(e, 'cpu')} role="button" tabindex="0">
             CPU%{getSortIndicator('cpu')}
           </th>
-          <th class="col-mem" onclick={() => handleSort('memory')} role="button" tabindex="0">
+          <th class="col-mem" onclick={() => handleSort('memory')} onkeydown={(e) => handleHeaderKeydown(e, 'memory')} role="button" tabindex="0">
             Memory{getSortIndicator('memory')}
           </th>
           <th class="col-status">Status</th>

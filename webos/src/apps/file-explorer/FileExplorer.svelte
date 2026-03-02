@@ -7,6 +7,16 @@
   import FileGrid from './FileGrid.svelte';
   import { getAppForFile } from './fileAssociations';
   import { getUserDataDir } from '../../services/SettingsService';
+  import {
+    contextMenuOpen as cmOpen,
+    contextMenuOpenWithEditor as cmOpenEditor,
+    contextMenuRename as cmRename,
+    contextMenuDelete as cmDelete,
+    contextMenuCopyPath as cmCopyPath,
+    contextMenuPin as cmPin,
+    contextMenuUnpin as cmUnpin,
+    type ContextMenuDeps,
+  } from './ContextMenuActions';
 
   interface Props {
     vfs: VirtualFileSystem;
@@ -22,6 +32,35 @@
   let isLoading: boolean = $state(false);
   let errorMessage: string = $state('');
   let filterQuery: string = $state('');
+
+  // Inline input state (replaces native prompt())
+  let inlineInput: { active: boolean; label: string; value: string; callback: (val: string) => void } = $state({
+    active: false, label: '', value: '', callback: () => {},
+  });
+
+  function showInlineInput(label: string, defaultValue: string, callback: (val: string) => void) {
+    inlineInput = { active: true, label, value: defaultValue, callback };
+  }
+
+  function submitInlineInput() {
+    const val = inlineInput.value.trim();
+    if (val) inlineInput.callback(val);
+    inlineInput = { active: false, label: '', value: '', callback: () => {} };
+  }
+
+  function cancelInlineInput() {
+    inlineInput = { active: false, label: '', value: '', callback: () => {} };
+  }
+
+  function cmDeps(): ContextMenuDeps {
+    return {
+      vfs, bus, currentPath,
+      loadDirectory: (p: string, h: boolean) => loadDirectory(p, h),
+      openFile: (entry: FSEntry) => handleOpenFile({ detail: entry } as CustomEvent<FSEntry>),
+      pinToQuickAccess, unpinFromQuickAccess,
+      setError: (msg: string) => { errorMessage = msg; },
+    };
+  }
 
   // Navigation stacks for back/forward
   let historyStack: string[] = $state([]);
@@ -181,30 +220,28 @@
 
   async function handleDelete() {
     for (const path of selectedEntries) {
-      await vfs.delete(path, true);
+      await vfs.delete(path, true).catch(() => { errorMessage = 'Failed to delete item'; });
     }
     selectedEntries.clear();
     loadDirectory(currentPath, false);
   }
 
   function handleNewFolder() {
-    const name = prompt('Folder name:');
-    if (name && name.trim()) {
+    showInlineInput('Folder name:', '', (name) => {
       const newPath = `${currentPath}/${name}`.replace(/\/+/g, '/');
-      vfs.mkdir(newPath).then(() => {
-        loadDirectory(currentPath, false);
-      });
-    }
+      vfs.mkdir(newPath)
+        .then(() => loadDirectory(currentPath, false))
+        .catch(() => { errorMessage = 'Failed to create folder'; });
+    });
   }
 
   function handleNewFile() {
-    const name = prompt('File name:');
-    if (name && name.trim()) {
+    showInlineInput('File name:', '', (name) => {
       const newPath = `${currentPath}/${name}`.replace(/\/+/g, '/');
-      vfs.write(newPath, '').then(() => {
-        loadDirectory(currentPath, false);
-      });
-    }
+      vfs.write(newPath, '')
+        .then(() => loadDirectory(currentPath, false))
+        .catch(() => { errorMessage = 'Failed to create file'; });
+    });
   }
 
   function toggleViewMode() {
@@ -233,131 +270,77 @@
     contextMenu = { ...contextMenu, visible: false };
   }
 
-  function contextMenuOpen() {
+  function handleContextMenuOpen() {
     if (!contextMenu.entry) return;
     const entry = contextMenu.entry;
     closeContextMenu();
-    if (entry.type === 'directory') {
-      loadDirectory(entry.path);
-    } else {
-      handleOpenFile({ detail: entry } as CustomEvent<FSEntry>);
-    }
+    cmOpen(entry, cmDeps());
   }
 
-  function contextMenuOpenWithEditor() {
+  function handleContextMenuOpenWithEditor() {
     if (!contextMenu.entry) return;
     const entry = contextMenu.entry;
     closeContextMenu();
-    bus.emit('app:launch', { appId: 'text-editor', filePath: entry.path });
+    cmOpenEditor(entry, cmDeps());
   }
 
-  function contextMenuRename() {
+  function handleContextMenuRename() {
     if (!contextMenu.entry) return;
     const entry = contextMenu.entry;
     closeContextMenu();
-    const newName = prompt('New name:', entry.name);
-    if (!newName || newName === entry.name) return;
-    const parentPath = entry.path.slice(0, entry.path.lastIndexOf('/')) || '/';
-    const newPath = `${parentPath}/${newName}`.replace(/\/+/g, '/');
-    // Read and rewrite at new path, then delete old
-    if (entry.type === 'file') {
-      vfs.readText(entry.path).then(result => {
-        if (result.ok) {
-          vfs.write(newPath, result.data || '').then(() => {
-            vfs.delete(entry.path, false).then(() => loadDirectory(currentPath, false));
-          });
-        }
-      });
-    } else {
-      // Directory rename: just mkdir new, delete old (VFS limitation — shallow)
-      vfs.mkdir(newPath).then(() => {
-        vfs.delete(entry.path, false).then(() => loadDirectory(currentPath, false));
-      });
-    }
+    showInlineInput('New name:', entry.name, (newName) => {
+      cmRename(entry, newName, cmDeps());
+    });
   }
 
-  function contextMenuDelete() {
+  function handleContextMenuDelete() {
     if (!contextMenu.entry) return;
     const entry = contextMenu.entry;
     closeContextMenu();
     if (!confirm(`Delete "${entry.name}"?`)) return;
-    vfs.delete(entry.path, true).then(() => loadDirectory(currentPath, false));
+    cmDelete(entry, cmDeps());
   }
 
-  function contextMenuCopyPath() {
+  function handleContextMenuCopyPath() {
     if (!contextMenu.entry) return;
-    clipboardPath = contextMenu.entry.path;
-    closeContextMenu();
-    // Write to system clipboard if available
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(clipboardPath).catch(() => {});
-    }
-  }
-
-  function contextMenuPinToQuickAccess() {
-    if (!contextMenu.entry) return;
-    pinToQuickAccess(contextMenu.entry.path);
+    clipboardPath = cmCopyPath(contextMenu.entry, bus);
     closeContextMenu();
   }
 
-  function contextMenuUnpinFromQuickAccess() {
+  function handleContextMenuPin() {
     if (!contextMenu.entry) return;
-    unpinFromQuickAccess(contextMenu.entry.path);
+    cmPin(contextMenu.entry, cmDeps());
     closeContextMenu();
   }
 
-  // Global keyboard shortcuts on the container
+  function handleContextMenuUnpin() {
+    if (!contextMenu.entry) return;
+    cmUnpin(contextMenu.entry, cmDeps());
+    closeContextMenu();
+  }
+
   function handleContainerKeydown(e: KeyboardEvent) {
-    // F2 = rename selected entry
     if (e.key === 'F2' && selectedEntries.size === 1) {
       e.preventDefault();
       const path = Array.from(selectedEntries)[0];
       const entry = entries.find(en => en.path === path);
       if (entry) {
-        const newName = prompt('New name:', entry.name);
-        if (!newName || newName === entry.name) return;
-        const parentPath = entry.path.slice(0, entry.path.lastIndexOf('/')) || '/';
-        const newPath = `${parentPath}/${newName}`.replace(/\/+/g, '/');
-        if (entry.type === 'file') {
-          vfs.readText(entry.path).then(r => {
-            if (r.ok) {
-              vfs.write(newPath, r.data || '').then(() => {
-                vfs.delete(entry.path, false).then(() => loadDirectory(currentPath, false));
-              });
-            }
-          });
-        } else {
-          vfs.mkdir(newPath).then(() => {
-            vfs.delete(entry.path, false).then(() => loadDirectory(currentPath, false));
-          });
-        }
+        showInlineInput('New name:', entry.name, (newName) => {
+          cmRename(entry, newName, cmDeps());
+        });
       }
     }
-    // Delete = delete selected entries
     if (e.key === 'Delete' && selectedEntries.size > 0) {
       e.preventDefault();
-      if (confirm(`Delete ${selectedEntries.size} item(s)?`)) {
-        handleDelete();
-      }
+      if (confirm(`Delete ${selectedEntries.size} item(s)?`)) handleDelete();
     }
-    // Ctrl+C = copy path of selected
     if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectedEntries.size === 1) {
       e.preventDefault();
-      const path = Array.from(selectedEntries)[0];
-      clipboardPath = path;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(path).catch(() => {});
-      }
+      const entry = entries.find(en => en.path === Array.from(selectedEntries)[0]);
+      if (entry) clipboardPath = cmCopyPath(entry, bus);
     }
-    // Alt+Left = Back, Alt+Right = Forward
-    if (e.altKey && e.key === 'ArrowLeft') {
-      e.preventDefault();
-      handleBack();
-    }
-    if (e.altKey && e.key === 'ArrowRight') {
-      e.preventDefault();
-      handleForward();
-    }
+    if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); handleBack(); }
+    if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); handleForward(); }
   }
 
   // Close context menu on outside click
@@ -484,6 +467,21 @@
       </div>
     </div>
 
+    {#if inlineInput.active}
+      <div class="inline-input-bar">
+        <label class="inline-label">{inlineInput.label}</label>
+        <input
+          class="inline-input"
+          type="text"
+          bind:value={inlineInput.value}
+          onkeydown={(e) => { if (e.key === 'Enter') submitInlineInput(); if (e.key === 'Escape') cancelInlineInput(); }}
+          autofocus
+        />
+        <button class="toolbar-btn" onclick={submitInlineInput}>OK</button>
+        <button class="toolbar-btn" onclick={cancelInlineInput}>Cancel</button>
+      </div>
+    {/if}
+
     {#if errorMessage}
       <div class="error-message">{errorMessage}</div>
     {/if}
@@ -520,35 +518,21 @@
       role="menu"
       tabindex="-1"
     >
-      <button class="context-item" role="menuitem" onclick={contextMenuOpen}>
-        Open
-      </button>
+      <button class="context-item" role="menuitem" onclick={handleContextMenuOpen}>Open</button>
       {#if contextMenu.entry && contextMenu.entry.type !== 'directory'}
-        <button class="context-item" role="menuitem" onclick={contextMenuOpenWithEditor}>
-          Open with Editor
-        </button>
+        <button class="context-item" role="menuitem" onclick={handleContextMenuOpenWithEditor}>Open with Editor</button>
       {/if}
-      <button class="context-item" role="menuitem" onclick={contextMenuRename}>
-        Rename
-      </button>
+      <button class="context-item" role="menuitem" onclick={handleContextMenuRename}>Rename</button>
       <div class="context-separator"></div>
-      <button class="context-item context-item-danger" role="menuitem" onclick={contextMenuDelete}>
-        Delete
-      </button>
+      <button class="context-item context-item-danger" role="menuitem" onclick={handleContextMenuDelete}>Delete</button>
       <div class="context-separator"></div>
-      <button class="context-item" role="menuitem" onclick={contextMenuCopyPath}>
-        Copy Path
-      </button>
+      <button class="context-item" role="menuitem" onclick={handleContextMenuCopyPath}>Copy Path</button>
       {#if contextMenu.entry.type === 'directory'}
         <div class="context-separator"></div>
         {#if quickAccessPaths.includes(contextMenu.entry.path)}
-          <button class="context-item" role="menuitem" onclick={contextMenuUnpinFromQuickAccess}>
-            Remove from Quick Access
-          </button>
+          <button class="context-item" role="menuitem" onclick={handleContextMenuUnpin}>Remove from Quick Access</button>
         {:else}
-          <button class="context-item" role="menuitem" onclick={contextMenuPinToQuickAccess}>
-            Pin to Quick Access
-          </button>
+          <button class="context-item" role="menuitem" onclick={handleContextMenuPin}>Pin to Quick Access</button>
         {/if}
       {/if}
     </div>
@@ -556,211 +540,34 @@
 </div>
 
 <style>
-  .file-explorer-container {
-    display: flex;
-    height: 100%;
-    background-color: var(--os-surface-base);
-    color: var(--os-text-primary);
-    font-family: var(--os-font-ui);
-    position: relative;
-    outline: none;
-  }
-
-  .main-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .toolbar {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2) var(--os-space-3);
-    border-bottom: 1px solid var(--os-border-subtle);
-    background-color: var(--os-surface-raised);
-    flex-shrink: 0;
-    flex-wrap: wrap;
-  }
-
-  .nav-buttons {
-    display: flex;
-    gap: var(--os-space-1);
-    flex-shrink: 0;
-  }
-
-  .nav-btn {
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    background-color: var(--os-surface-soft);
-    color: var(--os-text-primary);
-    cursor: pointer;
-    font-size: var(--os-text-md);
-    font-weight: var(--os-weight-bold);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .nav-btn:hover:not(:disabled) {
-    background-color: var(--os-accent-subtle);
-  }
-
-  .nav-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* Breadcrumb */
-  .breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .breadcrumb-sep {
-    color: var(--os-text-secondary);
-    margin: 0 2px;
-    font-size: var(--os-text-sm);
-  }
-
-  .breadcrumb-segment {
-    padding: 2px var(--os-space-2);
-    background: transparent;
-    border: none;
-    border-radius: var(--os-radius-sm);
-    color: var(--os-text-secondary);
-    font-size: var(--os-text-sm);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color var(--os-dur-fast) var(--os-ease-default),
-                color var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .breadcrumb-segment:hover {
-    background-color: var(--os-accent-subtle);
-    color: var(--os-accent);
-  }
-
-  .breadcrumb-segment.active {
-    color: var(--os-text-primary);
-    font-weight: var(--os-weight-semibold);
-  }
-
-  .toolbar-right {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    flex-shrink: 0;
-  }
-
-  .filter-input {
-    width: 140px;
-    padding: var(--os-space-1) var(--os-space-2);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    background-color: var(--os-surface-sunken);
-    color: var(--os-text-primary);
-    font-family: var(--os-font-ui);
-    font-size: var(--os-text-sm);
-  }
-
-  .filter-input:focus {
-    outline: none;
-    border-color: var(--os-border-focus);
-    box-shadow: 0 0 0 2px var(--os-halo-focus);
-  }
-
-  .toolbar-actions {
-    display: flex;
-    gap: var(--os-space-2);
-  }
-
-  .toolbar-btn {
-    padding: var(--os-space-2) var(--os-space-3);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    background-color: var(--os-surface-soft);
-    color: var(--os-text-primary);
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    transition: background-color var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .toolbar-btn:hover:not(:disabled) {
-    background-color: var(--os-accent-subtle);
-  }
-
-  .toolbar-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .error-message {
-    padding: var(--os-space-4);
-    background-color: var(--os-error-subtle);
-    color: var(--os-error);
-    border-radius: var(--os-radius-sm);
-    margin: var(--os-space-3);
-  }
-
-  .loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    color: var(--os-text-secondary);
-  }
-
-  /* Context menu — position:absolute relative to .file-explorer-container
-     (position:fixed broken due to transform on .os-window from animation) */
-  .context-menu {
-    position: absolute;
-    z-index: 9999;
-    min-width: 160px;
-    background-color: var(--os-surface-raised);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-md);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    padding: var(--os-space-1) 0;
-    overflow: hidden;
-  }
-
-  .context-item {
-    display: block;
-    width: 100%;
-    padding: var(--os-space-2) var(--os-space-4);
-    background: transparent;
-    border: none;
-    color: var(--os-text-primary);
-    font-size: var(--os-text-sm);
-    text-align: left;
-    cursor: pointer;
-    transition: background-color var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .context-item:hover {
-    background-color: var(--os-accent-subtle);
-  }
-
-  .context-item-danger {
-    color: var(--os-error);
-  }
-
-  .context-item-danger:hover {
-    background-color: var(--os-error-subtle);
-  }
-
-  .context-separator {
-    height: 1px;
-    background-color: var(--os-border-subtle);
-    margin: var(--os-space-1) 0;
-  }
+  .file-explorer-container { display: flex; height: 100%; background-color: var(--os-surface-base); color: var(--os-text-primary); font-family: var(--os-font-ui); position: relative; outline: none; }
+  .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .toolbar { display: flex; align-items: center; gap: var(--os-space-2); padding: var(--os-space-2) var(--os-space-3); border-bottom: 1px solid var(--os-border-subtle); background-color: var(--os-surface-raised); flex-shrink: 0; flex-wrap: wrap; }
+  .nav-buttons { display: flex; gap: var(--os-space-1); flex-shrink: 0; }
+  .nav-btn { width: 28px; height: 28px; border: 1px solid var(--os-border-default); border-radius: var(--os-radius-sm); background-color: var(--os-surface-soft); color: var(--os-text-primary); cursor: pointer; font-size: var(--os-text-md); font-weight: var(--os-weight-bold); display: flex; align-items: center; justify-content: center; transition: background-color var(--os-dur-fast) var(--os-ease-default); }
+  .nav-btn:hover:not(:disabled) { background-color: var(--os-accent-subtle); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .breadcrumb { display: flex; align-items: center; gap: 0; flex: 1; min-width: 0; overflow: hidden; }
+  .breadcrumb-sep { color: var(--os-text-secondary); margin: 0 2px; font-size: var(--os-text-sm); }
+  .breadcrumb-segment { padding: 2px var(--os-space-2); background: transparent; border: none; border-radius: var(--os-radius-sm); color: var(--os-text-secondary); font-size: var(--os-text-sm); cursor: pointer; white-space: nowrap; transition: background-color var(--os-dur-fast), color var(--os-dur-fast); }
+  .breadcrumb-segment:hover { background-color: var(--os-accent-subtle); color: var(--os-accent); }
+  .breadcrumb-segment.active { color: var(--os-text-primary); font-weight: var(--os-weight-semibold); }
+  .toolbar-right { display: flex; align-items: center; gap: var(--os-space-2); flex-shrink: 0; }
+  .filter-input { width: 140px; padding: var(--os-space-1) var(--os-space-2); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-sm); background-color: var(--os-surface-sunken); color: var(--os-text-primary); font-family: var(--os-font-ui); font-size: var(--os-text-sm); }
+  .filter-input:focus { outline: none; border-color: var(--os-border-focus); box-shadow: 0 0 0 2px var(--os-halo-focus); }
+  .toolbar-actions { display: flex; gap: var(--os-space-2); }
+  .toolbar-btn { padding: var(--os-space-2) var(--os-space-3); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-sm); background-color: var(--os-surface-soft); color: var(--os-text-primary); cursor: pointer; font-size: var(--os-text-sm); transition: background-color var(--os-dur-fast); }
+  .toolbar-btn:hover:not(:disabled) { background-color: var(--os-accent-subtle); }
+  .toolbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error-message { padding: var(--os-space-4); background-color: var(--os-error-subtle); color: var(--os-error); border-radius: var(--os-radius-sm); margin: var(--os-space-3); }
+  .loading { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--os-text-secondary); }
+  .inline-input-bar { display: flex; align-items: center; gap: var(--os-space-2); padding: var(--os-space-2) var(--os-space-3); border-bottom: 1px solid var(--os-border-subtle); background-color: var(--os-surface-raised); }
+  .inline-label { font-size: var(--os-text-sm); color: var(--os-text-secondary); white-space: nowrap; }
+  .inline-input { flex: 1; padding: var(--os-space-1) var(--os-space-2); border: 1px solid var(--os-border-focus); border-radius: var(--os-radius-sm); background-color: var(--os-surface-sunken); color: var(--os-text-primary); font-family: var(--os-font-ui); font-size: var(--os-text-sm); outline: none; }
+  .context-menu { position: absolute; z-index: 9999; min-width: 160px; background-color: var(--os-surface-raised); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.35); padding: var(--os-space-1) 0; overflow: hidden; }
+  .context-item { display: block; width: 100%; padding: var(--os-space-2) var(--os-space-4); background: transparent; border: none; color: var(--os-text-primary); font-size: var(--os-text-sm); text-align: left; cursor: pointer; transition: background-color var(--os-dur-fast); }
+  .context-item:hover { background-color: var(--os-accent-subtle); }
+  .context-item-danger { color: var(--os-error); }
+  .context-item-danger:hover { background-color: var(--os-error-subtle); }
+  .context-separator { height: 1px; background-color: var(--os-border-subtle); margin: var(--os-space-1) 0; }
 </style>

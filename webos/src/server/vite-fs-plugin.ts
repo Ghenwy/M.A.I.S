@@ -23,6 +23,10 @@ import * as os from 'node:os';
 
 const ALLOWED_ROOTS = ['/home', '/etc', '/var', '/tmp', '/usr', '/opt', '/root'];
 
+const rateLimitMap = new Map<string, { count: number; reset: number }>();
+const RATE_LIMIT = 100;
+const RATE_WINDOW = 60_000;
+
 function isPathAllowed(targetPath: string): boolean {
   const resolved = path.resolve(targetPath);
   return ALLOWED_ROOTS.some(root => resolved.startsWith(root)) || resolved === '/';
@@ -56,7 +60,23 @@ export function viteFilesystemPlugin(): Plugin {
           return next();
         }
 
-        res.setHeader('Access-Control-Allow-Origin', '*');
+        // Rate limiting
+        const clientIp = req.socket.remoteAddress || 'unknown';
+        const now = Date.now();
+        let entry = rateLimitMap.get(clientIp);
+        if (!entry || now > entry.reset) {
+          entry = { count: 0, reset: now + RATE_WINDOW };
+        }
+        entry.count++;
+        rateLimitMap.set(clientIp, entry);
+        if (entry.count > RATE_LIMIT) {
+          return sendJSON(res, { ok: false, error: 'Rate limit exceeded' }, 429);
+        }
+
+        const origin = req.headers.origin || '';
+        const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
+        const matchedOrigin = allowedOrigins.find(o => origin.startsWith(o));
+        res.setHeader('Access-Control-Allow-Origin', matchedOrigin || 'http://localhost:5173');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 

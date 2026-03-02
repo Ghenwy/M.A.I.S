@@ -100,10 +100,13 @@ export class ShellDock {
   private apps: AppManifest[];
   private activeWindows: Set<string> = new Set();
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
+  private currentFocusIndex: number = 0;
   constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
     this.apps = apps ?? BUILT_IN_APPS;
     this.el = document.createElement('div');
     this.el.id = 'os-dock-container';
+    this.el.setAttribute('role', 'toolbar');
+    this.el.setAttribute('aria-label', 'Application dock');
     this.el.style.cssText = [
       'position: fixed',
       'bottom: var(--os-space-3)',
@@ -121,6 +124,7 @@ export class ShellDock {
     this.apps.forEach((app) => this.renderIcon(app));
     parent.appendChild(this.el);
     this.setupAutohide(parent);
+    this.setupKeyboardNavigation();
 
     this.bus.on('window:open', ({ appId }) => {
       this.activeWindows.add(appId);
@@ -153,6 +157,46 @@ export class ShellDock {
     this.hideDock();
   }
 
+  private setupKeyboardNavigation(): void {
+    this.el.addEventListener('keydown', (e) => {
+      const wrappers = Array.from(this.el.children) as HTMLElement[];
+      if (wrappers.length === 0) return;
+
+      switch (e.key) {
+        case 'ArrowLeft':
+          e.preventDefault();
+          this.currentFocusIndex = (this.currentFocusIndex - 1 + wrappers.length) % wrappers.length;
+          this.updateRovingTabindex(wrappers);
+          wrappers[this.currentFocusIndex].focus();
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          this.currentFocusIndex = (this.currentFocusIndex + 1) % wrappers.length;
+          this.updateRovingTabindex(wrappers);
+          wrappers[this.currentFocusIndex].focus();
+          break;
+        case 'Home':
+          e.preventDefault();
+          this.currentFocusIndex = 0;
+          this.updateRovingTabindex(wrappers);
+          wrappers[0].focus();
+          break;
+        case 'End':
+          e.preventDefault();
+          this.currentFocusIndex = wrappers.length - 1;
+          this.updateRovingTabindex(wrappers);
+          wrappers[this.currentFocusIndex].focus();
+          break;
+      }
+    });
+  }
+
+  private updateRovingTabindex(wrappers: HTMLElement[]): void {
+    wrappers.forEach((wrapper, index) => {
+      wrapper.setAttribute('tabindex', index === this.currentFocusIndex ? '0' : '-1');
+    });
+  }
+
   private showDock(): void {
     if (this.hideTimer !== null) {
       clearTimeout(this.hideTimer);
@@ -183,7 +227,8 @@ export class ShellDock {
     ].join(';');
     wrapper.setAttribute('role', 'button');
     wrapper.setAttribute('aria-label', `Launch ${app.name}`);
-    wrapper.setAttribute('tabindex', '0');
+    const isFirst = this.el.children.length === 0;
+    wrapper.setAttribute('tabindex', isFirst ? '0' : '-1');
 
     const iconEl = document.createElement('div');
     iconEl.innerHTML = ICON_SVG[app.icon] ?? ICON_SVG['terminal'];
