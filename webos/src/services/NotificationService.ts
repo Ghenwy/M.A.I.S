@@ -13,10 +13,8 @@ class NotificationServiceImpl {
   private queue: ToastEntry[] = [];
   private listeners: Set<Listener> = new Set();
   private timers: Map<string, ReturnType<typeof setTimeout>> = new Map();
-  private bus: EventBus | null = null;
 
   init(bus: EventBus): void {
-    this.bus = bus;
     bus.on('notification:show', (evt) => this.show(evt));
     bus.on('notification:dismiss', ({ id }) => this.dismiss(id));
   }
@@ -38,8 +36,6 @@ class NotificationServiceImpl {
       const timer = setTimeout(() => this.dismiss(entry.id), entry.duration);
       this.timers.set(entry.id, timer);
     }
-
-    this.bus?.emit('notification:show', opts);
   }
 
   dismiss(id: string): void {
@@ -50,7 +46,6 @@ class NotificationServiceImpl {
     }
     this.queue = this.queue.filter((t) => t.id !== id);
     this.notify();
-    this.bus?.emit('notification:dismiss', { id });
   }
 
   getAll(): ToastEntry[] {

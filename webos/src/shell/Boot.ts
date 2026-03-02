@@ -1,6 +1,7 @@
 import { mount, unmount } from 'svelte';
 import type { EventBus } from '../ipc/types';
 import type { VirtualFileSystem } from '../vfs/types';
+import type { AppManifest } from '../apps/types';
 import { mountWallpaper } from './Wallpaper';
 import { mountTopPanel } from './TopPanel';
 import { mountDock, BUILT_IN_APPS } from './Dock';
@@ -9,16 +10,57 @@ import SearchOverlay from '../components/SearchOverlay.svelte';
 import Toast from '../components/Toast.svelte';
 import { NotificationService } from '../services/NotificationService';
 import type { ToastEntry } from '../services/NotificationService';
+import { LauncherService } from '../services/LauncherService';
+import { StateStore } from '../wm/StateStore';
 
 export interface WindowManagerLike {
   unfocusAll?(): void;
+  createWindow(manifest: AppManifest, args?: Record<string, unknown>): string;
+  closeWindow(id: string): void;
+  focusWindow(id: string): void;
+  getWindows(): { id: string }[];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ComponentLoader = () => Promise<{ default: any }>;
+
+const APP_LOADERS: Record<string, ComponentLoader> = {
+  'terminal': () => import('../apps/terminal/Terminal.svelte'),
+  'file-explorer': () => import('../apps/file-explorer/FileExplorer.svelte'),
+  'text-editor': () => import('../apps/text-editor/TextEditor.svelte'),
+  'calculator': () => import('../apps/calculator/Calculator.svelte'),
+  'image-viewer': () => import('../apps/image-viewer/ImageViewer.svelte'),
+  'system-monitor': () => import('../apps/system-monitor/SystemMonitor.svelte'),
+};
+
+function buildAppProps(
+  appId: string,
+  vfs: VirtualFileSystem,
+  bus: EventBus,
+  args?: Record<string, unknown>,
+): Record<string, unknown> {
+  switch (appId) {
+    case 'terminal':
+      return { vfs, bus };
+    case 'file-explorer':
+      return { vfs, bus };
+    case 'text-editor':
+      return { vfs, filePath: args?.filePath };
+    case 'image-viewer':
+      return { imageList: args?.imageList ?? [] };
+    case 'system-monitor':
+      return { wmState: StateStore.getState(), bus };
+    case 'calculator':
+    default:
+      return {};
+  }
 }
 
 export async function initShell(
   root: HTMLElement,
   bus: EventBus,
   wm: WindowManagerLike,
-  _vfs: VirtualFileSystem,
+  vfs: VirtualFileSystem,
 ): Promise<void> {
   root.style.cssText = [
     'position: relative',
@@ -32,6 +74,74 @@ export async function initShell(
   mountDesktopIcons(root, bus);
   mountTopPanel(root, bus);
   mountDock(root, bus);
+
+  // --- App Mount Pipeline ---
+  const manifests = new Map(BUILT_IN_APPS.map((m) => [m.id, m]));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mountedApps: Map<string, any> = new Map();
+
+  LauncherService.init(bus, BUILT_IN_APPS);
+
+  bus.on('app:launch', async ({ appId, args, filePath }) => {
+    const manifest = manifests.get(appId);
+    if (!manifest) {
+      console.warn(`[Shell] Unknown app: ${appId}`);
+      return;
+    }
+
+    const loader = APP_LOADERS[appId];
+    if (!loader) {
+      console.warn(`[Shell] No loader for app: ${appId}`);
+      return;
+    }
+
+    const mergedArgs = { ...args, ...(filePath ? { filePath } : {}) };
+    const windowId = wm.createWindow(manifest, mergedArgs);
+
+    const contentEl = document.querySelector<HTMLElement>(
+      `[data-window-id="${windowId}"] [data-content]`,
+    );
+    if (!contentEl) {
+      console.warn(`[Shell] No content element for window: ${windowId}`);
+      return;
+    }
+
+    try {
+      const module = await loader();
+      const Component = module.default;
+      const props = buildAppProps(appId, vfs, bus, mergedArgs);
+      const comp = mount(Component, { target: contentEl, props });
+      mountedApps.set(windowId, comp);
+    } catch (err) {
+      console.error(`[Shell] Failed to mount ${appId}:`, err);
+      contentEl.textContent = `Failed to load ${manifest.name}`;
+    }
+  });
+
+  bus.on('window:close', ({ windowId }) => {
+    const comp = mountedApps.get(windowId);
+    if (comp) {
+      unmount(comp);
+      mountedApps.delete(windowId);
+    }
+  });
+
+  // --- Keyboard shortcut wiring ---
+  window.addEventListener('os:window:close-focused', () => {
+    const focusedId = StateStore.getState().focusedWindowId;
+    if (focusedId) {
+      wm.closeWindow(focusedId);
+    }
+  });
+
+  window.addEventListener('os:window:switch', () => {
+    const windows = wm.getWindows();
+    if (windows.length < 2) return;
+    const focusedId = StateStore.getState().focusedWindowId;
+    const currentIdx = windows.findIndex((w) => w.id === focusedId);
+    const nextIdx = (currentIdx + 1) % windows.length;
+    wm.focusWindow(windows[nextIdx].id);
+  });
 
   // --- SearchOverlay (App Launcher) ---
   const launcherContainer = document.createElement('div');
@@ -89,12 +199,10 @@ export async function initShell(
   ].join(';');
   root.appendChild(toastContainer);
 
-  // Map of toast id -> mounted component
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const toastComps: Map<string, any> = new Map();
 
   NotificationService.subscribe((toasts: ToastEntry[]) => {
-    // Mount new toasts
     const currentIds = new Set(toasts.map((t) => t.id));
 
     toasts.forEach((toast) => {
@@ -118,7 +226,6 @@ export async function initShell(
       }
     });
 
-    // Unmount removed toasts
     toastComps.forEach((entry, id) => {
       if (!currentIds.has(id)) {
         unmount(entry.comp);
