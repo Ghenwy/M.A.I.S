@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // MAIS WebOS E2E Test Suite — Apps (Terminal, Calculator, Explorer, Editor, Monitor)
 // ============================================================
 
-const BASE_URL = 'http://localhost:4173';
+const BASE_URL = '/';
 const BOOT_WAIT = 1500; // Time for OS to boot
 
 /**
