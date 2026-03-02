@@ -44,17 +44,32 @@ Start the WebOS development environment in one command.
 ```bash
 cd webos
 
-# 1. Install dependencies if needed
+# 0. Verify Node.js >= 18
+NODE_MAJOR=$(node -e "process.stdout.write(String(process.versions.node.split('.')[0]))")
+if [ "$NODE_MAJOR" -lt 18 ]; then
+  echo "[ERR] Node.js >= 18 required (found: $(node --version))"
+  echo "      Install: https://nodejs.org or nvm install 20"
+  exit 1
+fi
+
+# 1. Verify build-essential (node-pty native compilation)
+if ! command -v make >/dev/null 2>&1 || ! command -v gcc >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+  echo "[ERR] build-essential missing (make/gcc/g++ required for node-pty)"
+  echo "      Install: sudo apt-get install -y build-essential"
+  exit 1
+fi
+
+# 2. Install dependencies if needed
 if [ ! -d "node_modules" ]; then
   npm install
 fi
 
-# 2. Install Playwright browsers if needed
+# 3. Install Playwright browsers if needed
 if [ ! -d "node_modules/playwright-core/.local-browsers" ]; then
   npx playwright install chromium
 fi
 
-# 3. Start dev server
+# 4. Start dev server
 npm run dev
 ```
 

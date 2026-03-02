@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 17:47 UTC                                                                   Total Commits: 164  
+|  Generated: 2026-03-02 17:55 UTC                                                                   Total Commits: 165  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 164 commits | 57 features | 32 fixes | Last: 2 mar 2026
+[R] 165 commits | 57 features | 32 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   117 commits  (16.7/day)
-|     Last 30d:  164 commits  (5.5/day)
-|     Last 90d:  164 commits  (1.8/day)
+|     Last 7d:   118 commits  (16.9/day)
+|     Last 30d:  165 commits  (5.5/day)
+|     Last 90d:  165 commits  (1.8/day)
 |
 +======================================================================================================================
 
@@ -106,7 +106,7 @@
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |
-|   [#] DOCS (12)
+|   [#] DOCS (13)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -120,6 +120,7 @@
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
+|   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -193,7 +194,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 200/1000
+|                                   Auto-generated from git log | Lines: 201/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
