@@ -54,8 +54,9 @@ export class MemoryAdapter implements StorageAdapter {
   async list(path: string): Promise<FSResult<FSEntry[]>> {
     const entries: FSEntry[] = [];
 
+    const normalizedPath = path === '/' ? '/' : (path.endsWith('/') ? path : path + '/');
     for (const [, stored] of this.store) {
-      if (stored.meta.path.startsWith(path)) {
+      if (stored.meta.path === path || stored.meta.path.startsWith(normalizedPath)) {
         entries.push(stored.meta);
       }
     }

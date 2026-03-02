@@ -241,14 +241,14 @@ test.describe('File Explorer App', () => {
     expect(count).toBeGreaterThanOrEqual(1);
   });
 
-  test('file explorer has breadcrumb or location indicator', async ({ page }) => {
+  test('file explorer has path navigation breadcrumb', async ({ page }) => {
     await openApp(page, 'file-explorer');
 
     const window = getActiveWindow(page);
-    const breadcrumb = window.locator('[class*="breadcrumb"], [class*="location"], [class*="path"]');
+    const breadcrumb = window.locator('nav[aria-label="Current path"], [class*="breadcrumb"], [class*="path"]');
 
     const count = await breadcrumb.count();
-    expect(count).toBeGreaterThanOrEqual(0); // May or may not have breadcrumb
+    expect(count).toBeGreaterThanOrEqual(1);
   });
 
   test('closing file explorer with Ctrl+Q removes window', async ({ page }) => {
@@ -390,18 +390,15 @@ test.describe('System Monitor App', () => {
     expect(childCount).toBeGreaterThan(0);
   });
 
-  test('system monitor renders visual components', async ({ page }) => {
+  test('system monitor renders metric values or labels', async ({ page }) => {
     await openApp(page, 'system-monitor');
 
     const window = getActiveWindow(page);
     const content = window.locator('[data-content]');
 
-    // Look for SVG charts or other visual elements
-    const svgs = content.locator('svg');
-    const canvases = content.locator('canvas');
-
-    const visualElements = (await svgs.count()) + (await canvases.count());
-    expect(visualElements).toBeGreaterThanOrEqual(0); // May have visual elements
+    // Monitor must render actual content — text, labels, or metric values
+    const textContent = await content.textContent();
+    expect(textContent!.length).toBeGreaterThan(0);
   });
 
   test('system monitor has multiple sections or panels', async ({ page }) => {

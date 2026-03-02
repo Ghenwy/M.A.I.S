@@ -118,6 +118,17 @@ describe('MemoryAdapter', () => {
       expect(result.ok).toBe(true);
       expect(result.data!.length).toBe(2);
     });
+
+    it('should not match paths that share a prefix but are different directories', async () => {
+      await adapter.write('/home/file.txt', new Uint8Array([1]));
+      await adapter.write('/home-backup/file.txt', new Uint8Array([2]));
+
+      const result = await adapter.list('/home');
+      expect(result.ok).toBe(true);
+      const paths = result.data!.map((e) => e.path);
+      expect(paths).toContain('/home/file.txt');
+      expect(paths).not.toContain('/home-backup/file.txt');
+    });
   });
 
   describe('exists', () => {

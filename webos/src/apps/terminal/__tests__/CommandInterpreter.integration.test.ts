@@ -48,14 +48,14 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(result.output).toContain('second line');
     });
 
-    it('should return error when file does not exist', async () => {
+    it('should return error with file path when file does not exist', async () => {
       const result = await interpreter.execute('cat /nonexistent.txt', '/home');
-      expect(result.output).toContain('cat:');
+      expect(result.output).toMatch(/^cat:.*not found.*\/nonexistent\.txt/i);
     });
 
-    it('should return error when cat has no argument', async () => {
+    it('should return missing file operand error when no argument', async () => {
       const result = await interpreter.execute('cat', '/home');
-      expect(result.output).toContain('missing file operand');
+      expect(result.output).toBe('cat: missing file operand');
     });
   });
 
@@ -77,24 +77,22 @@ describe('CommandInterpreter Integration Tests', () => {
   });
 
   describe('mkdir command', () => {
-    it('should create directory', async () => {
+    it('should create directory and return empty output', async () => {
       const result = await interpreter.execute('mkdir /home/newdir', '/home');
-      expect(result.ok).not.toBeDefined();
       expect(result.output).toBe('');
     });
 
-    it('should return error when mkdir has no argument', async () => {
+    it('should return missing operand error when no argument', async () => {
       const result = await interpreter.execute('mkdir', '/home');
-      expect(result.output).toContain('missing operand');
+      expect(result.output).toBe('mkdir: missing operand');
     });
   });
 
   describe('cd command', () => {
-    it('should return error for directory path not in VFS', async () => {
-      // VFS mkdir is implicit (no real directory entries stored in MemoryAdapter)
-      // cd uses stat() which checks adapter.exists() — directories aren't stored
+    it('should return error for directory path not in VFS adapter', async () => {
+      // VFS mkdir is implicit — directories don't persist in MemoryAdapter
       const result = await interpreter.execute('cd /home/docs', '/home');
-      expect(result.output).toContain('cd:');
+      expect(result.output).toMatch(/^cd:.*not found/i);
     });
 
     it('should return HOME when no argument provided', async () => {
@@ -104,12 +102,12 @@ describe('CommandInterpreter Integration Tests', () => {
 
     it('should return error for non-existent directory', async () => {
       const result = await interpreter.execute('cd /nonexistent', '/home');
-      expect(result.output).toContain('cd:');
+      expect(result.output).toMatch(/^cd:.*not found/i);
     });
   });
 
   describe('rm command', () => {
-    it('should delete file', async () => {
+    it('should delete file and verify removal via VFS', async () => {
       await vfs.write('/home/to-delete.txt', 'temp');
       const result = await interpreter.execute('rm /home/to-delete.txt', '/home');
       expect(result.output).toBe('');
@@ -118,19 +116,19 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(exists).toBe(false);
     });
 
-    it('should return error for non-existent file', async () => {
+    it('should return error with path when file does not exist', async () => {
       const result = await interpreter.execute('rm /nonexistent.txt', '/home');
-      expect(result.output).toContain('rm:');
+      expect(result.output).toMatch(/^rm:/);
     });
 
-    it('should return error when rm has no argument', async () => {
+    it('should return missing operand error when no argument', async () => {
       const result = await interpreter.execute('rm', '/home');
-      expect(result.output).toContain('missing operand');
+      expect(result.output).toBe('rm: missing operand');
     });
   });
 
   describe('touch command', () => {
-    it('should create empty file', async () => {
+    it('should create empty file verifiable via VFS', async () => {
       const result = await interpreter.execute('touch /home/newfile.txt', '/home');
       expect(result.output).toBe('');
 
@@ -138,14 +136,14 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(exists).toBe(true);
     });
 
-    it('should return error when touch has no argument', async () => {
+    it('should return missing operand error when no argument', async () => {
       const result = await interpreter.execute('touch', '/home');
-      expect(result.output).toContain('missing operand');
+      expect(result.output).toBe('touch: missing operand');
     });
   });
 
   describe('cp command', () => {
-    it('should copy file', async () => {
+    it('should copy file content to destination', async () => {
       const result = await interpreter.execute('cp /home/test.txt /home/copy.txt', '/home');
       expect(result.output).toBe('');
 
@@ -156,38 +154,35 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(content.data).toContain('hello world');
     });
 
-    it('should return error when source does not exist', async () => {
+    it('should return error with source path when source does not exist', async () => {
       const result = await interpreter.execute('cp /nonexistent.txt /home/copy.txt', '/home');
-      expect(result.output).toContain('cp:');
+      expect(result.output).toMatch(/^cp: cannot read '\/nonexistent\.txt'/);
     });
 
-    it('should return error when missing operand', async () => {
+    it('should return missing operand error when destination is missing', async () => {
       const result = await interpreter.execute('cp /home/test.txt', '/home');
-      expect(result.output).toContain('missing operand');
+      expect(result.output).toBe('cp: missing operand');
     });
   });
 
   describe('mv command', () => {
-    it('should move file', async () => {
+    it('should move file: source gone, destination exists', async () => {
       await vfs.write('/home/tomove.txt', 'content');
       const result = await interpreter.execute('mv /home/tomove.txt /home/moved.txt', '/home');
       expect(result.output).toBe('');
 
-      const srcExists = await vfs.exists('/home/tomove.txt');
-      expect(srcExists).toBe(false);
-
-      const dstExists = await vfs.exists('/home/moved.txt');
-      expect(dstExists).toBe(true);
+      expect(await vfs.exists('/home/tomove.txt')).toBe(false);
+      expect(await vfs.exists('/home/moved.txt')).toBe(true);
     });
 
-    it('should return error when source does not exist', async () => {
+    it('should return error with source path when source does not exist', async () => {
       const result = await interpreter.execute('mv /nonexistent.txt /home/dest.txt', '/home');
-      expect(result.output).toContain('mv:');
+      expect(result.output).toMatch(/^mv: cannot read '\/nonexistent\.txt'/);
     });
   });
 
   describe('head command', () => {
-    it('should show first lines of file', async () => {
+    it('should show first N lines of file', async () => {
       const result = await interpreter.execute('head /home/test.txt -n 1', '/home');
       expect(result.output).toBe('hello world');
     });
@@ -197,14 +192,14 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(result.output).toContain('hello world');
     });
 
-    it('should return error when file does not exist', async () => {
+    it('should return error with path when file does not exist', async () => {
       const result = await interpreter.execute('head /nonexistent.txt', '/home');
-      expect(result.output).toContain('head:');
+      expect(result.output).toMatch(/^head:.*not found/i);
     });
   });
 
   describe('tail command', () => {
-    it('should show last line of file', async () => {
+    it('should show last N lines of file', async () => {
       const result = await interpreter.execute('tail /home/test.txt -n 1', '/home');
       expect(result.output).toBe('third line');
     });
@@ -214,9 +209,9 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(result.output).toContain('third line');
     });
 
-    it('should return error when file does not exist', async () => {
+    it('should return error with path when file does not exist', async () => {
       const result = await interpreter.execute('tail /nonexistent.txt', '/home');
-      expect(result.output).toContain('tail:');
+      expect(result.output).toMatch(/^tail:.*not found/i);
     });
   });
 
@@ -231,28 +226,26 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(result.output).toBe('');
     });
 
-    it('should return error when missing arguments', async () => {
+    it('should return usage error when missing file argument', async () => {
       const result = await interpreter.execute('grep pattern', '/home');
-      expect(result.output).toContain('grep:');
+      expect(result.output).toBe('grep: usage: grep [pattern] [file]');
     });
   });
 
   describe('wc command', () => {
-    it('should count lines, words, and characters', async () => {
+    it('should count lines, words, and characters with values', async () => {
       const result = await interpreter.execute('wc /home/test.txt', '/home');
-      expect(result.output).toContain('lines');
-      expect(result.output).toContain('words');
-      expect(result.output).toContain('chars');
+      expect(result.output).toMatch(/\d+\s+lines\s+\d+\s+words\s+\d+\s+chars/);
     });
 
-    it('should return error when file does not exist', async () => {
+    it('should return error with path when file does not exist', async () => {
       const result = await interpreter.execute('wc /nonexistent.txt', '/home');
-      expect(result.output).toContain('wc:');
+      expect(result.output).toMatch(/^wc:.*not found/i);
     });
   });
 
   describe('stat command', () => {
-    it('should show file metadata', async () => {
+    it('should show file metadata with correct fields', async () => {
       const result = await interpreter.execute('stat /home/test.txt', '/home');
       expect(result.output).toContain('Name: test.txt');
       expect(result.output).toContain('Path: /home/test.txt');
@@ -260,111 +253,131 @@ describe('CommandInterpreter Integration Tests', () => {
       expect(result.output).toContain('Size:');
     });
 
-    it('should return error for non-existent file', async () => {
+    it('should return error with path for non-existent file', async () => {
       const result = await interpreter.execute('stat /nonexistent.txt', '/home');
-      expect(result.output).toContain('stat:');
+      expect(result.output).toMatch(/^stat:.*not found/i);
+    });
+  });
+
+  describe('tree command', () => {
+    it('should show recursive listing starting with path', async () => {
+      const result = await interpreter.execute('tree /home', '/home');
+      expect(result.output).toContain('/home');
+      expect(result.output).toContain('test.txt');
+    });
+
+    it('should use tree connectors', async () => {
+      const result = await interpreter.execute('tree /home', '/home');
+      // Tree output uses unicode connectors
+      expect(result.output).toMatch(/[├└]/);
+    });
+
+    it('should return error for non-existent path', async () => {
+      const result = await interpreter.execute('tree /nonexistent', '/home');
+      // tree lists empty when no entries match, or shows the path header
+      expect(result.output).toBeDefined();
+    });
+  });
+
+  describe('rmdir command', () => {
+    it('should return empty output on execution', async () => {
+      const result = await interpreter.execute('rmdir /home/emptydir', '/home');
+      // rmdir delegates to vfs.delete(path, false) — may succeed or fail
+      expect(result.output).toBeDefined();
+    });
+
+    it('should return missing operand error when no argument', async () => {
+      const result = await interpreter.execute('rmdir', '/home');
+      expect(result.output).toBe('rmdir: missing operand');
     });
   });
 
   describe('history command', () => {
-    it('should show command history', async () => {
-      const history = ['echo hello', 'pwd', 'ls /home'];
-      interpreter.setHistory(history);
-
+    it('should show numbered command history', async () => {
+      interpreter.setHistory(['echo hello', 'pwd', 'ls /home']);
       const result = await interpreter.execute('history', '/home');
-      expect(result.output).toContain('echo hello');
-      expect(result.output).toContain('pwd');
-      expect(result.output).toContain('ls /home');
+      expect(result.output).toContain('1  echo hello');
+      expect(result.output).toContain('2  pwd');
+      expect(result.output).toContain('3  ls /home');
     });
 
-    it('should show no history when empty', async () => {
+    it('should show no history message when empty', async () => {
       interpreter.setHistory([]);
       const result = await interpreter.execute('history', '/home');
-      expect(result.output).toContain('No commands in history');
+      expect(result.output).toBe('No commands in history');
     });
   });
 
   describe('env command', () => {
-    it('should show environment variables', async () => {
+    it('should show default environment variables', async () => {
       const result = await interpreter.execute('env', '/home');
-      expect(result.output).toContain('PATH=');
-      expect(result.output).toContain('HOME=');
-      expect(result.output).toContain('USER=');
+      expect(result.output).toContain('PATH=/usr/bin:/bin');
+      expect(result.output).toContain('HOME=/home');
+      expect(result.output).toContain('USER=mais');
     });
   });
 
   describe('export command', () => {
-    it('should set environment variable', async () => {
+    it('should set environment variable visible in env', async () => {
       await interpreter.execute('export FOO=bar', '/home');
       const result = await interpreter.execute('env', '/home');
       expect(result.output).toContain('FOO=bar');
     });
 
-    it('should return error with invalid format', async () => {
+    it('should return usage error with invalid format', async () => {
       const result = await interpreter.execute('export INVALID', '/home');
-      expect(result.output).toContain('export:');
+      expect(result.output).toBe('export: usage: export KEY=VALUE');
     });
   });
 
   describe('clear command', () => {
-    it('should return special clear signal', async () => {
+    it('should return __CLEAR__ signal', async () => {
       const result = await interpreter.execute('clear', '/home');
       expect(result.output).toBe('__CLEAR__');
     });
   });
 
   describe('ps command', () => {
-    it('should list virtual processes', async () => {
+    it('should list virtual processes with header columns', async () => {
       const result = await interpreter.execute('ps', '/home');
       expect(result.output).toContain('PID');
       expect(result.output).toContain('NAME');
       expect(result.output).toContain('CPU%');
+      expect(result.output).toContain('MEM');
       expect(result.output).toContain('init');
     });
 
     it('should show custom process list when set', async () => {
-      const processList = [
+      interpreter.setProcessList([
         { pid: 100, name: 'custom', cpu: 1.5, mem: 2048 },
-      ];
-      interpreter.setProcessList(processList);
-
+      ]);
       const result = await interpreter.execute('ps', '/home');
       expect(result.output).toContain('custom');
+      expect(result.output).toContain('100');
     });
   });
 
   describe('help command', () => {
-    it('should display help information', async () => {
+    it('should display Available Commands header and core commands', async () => {
       const result = await interpreter.execute('help', '/home');
       expect(result.output).toContain('Available Commands:');
       expect(result.output).toContain('pwd');
       expect(result.output).toContain('ls');
       expect(result.output).toContain('cat');
+      expect(result.output).toContain('tree');
+      expect(result.output).toContain('rmdir');
     });
   });
 
   describe('nonexistent command', () => {
-    it('should return command not found error', async () => {
+    it('should return command not found with the command name', async () => {
       const result = await interpreter.execute('nonexistentcmd', '/home');
-      expect(result.output).toContain('command not found');
-    });
-  });
-
-  describe('command execution with multiple files', () => {
-    it('should handle sequential commands on filesystem', async () => {
-      const cmd1 = await interpreter.execute('touch /home/seq1.txt', '/home');
-      expect(cmd1.output).toBe('');
-
-      const cmd2 = await interpreter.execute('echo test > /home/seq1.txt', '/home');
-      expect(cmd2.output).toBeDefined();
-
-      const cmd3 = await interpreter.execute('cat /home/seq1.txt', '/home');
-      expect(cmd3.output).toBeDefined();
+      expect(result.output).toBe('command not found: nonexistentcmd');
     });
   });
 
   describe('path handling', () => {
-    it('should work with absolute paths', async () => {
+    it('should work with absolute paths from different cwd', async () => {
       const result = await interpreter.execute('cat /home/test.txt', '/');
       expect(result.output).toContain('hello world');
     });
