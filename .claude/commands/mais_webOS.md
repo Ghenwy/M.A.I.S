@@ -58,22 +58,29 @@ fi
 npm run dev
 ```
 
+## Prerequisites
+
+- `build-essential` (make, gcc, g++) required on host for `node-pty` native compilation
+- Node.js 20+ with npm
+
 ## Tech Stack
 
-| Component | Version |
-|-----------|---------|
-| Svelte | 5.x |
-| Vite | 6.x |
-| TypeScript | 5.6 |
-| Vitest | 3.x |
-| Playwright | 1.58 |
+| Component | Version | Purpose |
+|-----------|---------|---------|
+| Svelte | 5.x | App UI framework |
+| Vite | 6.x | Build + dev server |
+| TypeScript | 5.6 | Strict mode |
+| xterm.js | 6.x | Terminal emulator |
+| node-pty | 1.x | PTY backend |
+| ws | 8.x | WebSocket bridge |
+| Vitest | 3.x | Unit + integration |
+| Playwright | 1.58 | E2E |
 
-## Test Suite (377 tests)
+## Test Suite (310 vitest + 67 E2E)
 
 | Layer | Count | Runner |
 |-------|-------|--------|
-| Unit | 216 | Vitest |
-| Integration | 94 | Vitest |
+| Unit + Integration | 310 | Vitest |
 | E2E | 67 | Playwright |
 
 ## Related
