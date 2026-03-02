@@ -311,6 +311,7 @@ export function viteFilesystemPlugin(): Plugin {
                 tmpDir: os.tmpdir(),
                 cpuCores: os.cpus().length,
                 totalMemory: os.totalmem(),
+                userDataDir: path.join(process.cwd(), 'user-data'),
               },
             });
           }

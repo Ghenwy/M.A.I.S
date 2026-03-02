@@ -1,7 +1,6 @@
 import type { VirtualFileSystem } from '../vfs/types';
 
-const SETTINGS_RELATIVE = '.mais-webos/settings.json';
-const FALLBACK_SETTINGS_PATH = '/tmp/.mais-webos/settings.json';
+const FALLBACK_USER_DATA_DIR = '/tmp/.mais-webos';
 
 export type ThemeMode = 'light' | 'dark';
 export type DockPosition = 'bottom' | 'left' | 'right';
@@ -23,16 +22,23 @@ const DEFAULT_SETTINGS: OSSettings = {
 
 type SettingsListener = (settings: OSSettings) => void;
 
+// Module-level resolved user-data dir — set during SettingsService.init().
+// Safe to call getUserDataDir() any time after boot completes.
+let resolvedUserDataDir = FALLBACK_USER_DATA_DIR;
+
+export function getUserDataDir(): string {
+  return resolvedUserDataDir;
+}
+
 class SettingsServiceImpl {
   private settings: OSSettings = { ...DEFAULT_SETTINGS };
   private vfs: VirtualFileSystem | null = null;
   private listeners: Set<SettingsListener> = new Set();
   private loaded = false;
-  private settingsPath = FALLBACK_SETTINGS_PATH;
 
   async init(vfs: VirtualFileSystem): Promise<void> {
     this.vfs = vfs;
-    this.settingsPath = await this.resolveSettingsPath();
+    resolvedUserDataDir = await this.resolveUserDataDir();
     await this.load();
   }
 
@@ -66,19 +72,23 @@ class SettingsServiceImpl {
     return () => this.listeners.delete(listener);
   }
 
-  private async resolveSettingsPath(): Promise<string> {
+  private async resolveUserDataDir(): Promise<string> {
     try {
       const res = await fetch('/api/system/info');
       if (res.ok) {
-        const json = await res.json() as { ok: boolean; data?: { homeDir?: string } };
-        if (json.ok && json.data?.homeDir) {
-          return `${json.data.homeDir}/${SETTINGS_RELATIVE}`;
+        const json = await res.json() as { ok: boolean; data?: { userDataDir?: string } };
+        if (json.ok && json.data?.userDataDir) {
+          return json.data.userDataDir;
         }
       }
     } catch {
       // backend unavailable — use fallback
     }
-    return FALLBACK_SETTINGS_PATH;
+    return FALLBACK_USER_DATA_DIR;
+  }
+
+  private get settingsPath(): string {
+    return `${resolvedUserDataDir}/settings.json`;
   }
 
   private async load(): Promise<void> {
