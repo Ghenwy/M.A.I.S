@@ -261,6 +261,11 @@ const TEST_SUITES = {
     name: 'Bot Security',
     path: 'notifications/bot-security.test.js',
     critical: true
+  },
+  notificationsContracts: {
+    name: 'Notifications Contracts',
+    path: 'notifications/notifications-contracts.test.js',
+    critical: true
   }
 };
 

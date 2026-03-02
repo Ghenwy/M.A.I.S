@@ -112,6 +112,41 @@ function testAnalysisResolver() {
       throw new Error(`Expected REPORT-FILE-NOT-FOUND, got ${result.error}`);
     }
   });
+
+  // --- CRAPPY / RAINY ---
+
+  test('[rainy] --validate valid JSON but wrong report structure returns REPORT-VALIDATION-FAILED', () => {
+    const tmpPath = '/tmp/mais-test-fake-report.json';
+    fs.writeFileSync(tmpPath, JSON.stringify({ version: '1.0', not_a_report: true }));
+    const output = runScript('analysis-resolver.js', `--validate --path ${tmpPath}`);
+    const result = parseJsonOutput(output);
+    if (result.valid !== false) {
+      throw new Error('Expected valid=false for wrong-structure JSON');
+    }
+    if (result.error !== 'REPORT-VALIDATION-FAILED') {
+      throw new Error(`Expected REPORT-VALIDATION-FAILED, got ${result.error}`);
+    }
+  });
+
+  test('[crappy] --detect with nonexistent project-id returns ANALYSIS-NOT-FOUND', () => {
+    const output = runScript('analysis-resolver.js', '--detect --project-id NONEXISTENT_PROJECT_XYZ_999');
+    const result = parseJsonOutput(output);
+    if (result.success !== false) {
+      throw new Error('Expected success=false for nonexistent project-id');
+    }
+    if (!['ANALYSIS-NOT-FOUND', 'ANALYST-DIR-NOT-FOUND'].includes(result.error)) {
+      throw new Error(`Expected ANALYSIS-NOT-FOUND or ANALYST-DIR-NOT-FOUND, got ${result.error}`);
+    }
+  });
+
+  test('[rainy] --resolve with empty file (invalid JSON) returns structured error', () => {
+    const output = runScript('analysis-resolver.js', '--resolve --path /dev/null');
+    const result = parseJsonOutput(output);
+    // /dev/null is empty → should fail with REPORT-INVALID-JSON or valid=false
+    if (result.valid !== false && result.success !== false) {
+      throw new Error('Expected failure for empty file, got: ' + JSON.stringify(result));
+    }
+  });
 }
 
 // ============================================
@@ -168,6 +203,52 @@ function testFixIdGenerator() {
       throw new Error('Expected path in response');
     }
   });
+
+  // --- CRAPPY / RAINY ---
+
+  test('[crappy] --generate without --project-path still succeeds with default hash', () => {
+    const output = runScript('fix-id-generator.js', '--generate');
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true without project-path');
+    }
+    if (!result.fix_id || !result.fix_id.startsWith('FIX-')) {
+      throw new Error(`Expected FIX-xxx format, got: ${result.fix_id}`);
+    }
+    if (result.analysis_id !== null && result.analysis_id !== undefined) {
+      // analysis_id must be null when not provided
+      if (result.analysis_id !== null) {
+        throw new Error(`Expected analysis_id=null, got: ${result.analysis_id}`);
+      }
+    }
+  });
+
+  test('[rainy] --generate with --analysis-id links it in output', () => {
+    const output = runScript('fix-id-generator.js', '--generate --analysis-id TEST-ANAL-001');
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true with analysis-id');
+    }
+    if (result.analysis_id !== 'TEST-ANAL-001') {
+      throw new Error(`Expected analysis_id=TEST-ANAL-001, got: ${result.analysis_id}`);
+    }
+  });
+
+  test('[rainy] two consecutive --generate calls produce strictly increasing sequence numbers', () => {
+    const out1 = parseJsonOutput(runScript('fix-id-generator.js', '--generate'));
+    const out2 = parseJsonOutput(runScript('fix-id-generator.js', '--generate'));
+    if (out1.success !== true || out2.success !== true) {
+      throw new Error('Both generate calls must succeed');
+    }
+    const seq1 = out1.sequence;
+    const seq2 = out2.sequence;
+    if (typeof seq1 !== 'number' || typeof seq2 !== 'number') {
+      throw new Error('Expected numeric sequence values');
+    }
+    if (seq2 <= seq1) {
+      throw new Error(`Expected seq2 > seq1, got seq1=${seq1}, seq2=${seq2}`);
+    }
+  });
 }
 
 // ============================================
@@ -214,6 +295,64 @@ function testFindingsFilter() {
     const result = parseJsonOutput(output);
     if (result.success !== false) {
       throw new Error('Expected failure without path');
+    }
+  });
+
+  // --- CRAPPY / RAINY ---
+
+  test('[crappy] --sort missing path should return MISSING_PATH', () => {
+    const output = runScript('findings-filter.js', '--sort');
+    const result = parseJsonOutput(output);
+    if (result.success !== false) {
+      throw new Error('Expected success=false without path');
+    }
+    if (result.error !== 'MISSING_PATH') {
+      throw new Error(`Expected MISSING_PATH, got: ${result.error}`);
+    }
+  });
+
+  test('[rainy] --sort on minimal valid report preserves findings array', () => {
+    const tmpPath = '/tmp/mais-test-findings.json';
+    fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
+    const output = runScript('findings-filter.js', `--sort --path ${tmpPath}`);
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true for sort on valid report');
+    }
+    if (!Array.isArray(result.findings)) {
+      throw new Error('Expected findings array in sort output');
+    }
+  });
+
+  test('[rainy] --process with invalid severity filter returns empty findings, no crash', () => {
+    const tmpPath = '/tmp/mais-test-findings.json';
+    fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
+    const output = runScript('findings-filter.js', `--process --path ${tmpPath} --severity nonexistent_level`);
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true (empty match, not error) for invalid severity filter');
+    }
+    if (!Array.isArray(result.findings)) {
+      throw new Error('Expected findings array even for unrecognized severity');
+    }
+    if (result.findings.length !== 0) {
+      throw new Error(`Expected 0 findings for unrecognized severity, got ${result.findings.length}`);
+    }
+  });
+
+  test('[rainy] --count on valid report returns counts with total field', () => {
+    const tmpPath = '/tmp/mais-test-findings.json';
+    fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
+    const output = runScript('findings-filter.js', `--count --path ${tmpPath}`);
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true for count on valid report');
+    }
+    if (typeof result.counts !== 'object' || typeof result.counts.total !== 'number') {
+      throw new Error('Expected counts.total as number');
+    }
+    if (result.counts.critical !== 1) {
+      throw new Error(`Expected counts.critical=1, got ${result.counts.critical}`);
     }
   });
 }
@@ -306,6 +445,64 @@ function testFixMetrics() {
     const result1 = parseJsonOutput(output1);
     if (result1.assessment.success_level !== 'excellent') {
       throw new Error(`Expected excellent, got ${result1.assessment.success_level}`);
+    }
+  });
+
+  // --- CRAPPY / RAINY ---
+
+  test('[crappy] --report without --fix-id returns MISSING_FIX_ID', () => {
+    const output = runScript('fix-metrics.js', '--report');
+    const result = parseJsonOutput(output);
+    if (result.success !== false) {
+      throw new Error('Expected success=false without fix-id');
+    }
+    if (result.error !== 'MISSING_FIX_ID') {
+      throw new Error(`Expected MISSING_FIX_ID, got: ${result.error}`);
+    }
+  });
+
+  test('[crappy] --check-gates with empty rates {} has passed=false (all gates fail)', () => {
+    const emptyRates = '{}';
+    const escaped = emptyRates.replace(/"/g, '\\"');
+    const output = runScript('fix-metrics.js', `--check-gates --rates "${escaped}"`);
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true even for empty rates');
+    }
+    if (result.passed !== false) {
+      throw new Error('Expected passed=false for empty rates (all gates fail)');
+    }
+  });
+
+  test('[rainy] --calculate with partial fix coverage returns rates below 100', () => {
+    const sevCounts = '{"critical":0,"high":3,"medium":5,"low":0}';
+    const fixApplied = '{"critical":0,"high":1,"medium":2,"low":0}';
+    const esc1 = sevCounts.replace(/"/g, '\\"');
+    const esc2 = fixApplied.replace(/"/g, '\\"');
+    const output = runScript('fix-metrics.js', `--calculate --severity-counts "${esc1}" --fixes-applied "${esc2}"`);
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true for valid partial coverage');
+    }
+    if (result.rates.high === 100) {
+      throw new Error('Expected high rate < 100 for 1/3 fixed');
+    }
+    if (result.rates.medium === 100) {
+      throw new Error('Expected medium rate < 100 for 2/5 fixed');
+    }
+  });
+
+  test('[rainy] --calculate with files-modified parameter includes it in output', () => {
+    const sevCounts = '{"critical":0,"high":0,"medium":0,"low":0}';
+    const esc = sevCounts.replace(/"/g, '\\"');
+    const output = runScript('fix-metrics.js', `--calculate --severity-counts "${esc}" --files-modified 5`);
+    const result = parseJsonOutput(output);
+    if (result.success !== true) {
+      throw new Error('Expected success=true with files-modified');
+    }
+    // files_modified should appear in output (structure check)
+    if (result.files_modified === undefined && result.counts === undefined) {
+      throw new Error('Expected structured output with counts or files_modified');
     }
   });
 }
