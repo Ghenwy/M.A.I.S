@@ -31,71 +31,6 @@ AI-first development system: **Skills** (36), **Agents** (20), **Commands** (11)
 
 **Structure**: `.claude/` -> SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | templates/ | Framework/
 
-**Memory Priority**: Read `agentMemory.json`, `frameworkMemory.json`, `maisMemory.json` at same level as rules.md
-
----
-
-## Skills (36)
-
-See `.claude/core/index/skills.json` for complete index.
-
-**Categories**: Frontend(4) Backend(2) Languages(4) Architecture(3) Ops(3) Research(5) Automation(11) Other(2)
-
-Invoke via `/skill-name` or `Skill` tool.
-
----
-
-## Agents (20)
-
-See `.claude/core/index/agents.json` for complete index.
-
-**F0-F8 protocols**: F0(Precondition) → F1(Discovery) → F2-F6(Domain) → F7(Decision) → F8(Fix)
-
-**Breakdown**: 3 orchestrators | 10 legion | 7 specialists
-
-Outputs: `.claude/Framework/agents/[AGENT]/reports/`
-
----
-
-## Commands (11)
-
-| Command | Purpose |
-|---------|---------|
-| `/mais_start` | Init framework |
-| `/mais_prd_gen` | PRD/Specs from requirements |
-| `/mais_plan_creator` | Plan from PRD |
-| `/mais_plan_creator_atdd` | ATDD plan (tests first) |
-| `/mais_plan_mode` | Interactive plan mode (Claude Code) |
-| `/mais_executor` | Execute (implementation) |
-| `/mais_analyst_debug` | Analysis (bugs, smells) |
-| `/mais_fixer` | Fixes from findings |
-| `/mais_dev_team` | Full pipeline (end-to-end dev) |
-| `/mais_council` | Multi-agent council (debate + consensus) |
-| `/tui` | Dashboard (monitor) |
-
-**Workflow**: Start → PRD → Plan → Executor → Analyst → Fixer
-
----
-
-## Critical Rules (from `.claude/rules/rules.md`)
-
-1. **No Simulation** - Declare `RUNNABILITY_GAP` if cannot verify
-2. **Contract Integrity** - Never invent contracts/routes/fields
-3. **Context Required** - Actually read indicated files
-4. **Root Garbage Prevention** - Use `.claude/Framework/temp/`
-5. **ASCII 7-bit** - No emojis in operational output
-6. **Portable Paths** - Never use `..`, prefer relative
-7. **Evidence Required** - Command + cwd + output
-8. **No Duplicates** - Single evolution line
-
----
-
-**Scope Matrix v2.0**: Full matrix + CLI in `.claude/CLAUDE.md` (SOT) | QA gates detail in `.claude/rules/QA_testing.md`.
-
----
-
-**Clean Code**: Enforcement gates (CCN/LOC/module/nesting) in `.claude/rules/develop_basics.md` | 26 profiles in `.claude/core/cleanCode/`.
-
 ---
 
 ## Design System
@@ -137,52 +72,9 @@ CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/n
 
 ---
 
-## GitHub Operations
-
-**RULE**: ALL GitHub operations (commit, push, issue comments, PRs) MUST use `/mais-git-sync` skill.
-
-| Operation | Skill | Script |
-|-----------|-------|--------|
-| Commit + Push | `/mais-git-sync` | - |
-| Issue comment | `/mais-git-sync --issue=N` | `github-actions.js` |
-| PR create | `/mais-git-sync` | `github-actions.js` |
-
-**Playbook**: `.claude/core/playBooks/github.md`
-
----
-
-## File Locations
-
-| Purpose | Path |
-|---------|------|
-| Project code | Real paths (no `tmp_*`, `debug_*`) |
-| Framework work | `.claude/Framework/` |
-| Temporary files | `.claude/Framework/temp/` |
-| Memory/Skills/Agents/Commands | `.claude/{Memory,skills,agents,commands}/` |
-| Core (rules/indexes/scope/PlayBooks/tests) | `.claude/core/` |
-| Templates (schemas/prompts/executor/shared/errors) | `.claude/templates/` |
-| CleanCode rules | `.claude/core/cleanCode/` (26 profiles) |
-
----
-
-## Error Codes
-
-`ANALYST-*` `FIXER-*` `PLAN-*` `EXEC-*` `PRD-*` -> `.claude/templates/errors/errors.md`
-
----
-
-## Prioritization
-
-DevFamily trio: `priority` (P0-P3) | `severity` (CRITICAL-LOW) | `horizon` (NOW/SOON/LATER)
-
----
-
 ## Output Style
 
-Default: `.claude/output-styles/mais-montse.md` (Spanish → Valenciano → English, deterministic, evidence-first)
-
-## Also in SoT .claude/CLAUDE.md
-Shared Utilities (v10.2.2) | Secrets Management | Test Framework | MCP Infrastructure | Dashboard
+Default: `.claude/output-styles/mais-montse.md` (Spanish -> Valenciano -> English, deterministic, evidence-first)
 
 ---
 
