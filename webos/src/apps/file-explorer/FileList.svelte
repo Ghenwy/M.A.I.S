@@ -34,6 +34,7 @@
 
   function handleContextMenu(e: MouseEvent, entry: FSEntry) {
     e.preventDefault();
+    e.stopPropagation();
     dispatch('contextmenu', { x: e.clientX, y: e.clientY, entry });
   }
 

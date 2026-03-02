@@ -471,6 +471,7 @@
         on:navigate={handleNavigate}
         on:selectEntry={handleSelectEntry}
         on:openFile={handleOpenFile}
+        on:contextmenu={handleContextMenu}
       />
     {/if}
   </div>
