@@ -231,6 +231,8 @@
     padding: var(--os-space-4);
     background-color: rgba(11, 11, 45, 0.98);
     border-bottom: 1px solid var(--os-border-subtle);
+    user-select: text;
+    cursor: text;
   }
 
   .terminal-line {
@@ -239,6 +241,7 @@
     white-space: pre-wrap;
     word-wrap: break-word;
     color: #00ff00;
+    user-select: text;
   }
 
   .terminal-input-area {

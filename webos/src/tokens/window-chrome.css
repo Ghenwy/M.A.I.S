@@ -143,6 +143,7 @@
   min-height: 0;
   overflow: auto;
   position: relative;
+  user-select: text;
 }
 
 /* ============================================================
