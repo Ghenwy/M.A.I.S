@@ -65,9 +65,9 @@ for (const [file, config] of Object.entries(memoryFiles)) {
 
     for (const field of config.requiredFields) {
       if (content[field] !== undefined) {
-        pass(`  - Has field: ${field}`);
+        pass(`  - Has required field: ${field}`);
       } else {
-        warn(`  - Missing field: ${field}`);
+        fail(`  - REQUIRED field missing: ${field}`);
       }
     }
   } catch (e) {
@@ -101,7 +101,7 @@ try {
         }
       }
     } else {
-      warn('entries is not an array');
+      fail('REQUIRED: entries is not an array');
     }
   } else {
     fail('memory_bank object missing');
@@ -123,7 +123,7 @@ try {
       pass(`knowledge_base.entries is array with ${content.knowledge_base.entries.length} items`);
     }
   } else {
-    warn('knowledge_base object missing');
+    fail('REQUIRED: knowledge_base object missing');
   }
 } catch (e) {
   fail(`frameworkMemory validation error: ${e.message}`);
@@ -180,7 +180,7 @@ try {
       pass('learning object exists');
     }
   } else {
-    warn('behaviors object missing');
+    fail('REQUIRED: behaviors object missing');
   }
 } catch (e) {
   fail(`maisMemory validation error: ${e.message}`);
@@ -338,9 +338,9 @@ for (const config of ldTemplates) {
 
     for (const field of config.requiredFields) {
       if (content[field] !== undefined) {
-        pass(`  - Has field: ${field}`);
+        pass(`  - Has required field: ${field}`);
       } else {
-        warn(`  - Missing field: ${field}`);
+        fail(`  - REQUIRED field missing: ${field}`);
       }
     }
   } catch (e) {

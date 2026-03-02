@@ -258,6 +258,93 @@ try {
   fail(`Module exports error: ${e.message}`);
 }
 
+// Test 9: Cascade Bridge v2.1 (integrated from verify-all.js)
+console.log('\n[TEST 9] Cascade Bridge v2.1 - node_id resolution');
+try {
+  const bridgePath = path.join(CONTEXT_DIR, 'cascade-bridge.js');
+  if (!require('fs').existsSync(bridgePath)) {
+    warn('cascade-bridge.js not found (requires Cascade v2.1)');
+  } else {
+    delete require.cache[require.resolve(bridgePath)];
+    const bridge = require(bridgePath);
+
+    const resolutions = [
+      ['RULES',            '.claude/rules/rules.md'],
+      ['SOT',              '.claude/CLAUDE.md'],
+      ['MEMORY-MAIS',      '.claude/Memory/maisMemory.json'],
+      ['MEMORY-FRAMEWORK', '.claude/Memory/frameworkMemory.json'],
+      ['MEMORY-AGENT',     '.claude/Memory/agentMemory.json']
+    ];
+
+    for (const [nodeId, expected] of resolutions) {
+      const result = bridge.resolveNodeId(nodeId);
+      if (result === expected) {
+        pass(`resolveNodeId('${nodeId}') -> '${result}'`);
+      } else {
+        fail(`resolveNodeId('${nodeId}') expected '${expected}', got '${result}'`);
+      }
+    }
+
+    // Unknown node must return null (no throw)
+    const unknown = bridge.resolveNodeId('TOTALLY_UNKNOWN');
+    if (unknown === null) {
+      pass('resolveNodeId(UNKNOWN) returns null safely');
+    } else {
+      fail(`resolveNodeId(UNKNOWN) should return null, got '${unknown}'`);
+    }
+
+    // getAllModulePaths must return >= 12 entries
+    const allPaths = bridge.getAllModulePaths();
+    const pathCount = Object.keys(allPaths).length;
+    if (pathCount >= 12) {
+      pass(`getAllModulePaths returns ${pathCount} entries (>= 12 required)`);
+    } else {
+      fail(`getAllModulePaths returned only ${pathCount} entries (expected >= 12)`);
+    }
+
+    // NODE_TO_MODULE and MODULE_TO_NODE must be exported
+    if (bridge.NODE_TO_MODULE && typeof bridge.NODE_TO_MODULE === 'object') {
+      pass('NODE_TO_MODULE map exported');
+    } else {
+      fail('NODE_TO_MODULE map missing');
+    }
+    if (bridge.MODULE_TO_NODE && typeof bridge.MODULE_TO_NODE === 'object') {
+      pass('MODULE_TO_NODE map exported');
+    } else {
+      fail('MODULE_TO_NODE map missing');
+    }
+  }
+} catch (e) {
+  fail(`Bridge tests error: ${e.message}`);
+}
+
+// Test 10: Index.js v2.1 exports
+console.log('\n[TEST 10] index.js version + cascadeBridge export (v2.1)');
+try {
+  const indexPath = path.join(CONTEXT_DIR, 'index.js');
+  delete require.cache[require.resolve(indexPath)];
+  const cascade = require(indexPath);
+
+  if (cascade.version === '2.1.0') {
+    pass(`index.js version = ${cascade.version}`);
+  } else {
+    warn(`index.js version is '${cascade.version}' (expected 2.1.0 for Cascade v2.1)`);
+  }
+
+  if (cascade.cascadeBridge && typeof cascade.cascadeBridge === 'object') {
+    pass('cascadeBridge exported from index.js');
+    if (typeof cascade.cascadeBridge.resolveNodeId === 'function') {
+      pass('cascadeBridge.resolveNodeId is a function');
+    } else {
+      fail('cascadeBridge.resolveNodeId is not a function');
+    }
+  } else {
+    fail('cascadeBridge not exported from index.js');
+  }
+} catch (e) {
+  fail(`index.js v2.1 export error: ${e.message}`);
+}
+
 // Summary
 console.log('\n========================================');
 console.log('  TEST SUMMARY');
