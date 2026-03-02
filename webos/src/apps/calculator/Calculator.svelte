@@ -225,7 +225,7 @@
 
       <div class="button-row">
         <button class="btn btn-extended" onclick={() => handleToggleSign()}>+/-</button>
-        <button class="btn" onclick={() => handleButtonClick('.')}>.}</button>
+        <button class="btn" onclick={() => handleButtonClick('.')}>.</button>
         <button class="btn" onclick={() => handleButtonClick('=')}>=</button>
       </div>
     {:else}

@@ -37,7 +37,11 @@
 
     try {
       const result = await interpreter.execute(command, currentPath);
-      outputLines.push(result.output);
+      if (result.output === '__CLEAR__') {
+        outputLines = [];
+      } else {
+        outputLines.push(result.output);
+      }
       if (result.newPath) {
         currentPath = result.newPath;
       }
