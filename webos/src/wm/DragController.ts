@@ -1,0 +1,133 @@
+import type { DragState, WindowBounds } from './types';
+import { StateStore } from './StateStore';
+
+export class DragController {
+  private state: DragState = {
+    isDragging: false,
+    windowId: null,
+    startX: 0,
+    startY: 0,
+    offsetX: 0,
+    offsetY: 0,
+  };
+
+  private rafId: number | null = null;
+  private pendingX: number = 0;
+  private pendingY: number = 0;
+  private activeWindow: HTMLElement | null = null;
+
+  attach(titlebar: HTMLElement, windowEl: HTMLElement, windowId: string): void {
+    titlebar.addEventListener('pointerdown', (e: PointerEvent) => {
+      this.onPointerDown(e, titlebar, windowEl, windowId);
+    });
+  }
+
+  private onPointerDown(
+    e: PointerEvent,
+    titlebar: HTMLElement,
+    windowEl: HTMLElement,
+    windowId: string,
+  ): void {
+    if (e.button !== 0) return;
+
+    const record = StateStore.getWindow(windowId);
+    if (!record || !record.isDraggable) return;
+
+    e.preventDefault();
+
+    titlebar.setPointerCapture(e.pointerId);
+
+    const rect = windowEl.getBoundingClientRect();
+    this.state = {
+      isDragging: true,
+      windowId,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+    };
+
+    this.activeWindow = windowEl;
+    windowEl.style.willChange = 'transform';
+    windowEl.classList.add('is-dragging');
+
+    const onMove = (ev: PointerEvent) => this.onPointerMove(ev);
+    const onUp = (ev: PointerEvent) => {
+      this.onPointerUp(ev, windowEl, windowId);
+      titlebar.removeEventListener('pointermove', onMove);
+      titlebar.removeEventListener('pointerup', onUp);
+      titlebar.removeEventListener('pointercancel', onUp);
+    };
+
+    titlebar.addEventListener('pointermove', onMove);
+    titlebar.addEventListener('pointerup', onUp);
+    titlebar.addEventListener('pointercancel', onUp);
+  }
+
+  private onPointerMove(e: PointerEvent): void {
+    if (!this.state.isDragging || !this.activeWindow) return;
+
+    this.pendingX = e.clientX - this.state.offsetX;
+    this.pendingY = e.clientY - this.state.offsetY;
+
+    if (this.rafId === null) {
+      this.rafId = requestAnimationFrame(() => this.flushTransform());
+    }
+  }
+
+  private flushTransform(): void {
+    this.rafId = null;
+    if (!this.activeWindow || !this.state.isDragging) return;
+
+    const x = this.pendingX;
+    const y = this.pendingY;
+
+    this.activeWindow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
+
+  private onPointerUp(
+    _e: PointerEvent,
+    windowEl: HTMLElement,
+    windowId: string,
+  ): void {
+    if (!this.state.isDragging) return;
+
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+
+    const x = this.pendingX;
+    const y = this.pendingY;
+
+    windowEl.style.transform = '';
+    windowEl.style.willChange = '';
+    windowEl.classList.remove('is-dragging');
+
+    windowEl.style.left = `${x}px`;
+    windowEl.style.top = `${y}px`;
+
+    const record = StateStore.getWindow(windowId);
+    if (record) {
+      const updated: typeof record = {
+        ...record,
+        bounds: {
+          ...record.bounds,
+          x,
+          y,
+        } satisfies WindowBounds,
+      };
+      StateStore.setWindow(updated);
+    }
+
+    this.state = {
+      isDragging: false,
+      windowId: null,
+      startX: 0,
+      startY: 0,
+      offsetX: 0,
+      offsetY: 0,
+    };
+    this.activeWindow = null;
+  }
+}

@@ -1,0 +1,292 @@
+import type { WindowRecord, WindowBounds } from './types';
+import type { EventBus } from '../ipc/types';
+import type { AppManifest } from '../apps/types';
+import { StateStore } from './StateStore';
+import { ZIndexManager } from './ZIndexManager';
+import { DragController } from './DragController';
+import { ResizeController } from './ResizeController';
+
+const RESIZE_POSITIONS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const;
+
+function generateWindowId(): string {
+  return `wnd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function clampBounds(
+  bounds: WindowBounds,
+  containerWidth: number,
+  containerHeight: number,
+): WindowBounds {
+  return {
+    x: Math.max(0, Math.min(bounds.x, containerWidth - bounds.width)),
+    y: Math.max(0, Math.min(bounds.y, containerHeight - bounds.height)),
+    width: bounds.width,
+    height: bounds.height,
+  };
+}
+
+function createWindowElement(record: WindowRecord): HTMLElement {
+  const win = document.createElement('div');
+  win.className = 'os-window os-glass-shadow-window';
+  win.id = `window-${record.id}`;
+  win.setAttribute('data-window-id', record.id);
+  win.setAttribute('role', 'dialog');
+  win.setAttribute('aria-label', record.title);
+
+  win.style.cssText = [
+    `position: absolute`,
+    `left: ${record.bounds.x}px`,
+    `top: ${record.bounds.y}px`,
+    `width: ${record.bounds.width}px`,
+    `height: ${record.bounds.height}px`,
+    `z-index: ${record.zIndex}`,
+    `overflow: hidden`,
+    `border-radius: var(--os-radius-window)`,
+  ].join('; ');
+
+  const titlebar = document.createElement('div');
+  titlebar.className = 'os-titlebar';
+  titlebar.setAttribute('data-titlebar', '');
+  titlebar.innerHTML = `
+    <span class="os-window-title">${record.title}</span>
+    <div class="os-window-controls">
+      <button class="os-btn-close"  data-action="close"    aria-label="Close"></button>
+      <button class="os-btn-min"    data-action="minimize" aria-label="Minimize"></button>
+      <button class="os-btn-max"    data-action="maximize" aria-label="Maximize"></button>
+    </div>
+  `;
+
+  const content = document.createElement('div');
+  content.className = 'os-window-content';
+  content.setAttribute('data-content', '');
+
+  const handles = document.createElement('div');
+  handles.className = 'os-resize-handles';
+  for (const pos of RESIZE_POSITIONS) {
+    const h = document.createElement('div');
+    h.className = `os-resize-handle os-resize-handle--${pos}`;
+    h.setAttribute('data-resize', pos);
+    handles.appendChild(h);
+  }
+
+  win.appendChild(titlebar);
+  win.appendChild(content);
+  win.appendChild(handles);
+
+  return win;
+}
+
+interface WindowManagerInterface {
+  init(root: HTMLElement, bus: EventBus): void;
+  createWindow(manifest: AppManifest, args?: Record<string, unknown>): string;
+  closeWindow(id: string): void;
+  focusWindow(id: string): void;
+  minimizeWindow(id: string): void;
+  maximizeWindow(id: string): void;
+  restoreWindow(id: string): void;
+  getWindows(): WindowRecord[];
+}
+
+class WindowManagerImpl implements WindowManagerInterface {
+  private root: HTMLElement | null = null;
+  private bus: EventBus | null = null;
+
+  init(root: HTMLElement, bus: EventBus): void {
+    this.root = root;
+    this.bus = bus;
+  }
+
+  createWindow(manifest: AppManifest, _args?: Record<string, unknown>): string {
+    if (!this.root) throw new Error('WindowManager not initialized');
+
+    const id = generateWindowId();
+    const wd = manifest.windowDefaults;
+
+    const containerW = this.root.offsetWidth  || window.innerWidth;
+    const containerH = this.root.offsetHeight || window.innerHeight;
+
+    const rawBounds: WindowBounds = {
+      x: Math.round((containerW - wd.width)  / 2),
+      y: Math.round((containerH - wd.height) / 2),
+      width:  wd.width,
+      height: wd.height,
+    };
+
+    const bounds = clampBounds(rawBounds, containerW, containerH);
+    const zIndex = ZIndexManager.getNextZIndex();
+
+    const record: WindowRecord = {
+      id,
+      appId:      manifest.id,
+      title:      manifest.name,
+      state:      'normal',
+      bounds,
+      zIndex,
+      isResizable:  wd.resizable !== false,
+      isDraggable:  true,
+      minWidth:     wd.minWidth  ?? 200,
+      minHeight:    wd.minHeight ?? 150,
+      maxWidth:     wd.maxWidth,
+      maxHeight:    wd.maxHeight,
+      element:      document.createElement('div'), // placeholder; replaced below
+      createdAt:    Date.now(),
+      focusedAt:    Date.now(),
+    };
+
+    const el = createWindowElement(record);
+    record.element = el;
+
+    StateStore.setWindow(record);
+
+    el.style.animation = 'os-window-open var(--os-dur-window-open) var(--os-ease-spring) forwards';
+
+    el.addEventListener('pointerdown', () => this.focusWindow(id), { capture: true });
+
+    const titlebar = el.querySelector<HTMLElement>('[data-titlebar]')!;
+    const dragCtrl = new DragController();
+    dragCtrl.attach(titlebar, el, id);
+
+    if (record.isResizable) {
+      const resizeCtrl = new ResizeController();
+      resizeCtrl.attach(el, id);
+    }
+
+    titlebar.querySelector('[data-action="close"]')?.addEventListener('click', () => this.closeWindow(id));
+    titlebar.querySelector('[data-action="minimize"]')?.addEventListener('click', () => this.minimizeWindow(id));
+    titlebar.querySelector('[data-action="maximize"]')?.addEventListener('click', () => this.maximizeWindow(id));
+
+    this.root.appendChild(el);
+
+    this.bus?.emit('window:open', {
+      appId:    manifest.id,
+      windowId: id,
+      title:    manifest.name,
+      bounds:   el.getBoundingClientRect(),
+    });
+
+    this.focusWindow(id);
+
+    return id;
+  }
+
+  closeWindow(id: string): void {
+    const record = StateStore.getWindow(id);
+    if (!record) return;
+
+    const el = record.element;
+    el.style.animation = 'os-window-close var(--os-dur-window-close) var(--os-ease-accelerate) forwards';
+
+    const cleanup = () => {
+      el.removeEventListener('animationend', cleanup);
+      el.remove();
+      StateStore.removeWindow(id);
+    };
+
+    el.addEventListener('animationend', cleanup);
+
+    this.bus?.emit('window:close', { windowId: id, appId: record.appId });
+  }
+
+  focusWindow(id: string): void {
+    const record = StateStore.getWindow(id);
+    if (!record) return;
+
+    const previousId = StateStore.getState().focusedWindowId;
+
+    const zIndex = ZIndexManager.raise(id, record.element);
+
+    if (previousId && previousId !== id) {
+      const prev = StateStore.getWindow(previousId);
+      if (prev) {
+        prev.element.classList.remove('is-focused');
+        prev.element.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    record.element.classList.add('is-focused');
+    record.element.setAttribute('aria-hidden', 'false');
+
+    StateStore.setWindow({ ...record, zIndex, focusedAt: Date.now() });
+    StateStore.setFocused(id);
+
+    this.bus?.emit('window:focus', { windowId: id, previousWindowId: previousId });
+  }
+
+  minimizeWindow(id: string): void {
+    const record = StateStore.getWindow(id);
+    if (!record || record.state === 'minimized') return;
+
+    const el = record.element;
+    el.style.animation = 'os-window-minimize var(--os-dur-window-minimize) var(--os-ease-accelerate) forwards';
+
+    const done = () => {
+      el.removeEventListener('animationend', done);
+      el.style.visibility = 'hidden';
+      StateStore.setWindow({ ...record, state: 'minimized' });
+    };
+
+    el.addEventListener('animationend', done);
+    this.bus?.emit('window:minimize', { windowId: id });
+  }
+
+  maximizeWindow(id: string): void {
+    const record = StateStore.getWindow(id);
+    if (!record || !this.root) return;
+
+    if (record.state === 'maximized') {
+      this.restoreWindow(id);
+      return;
+    }
+
+    const containerW = this.root.offsetWidth  || window.innerWidth;
+    const containerH = this.root.offsetHeight || window.innerHeight;
+
+    const prevBounds = { ...record.bounds };
+    const maxBounds: WindowBounds = { x: 0, y: 0, width: containerW, height: containerH };
+
+    const el = record.element;
+    el.style.left   = '0px';
+    el.style.top    = '0px';
+    el.style.width  = `${containerW}px`;
+    el.style.height = `${containerH}px`;
+    el.style.borderRadius = '0';
+
+    StateStore.setWindow({ ...record, state: 'maximized', bounds: maxBounds, prevBounds });
+    this.bus?.emit('window:maximize', { windowId: id });
+  }
+
+  restoreWindow(id: string): void {
+    const record = StateStore.getWindow(id);
+    if (!record) return;
+
+    const target = record.prevBounds ?? record.bounds;
+    const el = record.element;
+
+    if (record.state === 'minimized') {
+      el.style.visibility = '';
+      el.style.animation  = 'os-window-open var(--os-dur-window-open) var(--os-ease-spring) forwards';
+    }
+
+    el.style.left   = `${target.x}px`;
+    el.style.top    = `${target.y}px`;
+    el.style.width  = `${target.width}px`;
+    el.style.height = `${target.height}px`;
+    el.style.borderRadius = 'var(--os-radius-window)';
+
+    StateStore.setWindow({
+      ...record,
+      state:      'normal',
+      bounds:     target,
+      prevBounds: undefined,
+    });
+
+    this.focusWindow(id);
+    this.bus?.emit('window:restore', { windowId: id });
+  }
+
+  getWindows(): WindowRecord[] {
+    return Array.from(StateStore.getState().windows.values());
+  }
+}
+
+export const wm = new WindowManagerImpl();
