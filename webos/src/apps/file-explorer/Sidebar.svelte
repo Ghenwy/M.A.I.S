@@ -3,10 +3,11 @@
 
   interface Props {
     currentPath: string;
+    quickAccessPaths?: string[];
   }
 
-  let { currentPath }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string }>();
+  let { currentPath, quickAccessPaths = [] }: Props = $props();
+  const dispatch = createEventDispatcher<{ navigate: string; unpin: string }>();
 
   const favorites = [
     { path: '/home', label: 'Home', icon: '🏠' },
@@ -21,6 +22,11 @@
     dispatch('navigate', path);
   }
 
+  function handleUnpin(path: string, e: MouseEvent) {
+    e.stopPropagation();
+    dispatch('unpin', path);
+  }
+
   function handleGoUp() {
     const parts = currentPath.split('/').filter(p => p.length > 0);
     if (parts.length > 1) {
@@ -29,6 +35,11 @@
     } else if (currentPath !== '/') {
       dispatch('navigate', '/');
     }
+  }
+
+  function labelFromPath(path: string): string {
+    const name = path.split('/').filter(p => p.length > 0).pop();
+    return name || '/';
   }
 </script>
 
@@ -63,11 +74,33 @@
     <div class="section-title">Quick Access</div>
     <nav class="quick-access">
       <button
-        class="quick-access-item"
+        class="quick-access-item {currentPath === '/' ? 'active' : ''}"
         onclick={() => handleNavigate('/')}
+        title="/"
       >
-        Root (/)
+        <span class="qa-icon">💾</span>
+        <span class="qa-label">Root (/)</span>
       </button>
+      {#each quickAccessPaths as pinPath (pinPath)}
+        <div class="qa-row {currentPath === pinPath ? 'active' : ''}">
+          <button
+            class="quick-access-item qa-navigate"
+            onclick={() => handleNavigate(pinPath)}
+            title={pinPath}
+          >
+            <span class="qa-icon">📁</span>
+            <span class="qa-label">{labelFromPath(pinPath)}</span>
+          </button>
+          <button
+            class="qa-unpin"
+            title="Remove from Quick Access"
+            onclick={(e) => handleUnpin(pinPath, e)}
+            aria-label="Unpin {labelFromPath(pinPath)}"
+          >
+            ×
+          </button>
+        </div>
+      {/each}
     </nav>
   </div>
 
@@ -170,6 +203,70 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .qa-icon {
+    font-size: 1rem;
+    min-width: 1rem;
+    text-align: center;
+  }
+
+  .qa-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .qa-row {
+    display: flex;
+    align-items: center;
+    border-radius: var(--os-radius-sm);
+    transition: background-color var(--os-dur-fast) var(--os-ease-default);
+  }
+
+  .qa-row.active {
+    background-color: var(--os-accent-subtle);
+  }
+
+  .qa-row.active .qa-navigate {
+    color: var(--os-accent);
+    font-weight: var(--os-weight-semibold);
+  }
+
+  .qa-navigate {
+    flex: 1;
+    min-width: 0;
+    padding-right: var(--os-space-1);
+  }
+
+  .qa-unpin {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: var(--os-radius-sm);
+    background: transparent;
+    color: var(--os-text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity var(--os-dur-fast) var(--os-ease-default),
+                background-color var(--os-dur-fast) var(--os-ease-default),
+                color var(--os-dur-fast) var(--os-ease-default);
+  }
+
+  .qa-row:hover .qa-unpin {
+    opacity: 1;
+  }
+
+  .qa-unpin:hover {
+    background-color: var(--os-error-subtle);
+    color: var(--os-error);
   }
 
   .sidebar-footer {

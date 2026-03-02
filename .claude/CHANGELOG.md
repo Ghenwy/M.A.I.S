@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 13:35 UTC                                                                   Total Commits: 147  
+|  Generated: 2026-03-02 15:29 UTC                                                                   Total Commits: 154  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 147 commits | 52 features | 22 fixes | Last: 2 mar 2026
+[R] 154 commits | 53 features | 26 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   100 commits  (14.3/day)
-|     Last 30d:  147 commits  (4.9/day)
-|     Last 90d:  147 commits  (1.6/day)
+|     Last 7d:   107 commits  (15.3/day)
+|     Last 30d:  154 commits  (5.1/day)
+|     Last 90d:  154 commits  (1.7/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (32)
+|   [*] NEW (33)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -60,8 +60,9 @@
 |   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
 |   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
+|   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |
-|   [!] FIX (20)
+|   [!] FIX (24)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -83,6 +84,10 @@
 |   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
+|   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
+|   [3a85b47d] 02/03 - fix(webos): resolve 5 bugs from Issue #16 + dark theme wallpaper
+|   [47573ae4] 02/03 - fix(webos): enable terminal text selection + strip CLAUDECODE from shell env
+|   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -91,7 +96,7 @@
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |
-|   [#] DOCS (11)
+|   [#] DOCS (12)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -104,6 +109,7 @@
 |   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
+|   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -135,7 +141,7 @@
 |   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |
-|   [=] OTHER (9)
+|   [=] OTHER (10)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -146,6 +152,7 @@
 |   [6a1fbda3] 02/03 - Merge PR #15
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
 |   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
+|   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -176,7 +183,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 183/1000
+|                                   Auto-generated from git log | Lines: 190/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

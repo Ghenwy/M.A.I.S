@@ -121,7 +121,7 @@
         <div class="col-icon file-icon">{getFileIcon(entry)}</div>
         <div class="col-name">{entry.name}</div>
         <div class="col-type">{entry.type}</div>
-        <div class="col-size">{formatSize(entry.size)}</div>
+        <div class="col-size">{entry.type === 'directory' ? '—' : formatSize(entry.size)}</div>
         <div class="col-date">{formatDate(entry.mtime)}</div>
       </div>
     {/each}
