@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 17:27 UTC                                                                   Total Commits: 162  
+|  Generated: 2026-03-02 17:34 UTC                                                                   Total Commits: 163  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 162 commits | 55 features | 32 fixes | Last: 2 mar 2026
+[R] 163 commits | 56 features | 32 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   115 commits  (16.4/day)
-|     Last 30d:  162 commits  (5.4/day)
-|     Last 90d:  162 commits  (1.8/day)
+|     Last 7d:   116 commits  (16.6/day)
+|     Last 30d:  163 commits  (5.4/day)
+|     Last 90d:  163 commits  (1.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (35)
+|   [*] NEW (36)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -63,6 +63,7 @@
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
+|   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
 |
 |   [!] FIX (30)
 |   ------------------------------------------------------------------------
@@ -191,7 +192,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 198/1000
+|                                   Auto-generated from git log | Lines: 199/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

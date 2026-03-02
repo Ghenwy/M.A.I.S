@@ -23,6 +23,9 @@ export class TopPanel {
   private activePopover: HTMLElement | null = null;
   private dismissHandler: ((e: MouseEvent) => void) | null = null;
   private systemInfo: SystemInfo | null = null;
+  private cpuProgressCircle: SVGCircleElement | null = null;
+  private cpuTextEl: HTMLElement | null = null;
+  private cpuPollTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
     this.el = document.createElement('div');
@@ -59,6 +62,8 @@ export class TopPanel {
     if (savedTheme && savedTheme !== this.currentTheme) {
       this.applyTheme(savedTheme);
     }
+
+    this.startCpuPolling();
   }
 
   private applyTheme(mode: ThemeMode): void {
@@ -175,6 +180,8 @@ export class TopPanel {
       'min-width: 200px',
       'justify-content: flex-end',
     ].join(';');
+
+    right.appendChild(this.buildCpuMini());
 
     const wifiBtn = this.createIconButton(this.getWifiIcon(), 'Wi-Fi status');
     wifiBtn.addEventListener('click', () => {
@@ -433,11 +440,132 @@ export class TopPanel {
     ].join('');
   }
 
+  private buildCpuMini(): HTMLElement {
+    const SIZE = 24;
+    const STROKE = 2;
+    const RADIUS = (SIZE - STROKE) / 2;        // 11
+    const CIRC = 2 * Math.PI * RADIUS;         // ~69.1
+
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = [
+      'position: relative',
+      `width: ${SIZE}px`,
+      `height: ${SIZE}px`,
+      'display: flex',
+      'align-items: center',
+      'justify-content: center',
+      'cursor: default',
+      'flex-shrink: 0',
+    ].join(';');
+    wrapper.setAttribute('title', 'CPU: —');
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = [
+      'position: absolute',
+      'top: 0',
+      'left: 0',
+      'width: 100%',
+      'height: 100%',
+      'transform: rotate(-90deg)',
+    ].join(';');
+
+    const cx = String(SIZE / 2);
+    const cy = String(SIZE / 2);
+    const r  = String(RADIUS);
+
+    // Background track
+    const bgCircle = document.createElementNS(svgNS, 'circle');
+    bgCircle.setAttribute('cx', cx);
+    bgCircle.setAttribute('cy', cy);
+    bgCircle.setAttribute('r', r);
+    bgCircle.setAttribute('fill', 'none');
+    bgCircle.setAttribute('stroke', 'var(--os-border-subtle)');
+    bgCircle.setAttribute('stroke-width', String(STROKE));
+    bgCircle.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(bgCircle);
+
+    // Progress arc
+    const progressCircle = document.createElementNS(svgNS, 'circle');
+    progressCircle.setAttribute('cx', cx);
+    progressCircle.setAttribute('cy', cy);
+    progressCircle.setAttribute('r', r);
+    progressCircle.setAttribute('fill', 'none');
+    progressCircle.setAttribute('stroke', 'var(--os-info)');
+    progressCircle.setAttribute('stroke-width', String(STROKE));
+    progressCircle.setAttribute('stroke-linecap', 'round');
+    progressCircle.setAttribute('stroke-dasharray', String(CIRC));
+    progressCircle.setAttribute('stroke-dashoffset', String(CIRC)); // 0% initially
+    progressCircle.style.transition = 'stroke-dashoffset 0.4s ease, stroke 0.4s ease';
+    svg.appendChild(progressCircle);
+
+    this.cpuProgressCircle = progressCircle as unknown as SVGCircleElement;
+    wrapper.appendChild(svg);
+
+    // Percentage text
+    const textEl = document.createElement('span');
+    textEl.style.cssText = [
+      'position: relative',
+      'z-index: 1',
+      'font-size: 6px',
+      'font-family: var(--os-font-mono)',
+      'font-weight: var(--os-weight-bold)',
+      'color: var(--os-text-primary)',
+      'line-height: 1',
+      'user-select: none',
+      'pointer-events: none',
+    ].join(';');
+    textEl.textContent = '—';
+    wrapper.appendChild(textEl);
+
+    this.cpuTextEl = textEl;
+    return wrapper;
+  }
+
+  private updateCpuMini(cpu: number): void {
+    if (!this.cpuProgressCircle || !this.cpuTextEl) return;
+
+    const RADIUS = 11;
+    const CIRC = 2 * Math.PI * RADIUS;
+    const dashoffset = CIRC - (cpu / 100) * CIRC;
+
+    this.cpuProgressCircle.setAttribute('stroke-dashoffset', String(dashoffset));
+
+    const color = cpu < 30 ? 'var(--os-info)' : cpu < 70 ? 'var(--os-warning)' : 'var(--os-error)';
+    this.cpuProgressCircle.setAttribute('stroke', color);
+
+    this.cpuTextEl.textContent = String(cpu);
+
+    const wrapper = this.cpuTextEl.closest<HTMLElement>('[title]');
+    if (wrapper) wrapper.setAttribute('title', `CPU: ${cpu}%`);
+  }
+
+  private startCpuPolling(): void {
+    const poll = async (): Promise<void> => {
+      try {
+        const res = await fetch('/api/system/metrics', { signal: AbortSignal.timeout(3000) });
+        const json = await res.json() as { ok: boolean; data?: { cpu: number } };
+        if (json.ok && json.data) {
+          this.updateCpuMini(Math.round(json.data.cpu));
+        }
+      } catch { /* server unavailable — keep last value */ }
+    };
+
+    void poll(); // immediate first poll
+    this.cpuPollTimer = setInterval(() => { void poll(); }, 3000);
+  }
+
   destroy(): void {
     this.dismissPopover();
     if (this.clockTimer !== null) {
       clearInterval(this.clockTimer);
       this.clockTimer = null;
+    }
+    if (this.cpuPollTimer !== null) {
+      clearInterval(this.cpuPollTimer);
+      this.cpuPollTimer = null;
     }
     this.el.remove();
   }
