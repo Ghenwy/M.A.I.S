@@ -15,8 +15,7 @@
 - **Never break compatibility silently**: if an artifact is a multi-command contract, version/document/validate consumers.
 
 ## 3. Context and Reading
-- **Critical memory**: read and apply the knowledge from `.claude/Memory/agentMemory.json`,
-`.claude/Memory/frameworkMemory.json` and `.claude/Memory/maisMemory.json` Same level as rules and CLAUDE.md.
+- **Critical memory (session start)**: read and apply `.claude/Memory/agentMemory.json`, `.claude/Memory/frameworkMemory.json`, `.claude/Memory/maisMemory.json`. Apply patterns (P/N-XXXXXX) and knowledge (K-XXXXXX) before acting. Update via `/mais-learn` after significant sessions.
 - **When asked to "read/review/check"**: actually read the indicated files (complete if specs/rules).
 - **Do not recommend changes** that affect logic or contracts without understanding full context.
 
@@ -91,6 +90,7 @@
   severity:  CRITICAL | HIGH | MEDIUM | LOW    (impact)
   horizon:   NOW | SOON | LATER     (urgency/window)
   ```
+- **Apply** to all findings, tasks, and issues reported.
 - **If a command doesn't need some**, can omit; what it cannot do is rename values or invent variants.
 
 ---
@@ -130,7 +130,7 @@ IF MCP tool NOT available:
 - **Slash Commands**: `.claude/rules/slash-rules.md` (HR-001 recognition, HR-002 invocation, HR-003 no simulation)
 - **Auto-Commit**: `.claude/rules/auto-commit-rules.md` (commit after verified changes, pre-commit gate)
 - **File Limits**: `.claude/rules/file-limits.md` (LOC limits for CLAUDE.md and rules/*.md)
-- **Behaviour**: `.claude/rules/behaviour.md` (AI-first mode, evidence, memory, DevFamily trio)
+- **Behaviour**: `.claude/rules/behaviour.md` (AI-first mode, evidence, response format, prohibitions)
 - **Develop Basics**: `.claude/rules/develop_basics.md` (CleanCode gates, architecture, error handling, paths)
 - **Security**: `.claude/rules/security.md` (code prohibitions, secrets, HTTP, TypeScript strict)
 - **Frontend**: `.claude/rules/frontend.md` (DOM security, components, state, a11y, performance)

@@ -90,29 +90,11 @@ Outputs: `.claude/Framework/agents/[AGENT]/reports/`
 
 ---
 
-## Scope Matrix v2.0
-
-| Scope | Time(IA) | QA Required |
-|-------|----------|-------------|
-| PoC | <2.5h | LINT+BUILD+SMOKE+UNIT/FUNC (core) |
-| MVP | <5h | +UNIT (critical modules) |
-| MVP+ | <8.3h | +E2E+VISUAL (if UI) |
-| Production | <20h | +MANUAL+LOG+A11Y (if UI) |
-| Enterprise | <50h | Same as Production |
-
-**Coverage**: min 40%, focus 60% on scope. All `SUCCESS_CRITERIA` validated before COMPLETED. No bypass.
+**Scope Matrix v2.0**: Full matrix + CLI in `.claude/CLAUDE.md` (SOT) | QA gates detail in `.claude/rules/QA_testing.md`.
 
 ---
 
-## Clean Code (`.claude/core/cleanCode/`)
-
-**Metrics**:
-- Complexity: 15 CCN per function max
-- Function size: 125 LOC max
-- Module size: 650 LOC max
-- Nesting depth: 5 levels max
-
-**Profiles** (26): angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, styles, testing, typescript, vue
+**Clean Code**: Enforcement gates (CCN/LOC/module/nesting) in `.claude/rules/develop_basics.md` | 26 profiles in `.claude/core/cleanCode/`.
 
 ---
 

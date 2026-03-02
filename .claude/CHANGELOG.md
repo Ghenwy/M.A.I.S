@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 02:07 UTC                                                                   Total Commits: 115  
+|  Generated: 2026-03-02 02:20 UTC                                                                   Total Commits: 116  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 115 commits | 42 features | 14 fixes | Last: 2 mar 2026
+[R] 116 commits | 42 features | 14 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    68 commits  (9.7/day)
-|     Last 30d:  115 commits  (3.8/day)
-|     Last 90d:  115 commits  (1.3/day)
+|     Last 7d:    69 commits  (9.9/day)
+|     Last 30d:  116 commits  (3.9/day)
+|     Last 90d:  116 commits  (1.3/day)
 |
 +======================================================================================================================
 
@@ -92,7 +92,7 @@
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
 |   [dbb4b91e] 02/03 - test(audit): FASE 1.2+1.4 - critical-scripts rainy paths + integration slim
 |
-|   [~] CHORE (12)
+|   [~] CHORE (13)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -106,6 +106,7 @@
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
 |   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
+|   [dc83853f] 02/03 - chore(rules): audit + reduce CLAUDE.md modules and rules files (-5-15%)
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -144,7 +145,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 151/1000
+|                                   Auto-generated from git log | Lines: 152/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

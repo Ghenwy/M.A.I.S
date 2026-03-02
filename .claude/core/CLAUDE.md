@@ -50,16 +50,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ## CleanCode Rules
 
-**Location**: `.claude/core/cleanCode/`
+**Location**: `.claude/core/cleanCode/` | **Enforcement gates (CCN/LOC/module/nesting)**: `develop_basics.md`
 
-| Metric | Limit |
-|--------|-------|
-| Complexity | 15 CCN/function |
-| Function | 125 LOC max |
-| Module | 650 LOC max |
-| Nesting | 5 levels max |
-
-**Profiles**: angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, typescript, vue (26 total)
+**Profiles** (26): angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, typescript, vue
 
 ---
 

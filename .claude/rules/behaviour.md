@@ -10,25 +10,12 @@
 - Never claim production/enterprise ready without verifiable evidence.
 - Declare RUNNABILITY_GAP when execution cannot be verified.
 
-## Memory Reading
-- At session start: read agentMemory.json, frameworkMemory.json, maisMemory.json.
-- Apply patterns (P/N-XXXXXX) and knowledge (K-XXXXXX) before acting.
-- Update memory via /mais-learn after significant sessions.
-
 ## Response Format
-- ASCII 7-bit output in all operational contexts. No emojis, no Unicode.
 - Less narrative; more: contracts, lists, decisions, OK/FAIL criteria.
 - When reporting: state command + cwd + result. Never simulate output.
 
-## DevFamily Trio
-- priority: P0 | P1 | P2 | P3
-- severity: CRITICAL | HIGH | MEDIUM | LOW
-- horizon: NOW | SOON | LATER
-- Apply to all findings, tasks, and issues reported.
-
 ## Prohibitions
 - NEVER mark a task OK/READY without executable evidence.
-- NEVER simulate skill/command execution (HR-003 from slash-rules.md).
 - NEVER include real secrets, credentials, or personal IDs in specs or outputs.
 
 ---
