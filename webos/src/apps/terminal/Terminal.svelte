@@ -1,288 +1,193 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
-  import type { EventBus } from '../../ipc/types';
-  import CommandInterpreter from './CommandInterpreter';
-  import TerminalHistory from './TerminalHistory';
+  import type { EventBus, WindowFocusEvent } from '../../ipc/types';
+  import { Terminal } from '@xterm/xterm';
+  import { FitAddon } from '@xterm/addon-fit';
+  import { WebglAddon } from '@xterm/addon-webgl';
+  import '@xterm/xterm/css/xterm.css';
 
   interface Props {
     vfs: VirtualFileSystem;
     bus: EventBus;
+    windowId?: string;
   }
 
-  let { vfs, bus: _bus }: Props = $props();
+  let { bus, windowId }: Props = $props();
 
-  let outputLines: string[] = $state([]);
-  let inputValue: string = $state('');
-  let currentPath: string = $state('/home');
-  let isProcessing: boolean = $state(false);
+  let containerEl: HTMLDivElement;
+  let terminal: Terminal | null = null;
+  let fitAddon: FitAddon | null = null;
+  let ws: WebSocket | null = null;
+  let resizeObserver: ResizeObserver | null = null;
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let unsubFocus: (() => void) | null = null;
 
-  // Ctrl+R reverse search state
-  let isReverseSearch: boolean = $state(false);
-  let reverseQuery: string = $state('');
+  function connect() {
+    if (ws && ws.readyState === WebSocket.OPEN) return;
 
-  const ALL_COMMANDS = [
-    'help', 'pwd', 'ls', 'dir', 'cat', 'echo', 'mkdir', 'cd', 'rm', 'clear',
-    'stat', 'touch', 'tree', 'rmdir', 'cp', 'mv', 'head', 'tail', 'history',
-    'env', 'export', 'grep', 'wc', 'ps', 'exit',
-  ];
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(`${protocol}//${location.host}/api/terminal/ws`);
+    ws.binaryType = 'arraybuffer';
 
-  let interpreter: CommandInterpreter;
-  const historyObj = new TerminalHistory();
-  let historyArray: string[] = [];
-
-  let scrollContainer: HTMLDivElement;
-
-  async function scrollToBottom() {
-    await tick();
-    if (scrollContainer) {
-      scrollContainer.scrollTop = scrollContainer.scrollHeight;
-    }
-  }
-
-  async function handleCommand() {
-    if (!inputValue.trim()) return;
-
-    const command = inputValue.trim();
-    outputLines.push(`${currentPath}$ ${command}`);
-    isProcessing = true;
-
-    try {
-      const result = await interpreter.execute(command, currentPath);
-      if (result.output === '__CLEAR__') {
-        outputLines = [];
-      } else {
-        outputLines.push(result.output);
-      }
-      if (result.newPath) {
-        currentPath = result.newPath;
-      }
-    } catch (error) {
-      outputLines.push(`error: ${error instanceof Error ? error.message : String(error)}`);
-    }
-
-    historyObj.add(command);
-    historyArray.push(command);
-    inputValue = '';
-    isProcessing = false;
-    isReverseSearch = false;
-    reverseQuery = '';
-    await scrollToBottom();
-  }
-
-  async function handleTabCompletion() {
-    const partial = inputValue;
-    if (!partial) return;
-
-    const matches = ALL_COMMANDS.filter(c => c.startsWith(partial));
-
-    if (matches.length === 1) {
-      inputValue = matches[0] + ' ';
-    } else if (matches.length > 1) {
-      outputLines.push(`${currentPath}$ ${partial}`);
-      outputLines.push(matches.join('  '));
-      await scrollToBottom();
-    }
-  }
-
-  async function handleKeydown(e: KeyboardEvent) {
-    // Ctrl+R reverse search toggle
-    if (e.ctrlKey && e.key === 'r') {
-      e.preventDefault();
-      isReverseSearch = true;
-      reverseQuery = '';
-      outputLines.push('(reverse-i-search): ');
-      await scrollToBottom();
-      return;
-    }
-
-    if (isReverseSearch) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        // Execute matched command if any
-        const match = historyArray.slice().reverse().find(h => h.includes(reverseQuery));
-        if (match) {
-          inputValue = match;
+    ws.onopen = () => {
+      if (terminal && fitAddon) {
+        // Sync terminal size with PTY on connect
+        const dims = fitAddon.proposeDimensions();
+        if (dims) {
+          ws?.send(JSON.stringify({
+            type: 'resize',
+            cols: dims.cols,
+            rows: dims.rows,
+          }));
         }
-        isReverseSearch = false;
-        reverseQuery = '';
-        if (inputValue) {
-          handleCommand();
-        }
-        return;
       }
+    };
 
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        isReverseSearch = false;
-        reverseQuery = '';
-        return;
+    ws.onmessage = (ev: MessageEvent) => {
+      if (!terminal) return;
+      if (ev.data instanceof ArrayBuffer) {
+        terminal.write(new Uint8Array(ev.data));
+      } else {
+        terminal.write(ev.data);
       }
+    };
 
-      if (e.key === 'Backspace') {
-        e.preventDefault();
-        reverseQuery = reverseQuery.slice(0, -1);
-        const match = historyArray.slice().reverse().find(h => h.includes(reverseQuery));
-        inputValue = match || '';
-        return;
+    ws.onclose = () => {
+      // Auto-reconnect after 2s if terminal is still mounted
+      if (terminal && !reconnectTimer) {
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connect();
+        }, 2000);
       }
+    };
+  }
 
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        reverseQuery += e.key;
-        const match = historyArray.slice().reverse().find(h => h.includes(reverseQuery));
-        inputValue = match || '';
-        return;
-      }
-
-      return;
-    }
-
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      handleTabCompletion();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      handleCommand();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = historyObj.previous();
-      if (prev) inputValue = prev;
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = historyObj.next();
-      inputValue = next || '';
+  function handleWindowFocus(e: WindowFocusEvent) {
+    if (windowId && e.windowId === windowId) {
+      terminal?.focus();
     }
   }
 
-  onMount(async () => {
-    interpreter = new CommandInterpreter(vfs);
-    interpreter.setHistory(historyArray);
+  onMount(() => {
+    terminal = new Terminal({
+      cursorBlink: true,
+      cursorStyle: 'block',
+      fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+      fontSize: 14,
+      lineHeight: 1.2,
+      scrollback: 5000,
+      allowProposedApi: true,
+      theme: {
+        background: '#0B0B2D',
+        foreground: '#00ff00',
+        cursor: '#00ff00',
+        cursorAccent: '#0B0B2D',
+        selectionBackground: 'rgba(30, 144, 255, 0.35)',
+        black: '#0B0B2D',
+        red: '#ff5555',
+        green: '#00ff00',
+        yellow: '#f1fa8c',
+        blue: '#1E90FF',
+        magenta: '#bd93f9',
+        cyan: '#8be9fd',
+        white: '#f8f8f2',
+        brightBlack: '#44475a',
+        brightRed: '#ff6e6e',
+        brightGreen: '#69ff94',
+        brightYellow: '#ffffa5',
+        brightBlue: '#6cb6ff',
+        brightMagenta: '#d6acff',
+        brightCyan: '#a4ffff',
+        brightWhite: '#ffffff',
+      },
+    });
 
-    // Fetch real system info for home directory and user
+    fitAddon = new FitAddon();
+    terminal.loadAddon(fitAddon);
+
+    terminal.open(containerEl);
+    fitAddon.fit();
+
+    // WebGL renderer (fallback to DOM on failure)
     try {
-      const res = await fetch('/api/system/info');
-      const json = await res.json();
-      if (json.ok && json.data) {
-        const info = json.data;
-        interpreter.setSystemInfo({
-          user: info.user,
-          homeDir: info.homeDir,
-          hostname: info.hostname,
-        });
-        currentPath = info.homeDir || '/home';
-        outputLines.push(`MAIS WebOS Terminal — ${info.user}@${info.hostname}`);
-      } else {
-        outputLines.push('MAIS WebOS Terminal');
-      }
+      const webglAddon = new WebglAddon();
+      webglAddon.onContextLoss(() => {
+        webglAddon.dispose();
+      });
+      terminal.loadAddon(webglAddon);
     } catch {
-      outputLines.push('MAIS WebOS Terminal');
+      // DOM renderer fallback -- no action needed
     }
 
-    outputLines.push('Type "help" for available commands');
-    await scrollToBottom();
+    // Forward keystrokes to PTY
+    terminal.onData((data: string) => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'input', data }));
+      }
+    });
+
+    // Forward resize to PTY
+    terminal.onResize(({ cols, rows }) => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'resize', cols, rows }));
+      }
+    });
+
+    // Observe container resize -> fit terminal
+    resizeObserver = new ResizeObserver(() => {
+      requestAnimationFrame(() => {
+        fitAddon?.fit();
+      });
+    });
+    resizeObserver.observe(containerEl);
+
+    // Focus management via EventBus
+    if (windowId) {
+      unsubFocus = bus.on('window:focus', handleWindowFocus as (data: WindowFocusEvent) => void);
+    }
+
+    // Connect WebSocket
+    connect();
+
+    // Initial focus
+    terminal.focus();
+  });
+
+  onDestroy(() => {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    unsubFocus?.();
+    ws?.close();
+    ws = null;
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    terminal?.dispose();
+    terminal = null;
+    fitAddon = null;
   });
 </script>
 
-<div class="terminal-container">
-  <div class="terminal-output" bind:this={scrollContainer}>
-    {#each outputLines as line, i (i)}
-      <div class="terminal-line">{line}</div>
-    {/each}
-  </div>
-
-  <div class="terminal-input-area">
-    <div class="terminal-prompt">
-      <span class="path">
-        {#if isReverseSearch}
-          (reverse-i-search)`{reverseQuery}':
-        {:else}
-          {currentPath}$
-        {/if}
-      </span>
-      <input
-        type="text"
-        class="terminal-input"
-        bind:value={inputValue}
-        onkeydown={handleKeydown}
-        disabled={isProcessing}
-        placeholder={isReverseSearch ? '' : 'Enter command...'}
-        autocomplete="off"
-      />
-    </div>
-  </div>
-</div>
+<div class="xterm-container" bind:this={containerEl}></div>
 
 <style>
-  .terminal-container {
-    display: flex;
-    flex-direction: column;
+  .xterm-container {
+    width: 100%;
     height: 100%;
-    background-color: var(--os-surface-base);
-    color: var(--os-text-primary);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-md);
-    line-height: var(--os-leading-mono);
+    overflow: hidden;
+    padding: 4px;
+    background: #0B0B2D;
+    box-sizing: border-box;
   }
 
-  .terminal-output {
-    flex: 1;
-    overflow-y: auto;
-    padding: var(--os-space-4);
-    background-color: rgba(11, 11, 45, 0.98);
-    border-bottom: 1px solid var(--os-border-subtle);
-    user-select: text;
-    cursor: text;
+  .xterm-container :global(.xterm) {
+    height: 100%;
   }
 
-  .terminal-line {
-    margin: 0;
-    padding: 2px 0;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    color: #00ff00;
-    user-select: text;
-  }
-
-  .terminal-input-area {
-    padding: var(--os-space-4);
-    background-color: rgba(11, 11, 45, 0.98);
-  }
-
-  .terminal-prompt {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-  }
-
-  .path {
-    color: #00ff00;
-    white-space: nowrap;
-    font-weight: var(--os-weight-semibold);
-  }
-
-  .terminal-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: #00ff00;
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-md);
-    outline: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .terminal-input::placeholder {
-    color: rgba(0, 255, 0, 0.5);
-  }
-
-  .terminal-input:disabled {
-    opacity: 0.7;
-  }
-
-  :global(.dark) .terminal-output,
-  :global(.dark) .terminal-input-area {
-    background-color: rgba(11, 11, 45, 0.98);
+  .xterm-container :global(.xterm-viewport) {
+    overflow-y: auto !important;
   }
 </style>
