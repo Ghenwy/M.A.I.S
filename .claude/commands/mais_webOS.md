@@ -83,9 +83,40 @@ npm run dev
 | Unit + Integration | 310 | Vitest |
 | E2E | 67 | Playwright |
 
+## Built-in Apps (7)
+
+| App ID | Name | Purpose |
+|--------|------|---------|
+| `terminal` | Terminal | xterm.js + node-pty PTY — real bash shell |
+| `file-explorer` | Files | VFS file browser with sidebar quick-access |
+| `text-editor` | Editor | Monaco-style text editor |
+| `calculator` | Calculator | Scientific calculator |
+| `image-viewer` | Images | Zoom/pan image viewer (.png .jpg .gif .webp .svg) |
+| `system-monitor` | Monitor | CPU ring + memory bars + process list (polls /api/system/metrics every 2s) |
+| `preferences` | Preferences | Theme (light/dark), terminal font size, dock position |
+
+## Shell Features
+
+| Component | File | Notes |
+|-----------|------|-------|
+| Top bar | `TopPanel.ts` | Left: launcher + title / Center: window title + clock / Right: CPU ring + wifi + vol + bell + avatar + theme toggle |
+| CPU mini ring | `TopPanel.ts` | 24px SVG ring, polls `/api/system/metrics` every 3s, color-coded (<30 blue / <70 orange / >=70 red) |
+| Dock | `Dock.ts` | Auto-hide bottom dock with macOS magnification |
+| Desktop icons | `DesktopIcons.ts` | Grid layout, single-click select, double-click launch |
+| Wallpaper | `Wallpaper.ts` | Theme-aware (light/dark preset images) |
+
+## Settings (persisted in `webos/user-data/settings.json`)
+
+| Key | Default | Applied |
+|-----|---------|---------|
+| `theme` | `dark` | TopPanel + Wallpaper + Preferences (fully wired) |
+| `fontSize` | `14` | Terminal xterm.js (live via SettingsService.subscribe) |
+| `dockPosition` | `bottom` | Saved — runtime not yet applied (Dock.ts TODO) |
+| `wallpaper` | `''` | Saved — custom path not yet applied (Wallpaper.ts TODO) |
+
 ## Related
 
-- Issue #16: Full test documentation
+- Issue #16: Terminal PTY upgrade + bug fixes + Preferences app + CPU ring
 - Branch: `feature/webOS`
 
 ---
