@@ -38,6 +38,31 @@
   // Clipboard for copy path
   let clipboardPath: string = $state('');
 
+  // Quick Access — persisted to localStorage
+  const QA_STORAGE_KEY = 'mais-webos-quick-access';
+  let quickAccessPaths: string[] = $state(
+    (() => {
+      try { return JSON.parse(localStorage.getItem(QA_STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    })()
+  );
+
+  function pinToQuickAccess(path: string) {
+    if (!quickAccessPaths.includes(path)) {
+      quickAccessPaths = [...quickAccessPaths, path];
+      localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(quickAccessPaths));
+    }
+  }
+
+  function unpinFromQuickAccess(path: string) {
+    quickAccessPaths = quickAccessPaths.filter(p => p !== path);
+    localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(quickAccessPaths));
+  }
+
+  function handleUnpin(event: CustomEvent<string>) {
+    unpinFromQuickAccess(event.detail);
+  }
+
   let unsubscribeVfsChange: (() => void) | null = null;
 
   // Filtered entries derived from filterQuery
@@ -235,6 +260,18 @@
     }
   }
 
+  function contextMenuPinToQuickAccess() {
+    if (!contextMenu.entry) return;
+    pinToQuickAccess(contextMenu.entry.path);
+    closeContextMenu();
+  }
+
+  function contextMenuUnpinFromQuickAccess() {
+    if (!contextMenu.entry) return;
+    unpinFromQuickAccess(contextMenu.entry.path);
+    closeContextMenu();
+  }
+
   // Global keyboard shortcuts on the container
   function handleContainerKeydown(e: KeyboardEvent) {
     // F2 = rename selected entry
@@ -324,7 +361,9 @@
 >
   <Sidebar
     currentPath={currentPath}
+    quickAccessPaths={quickAccessPaths}
     on:navigate={handleNavigate}
+    on:unpin={handleUnpin}
   />
 
   <div class="main-content">
@@ -460,6 +499,18 @@
       <button class="context-item" role="menuitem" onclick={contextMenuCopyPath}>
         Copy Path
       </button>
+      {#if contextMenu.entry.type === 'directory'}
+        <div class="context-separator"></div>
+        {#if quickAccessPaths.includes(contextMenu.entry.path)}
+          <button class="context-item" role="menuitem" onclick={contextMenuUnpinFromQuickAccess}>
+            Remove from Quick Access
+          </button>
+        {:else}
+          <button class="context-item" role="menuitem" onclick={contextMenuPinToQuickAccess}>
+            Pin to Quick Access
+          </button>
+        {/if}
+      {/if}
     </div>
   {/if}
 </div>
