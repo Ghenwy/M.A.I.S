@@ -22,5 +22,11 @@ export default defineConfig({
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     environment: 'node',
     globals: true,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts', 'src/**/*.svelte'],
+      exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/server/**'],
+      thresholds: { lines: 40, branches: 25 },
+    },
   },
 });

@@ -19,11 +19,25 @@ export function vitePtyPlugin(): Plugin {
   return {
     name: 'mais-webos-pty',
     configureServer(server) {
-      const wss = new WebSocketServer({ noServer: true });
+      const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 
       server.httpServer?.on('upgrade', (req, socket, head) => {
         const url = new URL(req.url || '/', `http://${req.headers.host}`);
         if (url.pathname !== '/api/terminal/ws') return;
+
+        const origin = req.headers.origin || '';
+        const allowedHosts = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
+        const isAllowed = !origin || (() => {
+          try {
+            const hostname = new URL(origin).hostname;
+            return allowedHosts.includes(hostname);
+          } catch { return false; }
+        })();
+        if (!isAllowed) {
+          socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+          socket.destroy();
+          return;
+        }
 
         wss.handleUpgrade(req, socket, head, (ws) => {
           wss.emit('connection', ws, req);

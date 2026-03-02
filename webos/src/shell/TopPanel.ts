@@ -1,7 +1,6 @@
 import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
-import { AudioService } from '../services/AudioService';
-import { escapeHtml } from '../utils/sanitize';
+import { buildWifiPopover, buildVolumePopover, buildNotificationsPopover, buildUserPopover, wireVolumePopover } from './TopPanelPopovers';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -28,6 +27,7 @@ export class TopPanel {
   private cpuProgressCircle: SVGCircleElement | null = null;
   private cpuTextEl: HTMLElement | null = null;
   private cpuPollTimer: ReturnType<typeof setInterval> | null = null;
+  private lastFocusedElement: Element | null = null;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
     this.el = document.createElement('div');
@@ -187,26 +187,26 @@ export class TopPanel {
 
     const wifiBtn = this.createIconButton(this.getWifiIcon(), 'Wi-Fi status');
     wifiBtn.addEventListener('click', () => {
-      this.togglePopover(this.buildWifiPopover(), wifiBtn);
+      this.togglePopover(buildWifiPopover(this.systemInfo), wifiBtn);
     });
     right.appendChild(wifiBtn);
 
     const volBtn = this.createIconButton(this.getVolumeIcon(), 'Volume control');
     volBtn.addEventListener('click', () => {
-      this.togglePopover(this.buildVolumePopover(), volBtn);
-      this.wireVolumePopover();
+      this.togglePopover(buildVolumePopover(), volBtn);
+      if (this.activePopover) wireVolumePopover(this.activePopover);
     });
     right.appendChild(volBtn);
 
     const bellBtn = this.createIconButton(this.getBellIcon(), 'Notifications');
     bellBtn.addEventListener('click', () => {
-      this.togglePopover(this.buildNotificationsPopover(), bellBtn);
+      this.togglePopover(buildNotificationsPopover(this.getBellIcon()), bellBtn);
     });
     right.appendChild(bellBtn);
     const avatar = this.createAvatarCircle();
     avatar.style.cursor = 'pointer';
     avatar.addEventListener('click', (e) => {
-      this.togglePopover(this.buildUserPopover(), e.currentTarget as HTMLElement);
+      this.togglePopover(buildUserPopover(this.systemInfo), e.currentTarget as HTMLElement);
     });
     right.appendChild(avatar);
 
@@ -314,6 +314,8 @@ export class TopPanel {
   private createPopover(html: string, anchor: HTMLElement): void {
     this.dismissPopover();
 
+    this.lastFocusedElement = document.activeElement;
+
     const pop = document.createElement('div');
     pop.className = 'os-glass-overlay';
     pop.innerHTML = html;
@@ -356,6 +358,9 @@ export class TopPanel {
       document.removeEventListener('click', this.dismissHandler);
       this.dismissHandler = null;
     }
+    if (this.lastFocusedElement instanceof HTMLElement) {
+      this.lastFocusedElement.focus();
+    }
   }
 
   private togglePopover(html: string, anchor: HTMLElement): void {
@@ -383,92 +388,6 @@ export class TopPanel {
     }
   }
 
-  private buildWifiPopover(): string {
-    const hostname = escapeHtml(this.systemInfo?.hostname || 'unknown');
-    const platform = escapeHtml(this.systemInfo?.platform || 'unknown');
-    return [
-      '<div style="display:flex;flex-direction:column;gap:var(--os-space-3)">',
-      '<div style="font-weight:var(--os-weight-semibold)">Network</div>',
-      '<div style="display:flex;align-items:center;gap:var(--os-space-2)">',
-      '<div style="width:8px;height:8px;border-radius:50%;background:var(--os-success)"></div>',
-      '<span>Connected</span>',
-      '</div>',
-      `<div style="color:var(--os-text-secondary)">Host: ${hostname}</div>`,
-      `<div style="color:var(--os-text-muted);font-size:var(--os-text-xs)">Platform: ${platform}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  private buildVolumePopover(): string {
-    const vol = SettingsService.getSync('soundVolume') ?? 50;
-    const enabled = SettingsService.getSync('soundEnabled') ?? true;
-    return [
-      '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:180px">',
-      '<div style="font-weight:var(--os-weight-semibold)">Volume</div>',
-      `<input type="range" min="0" max="100" value="${escapeHtml(String(vol))}" `,
-      'class="vol-slider" ',
-      'style="width:100%;accent-color:var(--os-accent);cursor:pointer" ',
-      'aria-label="Volume slider" />',
-      `<div class="vol-label" style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">${escapeHtml(String(vol))}%</div>`,
-      `<button class="vol-mute" style="background:var(--os-accent-subtle);border:1px solid var(--os-border-default);border-radius:var(--os-radius-sm);padding:4px 8px;color:var(--os-text-primary);font-family:var(--os-font-ui);font-size:var(--os-text-xs);cursor:pointer">${enabled ? 'Mute' : 'Unmute'}</button>`,
-      '</div>',
-    ].join('');
-  }
-
-  private wireVolumePopover(): void {
-    if (!this.activePopover) return;
-    const slider = this.activePopover.querySelector<HTMLInputElement>('.vol-slider');
-    const label = this.activePopover.querySelector<HTMLElement>('.vol-label');
-    const muteBtn = this.activePopover.querySelector<HTMLButtonElement>('.vol-mute');
-
-    if (slider) {
-      slider.addEventListener('input', () => {
-        const v = parseInt(slider.value, 10);
-        if (label) label.textContent = `${v}%`;
-        AudioService.setVolume(v);
-      });
-    }
-    if (muteBtn) {
-      muteBtn.addEventListener('click', () => {
-        const nowEnabled = !AudioService.getEnabled();
-        AudioService.setEnabled(nowEnabled);
-        muteBtn.textContent = nowEnabled ? 'Mute' : 'Unmute';
-      });
-    }
-  }
-
-  private buildNotificationsPopover(): string {
-    return [
-      '<div style="display:flex;flex-direction:column;align-items:center;gap:var(--os-space-3);min-width:180px;padding:var(--os-space-4) 0">',
-      '<div style="width:32px;height:32px;color:var(--os-text-muted)">' + this.getBellIcon() + '</div>',
-      '<div style="color:var(--os-text-secondary)">No notifications</div>',
-      '</div>',
-    ].join('');
-  }
-
-  private buildUserPopover(): string {
-    const user = escapeHtml(this.systemInfo?.user || 'user');
-    const hostname = escapeHtml(this.systemInfo?.hostname || 'localhost');
-    const arch = escapeHtml(this.systemInfo?.arch || 'unknown');
-    const cores = escapeHtml(String(this.systemInfo?.cpuCores || '?'));
-    const memGB = this.systemInfo ? Math.round(this.systemInfo.totalMemory / (1024 * 1024 * 1024)) : '?';
-    const memGBEscaped = escapeHtml(String(memGB));
-    const initial = escapeHtml((this.systemInfo?.user || 'user').charAt(0).toUpperCase());
-
-    return [
-      '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:200px">',
-      '<div style="display:flex;align-items:center;gap:var(--os-space-3)">',
-      `<div style="width:32px;height:32px;border-radius:50%;background:var(--os-accent);display:flex;align-items:center;justify-content:center;color:var(--os-text-inverse);font-weight:var(--os-weight-bold)">${initial}</div>`,
-      '<div>',
-      `<div style="font-weight:var(--os-weight-semibold)">${user}</div>`,
-      `<div style="color:var(--os-text-muted);font-size:var(--os-text-xs)">${user}@${hostname}</div>`,
-      '</div>',
-      '</div>',
-      `<div style="color:var(--os-text-secondary);font-size:var(--os-text-xs)">${arch} | ${cores} cores | ${memGBEscaped} GB RAM</div>`,
-      '<div style="border-top:1px solid var(--os-border-subtle);padding-top:var(--os-space-2);color:var(--os-text-secondary);font-size:var(--os-text-xs)">MAIS WebOS v1.0.0</div>',
-      '</div>',
-    ].join('');
-  }
 
   private buildCpuMini(): HTMLElement {
     const SIZE = 24;
@@ -536,6 +455,7 @@ export class TopPanel {
 
     // Percentage text
     const textEl = document.createElement('span');
+    textEl.setAttribute('aria-live', 'polite');
     textEl.style.cssText = [
       'position: relative',
       'z-index: 1',

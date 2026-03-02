@@ -1,53 +1,60 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-global.fetch = vi.fn().mockResolvedValue({
-  json: () => Promise.resolve({ ok: false }),
-}) as any;
+import { buildUserPopover, buildWifiPopover, buildVolumePopover } from '../TopPanelPopovers';
 
 describe('TopPanel — popover XSS', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
   });
 
-  it('should not contain unescaped HTML in popover content', async () => {
-    const { TopPanel } = await import('../TopPanel');
-
-    const parent = document.createElement('div');
-    document.body.appendChild(parent);
-
-    const bus = {
-      emit: vi.fn(),
-      on: vi.fn(),
-      off: vi.fn(),
-    };
-
-    const panel = new TopPanel(parent, bus as any);
-
-    // Set malicious systemInfo to test escaping
-    (panel as any).systemInfo = {
+  it('should not contain unescaped HTML in user popover', () => {
+    const maliciousInfo = {
       hostname: '<script>alert(1)</script>',
       platform: '<img src=x>',
       arch: '<b>x86</b>',
+      release: '5.0',
       user: '<script>xss</script>',
+      homeDir: '/home/test',
       cpuCores: 4,
       totalMemory: 8 * 1024 * 1024 * 1024,
     };
 
-    const userHtml = (panel as any).buildUserPopover();
-    expect(userHtml).not.toContain('<script>');
-    expect(userHtml).toContain('&lt;script&gt;');
-    expect(userHtml).toContain('&lt;b&gt;');
+    const html = buildUserPopover(maliciousInfo);
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('&lt;b&gt;');
+  });
 
-    const wifiHtml = (panel as any).buildWifiPopover();
-    expect(wifiHtml).not.toContain('<script>');
-    expect(wifiHtml).toContain('&lt;script&gt;');
-    expect(wifiHtml).toContain('&lt;img');
+  it('should not contain unescaped HTML in wifi popover', () => {
+    const maliciousInfo = {
+      hostname: '<script>alert(1)</script>',
+      platform: '<img src=x>',
+      arch: 'x86',
+      release: '5.0',
+      user: 'test',
+      homeDir: '/home/test',
+      cpuCores: 4,
+      totalMemory: 8 * 1024 * 1024 * 1024,
+    };
 
-    const volHtml = (panel as any).buildVolumePopover();
-    expect(volHtml).toBeTruthy();
+    const html = buildWifiPopover(maliciousInfo);
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('&lt;img');
+  });
 
-    panel.destroy();
-    parent.remove();
+  it('should render volume popover safely', () => {
+    const html = buildVolumePopover();
+    expect(html).toBeTruthy();
+    expect(html).toContain('Volume');
+  });
+
+  it('should handle null systemInfo gracefully', () => {
+    const userHtml = buildUserPopover(null);
+    expect(userHtml).toContain('user');
+    expect(userHtml).toContain('localhost');
+
+    const wifiHtml = buildWifiPopover(null);
+    expect(wifiHtml).toContain('unknown');
   });
 });
