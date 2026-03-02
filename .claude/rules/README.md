@@ -6,9 +6,7 @@ Base rules (AI-first) for all MAIS+ operations. Non-negotiable constraints.
 
 ## Purpose
 
-Rules define foundational constraints for ALL MAIS+ components: Agents, Commands, Skills, Scripts.
-
-**READ FIRST**: Failure to comply can lead to critical issues, data loss, or security vulnerabilities.
+Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scripts). **Non-negotiable.**
 
 ---
 
@@ -20,6 +18,7 @@ Rules define foundational constraints for ALL MAIS+ components: Agents, Commands
 |-- github-rules.md       # GitHub operations (extracted from rules.md)
 |-- slash-rules.md        # Slash command handling HR-001/HR-002/HR-003
 |-- auto-commit-rules.md  # Auto-commit after verified changes
+|-- file-limits.md        # LOC limits for CLAUDE.md and rules/*.md files
 |-- behaviour.md          # AI-first mode, evidence, memory, DevFamily trio
 |-- develop_basics.md     # CleanCode gates, architecture, error handling, paths
 |-- security.md           # Code prohibitions, secrets, HTTP, TypeScript strict
@@ -60,14 +59,7 @@ Rules define foundational constraints for ALL MAIS+ components: Agents, Commands
 
 ---
 
-## Relationships
-
-| Module | Relationship |
-|--------|--------------|
-| `agents/` | Agents MUST follow all rules during execution |
-| `commands/` | Commands enforce rules in their protocols |
-| `skills/` | Skills apply rules to their domain patterns |
-| `Memory/` | Rules mandate memory reading at startup |
+**Relationships**: `agents/` enforce rules on execution | `commands/` apply rules in protocols | `skills/` apply rules to domain | `Memory/` read at startup.
 
 ---
 

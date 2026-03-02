@@ -27,7 +27,6 @@
 - Apply to all findings, tasks, and issues reported.
 
 ## Prohibitions
-- NEVER fabricate commands, outputs, routes, fields, or contracts.
 - NEVER mark a task OK/READY without executable evidence.
 - NEVER simulate skill/command execution (HR-003 from slash-rules.md).
 - NEVER include real secrets, credentials, or personal IDs in specs or outputs.

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 01:44 UTC                                                                   Total Commits: 114  
+|  Generated: 2026-03-02 02:07 UTC                                                                   Total Commits: 115  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 114 commits | 41 features | 14 fixes | Last: 2 mar 2026
+[R] 115 commits | 42 features | 14 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    67 commits  (9.6/day)
-|     Last 30d:  114 commits  (3.8/day)
-|     Last 90d:  114 commits  (1.3/day)
+|     Last 7d:    68 commits  (9.7/day)
+|     Last 30d:  115 commits  (3.8/day)
+|     Last 90d:  115 commits  (1.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (21)
+|   [*] NEW (22)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -49,6 +49,7 @@
 |   [9d241750] 27/02 - feat(prompts): expand 29-webos acceptance tests and add cross-cutting QA
 |   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
 |   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
+|   [242d0395] 02/03 - feat(rules): implement domain-specific rule stubs (10 files)
 |
 |   [!] FIX (12)
 |   ------------------------------------------------------------------------
@@ -143,7 +144,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 150/1000
+|                                   Auto-generated from git log | Lines: 151/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -24,11 +24,7 @@
 - **Never create "scratch"** in project root (e.g., `tmp_*`, `debug_*`, `test_fix.py`). Use canonical paths.
 - **Never clutter** root with provisional scripts, logs, or loose tests.
 - **If `tmpclaude-*-cwd` appear** in root (tool/harness), treat as temporary: move/clean on close (best-effort).
-- **Canonical temp path**: `.claude/Framework/temp/` - ALL temporary files go here
-  - `agents/` - Agent temporary outputs and test scripts
-  - `scripts/` - Ad-hoc testing/debugging scripts
-  - `logs/` - Execution logs
-  - `cache/` - Temporary cache
+- **Canonical temp path**: `.claude/Framework/temp/` (agents/ | scripts/ | logs/ | cache/)
 
 ---
 
@@ -59,21 +55,11 @@
 - **Prioritize determinism**: no network (unless spec requires) and no clock-dependent logic.
 - **Never work to please**: do not assume facts or results without verification.
 
-## 2. Minimum Evidence (When Claiming "It Works")
-- **Always indicate**: executed command, directory (cwd), and OK/FAIL criteria.
-- **Attach minimum useful output** (5-20 lines) or path to logs in `.claude/Framework/`.
+## 2. Artifacts and Canonical Locations
 
-## 3. Artifacts and Canonical Locations
-```
-Project code:     real paths (avoid tmp_*, debug_*)
-Framework work:   `.claude/Framework/`
-Historical:       `.claude/Memory/`
-Memory:           `.claude/Memory`
-Skills:           `.claude/skills/`
-Agents:           `.claude/agents/`
-```
+`Project code`: real paths | `Framework work`: `.claude/Framework/` | `Memory`: `.claude/Memory/` | `Skills`: `.claude/skills/` | `Agents`: `.claude/agents/`
 
-## 4. Changes and Refactors (Avoid Garbage)
+## 3. Changes and Refactors (Avoid Garbage)
 - **Never multiply** variants of same module/script (e.g., `*-original`, `*-fixed`, `*-refactored`).
 - **If refactor**: single evolution line (the official file) + validation. If needed, use branch/commit, not duplicate files.
 
@@ -143,6 +129,7 @@ IF MCP tool NOT available:
 - **GitHub Operations**: `.claude/rules/github-rules.md` (mandatory skill usage, issue sync, playbook)
 - **Slash Commands**: `.claude/rules/slash-rules.md` (HR-001 recognition, HR-002 invocation, HR-003 no simulation)
 - **Auto-Commit**: `.claude/rules/auto-commit-rules.md` (commit after verified changes, pre-commit gate)
+- **File Limits**: `.claude/rules/file-limits.md` (LOC limits for CLAUDE.md and rules/*.md)
 - **Behaviour**: `.claude/rules/behaviour.md` (AI-first mode, evidence, memory, DevFamily trio)
 - **Develop Basics**: `.claude/rules/develop_basics.md` (CleanCode gates, architecture, error handling, paths)
 - **Security**: `.claude/rules/security.md` (code prohibitions, secrets, HTTP, TypeScript strict)
