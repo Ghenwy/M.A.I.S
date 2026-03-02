@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { SyntaxHighlighter, type Language } from './SyntaxHighlighter';
-  import { UndoManager } from './UndoManager';
+  import { SyntaxHighlighter } from './SyntaxHighlighter';
+  import { BracketMatcher, type BracketMatch } from './BracketMatcher';
+  import { type Tab, detectLanguage, createTab, getIndentation } from './TabManager';
   import FindReplace from './FindReplace.svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
 
@@ -12,20 +13,13 @@
 
   let { vfs, filePath }: Props = $props();
 
-  interface Tab {
-    id: string;
-    name: string;
-    content: string;
-    language: Language;
-    isDirty: boolean;
-    path?: string;
-  }
-
   let tabs: Tab[] = $state([]);
   let activeTabId: string = $state('');
   let showFindReplace = $state(false);
+  let showGoToLine = $state(false);
+  let goToLineValue = $state('');
+  let confirmCloseTabId: string | null = $state(null);
   let highlighter = new SyntaxHighlighter();
-  let undoManager = new UndoManager();
   let editorElement: HTMLTextAreaElement | null = $state(null);
   let lineNumbersElement: HTMLDivElement | null = $state(null);
   let syntaxOverlayElement: HTMLPreElement | null = $state(null);
@@ -33,6 +27,11 @@
   // Status bar state
   let cursorLine: number = $state(1);
   let cursorCol: number = $state(1);
+  let bracketMatch: BracketMatch | null = $state(null);
+
+  function getActiveTab(): Tab | undefined {
+    return tabs.find((t) => t.id === activeTabId);
+  }
 
   onMount(() => {
     if (filePath && vfs) {
@@ -43,91 +42,106 @@
   });
 
   function createNewTab(): void {
-    const id = `tab-${Date.now()}`;
-    const tab: Tab = {
-      id,
-      name: `Untitled ${tabs.length + 1}`,
-      content: '',
-      language: 'js',
-      isDirty: false,
-    };
+    const tab = createTab(`Untitled ${tabs.length + 1}`, '', 'js');
     tabs.push(tab);
-    activeTabId = id;
-    undoManager.clear();
+    activeTabId = tab.id;
   }
 
-  function closeTab(id: string): void {
+  function requestCloseTab(id: string): void {
+    const tab = tabs.find((t) => t.id === id);
+    if (tab?.isDirty) {
+      confirmCloseTabId = id;
+      return;
+    }
+    doCloseTab(id);
+  }
+
+  function doCloseTab(id: string): void {
+    confirmCloseTabId = null;
     const idx = tabs.findIndex((t) => t.id === id);
     if (idx === -1) return;
 
     tabs.splice(idx, 1);
     if (activeTabId === id) {
       activeTabId = tabs[Math.max(0, idx - 1)]?.id || tabs[0]?.id || '';
-      if (activeTabId) {
-        const activeTab = tabs.find((t) => t.id === activeTabId);
-        if (activeTab) {
-          highlighter.setLanguage(activeTab.language);
-          undoManager.clear();
-        }
-      }
+      const at = getActiveTab();
+      if (at) highlighter.setLanguage(at.language);
     }
+  }
+
+  function cancelCloseTab(): void {
+    confirmCloseTabId = null;
   }
 
   function switchTab(id: string): void {
     activeTabId = id;
-    const activeTab = tabs.find((t) => t.id === id);
-    if (activeTab) {
-      highlighter.setLanguage(activeTab.language);
-      undoManager.clear();
-    }
+    const at = getActiveTab();
+    if (at) highlighter.setLanguage(at.language);
   }
 
   let undoDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   function handleInput(e: Event): void {
     const target = e.target as HTMLTextAreaElement;
-    const activeTab = tabs.find((t) => t.id === activeTabId);
-    if (activeTab) {
-      activeTab.content = target.value;
-      activeTab.isDirty = true;
+    const at = getActiveTab();
+    if (at) {
+      at.content = target.value;
+      at.isDirty = true;
       syncScroll();
 
       if (undoDebounceTimer) clearTimeout(undoDebounceTimer);
       undoDebounceTimer = setTimeout(() => {
-        undoManager.push(target.value, target.selectionStart);
+        at.undoManager.push(target.value, target.selectionStart);
       }, 300);
     }
   }
 
   function handleUndo(): void {
-    const entry = undoManager.undo();
+    const at = getActiveTab();
+    if (!at) return;
+    const entry = at.undoManager.undo();
     if (entry && editorElement) {
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (activeTab) {
-        activeTab.content = entry.text;
-        editorElement.value = entry.text;
-        editorElement.setSelectionRange(entry.cursorPos, entry.cursorPos);
-        syncScroll();
-      }
+      at.content = entry.text;
+      editorElement.value = entry.text;
+      editorElement.setSelectionRange(entry.cursorPos, entry.cursorPos);
+      syncScroll();
     }
   }
 
   function handleRedo(): void {
-    const entry = undoManager.redo();
+    const at = getActiveTab();
+    if (!at) return;
+    const entry = at.undoManager.redo();
     if (entry && editorElement) {
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (activeTab) {
-        activeTab.content = entry.text;
-        editorElement.value = entry.text;
-        editorElement.setSelectionRange(entry.cursorPos, entry.cursorPos);
-        syncScroll();
-      }
+      at.content = entry.text;
+      editorElement.value = entry.text;
+      editorElement.setSelectionRange(entry.cursorPos, entry.cursorPos);
+      syncScroll();
     }
+  }
+
+  function canUndo(): boolean {
+    return getActiveTab()?.undoManager.canUndo() ?? false;
+  }
+
+  function canRedo(): boolean {
+    return getActiveTab()?.undoManager.canRedo() ?? false;
   }
 
   function handleKeydown(e: KeyboardEvent): void {
     const isCtrl = e.ctrlKey || e.metaKey;
 
+    if (isCtrl && e.key === 's') {
+      e.preventDefault();
+      handleSave();
+      return;
+    }
+    if (isCtrl && e.key === 'g') {
+      e.preventDefault();
+      showGoToLine = !showGoToLine;
+      goToLineValue = '';
+      return;
+    }
     if (isCtrl && e.key === 'z' && !e.shiftKey) {
       e.preventDefault();
       handleUndo();
@@ -141,42 +155,55 @@
       e.preventDefault();
       createNewTab();
     } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (activeTab && editorElement) {
-        const pos = editorElement.selectionStart;
-        const indent = getIndentation(editorElement.value, pos);
-        const newContent =
-          editorElement.value.slice(0, pos) +
-          '\n' +
-          indent +
-          editorElement.value.slice(pos);
-        activeTab.content = newContent;
-        activeTab.isDirty = true;
-        editorElement.value = newContent;
-        setTimeout(() => {
-          editorElement?.setSelectionRange(pos + 1 + indent.length, pos + 1 + indent.length);
-          syncScroll();
-          updateCursorPosition();
-        }, 0);
-      }
+      handleAutoIndent();
     }
   }
 
-  function getIndentation(text: string, pos: number): string {
-    const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
-    const line = text.slice(lineStart, text.indexOf('\n', lineStart));
-    const match = line.match(/^(\s*)/);
-    return match ? match[1] : '';
+  function handleAutoIndent(): void {
+    const at = getActiveTab();
+    if (!at || !editorElement) return;
+    const pos = editorElement.selectionStart;
+    const indent = getIndentation(editorElement.value, pos);
+    const newContent =
+      editorElement.value.slice(0, pos) + '\n' + indent + editorElement.value.slice(pos);
+    at.content = newContent;
+    at.isDirty = true;
+    editorElement.value = newContent;
+    setTimeout(() => {
+      editorElement?.setSelectionRange(pos + 1 + indent.length, pos + 1 + indent.length);
+      syncScroll();
+      updateCursorPosition();
+    }, 0);
+  }
+
+  function handleGoToLineSubmit(): void {
+    const lineNum = parseInt(goToLineValue, 10);
+    if (isNaN(lineNum) || lineNum < 1 || !editorElement) {
+      showGoToLine = false;
+      return;
+    }
+    const at = getActiveTab();
+    if (!at) return;
+    const lines = at.content.split('\n');
+    const targetLine = Math.min(lineNum, lines.length);
+    let pos = 0;
+    for (let i = 0; i < targetLine - 1; i++) {
+      pos += lines[i].length + 1;
+    }
+    editorElement.focus();
+    editorElement.setSelectionRange(pos, pos);
+    showGoToLine = false;
+    updateCursorPosition();
   }
 
   async function handleSave(): Promise<void> {
-    const activeTab = tabs.find((t) => t.id === activeTabId);
-    if (!activeTab) return;
+    const at = getActiveTab();
+    if (!at) return;
 
-    if (vfs && activeTab.path) {
-      await vfs.write(activeTab.path, activeTab.content);
+    if (vfs && at.path) {
+      await vfs.write(at.path, at.content);
     }
-    activeTab.isDirty = false;
+    at.isDirty = false;
   }
 
   async function openFile(path: string): Promise<void> {
@@ -185,28 +212,18 @@
     if (!result.ok) return;
 
     const name = path.split('/').pop() || 'Untitled';
-    const ext = name.split('.').pop()?.toLowerCase() || '';
-    const langMap: Record<string, Language> = {
-      js: 'js', ts: 'ts', html: 'html', css: 'css',
-      py: 'python', sh: 'bash', json: 'json', md: 'markdown',
-    };
-    const language: Language = langMap[ext] || 'js';
-
-    const id = `tab-${Date.now()}`;
-    const tab: Tab = { id, name, content: result.data || '', language, isDirty: false, path };
+    const language = detectLanguage(name);
+    const tab = createTab(name, result.data || '', language, path);
     tabs.push(tab);
-    activeTabId = id;
+    activeTabId = tab.id;
     highlighter.setLanguage(language);
-    undoManager.clear();
-    undoManager.push(tab.content, 0);
   }
-
 
   function handleFind(query: string): void {
     if (query && editorElement) {
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (activeTab) {
-        const idx = activeTab.content.indexOf(query);
+      const at = getActiveTab();
+      if (at) {
+        const idx = at.content.indexOf(query);
         if (idx !== -1) {
           editorElement.focus();
           editorElement.setSelectionRange(idx, idx + query.length);
@@ -217,11 +234,11 @@
 
   function handleReplace(query: string, replacement: string): void {
     if (query && editorElement) {
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (activeTab) {
-        activeTab.content = activeTab.content.replaceAll(query, replacement);
-        activeTab.isDirty = true;
-        editorElement.value = activeTab.content;
+      const at = getActiveTab();
+      if (at) {
+        at.content = at.content.replaceAll(query, replacement);
+        at.isDirty = true;
+        editorElement.value = at.content;
       }
     }
   }
@@ -230,7 +247,6 @@
     showFindReplace = false;
   }
 
-  // Sync line numbers and syntax overlay scroll with textarea
   function syncScroll(): void {
     if (!editorElement) return;
     if (lineNumbersElement) {
@@ -242,7 +258,6 @@
     }
   }
 
-  // Track cursor position for status bar
   function updateCursorPosition(): void {
     if (!editorElement) return;
     const pos = editorElement.selectionStart;
@@ -250,21 +265,28 @@
     const lines = textBefore.split('\n');
     cursorLine = lines.length;
     cursorCol = lines[lines.length - 1].length + 1;
+
+    // Bracket matching
+    const at = getActiveTab();
+    if (at) {
+      bracketMatch = BracketMatcher.findMatch(at.content, pos);
+    }
   }
 
-  // Compute line numbers array from content
   function getLineNumbers(content: string): number[] {
     const count = (content || '').split('\n').length;
     return Array.from({ length: count }, (_, i) => i + 1);
   }
 
-  // Build syntax-highlighted HTML for the overlay
+  function getTotalLines(content: string): number {
+    return (content || '').split('\n').length;
+  }
+
   function getHighlightedHtml(content: string): string {
     if (!content) return '';
     try {
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (!activeTab) return escapeHtml(content);
-      // Tokenize line by line
+      const at = getActiveTab();
+      if (!at) return escapeHtml(content);
       const lines = content.split('\n');
       const highlightedLines = lines.map(line => {
         const tokens = highlighter.tokenize(line);
@@ -278,6 +300,7 @@
           return escaped;
         }).join('');
       });
+
       return highlightedLines.join('\n');
     } catch {
       return escapeHtml(content);
@@ -303,7 +326,7 @@
     </button>
     <button
       onclick={handleUndo}
-      disabled={!undoManager.canUndo()}
+      disabled={!canUndo()}
       title="Undo (Ctrl+Z)"
       class="toolbar-btn"
     >
@@ -311,7 +334,7 @@
     </button>
     <button
       onclick={handleRedo}
-      disabled={!undoManager.canRedo()}
+      disabled={!canRedo()}
       title="Redo (Ctrl+Y)"
       class="toolbar-btn"
     >
@@ -326,7 +349,7 @@
     </button>
     <button
       onclick={handleSave}
-      title="Save file"
+      title="Save (Ctrl+S)"
       class="toolbar-btn"
     >
       Save
@@ -352,7 +375,7 @@
           class="tab-close"
           onclick={(e) => {
             e.stopPropagation();
-            closeTab(tab.id);
+            requestCloseTab(tab.id);
           }}
           title="Close tab"
         >
@@ -368,6 +391,35 @@
       onReplace={handleReplace}
       onClose={handleCloseFindReplace}
     />
+  {/if}
+
+  {#if showGoToLine}
+    <div class="goto-bar">
+      <label class="goto-label" for="goto-input">Go to Line:</label>
+      <input
+        id="goto-input"
+        type="number"
+        min="1"
+        bind:value={goToLineValue}
+        onkeydown={(e) => { if (e.key === 'Enter') handleGoToLineSubmit(); if (e.key === 'Escape') { showGoToLine = false; } }}
+        class="goto-input"
+        placeholder="Line number"
+      />
+      <button class="toolbar-btn" onclick={handleGoToLineSubmit}>Go</button>
+      <button class="toolbar-btn" onclick={() => { showGoToLine = false; }}>Cancel</button>
+    </div>
+  {/if}
+
+  {#if confirmCloseTabId}
+    <div class="confirm-overlay">
+      <div class="confirm-dialog">
+        <p class="confirm-msg">Unsaved changes will be lost. Close tab?</p>
+        <div class="confirm-actions">
+          <button class="toolbar-btn confirm-btn--danger" onclick={() => doCloseTab(confirmCloseTabId!)}>Discard & Close</button>
+          <button class="toolbar-btn" onclick={cancelCloseTab}>Cancel</button>
+        </div>
+      </div>
+    </div>
   {/if}
 
   <div class="editor-container">
@@ -422,11 +474,17 @@
     {#if activeTabId}
       {@const activeTab = tabs.find((t) => t.id === activeTabId)}
       {#if activeTab}
+        <span class="status-lines">{getTotalLines(activeTab.content)} lines</span>
+        <span class="status-sep">|</span>
         <span class="status-lang">{activeTab.language}</span>
         <span class="status-sep">|</span>
       {/if}
     {/if}
     <span class="status-encoding">UTF-8</span>
+    {#if bracketMatch}
+      <span class="status-sep">|</span>
+      <span class="status-bracket">Bracket: {bracketMatch.open}:{bracketMatch.close}</span>
+    {/if}
   </div>
 </div>
 
@@ -664,5 +722,80 @@
   .status-lang {
     font-weight: var(--os-weight-medium);
     color: var(--os-accent);
+  }
+
+  /* ── Go-to-line bar ── */
+  .goto-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+    padding: var(--os-space-2) var(--os-space-3);
+    background: var(--os-surface-raised);
+    border-bottom: 1px solid var(--os-border-default);
+    flex-shrink: 0;
+  }
+
+  .goto-label {
+    font-size: var(--os-text-sm);
+    color: var(--os-text-secondary);
+    white-space: nowrap;
+  }
+
+  .goto-input {
+    width: 80px;
+    padding: var(--os-space-1) var(--os-space-2);
+    background: var(--os-surface-base);
+    border: 1px solid var(--os-border-default);
+    border-radius: var(--os-radius-sm);
+    color: var(--os-text-primary);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-sm);
+    outline: none;
+  }
+
+  .goto-input:focus {
+    border-color: var(--os-accent);
+  }
+
+  /* ── Close confirmation overlay ── */
+  .confirm-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .confirm-dialog {
+    background: var(--os-surface-raised);
+    border: 1px solid var(--os-border-default);
+    border-radius: var(--os-radius-md);
+    padding: var(--os-space-4);
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--os-space-3);
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: var(--os-text-sm);
+    color: var(--os-text-primary);
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: var(--os-space-2);
+    justify-content: flex-end;
+  }
+
+  .confirm-btn--danger {
+    background: var(--os-error, #e53e3e) !important;
+  }
+
+  .confirm-btn--danger:hover {
+    opacity: 0.85;
   }
 </style>

@@ -1,5 +1,6 @@
 import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
+import { AudioService } from '../services/AudioService';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -192,6 +193,7 @@ export class TopPanel {
     const volBtn = this.createIconButton(this.getVolumeIcon(), 'Volume control');
     volBtn.addEventListener('click', () => {
       this.togglePopover(this.buildVolumePopover(), volBtn);
+      this.wireVolumePopover();
     });
     right.appendChild(volBtn);
 
@@ -397,15 +399,41 @@ export class TopPanel {
   }
 
   private buildVolumePopover(): string {
+    const vol = SettingsService.getSync('soundVolume') ?? 50;
+    const enabled = SettingsService.getSync('soundEnabled') ?? true;
     return [
       '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:180px">',
       '<div style="font-weight:var(--os-weight-semibold)">Volume</div>',
-      '<input type="range" min="0" max="100" value="75" ',
+      `<input type="range" min="0" max="100" value="${vol}" `,
+      'class="vol-slider" ',
       'style="width:100%;accent-color:var(--os-accent);cursor:pointer" ',
       'aria-label="Volume slider" />',
-      '<div style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">75%</div>',
+      `<div class="vol-label" style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">${vol}%</div>`,
+      `<button class="vol-mute" style="background:var(--os-accent-subtle);border:1px solid var(--os-border-default);border-radius:var(--os-radius-sm);padding:4px 8px;color:var(--os-text-primary);font-family:var(--os-font-ui);font-size:var(--os-text-xs);cursor:pointer">${enabled ? 'Mute' : 'Unmute'}</button>`,
       '</div>',
     ].join('');
+  }
+
+  private wireVolumePopover(): void {
+    if (!this.activePopover) return;
+    const slider = this.activePopover.querySelector<HTMLInputElement>('.vol-slider');
+    const label = this.activePopover.querySelector<HTMLElement>('.vol-label');
+    const muteBtn = this.activePopover.querySelector<HTMLButtonElement>('.vol-mute');
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        const v = parseInt(slider.value, 10);
+        if (label) label.textContent = `${v}%`;
+        AudioService.setVolume(v);
+      });
+    }
+    if (muteBtn) {
+      muteBtn.addEventListener('click', () => {
+        const nowEnabled = !AudioService.getEnabled();
+        AudioService.setEnabled(nowEnabled);
+        muteBtn.textContent = nowEnabled ? 'Mute' : 'Unmute';
+      });
+    }
   }
 
   private buildNotificationsPopover(): string {

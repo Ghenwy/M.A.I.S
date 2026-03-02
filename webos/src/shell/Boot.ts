@@ -12,6 +12,7 @@ import { NotificationService } from '../services/NotificationService';
 import type { ToastEntry } from '../services/NotificationService';
 import { LauncherService } from '../services/LauncherService';
 import { StateStore } from '../wm/StateStore';
+import { AudioService } from '../services/AudioService';
 
 export interface WindowManagerLike {
   unfocusAll?(): void;
@@ -79,6 +80,13 @@ export async function initShell(
   mountDesktopIcons(root, bus);
   mountTopPanel(root, bus);
   mountDock(root, bus);
+
+  // --- Audio Service ---
+  AudioService.init();
+  bus.on('window:open', () => AudioService.play('window-open'));
+  bus.on('window:close', () => AudioService.play('window-close'));
+  bus.on('notification:show', () => AudioService.play('notification'));
+  bus.on('os:boot', () => AudioService.play('boot'));
 
   // --- App Mount Pipeline ---
   const manifests = new Map(BUILT_IN_APPS.map((m) => [m.id, m]));
