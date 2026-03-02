@@ -1,5 +1,6 @@
 import type { DragState, WindowBounds } from './types';
 import { StateStore } from './StateStore';
+import { getSnapZoneManager, type SnapZone } from './SnapZoneManager';
 
 export class DragController {
   private state: DragState = {
@@ -15,8 +16,11 @@ export class DragController {
   private pendingX: number = 0;
   private pendingY: number = 0;
   private activeWindow: HTMLElement | null = null;
+  private container: HTMLElement | null = null;
+  private activeSnapZone: SnapZone | null = null;
 
-  attach(titlebar: HTMLElement, windowEl: HTMLElement, windowId: string): void {
+  attach(titlebar: HTMLElement, windowEl: HTMLElement, windowId: string, container?: HTMLElement): void {
+    this.container = container || document.documentElement;
     titlebar.addEventListener('pointerdown', (e: PointerEvent) => {
       this.onPointerDown(e, titlebar, windowEl, windowId);
     });
@@ -70,6 +74,26 @@ export class DragController {
     this.pendingX = e.clientX - this.state.offsetX;
     this.pendingY = e.clientY - this.state.offsetY;
 
+    // Check snap zones
+    if (this.container) {
+      const rect = this.container.getBoundingClientRect();
+      const snapZoneMgr = getSnapZoneManager();
+      const zone = snapZoneMgr.checkSnap(
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+        rect.width,
+        rect.height,
+      );
+
+      if (zone) {
+        this.activeSnapZone = zone;
+        snapZoneMgr.showPreview(zone, this.activeWindow.parentElement || this.container);
+      } else {
+        this.activeSnapZone = null;
+        snapZoneMgr.hidePreview();
+      }
+    }
+
     if (this.rafId === null) {
       this.rafId = requestAnimationFrame(() => this.flushTransform());
     }
@@ -97,8 +121,21 @@ export class DragController {
       this.rafId = null;
     }
 
-    const x = this.pendingX;
-    const y = this.pendingY;
+    const snapZoneMgr = getSnapZoneManager();
+    snapZoneMgr.hidePreview();
+
+    let x = this.pendingX;
+    let y = this.pendingY;
+    let width = windowEl.offsetWidth;
+    let height = windowEl.offsetHeight;
+
+    // If snapped to a zone, use zone bounds instead
+    if (this.activeSnapZone) {
+      x = this.activeSnapZone.x;
+      y = this.activeSnapZone.y;
+      width = this.activeSnapZone.width;
+      height = this.activeSnapZone.height;
+    }
 
     windowEl.style.willChange = '';
     windowEl.classList.remove('is-dragging');
@@ -112,12 +149,19 @@ export class DragController {
       const updated: typeof record = {
         ...record,
         bounds: {
-          ...record.bounds,
           x,
           y,
+          width: this.activeSnapZone ? width : record.bounds.width,
+          height: this.activeSnapZone ? height : record.bounds.height,
         } satisfies WindowBounds,
       };
       StateStore.setWindow(updated);
+
+      // Update window element dimensions if snapped
+      if (this.activeSnapZone) {
+        windowEl.style.width = `${width}px`;
+        windowEl.style.height = `${height}px`;
+      }
     }
 
     this.state = {
@@ -129,5 +173,6 @@ export class DragController {
       offsetY: 0,
     };
     this.activeWindow = null;
+    this.activeSnapZone = null;
   }
 }

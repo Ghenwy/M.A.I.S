@@ -145,7 +145,7 @@ class WindowManagerImpl implements WindowManagerInterface {
 
     const titlebar = el.querySelector<HTMLElement>('[data-titlebar]')!;
     const dragCtrl = new DragController();
-    dragCtrl.attach(titlebar, el, id);
+    dragCtrl.attach(titlebar, el, id, this.root);
 
     if (record.isResizable) {
       const resizeCtrl = new ResizeController();
@@ -210,7 +210,7 @@ class WindowManagerImpl implements WindowManagerInterface {
     StateStore.setWindow({ ...record, zIndex, focusedAt: Date.now() });
     StateStore.setFocused(id);
 
-    this.bus?.emit('window:focus', { windowId: id, previousWindowId: previousId });
+    this.bus?.emit('window:focus', { windowId: id, previousWindowId: previousId, title: record.title });
   }
 
   minimizeWindow(id: string): void {
