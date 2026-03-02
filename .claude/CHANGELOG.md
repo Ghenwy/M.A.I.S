@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 17:34 UTC                                                                   Total Commits: 163  
+|  Generated: 2026-03-02 17:47 UTC                                                                   Total Commits: 164  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 163 commits | 56 features | 32 fixes | Last: 2 mar 2026
+[R] 164 commits | 57 features | 32 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   116 commits  (16.6/day)
-|     Last 30d:  163 commits  (5.4/day)
-|     Last 90d:  163 commits  (1.8/day)
+|     Last 7d:   117 commits  (16.7/day)
+|     Last 30d:  164 commits  (5.5/day)
+|     Last 90d:  164 commits  (1.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (36)
+|   [*] NEW (37)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -64,6 +64,7 @@
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
 |   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
+|   [1925f360] 02/03 - feat(webos): add mini CPU ring to top bar
 |
 |   [!] FIX (30)
 |   ------------------------------------------------------------------------
@@ -192,7 +193,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 199/1000
+|                                   Auto-generated from git log | Lines: 200/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
