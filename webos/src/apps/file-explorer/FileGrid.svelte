@@ -8,12 +8,7 @@
   }
 
   let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{
-    navigate: string;
-    selectEntry: string;
-    openFile: FSEntry;
-    contextmenu: { x: number; y: number; entry: FSEntry };
-  }>();
+  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string; openFile: FSEntry }>();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
@@ -25,12 +20,6 @@
 
   function handleClick(entry: FSEntry) {
     dispatch('selectEntry', entry.path);
-  }
-
-  function handleContextMenu(e: MouseEvent, entry: FSEntry) {
-    e.preventDefault();
-    e.stopPropagation();
-    dispatch('contextmenu', { x: e.clientX, y: e.clientY, entry });
   }
 
   function getFileIcon(entry: FSEntry): string {
@@ -65,10 +54,10 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="grid-item {selectedEntries.has(entry.path) ? 'selected' : ''}"
+      data-entry-path={entry.path}
       onclick={() => handleClick(entry)}
       ondblclick={() => handleDoubleClick(entry)}
       onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
-      oncontextmenu={(e) => handleContextMenu(e, entry)}
       role="gridcell"
       tabindex="0"
     >

@@ -200,9 +200,16 @@
     viewMode = viewMode === 'list' ? 'grid' : 'list';
   }
 
-  // Context menu handlers
-  function handleContextMenu(event: CustomEvent<{ x: number; y: number; entry: FSEntry }>) {
-    contextMenu = { visible: true, x: event.detail.x, y: event.detail.y, entry: event.detail.entry };
+  // Context menu — native event delegation on container (avoids Svelte 5 component event conflicts)
+  function handleContainerContextMenu(e: MouseEvent) {
+    const target = e.target as HTMLElement;
+    const itemEl = target.closest('[data-entry-path]') as HTMLElement | null;
+    if (!itemEl) return;
+    e.preventDefault();
+    const path = itemEl.dataset.entryPath;
+    const entry = entries.find(en => en.path === path);
+    if (!entry) return;
+    contextMenu = { visible: true, x: e.clientX, y: e.clientY, entry };
   }
 
   function closeContextMenu() {
@@ -355,6 +362,7 @@
 <div
   class="file-explorer-container"
   onkeydown={handleContainerKeydown}
+  oncontextmenu={handleContainerContextMenu}
   role="application"
   aria-label="File Explorer"
   tabindex="-1"
@@ -461,7 +469,6 @@
         on:navigate={handleNavigate}
         on:selectEntry={handleSelectEntry}
         on:selectAll={handleSelectAll}
-        on:contextmenu={handleContextMenu}
         on:openFile={handleOpenFile}
       />
     {:else}
@@ -471,7 +478,6 @@
         on:navigate={handleNavigate}
         on:selectEntry={handleSelectEntry}
         on:openFile={handleOpenFile}
-        on:contextmenu={handleContextMenu}
       />
     {/if}
   </div>
