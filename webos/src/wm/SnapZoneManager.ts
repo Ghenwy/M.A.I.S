@@ -31,10 +31,6 @@ export class SnapZoneManager {
     const offsetX = cursorX;
     const offsetY = cursorY;
 
-    // Effective work area (excluding panel at top and dock at bottom)
-    const workY = panelHeight;
-    const workHeight = containerHeight - panelHeight - dockHeight;
-
     // Check corners first (both within threshold)
     if (offsetX < snapThreshold && offsetY < snapThreshold + panelHeight) {
       return this.getZoneBounds('top-left', containerWidth, containerHeight, panelHeight, dockHeight);

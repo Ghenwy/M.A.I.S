@@ -60,8 +60,6 @@ export class ShellDock {
   private apps: AppManifest[];
   private activeWindows: Set<string> = new Set();
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
-  private isHidden: boolean = false;
-
   constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
     this.apps = apps ?? BUILT_IN_APPS;
     this.el = document.createElement('div');
@@ -121,7 +119,6 @@ export class ShellDock {
       this.hideTimer = null;
     }
     this.el.style.transform = 'translateY(0)';
-    this.isHidden = false;
   }
 
   private scheduleHide(): void {
@@ -131,7 +128,6 @@ export class ShellDock {
 
   private hideDock(): void {
     this.el.style.transform = 'translateY(calc(100% + 12px))';
-    this.isHidden = true;
   }
 
   private renderIcon(app: AppManifest): void {

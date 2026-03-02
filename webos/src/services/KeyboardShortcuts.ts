@@ -21,7 +21,8 @@ function parseCombo(combo: string): ShortcutCombo {
 }
 
 function matchCombo(e: KeyboardEvent, combo: ShortcutCombo): boolean {
-  const eKey = e.key.toLowerCase();
+  let eKey = e.key.toLowerCase();
+  if (eKey === ' ') eKey = 'space';
   // Normalize Ctrl/Cmd: treat both as the same modifier
   const hasCtrlOrMeta = e.ctrlKey || e.metaKey;
   if (eKey !== combo.key) return false;
