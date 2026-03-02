@@ -121,7 +121,7 @@ export default class CommandInterpreter {
       case 'ps':
         return this.handlePs();
       default:
-        return { output: `command not found: ${cmd}` };
+        return this.handleSystemCommand(cmd, args, currentPath);
     }
   }
 
@@ -150,7 +150,9 @@ export default class CommandInterpreter {
   grep [pat] [file]  Search pattern in file
   wc [file]          Count lines/words/chars
   ps                 List virtual processes
-  exit               Exit terminal`;
+  exit               Exit terminal
+
+Other commands are forwarded to the host system.`;
     return { output: help };
   }
 
@@ -266,7 +268,7 @@ export default class CommandInterpreter {
         `Path: ${entry?.path}`,
         `Type: ${entry?.type}`,
         `Size: ${entry?.size} bytes`,
-        `Modified: ${new Date((entry?.mtime || 0) * 1000).toISOString()}`,
+        `Modified: ${new Date(entry?.mtime || 0).toISOString()}`,
       ];
 
       return { output: lines.join('\n') };
@@ -528,6 +530,24 @@ export default class CommandInterpreter {
       return { output: `  ${lineCount} lines  ${wordCount} words  ${charCount} chars  ${file}` };
     } catch (err) {
       return { output: 'wc: error reading file' };
+    }
+  }
+
+  private async handleSystemCommand(cmd: string, args: string[], cwd: string): Promise<CommandResult> {
+    try {
+      const resp = await fetch('/api/shell/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cmd, args: args.join('\x00'), cwd }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        return { output: `${cmd}: ${data.error || 'execution failed'}` };
+      }
+      const output = (data.stdout || '') + (data.stderr || '');
+      return { output: output.trimEnd() };
+    } catch {
+      return { output: `command not found: ${cmd}` };
     }
   }
 
