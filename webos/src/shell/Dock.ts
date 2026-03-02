@@ -1,0 +1,179 @@
+import type { EventBus } from '../ipc/types';
+import type { AppManifest } from '../apps/types';
+
+const BUILT_IN_APPS: AppManifest[] = [
+  {
+    id: 'terminal',
+    name: 'Terminal',
+    version: '1.0.0',
+    description: 'System terminal',
+    icon: 'terminal',
+    category: 'system',
+    entrypoint: 'apps/terminal/index',
+    windowDefaults: { width: 800, height: 500, minWidth: 400, minHeight: 300, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', ipc: ['*'] },
+  },
+  {
+    id: 'file-explorer',
+    name: 'Files',
+    version: '1.0.0',
+    description: 'File explorer',
+    icon: 'folder',
+    category: 'system',
+    entrypoint: 'apps/file-explorer/index',
+    windowDefaults: { width: 900, height: 600, minWidth: 500, minHeight: 400, resizable: true, centered: true },
+    permissions: { vfs: 'read-write' },
+  },
+  {
+    id: 'text-editor',
+    name: 'Editor',
+    version: '1.0.0',
+    description: 'Text editor',
+    icon: 'edit',
+    category: 'productivity',
+    entrypoint: 'apps/text-editor/index',
+    windowDefaults: { width: 800, height: 600, minWidth: 400, minHeight: 300, resizable: true, centered: true },
+    permissions: { vfs: 'read-write' },
+  },
+  {
+    id: 'calculator',
+    name: 'Calculator',
+    version: '1.0.0',
+    description: 'Calculator app',
+    icon: 'calculator',
+    category: 'utility',
+    entrypoint: 'apps/calculator/index',
+    windowDefaults: { width: 320, height: 480, minWidth: 280, minHeight: 400, resizable: false, centered: true },
+    permissions: {},
+  },
+];
+
+const ICON_SVG: Record<string, string> = {
+  terminal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+  folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  calculator: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18"/></svg>`,
+};
+
+export class ShellDock {
+  private el: HTMLElement;
+  private apps: AppManifest[];
+  private activeWindows: Set<string> = new Set();
+
+  constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
+    this.apps = apps ?? BUILT_IN_APPS;
+    this.el = document.createElement('div');
+    this.el.id = 'os-dock-container';
+    this.el.style.cssText = [
+      'position: fixed',
+      'bottom: var(--os-space-3)',
+      'left: 50%',
+      'transform: translateX(-50%)',
+      'z-index: 5000',
+      'display: flex',
+      'align-items: flex-end',
+      'padding: var(--os-space-2)',
+      'gap: var(--os-space-2)',
+    ].join(';');
+    this.el.className = 'os-glass-dock';
+
+    this.apps.forEach((app) => this.renderIcon(app));
+    parent.appendChild(this.el);
+
+    this.bus.on('window:open', ({ appId }) => {
+      this.activeWindows.add(appId);
+      this.refreshIndicators();
+    });
+    this.bus.on('window:close', ({ appId }) => {
+      this.activeWindows.delete(appId);
+      this.refreshIndicators();
+    });
+  }
+
+  private renderIcon(app: AppManifest): void {
+    const wrapper = document.createElement('div');
+    wrapper.dataset.appId = app.id;
+    wrapper.style.cssText = [
+      'position: relative',
+      'display: flex',
+      'flex-direction: column',
+      'align-items: center',
+      'gap: 3px',
+      'cursor: pointer',
+    ].join(';');
+    wrapper.setAttribute('role', 'button');
+    wrapper.setAttribute('aria-label', `Launch ${app.name}`);
+    wrapper.setAttribute('tabindex', '0');
+
+    const iconEl = document.createElement('div');
+    iconEl.innerHTML = ICON_SVG[app.icon] ?? ICON_SVG['terminal'];
+    iconEl.style.cssText = [
+      'width: var(--os-icon-dock)',
+      'height: var(--os-icon-dock)',
+      'border-radius: var(--os-radius-md)',
+      'background: var(--os-accent-subtle)',
+      'border: 1px solid var(--os-border-subtle)',
+      'display: flex',
+      'align-items: center',
+      'justify-content: center',
+      'color: var(--os-accent)',
+      'padding: 10px',
+      'transition: transform var(--os-dur-fast) var(--os-ease-spring)',
+      'box-sizing: border-box',
+    ].join(';');
+
+    const dot = document.createElement('div');
+    dot.className = `dock-dot-${app.id}`;
+    dot.style.cssText = [
+      'width: 4px',
+      'height: 4px',
+      'border-radius: var(--os-radius-full)',
+      'background: var(--os-text-primary)',
+      'opacity: 0',
+      'transition: opacity var(--os-dur-fast) var(--os-ease-default)',
+    ].join(';');
+
+    iconEl.addEventListener('mouseenter', () => {
+      iconEl.style.transform = 'scale(1.2)';
+      iconEl.style.animation = `os-dock-bounce var(--os-dur-dock-bounce) var(--os-ease-bounce)`;
+    });
+    iconEl.addEventListener('mouseleave', () => {
+      iconEl.style.transform = 'scale(1)';
+      iconEl.style.animation = '';
+    });
+    iconEl.addEventListener('animationend', () => {
+      iconEl.style.animation = '';
+    });
+
+    wrapper.addEventListener('click', () => {
+      this.bus.emit('app:launch', { appId: app.id });
+    });
+    wrapper.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.bus.emit('app:launch', { appId: app.id });
+      }
+    });
+
+    wrapper.appendChild(iconEl);
+    wrapper.appendChild(dot);
+    this.el.appendChild(wrapper);
+  }
+
+  private refreshIndicators(): void {
+    this.apps.forEach((app) => {
+      const dot = this.el.querySelector<HTMLElement>(`.dock-dot-${app.id}`);
+      if (dot) {
+        dot.style.opacity = this.activeWindows.has(app.id) ? '1' : '0';
+      }
+    });
+  }
+
+  destroy(): void {
+    this.el.remove();
+  }
+}
+
+export function mountDock(parent: HTMLElement, bus: EventBus, apps?: AppManifest[]): ShellDock {
+  return new ShellDock(parent, bus, apps);
+}
