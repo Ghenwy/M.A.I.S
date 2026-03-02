@@ -65,6 +65,22 @@
     }, 300);
   }
 
+  // ── Sound ────────────────────────────────────────────────────────────────
+  let soundVolumeDebounce: ReturnType<typeof setTimeout> | null = null;
+
+  async function toggleSound() {
+    const current = settings.soundEnabled ?? true;
+    await SettingsService.set('soundEnabled', !current);
+  }
+
+  function onSoundVolumeInput(e: Event) {
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
+    if (soundVolumeDebounce) clearTimeout(soundVolumeDebounce);
+    soundVolumeDebounce = setTimeout(() => {
+      SettingsService.set('soundVolume', val).catch(() => {});
+    }, 300);
+  }
+
   // ── Dock position ────────────────────────────────────────────────────────
   async function setDockPosition(pos: 'bottom' | 'left' | 'right') {
     await SettingsService.set('dockPosition', pos);
@@ -151,6 +167,32 @@
           />
           <span class="slider-label slider-label--lg">A</span>
           <span class="slider-value">{settings.fontSize}px</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-title">Sound</h3>
+        <div class="slider-row">
+          <button
+            class="dock-btn"
+            class:selected={settings.soundEnabled}
+            onclick={toggleSound}
+            aria-pressed={settings.soundEnabled}
+          >
+            {settings.soundEnabled ? 'On' : 'Off'}
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={settings.soundVolume}
+            oninput={onSoundVolumeInput}
+            disabled={!settings.soundEnabled}
+            aria-label="Sound volume"
+            class="slider"
+          />
+          <span class="slider-value">{settings.soundVolume}%</span>
         </div>
       </div>
 

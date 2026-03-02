@@ -10,6 +10,8 @@ export interface OSSettings {
   dockPosition: DockPosition;
   fontSize: number;
   wallpaper: string;
+  soundEnabled: boolean;
+  soundVolume: number;
   [key: string]: unknown;
 }
 
@@ -18,6 +20,8 @@ const DEFAULT_SETTINGS: OSSettings = {
   dockPosition: 'bottom',
   fontSize: 13,
   wallpaper: '',
+  soundEnabled: true,
+  soundVolume: 50,
 };
 
 type SettingsListener = (settings: OSSettings) => void;

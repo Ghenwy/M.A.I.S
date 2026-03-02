@@ -235,10 +235,20 @@
 
   function contextMenuOpen() {
     if (!contextMenu.entry) return;
+    const entry = contextMenu.entry;
     closeContextMenu();
-    if (contextMenu.entry.type === 'directory') {
-      loadDirectory(contextMenu.entry.path);
+    if (entry.type === 'directory') {
+      loadDirectory(entry.path);
+    } else {
+      handleOpenFile({ detail: entry } as CustomEvent<FSEntry>);
     }
+  }
+
+  function contextMenuOpenWithEditor() {
+    if (!contextMenu.entry) return;
+    const entry = contextMenu.entry;
+    closeContextMenu();
+    bus.emit('app:launch', { appId: 'text-editor', filePath: entry.path });
   }
 
   function contextMenuRename() {
@@ -513,6 +523,11 @@
       <button class="context-item" role="menuitem" onclick={contextMenuOpen}>
         Open
       </button>
+      {#if contextMenu.entry && contextMenu.entry.type !== 'directory'}
+        <button class="context-item" role="menuitem" onclick={contextMenuOpenWithEditor}>
+          Open with Editor
+        </button>
+      {/if}
       <button class="context-item" role="menuitem" onclick={contextMenuRename}>
         Rename
       </button>
