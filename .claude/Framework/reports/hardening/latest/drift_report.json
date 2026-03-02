@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-03-02T00:25:54.097Z",
+    "generated_at": "2026-03-02T00:41:54.652Z",
     "source": ".claude/NONEXISTENT_PATH",
     "runtime": ".claude/core/scripts",
     "project_root": "/home/eco-user/projects/M.A.I.S"
@@ -8,11 +8,11 @@
   "summary": {
     "command_files": 0,
     "runtime_scripts": 144,
-    "total_issues": 200,
+    "total_issues": 198,
     "by_severity": {
       "CRITICAL": 0,
       "HIGH": 0,
-      "MEDIUM": 56,
+      "MEDIUM": 54,
       "LOW": 144
     }
   },
@@ -816,22 +816,10 @@
       "message": "Runtime script not directly referenced in command specs"
     },
     {
-      "severity": "MEDIUM",
-      "code": "DRIFT-UNTESTED-SCRIPT",
-      "runtime_script": ".claude/core/scripts/notifications/bot-ipc.js",
-      "message": "Runtime script has no direct reference in test suites"
-    },
-    {
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/notifications/bot-security.js",
       "message": "Runtime script not directly referenced in command specs"
-    },
-    {
-      "severity": "MEDIUM",
-      "code": "DRIFT-UNTESTED-SCRIPT",
-      "runtime_script": ".claude/core/scripts/notifications/bot-security.js",
-      "message": "Runtime script has no direct reference in test suites"
     },
     {
       "severity": "LOW",
