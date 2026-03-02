@@ -1,6 +1,7 @@
 import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
 import { AudioService } from '../services/AudioService';
+import { escapeHtml } from '../utils/sanitize';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -383,8 +384,8 @@ export class TopPanel {
   }
 
   private buildWifiPopover(): string {
-    const hostname = this.systemInfo?.hostname || 'unknown';
-    const platform = this.systemInfo?.platform || 'unknown';
+    const hostname = escapeHtml(this.systemInfo?.hostname || 'unknown');
+    const platform = escapeHtml(this.systemInfo?.platform || 'unknown');
     return [
       '<div style="display:flex;flex-direction:column;gap:var(--os-space-3)">',
       '<div style="font-weight:var(--os-weight-semibold)">Network</div>',
@@ -404,11 +405,11 @@ export class TopPanel {
     return [
       '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:180px">',
       '<div style="font-weight:var(--os-weight-semibold)">Volume</div>',
-      `<input type="range" min="0" max="100" value="${vol}" `,
+      `<input type="range" min="0" max="100" value="${escapeHtml(String(vol))}" `,
       'class="vol-slider" ',
       'style="width:100%;accent-color:var(--os-accent);cursor:pointer" ',
       'aria-label="Volume slider" />',
-      `<div class="vol-label" style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">${vol}%</div>`,
+      `<div class="vol-label" style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">${escapeHtml(String(vol))}%</div>`,
       `<button class="vol-mute" style="background:var(--os-accent-subtle);border:1px solid var(--os-border-default);border-radius:var(--os-radius-sm);padding:4px 8px;color:var(--os-text-primary);font-family:var(--os-font-ui);font-size:var(--os-text-xs);cursor:pointer">${enabled ? 'Mute' : 'Unmute'}</button>`,
       '</div>',
     ].join('');
@@ -446,12 +447,13 @@ export class TopPanel {
   }
 
   private buildUserPopover(): string {
-    const user = this.systemInfo?.user || 'user';
-    const hostname = this.systemInfo?.hostname || 'localhost';
-    const arch = this.systemInfo?.arch || 'unknown';
-    const cores = this.systemInfo?.cpuCores || '?';
+    const user = escapeHtml(this.systemInfo?.user || 'user');
+    const hostname = escapeHtml(this.systemInfo?.hostname || 'localhost');
+    const arch = escapeHtml(this.systemInfo?.arch || 'unknown');
+    const cores = escapeHtml(String(this.systemInfo?.cpuCores || '?'));
     const memGB = this.systemInfo ? Math.round(this.systemInfo.totalMemory / (1024 * 1024 * 1024)) : '?';
-    const initial = user.charAt(0).toUpperCase();
+    const memGBEscaped = escapeHtml(String(memGB));
+    const initial = escapeHtml((this.systemInfo?.user || 'user').charAt(0).toUpperCase());
 
     return [
       '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:200px">',
@@ -462,7 +464,7 @@ export class TopPanel {
       `<div style="color:var(--os-text-muted);font-size:var(--os-text-xs)">${user}@${hostname}</div>`,
       '</div>',
       '</div>',
-      `<div style="color:var(--os-text-secondary);font-size:var(--os-text-xs)">${arch} | ${cores} cores | ${memGB} GB RAM</div>`,
+      `<div style="color:var(--os-text-secondary);font-size:var(--os-text-xs)">${arch} | ${cores} cores | ${memGBEscaped} GB RAM</div>`,
       '<div style="border-top:1px solid var(--os-border-subtle);padding-top:var(--os-space-2);color:var(--os-text-secondary);font-size:var(--os-text-xs)">MAIS WebOS v1.0.0</div>',
       '</div>',
     ].join('');

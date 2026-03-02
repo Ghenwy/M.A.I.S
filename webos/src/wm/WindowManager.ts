@@ -48,14 +48,27 @@ function createWindowElement(record: WindowRecord): HTMLElement {
   const titlebar = document.createElement('div');
   titlebar.className = 'os-titlebar';
   titlebar.setAttribute('data-titlebar', '');
-  titlebar.innerHTML = `
-    <div class="os-window-controls">
-      <button class="os-btn-close"  data-action="close"    aria-label="Close"></button>
-      <button class="os-btn-min"    data-action="minimize" aria-label="Minimize"></button>
-      <button class="os-btn-max"    data-action="maximize" aria-label="Maximize"></button>
-    </div>
-    <span class="os-window-title">${record.title}</span>
-  `;
+
+  const controls = document.createElement('div');
+  controls.className = 'os-window-controls';
+  for (const [cls, action, label] of [
+    ['os-btn-close', 'close', 'Close'],
+    ['os-btn-min', 'minimize', 'Minimize'],
+    ['os-btn-max', 'maximize', 'Maximize'],
+  ] as const) {
+    const btn = document.createElement('button');
+    btn.className = cls;
+    btn.dataset.action = action;
+    btn.setAttribute('aria-label', label);
+    controls.appendChild(btn);
+  }
+
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'os-window-title';
+  titleSpan.textContent = record.title;
+
+  titlebar.appendChild(controls);
+  titlebar.appendChild(titleSpan);
 
   const content = document.createElement('div');
   content.className = 'os-window-content';

@@ -100,7 +100,11 @@
           onclick={() => launch(app.id)}
           onmouseenter={() => { selectedIndex = i; }}
         >
-          <span class="result-icon" aria-hidden="true">{@html ICON_SVG[app.icon] || app.icon}</span>
+          {#if ICON_SVG[app.icon]}
+            <span class="result-icon" aria-hidden="true">{@html ICON_SVG[app.icon]}</span>
+          {:else}
+            <span class="result-icon" aria-hidden="true">{app.icon}</span>
+          {/if}
           <div class="result-info">
             <span class="result-name">{app.name}</span>
             <span class="result-desc">{app.description}</span>
