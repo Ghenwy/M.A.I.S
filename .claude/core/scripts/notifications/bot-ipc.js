@@ -75,6 +75,7 @@ function readState() {
  */
 function writeState(state) {
   const file = getStateFile();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + '.tmp';
   const data = Object.assign({}, state, { last_update: new Date().toISOString() });
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
@@ -87,8 +88,10 @@ function writeState(state) {
  * @param {Object} cmd - Command object { action, token?, userId?, ts? }
  */
 function appendBotCommand(cmd) {
+  const file = getCommandsFile();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const entry = Object.assign({}, cmd, { ts: cmd.ts || new Date().toISOString() });
-  fs.appendFileSync(getCommandsFile(), JSON.stringify(entry) + '\n', 'utf8');
+  fs.appendFileSync(file, JSON.stringify(entry) + '\n', 'utf8');
 }
 
 /**
