@@ -1,7 +1,7 @@
 import { Z_LAYERS } from '../wm/types';
 
 /** Default MAIS branded wallpaper — served from public/wallpapers/ */
-const DEFAULT_WALLPAPER = '/wallpapers/maiswp.jpeg';
+const DEFAULT_WALLPAPER = '/wallpapers/maiswp-hd.jpg';
 
 export class Wallpaper {
   private el: HTMLElement;
@@ -11,11 +11,17 @@ export class Wallpaper {
     this.el.id = 'os-wallpaper';
     this.el.style.cssText = [
       'position: fixed',
-      'inset: 0',
+      'top: 0',
+      'left: 0',
+      'right: 0',
+      'bottom: 0',
       'width: 100vw',
       'height: 100vh',
       `z-index: ${Z_LAYERS.BASE}`,
-      `background: url(${DEFAULT_WALLPAPER}) center / cover no-repeat`,
+      'background-repeat: no-repeat',
+      'background-position: center center',
+      'background-size: cover',
+      `background-image: url(${DEFAULT_WALLPAPER})`,
       'pointer-events: none',
     ].join(';');
     parent.appendChild(this.el);
@@ -26,7 +32,10 @@ export class Wallpaper {
   }
 
   setImage(url: string): void {
-    this.el.style.background = `url(${url}) center / cover no-repeat`;
+    this.el.style.backgroundImage = `url(${url})`;
+    this.el.style.backgroundSize = 'cover';
+    this.el.style.backgroundPosition = 'center center';
+    this.el.style.backgroundRepeat = 'no-repeat';
   }
 
   destroy(): void {

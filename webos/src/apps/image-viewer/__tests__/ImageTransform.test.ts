@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ImageTransform } from '../ImageTransform';
 
-const EPSILON = 1e-9;
 
 describe('ImageTransform', () => {
   let t: ImageTransform;

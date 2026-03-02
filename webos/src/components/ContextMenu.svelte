@@ -21,7 +21,8 @@
 
   let menuEl = $state<HTMLElement | null>(null);
   let activeIndex = $state(-1);
-  let adjustedPos = $state({ x: position.x, y: position.y });
+  let adjustedPos = $state({ x: 0, y: 0 });
+  $effect(() => { adjustedPos = { x: position.x, y: position.y }; });
 
   const selectableItems = $derived(items.filter((item) => !item.divider && !item.disabled));
 
