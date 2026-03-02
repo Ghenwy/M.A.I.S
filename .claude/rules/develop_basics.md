@@ -1,0 +1,37 @@
+# Develop Basics Rules -- MAIS+ v10.2.2
+
+## CleanCode Gates (source: general.yaml)
+- CCN per function: <= 15 (cyclomatic complexity).
+- Function size: <= 125 LOC (non-blank lines).
+- Module size: <= 650 LOC (non-blank lines).
+- Nesting depth: <= 5 levels.
+- FAIL if any gate breached. Reference: .claude/core/cleanCode/general.yaml
+
+## Code Principles
+- Pure functions where possible: same input -> same output, no hidden side effects.
+- Composition over inheritance. Interfaces small. Delegation explicit.
+- Immutability by default: new instances, readonly/final, no shared mutable state.
+- Single responsibility: 1 function = 1 responsibility.
+
+## Architecture
+- Ports and adapters: domain logic isolated from infrastructure.
+- Dependency injection via function params or constructors. No singleton abuse.
+- Fail fast: validate config at startup; raise clear errors early (GEN-CONFIG-001).
+
+## Error Handling
+- Use typed/custom error classes per domain.
+- No silent catch: catch(e){} or except: pass are FORBIDDEN (GEN-ERRORS-001).
+- Log structured (correlation-id + cause) before re-raise or mapping.
+
+## File and Path Rules
+- Search before create: verify no existing file satisfies the need.
+- Single evolution line: no *-original, *-fixed, *-refactored duplicates.
+- Portable paths: no .. traversal. Use relative paths from project_root.
+- Temp files: .claude/Framework/temp/ only. Never in project root.
+
+## Encoding
+- Source files: UTF-8. Operational output and rules: ASCII 7-bit.
+- No BOM, no smart quotes, no invisible characters in frontmatter or metadata.
+
+---
+*MAIS+ Framework v10.2.2 | Develop Basics Rules*

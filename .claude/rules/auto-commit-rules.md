@@ -17,19 +17,10 @@ A commit MUST be created when ANY of the following occur:
 
 ## Pre-Commit Gate (MANDATORY)
 
-```
-BEFORE every commit:
-  1. VERIFY: changes are valid (no syntax errors, no broken paths)
-  2. EVIDENCE: run relevant validation (tests, linters, validators)
-  3. CONFIRM: all modified files are functional and quality-checked
-  4. ONLY THEN: create commit
-
-IF verification FAILS:
-  - DO NOT commit
-  - Fix issues first
-  - Re-verify
-  - Then commit
-```
+- **VERIFY**: changes are valid (no syntax errors, no broken paths).
+- **EVIDENCE**: run relevant validation (tests, linters, validators).
+- **CONFIRM**: all modified files functional and quality-checked.
+- **IF FAILS**: fix first, re-verify, then commit. Do NOT commit broken state.
 
 ## Commit Behavior
 

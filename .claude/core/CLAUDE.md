@@ -4,22 +4,6 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ---
 
-## Claude Cascade
-
-| Component | Path |
-|-----------|------|
-| **SOT** | `.claude/CLAUDE.md` |
-| Agents | `.claude/agents/CLAUDE.md` |
-| Commands | `.claude/commands/CLAUDE.md` |
-| Core | THIS FILE |
-| Framework | `.claude/Framework/CLAUDE.md` |
-| Memory | `.claude/Memory/CLAUDE.md` |
-| Skills | `.claude/skills/CLAUDE.md` |
-| Templates | `.claude/templates/CLAUDE.md` |
-| Rules | `.claude/rules/rules.md` |
-
----
-
 ## Directory Structure
 
 ```
@@ -32,17 +16,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
-|   |-- shared/          # SHARED UTILITIES (v10.2.2+) ⭐
-|   |   |-- file-utils.js           # JSON I/O operations
-|   |   |-- sequence-manager.js     # ID generation
-|   |   |-- resolver-base.js        # File resolution
-|   |   |-- preflight-protocol.js   # Standardized F0
-|   |   |-- spec-validator.js       # PRD/Plan validation
-|   |   |-- compatibility-bridge.js # Pipeline compatibility
-|   |   |-- toon-helper.js          # TOON compression
-|   |   |-- state-sync.js           # Cross-command state
-|   |   |-- batch-runner.js         # Parallel execution
-|   |   `-- progress-indicator.js   # Visual feedback
+|   |-- shared/          # SHARED UTILITIES (v10.2.2+) - 10 utils, see SOT
 |   |-- a11y/            # a11y-quick-checks.js
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
@@ -76,28 +50,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ## CleanCode Rules
 
-**Location**: `.claude/core/cleanCode/`
+**Location**: `.claude/core/cleanCode/` | **Enforcement gates (CCN/LOC/module/nesting)**: `develop_basics.md`
 
-| Metric | Limit |
-|--------|-------|
-| Complexity | 15 CCN/function |
-| Function | 125 LOC max |
-| Module | 650 LOC max |
-| Nesting | 5 levels max |
-
-**Profiles**: angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, typescript, vue (26 total)
-
----
-
-## Scope Matrix
-
-| Scope | Time (IA) | QA |
-|-------|-----------|-----|
-| PoC | <2.5h | LINT+BUILD+SMOKE |
-| MVP | <5h | +UNIT |
-| MVP+ | <8.3h | +E2E |
-| Production | <20h | +MANUAL+LOG+A11Y |
-| Enterprise | <50h | Same |
+**Profiles** (26): angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, typescript, vue
 
 ---
 
