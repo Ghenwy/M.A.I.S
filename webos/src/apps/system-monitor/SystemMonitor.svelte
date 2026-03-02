@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import type { WMState, WindowRecord } from '../../wm/types';
+  import type { WMState } from '../../wm/types';
   import type { EventBus } from '../../ipc/types';
   import CpuRing from './CpuRing.svelte';
   import MemoryBars from './MemoryBars.svelte';
@@ -12,7 +12,7 @@
     bus?: EventBus;
   }
 
-  let { wmState, bus }: Props = $props();
+  const { wmState, bus }: Props = $props();
 
   let cpuMetric = $state(45);
   let memoryMetrics = $state({
@@ -80,7 +80,7 @@
 <div class="system-monitor" class:mini-mode={isMiniMode}>
   <div class="monitor-header">
     <h2>System Monitor</h2>
-    <button class="mini-toggle" on:click={toggleMiniMode} title={isMiniMode ? 'Expand' : 'Collapse'}>
+    <button class="mini-toggle" onclick={toggleMiniMode} title={isMiniMode ? 'Expand' : 'Collapse'}>
       {isMiniMode ? '□' : '◊'}
     </button>
   </div>
@@ -103,7 +103,7 @@
 
     {#if !isMiniMode}
       <div class="processes-section">
-        <ProcessList {processes} {handleKillProcess} />
+        <ProcessList {processes} onKillProcess={handleKillProcess} />
       </div>
     {/if}
   </div>

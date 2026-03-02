@@ -3,20 +3,20 @@
     cpu: number;
   }
 
-  let { cpu }: Props = $props();
+  const { cpu }: Props = $props();
 
   const size = 140;
   const strokeWidth = 8;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
-  $derived offset = circumference - (cpu / 100) * circumference;
+  const offset = $derived(circumference - (cpu / 100) * circumference);
 
-  $derived ringColor = cpu < 30 ? 'var(--os-info)' : cpu < 70 ? 'var(--os-warning)' : 'var(--os-error)';
+  const ringColor = $derived(cpu < 30 ? 'var(--os-info)' : cpu < 70 ? 'var(--os-warning)' : 'var(--os-error)');
 </script>
 
 <div class="cpu-ring-container">
-  <svg {size} viewBox={`0 0 ${size} ${size}`} class="cpu-ring-svg">
+  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} class="cpu-ring-svg">
     <!-- Background ring -->
     <circle
       cx={size / 2}

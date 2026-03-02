@@ -6,11 +6,11 @@
     total: number;
   }
 
-  let { used, cache, free, total }: Props = $props();
+  const { used, cache, free, total }: Props = $props();
 
-  $derived usedPercent = (used / total) * 100;
-  $derived cachePercent = (cache / total) * 100;
-  $derived freePercent = (free / total) * 100;
+  const usedPercent = $derived((used / total) * 100);
+  const cachePercent = $derived((cache / total) * 100);
+  const freePercent = $derived((free / total) * 100);
 
   function formatMemory(mb: number): string {
     if (mb >= 1024) {
