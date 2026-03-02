@@ -11,7 +11,7 @@
     bus: EventBus;
   }
 
-  let { vfs, bus }: Props = $props();
+  let { vfs, bus: _bus }: Props = $props();
 
   let currentPath: string = $state('/home');
   let entries: FSEntry[] = $state([]);
@@ -128,7 +128,7 @@
         type="text"
         class="address-bar"
         value={currentPath}
-        on:keydown={(e) => {
+        onkeydown={(e) => {
           if (e.key === 'Enter') {
             loadDirectory(e.currentTarget.value);
           }
@@ -139,14 +139,14 @@
         <button
           class="toolbar-btn"
           title="New Folder"
-          on:click={handleNewFolder}
+          onclick={handleNewFolder}
         >
           + Folder
         </button>
         <button
           class="toolbar-btn"
           title="New File"
-          on:click={handleNewFile}
+          onclick={handleNewFile}
         >
           + File
         </button>
@@ -154,14 +154,14 @@
           class="toolbar-btn"
           title="Delete"
           disabled={selectedEntries.size === 0}
-          on:click={handleDelete}
+          onclick={handleDelete}
         >
           Delete
         </button>
         <button
           class="toolbar-btn"
           title="Toggle View"
-          on:click={toggleViewMode}
+          onclick={toggleViewMode}
         >
           {viewMode === 'list' ? 'Grid' : 'List'}
         </button>

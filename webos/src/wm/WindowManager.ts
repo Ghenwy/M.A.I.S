@@ -284,6 +284,18 @@ class WindowManagerImpl implements WindowManagerInterface {
     this.bus?.emit('window:restore', { windowId: id });
   }
 
+  unfocusAll(): void {
+    const state = StateStore.getState();
+    if (state.focusedWindowId) {
+      const record = StateStore.getWindow(state.focusedWindowId);
+      if (record) {
+        record.element.classList.remove('is-focused');
+        record.element.setAttribute('aria-hidden', 'true');
+      }
+      StateStore.setFocused(null);
+    }
+  }
+
   getWindows(): WindowRecord[] {
     return Array.from(StateStore.getState().windows.values());
   }

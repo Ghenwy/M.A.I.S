@@ -143,12 +143,14 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="image-viewer"
   bind:this={containerElement}
   onkeydown={handleKeydown}
   role="application"
   aria-label="Image viewer"
+  tabindex="-1"
 >
   <div class="toolbar">
     <button

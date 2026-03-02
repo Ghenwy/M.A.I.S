@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { createEventDispatcher } from 'svelte';
   import type { WindowBounds, WindowState } from '../wm/types';
   import TitleBar from './TitleBar.svelte';
@@ -11,6 +12,7 @@
     isResizable?: boolean;
     isDraggable?: boolean;
     zIndex?: number;
+    children?: Snippet;
   }
 
   let {
@@ -21,6 +23,7 @@
     isResizable = true,
     isDraggable = true,
     zIndex = 1000,
+    children,
   }: Props = $props();
 
   const dispatch = createEventDispatcher<{
@@ -53,7 +56,7 @@
     `display: ${isVisible ? 'flex' : 'none'}`,
   ].join(';'));
 
-  function onWindowMouseDown(e: MouseEvent) {
+  function onWindowMouseDown(_e: MouseEvent) {
     dispatch('focus', { windowId });
   }
 
@@ -68,7 +71,7 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   id="window-{windowId}"
   class="os-window os-glass-shadow-window"
@@ -77,6 +80,7 @@
   onmousedown={onWindowMouseDown}
   role="dialog"
   aria-label={title}
+  tabindex="-1"
 >
   <TitleBar
     {title}
@@ -88,12 +92,12 @@
   />
 
   <div class="window-content">
-    <slot />
+    {#if children}{@render children()}{/if}
   </div>
 
   {#if isResizable && !isMaximized}
     {#each RESIZE_HANDLES as handle}
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="resize-handle resize-{handle}"
         style="cursor: {HANDLE_CURSOR[handle]}"

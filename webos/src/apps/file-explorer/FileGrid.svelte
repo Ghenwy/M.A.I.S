@@ -49,10 +49,14 @@
 
 <div class="file-grid">
   {#each entries as entry (entry.path)}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="grid-item {selectedEntries.has(entry.path) ? 'selected' : ''}"
-      on:click={() => handleClick(entry)}
-      on:dblclick={() => handleDoubleClick(entry)}
+      onclick={() => handleClick(entry)}
+      ondblclick={() => handleDoubleClick(entry)}
+      onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
+      role="gridcell"
+      tabindex="0"
     >
       <div class="item-icon">{getFileIcon(entry)}</div>
       <div class="item-name">{entry.name}</div>
@@ -112,6 +116,7 @@
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
   }
 

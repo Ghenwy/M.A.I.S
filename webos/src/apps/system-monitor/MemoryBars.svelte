@@ -29,13 +29,13 @@
   <div class="memory-bar-container">
     <div class="memory-bar">
       {#if usedPercent > 0}
-        <div class="segment segment-used" style:width={`${usedPercent}%`} title="Used: {formatMemory(used)}" />
+        <div class="segment segment-used" style:width={`${usedPercent}%`} title="Used: {formatMemory(used)}"></div>
       {/if}
       {#if cachePercent > 0}
-        <div class="segment segment-cache" style:width={`${cachePercent}%`} title="Cache: {formatMemory(cache)}" />
+        <div class="segment segment-cache" style:width={`${cachePercent}%`} title="Cache: {formatMemory(cache)}"></div>
       {/if}
       {#if freePercent > 0}
-        <div class="segment segment-free" style:width={`${freePercent}%`} title="Free: {formatMemory(free)}" />
+        <div class="segment segment-free" style:width={`${freePercent}%`} title="Free: {formatMemory(free)}"></div>
       {/if}
     </div>
   </div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import type { AppManifest } from '../apps/types';
 
   interface Props {
@@ -82,12 +82,13 @@
         aria-label="Search apps"
         aria-autocomplete="list"
         role="combobox"
+        aria-controls="search-results-list"
         aria-expanded="true"
         aria-activedescendant={filtered()[selectedIndex] ? `result-${filtered()[selectedIndex].id}` : undefined}
       />
     </div>
 
-    <div class="search-results" role="listbox" aria-label="Results">
+    <div class="search-results" id="search-results-list" role="listbox" aria-label="Results">
       {#each filtered() as app, i (app.id)}
         <button
           id="result-{app.id}"

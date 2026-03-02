@@ -37,7 +37,7 @@
     <button
       class="nav-btn"
       title="Up one level"
-      on:click={handleGoUp}
+      onclick={handleGoUp}
     >
       ⬆️
     </button>
@@ -49,7 +49,7 @@
       {#each favorites as fav (fav.path)}
         <button
           class="favorite-item {currentPath === fav.path ? 'active' : ''}"
-          on:click={() => handleNavigate(fav.path)}
+          onclick={() => handleNavigate(fav.path)}
           title={fav.path}
         >
           <span class="favorite-icon">{fav.icon}</span>
@@ -64,7 +64,7 @@
     <nav class="quick-access">
       <button
         class="quick-access-item"
-        on:click={() => handleNavigate('/')}
+        onclick={() => handleNavigate('/')}
       >
         Root (/)
       </button>

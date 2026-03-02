@@ -12,7 +12,7 @@ class ZIndexManagerImpl {
     return Z_LAYERS[layer];
   }
 
-  raise(windowId: string, element: HTMLElement): number {
+  raise(_windowId: string, element: HTMLElement): number {
     const next = this.getNextZIndex();
     element.style.zIndex = String(next);
     return next;

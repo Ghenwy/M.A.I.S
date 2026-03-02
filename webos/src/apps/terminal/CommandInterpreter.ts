@@ -118,7 +118,7 @@ export default class CommandInterpreter {
     }
   }
 
-  private async handleCd(path: string, currentPath: string): Promise<CommandResult> {
+  private async handleCd(path: string, _currentPath: string): Promise<CommandResult> {
     if (!path) {
       return { output: '', newPath: '/home' };
     }
