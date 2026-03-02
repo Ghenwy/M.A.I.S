@@ -234,11 +234,12 @@ export function viteFilesystemPlugin(): Plugin {
               const { execFile } = await import('node:child_process');
               const result = await new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
                 const args = (body.args || '').split('\x00').filter(Boolean);
+                const { CLAUDECODE, ...cleanEnv } = process.env;
                 execFile(cmd, args, {
                   cwd,
                   timeout: 10_000,
                   maxBuffer: 512 * 1024,
-                  env: { ...process.env, TERM: 'dumb' },
+                  env: { ...cleanEnv, TERM: 'dumb' },
                 }, (err, stdout, stderr) => {
                   if (err && !stdout && !stderr) {
                     reject(err);
