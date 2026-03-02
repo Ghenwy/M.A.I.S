@@ -27,11 +27,9 @@
     'env', 'export', 'grep', 'wc', 'ps', 'exit',
   ];
 
-  const interpreter = new CommandInterpreter(vfs);
+  let interpreter: CommandInterpreter;
   const historyObj = new TerminalHistory();
   let historyArray: string[] = [];
-
-  interpreter.setHistory(historyArray);
 
   let scrollContainer: HTMLDivElement;
 
@@ -157,6 +155,8 @@
   }
 
   onMount(() => {
+    interpreter = new CommandInterpreter(vfs);
+    interpreter.setHistory(historyArray);
     outputLines.push('MAIS WebOS Terminal');
     outputLines.push('Type "help" for available commands');
     scrollToBottom();
