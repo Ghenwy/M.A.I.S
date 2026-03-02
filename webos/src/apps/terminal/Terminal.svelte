@@ -17,8 +17,21 @@
   let currentPath: string = $state('/home');
   let isProcessing: boolean = $state(false);
 
+  // Ctrl+R reverse search state
+  let isReverseSearch: boolean = $state(false);
+  let reverseQuery: string = $state('');
+
+  const ALL_COMMANDS = [
+    'help', 'pwd', 'ls', 'dir', 'cat', 'echo', 'mkdir', 'cd', 'rm', 'clear',
+    'stat', 'touch', 'tree', 'rmdir', 'cp', 'mv', 'head', 'tail', 'history',
+    'env', 'export', 'grep', 'wc', 'ps', 'exit',
+  ];
+
   const interpreter = new CommandInterpreter(vfs);
-  const history = new TerminalHistory();
+  const historyObj = new TerminalHistory();
+  let historyArray: string[] = [];
+
+  interpreter.setHistory(historyArray);
 
   let scrollContainer: HTMLDivElement;
 
@@ -49,23 +62,96 @@
       outputLines.push(`error: ${error instanceof Error ? error.message : String(error)}`);
     }
 
-    history.add(command);
+    historyObj.add(command);
+    historyArray.push(command);
     inputValue = '';
     isProcessing = false;
+    isReverseSearch = false;
+    reverseQuery = '';
     scrollToBottom();
   }
 
+  function handleTabCompletion() {
+    const partial = inputValue;
+    if (!partial) return;
+
+    const matches = ALL_COMMANDS.filter(c => c.startsWith(partial));
+
+    if (matches.length === 1) {
+      inputValue = matches[0] + ' ';
+    } else if (matches.length > 1) {
+      outputLines.push(`${currentPath}$ ${partial}`);
+      outputLines.push(matches.join('  '));
+      scrollToBottom();
+    }
+  }
+
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter') {
+    // Ctrl+R reverse search toggle
+    if (e.ctrlKey && e.key === 'r') {
+      e.preventDefault();
+      isReverseSearch = true;
+      reverseQuery = '';
+      outputLines.push('(reverse-i-search): ');
+      scrollToBottom();
+      return;
+    }
+
+    if (isReverseSearch) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        // Execute matched command if any
+        const match = historyArray.slice().reverse().find(h => h.includes(reverseQuery));
+        if (match) {
+          inputValue = match;
+        }
+        isReverseSearch = false;
+        reverseQuery = '';
+        if (inputValue) {
+          handleCommand();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        isReverseSearch = false;
+        reverseQuery = '';
+        return;
+      }
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        reverseQuery = reverseQuery.slice(0, -1);
+        const match = historyArray.slice().reverse().find(h => h.includes(reverseQuery));
+        inputValue = match || '';
+        return;
+      }
+
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        reverseQuery += e.key;
+        const match = historyArray.slice().reverse().find(h => h.includes(reverseQuery));
+        inputValue = match || '';
+        return;
+      }
+
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      handleTabCompletion();
+    } else if (e.key === 'Enter') {
       e.preventDefault();
       handleCommand();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      const prev = history.previous();
+      const prev = historyObj.previous();
       if (prev) inputValue = prev;
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      const next = history.next();
+      const next = historyObj.next();
       inputValue = next || '';
     }
   }
@@ -86,14 +172,20 @@
 
   <div class="terminal-input-area">
     <div class="terminal-prompt">
-      <span class="path">{currentPath}$</span>
+      <span class="path">
+        {#if isReverseSearch}
+          (reverse-i-search)`{reverseQuery}':
+        {:else}
+          {currentPath}$
+        {/if}
+      </span>
       <input
         type="text"
         class="terminal-input"
         bind:value={inputValue}
         onkeydown={handleKeydown}
         disabled={isProcessing}
-        placeholder="Enter command..."
+        placeholder={isReverseSearch ? '' : 'Enter command...'}
         autocomplete="off"
       />
     </div>

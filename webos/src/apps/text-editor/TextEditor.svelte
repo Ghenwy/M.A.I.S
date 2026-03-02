@@ -27,6 +27,12 @@
   let highlighter = new SyntaxHighlighter();
   let undoManager = new UndoManager();
   let editorElement: HTMLTextAreaElement | null = $state(null);
+  let lineNumbersElement: HTMLDivElement | null = $state(null);
+  let syntaxOverlayElement: HTMLPreElement | null = $state(null);
+
+  // Status bar state
+  let cursorLine: number = $state(1);
+  let cursorCol: number = $state(1);
 
   onMount(() => {
     if (filePath && vfs) {
@@ -84,6 +90,7 @@
     if (activeTab) {
       activeTab.content = target.value;
       activeTab.isDirty = true;
+      syncScroll();
 
       if (undoDebounceTimer) clearTimeout(undoDebounceTimer);
       undoDebounceTimer = setTimeout(() => {
@@ -100,6 +107,7 @@
         activeTab.content = entry.text;
         editorElement.value = entry.text;
         editorElement.setSelectionRange(entry.cursorPos, entry.cursorPos);
+        syncScroll();
       }
     }
   }
@@ -112,6 +120,7 @@
         activeTab.content = entry.text;
         editorElement.value = entry.text;
         editorElement.setSelectionRange(entry.cursorPos, entry.cursorPos);
+        syncScroll();
       }
     }
   }
@@ -146,6 +155,8 @@
         editorElement.value = newContent;
         setTimeout(() => {
           editorElement?.setSelectionRange(pos + 1 + indent.length, pos + 1 + indent.length);
+          syncScroll();
+          updateCursorPosition();
         }, 0);
       }
     }
@@ -218,6 +229,67 @@
   function handleCloseFindReplace(): void {
     showFindReplace = false;
   }
+
+  // Sync line numbers and syntax overlay scroll with textarea
+  function syncScroll(): void {
+    if (!editorElement) return;
+    if (lineNumbersElement) {
+      lineNumbersElement.scrollTop = editorElement.scrollTop;
+    }
+    if (syntaxOverlayElement) {
+      syntaxOverlayElement.scrollTop = editorElement.scrollTop;
+      syntaxOverlayElement.scrollLeft = editorElement.scrollLeft;
+    }
+  }
+
+  // Track cursor position for status bar
+  function updateCursorPosition(): void {
+    if (!editorElement) return;
+    const pos = editorElement.selectionStart;
+    const textBefore = editorElement.value.slice(0, pos);
+    const lines = textBefore.split('\n');
+    cursorLine = lines.length;
+    cursorCol = lines[lines.length - 1].length + 1;
+  }
+
+  // Compute line numbers array from content
+  function getLineNumbers(content: string): number[] {
+    const count = (content || '').split('\n').length;
+    return Array.from({ length: count }, (_, i) => i + 1);
+  }
+
+  // Build syntax-highlighted HTML for the overlay
+  function getHighlightedHtml(content: string): string {
+    if (!content) return '';
+    try {
+      const activeTab = tabs.find((t) => t.id === activeTabId);
+      if (!activeTab) return escapeHtml(content);
+      // Tokenize line by line
+      const lines = content.split('\n');
+      const highlightedLines = lines.map(line => {
+        const tokens = highlighter.tokenize(line);
+        if (!tokens || tokens.length === 0) return escapeHtml(line);
+        return tokens.map((token: { type: string; value: string }) => {
+          const color = highlighter.getTokenColor(token.type);
+          const escaped = escapeHtml(token.value);
+          if (color) {
+            return `<span style="color:${color}">${escaped}</span>`;
+          }
+          return escaped;
+        }).join('');
+      });
+      return highlightedLines.join('\n');
+    } catch {
+      return escapeHtml(content);
+    }
+  }
+
+  function escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
 </script>
 
 <div class="text-editor">
@@ -235,7 +307,7 @@
       title="Undo (Ctrl+Z)"
       class="toolbar-btn"
     >
-      ↶ Undo
+      Undo
     </button>
     <button
       onclick={handleRedo}
@@ -243,21 +315,21 @@
       title="Redo (Ctrl+Y)"
       class="toolbar-btn"
     >
-      ↷ Redo
+      Redo
     </button>
     <button
       onclick={() => (showFindReplace = !showFindReplace)}
       title="Find/Replace (Ctrl+F)"
       class="toolbar-btn"
     >
-      🔍 Find
+      Find
     </button>
     <button
       onclick={handleSave}
       title="Save file"
       class="toolbar-btn"
     >
-      💾 Save
+      Save
     </button>
   </div>
 
@@ -274,7 +346,7 @@
       >
         <span class="tab-name">
           {tab.name}
-          {#if tab.isDirty}<span class="dirty">●</span>{/if}
+          {#if tab.isDirty}<span class="dirty">*</span>{/if}
         </span>
         <button
           class="tab-close"
@@ -284,7 +356,7 @@
           }}
           title="Close tab"
         >
-          ✕
+          x
         </button>
       </div>
     {/each}
@@ -302,17 +374,59 @@
     {#if activeTabId}
       {@const activeTab = tabs.find((t) => t.id === activeTabId)}
       {#if activeTab}
-        <textarea
-          bind:this={editorElement}
-          value={activeTab.content}
-          oninput={handleInput}
-          onkeydown={handleKeydown}
-          spellcheck="false"
-          class="editor-textarea"
-          aria-label="Text editor content"
-        ></textarea>
+        <div class="editor-inner">
+          <!-- Line numbers column -->
+          <div
+            class="line-numbers"
+            bind:this={lineNumbersElement}
+            aria-hidden="true"
+          >
+            {#each getLineNumbers(activeTab.content) as num}
+              <div class="line-number">{num}</div>
+            {/each}
+          </div>
+
+          <!-- Code area: overlay + textarea stacked -->
+          <div class="code-area">
+            <!-- Syntax highlight overlay (pointer-events: none, sits on top) -->
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+            <pre
+              class="syntax-overlay"
+              bind:this={syntaxOverlayElement}
+              aria-hidden="true"
+            >{@html getHighlightedHtml(activeTab.content)}</pre>
+
+            <!-- Transparent textarea for input -->
+            <textarea
+              bind:this={editorElement}
+              value={activeTab.content}
+              oninput={handleInput}
+              onkeydown={handleKeydown}
+              onscroll={syncScroll}
+              onclick={updateCursorPosition}
+              onkeyup={updateCursorPosition}
+              spellcheck="false"
+              class="editor-textarea"
+              aria-label="Text editor content"
+            ></textarea>
+          </div>
+        </div>
       {/if}
     {/if}
+  </div>
+
+  <!-- Status bar -->
+  <div class="editor-status-bar">
+    <span class="status-cursor">Ln {cursorLine}, Col {cursorCol}</span>
+    <span class="status-sep">|</span>
+    {#if activeTabId}
+      {@const activeTab = tabs.find((t) => t.id === activeTabId)}
+      {#if activeTab}
+        <span class="status-lang">{activeTab.language}</span>
+        <span class="status-sep">|</span>
+      {/if}
+    {/if}
+    <span class="status-encoding">UTF-8</span>
   </div>
 </div>
 
@@ -402,6 +516,7 @@
   .dirty {
     color: var(--os-warning);
     font-size: var(--os-text-xs);
+    margin-left: 2px;
   }
 
   .tab-close {
@@ -425,12 +540,90 @@
     overflow: hidden;
   }
 
+  .editor-inner {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Line numbers column */
+  .line-numbers {
+    width: 48px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--os-surface-soft);
+    border-right: 1px solid var(--os-border-subtle);
+    padding: var(--os-space-4) var(--os-space-2);
+    box-sizing: border-box;
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-md);
+    line-height: var(--os-leading-mono);
+    color: var(--os-text-secondary);
+    text-align: right;
+    user-select: none;
+    /* Hide scrollbar but still scrollable via JS */
+    scrollbar-width: none;
+  }
+
+  .line-numbers::-webkit-scrollbar {
+    display: none;
+  }
+
+  .line-number {
+    display: block;
+    white-space: pre;
+  }
+
+  /* Code area: relative container for overlay + textarea */
+  .code-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Syntax highlight overlay */
+  .syntax-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: var(--os-space-4);
+    box-sizing: border-box;
+    background: transparent;
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-md);
+    line-height: var(--os-leading-mono);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow: auto;
+    pointer-events: none;
+    color: var(--os-text-primary);
+    /* Hide scrollbar on overlay */
+    scrollbar-width: none;
+    border: none;
+    border-radius: 0;
+    tab-size: 2;
+  }
+
+  .syntax-overlay::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Transparent textarea on top */
   .editor-textarea {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     padding: var(--os-space-4);
-    background: var(--os-surface-base);
-    color: var(--os-text-primary);
+    box-sizing: border-box;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--os-text-primary);
     border: none;
     border-radius: 0;
     font-family: var(--os-font-mono);
@@ -438,9 +631,38 @@
     line-height: var(--os-leading-mono);
     resize: none;
     outline: none;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    tab-size: 2;
+    z-index: 1;
   }
 
   .editor-textarea:focus {
     box-shadow: inset 0 0 0 2px var(--os-border-focus);
+  }
+
+  /* Status bar */
+  .editor-status-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+    padding: 2px var(--os-space-3);
+    background: var(--os-surface-soft);
+    border-top: 1px solid var(--os-border-default);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-xs);
+    color: var(--os-text-secondary);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .status-sep {
+    opacity: 0.4;
+  }
+
+  .status-lang {
+    font-weight: var(--os-weight-medium);
+    color: var(--os-accent);
   }
 </style>

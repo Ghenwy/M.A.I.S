@@ -1,6 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { ImageTransform } from './ImageTransform';
+
+  interface Props {
+    imageList?: string[];
+  }
+
+  let { imageList = [] }: Props = $props();
 
   let imagePath = $state('');
   let imageUrl = $state('');
@@ -8,6 +14,20 @@
   let containerElement: HTMLDivElement | null = $state(null);
   let isLoading = $state(false);
   let loadError = $state('');
+  let currentIndex = $state(0);
+
+  // Info panel state
+  let showInfo = $state(false);
+  let imageNaturalWidth = $state(0);
+  let imageNaturalHeight = $state(0);
+
+  // Slideshow state
+  let isSlideshow = $state(false);
+  let slideshowTimer: ReturnType<typeof setInterval> | null = null;
+  const SLIDESHOW_INTERVAL_MS = 3000;
+
+  // Fullscreen state
+  let isFullscreen = $state(false);
 
   const transform = new ImageTransform();
   let updateCounter = $state(0);
@@ -20,6 +40,9 @@
   let cssTransform = $derived(transform.getCSSTransform());
   let canZoomIn = $derived(transform.canZoomIn());
   let canZoomOut = $derived(transform.canZoomOut());
+  let hasPrev = $derived(imageList.length > 1 && currentIndex > 0);
+  let hasNext = $derived(imageList.length > 1 && currentIndex < imageList.length - 1);
+  let imageFormat = $derived(imagePath ? imagePath.split('.').pop()?.toUpperCase() || 'IMG' : '');
 
   onMount(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -28,11 +51,7 @@
         const delta = e.deltaY > 0 ? -1 : 1;
         const rect = containerElement?.getBoundingClientRect();
         if (rect) {
-          transform.zoom(
-            delta,
-            e.clientX - rect.left,
-            e.clientY - rect.top
-          );
+          transform.zoom(delta, e.clientX - rect.left, e.clientY - rect.top);
           updateCounter++;
         }
       }
@@ -62,18 +81,35 @@
       document.addEventListener('mouseup', handleDragEnd);
     };
 
+    const handleFullscreenChange = () => {
+      isFullscreen = !!document.fullscreenElement;
+    };
+
     containerElement?.addEventListener('wheel', handleWheel, { passive: false });
     containerElement?.addEventListener('mousedown', handleDragStart);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+    // Load first image if imageList is provided
+    if (imageList.length > 0) {
+      currentIndex = 0;
+      loadImage(imageList[0]);
+    }
 
     return () => {
       containerElement?.removeEventListener('wheel', handleWheel);
       containerElement?.removeEventListener('mousedown', handleDragStart);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      stopSlideshow();
     };
   });
 
   function handleImageLoad(): void {
     loadError = '';
     isLoading = false;
+    if (imageElement) {
+      imageNaturalWidth = imageElement.naturalWidth;
+      imageNaturalHeight = imageElement.naturalHeight;
+    }
     if (imageElement && containerElement) {
       const rect = containerElement.getBoundingClientRect();
       transform.fitToWindow(
@@ -98,6 +134,20 @@
     transform.reset();
     imageUrl = path;
     updateCounter++;
+  }
+
+  function loadByIndex(index: number): void {
+    if (index < 0 || index >= imageList.length) return;
+    currentIndex = index;
+    loadImage(imageList[index]);
+  }
+
+  function navigatePrev(): void {
+    if (hasPrev) loadByIndex(currentIndex - 1);
+  }
+
+  function navigateNext(): void {
+    if (hasNext) loadByIndex(currentIndex + 1);
   }
 
   function zoomIn(): void {
@@ -130,6 +180,49 @@
     updateCounter++;
   }
 
+  function actualSize(): void {
+    transform.reset();
+    updateCounter++;
+  }
+
+  // Slideshow controls
+  function startSlideshow(): void {
+    if (imageList.length < 2) return;
+    isSlideshow = true;
+    slideshowTimer = setInterval(() => {
+      if (currentIndex < imageList.length - 1) {
+        loadByIndex(currentIndex + 1);
+      } else {
+        loadByIndex(0);
+      }
+    }, SLIDESHOW_INTERVAL_MS);
+  }
+
+  function stopSlideshow(): void {
+    isSlideshow = false;
+    if (slideshowTimer !== null) {
+      clearInterval(slideshowTimer);
+      slideshowTimer = null;
+    }
+  }
+
+  function toggleSlideshow(): void {
+    if (isSlideshow) {
+      stopSlideshow();
+    } else {
+      startSlideshow();
+    }
+  }
+
+  // Fullscreen toggle
+  function toggleFullscreen(): void {
+    if (!document.fullscreenElement && containerElement) {
+      containerElement.requestFullscreen().catch(() => {});
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
   function handleKeydown(e: KeyboardEvent): void {
     if (e.key === '+' || e.key === '=') {
       zoomIn();
@@ -139,8 +232,26 @@
       resetZoom();
     } else if (e.key === 'r') {
       resetZoom();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      navigatePrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      navigateNext();
+    } else if (e.key === 'i' || e.key === 'I') {
+      showInfo = !showInfo;
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    } else if (e.key === 's' || e.key === 'S') {
+      toggleSlideshow();
+    } else if (e.key === '1') {
+      actualSize();
     }
   }
+
+  onDestroy(() => {
+    stopSlideshow();
+  });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -153,13 +264,37 @@
   tabindex="-1"
 >
   <div class="toolbar">
+    <!-- Prev/Next navigation -->
+    {#if imageList.length > 1}
+      <button
+        onclick={navigatePrev}
+        disabled={!hasPrev}
+        title="Previous image (ArrowLeft)"
+        class="toolbar-btn"
+        aria-label="Previous image"
+      >
+        &lt; Prev
+      </button>
+      <span class="nav-counter">{currentIndex + 1} / {imageList.length}</span>
+      <button
+        onclick={navigateNext}
+        disabled={!hasNext}
+        title="Next image (ArrowRight)"
+        class="toolbar-btn"
+        aria-label="Next image"
+      >
+        Next &gt;
+      </button>
+      <div class="toolbar-divider"></div>
+    {/if}
+
     <button
       onclick={zoomOut}
       disabled={!canZoomOut}
-      title="Zoom out (Ctrl+Scroll / - key)"
+      title="Zoom out (- key)"
       class="toolbar-btn"
     >
-      🔍− Zoom Out
+      - Zoom
     </button>
 
     <span class="zoom-percentage">{zoomPercentage}%</span>
@@ -167,10 +302,10 @@
     <button
       onclick={zoomIn}
       disabled={!canZoomIn}
-      title="Zoom in (Ctrl+Scroll / + key)"
+      title="Zoom in (+ key)"
       class="toolbar-btn"
     >
-      🔍+ Zoom In
+      + Zoom
     </button>
 
     <button
@@ -178,47 +313,109 @@
       title="Fit to window (R key)"
       class="toolbar-btn"
     >
-      ⟲ Fit
+      Fit
+    </button>
+
+    <button
+      onclick={actualSize}
+      title="Actual size 1:1 (1 key)"
+      class="toolbar-btn"
+    >
+      1:1
+    </button>
+
+    <div class="toolbar-divider"></div>
+
+    <button
+      onclick={() => (showInfo = !showInfo)}
+      title="Image info (I key)"
+      class="toolbar-btn"
+      class:active={showInfo}
+    >
+      Info
+    </button>
+
+    {#if imageList.length > 1}
+      <button
+        onclick={toggleSlideshow}
+        title="Slideshow (S key)"
+        class="toolbar-btn"
+        class:active={isSlideshow}
+      >
+        {isSlideshow ? 'Stop' : 'Slideshow'}
+      </button>
+    {/if}
+
+    <button
+      onclick={toggleFullscreen}
+      title="Fullscreen (F key)"
+      class="toolbar-btn"
+      class:active={isFullscreen}
+    >
+      {isFullscreen ? 'Exit FS' : 'Fullscreen'}
     </button>
 
     {#if imagePath}
-      <span class="image-info">
+      <span class="image-info-name">
         {imagePath.split('/').pop()}
       </span>
     {/if}
   </div>
 
-  <div class="viewer-container">
-    {#if isLoading}
-      <div class="loader">
-        <div class="spinner"></div>
-        <p>Loading image...</p>
-      </div>
-    {/if}
+  <div class="viewer-area">
+    <div class="viewer-container">
+      {#if isLoading}
+        <div class="loader">
+          <div class="spinner"></div>
+          <p>Loading image...</p>
+        </div>
+      {/if}
 
-    {#if loadError}
-      <div class="error-message">
-        <p>⚠️ {loadError}</p>
-        <p class="error-detail">Could not display image</p>
-      </div>
-    {/if}
+      {#if loadError}
+        <div class="error-message">
+          <p>Error: {loadError}</p>
+          <p class="error-detail">Could not display image</p>
+        </div>
+      {/if}
 
-    {#if imageUrl}
-      <div class="image-wrapper" style="transform: {cssTransform}">
-        <img
-          bind:this={imageElement}
-          src={imageUrl}
-          alt=""
-          onload={handleImageLoad}
-          onerror={handleImageError}
-          class="image"
-        />
-      </div>
-    {:else}
-      <div class="empty-state">
-        <p>📁 No image loaded</p>
-        <p>Drag and drop an image or use File Explorer to open one</p>
-      </div>
+      {#if imageUrl}
+        <div class="image-wrapper" style="transform: {cssTransform}">
+          <img
+            bind:this={imageElement}
+            src={imageUrl}
+            alt=""
+            onload={handleImageLoad}
+            onerror={handleImageError}
+            class="image"
+          />
+        </div>
+      {:else}
+        <div class="empty-state">
+          <p>No image loaded</p>
+          <p class="empty-hint">Use File Explorer to open an image</p>
+        </div>
+      {/if}
+    </div>
+
+    <!-- Info panel sidebar -->
+    {#if showInfo && imageUrl}
+      <aside class="info-panel" aria-label="Image information">
+        <h3>Image Info</h3>
+        <dl class="info-list">
+          <dt>File</dt>
+          <dd>{imagePath.split('/').pop() || '-'}</dd>
+          <dt>Dimensions</dt>
+          <dd>{imageNaturalWidth} x {imageNaturalHeight} px</dd>
+          <dt>Format</dt>
+          <dd>{imageFormat}</dd>
+          <dt>Zoom</dt>
+          <dd>{zoomPercentage}%</dd>
+          {#if imageList.length > 1}
+            <dt>Index</dt>
+            <dd>{currentIndex + 1} of {imageList.length}</dd>
+          {/if}
+        </dl>
+      </aside>
     {/if}
   </div>
 </div>
@@ -238,16 +435,17 @@
   .toolbar {
     display: flex;
     align-items: center;
-    gap: var(--os-space-3);
-    padding: var(--os-space-3);
-    background: rgba(0, 0, 0, 0.8);
+    gap: var(--os-space-2);
+    padding: var(--os-space-2) var(--os-space-3);
+    background: rgba(0, 0, 0, 0.85);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .toolbar-btn {
-    padding: var(--os-space-2) var(--os-space-3);
-    background: rgba(30, 144, 255, 0.2);
+    padding: var(--os-space-1) var(--os-space-3);
+    background: rgba(30, 144, 255, 0.18);
     color: var(--os-text-inverse);
     border: 1px solid rgba(30, 144, 255, 0.3);
     border-radius: var(--os-radius-sm);
@@ -269,26 +467,53 @@
   }
 
   .toolbar-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: not-allowed;
+  }
+
+  .toolbar-btn.active {
+    background: rgba(30, 144, 255, 0.5);
+    border-color: rgba(30, 144, 255, 0.8);
+  }
+
+  .toolbar-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
+  }
+
+  .nav-counter {
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-xs);
+    opacity: 0.7;
+    min-width: 40px;
+    text-align: center;
   }
 
   .zoom-percentage {
     font-family: var(--os-font-mono);
     font-weight: var(--os-weight-medium);
-    min-width: 50px;
+    min-width: 46px;
     text-align: center;
     font-size: var(--os-text-sm);
   }
 
-  .image-info {
+  .image-info-name {
     font-size: var(--os-text-sm);
-    opacity: 0.7;
+    opacity: 0.65;
     margin-left: auto;
-    max-width: 200px;
+    max-width: 180px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Viewer area: image container + optional info panel */
+  .viewer-area {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
   }
 
   .viewer-container {
@@ -322,23 +547,21 @@
   }
 
   .spinner {
-    width: 48px;
-    height: 48px;
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    width: 44px;
+    height: 44px;
+    border: 3px solid rgba(255, 255, 255, 0.15);
     border-top-color: rgba(30, 144, 255, 0.8);
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
 
   @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
   }
 
   .loader p {
     font-size: var(--os-text-sm);
-    opacity: 0.7;
+    opacity: 0.65;
   }
 
   .error-message {
@@ -346,7 +569,7 @@
     flex-direction: column;
     align-items: center;
     gap: var(--os-space-2);
-    color: rgba(230, 57, 70, 0.8);
+    color: rgba(230, 57, 70, 0.85);
   }
 
   .error-message p {
@@ -363,11 +586,59 @@
     flex-direction: column;
     align-items: center;
     gap: var(--os-space-2);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.45);
   }
 
   .empty-state p {
     margin: 0;
     font-size: var(--os-text-md);
+  }
+
+  .empty-hint {
+    font-size: var(--os-text-sm) !important;
+    opacity: 0.6;
+  }
+
+  /* Info panel */
+  .info-panel {
+    width: 200px;
+    flex-shrink: 0;
+    background: rgba(10, 10, 30, 0.92);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    padding: var(--os-space-4);
+    overflow-y: auto;
+  }
+
+  .info-panel h3 {
+    margin: 0 0 var(--os-space-3) 0;
+    font-size: var(--os-text-sm);
+    font-weight: var(--os-weight-semibold);
+    color: rgba(30, 144, 255, 0.9);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .info-list {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--os-space-1) var(--os-space-3);
+    font-size: var(--os-text-xs);
+  }
+
+  .info-list dt {
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: var(--os-weight-medium);
+    white-space: nowrap;
+  }
+
+  .info-list dd {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--os-font-mono);
   }
 </style>
