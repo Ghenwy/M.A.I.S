@@ -1,6 +1,6 @@
 import type { VirtualFileSystem } from '../vfs/types';
 
-const SETTINGS_PATH = '/system/settings.json';
+const SETTINGS_PATH = '/home/.mais-webos/settings.json';
 
 export type ThemeMode = 'light' | 'dark';
 export type DockPosition = 'bottom' | 'left' | 'right';
