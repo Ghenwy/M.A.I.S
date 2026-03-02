@@ -1,6 +1,7 @@
 import type { VirtualFileSystem } from '../vfs/types';
 
-const SETTINGS_PATH = '/home/.mais-webos/settings.json';
+const SETTINGS_RELATIVE = '.mais-webos/settings.json';
+const FALLBACK_SETTINGS_PATH = '/tmp/.mais-webos/settings.json';
 
 export type ThemeMode = 'light' | 'dark';
 export type DockPosition = 'bottom' | 'left' | 'right';
@@ -27,9 +28,11 @@ class SettingsServiceImpl {
   private vfs: VirtualFileSystem | null = null;
   private listeners: Set<SettingsListener> = new Set();
   private loaded = false;
+  private settingsPath = FALLBACK_SETTINGS_PATH;
 
   async init(vfs: VirtualFileSystem): Promise<void> {
     this.vfs = vfs;
+    this.settingsPath = await this.resolveSettingsPath();
     await this.load();
   }
 
@@ -63,12 +66,27 @@ class SettingsServiceImpl {
     return () => this.listeners.delete(listener);
   }
 
+  private async resolveSettingsPath(): Promise<string> {
+    try {
+      const res = await fetch('/api/system/info');
+      if (res.ok) {
+        const json = await res.json() as { ok: boolean; data?: { homeDir?: string } };
+        if (json.ok && json.data?.homeDir) {
+          return `${json.data.homeDir}/${SETTINGS_RELATIVE}`;
+        }
+      }
+    } catch {
+      // backend unavailable — use fallback
+    }
+    return FALLBACK_SETTINGS_PATH;
+  }
+
   private async load(): Promise<void> {
     if (!this.vfs) {
       this.loaded = true;
       return;
     }
-    const result = await this.vfs.readText(SETTINGS_PATH);
+    const result = await this.vfs.readText(this.settingsPath);
     if (result.ok && result.data) {
       try {
         const parsed = JSON.parse(result.data) as Partial<OSSettings>;
@@ -86,7 +104,7 @@ class SettingsServiceImpl {
   private async persist(): Promise<void> {
     if (!this.vfs) return;
     const json = JSON.stringify(this.settings, null, 2);
-    await this.vfs.write(SETTINGS_PATH, json);
+    await this.vfs.write(this.settingsPath, json);
   }
 
   private notify(): void {
