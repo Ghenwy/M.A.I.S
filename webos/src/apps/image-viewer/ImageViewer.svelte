@@ -10,6 +10,12 @@
   let loadError = $state('');
 
   const transform = new ImageTransform();
+  let updateCounter = $state(0);
+
+  $effect(() => {
+    updateCounter; // touch dependency
+  });
+
   let zoomPercentage = $derived(transform.getZoomPercentage());
   let cssTransform = $derived(transform.getCSSTransform());
   let canZoomIn = $derived(transform.canZoomIn());
@@ -27,6 +33,7 @@
             e.clientX - rect.left,
             e.clientY - rect.top
           );
+          updateCounter++;
         }
       }
     };
@@ -41,6 +48,7 @@
         const deltaX = moveEvent.clientX - startX;
         const deltaY = moveEvent.clientY - startY;
         transform.pan(deltaX, deltaY);
+        updateCounter++;
         startX = moveEvent.clientX;
         startY = moveEvent.clientY;
       };
@@ -74,6 +82,7 @@
         rect.width,
         rect.height
       );
+      updateCounter++;
     }
   }
 
@@ -82,18 +91,20 @@
     isLoading = false;
   }
 
-  function loadImage(path: string): void {
+  export function loadImage(path: string): void {
     imagePath = path;
     isLoading = true;
     loadError = '';
     transform.reset();
     imageUrl = path;
+    updateCounter++;
   }
 
   function zoomIn(): void {
     if (canZoomIn && containerElement) {
       const rect = containerElement.getBoundingClientRect();
       transform.zoom(1, rect.width / 2, rect.height / 2);
+      updateCounter++;
     }
   }
 
@@ -101,6 +112,7 @@
     if (canZoomOut && containerElement) {
       const rect = containerElement.getBoundingClientRect();
       transform.zoom(-1, rect.width / 2, rect.height / 2);
+      updateCounter++;
     }
   }
 
@@ -115,6 +127,7 @@
         rect.height
       );
     }
+    updateCounter++;
   }
 
   function handleKeydown(e: KeyboardEvent): void {
@@ -136,6 +149,7 @@
   onkeydown={handleKeydown}
   role="region"
   aria-label="Image viewer"
+  tabindex="0"
 >
   <div class="toolbar">
     <button
@@ -176,7 +190,7 @@
   <div class="viewer-container">
     {#if isLoading}
       <div class="loader">
-        <div class="spinner" />
+        <div class="spinner"></div>
         <p>Loading image...</p>
       </div>
     {/if}
@@ -193,7 +207,7 @@
         <img
           bind:this={imageElement}
           src={imageUrl}
-          alt="Displayed image"
+          alt=""
           onload={handleImageLoad}
           onerror={handleImageError}
           class="image"

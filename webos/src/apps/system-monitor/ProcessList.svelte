@@ -12,11 +12,11 @@
     onKillProcess?: (pid: string) => void;
   }
 
-  let { processes, onKillProcess }: Props = $props();
+  const { processes, onKillProcess }: Props = $props();
   let sortColumn: 'name' | 'cpu' | 'memory' = $state('cpu');
   let sortDescending: boolean = $state(true);
 
-  $derived sortedProcesses = [...processes].sort((a, b) => {
+  const sortedProcesses = $derived([...processes].sort((a, b) => {
     let aVal: string | number;
     let bVal: string | number;
 
@@ -40,7 +40,7 @@
     }
 
     return sortDescending ? (bVal as number) - (aVal as number) : (aVal as number) - (bVal as number);
-  });
+  }));
 
   function handleSort(column: 'name' | 'cpu' | 'memory') {
     if (sortColumn === column) {
@@ -68,13 +68,13 @@
       <thead>
         <tr>
           <th class="col-pid">PID</th>
-          <th class="col-name" on:click={() => handleSort('name')} role="button" tabindex="0">
+          <th class="col-name" onclick={() => handleSort('name')} role="button" tabindex="0">
             Name{getSortIndicator('name')}
           </th>
-          <th class="col-cpu" on:click={() => handleSort('cpu')} role="button" tabindex="0">
+          <th class="col-cpu" onclick={() => handleSort('cpu')} role="button" tabindex="0">
             CPU%{getSortIndicator('cpu')}
           </th>
-          <th class="col-mem" on:click={() => handleSort('memory')} role="button" tabindex="0">
+          <th class="col-mem" onclick={() => handleSort('memory')} role="button" tabindex="0">
             Memory{getSortIndicator('memory')}
           </th>
           <th class="col-status">Status</th>
@@ -93,7 +93,7 @@
             </td>
             <td class="col-action">
               {#if process.pid !== '1' && process.pid !== '2'}
-                <button class="kill-btn" on:click={() => onKillProcess?.(process.pid)} title="Kill process">
+                <button class="kill-btn" onclick={() => onKillProcess?.(process.pid)} title="Kill process">
                   ✕
                 </button>
               {:else}

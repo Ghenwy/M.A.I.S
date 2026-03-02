@@ -19,25 +19,9 @@
   let undoManager = new UndoManager();
   let editorElement: HTMLTextAreaElement | null = $state(null);
 
-  const languageMap: Record<string, Language> = {
-    '.js': 'js',
-    '.ts': 'ts',
-    '.html': 'html',
-    '.css': 'css',
-    '.py': 'python',
-    '.sh': 'bash',
-    '.json': 'json',
-    '.md': 'markdown',
-  };
-
   onMount(() => {
     createNewTab();
   });
-
-  function getLanguageFromFilename(filename: string): Language {
-    const ext = filename.slice(filename.lastIndexOf('.'));
-    return languageMap[ext] || 'js';
-  }
 
   function createNewTab(): void {
     const id = `tab-${Date.now()}`;
@@ -162,39 +146,6 @@
     }
   }
 
-  function getHighlightedHtml(text: string): string {
-    const activeTab = tabs.find((t) => t.id === activeTabId);
-    if (!activeTab) return text;
-
-    const tokens = highlighter.tokenize(text);
-    let html = '';
-    let lastPos = 0;
-
-    tokens.forEach((token) => {
-      const start = token.colStart;
-      if (start > lastPos) {
-        html += escapeHtml(text.slice(lastPos, start));
-      }
-      const color = highlighter.getTokenColor(token.type);
-      html += `<span style="color: ${color}">${escapeHtml(token.value)}</span>`;
-      lastPos = start + token.value.length;
-    });
-
-    if (lastPos < text.length) {
-      html += escapeHtml(text.slice(lastPos));
-    }
-
-    return html;
-  }
-
-  function escapeHtml(text: string): string {
-    return text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
 
   function handleFind(query: string): void {
     if (query && editorElement) {
@@ -272,6 +223,10 @@
         class="tab"
         class:active={activeTabId === tab.id}
         onclick={() => switchTab(tab.id)}
+        onkeydown={(e) => e.key === 'Enter' && switchTab(tab.id)}
+        role="tab"
+        aria-selected={activeTabId === tab.id}
+        tabindex={activeTabId === tab.id ? 0 : -1}
       >
         <span class="tab-name">
           {tab.name}
@@ -293,8 +248,9 @@
 
   {#if showFindReplace}
     <FindReplace
-      on:find={handleFindReplace}
-      on:close={() => (showFindReplace = false)}
+      onFind={handleFind}
+      onReplace={handleReplace}
+      onClose={handleCloseFindReplace}
     />
   {/if}
 
@@ -310,7 +266,7 @@
           spellcheck="false"
           class="editor-textarea"
           aria-label="Text editor content"
-        />
+        ></textarea>
       {/if}
     {/if}
   </div>
