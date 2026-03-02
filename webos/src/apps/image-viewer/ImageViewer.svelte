@@ -147,9 +147,8 @@
   class="image-viewer"
   bind:this={containerElement}
   onkeydown={handleKeydown}
-  role="region"
+  role="application"
   aria-label="Image viewer"
-  tabindex="0"
 >
   <div class="toolbar">
     <button
