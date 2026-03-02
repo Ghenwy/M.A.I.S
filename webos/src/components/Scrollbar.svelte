@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onDestroy } from 'svelte';
 
   interface Props {
     target?: HTMLElement | null;
@@ -8,7 +8,6 @@
   let { target = null }: Props = $props();
 
   let trackEl = $state<HTMLElement | null>(null);
-  let thumbEl = $state<HTMLElement | null>(null);
   let thumbTop = $state(0);
   let thumbHeight = $state(0);
   let visible = $state(false);
@@ -92,9 +91,10 @@
   class:visible
   role="scrollbar"
   aria-hidden="true"
+  aria-controls="scrollable-content"
+  aria-valuenow={thumbTop}
 >
   <div
-    bind:this={thumbEl}
     class="scrollbar-thumb"
     class:dragging
     style="top: {thumbTop}px; height: {thumbHeight}px;"

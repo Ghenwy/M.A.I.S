@@ -25,17 +25,6 @@
 
   const selectableItems = $derived(items.filter((item) => !item.divider && !item.disabled));
 
-  function getSelectableIndex(visualIndex: number): number {
-    let count = -1;
-    for (let i = 0; i < items.length; i++) {
-      if (!items[i].divider && !items[i].disabled) {
-        count++;
-        if (count === visualIndex) return i;
-      }
-    }
-    return -1;
-  }
-
   function handleSelect(action: string | undefined) {
     if (!action) return;
     onselect?.(action);

@@ -41,7 +41,7 @@
   });
 </script>
 
-<header class="top-panel os-glass-panel" role="banner">
+<header class="top-panel os-glass-panel">
   <div class="panel-left">
     <span class="app-menu-label">MAIS WebOS</span>
   </div>

@@ -4,7 +4,7 @@ type ThemeMode = 'light' | 'dark';
 
 export class TopPanel {
   private el: HTMLElement;
-  private clockEl: HTMLElement;
+  private clockEl!: HTMLElement;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
   private currentTheme: ThemeMode = 'light';
 

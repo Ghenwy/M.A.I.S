@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { createEventDispatcher } from 'svelte';
   import TrafficLights from './TrafficLights.svelte';
 
@@ -6,12 +7,14 @@
     title: string;
     isDraggable?: boolean;
     showTrafficLights?: boolean;
+    toolbar?: Snippet;
   }
 
   let {
     title,
     isDraggable = true,
     showTrafficLights = true,
+    toolbar,
   }: Props = $props();
 
   const dispatch = createEventDispatcher<{
@@ -28,12 +31,13 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="titlebar"
   class:draggable={isDraggable}
   onmousedown={onMouseDown}
-  role="banner"
+  role="toolbar"
+  tabindex="-1"
 >
   {#if showTrafficLights}
     <div class="titlebar-controls">
@@ -48,7 +52,7 @@
   <span class="titlebar-title">{title}</span>
 
   <div class="titlebar-right">
-    <slot name="toolbar" />
+    {#if toolbar}{@render toolbar()}{/if}
   </div>
 </div>
 

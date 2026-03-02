@@ -34,7 +34,7 @@ class NotificationServiceImpl {
     this.queue = [entry, ...this.queue].slice(0, MAX_VISIBLE);
     this.notify();
 
-    if (entry.duration > 0) {
+    if (entry.duration != null && entry.duration > 0) {
       const timer = setTimeout(() => this.dismiss(entry.id), entry.duration);
       this.timers.set(entry.id, timer);
     }

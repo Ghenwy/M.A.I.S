@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
   import type { EventBus } from '../../ipc/types';
   import CommandInterpreter from './CommandInterpreter';
@@ -10,7 +10,7 @@
     bus: EventBus;
   }
 
-  let { vfs, bus }: Props = $props();
+  let { vfs, bus: _bus }: Props = $props();
 
   let outputLines: string[] = $state([]);
   let inputValue: string = $state('');
@@ -87,7 +87,7 @@
         type="text"
         class="terminal-input"
         bind:value={inputValue}
-        on:keydown={handleKeydown}
+        onkeydown={handleKeydown}
         disabled={isProcessing}
         placeholder="Enter command..."
         autocomplete="off"

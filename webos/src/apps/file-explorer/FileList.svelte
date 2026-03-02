@@ -60,7 +60,7 @@
     <div class="col-select">
       <input
         type="checkbox"
-        on:change={handleSelectAllClick}
+        onchange={handleSelectAllClick}
         checked={entries.length > 0 && selectedEntries.size === entries.length}
       />
     </div>
@@ -73,17 +73,21 @@
 
   <div class="list-items">
     {#each entries as entry (entry.path)}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="list-item {selectedEntries.has(entry.path) ? 'selected' : ''}"
-        on:click={() => handleClick(entry)}
-        on:dblclick={() => handleDoubleClick(entry)}
+        onclick={() => handleClick(entry)}
+        ondblclick={() => handleDoubleClick(entry)}
+        onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
+        role="row"
+        tabindex="0"
       >
         <div class="col-select">
           <input
             type="checkbox"
             checked={selectedEntries.has(entry.path)}
-            on:click={(e) => e.stopPropagation()}
-            on:change={() => handleClick(entry)}
+            onclick={(e) => e.stopPropagation()}
+            onchange={() => handleClick(entry)}
           />
         </div>
         <div class="col-icon">{getFileIcon(entry)}</div>
