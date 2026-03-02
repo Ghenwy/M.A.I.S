@@ -6,6 +6,7 @@
   import FileList from './FileList.svelte';
   import FileGrid from './FileGrid.svelte';
   import { getAppForFile } from './fileAssociations';
+  import { getUserDataDir } from '../../services/SettingsService';
 
   interface Props {
     vfs: VirtualFileSystem;
@@ -38,25 +39,35 @@
   // Clipboard for copy path
   let clipboardPath: string = $state('');
 
-  // Quick Access — persisted to localStorage
-  const QA_STORAGE_KEY = 'mais-webos-quick-access';
-  let quickAccessPaths: string[] = $state(
-    (() => {
-      try { return JSON.parse(localStorage.getItem(QA_STORAGE_KEY) || '[]'); }
-      catch { return []; }
-    })()
-  );
+  // Quick Access — persisted to user-data/quick-access.json (server filesystem)
+  let quickAccessPaths: string[] = $state([]);
 
-  function pinToQuickAccess(path: string) {
-    if (!quickAccessPaths.includes(path)) {
-      quickAccessPaths = [...quickAccessPaths, path];
-      localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(quickAccessPaths));
+  function qaFilePath(): string {
+    return `${getUserDataDir()}/quick-access.json`;
+  }
+
+  async function loadQuickAccess() {
+    const result = await vfs.readText(qaFilePath());
+    if (result.ok && result.data) {
+      try { quickAccessPaths = JSON.parse(result.data) as string[]; }
+      catch { quickAccessPaths = []; }
     }
   }
 
-  function unpinFromQuickAccess(path: string) {
+  async function saveQuickAccess() {
+    await vfs.write(qaFilePath(), JSON.stringify(quickAccessPaths, null, 2));
+  }
+
+  async function pinToQuickAccess(path: string) {
+    if (!quickAccessPaths.includes(path)) {
+      quickAccessPaths = [...quickAccessPaths, path];
+      await saveQuickAccess();
+    }
+  }
+
+  async function unpinFromQuickAccess(path: string) {
     quickAccessPaths = quickAccessPaths.filter(p => p !== path);
-    localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(quickAccessPaths));
+    await saveQuickAccess();
   }
 
   function handleUnpin(event: CustomEvent<string>) {
@@ -348,6 +359,7 @@
 
   onMount(() => {
     loadDirectory(currentPath, false);
+    loadQuickAccess();
 
     unsubscribeVfsChange = vfs.on('vfs:change', () => {
       loadDirectory(currentPath, false);
