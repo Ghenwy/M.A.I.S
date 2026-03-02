@@ -1,41 +1,36 @@
 #!/usr/bin/env node
 /**
- * MAIS+ Framework - Structure Validator (Consolidated)
+ * MAIS+ Framework - Structure Validator v2.0 (Three Ways)
  *
- * Fusion de tests de baja calidad: agents, skills, commands, operativa, setup, planning.
- * Valida estructura de archivos, directorios y convenciones en una sola pasada.
+ * Validates framework structure with content checks (not just existsSync).
+ * Three Ways per boundary: happy (valid) / crappy (missing) / rainy (exists but invalid).
  *
- * @created 2026-02-19
- * @author MAIS+ Agent
+ * NOTE: Memory system validation intentionally excluded — covered by memory/memory.test.js.
+ *
+ * @version 2.0.0
+ * @updated 2026-03-02
  */
+
+'use strict';
 
 const fs = require('fs');
 const path = require('path');
+const { createCounters, colors } = require('../test-utils');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+const { pass, fail, warn, summarize } = createCounters();
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 
 console.log(colors.cyan + '\n========================================');
-console.log('  STRUCTURE VALIDATOR - Consolidated Test');
-console.log('  (agents + skills + commands + operativa + setup + planning)');
+console.log('  STRUCTURE VALIDATOR v2.0 - Three Ways');
+console.log('  (dirs + agents + skills + commands + scripts + settings)');
 console.log('========================================' + colors.reset);
 
 // ============================================
-// SECTION 1: Core Directories
+// SECTION 1: Core Directories + SOT content
 // ============================================
-console.log('\n[SECTION 1] Core Directories');
+console.log('\n[SECTION 1] Core Directories & SOT Config');
+
 const requiredDirs = [
   '.claude',
   '.claude/Memory',
@@ -57,17 +52,32 @@ for (const dir of requiredDirs) {
   }
 }
 
+// [rainy] SOT CLAUDE.md must exist AND have real content (not a stub)
+const sotPath = path.join(PROJECT_ROOT, '.claude/CLAUDE.md');
+if (!fs.existsSync(sotPath)) {
+  fail('SOT .claude/CLAUDE.md missing');
+} else {
+  const sotContent = fs.readFileSync(sotPath, 'utf8');
+  if (sotContent.length < 500) {
+    fail(`SOT .claude/CLAUDE.md too short (${sotContent.length} chars) - may be stub`);
+  } else if (!sotContent.includes('##')) {
+    fail('SOT .claude/CLAUDE.md lacks section headings (## markers)');
+  } else {
+    pass(`SOT .claude/CLAUDE.md valid (${sotContent.length} chars, has headings)`);
+  }
+}
+
 // ============================================
-// SECTION 2: Agents Structure
+// SECTION 2: Agents Structure + Content
 // ============================================
 console.log('\n[SECTION 2] Agents Structure');
+
 const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude/agents');
 
 const agentFiles = fs.existsSync(AGENTS_DIR)
   ? fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md') && f !== 'CLAUDE.md' && f !== 'README.md')
   : [];
 
-// Core agents check
 const coreAgents = [
   'mais_master_orchestrator',
   'mais_technical_excellence',
@@ -80,14 +90,22 @@ const coreAgents = [
 ];
 
 for (const agent of coreAgents) {
-  if (fs.existsSync(path.join(AGENTS_DIR, `${agent}.md`))) {
-    pass(`Agent: ${agent}`);
-  } else {
+  const agentPath = path.join(AGENTS_DIR, `${agent}.md`);
+  if (!fs.existsSync(agentPath)) {
+    // [crappy] missing agent
     fail(`Agent missing: ${agent}`);
+  } else {
+    // [rainy] file must have real spec content, not be an empty placeholder
+    const content = fs.readFileSync(agentPath, 'utf8');
+    if (content.length < 100) {
+      fail(`Agent ${agent}.md is too short (${content.length} chars) - empty placeholder`);
+    } else {
+      pass(`Agent: ${agent} (${content.length} chars)`);
+    }
   }
 }
 
-// Legion agents (10)
+// [happy] Legion agents (10)
 const legionCount = agentFiles.filter(f => f.includes('legion')).length;
 if (legionCount === 10) {
   pass(`Legion agents: 10/10`);
@@ -95,7 +113,7 @@ if (legionCount === 10) {
   warn(`Legion agents: ${legionCount}/10`);
 }
 
-// CLAUDE.md in agents
+// [crappy] CLAUDE.md index must exist in agents dir
 if (fs.existsSync(path.join(AGENTS_DIR, 'CLAUDE.md'))) {
   pass('agents/CLAUDE.md exists');
 } else {
@@ -103,9 +121,10 @@ if (fs.existsSync(path.join(AGENTS_DIR, 'CLAUDE.md'))) {
 }
 
 // ============================================
-// SECTION 3: Skills Structure
+// SECTION 3: Skills Structure + Frontmatter
 // ============================================
 console.log('\n[SECTION 3] Skills Structure');
+
 const SKILLS_DIR = path.join(PROJECT_ROOT, '.claude/skills');
 
 const skillDirs = fs.existsSync(SKILLS_DIR)
@@ -115,19 +134,38 @@ const skillDirs = fs.existsSync(SKILLS_DIR)
   : [];
 
 let skillsWithSkillMd = 0;
+let skillsWithStructure = 0;
+
 for (const dir of skillDirs) {
-  if (fs.existsSync(path.join(SKILLS_DIR, dir, 'SKILL.md'))) {
+  const skillMdPath = path.join(SKILLS_DIR, dir, 'SKILL.md');
+  if (fs.existsSync(skillMdPath)) {
     skillsWithSkillMd++;
+    // [rainy] SKILL.md must have frontmatter or section headings
+    const content = fs.readFileSync(skillMdPath, 'utf8');
+    if (content.includes('---') || content.includes('##')) {
+      skillsWithStructure++;
+    }
   }
 }
 
+// [happy] Count threshold
 if (skillsWithSkillMd >= 25) {
   pass(`Skills with SKILL.md: ${skillsWithSkillMd}`);
 } else {
-  warn(`Skills with SKILL.md: ${skillsWithSkillMd} (expected 28+)`);
+  warn(`Skills with SKILL.md: ${skillsWithSkillMd} (expected 25+)`);
 }
 
-// Core skills
+// [rainy] Content quality ratio: 80%+ must have valid structure
+if (skillsWithSkillMd > 0) {
+  const ratio = skillsWithStructure / skillsWithSkillMd;
+  if (ratio < 0.8) {
+    fail(`SKILL.md structure quality: ${skillsWithStructure}/${skillsWithSkillMd} have frontmatter/headings (< 80%)`);
+  } else {
+    pass(`SKILL.md structure quality: ${skillsWithStructure}/${skillsWithSkillMd} valid`);
+  }
+}
+
+// [happy] Core skills present with content
 const coreSkills = [
   'mais-frontend-design-patterns',
   'mais-backend-mastery',
@@ -138,14 +176,20 @@ const coreSkills = [
 ];
 
 for (const skill of coreSkills) {
-  if (fs.existsSync(path.join(SKILLS_DIR, skill, 'SKILL.md'))) {
-    pass(`Skill: ${skill}`);
-  } else {
+  const skillMdPath = path.join(SKILLS_DIR, skill, 'SKILL.md');
+  if (!fs.existsSync(skillMdPath)) {
     fail(`Skill missing: ${skill}`);
+  } else {
+    const content = fs.readFileSync(skillMdPath, 'utf8');
+    if (content.length < 100) {
+      fail(`Skill ${skill}/SKILL.md too short - empty placeholder`);
+    } else {
+      pass(`Skill: ${skill} (${content.length} chars)`);
+    }
   }
 }
 
-// CLAUDE.md in skills
+// [crappy] CLAUDE.md index in skills
 if (fs.existsSync(path.join(SKILLS_DIR, 'CLAUDE.md'))) {
   pass('skills/CLAUDE.md exists');
 } else {
@@ -153,16 +197,16 @@ if (fs.existsSync(path.join(SKILLS_DIR, 'CLAUDE.md'))) {
 }
 
 // ============================================
-// SECTION 4: Commands Structure
+// SECTION 4: Commands Structure + Content
 // ============================================
 console.log('\n[SECTION 4] Commands Structure');
+
 const COMMANDS_DIR = path.join(PROJECT_ROOT, '.claude/commands');
 
 const commandFiles = fs.existsSync(COMMANDS_DIR)
   ? fs.readdirSync(COMMANDS_DIR).filter(f => f.endsWith('.md') && f !== 'CLAUDE.md' && f !== 'README.md')
   : [];
 
-// Core commands
 const coreCommands = [
   'mais_start',
   'mais_prd_gen',
@@ -175,14 +219,22 @@ const coreCommands = [
 ];
 
 for (const cmd of coreCommands) {
-  if (fs.existsSync(path.join(COMMANDS_DIR, `${cmd}.md`))) {
-    pass(`Command: /${cmd}`);
-  } else {
+  const cmdPath = path.join(COMMANDS_DIR, `${cmd}.md`);
+  if (!fs.existsSync(cmdPath)) {
+    // [crappy] command spec file missing
     fail(`Command missing: /${cmd}`);
+  } else {
+    // [rainy] command spec must be a real spec, not a stub
+    const content = fs.readFileSync(cmdPath, 'utf8');
+    if (content.length < 200) {
+      fail(`Command /${cmd}.md too short (${content.length} chars) - may be stub`);
+    } else {
+      pass(`Command: /${cmd} (${content.length} chars)`);
+    }
   }
 }
 
-// CLAUDE.md in commands
+// [crappy] CLAUDE.md index in commands
 if (fs.existsSync(path.join(COMMANDS_DIR, 'CLAUDE.md'))) {
   pass('commands/CLAUDE.md exists');
 } else {
@@ -190,52 +242,10 @@ if (fs.existsSync(path.join(COMMANDS_DIR, 'CLAUDE.md'))) {
 }
 
 // ============================================
-// SECTION 5: Memory System
+// SECTION 5: Critical Scripts (existence + non-trivial)
 // ============================================
-console.log('\n[SECTION 5] Memory System');
-const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude/Memory');
+console.log('\n[SECTION 5] Critical Scripts');
 
-// Required memory files (always present in repo or created from templates)
-const memoryFiles = [
-  'agentMemory.json',
-  'frameworkMemory.json',
-  'maisMemory.json'
-];
-
-for (const file of memoryFiles) {
-  const fullPath = path.join(MEMORY_DIR, file);
-  if (fs.existsSync(fullPath)) {
-    try {
-      JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-      pass(`Memory file valid: ${file}`);
-    } catch (e) {
-      fail(`Memory file invalid JSON: ${file}`);
-    }
-  } else {
-    fail(`Memory file missing: ${file}`);
-  }
-}
-
-// LD files are optional (gitignored, generated at runtime)
-// Check for templates instead
-const ldTemplates = [
-  { template: 'agentMemoryLD.template.json', description: 'Agent LT template' },
-  { template: 'frameworkMemoryLD.template.json', description: 'Framework LT template' }
-];
-
-for (const item of ldTemplates) {
-  const templatePath = path.join(MEMORY_DIR, item.template);
-  if (fs.existsSync(templatePath)) {
-    pass(`${item.description} exists`);
-  } else {
-    fail(`${item.template} missing`);
-  }
-}
-
-// ============================================
-// SECTION 6: Scripts Structure
-// ============================================
-console.log('\n[SECTION 6] Scripts Structure');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 
 const criticalScripts = [
@@ -246,49 +256,53 @@ const criticalScripts = [
 ];
 
 for (const script of criticalScripts) {
-  if (fs.existsSync(path.join(SCRIPTS_DIR, script))) {
-    pass(`Script: ${script}`);
-  } else {
+  const scriptPath = path.join(SCRIPTS_DIR, script);
+  if (!fs.existsSync(scriptPath)) {
     fail(`Script missing: ${script}`);
+  } else {
+    // [rainy] script must have real implementation, not be a stub
+    const content = fs.readFileSync(scriptPath, 'utf8');
+    if (content.length < 200) {
+      fail(`Script ${script} too short (${content.length} chars) - may be stub`);
+    } else {
+      pass(`Script: ${script} (${content.length} chars)`);
+    }
   }
 }
 
 // ============================================
-// SECTION 7: Settings & Config
+// SECTION 6: Settings & Config
 // ============================================
-console.log('\n[SECTION 7] Settings & Config');
+console.log('\n[SECTION 6] Settings & Config');
 
 const settingsPath = path.join(PROJECT_ROOT, '.claude/settings.local.json');
 if (fs.existsSync(settingsPath)) {
   try {
     const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-    pass('settings.local.json exists and valid');
-    if (settings.hooks) pass('Settings has hooks');
-    if (settings.permissions) pass('Settings has permissions');
+    pass('settings.local.json valid JSON');
+    if (settings.hooks) {
+      pass('Settings has hooks');
+    } else {
+      warn('Settings missing hooks section');
+    }
+    if (settings.permissions) {
+      pass('Settings has permissions');
+    } else {
+      warn('Settings missing permissions section');
+    }
   } catch (e) {
     fail('settings.local.json invalid JSON');
   }
 } else {
-  warn('settings.local.json not found (may be gitignored)');
+  warn('settings.local.json not found (gitignored - expected in dev environments)');
 }
 
 // ============================================
 // Summary
 // ============================================
-console.log('\n========================================');
-console.log('  STRUCTURE VALIDATOR SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-console.log(`  Agents:   ${agentFiles.length}`);
-console.log(`  Skills:   ${skillsWithSkillMd}`);
-console.log(`  Commands: ${commandFiles.length}`);
+const counts = summarize('STRUCTURE VALIDATOR v2.0');
+console.log(`  Agents:   ${agentFiles.length} total / ${coreAgents.length} core validated`);
+console.log(`  Skills:   ${skillsWithSkillMd} with SKILL.md / ${skillsWithStructure} with valid structure`);
+console.log(`  Commands: ${commandFiles.length} total / ${coreCommands.length} core validated`);
 
-if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All structure validations passed!' + colors.reset);
-  process.exit(0);
-} else {
-  console.log(colors.red + '\n[FAILURE] Some validations failed' + colors.reset);
-  process.exit(1);
-}
+process.exit(counts.failed > 0 ? 1 : 0);

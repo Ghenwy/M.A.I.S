@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-02-27 16:47 UTC                                                                   Total Commits: 106  
+|  Generated: 2026-03-02 00:26 UTC                                                                   Total Commits: 108  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 106 commits | 41 features | 14 fixes | Last: 27 feb 2026
+[R] 108 commits | 41 features | 14 fixes | Last: 27 feb 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    59 commits  (8.4/day)
-|     Last 30d:  106 commits  (3.5/day)
-|     Last 90d:  106 commits  (1.2/day)
+|     Last 7d:    61 commits  (8.7/day)
+|     Last 30d:  108 commits  (3.6/day)
+|     Last 90d:  108 commits  (1.2/day)
 |
 +======================================================================================================================
 
@@ -85,7 +85,7 @@
 |   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |
-|   [~] CHORE (7)
+|   [~] CHORE (9)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -94,6 +94,8 @@
 |   [ff157c44] 27/02 - chore(release): pre-release cleanup for v10.2.1
 |   [3630d4dd] 27/02 - chore(release): fix remaining version refs in Framework command artifacts
 |   [444a7456] 27/02 - chore(release): version bump 10.2.1 -> 10.2.2 across 107 files
+|   [bec5f9a9] 27/02 - chore(changelog): update CHANGELOG for Cascade v2.1 release (#14)
+|   [7381f41b] 27/02 - chore(framework): sync runtime artifacts post Cascade v2.1 (#14)
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -132,7 +134,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 139/1000
+|                                   Auto-generated from git log | Lines: 141/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
