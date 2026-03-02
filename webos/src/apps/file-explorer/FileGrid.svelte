@@ -8,7 +8,12 @@
   }
 
   let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string; openFile: FSEntry }>();
+  const dispatch = createEventDispatcher<{
+    navigate: string;
+    selectEntry: string;
+    openFile: FSEntry;
+    contextmenu: { x: number; y: number; entry: FSEntry };
+  }>();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
@@ -20,6 +25,12 @@
 
   function handleClick(entry: FSEntry) {
     dispatch('selectEntry', entry.path);
+  }
+
+  function handleContextMenu(e: MouseEvent, entry: FSEntry) {
+    e.preventDefault();
+    e.stopPropagation();
+    dispatch('contextmenu', { x: e.clientX, y: e.clientY, entry });
   }
 
   function getFileIcon(entry: FSEntry): string {
@@ -57,12 +68,13 @@
       onclick={() => handleClick(entry)}
       ondblclick={() => handleDoubleClick(entry)}
       onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
+      oncontextmenu={(e) => handleContextMenu(e, entry)}
       role="gridcell"
       tabindex="0"
     >
       <div class="item-icon">{getFileIcon(entry)}</div>
       <div class="item-name">{entry.name}</div>
-      <div class="item-size">{formatSize(entry.size)}</div>
+      <div class="item-size">{entry.type === 'directory' ? '—' : formatSize(entry.size)}</div>
     </div>
   {/each}
 </div>
