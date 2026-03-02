@@ -34,6 +34,10 @@ export class DragController {
   ): void {
     if (e.button !== 0) return;
 
+    // Do not intercept clicks on window control buttons
+    const target = e.target as HTMLElement;
+    if (target.closest('.os-window-controls')) return;
+
     const record = StateStore.getWindow(windowId);
     if (!record || !record.isDraggable) return;
 

@@ -102,6 +102,11 @@ export class VFS implements VirtualFileSystem {
       return this.errorResult('STORAGE_UNAVAILABLE', 'Storage not initialized', path);
     }
 
+    // Use adapter stat directly if available (ServerAdapter)
+    if (this.adapter.stat) {
+      return this.adapter.stat(path);
+    }
+
     const exists = await this.adapter.exists(path);
     if (!exists) {
       return this.errorResult('NOT_FOUND', `Path not found: ${path}`, path);
@@ -177,8 +182,23 @@ export class VFS implements VirtualFileSystem {
       return this.errorResult('STORAGE_UNAVAILABLE', 'Storage not initialized', path);
     }
 
-    // In our simplified VFS, directories are implicit from file paths
-    // Just emit a change event to signal directory creation
+    // Use adapter mkdir if available (ServerAdapter creates real directories)
+    if (this.adapter.mkdir) {
+      const result = await this.adapter.mkdir(path);
+      if (result.ok) {
+        const entry: FSEntry = {
+          name: path.split('/').pop() || path,
+          path,
+          type: 'directory',
+          size: 0,
+          mtime: Date.now(),
+        };
+        this.emitChange(entry);
+      }
+      return result;
+    }
+
+    // In-memory/IDB: directories are implicit from file paths
     const entry: FSEntry = {
       name: path.split('/').pop() || path,
       path,

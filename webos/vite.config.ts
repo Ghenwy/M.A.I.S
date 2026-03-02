@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
+import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
 
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [svelte(), viteFilesystemPlugin()],
   resolve: {
     alias: {
       '@wm': resolve(__dirname, 'src/wm'),

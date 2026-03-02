@@ -388,7 +388,7 @@
     font-size: var(--os-text-sm);
     font-weight: var(--os-weight-medium);
     transition: background-color 0.2s, border-color 0.2s, transform 0.1s ease;
-    aspect-ratio: 1;
+    min-height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -441,7 +441,7 @@
     border: 1px solid var(--os-border-subtle);
     border-radius: 6px;
     padding: var(--os-space-3);
-    max-height: 200px;
+    max-height: 30%;
     overflow-y: auto;
   }
 

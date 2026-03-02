@@ -1,0 +1,237 @@
+/*
+ * window-chrome.css — Window Chrome Styles
+ * WebOS | MAIS+ Framework v10.2.2
+ * Titlebar, traffic-light buttons, content area, resize handles.
+ */
+
+/* ============================================================
+   1. WINDOW CONTAINER
+   ============================================================ */
+.os-window {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   2. TITLEBAR
+   ============================================================ */
+.os-titlebar {
+  display: flex;
+  align-items: center;
+  height: var(--os-height-titlebar);
+  min-height: var(--os-height-titlebar);
+  padding: 0 var(--os-space-3);
+  border-bottom: 1px solid var(--os-border-subtle);
+  cursor: grab;
+  user-select: none;
+  position: relative;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.os-titlebar:active {
+  cursor: grabbing;
+}
+
+/* ============================================================
+   3. TRAFFIC-LIGHT BUTTONS
+   ============================================================ */
+.os-window-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+}
+
+.os-btn-close,
+.os-btn-min,
+.os-btn-max {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--os-radius-full);
+  border: 0.5px solid rgba(0, 0, 0, 0.15);
+  padding: 0;
+  cursor: pointer;
+  transition: filter var(--os-dur-fast) var(--os-ease-default),
+              transform var(--os-dur-fast) var(--os-ease-default);
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.os-btn-close {
+  background: #FF5F57;
+}
+
+.os-btn-min {
+  background: #FEBC2E;
+}
+
+.os-btn-max {
+  background: #28C840;
+}
+
+/* Show glyph on hover */
+.os-btn-close:hover::after,
+.os-btn-min:hover::after,
+.os-btn-max:hover::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.os-btn-close:hover::after { content: '\00D7'; font-size: 11px; }
+.os-btn-min:hover::after   { content: '\2013'; font-size: 10px; }
+.os-btn-max:hover::after   { content: '\002B'; font-size: 10px; }
+
+.os-btn-close:hover,
+.os-btn-min:hover,
+.os-btn-max:hover {
+  filter: brightness(1.1);
+  transform: scale(1.15);
+}
+
+.os-btn-close:active,
+.os-btn-min:active,
+.os-btn-max:active {
+  filter: brightness(0.85);
+  transform: scale(0.9);
+}
+
+/* Soften buttons when window is unfocused — keep color, reduce saturation */
+.os-window:not(.is-focused) .os-btn-close {
+  background: #FF9F9B;
+}
+
+.os-window:not(.is-focused) .os-btn-min {
+  background: #FED88A;
+}
+
+.os-window:not(.is-focused) .os-btn-max {
+  background: #7FE094;
+}
+
+/* ============================================================
+   4. WINDOW TITLE
+   ============================================================ */
+.os-window-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--os-text-sm);
+  font-weight: var(--os-weight-medium);
+  color: var(--os-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+  pointer-events: none;
+}
+
+/* ============================================================
+   5. WINDOW CONTENT
+   ============================================================ */
+.os-window-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+/* ============================================================
+   6. RESIZE HANDLES
+   ============================================================ */
+.os-resize-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.os-resize-handle {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* Edge handles */
+.os-resize-handle--n {
+  top: -3px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: n-resize;
+}
+
+.os-resize-handle--s {
+  bottom: -3px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: s-resize;
+}
+
+.os-resize-handle--e {
+  right: -3px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: e-resize;
+}
+
+.os-resize-handle--w {
+  left: -3px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: w-resize;
+}
+
+/* Corner handles */
+.os-resize-handle--ne {
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: ne-resize;
+}
+
+.os-resize-handle--nw {
+  top: -3px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: nw-resize;
+}
+
+.os-resize-handle--se {
+  bottom: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: se-resize;
+}
+
+.os-resize-handle--sw {
+  bottom: -3px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: sw-resize;
+}
+
+/* ============================================================
+   7. DRAG / RESIZE STATE HINTS
+   ============================================================ */
+.os-window.is-dragging {
+  opacity: 0.92;
+}
+
+.os-window.is-resizing {
+  opacity: 0.92;
+}

@@ -10,8 +10,8 @@ export default class CommandInterpreter {
   private envVars: Map<string, string> = new Map([
     ['PATH', '/usr/bin:/bin'],
     ['HOME', '/home'],
-    ['USER', 'mais'],
-    ['SHELL', '/bin/sh'],
+    ['USER', 'user'],
+    ['SHELL', '/bin/bash'],
   ]);
   private processList: Array<{ pid: number; name: string; cpu: number; mem: number }> = [
     { pid: 1, name: 'init', cpu: 0.0, mem: 4096 },
@@ -31,6 +31,36 @@ export default class CommandInterpreter {
     this.processList = list;
   }
 
+  setSystemInfo(info: { user?: string; homeDir?: string; hostname?: string }): void {
+    if (info.user) this.envVars.set('USER', info.user);
+    if (info.homeDir) this.envVars.set('HOME', info.homeDir);
+    if (info.hostname) this.envVars.set('HOSTNAME', info.hostname);
+  }
+
+  /** Resolve a potentially relative path against the current working directory */
+  private resolvePath(target: string, cwd: string): string {
+    if (!target) return cwd;
+    if (target === '~') return this.envVars.get('HOME') || '/home';
+    if (target.startsWith('~/')) {
+      return (this.envVars.get('HOME') || '/home') + target.slice(1);
+    }
+    if (target.startsWith('/')) return this.normalizePath(target);
+    // Relative path
+    const base = cwd.endsWith('/') ? cwd : cwd + '/';
+    return this.normalizePath(base + target);
+  }
+
+  private normalizePath(p: string): string {
+    const parts = p.split('/').filter(Boolean);
+    const stack: string[] = [];
+    for (const part of parts) {
+      if (part === '.') continue;
+      if (part === '..') { stack.pop(); continue; }
+      stack.push(part);
+    }
+    return '/' + stack.join('/');
+  }
+
   async execute(command: string, currentPath: string): Promise<CommandResult> {
     const tokens = command.split(/\s+/).filter(t => t.length > 0);
     if (tokens.length === 0) {
@@ -39,6 +69,9 @@ export default class CommandInterpreter {
 
     const [cmd, ...args] = tokens;
 
+    // Resolve file/dir arguments against currentPath
+    const resolve = (arg: string) => this.resolvePath(arg, currentPath);
+
     switch (cmd) {
       case 'help':
         return this.handleHelp();
@@ -46,35 +79,35 @@ export default class CommandInterpreter {
         return { output: currentPath };
       case 'ls':
       case 'dir':
-        return this.handleList(args[0] || currentPath);
+        return this.handleList(args[0] ? resolve(args[0]) : currentPath);
       case 'cat':
-        return this.handleCat(args[0] || '');
+        return this.handleCat(args[0] ? resolve(args[0]) : '');
       case 'echo':
         return { output: args.join(' ') };
       case 'mkdir':
-        return this.handleMkdir(args[0] || '');
+        return this.handleMkdir(args[0] ? resolve(args[0]) : '');
       case 'cd':
         return this.handleCd(args[0] || '', currentPath);
       case 'rm':
-        return this.handleRm(args[0] || '');
+        return this.handleRm(args[0] ? resolve(args[0]) : '');
       case 'clear':
         return { output: '__CLEAR__' };
       case 'stat':
-        return this.handleStat(args[0] || '');
+        return this.handleStat(args[0] ? resolve(args[0]) : '');
       case 'touch':
-        return this.handleTouch(args[0] || '');
+        return this.handleTouch(args[0] ? resolve(args[0]) : '');
       case 'tree':
-        return this.handleTree(args[0] || currentPath, '');
+        return this.handleTree(args[0] ? resolve(args[0]) : currentPath, '');
       case 'rmdir':
-        return this.handleRmdir(args[0] || '');
+        return this.handleRmdir(args[0] ? resolve(args[0]) : '');
       case 'cp':
-        return this.handleCp(args[0] || '', args[1] || '');
+        return this.handleCp(args[0] ? resolve(args[0]) : '', args[1] ? resolve(args[1]) : '');
       case 'mv':
-        return this.handleMv(args[0] || '', args[1] || '');
+        return this.handleMv(args[0] ? resolve(args[0]) : '', args[1] ? resolve(args[1]) : '');
       case 'head':
-        return this.handleHead(args);
+        return this.handleHead(args, currentPath);
       case 'tail':
-        return this.handleTail(args);
+        return this.handleTail(args, currentPath);
       case 'history':
         return this.handleHistory();
       case 'env':
@@ -82,9 +115,9 @@ export default class CommandInterpreter {
       case 'export':
         return this.handleExport(args[0] || '');
       case 'grep':
-        return this.handleGrep(args[0] || '', args[1] || '');
+        return this.handleGrep(args[0] || '', args[1] ? resolve(args[1]) : '');
       case 'wc':
-        return this.handleWc(args[0] || '');
+        return this.handleWc(args[0] ? resolve(args[0]) : '');
       case 'ps':
         return this.handlePs();
       default:
@@ -177,22 +210,24 @@ export default class CommandInterpreter {
     }
   }
 
-  private async handleCd(path: string, _currentPath: string): Promise<CommandResult> {
-    if (!path) {
-      return { output: '', newPath: '/home' };
+  private async handleCd(path: string, currentPath: string): Promise<CommandResult> {
+    if (!path || path === '~') {
+      return { output: '', newPath: this.envVars.get('HOME') || '/home' };
     }
 
+    const resolved = this.resolvePath(path, currentPath);
+
     try {
-      const stat = await this.vfs.stat(path);
+      const stat = await this.vfs.stat(resolved);
       if (!stat.ok) {
-        return { output: `cd: ${stat.error?.message}` };
+        return { output: `cd: no such directory: ${path}` };
       }
 
       if (stat.data?.type !== 'directory') {
         return { output: `cd: not a directory: ${path}` };
       }
 
-      return { output: '', newPath: path };
+      return { output: '', newPath: resolved };
     } catch (err) {
       return { output: `cd: error accessing directory` };
     }
@@ -354,8 +389,7 @@ export default class CommandInterpreter {
     }
   }
 
-  private async handleHead(args: string[]): Promise<CommandResult> {
-    // parse: head [file] [-n N] or head [-n N] [file]
+  private async handleHead(args: string[], currentPath?: string): Promise<CommandResult> {
     let file = '';
     let n = 10;
 
@@ -372,8 +406,9 @@ export default class CommandInterpreter {
       return { output: 'head: missing file operand' };
     }
 
+    const resolved = this.resolvePath(file, currentPath || '/');
     try {
-      const result = await this.vfs.readText(file);
+      const result = await this.vfs.readText(resolved);
       if (!result.ok) {
         return { output: `head: ${result.error?.message}` };
       }
@@ -385,7 +420,7 @@ export default class CommandInterpreter {
     }
   }
 
-  private async handleTail(args: string[]): Promise<CommandResult> {
+  private async handleTail(args: string[], currentPath?: string): Promise<CommandResult> {
     let file = '';
     let n = 10;
 
@@ -402,8 +437,9 @@ export default class CommandInterpreter {
       return { output: 'tail: missing file operand' };
     }
 
+    const resolved = this.resolvePath(file, currentPath || '/');
     try {
-      const result = await this.vfs.readText(file);
+      const result = await this.vfs.readText(resolved);
       if (!result.ok) {
         return { output: `tail: ${result.error?.message}` };
       }

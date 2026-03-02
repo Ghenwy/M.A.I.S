@@ -6,6 +6,13 @@ export interface SystemMetrics {
   memoryTotal: number;
 }
 
+export interface DiskMetrics {
+  used: number;
+  total: number;
+  readSpeed: number;
+  writeSpeed: number;
+}
+
 export interface ProcessMetric {
   pid: string;
   name: string;
@@ -14,46 +21,93 @@ export interface ProcessMetric {
   status: string;
 }
 
+/** Server response shape from /api/system/metrics */
+interface ServerMetricsResponse {
+  ok: boolean;
+  data?: {
+    cpu: number;
+    cpuCores: number;
+    cpuModel: string;
+    loadAvg: number[];
+    memoryTotal: number;
+    memoryUsed: number;
+    memoryFree: number;
+    diskTotal: number;
+    diskUsed: number;
+    uptime: number;
+  };
+}
+
 export class SystemMetricsGenerator {
-  private cpuValue: number = 45;
-  private memoryTotal: number = 8192; // 8GB in MB
-  private baseMemoryUsed: number = 2048; // 2GB base
-  private memoryPerWindow: number = 256; // 256MB per window
-  private windowCount: number = 0;
+  private cpuValue: number = 0;
+  private memoryTotal: number = 0;
+  private memoryUsed: number = 0;
+  private memoryFree: number = 0;
+  private diskTotal: number = 0;
+  private diskUsed: number = 0;
+  private serverAvailable: boolean = false;
 
   setCpuValue(value: number): void {
-    this.cpuValue = Math.max(15, Math.min(85, value));
+    this.cpuValue = Math.max(0, Math.min(100, value));
   }
 
-  setWindowCount(count: number): void {
-    this.windowCount = Math.max(0, count);
+  setWindowCount(_count: number): void {
+    // Real metrics come from server; window count not used
+  }
+
+  /** Fetch real metrics from the server API. Returns true if successful. */
+  async fetchFromServer(): Promise<boolean> {
+    try {
+      const res = await fetch('/api/system/metrics', { signal: AbortSignal.timeout(3000) });
+      const json: ServerMetricsResponse = await res.json();
+      if (!json.ok || !json.data) return false;
+
+      const d = json.data;
+      this.cpuValue = d.cpu;
+      this.memoryTotal = Math.round(d.memoryTotal / (1024 * 1024)); // bytes → MB
+      this.memoryUsed = Math.round(d.memoryUsed / (1024 * 1024));
+      this.memoryFree = Math.round(d.memoryFree / (1024 * 1024));
+      this.diskTotal = Math.round(d.diskTotal / (1024 * 1024)); // bytes → MB
+      this.diskUsed = Math.round(d.diskUsed / (1024 * 1024));
+      this.serverAvailable = true;
+      return true;
+    } catch {
+      this.serverAvailable = false;
+      return false;
+    }
   }
 
   getCpuMetrics(): number {
-    // Random walk for realistic CPU variation
-    const change = (Math.random() - 0.5) * 8;
-    this.cpuValue = Math.max(15, Math.min(85, this.cpuValue + change));
     return Math.round(this.cpuValue);
   }
 
-  getMemoryMetrics(): SystemMetrics {
-    const memoryUsed = this.baseMemoryUsed + this.windowCount * this.memoryPerWindow;
-    const memoryCache = Math.max(0, Math.min(512, 512 - this.windowCount * 32));
-    const memoryFree = this.memoryTotal - memoryUsed - memoryCache;
+  getDiskMetrics(): DiskMetrics {
+    return {
+      used: this.diskUsed,
+      total: this.diskTotal || 1, // avoid division by zero
+      readSpeed: 0,
+      writeSpeed: 0,
+    };
+  }
 
+  getMemoryMetrics(): SystemMetrics {
+    const cache = Math.max(0, this.memoryTotal - this.memoryUsed - this.memoryFree);
     return {
       cpu: this.cpuValue,
-      memoryUsed: Math.max(0, memoryUsed),
-      memoryCache: Math.max(0, memoryCache),
-      memoryFree: Math.max(0, memoryFree),
-      memoryTotal: this.memoryTotal,
+      memoryUsed: this.memoryUsed,
+      memoryCache: cache,
+      memoryFree: this.memoryFree,
+      memoryTotal: this.memoryTotal || 1,
     };
+  }
+
+  isServerAvailable(): boolean {
+    return this.serverAvailable;
   }
 
   getProcessMetrics(windows: Array<{ id: string; title: string }>): ProcessMetric[] {
     const processes: ProcessMetric[] = [];
 
-    // System process
     processes.push({
       pid: '1',
       name: 'kernel',
@@ -62,7 +116,6 @@ export class SystemMetricsGenerator {
       status: 'running',
     });
 
-    // Window manager
     processes.push({
       pid: '2',
       name: 'window-manager',
@@ -71,16 +124,12 @@ export class SystemMetricsGenerator {
       status: 'running',
     });
 
-    // Per-window processes
     windows.forEach((win, idx) => {
-      const baseCpu = Math.random() * 10;
-      const baseMem = 100 + Math.random() * 200;
-
       processes.push({
         pid: `${100 + idx}`,
         name: win.title.substring(0, 20),
-        cpu: baseCpu,
-        memory: baseMem,
+        cpu: Math.random() * 10,
+        memory: 100 + Math.random() * 200,
         status: 'running',
       });
     });

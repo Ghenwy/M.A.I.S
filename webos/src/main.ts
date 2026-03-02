@@ -1,4 +1,5 @@
 import './tokens/tokens.css';
+import './tokens/window-chrome.css';
 
 async function boot(): Promise<void> {
   const root = document.getElementById('os-root');
@@ -11,6 +12,12 @@ async function boot(): Promise<void> {
   const vfsReady = await VFSInstance.probe();
   const backendLevel = VFSInstance.getBackendLevel();
   console.log(`[boot] VFS ready=${vfsReady} backend=${backendLevel}`);
+
+  // Seed VFS with demo content only when no server backend available
+  if (backendLevel === 2) {
+    const { seedVFS } = await import('./vfs/seedVFS');
+    await seedVFS(VFSInstance);
+  }
 
   // Phase 2: IPC EventBus
   const { bus } = await import('./ipc/EventBus');
