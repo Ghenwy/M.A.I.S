@@ -34,6 +34,32 @@ async function boot(): Promise<void> {
   const { KeyboardShortcuts } = await import('./services/KeyboardShortcuts');
   KeyboardShortcuts.init();
 
+  // Ctrl+/ : toggle shortcut help dialog
+  const { mount: sMount, unmount: sUnmount } = await import('svelte');
+  let shortcutHelpInstance: Record<string, unknown> | null = null;
+  KeyboardShortcuts.register('ctrl+/', (e) => {
+    e.preventDefault();
+    if (shortcutHelpInstance) {
+      sUnmount(shortcutHelpInstance);
+      shortcutHelpInstance = null;
+    } else {
+      import('./components/ShortcutHelp.svelte').then(({ default: ShortcutHelp }) => {
+        shortcutHelpInstance = sMount(ShortcutHelp, {
+          target: document.body,
+          props: {
+            visible: true,
+            onClose: () => {
+              if (shortcutHelpInstance) {
+                sUnmount(shortcutHelpInstance);
+                shortcutHelpInstance = null;
+              }
+            },
+          },
+        });
+      });
+    }
+  });
+
   const { NotificationService } = await import('./services/NotificationService');
   NotificationService.init(bus);
 

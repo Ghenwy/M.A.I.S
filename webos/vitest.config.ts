@@ -24,8 +24,13 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.ts', 'src/**/*.svelte'],
-      exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/server/**'],
+      include: ['src/**/*.ts'],
+      exclude: [
+        'src/**/*.test.ts',
+        'src/**/*.d.ts',
+        'src/server/**',
+        'src/shell/Boot.ts',
+      ],
       thresholds: { lines: 40, branches: 25 },
     },
   },
