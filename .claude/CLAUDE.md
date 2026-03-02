@@ -188,17 +188,7 @@ const { readJson } = require('../../shared/file-utils');
 const data = readJson('./file.json');
 ```
 
-**Benefits**:
-- ~1,376 lines of duplication eliminated
-- Consistent error handling
-- Atomic writes for data integrity
-- Reduced friction (-40% to -44%)
-- Improved compatibility (+6% to +17%)
-
-See [CHANGELOG.md](CHANGELOG.md) for v10.2.2 details.
-
-## Also in Root CLAUDE.md
-CleanCode metrics | BrandBook reference | Common Commands | File Locations | DevFamily trio | Output Style
+**Benefits**: ~1,376 lines eliminated | consistent error handling | atomic writes | -40-44% friction | +6-17% compatibility. See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 *MAIS+ Framework v10.2.2*

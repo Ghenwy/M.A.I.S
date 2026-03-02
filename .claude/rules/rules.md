@@ -15,8 +15,7 @@
 - **Never break compatibility silently**: if an artifact is a multi-command contract, version/document/validate consumers.
 
 ## 3. Context and Reading
-- **Critical memory**: read and apply the knowledge from `.claude/Memory/agentMemory.json`,
-`.claude/Memory/frameworkMemory.json` and `.claude/Memory/maisMemory.json` Same level as rules and CLAUDE.md.
+- **Critical memory (session start)**: read and apply `.claude/Memory/agentMemory.json`, `.claude/Memory/frameworkMemory.json`, `.claude/Memory/maisMemory.json`. Apply patterns (P/N-XXXXXX) and knowledge (K-XXXXXX) before acting. Update via `/mais-learn` after significant sessions.
 - **When asked to "read/review/check"**: actually read the indicated files (complete if specs/rules).
 - **Do not recommend changes** that affect logic or contracts without understanding full context.
 
@@ -24,11 +23,7 @@
 - **Never create "scratch"** in project root (e.g., `tmp_*`, `debug_*`, `test_fix.py`). Use canonical paths.
 - **Never clutter** root with provisional scripts, logs, or loose tests.
 - **If `tmpclaude-*-cwd` appear** in root (tool/harness), treat as temporary: move/clean on close (best-effort).
-- **Canonical temp path**: `.claude/Framework/temp/` - ALL temporary files go here
-  - `agents/` - Agent temporary outputs and test scripts
-  - `scripts/` - Ad-hoc testing/debugging scripts
-  - `logs/` - Execution logs
-  - `cache/` - Temporary cache
+- **Canonical temp path**: `.claude/Framework/temp/` (agents/ | scripts/ | logs/ | cache/)
 
 ---
 
@@ -59,21 +54,11 @@
 - **Prioritize determinism**: no network (unless spec requires) and no clock-dependent logic.
 - **Never work to please**: do not assume facts or results without verification.
 
-## 2. Minimum Evidence (When Claiming "It Works")
-- **Always indicate**: executed command, directory (cwd), and OK/FAIL criteria.
-- **Attach minimum useful output** (5-20 lines) or path to logs in `.claude/Framework/`.
+## 2. Artifacts and Canonical Locations
 
-## 3. Artifacts and Canonical Locations
-```
-Project code:     real paths (avoid tmp_*, debug_*)
-Framework work:   `.claude/Framework/`
-Historical:       `.claude/Memory/`
-Memory:           `.claude/Memory`
-Skills:           `.claude/skills/`
-Agents:           `.claude/agents/`
-```
+`Project code`: real paths | `Framework work`: `.claude/Framework/` | `Memory`: `.claude/Memory/` | `Skills`: `.claude/skills/` | `Agents`: `.claude/agents/`
 
-## 4. Changes and Refactors (Avoid Garbage)
+## 3. Changes and Refactors (Avoid Garbage)
 - **Never multiply** variants of same module/script (e.g., `*-original`, `*-fixed`, `*-refactored`).
 - **If refactor**: single evolution line (the official file) + validation. If needed, use branch/commit, not duplicate files.
 
@@ -105,6 +90,7 @@ Agents:           `.claude/agents/`
   severity:  CRITICAL | HIGH | MEDIUM | LOW    (impact)
   horizon:   NOW | SOON | LATER     (urgency/window)
   ```
+- **Apply** to all findings, tasks, and issues reported.
 - **If a command doesn't need some**, can omit; what it cannot do is rename values or invent variants.
 
 ---
@@ -143,3 +129,14 @@ IF MCP tool NOT available:
 - **GitHub Operations**: `.claude/rules/github-rules.md` (mandatory skill usage, issue sync, playbook)
 - **Slash Commands**: `.claude/rules/slash-rules.md` (HR-001 recognition, HR-002 invocation, HR-003 no simulation)
 - **Auto-Commit**: `.claude/rules/auto-commit-rules.md` (commit after verified changes, pre-commit gate)
+- **File Limits**: `.claude/rules/file-limits.md` (LOC limits for CLAUDE.md and rules/*.md)
+- **Behaviour**: `.claude/rules/behaviour.md` (AI-first mode, evidence, response format, prohibitions)
+- **Develop Basics**: `.claude/rules/develop_basics.md` (CleanCode gates, architecture, error handling, paths)
+- **Security**: `.claude/rules/security.md` (code prohibitions, secrets, HTTP, TypeScript strict)
+- **Frontend**: `.claude/rules/frontend.md` (DOM security, components, state, a11y, performance)
+- **Backend**: `.claude/rules/backend.md` (external calls, DB, service boundaries, logging)
+- **QA Testing**: `.claude/rules/QA_testing.md` (scope matrix gates, pyramid, coverage, mocks)
+- **Commands/Skills**: `.claude/rules/commands_skills.md` (contracts, invocation, output routing)
+- **Documentation**: `.claude/rules/documentation.md` (language, comments, ADRs, changelog)
+- **Playbooks**: `.claude/rules/playbooks.md` (canonical location, structure, maintenance)
+- **Actualization**: `.claude/rules/actualization.md` (context sync, health check, release gate)

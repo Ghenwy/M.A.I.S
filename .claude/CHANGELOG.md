@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 01:25 UTC                                                                   Total Commits: 113  
+|  Generated: 2026-03-02 02:27 UTC                                                                   Total Commits: 117  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 113 commits | 41 features | 14 fixes | Last: 2 mar 2026
+[R] 117 commits | 42 features | 14 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    66 commits  (9.4/day)
-|     Last 30d:  113 commits  (3.8/day)
-|     Last 90d:  113 commits  (1.3/day)
+|     Last 7d:    70 commits  (10.0/day)
+|     Last 30d:  117 commits  (3.9/day)
+|     Last 90d:  117 commits  (1.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (21)
+|   [*] NEW (22)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -49,6 +49,7 @@
 |   [9d241750] 27/02 - feat(prompts): expand 29-webos acceptance tests and add cross-cutting QA
 |   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
 |   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
+|   [242d0395] 02/03 - feat(rules): implement domain-specific rule stubs (10 files)
 |
 |   [!] FIX (12)
 |   ------------------------------------------------------------------------
@@ -91,7 +92,7 @@
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
 |   [dbb4b91e] 02/03 - test(audit): FASE 1.2+1.4 - critical-scripts rainy paths + integration slim
 |
-|   [~] CHORE (11)
+|   [~] CHORE (14)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -104,6 +105,9 @@
 |   [7381f41b] 27/02 - chore(framework): sync runtime artifacts post Cascade v2.1 (#14)
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
+|   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
+|   [dc83853f] 02/03 - chore(rules): audit + reduce CLAUDE.md modules and rules files (-5-15%)
+|   [0a741ce3] 02/03 - chore(rules): eliminate critical/high redundancies across rules and CLAUDE.md cascade
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -142,7 +146,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 149/1000
+|                                   Auto-generated from git log | Lines: 153/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
