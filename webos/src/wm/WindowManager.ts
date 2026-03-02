@@ -206,12 +206,11 @@ class WindowManagerImpl implements WindowManagerInterface {
       const prev = StateStore.getWindow(previousId);
       if (prev) {
         prev.element.classList.remove('is-focused');
-        prev.element.setAttribute('aria-hidden', 'true');
       }
     }
 
     record.element.classList.add('is-focused');
-    record.element.setAttribute('aria-hidden', 'false');
+    record.element.removeAttribute('aria-hidden');
 
     StateStore.setWindow({ ...record, zIndex, focusedAt: Date.now() });
     StateStore.setFocused(id);
@@ -229,6 +228,7 @@ class WindowManagerImpl implements WindowManagerInterface {
     const done = () => {
       el.removeEventListener('animationend', done);
       el.style.visibility = 'hidden';
+      el.setAttribute('aria-hidden', 'true');
       StateStore.setWindow({ ...record, state: 'minimized' });
     };
 
@@ -273,6 +273,7 @@ class WindowManagerImpl implements WindowManagerInterface {
 
     if (record.state === 'minimized') {
       el.style.visibility = '';
+      el.removeAttribute('aria-hidden');
       el.style.animation  = 'os-window-open var(--os-dur-window-open) var(--os-ease-spring) forwards';
       el.addEventListener('animationend', function onRestoreEnd(evt: AnimationEvent) {
         if (evt.animationName === 'os-window-open') {
@@ -304,7 +305,6 @@ class WindowManagerImpl implements WindowManagerInterface {
       const record = StateStore.getWindow(state.focusedWindowId);
       if (record) {
         record.element.classList.remove('is-focused');
-        record.element.setAttribute('aria-hidden', 'true');
       }
       StateStore.setFocused(null);
     }
