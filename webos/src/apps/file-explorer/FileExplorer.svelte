@@ -5,13 +5,14 @@
   import Sidebar from './Sidebar.svelte';
   import FileList from './FileList.svelte';
   import FileGrid from './FileGrid.svelte';
+  import { getAppForFile } from './fileAssociations';
 
   interface Props {
     vfs: VirtualFileSystem;
     bus: EventBus;
   }
 
-  let { vfs, bus: _bus }: Props = $props();
+  let { vfs, bus }: Props = $props();
 
   let currentPath: string = $state('/home');
   let entries: FSEntry[] = $state([]);
@@ -83,7 +84,13 @@
         currentPath = path;
         selectedEntries.clear();
       } else {
-        errorMessage = result.error?.message || 'Failed to load directory';
+        const code = result.error?.code || '';
+        const msg = result.error?.message || 'Failed to load directory';
+        if (code === 'PERMISSION_DENIED' || msg.includes('PERMISSION_DENIED')) {
+          errorMessage = `Access denied: "${path}" is outside the allowed filesystem scope. Allowed roots: /home, /etc, /var, /tmp, /usr, /opt.`;
+        } else {
+          errorMessage = msg;
+        }
       }
     } catch (err) {
       errorMessage = 'Error loading directory';
@@ -94,6 +101,13 @@
 
   function handleNavigate(event: CustomEvent<string>) {
     loadDirectory(event.detail);
+  }
+
+  function handleOpenFile(event: CustomEvent<FSEntry>) {
+    const entry = event.detail;
+    const appId = getAppForFile(entry.name);
+    if (!appId) return;
+    bus.emit('app:launch', { appId, filePath: entry.path });
   }
 
   function handleBack() {
@@ -409,6 +423,7 @@
         on:selectEntry={handleSelectEntry}
         on:selectAll={handleSelectAll}
         on:contextmenu={handleContextMenu}
+        on:openFile={handleOpenFile}
       />
     {:else}
       <FileGrid
@@ -416,6 +431,7 @@
         selectedEntries={selectedEntries}
         on:navigate={handleNavigate}
         on:selectEntry={handleSelectEntry}
+        on:openFile={handleOpenFile}
       />
     {/if}
   </div>

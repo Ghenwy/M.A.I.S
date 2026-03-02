@@ -9,8 +9,6 @@ export interface SystemMetrics {
 export interface DiskMetrics {
   used: number;
   total: number;
-  readSpeed: number;
-  writeSpeed: number;
 }
 
 export interface ProcessMetric {
@@ -85,8 +83,6 @@ export class SystemMetricsGenerator {
     return {
       used: this.diskUsed,
       total: this.diskTotal || 1, // avoid division by zero
-      readSpeed: 0,
-      writeSpeed: 0,
     };
   }
 
@@ -105,13 +101,22 @@ export class SystemMetricsGenerator {
     return this.serverAvailable;
   }
 
+  /** Derive a stable numeric value from a string (simple hash). */
+  private stableHash(str: string, max: number): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash % max);
+  }
+
   getProcessMetrics(windows: Array<{ id: string; title: string }>): ProcessMetric[] {
     const processes: ProcessMetric[] = [];
 
     processes.push({
       pid: '1',
       name: 'kernel',
-      cpu: Math.random() * 5,
+      cpu: 1.2,
       memory: 256,
       status: 'running',
     });
@@ -119,17 +124,19 @@ export class SystemMetricsGenerator {
     processes.push({
       pid: '2',
       name: 'window-manager',
-      cpu: Math.random() * 8,
+      cpu: 2.4,
       memory: 512,
       status: 'running',
     });
 
     windows.forEach((win, idx) => {
+      const baseCpu = 1 + this.stableHash(win.id, 80) / 10;
+      const baseMem = 120 + this.stableHash(win.title, 160);
       processes.push({
         pid: `${100 + idx}`,
         name: win.title.substring(0, 20),
-        cpu: Math.random() * 10,
-        memory: 100 + Math.random() * 200,
+        cpu: Math.round(baseCpu * 10) / 10,
+        memory: baseMem,
         status: 'running',
       });
     });

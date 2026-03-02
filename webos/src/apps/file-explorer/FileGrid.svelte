@@ -8,11 +8,13 @@
   }
 
   let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string }>();
+  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string; openFile: FSEntry }>();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
       dispatch('navigate', entry.path);
+    } else {
+      dispatch('openFile', entry);
     }
   }
 
