@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 02:54 UTC                                                                   Total Commits: 120  
+|  Generated: 2026-03-02 10:29 UTC                                                                   Total Commits: 136  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 120 commits | 42 features | 14 fixes | Last: 2 mar 2026
+[R] 136 commits | 50 features | 17 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    73 commits  (10.4/day)
-|     Last 30d:  120 commits  (4.0/day)
-|     Last 90d:  120 commits  (1.3/day)
+|     Last 7d:    89 commits  (12.7/day)
+|     Last 30d:  136 commits  (4.5/day)
+|     Last 90d:  136 commits  (1.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (22)
+|   [*] NEW (30)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -50,8 +50,16 @@
 |   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
 |   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
 |   [242d0395] 02/03 - feat(rules): implement domain-specific rule stubs (10 files)
+|   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
+|   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
+|   [d4a3f17c] 02/03 - feat(webos): implement Calculator and System Monitor applications
+|   [d8ad641c] 02/03 - feat(webos): apply MAIS branded wallpaper + add desktop icons
+|   [8b083f46] 02/03 - feat(webos): overhaul shell, snap zones, and wire OS services
+|   [7a0810d3] 02/03 - feat(webos): complete app features (terminal, editor, explorer, viewer, calc, monitor)
+|   [7ac15420] 02/03 - feat(webos): implement app mount pipeline + fix service bugs + E2E validation
+|   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
 |
-|   [!] FIX (12)
+|   [!] FIX (15)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -65,6 +73,9 @@
 |   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
 |   [d9baedd2] 27/02 - fix(test): make notification-config tests environment-agnostic
 |   [52adc167] 27/02 - fix(cascade): CA-01..CA-07 audit remediation - line drift, scoring coverage, keyword gaps...
+|   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
+|   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
+|   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -86,13 +97,16 @@
 |   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |
-|   [+] TEST (3)
+|   [+] TEST (6)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
 |   [dbb4b91e] 02/03 - test(audit): FASE 1.2+1.4 - critical-scripts rainy paths + integration slim
+|   [6ff636dc] 02/03 - test(webos): Phase 8 validation — fix 5 TS errors, 28 Svelte warnings, add E2E suite
+|   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
+|   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (15)
+|   [~] CHORE (17)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -109,6 +123,8 @@
 |   [dc83853f] 02/03 - chore(rules): audit + reduce CLAUDE.md modules and rules files (-5-15%)
 |   [0a741ce3] 02/03 - chore(rules): eliminate critical/high redundancies across rules and CLAUDE.md cascade
 |   [a6cba560] 02/03 - chore(rules): reduce root CLAUDE.md to bootstrap-only (189->81 LOC)
+|   [b9c78ac9] 02/03 - chore(webos): add .gitignore, remove dist from tracking, fix ImageViewer a11y role
+|   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |
 |   [=] OTHER (7)
 |   ------------------------------------------------------------------------
@@ -149,7 +165,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 156/1000
+|                                   Auto-generated from git log | Lines: 172/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
