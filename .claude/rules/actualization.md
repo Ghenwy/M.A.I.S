@@ -1,0 +1,37 @@
+# Actualization Rules -- MAIS+ v10.2.2
+
+## Context Sync
+- After adding/removing any entity (agent, skill, command, playbook):
+  run framework-context-sync.md playbook.
+- Keep context_tree.json, CLAUDE.md cascade entries, and indexes synchronized.
+
+## Framework Health Check
+- Before any release: node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
+- All checks must pass. Any FAIL = release blocked until resolved.
+
+## Release Gate
+- Mandatory before production deploy:
+  node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+- Gate must return PASS. BLOCK = deploy forbidden until all issues resolved.
+
+## Changelog
+- Generate before each value-delivering commit:
+  node .claude/core/scripts/changelog/generate.js
+- Follow Conventional Commits. Include breaking changes with migration notes.
+
+## Version Management
+- Single source of truth for version: .claude/CLAUDE.md SOT header.
+- Update CHANGELOG.md on version bump.
+- Breaking changes: document + migration guide + notify affected consumers.
+
+## Memory Updates
+- After significant sessions or framework changes: run /mais-learn.
+- Findings persist to frameworkMemory.json (K-XXXXXX) and maisMemory.json (P/N-XXXXXX).
+- Read existing patterns at session start before beginning new work.
+
+## Index Regeneration
+- After agent/skill/command changes: node .claude/core/scripts/build/agent-indexer.js
+- Verify .claude/core/index/agents.json and skills.json reflect current state.
+
+---
+*MAIS+ Framework v10.2.2 | Actualization Rules*
