@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 10:52 UTC                                                                   Total Commits: 141  
+|  Generated: 2026-03-02 11:09 UTC                                                                   Total Commits: 142  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 141 commits | 50 features | 19 fixes | Last: 2 mar 2026
+[R] 142 commits | 50 features | 20 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    94 commits  (13.4/day)
-|     Last 30d:  141 commits  (4.7/day)
-|     Last 90d:  141 commits  (1.6/day)
+|     Last 7d:    95 commits  (13.6/day)
+|     Last 30d:  142 commits  (4.7/day)
+|     Last 90d:  142 commits  (1.6/day)
 |
 +======================================================================================================================
 
@@ -59,7 +59,7 @@
 |   [7ac15420] 02/03 - feat(webos): implement app mount pipeline + fix service bugs + E2E validation
 |   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
 |
-|   [!] FIX (17)
+|   [!] FIX (18)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -78,6 +78,7 @@
 |   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
 |   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
 |   [0e5640fc] 02/03 - fix(test): replace hardcoded /tmp/ with os.tmpdir() in fixer-scripts test
+|   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -170,7 +171,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 177/1000
+|                                   Auto-generated from git log | Lines: 178/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
