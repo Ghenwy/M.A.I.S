@@ -1,7 +1,7 @@
 import type { EventBus } from '../ipc/types';
 import type { AppManifest } from '../apps/types';
 
-const BUILT_IN_APPS: AppManifest[] = [
+export const BUILT_IN_APPS: AppManifest[] = [
   {
     id: 'terminal',
     name: 'Terminal',
@@ -59,6 +59,8 @@ export class ShellDock {
   private el: HTMLElement;
   private apps: AppManifest[];
   private activeWindows: Set<string> = new Set();
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
+  private isHidden: boolean = false;
 
   constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
     this.apps = apps ?? BUILT_IN_APPS;
@@ -74,11 +76,13 @@ export class ShellDock {
       'align-items: flex-end',
       'padding: var(--os-space-2)',
       'gap: var(--os-space-2)',
+      'transition: transform var(--os-dur-slow) var(--os-ease-spring)',
     ].join(';');
     this.el.className = 'os-glass-dock';
 
     this.apps.forEach((app) => this.renderIcon(app));
     parent.appendChild(this.el);
+    this.setupAutohide(parent);
 
     this.bus.on('window:open', ({ appId }) => {
       this.activeWindows.add(appId);
@@ -88,6 +92,46 @@ export class ShellDock {
       this.activeWindows.delete(appId);
       this.refreshIndicators();
     });
+  }
+
+  private setupAutohide(parent: HTMLElement): void {
+    const hoverZone = document.createElement('div');
+    hoverZone.style.cssText = [
+      'position: fixed',
+      'bottom: 0',
+      'left: 0',
+      'right: 0',
+      'height: 8px',
+      'z-index: 4999',
+      'cursor: default',
+    ].join(';');
+
+    hoverZone.addEventListener('mouseenter', () => this.showDock());
+
+    this.el.addEventListener('mouseenter', () => this.showDock());
+    this.el.addEventListener('mouseleave', () => this.scheduleHide());
+
+    parent.appendChild(hoverZone);
+    this.hideDock();
+  }
+
+  private showDock(): void {
+    if (this.hideTimer !== null) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = null;
+    }
+    this.el.style.transform = 'translateY(0)';
+    this.isHidden = false;
+  }
+
+  private scheduleHide(): void {
+    if (this.hideTimer !== null) clearTimeout(this.hideTimer);
+    this.hideTimer = setTimeout(() => this.hideDock(), 2000);
+  }
+
+  private hideDock(): void {
+    this.el.style.transform = 'translateY(calc(100% + 12px))';
+    this.isHidden = true;
   }
 
   private renderIcon(app: AppManifest): void {
@@ -125,21 +169,23 @@ export class ShellDock {
     const dot = document.createElement('div');
     dot.className = `dock-dot-${app.id}`;
     dot.style.cssText = [
-      'width: 4px',
-      'height: 4px',
+      'width: 3px',
+      'height: 3px',
       'border-radius: var(--os-radius-full)',
-      'background: var(--os-text-primary)',
+      'background: var(--os-success)',
       'opacity: 0',
       'transition: opacity var(--os-dur-fast) var(--os-ease-default)',
     ].join(';');
 
     iconEl.addEventListener('mouseenter', () => {
-      iconEl.style.transform = 'scale(1.2)';
+      iconEl.style.transform = 'scale(1.333)';
       iconEl.style.animation = `os-dock-bounce var(--os-dur-dock-bounce) var(--os-ease-bounce)`;
+      this.magnifyNeighbors(wrapper, 1.15);
     });
     iconEl.addEventListener('mouseleave', () => {
       iconEl.style.transform = 'scale(1)';
       iconEl.style.animation = '';
+      this.resetNeighbors(wrapper);
     });
     iconEl.addEventListener('animationend', () => {
       iconEl.style.animation = '';
@@ -169,7 +215,39 @@ export class ShellDock {
     });
   }
 
+  private magnifyNeighbors(wrapper: HTMLElement, scale: number): void {
+    const siblings = Array.from(this.el.children) as HTMLElement[];
+    const index = siblings.indexOf(wrapper);
+
+    if (index - 1 >= 0) {
+      const prevIcon = siblings[index - 1].querySelector<HTMLElement>('[style*="transition"]');
+      if (prevIcon) prevIcon.style.transform = `scale(${scale})`;
+    }
+    if (index + 1 < siblings.length) {
+      const nextIcon = siblings[index + 1].querySelector<HTMLElement>('[style*="transition"]');
+      if (nextIcon) nextIcon.style.transform = `scale(${scale})`;
+    }
+  }
+
+  private resetNeighbors(wrapper: HTMLElement): void {
+    const siblings = Array.from(this.el.children) as HTMLElement[];
+    const index = siblings.indexOf(wrapper);
+
+    if (index - 1 >= 0) {
+      const prevIcon = siblings[index - 1].querySelector<HTMLElement>('[style*="transition"]');
+      if (prevIcon) prevIcon.style.transform = 'scale(1)';
+    }
+    if (index + 1 < siblings.length) {
+      const nextIcon = siblings[index + 1].querySelector<HTMLElement>('[style*="transition"]');
+      if (nextIcon) nextIcon.style.transform = 'scale(1)';
+    }
+  }
+
   destroy(): void {
+    if (this.hideTimer !== null) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = null;
+    }
     this.el.remove();
   }
 }
