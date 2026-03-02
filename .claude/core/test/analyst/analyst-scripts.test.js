@@ -258,6 +258,140 @@ test('many critical findings gives poor or critical health', () => {
 });
 
 // ========================================
+// TARGET-RESOLVER — CRAPPY/RAINY PATHS
+// ========================================
+
+console.log('\n========================================');
+console.log('TARGET-RESOLVER - CRAPPY/RAINY PATHS');
+console.log('========================================\n');
+
+test('[crappy] --validate with empty path returns structured error', () => {
+  const result = runScriptJSON('target-resolver.js', '--validate --path "" --output json');
+  assertTrue(result.success === false || result.error !== undefined, 'Expected failure or error for empty path');
+});
+
+test('[crappy] --resolve with nonexistent directory returns not_found type', () => {
+  const result = runScriptJSON('target-resolver.js', '--resolve --path /nonexistent/deeply/nested/dir --output json');
+  // --resolve always returns success:true but target_type reflects existence
+  assertTrue(result.target_type === 'not_found' || result.success === false,
+    `Expected target_type=not_found or success=false, got target_type=${result.target_type}`);
+});
+
+test('[rainy] --validate on a directory (not a file) returns type info', () => {
+  const result = runScriptJSON('target-resolver.js', '--validate --path .claude --output json');
+  assertTrue(result.success !== undefined, 'Expected structured result for directory path');
+  assertTrue(result.validation !== undefined || result.error !== undefined,
+    'Expected validation or error field in result');
+});
+
+// ========================================
+// ANALYSIS-ID-GENERATOR — CRAPPY/RAINY PATHS
+// ========================================
+
+console.log('\n========================================');
+console.log('ANALYSIS-ID-GENERATOR - CRAPPY/RAINY PATHS');
+console.log('========================================\n');
+
+test('[crappy] --generate produces unique IDs on consecutive calls', () => {
+  const r1 = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
+  const r2 = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
+  assertTrue(r1.analysis_id !== r2.analysis_id, 'Consecutive IDs must be unique');
+});
+
+test('[crappy] --status returns valid structure (no project context needed)', () => {
+  const result = runScriptJSON('analysis-id-generator.js', '--status --output json');
+  assertTrue(result.success === true, 'Expected success=true for --status');
+  assertTrue(typeof result.last_sequence === 'number', 'Expected numeric last_sequence');
+  assertTrue(result.last_sequence >= 0, 'Expected last_sequence >= 0');
+});
+
+test('[rainy] --generate with nonexistent project path handles gracefully', () => {
+  const result = runScriptJSON('analysis-id-generator.js', '--generate --project-path /nonexistent/path/xyz --output json');
+  // Should either succeed (hashing the path) or fail with a structured error
+  assertTrue(result.success !== undefined, 'Expected structured result, not crash');
+});
+
+// ========================================
+// FINDINGS-AGGREGATOR — CRAPPY/RAINY PATHS
+// ========================================
+
+console.log('\n========================================');
+console.log('FINDINGS-AGGREGATOR - CRAPPY/RAINY PATHS');
+console.log('========================================\n');
+
+test('[crappy] --aggregate with empty array returns total=0', () => {
+  const emptyFindings = JSON.stringify([]);
+  const args = `--aggregate --findings "${emptyFindings.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertTrue(result.success === true, 'Expected success=true for empty findings');
+  assertEqual(result.total, 0, 'Expected total=0 for empty array');
+});
+
+test('[crappy] --dedupe with empty array returns deduped_count=0', () => {
+  const emptyFindings = JSON.stringify([]);
+  const args = `--dedupe --findings "${emptyFindings.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertTrue(result.success === true, 'Expected success for empty dedupe');
+  assertTrue(result.deduped_count === 0 || result.total === 0, 'Expected zero deduped items');
+});
+
+test('[crappy] --categorize with single-category findings returns 1 category', () => {
+  const singleCat = JSON.stringify([
+    { severity: 'high', category: 'security', phase: 'P4' }
+  ]);
+  const args = `--categorize --findings "${singleCat.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertTrue(result.success === true, 'Expected success=true');
+  assertTrue(result.categories.security !== undefined, 'Expected security category');
+  assertEqual(result.categories.security.length, 1, 'Expected 1 finding in security');
+});
+
+test('[rainy] --aggregate handles findings with missing fields gracefully', () => {
+  const malformedFindings = JSON.stringify([
+    { message: 'missing severity and category' },
+    { severity: 'high' }  // missing category
+  ]);
+  const args = `--aggregate --findings "${malformedFindings.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  // Should not crash — either succeeds with default handling or returns structured error
+  assertTrue(result.success !== undefined, 'Expected structured result for malformed input');
+});
+
+// ========================================
+// HEALTH-SCORER — CRAPPY/RAINY PATHS
+// ========================================
+
+console.log('\n========================================');
+console.log('HEALTH-SCORER - CRAPPY/RAINY PATHS');
+console.log('========================================\n');
+
+test('[crappy] all-zero severity counts returns perfect score', () => {
+  const zeroCounts = JSON.stringify({ critical: 0, high: 0, medium: 0, low: 0, info: 0 });
+  const args = `--calculate --severity-counts "${zeroCounts.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.success === true, 'Expected success=true for zero counts');
+  assertTrue(result.score === 100 || result.health === 'excellent',
+    'Expected perfect score or excellent health for zero findings');
+});
+
+test('[crappy] single critical finding scores below excellent', () => {
+  const oneCrit = JSON.stringify({ critical: 1, high: 0, medium: 0, low: 0, info: 0 });
+  const args = `--calculate --severity-counts "${oneCrit.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.success === true, 'Expected success=true');
+  assertTrue(result.score < 100, 'Expected score below 100 for 1 critical finding');
+});
+
+test('[rainy] --assess with empty category counts returns valid structure', () => {
+  const sevCounts = JSON.stringify({ critical: 1, high: 0, medium: 0, low: 0 });
+  const emptyCats = JSON.stringify({});
+  const args = `--assess --severity-counts "${sevCounts.replace(/"/g, '\\"')}" --category-counts "${emptyCats.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('health-scorer.js', args);
+  assertTrue(result.success === true, 'Expected success=true with empty categories');
+  assertTrue(Array.isArray(result.recommendations), 'Expected recommendations array');
+});
+
+// ========================================
 // SUMMARY
 // ========================================
 
