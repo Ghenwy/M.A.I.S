@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { AppManifest } from '../apps/types';
+  import { ICON_SVG } from '../shell/Dock';
 
   interface Props {
     apps: AppManifest[];
@@ -99,7 +100,7 @@
           onclick={() => launch(app.id)}
           onmouseenter={() => { selectedIndex = i; }}
         >
-          <span class="result-icon" aria-hidden="true">{app.icon}</span>
+          <span class="result-icon" aria-hidden="true">{@html ICON_SVG[app.icon] || app.icon}</span>
           <div class="result-info">
             <span class="result-name">{app.name}</span>
             <span class="result-desc">{app.description}</span>
@@ -188,6 +189,7 @@
     background: var(--os-accent);
   }
 
+  .search-result.selected .result-icon,
   .search-result.selected .result-name,
   .search-result.selected .result-desc,
   .search-result.selected .result-category {
@@ -195,10 +197,18 @@
   }
 
   .result-icon {
-    font-size: 28px;
     width: 36px;
-    text-align: center;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    color: var(--os-accent);
+  }
+
+  .result-icon :global(svg) {
+    width: 22px;
+    height: 22px;
   }
 
   .result-info {

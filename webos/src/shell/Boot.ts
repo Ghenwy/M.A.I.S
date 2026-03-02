@@ -72,7 +72,7 @@ export async function initShell(
     'font-family: var(--os-font-ui)',
   ].join(';');
 
-  mountWallpaper(root);
+  mountWallpaper(root, bus);
   mountDesktopIcons(root, bus);
   mountTopPanel(root, bus);
   mountDock(root, bus);

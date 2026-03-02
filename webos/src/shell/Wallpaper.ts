@@ -1,12 +1,17 @@
 import { Z_LAYERS } from '../wm/types';
+import type { EventBus } from '../ipc/types';
 
-/** Default MAIS branded wallpaper — served from public/wallpapers/ */
-const DEFAULT_WALLPAPER = '/wallpapers/maiswp-hd.jpg';
+const WALLPAPERS: Record<string, string> = {
+  light: '/wallpapers/maiswp-hd.jpg',
+  dark: '/wallpapers/dark-abstract.jpg',
+};
 
 export class Wallpaper {
   private el: HTMLElement;
 
-  constructor(parent: HTMLElement) {
+  constructor(parent: HTMLElement, bus?: EventBus) {
+    const initial = document.documentElement.getAttribute('data-theme') || 'light';
+
     this.el = document.createElement('div');
     this.el.id = 'os-wallpaper';
     this.el.style.cssText = [
@@ -21,11 +26,19 @@ export class Wallpaper {
       'background-repeat: no-repeat',
       'background-position: center bottom',
       'background-size: cover',
-      `background-image: url(${DEFAULT_WALLPAPER})`,
+      `background-image: url(${WALLPAPERS[initial] || WALLPAPERS.light})`,
       'opacity: 0.7',
       'pointer-events: none',
+      'transition: background-image 0.6s ease',
     ].join(';');
     parent.appendChild(this.el);
+
+    if (bus) {
+      bus.on('theme:change', ({ mode }) => {
+        const wp = WALLPAPERS[mode] || WALLPAPERS.light;
+        this.setImage(wp);
+      });
+    }
   }
 
   setGradient(css: string): void {
@@ -44,6 +57,6 @@ export class Wallpaper {
   }
 }
 
-export function mountWallpaper(parent: HTMLElement): Wallpaper {
-  return new Wallpaper(parent);
+export function mountWallpaper(parent: HTMLElement, bus?: EventBus): Wallpaper {
+  return new Wallpaper(parent, bus);
 }

@@ -132,7 +132,7 @@
     isLoading = true;
     loadError = '';
     transform.reset();
-    imageUrl = path;
+    imageUrl = '/api/fs/raw?path=' + encodeURIComponent(path);
     updateCounter++;
   }
 

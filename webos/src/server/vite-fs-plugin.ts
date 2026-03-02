@@ -10,6 +10,8 @@
  *   POST /api/fs/delete { path }
  *   GET  /api/fs/stat?path=...
  *   GET  /api/fs/exists?path=...
+ *   GET  /api/fs/raw?path=...       (binary file serving)
+ *   POST /api/shell/exec            (system command execution)
  *   GET  /api/system/metrics
  *   GET  /api/system/info
  */
@@ -113,6 +115,45 @@ export function viteFilesystemPlugin(): Plugin {
             }
           }
 
+          if (url.pathname === '/api/fs/raw') {
+            const filePath = url.searchParams.get('path') || '';
+            if (!isPathAllowed(filePath)) {
+              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed' } }, 403);
+            }
+
+            try {
+              const stat = await fsp.stat(filePath);
+              if (stat.isDirectory()) {
+                return sendJSON(res, { ok: false, error: { code: 'IS_DIRECTORY', message: 'Cannot serve directory as raw' } }, 400);
+              }
+
+              const ext = path.extname(filePath).toLowerCase();
+              const mimeMap: Record<string, string> = {
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.gif': 'image/gif',
+                '.webp': 'image/webp',
+                '.svg': 'image/svg+xml',
+                '.bmp': 'image/bmp',
+                '.ico': 'image/x-icon',
+                '.pdf': 'application/pdf',
+              };
+              const contentType = mimeMap[ext] || 'application/octet-stream';
+
+              res.writeHead(200, {
+                'Content-Type': contentType,
+                'Content-Length': stat.size,
+                'Cache-Control': 'no-cache',
+              });
+              const stream = fs.createReadStream(filePath);
+              stream.pipe(res);
+              return;
+            } catch (err) {
+              return sendJSON(res, { ok: false, error: { code: 'NOT_FOUND', message: String(err) } }, 404);
+            }
+          }
+
           if (url.pathname === '/api/fs/stat') {
             const filePath = url.searchParams.get('path') || '';
             if (!isPathAllowed(filePath)) {
@@ -172,6 +213,45 @@ export function viteFilesystemPlugin(): Plugin {
             }
             await fsp.rm(body.path, { recursive: true, force: true });
             return sendJSON(res, { ok: true });
+          }
+
+          // ========== SHELL EXEC ENDPOINT ==========
+
+          if (req.method === 'POST' && url.pathname === '/api/shell/exec') {
+            const body = await parseBody(req);
+            const cmd = (body.cmd || '').trim();
+            const cwd = body.cwd || os.homedir();
+
+            if (!cmd) {
+              return sendJSON(res, { ok: false, error: 'Missing cmd' }, 400);
+            }
+
+            if (!isPathAllowed(cwd)) {
+              return sendJSON(res, { ok: false, error: 'Working directory not allowed' }, 403);
+            }
+
+            try {
+              const { execFile } = await import('node:child_process');
+              const result = await new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
+                const args = (body.args || '').split('\x00').filter(Boolean);
+                execFile(cmd, args, {
+                  cwd,
+                  timeout: 10_000,
+                  maxBuffer: 512 * 1024,
+                  env: { ...process.env, TERM: 'dumb' },
+                }, (err, stdout, stderr) => {
+                  if (err && !stdout && !stderr) {
+                    reject(err);
+                  } else {
+                    resolve({ stdout: stdout || '', stderr: stderr || '' });
+                  }
+                });
+              });
+              return sendJSON(res, { ok: true, stdout: result.stdout, stderr: result.stderr });
+            } catch (err: unknown) {
+              const message = err instanceof Error ? err.message : String(err);
+              return sendJSON(res, { ok: false, error: message });
+            }
           }
 
           // ========== SYSTEM ENDPOINTS ==========
