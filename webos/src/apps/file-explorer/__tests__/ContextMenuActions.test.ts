@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   contextMenuOpen,
   contextMenuOpenWithEditor,
@@ -31,8 +31,8 @@ function makeDeps(overrides?: Partial<ContextMenuDeps>): ContextMenuDeps {
   };
 }
 
-const dirEntry: FSEntry = { name: 'docs', path: '/home/docs', type: 'directory', size: 0, modified: Date.now() };
-const fileEntry: FSEntry = { name: 'readme.md', path: '/home/readme.md', type: 'file', size: 128, modified: Date.now() };
+const dirEntry: FSEntry = { name: 'docs', path: '/home/docs', type: 'directory', size: 0, mtime: Date.now() };
+const fileEntry: FSEntry = { name: 'readme.md', path: '/home/readme.md', type: 'file', size: 128, mtime: Date.now() };
 
 describe('ContextMenuActions', () => {
   describe('contextMenuOpen', () => {
@@ -110,7 +110,7 @@ describe('ContextMenuActions', () => {
       });
       const result = contextMenuCopyPath(fileEntry, bus);
       expect(result).toBe('/home/readme.md');
-      expect(bus.emit).toHaveBeenCalledWith('notification:show', { title: 'Path copied', body: '/home/readme.md' });
+      expect(bus.emit).toHaveBeenCalledWith('notification:show', expect.objectContaining({ title: 'Path copied', message: '/home/readme.md', type: 'info' }));
     });
   });
 

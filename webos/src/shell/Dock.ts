@@ -101,6 +101,9 @@ export class ShellDock {
   private activeWindows: Set<string> = new Set();
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private currentFocusIndex: number = 0;
+  private hoverZone: HTMLElement | null = null;
+  private unsubOpen: (() => void) | null = null;
+  private unsubClose: (() => void) | null = null;
   constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
     this.apps = apps ?? BUILT_IN_APPS;
     this.el = document.createElement('div');
@@ -126,11 +129,11 @@ export class ShellDock {
     this.setupAutohide(parent);
     this.setupKeyboardNavigation();
 
-    this.bus.on('window:open', ({ appId }) => {
+    this.unsubOpen = this.bus.on('window:open', ({ appId }) => {
       this.activeWindows.add(appId);
       this.refreshIndicators();
     });
-    this.bus.on('window:close', ({ appId }) => {
+    this.unsubClose = this.bus.on('window:close', ({ appId }) => {
       this.activeWindows.delete(appId);
       this.refreshIndicators();
     });
@@ -153,6 +156,7 @@ export class ShellDock {
     this.el.addEventListener('mouseenter', () => this.showDock());
     this.el.addEventListener('mouseleave', () => this.scheduleHide());
 
+    this.hoverZone = hoverZone;
     parent.appendChild(hoverZone);
     this.hideDock();
   }
@@ -324,6 +328,9 @@ export class ShellDock {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
     }
+    this.unsubOpen?.();
+    this.unsubClose?.();
+    this.hoverZone?.remove();
     this.el.remove();
   }
 }

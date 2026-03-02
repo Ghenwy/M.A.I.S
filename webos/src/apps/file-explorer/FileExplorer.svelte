@@ -75,9 +75,6 @@
   }
   let contextMenu: ContextMenuState = $state({ visible: false, x: 0, y: 0, entry: null });
 
-  // Clipboard for copy path
-  let clipboardPath: string = $state('');
-
   // Quick Access — persisted to user-data/quick-access.json (server filesystem)
   let quickAccessPaths: string[] = $state([]);
 
@@ -303,7 +300,7 @@
 
   function handleContextMenuCopyPath() {
     if (!contextMenu.entry) return;
-    clipboardPath = cmCopyPath(contextMenu.entry, bus);
+    cmCopyPath(contextMenu.entry, bus);
     closeContextMenu();
   }
 
@@ -337,7 +334,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectedEntries.size === 1) {
       e.preventDefault();
       const entry = entries.find(en => en.path === Array.from(selectedEntries)[0]);
-      if (entry) clipboardPath = cmCopyPath(entry, bus);
+      if (entry) cmCopyPath(entry, bus);
     }
     if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); handleBack(); }
     if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); handleForward(); }
@@ -488,6 +485,8 @@
 
     {#if isLoading}
       <div class="loading">Loading...</div>
+    {:else if filteredEntries.length === 0 && !errorMessage}
+      <div class="empty-state">This folder is empty</div>
     {:else if viewMode === 'list'}
       <FileList
         entries={filteredEntries}
@@ -561,6 +560,7 @@
   .toolbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .error-message { padding: var(--os-space-4); background-color: var(--os-error-subtle); color: var(--os-error); border-radius: var(--os-radius-sm); margin: var(--os-space-3); }
   .loading { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--os-text-secondary); }
+  .empty-state { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--os-text-muted); font-size: var(--os-text-sm); }
   .inline-input-bar { display: flex; align-items: center; gap: var(--os-space-2); padding: var(--os-space-2) var(--os-space-3); border-bottom: 1px solid var(--os-border-subtle); background-color: var(--os-surface-raised); }
   .inline-label { font-size: var(--os-text-sm); color: var(--os-text-secondary); white-space: nowrap; }
   .inline-input { flex: 1; padding: var(--os-space-1) var(--os-space-2); border: 1px solid var(--os-border-focus); border-radius: var(--os-radius-sm); background-color: var(--os-surface-sunken); color: var(--os-text-primary); font-family: var(--os-font-ui); font-size: var(--os-text-sm); outline: none; }

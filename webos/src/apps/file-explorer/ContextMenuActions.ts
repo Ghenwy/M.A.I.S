@@ -54,7 +54,7 @@ export function contextMenuCopyPath(entry: FSEntry, bus: EventBus): string {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(entry.path).catch(() => {});
   }
-  bus.emit('notification:show', { title: 'Path copied', body: entry.path });
+  bus.emit('notification:show', { id: `copy-${Date.now()}`, title: 'Path copied', message: entry.path, type: 'info' });
   return entry.path;
 }
 

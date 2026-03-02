@@ -8,6 +8,8 @@ function makeEventBus(): EventBus {
     emit: vi.fn(),
     on: vi.fn().mockReturnValue(() => {}),
     once: vi.fn(),
+    // off is called by ShellDock.destroy() — not in the interface but used at runtime
+    off: vi.fn(),
   } as unknown as EventBus;
 }
 
