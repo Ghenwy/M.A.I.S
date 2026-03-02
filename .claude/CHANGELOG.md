@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 02:27 UTC                                                                   Total Commits: 117  
+|  Generated: 2026-03-02 02:54 UTC                                                                   Total Commits: 120  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 117 commits | 42 features | 14 fixes | Last: 2 mar 2026
+[R] 120 commits | 42 features | 14 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    70 commits  (10.0/day)
-|     Last 30d:  117 commits  (3.9/day)
-|     Last 90d:  117 commits  (1.3/day)
+|     Last 7d:    73 commits  (10.4/day)
+|     Last 30d:  120 commits  (4.0/day)
+|     Last 90d:  120 commits  (1.3/day)
 |
 +======================================================================================================================
 
@@ -92,7 +92,7 @@
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
 |   [dbb4b91e] 02/03 - test(audit): FASE 1.2+1.4 - critical-scripts rainy paths + integration slim
 |
-|   [~] CHORE (14)
+|   [~] CHORE (15)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -108,14 +108,17 @@
 |   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
 |   [dc83853f] 02/03 - chore(rules): audit + reduce CLAUDE.md modules and rules files (-5-15%)
 |   [0a741ce3] 02/03 - chore(rules): eliminate critical/high redundancies across rules and CLAUDE.md cascade
+|   [a6cba560] 02/03 - chore(rules): reduce root CLAUDE.md to bootstrap-only (189->81 LOC)
 |
-|   [=] OTHER (5)
+|   [=] OTHER (7)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
 |   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
 |   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
+|   [dd90cbe3] 02/03 - Update timestamp in aggregate_daily_2026-03-02.json to reflect new data point
+|   [6a1fbda3] 02/03 - Merge PR #15
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -146,7 +149,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 153/1000
+|                                   Auto-generated from git log | Lines: 156/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
