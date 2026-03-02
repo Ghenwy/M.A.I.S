@@ -130,8 +130,7 @@ export class ResizeController {
     const { x, y, width, height } = this.pendingBounds;
     const el = this.activeWindow;
 
-    el.style.left   = `${x}px`;
-    el.style.top    = `${y}px`;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     el.style.width  = `${width}px`;
     el.style.height = `${height}px`;
   }
@@ -153,8 +152,7 @@ export class ResizeController {
 
     if (this.pendingBounds) {
       const { x, y, width, height } = this.pendingBounds;
-      windowEl.style.left   = `${x}px`;
-      windowEl.style.top    = `${y}px`;
+      windowEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       windowEl.style.width  = `${width}px`;
       windowEl.style.height = `${height}px`;
 

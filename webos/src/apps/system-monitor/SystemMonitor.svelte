@@ -5,7 +5,7 @@
   import CpuRing from './CpuRing.svelte';
   import MemoryBars from './MemoryBars.svelte';
   import ProcessList from './ProcessList.svelte';
-  import { SystemMetricsGenerator, type ProcessMetric } from './SystemMetrics';
+  import { SystemMetricsGenerator, type ProcessMetric, type DiskMetrics } from './SystemMetrics';
 
   interface Props {
     wmState?: WMState;
@@ -23,6 +23,7 @@
     memoryTotal: 8192,
   });
   let processes: ProcessMetric[] = $state([]);
+  let diskMetrics: DiskMetrics = $state({ used: 204800, total: 512000, readSpeed: 0, writeSpeed: 0 });
   let isMiniMode = $state(false);
   let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -41,28 +42,26 @@
 
   const metricsGenerator = new SystemMetricsGenerator();
 
-  function updateMetrics() {
-    // L1 - Try-catch wraps entire update to catch generator errors
+  async function updateMetrics() {
     try {
-      // Update CPU with random walk
-      cpuMetric = metricsGenerator.getCpuMetrics();
+      // Fetch real metrics from server API
+      await metricsGenerator.fetchFromServer();
 
-      // Update memory based on window count
       const windowCount = wmState?.windows.size ?? 0;
       metricsGenerator.setWindowCount(windowCount);
-      memoryMetrics = metricsGenerator.getMemoryMetrics();
 
-      // Get virtual processes from WM windows + system processes
+      cpuMetric = metricsGenerator.getCpuMetrics();
+      memoryMetrics = metricsGenerator.getMemoryMetrics();
+      diskMetrics = metricsGenerator.getDiskMetrics();
+
       const windows = wmState
         ? Array.from(wmState.windows.values()).map((w) => ({ id: w.id, title: w.title }))
         : [];
       processes = metricsGenerator.getProcessMetrics(windows);
 
-      // L2 - Record successful update timestamp
       lastUpdateTime = Date.now();
       metricsError = '';
     } catch (err) {
-      // L1 - Capture error, show in UI, do not crash the interval
       metricsError = err instanceof Error ? err.message : 'Unknown metrics error';
     }
   }
@@ -148,6 +147,17 @@
           />
         </div>
       {/if}
+    </div>
+
+    <div class="disk-section">
+      <h3>Disk</h3>
+      <div class="disk-bar-container">
+        <div class="disk-bar-fill" style="width: {Math.round(diskMetrics.used / diskMetrics.total * 100)}%; background: {diskMetrics.used / diskMetrics.total > 0.85 ? 'var(--os-error)' : diskMetrics.used / diskMetrics.total > 0.65 ? 'var(--os-warning)' : 'var(--os-success)'}"></div>
+      </div>
+      <div class="disk-stats">
+        <span>{Math.round(diskMetrics.used / 1024)} / {Math.round(diskMetrics.total / 1024)} GB</span>
+        <span class="disk-speeds">R: {diskMetrics.readSpeed} MB/s | W: {diskMetrics.writeSpeed} MB/s</span>
+      </div>
     </div>
 
     {#if !isMiniMode}
@@ -297,6 +307,49 @@
     font-size: var(--os-text-sm);
     color: var(--os-text-primary);
     font-family: var(--os-font-mono);
+  }
+
+  .disk-section {
+    background-color: var(--os-surface-raised);
+    border: 1px solid var(--os-border-subtle);
+    border-radius: 8px;
+    padding: var(--os-space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--os-space-2);
+  }
+
+  .disk-section h3 {
+    margin: 0;
+    font-size: var(--os-text-sm);
+    font-weight: var(--os-weight-semibold);
+    color: var(--os-text-secondary);
+  }
+
+  .disk-bar-container {
+    width: 100%;
+    height: 8px;
+    background: var(--os-surface-sunken);
+    border-radius: var(--os-radius-full);
+    overflow: hidden;
+  }
+
+  .disk-bar-fill {
+    height: 100%;
+    border-radius: var(--os-radius-full);
+    transition: width 0.5s var(--os-ease-default);
+  }
+
+  .disk-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--os-text-xs);
+    color: var(--os-text-muted);
+  }
+
+  .disk-speeds {
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-xs);
   }
 
   .processes-section {

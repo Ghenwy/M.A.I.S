@@ -43,7 +43,7 @@ export const BUILT_IN_APPS: AppManifest[] = [
     icon: 'calculator',
     category: 'utility',
     entrypoint: 'apps/calculator/index',
-    windowDefaults: { width: 320, height: 480, minWidth: 280, minHeight: 400, resizable: false, centered: true },
+    windowDefaults: { width: 320, height: 480, minWidth: 280, minHeight: 400, resizable: true, centered: true },
     permissions: {},
   },
   {
@@ -145,7 +145,7 @@ export class ShellDock {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
     }
-    this.el.style.transform = 'translateY(0)';
+    this.el.style.transform = 'translateX(-50%) translateY(0)';
   }
 
   private scheduleHide(): void {
@@ -154,7 +154,7 @@ export class ShellDock {
   }
 
   private hideDock(): void {
-    this.el.style.transform = 'translateY(calc(100% + 12px))';
+    this.el.style.transform = 'translateX(-50%) translateY(calc(100% + 12px))';
   }
 
   private renderIcon(app: AppManifest): void {
@@ -185,7 +185,7 @@ export class ShellDock {
       'justify-content: center',
       'color: var(--os-accent)',
       'padding: 10px',
-      'transition: transform var(--os-dur-fast) var(--os-ease-spring)',
+      'transition: transform var(--os-dur-normal) var(--os-ease-spring)',
       'box-sizing: border-box',
     ].join(';');
 
@@ -201,17 +201,12 @@ export class ShellDock {
     ].join(';');
 
     iconEl.addEventListener('mouseenter', () => {
-      iconEl.style.transform = 'scale(1.333)';
-      iconEl.style.animation = `os-dock-bounce var(--os-dur-dock-bounce) var(--os-ease-bounce)`;
-      this.magnifyNeighbors(wrapper, 1.15);
+      iconEl.style.transform = 'scale(1.25) translateY(-6px)';
+      this.magnifyNeighbors(wrapper, 1.12);
     });
     iconEl.addEventListener('mouseleave', () => {
       iconEl.style.transform = 'scale(1)';
-      iconEl.style.animation = '';
       this.resetNeighbors(wrapper);
-    });
-    iconEl.addEventListener('animationend', () => {
-      iconEl.style.animation = '';
     });
 
     wrapper.addEventListener('click', () => {

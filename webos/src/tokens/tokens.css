@@ -444,10 +444,7 @@
 
 @keyframes os-dock-bounce {
   0%   { transform: translateY(0); }
-  35%  { transform: translateY(-18px); }
-  55%  { transform: translateY(-6px); }
-  70%  { transform: translateY(-12px); }
-  85%  { transform: translateY(-3px); }
+  50%  { transform: translateY(-10px); }
   100% { transform: translateY(0); }
 }
 

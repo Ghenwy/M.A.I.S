@@ -140,6 +140,12 @@ class WindowManagerImpl implements WindowManagerInterface {
     StateStore.setWindow(record);
 
     el.style.animation = 'os-window-open var(--os-dur-window-open) var(--os-ease-spring) forwards';
+    el.addEventListener('animationend', function onOpenEnd(evt: AnimationEvent) {
+      if (evt.animationName === 'os-window-open') {
+        el.style.animation = '';
+        el.removeEventListener('animationend', onOpenEnd);
+      }
+    });
 
     el.addEventListener('pointerdown', () => this.focusWindow(id), { capture: true });
 
@@ -268,6 +274,12 @@ class WindowManagerImpl implements WindowManagerInterface {
     if (record.state === 'minimized') {
       el.style.visibility = '';
       el.style.animation  = 'os-window-open var(--os-dur-window-open) var(--os-ease-spring) forwards';
+      el.addEventListener('animationend', function onRestoreEnd(evt: AnimationEvent) {
+        if (evt.animationName === 'os-window-open') {
+          el.style.animation = '';
+          el.removeEventListener('animationend', onRestoreEnd);
+        }
+      });
     }
 
     el.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;

@@ -3,12 +3,26 @@ import { SettingsService } from '../services/SettingsService';
 
 type ThemeMode = 'light' | 'dark';
 
+interface SystemInfo {
+  hostname: string;
+  platform: string;
+  arch: string;
+  release: string;
+  user: string;
+  homeDir: string;
+  cpuCores: number;
+  totalMemory: number;
+}
+
 export class TopPanel {
   private el: HTMLElement;
   private clockEl!: HTMLElement;
   private titleSpan!: HTMLElement;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
   private currentTheme: ThemeMode = 'light';
+  private activePopover: HTMLElement | null = null;
+  private dismissHandler: ((e: MouseEvent) => void) | null = null;
+  private systemInfo: SystemInfo | null = null;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
     this.el = document.createElement('div');
@@ -38,6 +52,7 @@ export class TopPanel {
     parent.appendChild(this.el);
     this.startClock();
     this.setupWindowFocusListener();
+    this.fetchSystemInfo();
 
     // Apply persisted theme on init
     const savedTheme = SettingsService.getSync('theme');
@@ -161,12 +176,29 @@ export class TopPanel {
       'justify-content: flex-end',
     ].join(';');
 
-    right.appendChild(this.createIconButton(this.getWifiIcon(), 'Wi-Fi status'));
-    right.appendChild(this.createIconButton(this.getVolumeIcon(), 'Volume control'));
-    right.appendChild(this.createIconButton(this.getBellIcon(), 'Notifications', () => {
-      window.dispatchEvent(new CustomEvent('os:notifications:toggle'));
-    }));
-    right.appendChild(this.createAvatarCircle());
+    const wifiBtn = this.createIconButton(this.getWifiIcon(), 'Wi-Fi status');
+    wifiBtn.addEventListener('click', () => {
+      this.togglePopover(this.buildWifiPopover(), wifiBtn);
+    });
+    right.appendChild(wifiBtn);
+
+    const volBtn = this.createIconButton(this.getVolumeIcon(), 'Volume control');
+    volBtn.addEventListener('click', () => {
+      this.togglePopover(this.buildVolumePopover(), volBtn);
+    });
+    right.appendChild(volBtn);
+
+    const bellBtn = this.createIconButton(this.getBellIcon(), 'Notifications');
+    bellBtn.addEventListener('click', () => {
+      this.togglePopover(this.buildNotificationsPopover(), bellBtn);
+    });
+    right.appendChild(bellBtn);
+    const avatar = this.createAvatarCircle();
+    avatar.style.cursor = 'pointer';
+    avatar.addEventListener('click', (e) => {
+      this.togglePopover(this.buildUserPopover(), e.currentTarget as HTMLElement);
+    });
+    right.appendChild(avatar);
 
     const themeBtn = document.createElement('button');
     themeBtn.textContent = 'Dark';
@@ -269,7 +301,140 @@ export class TopPanel {
     this.clockTimer = setInterval(() => this.tickClock(), 1000);
   }
 
+  private createPopover(html: string, anchor: HTMLElement): void {
+    this.dismissPopover();
+
+    const pop = document.createElement('div');
+    pop.className = 'os-glass-overlay';
+    pop.innerHTML = html;
+    pop.style.cssText = [
+      'position: fixed',
+      'top: calc(var(--os-height-top-panel) + 4px)',
+      'min-width: 200px',
+      'padding: var(--os-space-4)',
+      'border-radius: var(--os-radius-md)',
+      'font-family: var(--os-font-ui)',
+      'font-size: var(--os-text-sm)',
+      'color: var(--os-text-primary)',
+      'z-index: 6000',
+      'animation: os-panel-slide-down var(--os-dur-panel) var(--os-ease-decelerate) forwards',
+    ].join(';');
+
+    const anchorRect = anchor.getBoundingClientRect();
+    const left = Math.max(8, anchorRect.left + anchorRect.width / 2 - 100);
+    pop.style.left = `${left}px`;
+
+    document.body.appendChild(pop);
+    this.activePopover = pop;
+
+    this.dismissHandler = (e: MouseEvent) => {
+      if (!pop.contains(e.target as Node) && !anchor.contains(e.target as Node)) {
+        this.dismissPopover();
+      }
+    };
+    setTimeout(() => {
+      document.addEventListener('click', this.dismissHandler!);
+    }, 0);
+  }
+
+  private dismissPopover(): void {
+    if (this.activePopover) {
+      this.activePopover.remove();
+      this.activePopover = null;
+    }
+    if (this.dismissHandler) {
+      document.removeEventListener('click', this.dismissHandler);
+      this.dismissHandler = null;
+    }
+  }
+
+  private togglePopover(html: string, anchor: HTMLElement): void {
+    if (this.activePopover) {
+      this.dismissPopover();
+      return;
+    }
+    this.createPopover(html, anchor);
+  }
+
+  private async fetchSystemInfo(): Promise<void> {
+    try {
+      const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(3000) });
+      const json = await res.json();
+      if (json.ok && json.data) {
+        this.systemInfo = json.data;
+        // Update avatar with real initial
+        const avatar = this.el.querySelector<HTMLElement>('[style*="border-radius: var(--os-radius-full)"]');
+        if (avatar && this.systemInfo) {
+          avatar.textContent = this.systemInfo.user.charAt(0).toUpperCase();
+        }
+      }
+    } catch {
+      // Server not available, keep defaults
+    }
+  }
+
+  private buildWifiPopover(): string {
+    const hostname = this.systemInfo?.hostname || 'unknown';
+    const platform = this.systemInfo?.platform || 'unknown';
+    return [
+      '<div style="display:flex;flex-direction:column;gap:var(--os-space-3)">',
+      '<div style="font-weight:var(--os-weight-semibold)">Network</div>',
+      '<div style="display:flex;align-items:center;gap:var(--os-space-2)">',
+      '<div style="width:8px;height:8px;border-radius:50%;background:var(--os-success)"></div>',
+      '<span>Connected</span>',
+      '</div>',
+      `<div style="color:var(--os-text-secondary)">Host: ${hostname}</div>`,
+      `<div style="color:var(--os-text-muted);font-size:var(--os-text-xs)">Platform: ${platform}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  private buildVolumePopover(): string {
+    return [
+      '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:180px">',
+      '<div style="font-weight:var(--os-weight-semibold)">Volume</div>',
+      '<input type="range" min="0" max="100" value="75" ',
+      'style="width:100%;accent-color:var(--os-accent);cursor:pointer" ',
+      'aria-label="Volume slider" />',
+      '<div style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">75%</div>',
+      '</div>',
+    ].join('');
+  }
+
+  private buildNotificationsPopover(): string {
+    return [
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:var(--os-space-3);min-width:180px;padding:var(--os-space-4) 0">',
+      '<div style="width:32px;height:32px;color:var(--os-text-muted)">' + this.getBellIcon() + '</div>',
+      '<div style="color:var(--os-text-secondary)">No notifications</div>',
+      '</div>',
+    ].join('');
+  }
+
+  private buildUserPopover(): string {
+    const user = this.systemInfo?.user || 'user';
+    const hostname = this.systemInfo?.hostname || 'localhost';
+    const arch = this.systemInfo?.arch || 'unknown';
+    const cores = this.systemInfo?.cpuCores || '?';
+    const memGB = this.systemInfo ? Math.round(this.systemInfo.totalMemory / (1024 * 1024 * 1024)) : '?';
+    const initial = user.charAt(0).toUpperCase();
+
+    return [
+      '<div style="display:flex;flex-direction:column;gap:var(--os-space-3);min-width:200px">',
+      '<div style="display:flex;align-items:center;gap:var(--os-space-3)">',
+      `<div style="width:32px;height:32px;border-radius:50%;background:var(--os-accent);display:flex;align-items:center;justify-content:center;color:var(--os-text-inverse);font-weight:var(--os-weight-bold)">${initial}</div>`,
+      '<div>',
+      `<div style="font-weight:var(--os-weight-semibold)">${user}</div>`,
+      `<div style="color:var(--os-text-muted);font-size:var(--os-text-xs)">${user}@${hostname}</div>`,
+      '</div>',
+      '</div>',
+      `<div style="color:var(--os-text-secondary);font-size:var(--os-text-xs)">${arch} | ${cores} cores | ${memGB} GB RAM</div>`,
+      '<div style="border-top:1px solid var(--os-border-subtle);padding-top:var(--os-space-2);color:var(--os-text-secondary);font-size:var(--os-text-xs)">MAIS WebOS v1.0.0</div>',
+      '</div>',
+    ].join('');
+  }
+
   destroy(): void {
+    this.dismissPopover();
     if (this.clockTimer !== null) {
       clearInterval(this.clockTimer);
       this.clockTimer = null;

@@ -40,6 +40,8 @@ export interface StorageAdapter {
   list(path: string): Promise<FSResult<FSEntry[]>>;
   exists(path: string): Promise<boolean>;
   probe(): Promise<boolean>;
+  stat?(path: string): Promise<FSResult<FSEntry>>;
+  mkdir?(path: string): Promise<FSResult<void>>;
 }
 
 export interface VirtualFileSystem {

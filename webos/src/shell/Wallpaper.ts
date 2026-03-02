@@ -12,6 +12,8 @@ export class Wallpaper {
     this.el.style.cssText = [
       'position: fixed',
       'inset: 0',
+      'width: 100vw',
+      'height: 100vh',
       `z-index: ${Z_LAYERS.BASE}`,
       `background: url(${DEFAULT_WALLPAPER}) center / cover no-repeat`,
       'pointer-events: none',

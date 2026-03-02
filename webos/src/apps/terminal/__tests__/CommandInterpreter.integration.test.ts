@@ -92,7 +92,7 @@ describe('CommandInterpreter Integration Tests', () => {
     it('should return error for directory path not in VFS adapter', async () => {
       // VFS mkdir is implicit — directories don't persist in MemoryAdapter
       const result = await interpreter.execute('cd /home/docs', '/home');
-      expect(result.output).toMatch(/^cd:.*not found/i);
+      expect(result.output).toMatch(/^cd:.*no such directory/i);
     });
 
     it('should return HOME when no argument provided', async () => {
@@ -102,7 +102,7 @@ describe('CommandInterpreter Integration Tests', () => {
 
     it('should return error for non-existent directory', async () => {
       const result = await interpreter.execute('cd /nonexistent', '/home');
-      expect(result.output).toMatch(/^cd:.*not found/i);
+      expect(result.output).toMatch(/^cd:.*no such directory/i);
     });
   });
 
@@ -313,7 +313,7 @@ describe('CommandInterpreter Integration Tests', () => {
       const result = await interpreter.execute('env', '/home');
       expect(result.output).toContain('PATH=/usr/bin:/bin');
       expect(result.output).toContain('HOME=/home');
-      expect(result.output).toContain('USER=mais');
+      expect(result.output).toContain('USER=user');
     });
   });
 

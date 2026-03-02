@@ -154,10 +154,30 @@
     }
   }
 
-  onMount(() => {
+  onMount(async () => {
     interpreter = new CommandInterpreter(vfs);
     interpreter.setHistory(historyArray);
-    outputLines.push('MAIS WebOS Terminal');
+
+    // Fetch real system info for home directory and user
+    try {
+      const res = await fetch('/api/system/info');
+      const json = await res.json();
+      if (json.ok && json.data) {
+        const info = json.data;
+        interpreter.setSystemInfo({
+          user: info.user,
+          homeDir: info.homeDir,
+          hostname: info.hostname,
+        });
+        currentPath = info.homeDir || '/home';
+        outputLines.push(`MAIS WebOS Terminal — ${info.user}@${info.hostname}`);
+      } else {
+        outputLines.push('MAIS WebOS Terminal');
+      }
+    } catch {
+      outputLines.push('MAIS WebOS Terminal');
+    }
+
     outputLines.push('Type "help" for available commands');
     scrollToBottom();
   });
