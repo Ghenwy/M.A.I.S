@@ -5,7 +5,7 @@
 - NEVER create playbooks elsewhere without updating index entries.
 
 ## Active Playbooks
-- github.md: GitHub API operations. Verified 2026-02-19. Use via /mais-git-sync.
+- github.md: GitHub API operations. Verified 2026-03-02. Use via /mais-git-sync.
 - framework-context-sync.md: Context sync after entity changes. Verified 2026-03-02.
 
 ## GitHub Operations
