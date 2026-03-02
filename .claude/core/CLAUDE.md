@@ -125,6 +125,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | PlayBook | Purpose | Verified |
 |----------|---------|----------|
 | github.md | GitHub API operations (15 sections) | 2026-02-19 |
+| framework-context-sync.md | Context sync (CLAUDE.md + Cascade + TreeRAG + Indexes) | 2026-03-02 |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
 

@@ -87,6 +87,15 @@
             "end_line": null,
             "summary": "Complete GitHub API operations guide (15 sections). Verified 2026-02-19. Navigate here for any GitHub CLI operation.",
             "children": []
+          },
+          {
+            "node_id": "CORE-PLAYBOOK-CTX",
+            "title": "Framework Context Sync Playbook",
+            "file": ".claude/core/playBooks/framework-context-sync.md",
+            "start_line": 1,
+            "end_line": 594,
+            "summary": "Atomic sync procedure for full context system: CLAUDE.md Network + Cascade v2.1 + TreeRAG + Indexes + Inventory. 16 steps, trigger matrix, three ways (happy/crappy/rainy). Navigate here when adding agents, skills, commands, or restructuring directories.",
+            "children": []
           }
         ]
       },
