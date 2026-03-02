@@ -200,7 +200,11 @@
     viewMode = viewMode === 'list' ? 'grid' : 'list';
   }
 
-  // Context menu — native event delegation on container (avoids Svelte 5 component event conflicts)
+  // Context menu — native event delegation on container.
+  // position:fixed is broken here because os-window-open animation retains
+  // transform:scale(1) translateY(0) via fill-mode:forwards, making .os-window
+  // a containing block for fixed descendants (clips with overflow:hidden).
+  // Use absolute coordinates relative to this container instead.
   function handleContainerContextMenu(e: MouseEvent) {
     const target = e.target as HTMLElement;
     const itemEl = target.closest('[data-entry-path]') as HTMLElement | null;
@@ -209,7 +213,9 @@
     const path = itemEl.dataset.entryPath;
     const entry = entries.find(en => en.path === path);
     if (!entry) return;
-    contextMenu = { visible: true, x: e.clientX, y: e.clientY, entry };
+    const container = e.currentTarget as HTMLElement;
+    const rect = container.getBoundingClientRect();
+    contextMenu = { visible: true, x: e.clientX - rect.left, y: e.clientY - rect.top, entry };
   }
 
   function closeContextMenu() {
@@ -686,9 +692,10 @@
     color: var(--os-text-secondary);
   }
 
-  /* Context menu */
+  /* Context menu — position:absolute relative to .file-explorer-container
+     (position:fixed broken due to transform on .os-window from animation) */
   .context-menu {
-    position: fixed;
+    position: absolute;
     z-index: 9999;
     min-width: 160px;
     background-color: var(--os-surface-raised);
