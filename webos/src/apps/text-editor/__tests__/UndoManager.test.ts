@@ -40,8 +40,8 @@ describe('UndoManager', () => {
       manager.push('text', 0);
       // timestamp is set at push time — just verify it is a number >= before
       manager.undo();
-      const entry = manager.undo();
-      // entry at index 0 should have a timestamp
+      manager.undo();
+      // at index 0 should have a timestamp
       // Since canUndo at index 0 returns false, verify via push log approach
       // We verify indirectly: redo returns entry with numeric timestamp
       manager.push('t', 0);
