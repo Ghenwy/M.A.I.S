@@ -35,8 +35,9 @@ function createWindowElement(record: WindowRecord): HTMLElement {
 
   win.style.cssText = [
     `position: absolute`,
-    `left: ${record.bounds.x}px`,
-    `top: ${record.bounds.y}px`,
+    `left: 0px`,
+    `top: 0px`,
+    `transform: translate3d(${record.bounds.x}px, ${record.bounds.y}px, 0)`,
     `width: ${record.bounds.width}px`,
     `height: ${record.bounds.height}px`,
     `z-index: ${record.zIndex}`,
@@ -48,12 +49,12 @@ function createWindowElement(record: WindowRecord): HTMLElement {
   titlebar.className = 'os-titlebar';
   titlebar.setAttribute('data-titlebar', '');
   titlebar.innerHTML = `
-    <span class="os-window-title">${record.title}</span>
     <div class="os-window-controls">
       <button class="os-btn-close"  data-action="close"    aria-label="Close"></button>
       <button class="os-btn-min"    data-action="minimize" aria-label="Minimize"></button>
       <button class="os-btn-max"    data-action="maximize" aria-label="Maximize"></button>
     </div>
+    <span class="os-window-title">${record.title}</span>
   `;
 
   const content = document.createElement('div');
@@ -124,8 +125,8 @@ class WindowManagerImpl implements WindowManagerInterface {
       zIndex,
       isResizable:  wd.resizable !== false,
       isDraggable:  true,
-      minWidth:     wd.minWidth  ?? 200,
-      minHeight:    wd.minHeight ?? 150,
+      minWidth:     wd.minWidth  ?? 320,
+      minHeight:    wd.minHeight ?? 240,
       maxWidth:     wd.maxWidth,
       maxHeight:    wd.maxHeight,
       element:      document.createElement('div'), // placeholder; replaced below
@@ -217,7 +218,7 @@ class WindowManagerImpl implements WindowManagerInterface {
     if (!record || record.state === 'minimized') return;
 
     const el = record.element;
-    el.style.animation = 'os-window-minimize var(--os-dur-window-minimize) var(--os-ease-accelerate) forwards';
+    el.style.animation = 'os-window-minimize var(--os-dur-window-minimize) var(--os-ease-spring) forwards';
 
     const done = () => {
       el.removeEventListener('animationend', done);
@@ -241,14 +242,16 @@ class WindowManagerImpl implements WindowManagerInterface {
     const containerW = this.root.offsetWidth  || window.innerWidth;
     const containerH = this.root.offsetHeight || window.innerHeight;
 
+    const panelH = 30;  // --os-height-top-panel
+    const dockH  = 80;  // --os-height-dock-total
+
     const prevBounds = { ...record.bounds };
-    const maxBounds: WindowBounds = { x: 0, y: 0, width: containerW, height: containerH };
+    const maxBounds: WindowBounds = { x: 0, y: panelH, width: containerW, height: containerH - panelH - dockH };
 
     const el = record.element;
-    el.style.left   = '0px';
-    el.style.top    = '0px';
-    el.style.width  = `${containerW}px`;
-    el.style.height = `${containerH}px`;
+    el.style.transform = `translate3d(0px, ${panelH}px, 0)`;
+    el.style.width  = `${maxBounds.width}px`;
+    el.style.height = `${maxBounds.height}px`;
     el.style.borderRadius = '0';
 
     StateStore.setWindow({ ...record, state: 'maximized', bounds: maxBounds, prevBounds });
@@ -267,8 +270,7 @@ class WindowManagerImpl implements WindowManagerInterface {
       el.style.animation  = 'os-window-open var(--os-dur-window-open) var(--os-ease-spring) forwards';
     }
 
-    el.style.left   = `${target.x}px`;
-    el.style.top    = `${target.y}px`;
+    el.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
     el.style.width  = `${target.width}px`;
     el.style.height = `${target.height}px`;
     el.style.borderRadius = 'var(--os-radius-window)';

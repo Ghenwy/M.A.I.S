@@ -3,6 +3,14 @@
   import { SyntaxHighlighter, type Language } from './SyntaxHighlighter';
   import { UndoManager } from './UndoManager';
   import FindReplace from './FindReplace.svelte';
+  import type { VirtualFileSystem } from '../../vfs/types';
+
+  interface Props {
+    vfs?: VirtualFileSystem;
+    filePath?: string;
+  }
+
+  let { vfs, filePath }: Props = $props();
 
   interface Tab {
     id: string;
@@ -10,6 +18,7 @@
     content: string;
     language: Language;
     isDirty: boolean;
+    path?: string;
   }
 
   let tabs: Tab[] = $state([]);
@@ -20,7 +29,11 @@
   let editorElement: HTMLTextAreaElement | null = $state(null);
 
   onMount(() => {
-    createNewTab();
+    if (filePath && vfs) {
+      openFile(filePath);
+    } else {
+      createNewTab();
+    }
   });
 
   function createNewTab(): void {
@@ -63,12 +76,19 @@
     }
   }
 
+  let undoDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
   function handleInput(e: Event): void {
     const target = e.target as HTMLTextAreaElement;
     const activeTab = tabs.find((t) => t.id === activeTabId);
     if (activeTab) {
       activeTab.content = target.value;
       activeTab.isDirty = true;
+
+      if (undoDebounceTimer) clearTimeout(undoDebounceTimer);
+      undoDebounceTimer = setTimeout(() => {
+        undoManager.push(target.value, target.selectionStart);
+      }, 300);
     }
   }
 
@@ -138,12 +158,36 @@
     return match ? match[1] : '';
   }
 
-  function handleSave(): void {
+  async function handleSave(): Promise<void> {
     const activeTab = tabs.find((t) => t.id === activeTabId);
-    if (activeTab) {
-      activeTab.isDirty = false;
-      console.log(`[TextEditor] Saved ${activeTab.name}`);
+    if (!activeTab) return;
+
+    if (vfs && activeTab.path) {
+      await vfs.write(activeTab.path, activeTab.content);
     }
+    activeTab.isDirty = false;
+  }
+
+  async function openFile(path: string): Promise<void> {
+    if (!vfs) return;
+    const result = await vfs.readText(path);
+    if (!result.ok) return;
+
+    const name = path.split('/').pop() || 'Untitled';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    const langMap: Record<string, Language> = {
+      js: 'js', ts: 'ts', html: 'html', css: 'css',
+      py: 'python', sh: 'bash', json: 'json', md: 'markdown',
+    };
+    const language: Language = langMap[ext] || 'js';
+
+    const id = `tab-${Date.now()}`;
+    const tab: Tab = { id, name, content: result.data || '', language, isDirty: false, path };
+    tabs.push(tab);
+    activeTabId = id;
+    highlighter.setLanguage(language);
+    undoManager.clear();
+    undoManager.push(tab.content, 0);
   }
 
 

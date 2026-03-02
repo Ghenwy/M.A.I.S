@@ -31,6 +31,13 @@
   --mais-error:           #E63946;
   --mais-info:            #1E90FF;
 
+  /* MAIS Extended Brand */
+  --mais-cyan:            #00BFFF;
+  --mais-sky:             #87CEEB;
+  --mais-green:           #32CD32;
+  --mais-lime:            #7FFF00;
+  --mais-ink:             #333333;
+
   /* MAIS Neutral Scale */
   --mais-gray-50:         #F8F9FA;
   --mais-gray-100:        #F1F3F5;
@@ -127,6 +134,18 @@
     0 2px 8px rgba(0, 0, 0, 0.06),
     0 0 0 1px rgba(0, 0, 0, 0.06);
 
+  /* --- Aliases --- */
+  --os-bg:                var(--os-surface-base);
+  --os-bg-alt:            var(--os-surface-soft);
+  --os-surface:           var(--os-surface-base);
+  --os-halo-1:            rgba(30,144,255,0.15);
+  --os-halo-2:            rgba(30,144,255,0.08);
+  --os-border:            var(--os-border-default);
+  --os-shadow-base:       rgba(0,0,0,0.08);
+  --os-cyan:              var(--mais-cyan);
+  --os-sky:               var(--mais-sky);
+  --os-green-soft:        rgba(50,205,50,0.12);
+
   /* --- Glass Recipes (light) --- */
   --os-glass-bg:            rgba(255, 255, 255, 0.72);
   --os-glass-blur:          20px;
@@ -219,6 +238,18 @@
     0 8px 32px rgba(0, 0, 0, 0.50),
     0 2px 8px rgba(0, 0, 0, 0.40),
     0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  /* --- Aliases (dark) --- */
+  --os-bg:                var(--os-surface-base);
+  --os-bg-alt:            var(--os-surface-soft);
+  --os-surface:           var(--os-surface-base);
+  --os-halo-1:            rgba(90,176,255,0.20);
+  --os-halo-2:            rgba(90,176,255,0.10);
+  --os-border:            var(--os-border-default);
+  --os-shadow-base:       rgba(0,0,0,0.40);
+  --os-cyan:              var(--mais-cyan);
+  --os-sky:               var(--mais-sky);
+  --os-green-soft:        rgba(74,222,128,0.12);
 
   /* --- Glass Recipes (dark) --- */
   --os-glass-bg:            rgba(14, 14, 36, 0.75);

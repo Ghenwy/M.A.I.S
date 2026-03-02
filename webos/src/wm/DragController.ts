@@ -100,12 +100,12 @@ export class DragController {
     const x = this.pendingX;
     const y = this.pendingY;
 
-    windowEl.style.transform = '';
     windowEl.style.willChange = '';
     windowEl.classList.remove('is-dragging');
 
-    windowEl.style.left = `${x}px`;
-    windowEl.style.top = `${y}px`;
+    windowEl.style.left = '0px';
+    windowEl.style.top = '0px';
+    windowEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
     const record = StateStore.getWindow(windowId);
     if (record) {
