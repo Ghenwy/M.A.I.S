@@ -12,7 +12,6 @@
     navigate: string;
     selectEntry: string;
     selectAll: void;
-    contextmenu: { x: number; y: number; entry: FSEntry };
     openFile: FSEntry;
   }>();
 
@@ -32,20 +31,9 @@
     dispatch('selectAll');
   }
 
-  function handleContextMenu(e: MouseEvent, entry: FSEntry) {
-    e.preventDefault();
-    e.stopPropagation();
-    dispatch('contextmenu', { x: e.clientX, y: e.clientY, entry });
-  }
-
   function handleKeydown(e: KeyboardEvent, entry: FSEntry) {
     if (e.key === 'Enter') {
       handleDoubleClick(entry);
-    } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
-      e.preventDefault();
-      const el = e.currentTarget as HTMLElement;
-      const rect = el.getBoundingClientRect();
-      dispatch('contextmenu', { x: rect.left + 20, y: rect.bottom, entry });
     }
   }
 
@@ -103,10 +91,10 @@
       <div
         class="list-item"
         class:selected={selectedEntries.has(entry.path)}
+        data-entry-path={entry.path}
         onclick={() => handleClick(entry)}
         ondblclick={() => handleDoubleClick(entry)}
         onkeydown={(e) => handleKeydown(e, entry)}
-        oncontextmenu={(e) => handleContextMenu(e, entry)}
         role="row"
         tabindex="0"
       >
