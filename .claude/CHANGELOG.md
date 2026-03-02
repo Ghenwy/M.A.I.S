@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 11:09 UTC                                                                   Total Commits: 142  
+|  Generated: 2026-03-02 13:35 UTC                                                                   Total Commits: 147  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 142 commits | 50 features | 20 fixes | Last: 2 mar 2026
+[R] 147 commits | 52 features | 22 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    95 commits  (13.6/day)
-|     Last 30d:  142 commits  (4.7/day)
-|     Last 90d:  142 commits  (1.6/day)
+|     Last 7d:   100 commits  (14.3/day)
+|     Last 30d:  147 commits  (4.9/day)
+|     Last 90d:  147 commits  (1.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (30)
+|   [*] NEW (32)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -58,8 +58,10 @@
 |   [7a0810d3] 02/03 - feat(webos): complete app features (terminal, editor, explorer, viewer, calc, monitor)
 |   [7ac15420] 02/03 - feat(webos): implement app mount pipeline + fix service bugs + E2E validation
 |   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
+|   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
+|   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |
-|   [!] FIX (18)
+|   [!] FIX (20)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -79,6 +81,8 @@
 |   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
 |   [0e5640fc] 02/03 - fix(test): replace hardcoded /tmp/ with os.tmpdir() in fixer-scripts test
 |   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
+|   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
+|   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -131,7 +135,7 @@
 |   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |
-|   [=] OTHER (8)
+|   [=] OTHER (9)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -141,6 +145,7 @@
 |   [dd90cbe3] 02/03 - Update timestamp in aggregate_daily_2026-03-02.json to reflect new data point
 |   [6a1fbda3] 02/03 - Merge PR #15
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
+|   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -171,7 +176,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 178/1000
+|                                   Auto-generated from git log | Lines: 183/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

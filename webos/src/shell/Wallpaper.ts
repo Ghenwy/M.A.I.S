@@ -19,9 +19,10 @@ export class Wallpaper {
       'height: 100vh',
       `z-index: ${Z_LAYERS.BASE}`,
       'background-repeat: no-repeat',
-      'background-position: center center',
+      'background-position: center bottom',
       'background-size: cover',
       `background-image: url(${DEFAULT_WALLPAPER})`,
+      'opacity: 0.7',
       'pointer-events: none',
     ].join(';');
     parent.appendChild(this.el);
@@ -34,7 +35,7 @@ export class Wallpaper {
   setImage(url: string): void {
     this.el.style.backgroundImage = `url(${url})`;
     this.el.style.backgroundSize = 'cover';
-    this.el.style.backgroundPosition = 'center center';
+    this.el.style.backgroundPosition = 'center bottom';
     this.el.style.backgroundRepeat = 'no-repeat';
   }
 
