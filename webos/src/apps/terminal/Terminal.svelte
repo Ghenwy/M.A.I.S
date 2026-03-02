@@ -6,6 +6,7 @@
   import { FitAddon } from '@xterm/addon-fit';
   import { WebglAddon } from '@xterm/addon-webgl';
   import '@xterm/xterm/css/xterm.css';
+  import { SettingsService } from '../../services/SettingsService';
 
   interface Props {
     vfs: VirtualFileSystem;
@@ -22,6 +23,7 @@
   let resizeObserver: ResizeObserver | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let unsubFocus: (() => void) | null = null;
+  let unsubSettings: (() => void) | null = null;
 
   function connect() {
     if (ws && ws.readyState === WebSocket.OPEN) return;
@@ -75,7 +77,7 @@
       cursorBlink: true,
       cursorStyle: 'block',
       fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
-      fontSize: 14,
+      fontSize: SettingsService.getSync('fontSize'),
       lineHeight: 1.2,
       scrollback: 5000,
       allowProposedApi: true,
@@ -148,6 +150,14 @@
       unsubFocus = bus.on('window:focus', handleWindowFocus as (data: WindowFocusEvent) => void);
     }
 
+    // Respond to fontSize changes from Preferences
+    unsubSettings = SettingsService.subscribe((s) => {
+      if (terminal && terminal.options.fontSize !== s.fontSize) {
+        terminal.options.fontSize = s.fontSize;
+        fitAddon?.fit();
+      }
+    });
+
     // Connect WebSocket
     connect();
 
@@ -161,6 +171,7 @@
       reconnectTimer = null;
     }
     unsubFocus?.();
+    unsubSettings?.();
     ws?.close();
     ws = null;
     resizeObserver?.disconnect();
