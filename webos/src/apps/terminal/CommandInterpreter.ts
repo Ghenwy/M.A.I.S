@@ -6,7 +6,30 @@ interface CommandResult {
 }
 
 export default class CommandInterpreter {
+  private historyRef: string[] = [];
+  private envVars: Map<string, string> = new Map([
+    ['PATH', '/usr/bin:/bin'],
+    ['HOME', '/home'],
+    ['USER', 'mais'],
+    ['SHELL', '/bin/sh'],
+  ]);
+  private processList: Array<{ pid: number; name: string; cpu: number; mem: number }> = [
+    { pid: 1, name: 'init', cpu: 0.0, mem: 4096 },
+    { pid: 2, name: 'kernel', cpu: 0.1, mem: 8192 },
+    { pid: 10, name: 'wm', cpu: 1.2, mem: 32768 },
+    { pid: 11, name: 'vfs', cpu: 0.4, mem: 16384 },
+    { pid: 12, name: 'eventbus', cpu: 0.2, mem: 8192 },
+  ];
+
   constructor(private vfs: VirtualFileSystem) {}
+
+  setHistory(history: string[]): void {
+    this.historyRef = history;
+  }
+
+  setProcessList(list: Array<{ pid: number; name: string; cpu: number; mem: number }>): void {
+    this.processList = list;
+  }
 
   async execute(command: string, currentPath: string): Promise<CommandResult> {
     const tokens = command.split(/\s+/).filter(t => t.length > 0);
@@ -40,6 +63,30 @@ export default class CommandInterpreter {
         return this.handleStat(args[0] || '');
       case 'touch':
         return this.handleTouch(args[0] || '');
+      case 'tree':
+        return this.handleTree(args[0] || currentPath, '');
+      case 'rmdir':
+        return this.handleRmdir(args[0] || '');
+      case 'cp':
+        return this.handleCp(args[0] || '', args[1] || '');
+      case 'mv':
+        return this.handleMv(args[0] || '', args[1] || '');
+      case 'head':
+        return this.handleHead(args);
+      case 'tail':
+        return this.handleTail(args);
+      case 'history':
+        return this.handleHistory();
+      case 'env':
+        return this.handleEnv();
+      case 'export':
+        return this.handleExport(args[0] || '');
+      case 'grep':
+        return this.handleGrep(args[0] || '', args[1] || '');
+      case 'wc':
+        return this.handleWc(args[0] || '');
+      case 'ps':
+        return this.handlePs();
       default:
         return { output: `command not found: ${cmd}` };
     }
@@ -47,18 +94,30 @@ export default class CommandInterpreter {
 
   private handleHelp(): CommandResult {
     const help = `Available Commands:
-  help          Show this help message
-  pwd           Print working directory
-  ls [path]     List directory contents
-  cat [file]    Display file contents
-  echo [text]   Print text
-  mkdir [path]  Create directory
-  cd [path]     Change directory
-  rm [path]     Delete file or directory
-  stat [path]   Show file metadata
-  touch [file]  Create empty file
-  clear         Clear terminal
-  exit          Exit terminal`;
+  help               Show this help message
+  pwd                Print working directory
+  ls [path]          List directory contents
+  cat [file]         Display file contents
+  echo [text]        Print text
+  mkdir [path]       Create directory
+  cd [path]          Change directory
+  rm [path]          Delete file or directory
+  stat [path]        Show file metadata
+  touch [file]       Create empty file
+  clear              Clear terminal
+  tree [path]        Recursive directory listing
+  rmdir [path]       Delete empty directory
+  cp [src] [dst]     Copy file
+  mv [src] [dst]     Move file
+  head [file] [-n N] Show first N lines (default 10)
+  tail [file] [-n N] Show last N lines (default 10)
+  history            Show command history
+  env                Show environment variables
+  export [KEY=VAL]   Set environment variable
+  grep [pat] [file]  Search pattern in file
+  wc [file]          Count lines/words/chars
+  ps                 List virtual processes
+  exit               Exit terminal`;
     return { output: help };
   }
 
@@ -195,5 +254,258 @@ export default class CommandInterpreter {
     } catch (err) {
       return { output: 'touch: error creating file' };
     }
+  }
+
+  private async handleTree(path: string, prefix: string): Promise<CommandResult> {
+    try {
+      const result = await this.vfs.list(path);
+      if (!result.ok) {
+        return { output: `tree: cannot access '${path}': ${result.error?.message}` };
+      }
+
+      const entries = result.data || [];
+      const lines: string[] = [];
+
+      if (prefix === '') {
+        lines.push(path);
+      }
+
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const isLast = i === entries.length - 1;
+        const connector = isLast ? '└── ' : '├── ';
+        const childPrefix = prefix + (isLast ? '    ' : '│   ');
+
+        lines.push(prefix + connector + entry.name);
+
+        if (entry.type === 'directory') {
+          const childResult = await this.handleTree(entry.path, childPrefix);
+          const childLines = childResult.output.split('\n').filter(l => l.length > 0);
+          // skip the first line (path header) in recursive calls
+          const start = prefix === '' ? 0 : 0;
+          lines.push(...childLines.slice(start));
+        }
+      }
+
+      return { output: lines.join('\n') };
+    } catch (err) {
+      return { output: `tree: error accessing '${path}'` };
+    }
+  }
+
+  private async handleRmdir(path: string): Promise<CommandResult> {
+    if (!path) {
+      return { output: 'rmdir: missing operand' };
+    }
+
+    try {
+      const result = await this.vfs.delete(path, false);
+      if (!result.ok) {
+        return { output: `rmdir: ${result.error?.message}` };
+      }
+      return { output: '' };
+    } catch (err) {
+      return { output: 'rmdir: error deleting directory' };
+    }
+  }
+
+  private async handleCp(src: string, dst: string): Promise<CommandResult> {
+    if (!src || !dst) {
+      return { output: 'cp: missing operand' };
+    }
+
+    try {
+      const readResult = await this.vfs.readText(src);
+      if (!readResult.ok) {
+        return { output: `cp: cannot read '${src}': ${readResult.error?.message}` };
+      }
+
+      const writeResult = await this.vfs.write(dst, readResult.data || '');
+      if (!writeResult.ok) {
+        return { output: `cp: cannot write '${dst}': ${writeResult.error?.message}` };
+      }
+
+      return { output: '' };
+    } catch (err) {
+      return { output: 'cp: error copying file' };
+    }
+  }
+
+  private async handleMv(src: string, dst: string): Promise<CommandResult> {
+    if (!src || !dst) {
+      return { output: 'mv: missing operand' };
+    }
+
+    try {
+      const readResult = await this.vfs.readText(src);
+      if (!readResult.ok) {
+        return { output: `mv: cannot read '${src}': ${readResult.error?.message}` };
+      }
+
+      const writeResult = await this.vfs.write(dst, readResult.data || '');
+      if (!writeResult.ok) {
+        return { output: `mv: cannot write '${dst}': ${writeResult.error?.message}` };
+      }
+
+      await this.vfs.delete(src, false);
+      return { output: '' };
+    } catch (err) {
+      return { output: 'mv: error moving file' };
+    }
+  }
+
+  private async handleHead(args: string[]): Promise<CommandResult> {
+    // parse: head [file] [-n N] or head [-n N] [file]
+    let file = '';
+    let n = 10;
+
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '-n' && args[i + 1]) {
+        n = parseInt(args[i + 1], 10) || 10;
+        i++;
+      } else {
+        file = args[i];
+      }
+    }
+
+    if (!file) {
+      return { output: 'head: missing file operand' };
+    }
+
+    try {
+      const result = await this.vfs.readText(file);
+      if (!result.ok) {
+        return { output: `head: ${result.error?.message}` };
+      }
+
+      const lines = (result.data || '').split('\n').slice(0, n);
+      return { output: lines.join('\n') };
+    } catch (err) {
+      return { output: 'head: error reading file' };
+    }
+  }
+
+  private async handleTail(args: string[]): Promise<CommandResult> {
+    let file = '';
+    let n = 10;
+
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '-n' && args[i + 1]) {
+        n = parseInt(args[i + 1], 10) || 10;
+        i++;
+      } else {
+        file = args[i];
+      }
+    }
+
+    if (!file) {
+      return { output: 'tail: missing file operand' };
+    }
+
+    try {
+      const result = await this.vfs.readText(file);
+      if (!result.ok) {
+        return { output: `tail: ${result.error?.message}` };
+      }
+
+      const lines = (result.data || '').split('\n');
+      return { output: lines.slice(-n).join('\n') };
+    } catch (err) {
+      return { output: 'tail: error reading file' };
+    }
+  }
+
+  private handleHistory(): CommandResult {
+    if (this.historyRef.length === 0) {
+      return { output: 'No commands in history' };
+    }
+
+    const lines = this.historyRef.map((cmd, i) => `  ${i + 1}  ${cmd}`);
+    return { output: lines.join('\n') };
+  }
+
+  private handleEnv(): CommandResult {
+    const lines: string[] = [];
+    this.envVars.forEach((val, key) => {
+      lines.push(`${key}=${val}`);
+    });
+    return { output: lines.join('\n') };
+  }
+
+  private handleExport(arg: string): CommandResult {
+    if (!arg || !arg.includes('=')) {
+      return { output: 'export: usage: export KEY=VALUE' };
+    }
+
+    const eqIdx = arg.indexOf('=');
+    const key = arg.slice(0, eqIdx).trim();
+    const val = arg.slice(eqIdx + 1).trim();
+
+    if (!key) {
+      return { output: 'export: invalid key' };
+    }
+
+    this.envVars.set(key, val);
+    return { output: '' };
+  }
+
+  private async handleGrep(pattern: string, file: string): Promise<CommandResult> {
+    if (!pattern || !file) {
+      return { output: 'grep: usage: grep [pattern] [file]' };
+    }
+
+    try {
+      const result = await this.vfs.readText(file);
+      if (!result.ok) {
+        return { output: `grep: ${result.error?.message}` };
+      }
+
+      const lines = (result.data || '').split('\n');
+      const matched = lines.filter(l => l.includes(pattern));
+
+      if (matched.length === 0) {
+        return { output: '' };
+      }
+
+      return { output: matched.join('\n') };
+    } catch (err) {
+      return { output: 'grep: error reading file' };
+    }
+  }
+
+  private async handleWc(file: string): Promise<CommandResult> {
+    if (!file) {
+      return { output: 'wc: missing file operand' };
+    }
+
+    try {
+      const result = await this.vfs.readText(file);
+      if (!result.ok) {
+        return { output: `wc: ${result.error?.message}` };
+      }
+
+      const content = result.data || '';
+      const lineCount = content.split('\n').length;
+      const wordCount = content.split(/\s+/).filter(w => w.length > 0).length;
+      const charCount = content.length;
+
+      return { output: `  ${lineCount} lines  ${wordCount} words  ${charCount} chars  ${file}` };
+    } catch (err) {
+      return { output: 'wc: error reading file' };
+    }
+  }
+
+  private handlePs(): CommandResult {
+    const header = '  PID  NAME                 CPU%   MEM';
+    const separator = '  ---  -------------------  -----  ------';
+    const rows = this.processList.map(p => {
+      const pid = String(p.pid).padStart(5);
+      const name = p.name.padEnd(20).slice(0, 20);
+      const cpu = p.cpu.toFixed(1).padStart(5);
+      const mem = String(p.mem) + 'K';
+      return `  ${pid}  ${name}  ${cpu}  ${mem}`;
+    });
+
+    return { output: [header, separator, ...rows].join('\n') };
   }
 }

@@ -387,7 +387,7 @@
     cursor: pointer;
     font-size: var(--os-text-sm);
     font-weight: var(--os-weight-medium);
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.1s ease;
     aspect-ratio: 1;
     display: flex;
     align-items: center;
@@ -403,7 +403,7 @@
 
   .btn:active,
   .btn-function:active {
-    transform: translateY(1px);
+    transform: translateY(1px) scale(0.95);
     background-color: var(--os-surface-pressed);
   }
 

@@ -26,24 +26,48 @@
   let isMiniMode = $state(false);
   let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
+  // L1 - Error handling state
+  let metricsError: string = $state('');
+
+  // L2 - Stale data detection
+  let lastUpdateTime: number = $state(0);
+  const STALE_THRESHOLD_MS = 10000;
+  let now: number = $state(Date.now());
+  let clockInterval: ReturnType<typeof setInterval> | null = null;
+  let isStale = $derived(lastUpdateTime > 0 && (now - lastUpdateTime) > STALE_THRESHOLD_MS);
+
+  // L3 - Bus/connection state
+  let isDisconnected = $derived(!bus);
+
   const metricsGenerator = new SystemMetricsGenerator();
 
   function updateMetrics() {
-    // Update CPU with random walk
-    cpuMetric = metricsGenerator.getCpuMetrics();
+    // L1 - Try-catch wraps entire update to catch generator errors
+    try {
+      // Update CPU with random walk
+      cpuMetric = metricsGenerator.getCpuMetrics();
 
-    // Update memory based on window count
-    const windowCount = wmState?.windows.size ?? 0;
-    metricsGenerator.setWindowCount(windowCount);
-    memoryMetrics = metricsGenerator.getMemoryMetrics();
+      // Update memory based on window count
+      const windowCount = wmState?.windows.size ?? 0;
+      metricsGenerator.setWindowCount(windowCount);
+      memoryMetrics = metricsGenerator.getMemoryMetrics();
 
-    // Get virtual processes from WM windows + system processes
-    const windows = wmState ? Array.from(wmState.windows.values()).map((w) => ({ id: w.id, title: w.title })) : [];
-    processes = metricsGenerator.getProcessMetrics(windows);
+      // Get virtual processes from WM windows + system processes
+      const windows = wmState
+        ? Array.from(wmState.windows.values()).map((w) => ({ id: w.id, title: w.title }))
+        : [];
+      processes = metricsGenerator.getProcessMetrics(windows);
+
+      // L2 - Record successful update timestamp
+      lastUpdateTime = Date.now();
+      metricsError = '';
+    } catch (err) {
+      // L1 - Capture error, show in UI, do not crash the interval
+      metricsError = err instanceof Error ? err.message : 'Unknown metrics error';
+    }
   }
 
   function handleKillProcess(pid: string) {
-    // Find corresponding window ID from processes
     if (!wmState) return;
 
     const windowIndex = parseInt(pid) - 100;
@@ -51,7 +75,6 @@
 
     if (windowIndex >= 0 && windowIndex < windows.length) {
       const windowToClose = windows[windowIndex];
-      // Emit close event via bus if available
       if (bus) {
         bus.emit('window:close', {
           windowId: windowToClose.id,
@@ -68,11 +91,19 @@
   onMount(() => {
     updateMetrics();
     refreshInterval = setInterval(updateMetrics, 2000);
+
+    // L2 - Update "now" every second to compute staleness
+    clockInterval = setInterval(() => {
+      now = Date.now();
+    }, 1000);
   });
 
   onDestroy(() => {
     if (refreshInterval) {
       clearInterval(refreshInterval);
+    }
+    if (clockInterval) {
+      clearInterval(clockInterval);
     }
   });
 </script>
@@ -80,30 +111,56 @@
 <div class="system-monitor" class:mini-mode={isMiniMode}>
   <div class="monitor-header">
     <h2>System Monitor</h2>
+    <div class="header-badges">
+      <!-- L2 - Stale data badge -->
+      {#if isStale}
+        <span class="badge badge-warn" title="Metrics have not updated recently">Stale data</span>
+      {/if}
+      <!-- L3 - Disconnected badge -->
+      {#if isDisconnected}
+        <span class="badge badge-error" title="Event bus not connected">Disconnected</span>
+      {/if}
+    </div>
     <button class="mini-toggle" onclick={toggleMiniMode} title={isMiniMode ? 'Expand' : 'Collapse'}>
-      {isMiniMode ? '□' : '◊'}
+      {isMiniMode ? '[]' : '<>'}
     </button>
   </div>
 
   <div class="monitor-content">
     <div class="gauges-section">
-      <div class="gauge-container">
-        <CpuRing cpu={cpuMetric} />
-      </div>
+      <!-- L1 - Error overlay in gauges section -->
+      {#if metricsError}
+        <div class="metrics-error" role="alert">
+          <span class="error-label">Metrics error:</span>
+          <span class="error-text">{metricsError}</span>
+        </div>
+      {:else}
+        <div class="gauge-container">
+          <CpuRing cpu={cpuMetric} />
+        </div>
 
-      <div class="memory-section">
-        <MemoryBars
-          used={memoryMetrics.memoryUsed}
-          cache={memoryMetrics.memoryCache}
-          free={memoryMetrics.memoryFree}
-          total={memoryMetrics.memoryTotal}
-        />
-      </div>
+        <div class="memory-section">
+          <MemoryBars
+            used={memoryMetrics.memoryUsed}
+            cache={memoryMetrics.memoryCache}
+            free={memoryMetrics.memoryFree}
+            total={memoryMetrics.memoryTotal}
+          />
+        </div>
+      {/if}
     </div>
 
     {#if !isMiniMode}
       <div class="processes-section">
-        <ProcessList {processes} onKillProcess={handleKillProcess} />
+        <!-- L3 - Disconnected state in processes area -->
+        {#if isDisconnected}
+          <div class="disconnected-notice" role="status">
+            <span class="disconnected-text">Disconnected</span>
+            <span class="disconnected-hint">Process management requires an active event bus</span>
+          </div>
+        {:else}
+          <ProcessList {processes} onKillProcess={handleKillProcess} />
+        {/if}
       </div>
     {/if}
   </div>
@@ -127,12 +184,41 @@
     align-items: center;
     border-bottom: 1px solid var(--os-border-subtle);
     padding-bottom: var(--os-space-3);
+    gap: var(--os-space-3);
   }
 
   .monitor-header h2 {
     margin: 0;
     font-size: var(--os-text-lg);
     font-weight: var(--os-weight-bold);
+    flex: 1;
+  }
+
+  .header-badges {
+    display: flex;
+    gap: var(--os-space-2);
+    align-items: center;
+  }
+
+  .badge {
+    padding: 2px var(--os-space-2);
+    border-radius: var(--os-radius-sm);
+    font-size: var(--os-text-xs);
+    font-weight: var(--os-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .badge-warn {
+    background-color: var(--os-warning-subtle, rgba(255, 165, 0, 0.15));
+    color: var(--os-warning, #FFA500);
+    border: 1px solid var(--os-warning, #FFA500);
+  }
+
+  .badge-error {
+    background-color: var(--os-error-subtle, rgba(220, 53, 69, 0.15));
+    color: var(--os-error, #dc3545);
+    border: 1px solid var(--os-error, #dc3545);
   }
 
   .mini-toggle {
@@ -143,11 +229,12 @@
     color: var(--os-text-primary);
     border-radius: 4px;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
+    flex-shrink: 0;
   }
 
   .mini-toggle:hover {
@@ -171,6 +258,7 @@
     border: 1px solid var(--os-border-subtle);
     border-radius: 8px;
     padding: var(--os-space-4);
+    min-height: 80px;
   }
 
   .gauge-container {
@@ -186,11 +274,63 @@
     flex-direction: column;
   }
 
+  /* L1 - Metrics error display */
+  .metrics-error {
+    display: flex;
+    flex-direction: column;
+    gap: var(--os-space-1);
+    padding: var(--os-space-2);
+    background-color: var(--os-error-subtle, rgba(220, 53, 69, 0.1));
+    border-radius: var(--os-radius-sm);
+    border: 1px solid var(--os-error, #dc3545);
+    width: 100%;
+  }
+
+  .error-label {
+    font-size: var(--os-text-xs);
+    font-weight: var(--os-weight-semibold);
+    color: var(--os-error, #dc3545);
+    text-transform: uppercase;
+  }
+
+  .error-text {
+    font-size: var(--os-text-sm);
+    color: var(--os-text-primary);
+    font-family: var(--os-font-mono);
+  }
+
   .processes-section {
     flex: 1;
     display: flex;
     flex-direction: column;
     min-height: 0;
+  }
+
+  /* L3 - Disconnected notice */
+  .disconnected-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--os-space-2);
+    padding: var(--os-space-6);
+    background-color: var(--os-surface-raised);
+    border: 1px solid var(--os-border-subtle);
+    border-radius: 8px;
+    flex: 1;
+  }
+
+  .disconnected-text {
+    font-size: var(--os-text-md);
+    font-weight: var(--os-weight-semibold);
+    color: var(--os-text-secondary);
+  }
+
+  .disconnected-hint {
+    font-size: var(--os-text-sm);
+    color: var(--os-text-secondary);
+    opacity: 0.7;
+    text-align: center;
   }
 
   .system-monitor.mini-mode {

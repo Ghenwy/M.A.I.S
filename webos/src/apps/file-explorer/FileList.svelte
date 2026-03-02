@@ -8,7 +8,12 @@
   }
 
   let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string; selectAll: void }>();
+  const dispatch = createEventDispatcher<{
+    navigate: string;
+    selectEntry: string;
+    selectAll: void;
+    contextmenu: { x: number; y: number; entry: FSEntry };
+  }>();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
@@ -24,22 +29,38 @@
     dispatch('selectAll');
   }
 
+  function handleContextMenu(e: MouseEvent, entry: FSEntry) {
+    e.preventDefault();
+    dispatch('contextmenu', { x: e.clientX, y: e.clientY, entry });
+  }
+
+  function handleKeydown(e: KeyboardEvent, entry: FSEntry) {
+    if (e.key === 'Enter') {
+      handleDoubleClick(entry);
+    } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+      e.preventDefault();
+      const el = e.currentTarget as HTMLElement;
+      const rect = el.getBoundingClientRect();
+      dispatch('contextmenu', { x: rect.left + 20, y: rect.bottom, entry });
+    }
+  }
+
   function getFileIcon(entry: FSEntry): string {
-    if (entry.type === 'directory') return '📁';
+    if (entry.type === 'directory') return '[D]';
     const ext = entry.name.split('.').pop()?.toLowerCase() || '';
     const iconMap: Record<string, string> = {
-      'txt': '📄',
-      'md': '📝',
-      'json': '⚙️',
-      'ts': '📘',
-      'js': '📙',
-      'css': '🎨',
-      'html': '🌐',
-      'png': '🖼️',
-      'jpg': '🖼️',
-      'gif': '🖼️',
+      'txt': '[T]',
+      'md':  '[M]',
+      'json': '[J]',
+      'ts':  '[S]',
+      'js':  '[S]',
+      'css': '[C]',
+      'html': '[H]',
+      'png': '[I]',
+      'jpg': '[I]',
+      'gif': '[I]',
     };
-    return iconMap[ext] || '📄';
+    return iconMap[ext] || '[F]';
   }
 
   function formatSize(bytes: number): string {
@@ -62,6 +83,7 @@
         type="checkbox"
         onchange={handleSelectAllClick}
         checked={entries.length > 0 && selectedEntries.size === entries.length}
+        aria-label="Select all"
       />
     </div>
     <div class="col-icon"></div>
@@ -75,10 +97,12 @@
     {#each entries as entry (entry.path)}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
-        class="list-item {selectedEntries.has(entry.path) ? 'selected' : ''}"
+        class="list-item"
+        class:selected={selectedEntries.has(entry.path)}
         onclick={() => handleClick(entry)}
         ondblclick={() => handleDoubleClick(entry)}
-        onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
+        onkeydown={(e) => handleKeydown(e, entry)}
+        oncontextmenu={(e) => handleContextMenu(e, entry)}
         role="row"
         tabindex="0"
       >
@@ -88,9 +112,10 @@
             checked={selectedEntries.has(entry.path)}
             onclick={(e) => e.stopPropagation()}
             onchange={() => handleClick(entry)}
+            aria-label="Select {entry.name}"
           />
         </div>
-        <div class="col-icon">{getFileIcon(entry)}</div>
+        <div class="col-icon file-icon">{getFileIcon(entry)}</div>
         <div class="col-name">{entry.name}</div>
         <div class="col-type">{entry.type}</div>
         <div class="col-size">{formatSize(entry.size)}</div>
@@ -135,8 +160,7 @@
     border-bottom: 1px solid var(--os-border-subtle);
     cursor: pointer;
     user-select: none;
-    transition:
-      background-color var(--os-dur-fast) var(--os-ease-default);
+    transition: background-color var(--os-dur-fast) var(--os-ease-default);
   }
 
   .list-item:hover {
@@ -157,8 +181,10 @@
   }
 
   .col-icon {
-    font-size: 1.25rem;
+    font-size: var(--os-text-sm);
     text-align: center;
+    font-family: var(--os-font-mono);
+    color: var(--os-text-secondary);
   }
 
   .col-name {
