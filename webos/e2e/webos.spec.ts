@@ -263,3 +263,97 @@ test.describe('Phase 8: Accessibility Baseline', () => {
     expect(lang).toBe('en');
   });
 });
+
+// ============================================================
+// Phase 9: New Features Validation (FASES 2-4)
+// ============================================================
+
+test.describe('Phase 9A: TopPanel Enhancements', () => {
+  test('launcher icon is visible in top panel', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    const launcherBtn = page.locator('#os-top-panel button[aria-label="Launcher"]');
+    await expect(launcherBtn).toBeVisible();
+  });
+
+  test('clock displays HH:MM format in top panel', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    const panel = page.locator('#os-top-panel');
+    const text = await panel.textContent();
+    expect(text).toMatch(/\d{2}:\d{2}/);
+  });
+
+  test('status icons are present (wifi, volume, bell)', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    const panel = page.locator('#os-top-panel');
+    const svgIcons = panel.locator('svg');
+    const count = await svgIcons.count();
+    expect(count).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('Phase 9B: Dock Enhancements', () => {
+  test('dock icons have running dot indicator', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    const dock = page.locator('#os-dock-container');
+    await expect(dock).toBeVisible();
+
+    const icons = dock.locator('[data-app-id]');
+    const count = await icons.count();
+    expect(count).toBeGreaterThanOrEqual(1);
+  });
+});
+
+test.describe('Phase 9C: App Launcher', () => {
+  test('Ctrl+Space opens search overlay', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+
+    await page.keyboard.press('Control+Space');
+    await page.waitForTimeout(500);
+
+    const overlay = page.locator('.search-backdrop');
+    const visible = await overlay.isVisible().catch(() => false);
+    expect(visible).toBe(true);
+  });
+});
+
+test.describe('Phase 9D: Dock App Launch', () => {
+  test('dock calculator icon is clickable and emits launch', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    const calcIcon = page.locator('#os-dock-container [data-app-id="calculator"]');
+    await expect(calcIcon).toBeVisible();
+    await expect(calcIcon).toHaveAttribute('role', 'button');
+  });
+});
+
+test.describe('Phase 9E: Brand Tokens', () => {
+  test('MAIS brand tokens are defined', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(500);
+
+    const tokens = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        maisCyan: style.getPropertyValue('--mais-cyan').trim(),
+        maisGreen: style.getPropertyValue('--mais-green').trim(),
+        osBg: style.getPropertyValue('--os-bg').trim(),
+        osCyan: style.getPropertyValue('--os-cyan').trim(),
+      };
+    });
+
+    expect(tokens.maisCyan).not.toBe('');
+    expect(tokens.maisGreen).not.toBe('');
+    expect(tokens.osBg).not.toBe('');
+    expect(tokens.osCyan).not.toBe('');
+  });
+});

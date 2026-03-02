@@ -15,6 +15,7 @@ export interface WindowCloseEvent {
 export interface WindowFocusEvent {
   windowId: string;
   previousWindowId: string | null;
+  title: string;
 }
 
 export interface ThemeChangeEvent {
