@@ -1,5 +1,8 @@
 import { Z_LAYERS } from '../wm/types';
 
+/** Default MAIS branded wallpaper — served from public/wallpapers/ */
+const DEFAULT_WALLPAPER = '/wallpapers/maiswp.jpeg';
+
 export class Wallpaper {
   private el: HTMLElement;
 
@@ -10,7 +13,7 @@ export class Wallpaper {
       'position: fixed',
       'inset: 0',
       `z-index: ${Z_LAYERS.BASE}`,
-      'background: linear-gradient(135deg, var(--mais-navy), var(--mais-blue-dark))',
+      `background: url(${DEFAULT_WALLPAPER}) center / cover no-repeat`,
       'pointer-events: none',
     ].join(';');
     parent.appendChild(this.el);

@@ -3,6 +3,7 @@ import type { VirtualFileSystem } from '../vfs/types';
 import { mountWallpaper } from './Wallpaper';
 import { mountTopPanel } from './TopPanel';
 import { mountDock } from './Dock';
+import { mountDesktopIcons } from './DesktopIcons';
 
 export interface WindowManagerLike {
   unfocusAll?(): void;
@@ -23,6 +24,7 @@ export async function initShell(
   ].join(';');
 
   mountWallpaper(root);
+  mountDesktopIcons(root, bus);
   mountTopPanel(root, bus);
   mountDock(root, bus);
 
