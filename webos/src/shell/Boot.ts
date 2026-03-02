@@ -41,7 +41,7 @@ function buildAppProps(
 ): Record<string, unknown> {
   switch (appId) {
     case 'terminal':
-      return { vfs, bus };
+      return { vfs, bus, windowId: args?._windowId };
     case 'file-explorer':
       return { vfs, bus };
     case 'text-editor':
@@ -111,7 +111,7 @@ export async function initShell(
     try {
       const module = await loader();
       const Component = module.default;
-      const props = buildAppProps(appId, vfs, bus, mergedArgs);
+      const props = buildAppProps(appId, vfs, bus, { ...mergedArgs, _windowId: windowId });
       const comp = mount(Component, { target: contentEl, props });
       mountedApps.set(windowId, comp);
     } catch (err) {

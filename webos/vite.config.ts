@@ -2,9 +2,16 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
 import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
+import { vitePtyPlugin } from './src/server/vite-pty-plugin';
 
 export default defineConfig({
-  plugins: [svelte(), viteFilesystemPlugin()],
+  plugins: [svelte(), viteFilesystemPlugin(), vitePtyPlugin()],
+  optimizeDeps: {
+    exclude: ['node-pty'],
+  },
+  ssr: {
+    noExternal: ['node-pty', 'ws'],
+  },
   resolve: {
     alias: {
       '@wm': resolve(__dirname, 'src/wm'),
