@@ -2,7 +2,7 @@ import type { WMState, WindowRecord } from './types';
 
 type StateListener = (state: WMState) => void;
 
-class StateStoreImpl {
+export class StateStoreImpl {
   private state: WMState = {
     windows: new Map(),
     focusedWindowId: null,

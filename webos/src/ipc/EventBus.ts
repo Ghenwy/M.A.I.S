@@ -2,7 +2,7 @@ import type { EventBus, OSEvents } from './types';
 
 type Handler<T> = (data: T) => void;
 
-class EventBusImpl implements EventBus {
+export class EventBusImpl implements EventBus {
   private handlers: Map<keyof OSEvents, Set<Handler<any>>> = new Map();
   private onceHandlers: Map<keyof OSEvents, Set<Handler<any>>> = new Map();
 
