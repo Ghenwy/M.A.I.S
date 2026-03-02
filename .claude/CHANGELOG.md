@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 10:39 UTC                                                                   Total Commits: 139  
+|  Generated: 2026-03-02 10:42 UTC                                                                   Total Commits: 140  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 139 commits | 50 features | 19 fixes | Last: 2 mar 2026
+[R] 140 commits | 50 features | 19 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    92 commits  (13.1/day)
-|     Last 30d:  139 commits  (4.6/day)
-|     Last 90d:  139 commits  (1.5/day)
+|     Last 7d:    93 commits  (13.3/day)
+|     Last 30d:  140 commits  (4.7/day)
+|     Last 90d:  140 commits  (1.6/day)
 |
 +======================================================================================================================
 
@@ -86,7 +86,7 @@
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |
-|   [#] DOCS (10)
+|   [#] DOCS (11)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -98,6 +98,7 @@
 |   [9aeb737e] 27/02 - docs(brandbook): add CRITICAL AI AGENT warning block at top of file
 |   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
+|   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -168,7 +169,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 175/1000
+|                                   Auto-generated from git log | Lines: 176/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
