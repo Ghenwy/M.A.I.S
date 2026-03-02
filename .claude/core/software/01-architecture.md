@@ -73,13 +73,30 @@
 | Inter | UI, labels, menus, modales | 400, 500, 600 | Google Fonts / self-hosted |
 | JetBrains Mono | Terminal output, code editor, monospace contexts | 400, 700 | JetBrains / self-hosted |
 
-### 1.8 Testing
+### 1.8 Terminal PTY — xterm.js + node-pty + WebSocket
+
+**Decision**: Real PTY terminal via xterm.js (frontend) + node-pty (backend) + ws (bridge).
+
+**Rationale**:
+- Interactive CLIs (claude, vim, htop) require a real PTY with stdin/stdout/resize.
+- xterm.js handles focus natively -- eliminates text-input focus bugs.
+- WebGL renderer for GPU-accelerated terminal rendering.
+- WebSocket bridge on `/api/terminal/ws` via Vite plugin (configureServer hook).
+
+| Package | Version | Role |
+|---------|---------|------|
+| @xterm/xterm | ^6.0.0 | ANSI terminal renderer |
+| @xterm/addon-fit | ^0.10.0 | Auto-resize to container |
+| @xterm/addon-webgl | ^0.19.0 | WebGL2 renderer |
+| node-pty | ^1.1.0 | Native PTY (requires build-essential) |
+| ws | ^8.18.0 | WebSocket server |
+
+### 1.9 Testing
 
 | Herramienta | Proposito | Scope |
 |-------------|-----------|-------|
-| Vitest | Unit tests, VFS logic, WM state | Pure logic, no DOM |
+| Vitest | Unit + integration tests | Pure logic, VFS, apps |
 | Playwright | E2E flows, app integration | Browser automation |
-| Chromatic | Visual regression, token compliance | Screenshots ambos modos |
 
 ---
 
@@ -118,8 +135,9 @@ src/
 |   |   |-- FileExplorer.svelte
 |   |   `-- manifest.ts
 |   |-- terminal/
-|   |   |-- Terminal.svelte
-|   |   `-- manifest.ts
+|   |   |-- Terminal.svelte        # xterm.js + WebSocket PTY client
+|   |   |-- CommandInterpreter.ts  # Virtual commands (preserved, lightweight mode)
+|   |   `-- TerminalHistory.ts     # History navigation (preserved)
 |   |-- text-editor/
 |   |   |-- TextEditor.svelte
 |   |   `-- manifest.ts
@@ -156,6 +174,10 @@ src/
 |   |-- SettingsService.ts
 |   |-- KeyboardShortcuts.ts
 |   `-- LauncherService.ts
+|
+|-- server/                     # Vite server plugins (Node.js)
+|   |-- vite-fs-plugin.ts       # Filesystem + shell API endpoints
+|   `-- vite-pty-plugin.ts      # PTY WebSocket bridge (node-pty + ws)
 |
 |-- main.ts                    # Entry point: boot sequence init
 `-- index.html                 # Shell HTML: fonts + tokens + root mount
