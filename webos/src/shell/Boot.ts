@@ -31,6 +31,7 @@ const APP_LOADERS: Record<string, ComponentLoader> = {
   'calculator': () => import('../apps/calculator/Calculator.svelte'),
   'image-viewer': () => import('../apps/image-viewer/ImageViewer.svelte'),
   'system-monitor': () => import('../apps/system-monitor/SystemMonitor.svelte'),
+  'preferences': () => import('../apps/preferences/Preferences.svelte'),
 };
 
 function buildAppProps(
@@ -52,6 +53,8 @@ function buildAppProps(
       };
     case 'system-monitor':
       return { wmState: StateStore.getState(), bus };
+    case 'preferences':
+      return { bus };
     case 'calculator':
     default:
       return {};

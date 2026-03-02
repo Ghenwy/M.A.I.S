@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 16:20 UTC                                                                   Total Commits: 158  
+|  Generated: 2026-03-02 17:27 UTC                                                                   Total Commits: 162  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 158 commits | 54 features | 29 fixes | Last: 2 mar 2026
+[R] 162 commits | 55 features | 32 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   111 commits  (15.9/day)
-|     Last 30d:  158 commits  (5.3/day)
-|     Last 90d:  158 commits  (1.8/day)
+|     Last 7d:   115 commits  (16.4/day)
+|     Last 30d:  162 commits  (5.4/day)
+|     Last 90d:  162 commits  (1.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (34)
+|   [*] NEW (35)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -62,8 +62,9 @@
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
+|   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
 |
-|   [!] FIX (27)
+|   [!] FIX (30)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -92,6 +93,9 @@
 |   [41e9d51e] 02/03 - fix(webos): context menu in File Explorer (list + grid modes)
 |   [fd28127f] 02/03 - fix(webos): context menu via native event delegation in File Explorer
 |   [35236d34] 02/03 - fix(webos): context menu position:absolute to bypass transform containing block
+|   [61851f05] 02/03 - fix(webos): resolve 403 on settings + add favicon
+|   [6b09e186] 02/03 - fix(webos): resolve settings write 500 — dynamic homeDir via /api/system/info
+|   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -187,7 +191,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 194/1000
+|                                   Auto-generated from git log | Lines: 198/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
