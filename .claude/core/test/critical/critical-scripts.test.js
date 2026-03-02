@@ -16,21 +16,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters, colors } = require('../test-utils');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  blue: '\x1b[34m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`); }
+const { pass, fail, warn, info, summarize } = createCounters();
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
@@ -122,6 +110,31 @@ if (fs.existsSync(commonPath)) {
       pass(`parseConventionalCommit validates all ${validTypes.length} types`);
     } else {
       fail(`parseConventionalCommit only validated ${typesPassed}/${validTypes.length} types`);
+    }
+
+    // Test 1.6: [rainy] Empty string → must be invalid, not crash
+    try {
+      const emptyResult = common.parseConventionalCommit('');
+      if (!emptyResult.isValid) {
+        pass('parseConventionalCommit rejects empty string (rainy path)');
+      } else {
+        fail('parseConventionalCommit should reject empty string');
+      }
+    } catch (emptyErr) {
+      fail(`parseConventionalCommit throws on empty string: ${emptyErr.message}`);
+    }
+
+    // Test 1.7: [rainy] Null/undefined must not throw
+    try {
+      const nullResult = common.parseConventionalCommit(null);
+      if (!nullResult.isValid) {
+        pass('parseConventionalCommit rejects null gracefully (rainy path)');
+      } else {
+        fail('parseConventionalCommit should reject null input');
+      }
+    } catch (nullErr) {
+      // Throwing on null is acceptable if caught — log as warn, not fail
+      warn(`parseConventionalCommit throws on null: ${nullErr.message}`);
     }
 
   } catch (e) {
@@ -771,17 +784,5 @@ try {
 // ============================================
 // Summary
 // ============================================
-console.log('\n========================================');
-console.log('  CRITICAL SCRIPTS TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-
-if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All critical script tests passed!' + colors.reset);
-  process.exit(0);
-} else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
-  process.exit(1);
-}
+const counts = summarize('CRITICAL SCRIPTS');
+process.exit(counts.failed > 0 ? 1 : 0);
