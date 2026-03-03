@@ -1,20 +1,21 @@
 {
   "metadata": {
-    "generated_at": "2026-03-03T08:35:27.898Z",
+    "generated_at": "2026-03-03T20:59:31.071Z",
     "project_root": "/home/eco-user/projects/M.A.I.S",
     "source": "script-usage-audit"
   },
   "summary": {
-    "total_scripts": 144,
+    "total_scripts": 149,
     "by_status": {
-      "ACTIVE": 61,
+      "ACTIVE": 63,
       "LEGACY": 1,
-      "ORPHAN": 42,
+      "ORPHAN": 45,
       "INTERNAL": 40
     },
-    "unknown_owner_count": 18
+    "unknown_owner_count": 19
   },
   "unknown_owner": [
+    ".claude/core/scripts/gitlab/gitlab-actions.js",
     ".claude/core/scripts/monitoring/monitor-collectors.js",
     ".claude/core/scripts/monitoring/monitor-reporters.js",
     ".claude/core/scripts/monitoring/remote-monitor.js",
@@ -44,6 +45,13 @@
     },
     {
       "path": ".claude/core/scripts/build/agent-indexer.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/build/agent-section-validator.js",
       "status": "ORPHAN",
       "owner": "mais_ops_guardian",
       "direct_references": [],
@@ -207,6 +215,13 @@
       "path": ".claude/core/scripts/github/github-actions.js",
       "status": "ORPHAN",
       "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/gitlab/gitlab-actions.js",
+      "status": "ORPHAN",
+      "owner": null,
       "direct_references": [],
       "imported_by": []
     },
@@ -488,6 +503,13 @@
       "imported_by": [
         ".claude/core/scripts/notifications/notification-hook.js"
       ]
+    },
+    {
+      "path": ".claude/core/scripts/operativa/audit-writer.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_guardian",
+      "direct_references": [],
+      "imported_by": []
     },
     {
       "path": ".claude/core/scripts/operativa/auto-memory-save.js",
@@ -1191,6 +1213,15 @@
       ]
     },
     {
+      "path": ".claude/core/scripts/shared/constraint-validator.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_prd_gen.md"
+      ],
+      "imported_by": []
+    },
+    {
       "path": ".claude/core/scripts/shared/file-utils.js",
       "status": "INTERNAL",
       "owner": "mais_master_orchestrator",
@@ -1199,6 +1230,7 @@
         ".claude/core/scripts/context/tfidf-search.js",
         ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
         ".claude/core/scripts/github/github-actions.js",
+        ".claude/core/scripts/gitlab/gitlab-actions.js",
         ".claude/core/scripts/hardening/hardening-utils.js",
         ".claude/core/scripts/learning/memory-sync.js",
         ".claude/core/scripts/learning/pattern-extractor.js",
@@ -1250,6 +1282,7 @@
         ".claude/core/scripts/shared/chunk-integration.js",
         ".claude/core/scripts/shared/compatibility-bridge.js",
         ".claude/core/scripts/shared/output-chunker.js",
+        ".claude/core/scripts/shared/phase-checkpoint.js",
         ".claude/core/scripts/shared/preflight-protocol.js",
         ".claude/core/scripts/shared/resolver-base.js",
         ".claude/core/scripts/shared/settings-loader.js",
@@ -1280,6 +1313,15 @@
         ".claude/core/scripts/shared/chunk-integration.js",
         ".claude/core/scripts/shared/output-chunker.js"
       ]
+    },
+    {
+      "path": ".claude/core/scripts/shared/phase-checkpoint.js",
+      "status": "ACTIVE",
+      "owner": "mais_master_orchestrator",
+      "direct_references": [
+        ".claude/commands/mais_plan_creator.md"
+      ],
+      "imported_by": []
     },
     {
       "path": ".claude/core/scripts/shared/preflight-protocol.js",
@@ -1313,6 +1355,7 @@
       "imported_by": [
         ".claude/core/scripts/build/skills-indexer.js",
         ".claude/core/scripts/github/github-actions.js",
+        ".claude/core/scripts/gitlab/gitlab-actions.js",
         ".claude/core/scripts/hardening/hardening-utils.js",
         ".claude/core/scripts/plan-mode/executor-bridge.js",
         ".claude/core/scripts/plan-mode/exit-plan-mode.js",
@@ -1332,6 +1375,7 @@
         ".claude/core/scripts/script_fixer/findings-filter.js",
         ".claude/core/scripts/script_fixer/fix-id-generator.js",
         ".claude/core/scripts/script_fixer/fix-metrics.js",
+        ".claude/core/scripts/shared/phase-checkpoint.js",
         ".claude/core/scripts/shared/project-root.js",
         ".claude/core/scripts/shared/settings-loader.js",
         ".claude/core/scripts/shared/state-bridge.js",

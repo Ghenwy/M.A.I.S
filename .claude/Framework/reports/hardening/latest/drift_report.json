@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "generated_at": "2026-03-03T08:35:30.104Z",
+    "generated_at": "2026-03-03T20:59:34.063Z",
     "source": ".claude/NONEXISTENT_PATH",
     "runtime": ".claude/core/scripts",
     "project_root": "/home/eco-user/projects/M.A.I.S"
   },
   "summary": {
     "command_files": 0,
-    "runtime_scripts": 144,
-    "total_issues": 198,
+    "runtime_scripts": 149,
+    "total_issues": 207,
     "by_severity": {
       "CRITICAL": 0,
       "HIGH": 0,
-      "MEDIUM": 54,
-      "LOW": 144
+      "MEDIUM": 58,
+      "LOW": 149
     }
   },
   "issues": [
@@ -80,6 +80,18 @@
     {
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/shared/constraint-validator.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/shared/constraint-validator.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/shared/file-utils.js",
       "message": "Runtime script not directly referenced in command specs"
     },
@@ -105,6 +117,18 @@
       "severity": "MEDIUM",
       "code": "DRIFT-UNTESTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/shared/output-chunker.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/shared/phase-checkpoint.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/shared/phase-checkpoint.js",
       "message": "Runtime script has no direct reference in test suites"
     },
     {
@@ -632,6 +656,18 @@
     {
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/operativa/audit-writer.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/operativa/audit-writer.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/operativa/auto-memory-save.js",
       "message": "Runtime script not directly referenced in command specs"
     },
@@ -1034,6 +1070,18 @@
     {
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/gitlab/gitlab-actions.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/gitlab/gitlab-actions.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/github/github-actions.js",
       "message": "Runtime script not directly referenced in command specs"
     },
@@ -1188,9 +1236,15 @@
       "message": "Runtime script not directly referenced in command specs"
     },
     {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/build/agent-section-validator.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
       "severity": "MEDIUM",
       "code": "DRIFT-UNTESTED-SCRIPT",
-      "runtime_script": ".claude/core/scripts/build/agent-indexer.js",
+      "runtime_script": ".claude/core/scripts/build/agent-section-validator.js",
       "message": "Runtime script has no direct reference in test suites"
     },
     {
