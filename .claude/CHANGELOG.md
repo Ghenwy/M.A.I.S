@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 08:58 UTC                                                                   Total Commits: 173  
+|  Generated: 2026-03-03 10:49 UTC                                                                   Total Commits: 177  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 173 commits | 62 features | 32 fixes | Last: 3 mar 2026
+[R] 177 commits | 63 features | 33 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   126 commits  (18.0/day)
-|     Last 30d:  173 commits  (5.8/day)
-|     Last 90d:  173 commits  (1.9/day)
+|     Last 7d:   130 commits  (18.6/day)
+|     Last 30d:  177 commits  (5.9/day)
+|     Last 90d:  177 commits  (2.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (42)
+|   [*] NEW (43)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -70,8 +70,9 @@
 |   [766b108d] 02/03 - feat(xss): eliminate XSS vulnerabilities in WindowManager, TopPanel, SearchOverlay
 |   [8c0fc845] 02/03 - feat(a11y): add keyboard navigation to Dock, focus return for popovers, aria-live for CPU...
 |   [0517583b] 02/03 - feat(webos): production hardening — LOC compliance, coverage, a11y, UX polish
+|   [cfe67c7c] 03/03 - feat(prompts): add prompt 27B — Full Project Context Tree Bootstrap
 |
-|   [!] FIX (30)
+|   [!] FIX (31)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -103,6 +104,7 @@
 |   [61851f05] 02/03 - fix(webos): resolve 403 on settings + add favicon
 |   [6b09e186] 02/03 - fix(webos): resolve settings write 500 — dynamic homeDir via /api/system/info
 |   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
+|   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -136,7 +138,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (19)
+|   [~] CHORE (20)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -157,8 +159,9 @@
 |   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
+|   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
 |
-|   [=] OTHER (12)
+|   [=] OTHER (13)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -172,6 +175,7 @@
 |   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
 |   [9356d9ea] 03/03 - Refactor code structure for improved readability and maintainability
 |   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
+|   [e54c3d0e] 03/03 - Revise exclusions and config file types in prompt.md
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -202,7 +206,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 209/1000
+|                                   Auto-generated from git log | Lines: 213/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
