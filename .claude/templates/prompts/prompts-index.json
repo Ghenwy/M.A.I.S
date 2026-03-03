@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "generated": "2026-03-03",
-  "total_prompts": 94,
+  "total_prompts": 95,
   "domains": [
     {
       "id": "generation",
@@ -14,7 +14,7 @@
       "id": "operational",
       "name": "Operational Prompts (MAIS-PROMPTS)",
       "path": "operational/",
-      "count": 29,
+      "count": 30,
       "description": "Framework operations: audits, planning, security, orchestration, documentation"
     }
   ],
@@ -111,6 +111,7 @@
     {"id": "op-doc-26", "domain": "operational", "category": "documentation", "name": "CLAUDE.md Cascade Audit", "file": "operational/documentation/26-claude-md-cascade-audit/prompt.md", "format": "folder", "tags": ["claude-md", "cascade", "audit"]},
     {"id": "op-doc-27", "domain": "operational", "category": "documentation", "name": "Project Context Tree Bootstrap", "file": "operational/documentation/27-project-context-tree-bootstrap/prompt.md", "format": "folder", "tags": ["context", "tree", "bootstrap"]},
     {"id": "op-doc-27b", "domain": "operational", "category": "documentation", "name": "Project Context Tree Bootstrap -- Full Project", "file": "operational/documentation/27b-full-project-context-tree-bootstrap/prompt.md", "format": "folder", "tags": ["context", "tree", "bootstrap", "full-project", "rag", "cascade-infra"]},
+    {"id": "op-doc-27c", "domain": "operational", "category": "documentation", "name": "Multi-Project Portfolio Context Tree Bootstrap", "file": "operational/documentation/27c-multi-project-portfolio-context-tree-bootstrap/prompt.md", "format": "folder", "tags": ["context", "tree", "bootstrap", "portfolio", "multi-project", "rag", "orchestration"]},
     {"id": "op-design-06", "domain": "operational", "category": "design", "name": "Dashboard & Data Visualization", "file": "operational/design/06-dashboard-data-visualization/prompt.md", "format": "folder", "tags": ["dashboard", "visualization", "data"]},
     {"id": "op-design-19", "domain": "operational", "category": "design", "name": "Brand Book Generation", "file": "operational/design/19-brand-book-generation/prompt.md", "format": "folder", "tags": ["brand", "design", "generation"]}
   ]

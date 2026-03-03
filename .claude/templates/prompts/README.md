@@ -1,12 +1,12 @@
 # MAIS+ Prompts Library
 
-96 prompts en 2 dominios: **generation** (HTML/CSS) y **operational** (MAIS-PROMPTS framework).
+97 prompts en 2 dominios: **generation** (HTML/CSS) y **operational** (MAIS-PROMPTS framework).
 
 Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance criteria: [_standard.md](_standard.md)
 
 ---
 
-## OPERATIONAL - MAIS-PROMPTS (31 prompts)
+## OPERATIONAL - MAIS-PROMPTS (32 prompts)
 
 ### Quality
 
@@ -57,8 +57,9 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 | 21 | [Public Docs Generation](operational/documentation/21-public-docs-generation/prompt.md) | Plan + Ask | Genera docs para usuario final: quickstart, troubleshooting, FAQ. Pasos verificados via Playwright. |
 | 25 | [Onboarding Developer Guide](operational/documentation/25-onboarding-developer-guide/prompt.md) | Plan + Edit | Genera guia completa para productividad de nuevo developer en un dia con setup, arquitectura y workflow verificados. |
 | 26 | [CLAUDE.md Cascade Audit v2](operational/documentation/26-claude-md-cascade-audit/prompt.md) | Plan Mode | Audita sistema de cascade context, verifica coherencia entre niveles, mapea conflictos, optimiza navegacion. |
-| 27 | [Project Context Tree Bootstrap v2](operational/documentation/27-project-context-tree-bootstrap/prompt.md) | Plan + Edit | Genera cascade multi-nivel con Context Tree JSON y scripts validados cross-platform. |
+| 27 | [Project Context Tree Bootstrap v3](operational/documentation/27-project-context-tree-bootstrap/prompt.md) | Plan + Edit | Cascade + Context Tree JSON + scripts cross-platform. IGNORE_PATTERNS, deteccion sistema existente, EVIDENCE RULE, 6 passes validacion. Variante lightweight (sin RAG). |
 | 27B | [Project Context Tree Bootstrap -- Full Project](operational/documentation/27b-full-project-context-tree-bootstrap/prompt.md) | Plan + Edit | Scope full-project con IGNORE_PATTERNS, deteccion de tipo/sistema existente, 5 componentes RAG, suite de tests >= 15 y 6 passes de validacion. |
+| 27C | [Multi-Project Portfolio Context Tree Bootstrap](operational/documentation/27c-multi-project-portfolio-context-tree-bootstrap/prompt.md) | Plan + Edit | Orquestacion portfolio N proyectos: L0/L1/L2 tres capas, deteccion 7+ sistemas IA, 5 RAG portfolio, sync+staleness, 12+ tests, 6 passes validacion. |
 
 ### Design
 
@@ -180,7 +181,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 |------|-------------|---------|
 | Plan Mode | Explorar, analizar, planificar antes de actuar | 23 |
 | Plan + Ask | Planificar con preguntas interactivas al usuario | 3 |
-| Plan + Edit | Planificar y editar archivos directamente | 3 |
+| Plan + Edit | Planificar y editar archivos directamente | 4 |
 | Direct | Ejecucion directa sin fase de planificacion | 2 |
 | Basic v2.0 | Generacion HTML standalone, output unico | 25 |
 | Advanced | Generacion con 10 patterns por vertical | 28 |
@@ -188,4 +189,4 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 
 ---
 
-*MAIS+ Framework v10.2.2 / 95 prompts / 2 dominios / 2026-02-27*
+*MAIS+ Framework v10.2.2 / 97 prompts / 2 dominios / 2026-03-03*
