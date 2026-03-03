@@ -58,3 +58,9 @@ debug_*
 .claude/core/playBooks/remote-workspace-setup.md
 .claude/Framework/temp/develop2-*
 
+# Runtime audit and heartbeat logs (append-only, not versioned)
+.claude/Framework/logs/mais-audit.jsonl
+.claude/Framework/logs/recovery-log.jsonl
+.claude/Framework/logs/agent-comms.jsonl
+.claude/Framework/logs/agent-heartbeat.jsonl
+
