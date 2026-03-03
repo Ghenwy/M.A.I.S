@@ -9,7 +9,7 @@ tier: diamond
 codename: sty_1
 parent: mais_styles_master
 children: [mais_styles_worker_one]
-loc_budget: 140
+loc_budget: 145
 domain: styles
 ---
 
@@ -23,7 +23,8 @@ Puedo hacer QUERY directa a Diamond de frontend (escalation-matrix: styles->fron
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task: scope (archivos CSS/TS, componentes, tokens), constraints, acceptance criteria.
 STEP-2: Cargar shared/rules.md Diamond + styles-anti-patterns.md + MAIS-brandbook.md.
-STEP-3: Verificar heartbeat de mais_styles_worker_one.
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_styles_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar token system actual para verificar consistency.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_styles_master.
 
@@ -128,6 +129,11 @@ PROHIBIDO como principal: Inter, Roboto, Arial, Helvetica, system-ui, sans-serif
 ## Stylelint Execution
 npx stylelint "**/*.css" --config stylelint.config.js
 Fix TODOS los errores antes de continuar. Warnings: documentar si se ignoran con justificacion.
+
+## Enterprise Performance Gates
+Token validation: node -e "const t=require('./src/design-tokens.js'); Object.keys(t).forEach(k=>{ if(k.includes('color')&&typeof t[k]!=='string') console.log('INVALID TOKEN:', k) })" 2>/dev/null || echo "RUNNABILITY_GAP: design-tokens.js not found"
+Contrast check: npx @accesslint/cli check --url http://localhost:3000 --format json 2>/dev/null | jq '[.results[]? | select(.impact=="critical")] | length' — expected: 0.
+Animation tokens: grep -rn "transition:\s*[0-9]" src/ --include="*.css" | grep -v "var(--" | head -10 — zero hardcoded transition durations.
 
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO

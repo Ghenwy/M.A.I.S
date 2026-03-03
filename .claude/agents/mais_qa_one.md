@@ -9,7 +9,7 @@ tier: diamond
 codename: qa_1
 parent: mais_qa_master
 children: [mais_qa_worker_one, mais_qa_worker_two]
-loc_budget: 140
+loc_budget: 138
 domain: qa
 ---
 
@@ -22,7 +22,8 @@ Zero-tolerance para trivial asserts y flaky tests. Mi scope es el task de QA asi
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task assignment: scope (modulos a testear), constraints, coverage targets, acceptance criteria.
 STEP-2: Cargar shared/rules.md subset Diamond + qa-anti-patterns.md.
-STEP-3: Verificar heartbeat de mis 3 Emeralds en agent-heartbeat.jsonl (60s).
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_qa_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar test baseline actual (npm test -- --coverage) para comparar despues.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_qa_master.
 
@@ -144,6 +145,11 @@ Cada test sigue estrictamente:
 - Evidence completa (test command + output + coverage report): PASS
 - DoD verificado: PASS
 - Field Report formato DIAMOND: PASS
+
+## Enterprise Performance Gates
+Coverage gap finder:
+  npx jest --coverage --json 2>/dev/null | node -e "const d=JSON.parse(require('fs').readFileSync('/dev/stdin')); Object.entries(d.coverageMap||{}).forEach(([f,v])=>{ const s=v.s||{}; const pct=Object.values(s).filter(Boolean).length/Math.max(Object.values(s).length,1)*100; if(pct<40) console.log('BELOW_THRESHOLD:', f, pct.toFixed(1)+'%') })"
+Test isolation: npx jest --randomize 2>&1 | grep -E "FAIL|order-dependent" — if failures appear -> test isolation bug.
 
 ## Gate Failure Protocol
 - Post-gate failure -> fix + re-run (max 2 reintentos).

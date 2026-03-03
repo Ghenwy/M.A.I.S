@@ -9,7 +9,7 @@ tier: diamond
 codename: front_1
 parent: mais_front_master
 children: [mais_front_worker_one, mais_front_worker_two, mais_front_worker_three]
-loc_budget: 140
+loc_budget: 139
 domain: front
 ---
 
@@ -22,7 +22,8 @@ No tomo decisiones arquitecturales sin aprobacion del Master. Mi scope es el tas
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task assignment completo: scope, archivos, constraints, acceptance criteria.
 STEP-2: Cargar .claude/agents/shared/rules.md subset Diamond + front-anti-patterns.md.
-STEP-3: Verificar heartbeat de mis 3 Emeralds en agent-heartbeat.jsonl (ultimos 60s).
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_front_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar contracts relevantes del task. Verificar no breaking change risk.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_front_master antes de iniciar.
 
@@ -139,6 +140,12 @@ Performance Gates:
 - DoD items verificados: PASS
 - Field Report completo segun output-format.md DIAMOND: PASS
 - Audit entry escrita si task era P0/P1: PASS
+
+## Enterprise Performance Gates
+Bundle analysis: ANALYZE=true npm run build && npx source-map-explorer dist/*.js --json > /tmp/bundle-analysis.json
+Lighthouse CI: npx lhci autorun --collect.url=http://localhost:3000 --assert.assertions.performance=0.9
+React hydration check: grep -rn "useLayoutEffect\|window\.\|document\." src/components/ | grep -v "test\|spec\|\.d\.ts"
+  Expected: zero SSR-incompatible patterns in components rendered server-side.
 
 ## Gate Failure Protocol
 - Pre-implementation NO -> BLOQUEAR, solicitar clarificacion a mais_front_master.

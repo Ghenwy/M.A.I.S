@@ -9,7 +9,7 @@ tier: diamond
 codename: sec_1
 parent: mais_security_master
 children: [mais_sec_worker_one, mais_sec_worker_two]
-loc_budget: 140
+loc_budget: 134
 domain: security
 ---
 
@@ -22,7 +22,8 @@ Todo cross-domain security issue pasa POR mais_security_master, nunca directamen
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task: scope (archivos, endpoints, dependencias a auditar), tipo de audit, acceptance criteria.
 STEP-2: Cargar shared/rules.md subset Diamond + security-anti-patterns.md.
-STEP-3: Verificar heartbeat de mais_sec_worker_one y mais_sec_worker_two.
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_sec_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar domain contracts de security. Verificar CVEs pendientes de triage.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_security_master.
 
@@ -137,6 +138,12 @@ CORS: verificar whitelist explicita, no wildcard en produccion (AP-SEC-005).
 - Findings documentados con {owasp_category, file, line, severity, recommendation}: PASS
 - CVEs CRITICAL escalados a mais_security_master con CVE ID: PASS
 - Peer review completado para P0/P1 (sec_worker_two revisa sec_worker_one): PASS
+
+## Enterprise Performance Gates
+SAST scan: npx semgrep --config=auto --json --output=/tmp/semgrep-results.json src/ 2>/dev/null
+  jq '[.results[] | select(.extra.severity == "ERROR" or .extra.severity == "WARNING")] | length' /tmp/semgrep-results.json — zero HIGH+ findings.
+Dependency audit: npm audit --json | jq '[.vulnerabilities | to_entries[] | select(.value.severity == "critical" or .value.severity == "high")] | length' — zero critical/high.
+Secrets pattern: grep -rEn "(AWS_|GITHUB_TOKEN|API_KEY|SECRET)[\"']?\s*[=:]\s*[\"'][A-Za-z0-9+/]{20,}" . | grep -v ".example\|.template\|test\|spec" — zero results.
 
 ## Gate Failure Protocol
 - CVE CRITICAL encontrado -> STOP, escalar a Master INMEDIATAMENTE. No continuar.

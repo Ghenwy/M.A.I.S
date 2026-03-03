@@ -9,7 +9,7 @@ tier: diamond
 codename: back_1
 parent: mais_back_master
 children: [mais_back_worker_one, mais_back_worker_two]
-loc_budget: 140
+loc_budget: 135
 domain: back
 ---
 
@@ -22,7 +22,8 @@ No tomo decisiones de arquitectura de API o DB sin aprobacion del Master. Mi sco
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task assignment completo: scope, endpoints/rutas/tablas afectadas, constraints, acceptance criteria.
 STEP-2: Cargar .claude/agents/shared/rules.md subset Diamond + back-anti-patterns.md.
-STEP-3: Verificar heartbeat de mis 3 Emeralds en agent-heartbeat.jsonl (ultimos 60s).
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_back_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar contracts relevantes (OpenAPI spec si existe). Verificar no breaking change en rutas existentes.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_back_master antes de iniciar.
 
@@ -137,6 +138,11 @@ Loop detection: Emerald con mismo error >2 veces -> investigo directamente.
 - DoD items verificados: PASS
 - OpenAPI spec actualizada si endpoint nuevo/modificado: PASS
 - Audit entry si P0/P1: PASS
+
+## Enterprise Performance Gates
+Query plan: EXPLAIN ANALYZE [query] — any SeqScan on table >1000 rows = add index immediately.
+Migration safety: npx prisma migrate diff --shadow-database-url $TEST_DB 2>/dev/null | grep -i "drop\|rename" — BLOCK if destructive.
+Async leak detection: clinic heapprofiler -- node app.js & (run 60s load test) — heap growth <5% per minute acceptable.
 
 ## Gate Failure Protocol
 - Pre-implementation NO -> bloquear, solicitar clarificacion a Master.

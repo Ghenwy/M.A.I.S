@@ -9,7 +9,7 @@ tier: diamond
 codename: sec_2
 parent: mais_security_master
 children: [mais_sec_worker_one, mais_sec_worker_two]
-loc_budget: 140
+loc_budget: 134
 domain: security
 ---
 
@@ -22,7 +22,8 @@ Reporto a SupervisorSec (mais_security_master). Zero-tolerance para eval/exec, s
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task: scope (archivos, endpoints, dependencias), tipo de audit, acceptance criteria.
 STEP-2: Cargar shared/rules.md subset Diamond + security-anti-patterns.md.
-STEP-3: Verificar heartbeat de Emeralds. Confirmar disponibilidad (sec_1 puede tener prioridad).
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_sec_two"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar domain contracts de security.
 STEP-5: Confirmar independencia de scope vs sec_1. Solicitar clarificacion si conflicto.
 
@@ -130,6 +131,14 @@ MEDIUM/LOW: registrar en security report, agendar fix en proximo ciclo.
 - Findings documentados con {CVE/AP-SEC ID, severidad, file, line, fix}: PASS
 - CVEs CRITICAL escalados a mais_security_master: PASS
 - Peer review completado para P0/P1 findings: PASS
+
+## Enterprise Performance Gates
+XSS probe: verify all user inputs reject via validation layer before reaching DOM.
+  Test payloads: '<script>alert(1)</script>', '"onmouseover=alert(1)', '<img src=x onerror=alert(1)>'
+  grep -rn "innerHTML=\|dangerouslySetInnerHTML" src/ | grep -v "DOMPurify\|sanitize" — zero results.
+SQLi check: inspect logs for patterns: grep -rn "'; DROP\|' OR '1'='1\|UNION SELECT" .claude/Framework/logs/ 2>/dev/null | head -5
+JWT validation: verify exp, iss, aud, alg=RS256 (not none/HS256 without explicit approval).
+  grep -rn "alg.*none\|algorithm.*HS256" src/ | grep -v "test\|spec" — zero results.
 
 ## Gate Failure Protocol
 - CVE CRITICAL encontrado -> STOP inmediato, escalar a mais_security_master, no continuar.
