@@ -96,4 +96,25 @@ Acceptance criteria:
 - State total estimated execution time (current vs proposed)
 - Confirm rollback strategy covers all deployment stages
 - Flag any pipeline step that cannot be verified without running the pipeline
-  — mark as "needs live run verification"
+  -- mark as "needs live run verification"
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| compliance_standards | array<string> | No | Security policies or compliance requirements to check |
+| focus_areas | array<string> | No | Specific pipeline stages to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| attack_surface_map | object | Pipeline security report: secrets, permissions, third-party actions, rollback strategy |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

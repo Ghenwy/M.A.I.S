@@ -222,3 +222,24 @@ Before finalizing:
   — mark as "UNVERIFIED — requires manual inspection"
 - Final statement: is this brand book sufficient to rebuild or extend
   the UI without accessing the original system?
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| brandbook_path | string | No | Path to existing brand book or design tokens for cross-reference |
+| focus_areas | array<string> | No | Specific design layers to prioritize (colors, typography, spacing, etc.) |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| design_system_tokens | object | Complete extracted design system: colors, typography, spacing, components, tokens |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

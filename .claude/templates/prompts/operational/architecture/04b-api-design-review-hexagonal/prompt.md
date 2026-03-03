@@ -94,4 +94,25 @@ Before closing:
 - Flag any use case where port interface cannot be cleanly defined
   without infrastructure assumptions — mark as "boundary ambiguity"
 - State: is the architecture ready to swap any adapter
-  (e.g. PostgreSQL → MongoDB) without touching domain or application layers?
+  (e.g. PostgreSQL -> MongoDB) without touching domain or application layers?
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| architecture_type | string | No | Architecture variant (hexagonal, clean, ddd, etc.) |
+| focus_areas | array<string> | No | Specific areas to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| architecture_overview | object | Hexagonal map: domain entities, use cases, ports, adapters, external systems |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

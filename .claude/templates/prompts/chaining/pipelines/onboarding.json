@@ -1,0 +1,59 @@
+{
+  "chain_id": "chain-onboarding",
+  "name": "Project Onboarding Pipeline",
+  "description": "New team member onboarding: project audit -> context tree -> onboarding guide -> documentation. From codebase discovery to productive contributor.",
+  "version": "1.0.0",
+  "tags": ["onboarding", "documentation", "context", "bootstrap"],
+  "estimated_duration": "1-2h",
+  "steps": [
+    {
+      "step_id": "step-1",
+      "prompt_id": "op-arch-03",
+      "name": "Project Audit",
+      "input_mapping": {},
+      "output_mapping": {
+        "project_overview": "architecture_overview",
+        "audit_findings": "findings"
+      }
+    },
+    {
+      "step_id": "step-2",
+      "prompt_id": "op-doc-27",
+      "name": "Context Tree Bootstrap",
+      "input_mapping": {
+        "project_path": "step-1.project_overview.root_path"
+      },
+      "output_mapping": {
+        "context_tree": "documents_generated"
+      }
+    },
+    {
+      "step_id": "step-3",
+      "prompt_id": "op-doc-12",
+      "name": "Project Onboarding Bootstrap",
+      "input_mapping": {
+        "project_path": "step-1.project_overview.root_path"
+      },
+      "output_mapping": {
+        "onboarding_doc": "documents_generated"
+      }
+    },
+    {
+      "step_id": "step-4",
+      "prompt_id": "op-doc-25",
+      "name": "Developer Guide",
+      "input_mapping": {
+        "project_path": "step-1.project_overview.root_path",
+        "focus_areas": "step-1.audit_findings[severity=P0].location"
+      },
+      "output_mapping": {
+        "developer_guide": "documents_generated"
+      }
+    }
+  ],
+  "transitions": [
+    { "from": "step-1", "to": "step-2" },
+    { "from": "step-1", "to": "step-3", "condition": "parallel with step-2" },
+    { "from": "step-2", "to": "step-4" }
+  ]
+}

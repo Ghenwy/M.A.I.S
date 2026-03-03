@@ -81,3 +81,24 @@ Before closing:
 - List top 3 UX or performance risks
 - Confirm real-time strategy is viable with current infrastructure
 - Flag any metric where data source or query cannot be fully verified
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| brandbook_path | string | No | Path to brand book or design tokens file |
+| focus_areas | array<string> | No | Specific metrics or dashboard sections to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| design_system_tokens | object | Metric map, visualization types, performance and real-time strategy |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

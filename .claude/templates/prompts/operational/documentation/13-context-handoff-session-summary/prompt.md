@@ -86,4 +86,25 @@ Acceptance criteria:
 ## SELECTION
 - Confirm Next Session Starter is self-contained
 - Flag any decision that was made without full information
-  — mark as "decision under uncertainty, verify before proceeding"
+  -- mark as "decision under uncertainty, verify before proceeding"
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| doc_format | enum(markdown,html,pdf) | No | Output format for generated documentation |
+| focus_areas | array<string> | No | Specific session areas to capture |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| documents_generated | array<object> | Handoff document sections: summary, tasks, decisions, pending work, risks, next starter |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

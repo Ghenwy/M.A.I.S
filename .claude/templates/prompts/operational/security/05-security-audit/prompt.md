@@ -83,3 +83,24 @@ Before closing:
 - Confirm OWASP Top 10 coverage is complete
 - Mandatory double-check: re-read all P0/P1 findings vs evidence
   Flag as "suspected" any finding that cannot be fully verified
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| compliance_standards | array<string> | No | Standards to validate (OWASP, PCI-DSS, GDPR, etc.) |
+| focus_areas | array<string> | No | Specific areas to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| attack_surface_map | object | All entry points, auth boundaries, cloud resources, attack vectors |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

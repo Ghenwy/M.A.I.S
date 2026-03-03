@@ -110,4 +110,25 @@ Acceptance criteria:
 - State estimated total token reduction from all optimizations
 - Confirm zero contradictions remain between co-used prompts
 - Flag any prompt where output consistency cannot be assessed
-  without live testing — mark as "needs live run validation"
+  without live testing -- mark as "needs live run validation"
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| agent_inventory | string | No | Path to prompt inventory or prompts directory |
+| focus_areas | array<string> | No | Specific prompt categories to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| agent_compatibility_matrix | object | Prompt inventory with scores, cross-prompt contradictions, centralization candidates |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

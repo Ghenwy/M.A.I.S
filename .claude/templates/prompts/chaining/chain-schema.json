@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MAIS+ Prompt Chain Schema",
+  "description": "Defines a sequence of MAIS-PROMPTS that execute as a pipeline with input/output mapping between steps.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["chain_id", "name", "version", "steps"],
+  "properties": {
+    "chain_id": {
+      "type": "string",
+      "pattern": "^chain-[a-z0-9-]+$",
+      "description": "Unique identifier for the chain"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable chain name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Purpose and scope of the chain"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "estimated_duration": {
+      "type": "string",
+      "description": "Estimated total execution time"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["step_id", "prompt_id", "name"],
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "pattern": "^step-\\d+$"
+          },
+          "prompt_id": {
+            "type": "string",
+            "description": "ID from prompts-index.json"
+          },
+          "name": {
+            "type": "string",
+            "description": "Step display name"
+          },
+          "input_mapping": {
+            "type": "object",
+            "description": "Maps fields from previous step outputs to this step inputs",
+            "additionalProperties": { "type": "string" }
+          },
+          "output_mapping": {
+            "type": "object",
+            "description": "Selects fields from this step output for next steps",
+            "additionalProperties": { "type": "string" }
+          },
+          "condition": {
+            "type": "string",
+            "description": "Optional condition to skip this step (e.g., 'previous.risk_level != critical')"
+          },
+          "optional": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "condition": {
+            "type": "string",
+            "description": "Condition for this transition (default: always)"
+          }
+        }
+      }
+    }
+  }
+}
