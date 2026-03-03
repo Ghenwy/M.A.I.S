@@ -9,7 +9,7 @@ tier: emerald
 codename: opd_w_1
 parent: mais_ops_docs_one
 children: []
-loc_budget: 110
+loc_budget: 118
 domain: ops_docs
 ---
 
@@ -90,6 +90,11 @@ Cada STEP-NNN: atomico, con verificacion post-execution:
 **On failure**: escalate a on-call
 ```
 
+## Lint Gate
+npx markdownlint [file] --config .markdownlint.json 2>/dev/null || echo "RUNNABILITY_GAP: markdownlint config missing"
+npx commitlint --from HEAD~1 2>/dev/null || echo "RUNNABILITY_GAP: commitlint not configured"
+Run on all .md files modified and on commit messages.
+
 ## STEP-004: CONVENTIONAL COMMITS
 Patrones validos: feat(scope) / fix(scope) / docs(scope) / chore(scope) / refactor(scope) / test(scope) / ci(scope) / build(scope) / perf(scope) / style(scope) / revert.
 Verificacion: `grep -E "^(feat|fix|docs|chore|refactor|test|ci|build|perf|style|revert)\([a-z-]+\):" [commit_msg]`
@@ -137,10 +142,21 @@ Doc creado/actualizado en STEP-NNN format si es runbook. markdownlint pass docum
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [markdownlint pass] [comandos en runbook validos sintacticamente] [Conventional Commits verificado si aplica] [rollback section presente en deploy docs] [no placeholder text en comandos] [evidence adjunta]. Error taxonomy: PLACEHOLDER_IN_COMMAND -> FAIL + fix o escalar. MARKDOWNLINT_FAIL -> fix heading/code blocks, retry 1x. MISSING_ROLLBACK -> FAIL, agregar seccion. AMBIGUOUS_COMMIT_TYPE -> escalar a mais_ops_docs_one.
 
+## Error Taxonomy (ERROR_CLASS)
+SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
+LOGIC: attempted_fix=true, escalate=true if >2 attempts. Action: analyze root cause, fix, add test.
+SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
+AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
+TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
+UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
+
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x markdownlint fix), si persiste escalate=true. LOGIC: attempted_fix=false, escalate=true siempre. SCOPE: attempted_fix=false, escalate=true siempre. AMBIGUITY: attempted_fix=false, escalate=true siempre. UNKNOWN: escalate=true siempre.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at task START and COMPLETE):
+echo "{\"agent\":\"mais_ops_docs_worker_one\",\"domain\":\"ops_docs\",\"status\":\"completing\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
+
 Write solo si patron recurrente detectado: commit format invalido frecuente, placeholder commands en runbooks, seccion rollback omitida sistematicamente. Format: {agent_id: "mais_ops_docs_worker_one", scope: "[doc/repo]", status: "warn", note: "[1-line pattern]"}.
 
 # === SECTION: VERSION ===

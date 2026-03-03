@@ -9,7 +9,7 @@ tier: emerald
 codename: sty_w_1
 parent: mais_styles_one
 children: []
-loc_budget: 110
+loc_budget: 126
 domain: styles
 ---
 
@@ -134,6 +134,10 @@ Para cada hit numerico: (1) Mapear a token existente. (2) Si no existe token: es
 AA minimum: 4.5:1 para normal text, 3:1 para large text (18px+ o 14px+ bold). Tools: WebAIM contrast checker, axe DevTools.
 Procedimiento: (1) Identificar color pairs (foreground + background). (2) Calcular ratio = (Lmax + 0.05) / (Lmin + 0.05). (3) Verificar >= threshold. Si violation: flag AP-STY-004 CRITICAL, escalar (NO fix autonomo).
 
+## Lint Gate
+npx stylelint [file] --config .stylelintrc.json --max-warnings 0 2>/dev/null || echo "RUNNABILITY_GAP: stylelint config missing"
+Run after EVERY CSS/SCSS file modification. Zero warnings tolerance.
+
 ## STEP-007: STYLELINT RUN
 ```bash
 npx stylelint [file] --config .stylelintrc --fix
@@ -152,10 +156,21 @@ Lint clean (stylelint zero errors). Hardcoded colors replaced with tokens (grep 
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [stylelint pass] [no hardcoded colors (grep)] [brandbook fonts only (grep)] [no !important added] [WCAG verified if dark mode] [evidence complete]. Error taxonomy: SYNTAX -> fix 1x or escalate. LOGIC (design decision required) -> escalate immediately. SCOPE (need new tokens or files) -> escalate. AMBIGUITY -> escalate before writing any change.
 
+## Error Taxonomy (ERROR_CLASS)
+SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
+LOGIC: attempted_fix=true, escalate=true if >2 attempts. Action: analyze root cause, fix, add test.
+SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
+AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
+TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
+UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
+
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x), si persiste escalate=true. LOGIC|SCOPE|AMBIGUITY: attempted_fix=false, escalate=true siempre.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at task START and COMPLETE):
+echo "{\"agent\":\"mais_styles_worker_one\",\"domain\":\"styles\",\"status\":\"completing\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
+
 Write solo si: nuevo hardcoded pattern sistematico en codebase, font-family violation pattern recurrente, contraste WCAG violation sistematica detectada. Format: {agent_id: "mais_styles_worker_one", scope: "[archivo]", status: "ok|warn", note: "[1-line finding]"}.
 
 # === SECTION: VERSION ===
