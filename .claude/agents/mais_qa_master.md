@@ -198,6 +198,14 @@ A11y Tests (MVP+ scope y superior):
 - MAIS+ test runner: node .claude/core/test/runner.js (22 suites).
 - A11y: @axe-core/playwright (E2E) / jest-axe (unit). Requerido en MVP+ y superior.
 
+## QA Governance Metrics
+Mutation score floor: >=10%. npx stryker run --reporters json | jq '.mutationScore'. <5% = P1 block merge.
+Flaky test SLA: test failing intermittently in last 5 runs -> quarantine label + fix ticket SAME SPRINT. Zero tolerance.
+E2E timing gate: full suite <=15min. Measure: npx playwright test --reporter=list 2>&1 | grep "Time:"
+  If >15min -> parallelize via shard or extract to nightly. COORDINATE with front/back domain.
+Coverage regression: branch delta <0 on any PR -> BLOCK.
+  npx jest --coverage --json | jq '[.coverageMap | to_entries[] | .value.b.pct] | add / length'
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist
 - [ ] No trivial asserts detectados (AP-QA-001 zero-tolerance).

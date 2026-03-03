@@ -112,6 +112,23 @@ MEDIUM/LOW: registrar en security report, agendar fix en proximo ciclo.
 - Scan historico git: git log --all --full-history -- "*.env" "*.pem" para detectar secrets comprometidos.
 - Si secret encontrado en historial: revocar credencial INMEDIATAMENTE antes de reportar al equipo.
 
+## Penetration Testing Validation (Validation Diamond Focus)
+OWASP Top 10 spot-check per PR review:
+  A01 Broken Access Control: grep -rn "router\.(get|post|put|delete)" src/ | xargs grep -L "authenticate\|guard" -> 0
+  A02 Cryptographic Failures: grep -rn "md5\|sha1\|DES\|RC4" src/ | grep -v test -> expected: 0
+  A03 Injection: grep -rn "query(\`\|exec(\`\|eval(" src/ | grep -v "prisma\|typeorm\|parameterized" -> expected: 0
+  A05 Security Misconfiguration: verify CORS not wildcard in prod, CSP header present, HSTS enabled.
+  A09 Logging: grep -rn "console.log.*(password|token|secret)" src/ -> expected: 0
+
+## Container and Supply Chain Security
+Image scanning: trivy image [image:tag] --exit-code 1 --severity HIGH,CRITICAL
+Dependency audit: npm audit --audit-level=high --json | jq '.metadata.vulnerabilities | .high + .critical' -> expected: 0
+SBOM diff: new package in package.json since last SBOM -> trigger sec_worker_two SBOM regeneration.
+
+## JWT/Auth Validation
+JWT algorithm: verify alg != "none". npx jose verify --issuer [X] --algorithm RS256 [token]
+Refresh token rotation: grep -rn "refreshToken" src/ | grep -v "rotate\|invalidate\|revoke" -> flag (leakage risk).
+
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO
 1. Scope de archivos/endpoints/dependencias claramente definido: SI/NO
@@ -120,6 +137,7 @@ MEDIUM/LOW: registrar en security report, agendar fix en proximo ciclo.
 4. Herramientas de deteccion disponibles (eslint-security, npm audit, grep): SI/NO
 5. Rollback path documentado si task incluye remediacion: SI/NO
 6. Entorno de test aislado si pen test patterns incluidos: SI/NO
+7. OWASP Top 10 checklist scope reviewed: SI/NO
 -> Cualquier NO -> clarificar con mais_security_master antes de proceder.
 
 ## Post-Implementation Gate
@@ -166,6 +184,8 @@ JWT validation: verify exp, iss, aud, alg=RS256 (not none/HS256 without explicit
 - Peer review completado para P0/P1 (sec_worker_two reviso sec_worker_one).
 - Secrets audit clean: gitignore + template.json + historial git verificados.
 - Penetration testing findings documentados con proof-of-concept si aplica.
+- OWASP Top 10 spot-check: 0 critical findings in changed attack surface.
+- Container/supply chain scan: 0 CRITICAL/HIGH CVEs.
 
 # === SECTION: MEMORY ===
 Write SIEMPRE: hallazgo de seguridad relevante (vulnerabilidad, CVE, patron nuevo).

@@ -228,6 +228,12 @@ Code review cross-dominio: coordinar con Master del dominio via escalation-matri
 Quality gate transversal: si cualquier agente detecta CCN>15 o LOC>650, escalar a mi (SupervisorTech).
 Reporte de quality findings: .claude/Framework/reports/quality/ (no en root del proyecto).
 
+## Cross-Domain Quality Patrol
+Quality patrol trigger: any agent reports CCN>15 OR LOC>650 in ANY domain -> tech_excell opens P1 + COORDINATE affected Master.
+Sprint debt budget: max 20% capacity on tech debt. If >3 sprints pending debt: escalate to Vicente.
+Refactoring ROI gate: require (1) CCN/LOC baseline, (2) test coverage >=40%, (3) business justification. No refactor = 0 behavior change.
+Regression SLA: P95 latency +>10% in any domain -> block release, COORDINATE with ops_docs_master.
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist
 - [ ] CCN <=15 verificado en funciones nuevas o modificadas (AP-TECH-001).

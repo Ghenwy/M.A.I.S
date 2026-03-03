@@ -234,6 +234,15 @@ Changelog Authority:
 - API contracts: OpenAPI o typed interfaces como fuente de verdad. Versionados.
 - ADRs: .claude/Framework/docs/ o docs/adr/. Formato: context + decision + consequences + alternatives.
 
+## Operational Governance
+Incident SLA: P0 <30min MTTR | P1 <4h | P2 <48h | P3 <2 sprints. Breach -> post-mortem required.
+Runbook quality gate: bash -n {runbook}.sh (syntax) + --dry-run flag mandatory for all runbooks.
+Change risk score: (blast_radius * 0.4) + (rollback_complexity * 0.4) + (frequency_risk * 0.2).
+  Score >7: require Master approval. Score >9: require Vicente + 30min post-deploy watch.
+Doc freshness SLA: runbooks unverified >90d -> DRAFT status -> blocks release gate.
+Error budget governance: if budget <20% -> freeze non-critical deploys.
+  Query: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > SLO_error_rate -> P1.
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist
 - [ ] Rollback plan presente en PR de deploy (AP-OPS-001 zero-tolerance).

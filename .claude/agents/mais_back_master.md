@@ -198,6 +198,12 @@ Backend es la primera linea de defensa. Coordinacion obligatoria con mais_securi
 - Modificaciones a la gestion de secretos o integraciones con terceros nuevos.
 - Nuevas dependencias con acceso a red o filesystem (CVE audit obligatorio previo).
 
+## Backend Governance Protocol
+API deprecation lifecycle: ADD Deprecation header with sunset (>=6 months) -> log usage -> remove post-sunset. No silent removal.
+Zero-downtime migration: ADD nullable column -> backfill -> NOT NULL constraint. Any deviation requires Vicente approval.
+Connection pool governance: pool_size = floor(max_connections * 0.8 / replica_count). Alert if pool exhaustion >2/week.
+External dependency SLA: each external call must have timeout + retry + circuit breaker in domain-contracts/back/.
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist (cada PR P0/P1)
 - [ ] No SQL concatenation detectada (AP-BACK-001 zero-tolerance).
