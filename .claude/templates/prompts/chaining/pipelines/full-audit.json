@@ -1,0 +1,59 @@
+{
+  "chain_id": "chain-full-audit",
+  "name": "Full Project Audit Pipeline",
+  "description": "Comprehensive audit: security -> code review -> test audit -> remediation plan. Covers OWASP, code quality, test coverage, and dependency health.",
+  "version": "1.0.0",
+  "tags": ["audit", "security", "quality", "testing"],
+  "estimated_duration": "2-4h",
+  "steps": [
+    {
+      "step_id": "step-1",
+      "prompt_id": "op-sec-05",
+      "name": "Security Audit",
+      "input_mapping": {},
+      "output_mapping": {
+        "security_findings": "findings",
+        "attack_surface": "attack_surface_map"
+      }
+    },
+    {
+      "step_id": "step-2",
+      "prompt_id": "op-quality-07",
+      "name": "Code Review & Refactoring",
+      "input_mapping": {
+        "focus_areas": "step-1.security_findings[severity=P0].location"
+      },
+      "output_mapping": {
+        "code_findings": "findings",
+        "code_score": "score"
+      }
+    },
+    {
+      "step_id": "step-3",
+      "prompt_id": "op-quality-01",
+      "name": "Test Suite Audit",
+      "input_mapping": {
+        "focus_areas": "step-2.code_findings[].location"
+      },
+      "output_mapping": {
+        "test_findings": "findings",
+        "coverage_report": "coverage_report"
+      }
+    },
+    {
+      "step_id": "step-4",
+      "prompt_id": "op-sec-34",
+      "name": "Dependency Audit",
+      "input_mapping": {},
+      "output_mapping": {
+        "dependency_findings": "cve_findings",
+        "license_status": "license_matrix"
+      }
+    }
+  ],
+  "transitions": [
+    { "from": "step-1", "to": "step-2" },
+    { "from": "step-2", "to": "step-3" },
+    { "from": "step-1", "to": "step-4", "condition": "parallel with step-2" }
+  ]
+}

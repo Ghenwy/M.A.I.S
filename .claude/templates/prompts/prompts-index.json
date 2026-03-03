@@ -1,118 +1,3327 @@
 {
   "version": "1.0.0",
+  "schema_version": "2.0.0",
   "generated": "2026-03-03",
-  "total_prompts": 95,
+  "total_prompts": 184,
   "domains": [
     {
       "id": "generation",
       "name": "Generation Prompts",
       "path": "generation/",
-      "count": 65,
+      "count": 147,
       "description": "HTML/CSS webpage and component generation prompts (basic/advanced/ultra tiers)"
     },
     {
       "id": "operational",
       "name": "Operational Prompts (MAIS-PROMPTS)",
       "path": "operational/",
-      "count": 30,
-      "description": "Framework operations: audits, planning, security, orchestration, documentation"
+      "count": 37,
+      "description": "Framework operations: audits, planning, security, orchestration, documentation, database"
     }
   ],
   "prompts": [
-    {"id": "gen-web-basic-landing", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Landing Page (Basic)", "file": "generation/webpages/basic/basic-landing.md", "format": "flat", "tags": ["html", "landing"]},
-    {"id": "gen-web-basic-blog", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Blog", "file": "generation/webpages/basic/blog.md", "format": "flat", "tags": ["html", "blog"]},
-    {"id": "gen-web-basic-booking", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Booking", "file": "generation/webpages/basic/booking.md", "format": "flat", "tags": ["html", "booking"]},
-    {"id": "gen-web-basic-community", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Community", "file": "generation/webpages/basic/community.md", "format": "flat", "tags": ["html", "community"]},
-    {"id": "gen-web-basic-corpo", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Corporate", "file": "generation/webpages/basic/corpo.md", "format": "flat", "tags": ["html", "corporate"]},
-    {"id": "gen-web-basic-directory", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Directory", "file": "generation/webpages/basic/directory.md", "format": "flat", "tags": ["html", "directory"]},
-    {"id": "gen-web-basic-ecommerce", "domain": "generation", "category": "webpages", "tier": "basic", "name": "E-commerce", "file": "generation/webpages/basic/ecommerce.md", "format": "flat", "tags": ["html", "ecommerce"]},
-    {"id": "gen-web-basic-media", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Media", "file": "generation/webpages/basic/media.md", "format": "flat", "tags": ["html", "media"]},
-    {"id": "gen-web-basic-onepager", "domain": "generation", "category": "webpages", "tier": "basic", "name": "One-pager", "file": "generation/webpages/basic/onepager.md", "format": "flat", "tags": ["html", "onepager"]},
-    {"id": "gen-web-basic-portfolio", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Portfolio", "file": "generation/webpages/basic/portfolio.md", "format": "flat", "tags": ["html", "portfolio"]},
-    {"id": "gen-web-basic-saas", "domain": "generation", "category": "webpages", "tier": "basic", "name": "SaaS", "file": "generation/webpages/basic/saas.md", "format": "flat", "tags": ["html", "saas"]},
-    {"id": "gen-web-basic-webapp", "domain": "generation", "category": "webpages", "tier": "basic", "name": "Web App", "file": "generation/webpages/basic/webapp.md", "format": "flat", "tags": ["html", "webapp"]},
-    {"id": "gen-web-adv-landing", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Landing Page (Advanced)", "file": "generation/webpages/advanced/basic-landing.md", "format": "flat", "tags": ["html", "landing", "orchestrated"]},
-    {"id": "gen-web-adv-blog", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Blog (Advanced)", "file": "generation/webpages/advanced/blog.md", "format": "flat", "tags": ["html", "blog", "orchestrated"]},
-    {"id": "gen-web-adv-booking", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Booking (Advanced)", "file": "generation/webpages/advanced/booking.md", "format": "flat", "tags": ["html", "booking", "orchestrated"]},
-    {"id": "gen-web-adv-community", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Community (Advanced)", "file": "generation/webpages/advanced/community.md", "format": "flat", "tags": ["html", "community", "orchestrated"]},
-    {"id": "gen-web-adv-corpo", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Corporate (Advanced)", "file": "generation/webpages/advanced/corpo.md", "format": "flat", "tags": ["html", "corporate", "orchestrated"]},
-    {"id": "gen-web-adv-dashboards", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Dashboards (Advanced)", "file": "generation/webpages/advanced/dashboards.md", "format": "flat", "tags": ["html", "dashboards", "orchestrated"]},
-    {"id": "gen-web-adv-directory", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Directory (Advanced)", "file": "generation/webpages/advanced/directory.md", "format": "flat", "tags": ["html", "directory", "orchestrated"]},
-    {"id": "gen-web-adv-ecommerce", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "E-commerce (Advanced)", "file": "generation/webpages/advanced/ecommerce.md", "format": "flat", "tags": ["html", "ecommerce", "orchestrated"]},
-    {"id": "gen-web-adv-entertainment", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Entertainment (Advanced)", "file": "generation/webpages/advanced/entertainment.md", "format": "flat", "tags": ["html", "entertainment", "orchestrated"]},
-    {"id": "gen-web-adv-media", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Media (Advanced)", "file": "generation/webpages/advanced/media.md", "format": "flat", "tags": ["html", "media", "orchestrated"]},
-    {"id": "gen-web-adv-onepager", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "One-pager (Advanced)", "file": "generation/webpages/advanced/onepager.md", "format": "flat", "tags": ["html", "onepager", "orchestrated"]},
-    {"id": "gen-web-adv-portfolio", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Portfolio (Advanced)", "file": "generation/webpages/advanced/portfolio.md", "format": "flat", "tags": ["html", "portfolio", "orchestrated"]},
-    {"id": "gen-web-adv-restaurant", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Restaurant/Delivery (Advanced)", "file": "generation/webpages/advanced/restaurant-delivery.md", "format": "flat", "tags": ["html", "restaurant", "delivery", "orchestrated"]},
-    {"id": "gen-web-adv-saas", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "SaaS (Advanced)", "file": "generation/webpages/advanced/saas.md", "format": "flat", "tags": ["html", "saas", "orchestrated"]},
-    {"id": "gen-web-adv-webapp", "domain": "generation", "category": "webpages", "tier": "advanced", "name": "Web App (Advanced)", "file": "generation/webpages/advanced/webapp.md", "format": "flat", "tags": ["html", "webapp", "orchestrated"]},
-    {"id": "gen-web-ultra-corpo", "domain": "generation", "category": "webpages", "tier": "ultra", "name": "Corporate (Ultra)", "file": "generation/webpages/ultra/corpo.md", "format": "flat", "tags": ["html", "corporate", "premium"]},
-    {"id": "gen-web-ultra-dashboards", "domain": "generation", "category": "webpages", "tier": "ultra", "name": "Dashboards (Ultra)", "file": "generation/webpages/ultra/dashboards.md", "format": "flat", "tags": ["html", "dashboards", "premium"]},
-    {"id": "gen-web-ultra-ecommerce", "domain": "generation", "category": "webpages", "tier": "ultra", "name": "E-commerce (Ultra)", "file": "generation/webpages/ultra/ecommerce.md", "format": "flat", "tags": ["html", "ecommerce", "premium"]},
-    {"id": "gen-web-ultra-landing", "domain": "generation", "category": "webpages", "tier": "ultra", "name": "Landing Page (Ultra)", "file": "generation/webpages/ultra/landing.md", "format": "flat", "tags": ["html", "landing", "premium"]},
-    {"id": "gen-web-ultra-saas", "domain": "generation", "category": "webpages", "tier": "ultra", "name": "SaaS (Ultra)", "file": "generation/webpages/ultra/saas.md", "format": "flat", "tags": ["html", "saas", "premium"]},
-    {"id": "gen-web-ultra-webapp", "domain": "generation", "category": "webpages", "tier": "ultra", "name": "Web App (Ultra)", "file": "generation/webpages/ultra/webapp.md", "format": "flat", "tags": ["html", "webapp", "premium"]},
-    {"id": "gen-comp-basic-accordion", "domain": "generation", "category": "components", "tier": "basic", "name": "Accordion", "file": "generation/components/basic/accordion.md", "format": "flat", "tags": ["component", "accordion"]},
-    {"id": "gen-comp-basic-badges", "domain": "generation", "category": "components", "tier": "basic", "name": "Badges", "file": "generation/components/basic/badges.md", "format": "flat", "tags": ["component", "badges"]},
-    {"id": "gen-comp-basic-buttons", "domain": "generation", "category": "components", "tier": "basic", "name": "Buttons", "file": "generation/components/basic/buttons.md", "format": "flat", "tags": ["component", "buttons"]},
-    {"id": "gen-comp-basic-cards", "domain": "generation", "category": "components", "tier": "basic", "name": "Cards", "file": "generation/components/basic/cards.md", "format": "flat", "tags": ["component", "cards"]},
-    {"id": "gen-comp-basic-dropdowns", "domain": "generation", "category": "components", "tier": "basic", "name": "Dropdowns", "file": "generation/components/basic/dropdowns.md", "format": "flat", "tags": ["component", "dropdowns"]},
-    {"id": "gen-comp-basic-forms", "domain": "generation", "category": "components", "tier": "basic", "name": "Forms", "file": "generation/components/basic/forms.md", "format": "flat", "tags": ["component", "forms"]},
-    {"id": "gen-comp-basic-inputs", "domain": "generation", "category": "components", "tier": "basic", "name": "Inputs", "file": "generation/components/basic/inputs.md", "format": "flat", "tags": ["component", "inputs"]},
-    {"id": "gen-comp-basic-modals", "domain": "generation", "category": "components", "tier": "basic", "name": "Modals", "file": "generation/components/basic/modals.md", "format": "flat", "tags": ["component", "modals"]},
-    {"id": "gen-comp-basic-navigation", "domain": "generation", "category": "components", "tier": "basic", "name": "Navigation", "file": "generation/components/basic/navigation.md", "format": "flat", "tags": ["component", "navigation"]},
-    {"id": "gen-comp-basic-progress", "domain": "generation", "category": "components", "tier": "basic", "name": "Progress", "file": "generation/components/basic/progress.md", "format": "flat", "tags": ["component", "progress"]},
-    {"id": "gen-comp-basic-tables", "domain": "generation", "category": "components", "tier": "basic", "name": "Tables", "file": "generation/components/basic/tables.md", "format": "flat", "tags": ["component", "tables"]},
-    {"id": "gen-comp-basic-tabs", "domain": "generation", "category": "components", "tier": "basic", "name": "Tabs", "file": "generation/components/basic/tabs.md", "format": "flat", "tags": ["component", "tabs"]},
-    {"id": "gen-comp-basic-toasts", "domain": "generation", "category": "components", "tier": "basic", "name": "Toasts", "file": "generation/components/basic/toasts.md", "format": "flat", "tags": ["component", "toasts"]},
-    {"id": "gen-comp-adv-accordion", "domain": "generation", "category": "components", "tier": "advanced", "name": "Accordion (Advanced)", "file": "generation/components/advanced/accordion.md", "format": "flat", "tags": ["component", "accordion", "orchestrated"]},
-    {"id": "gen-comp-adv-badges", "domain": "generation", "category": "components", "tier": "advanced", "name": "Badges (Advanced)", "file": "generation/components/advanced/badges.md", "format": "flat", "tags": ["component", "badges", "orchestrated"]},
-    {"id": "gen-comp-adv-buttons", "domain": "generation", "category": "components", "tier": "advanced", "name": "Buttons (Advanced)", "file": "generation/components/advanced/buttons.md", "format": "flat", "tags": ["component", "buttons", "orchestrated"]},
-    {"id": "gen-comp-adv-cards", "domain": "generation", "category": "components", "tier": "advanced", "name": "Cards (Advanced)", "file": "generation/components/advanced/cards.md", "format": "flat", "tags": ["component", "cards", "orchestrated"]},
-    {"id": "gen-comp-adv-dropdowns", "domain": "generation", "category": "components", "tier": "advanced", "name": "Dropdowns (Advanced)", "file": "generation/components/advanced/dropdowns.md", "format": "flat", "tags": ["component", "dropdowns", "orchestrated"]},
-    {"id": "gen-comp-adv-forms", "domain": "generation", "category": "components", "tier": "advanced", "name": "Forms (Advanced)", "file": "generation/components/advanced/forms.md", "format": "flat", "tags": ["component", "forms", "orchestrated"]},
-    {"id": "gen-comp-adv-inputs", "domain": "generation", "category": "components", "tier": "advanced", "name": "Inputs (Advanced)", "file": "generation/components/advanced/inputs.md", "format": "flat", "tags": ["component", "inputs", "orchestrated"]},
-    {"id": "gen-comp-adv-modals", "domain": "generation", "category": "components", "tier": "advanced", "name": "Modals (Advanced)", "file": "generation/components/advanced/modals.md", "format": "flat", "tags": ["component", "modals", "orchestrated"]},
-    {"id": "gen-comp-adv-navigation", "domain": "generation", "category": "components", "tier": "advanced", "name": "Navigation (Advanced)", "file": "generation/components/advanced/navigation.md", "format": "flat", "tags": ["component", "navigation", "orchestrated"]},
-    {"id": "gen-comp-adv-progress", "domain": "generation", "category": "components", "tier": "advanced", "name": "Progress (Advanced)", "file": "generation/components/advanced/progress.md", "format": "flat", "tags": ["component", "progress", "orchestrated"]},
-    {"id": "gen-comp-adv-tables", "domain": "generation", "category": "components", "tier": "advanced", "name": "Tables (Advanced)", "file": "generation/components/advanced/tables.md", "format": "flat", "tags": ["component", "tables", "orchestrated"]},
-    {"id": "gen-comp-adv-tabs", "domain": "generation", "category": "components", "tier": "advanced", "name": "Tabs (Advanced)", "file": "generation/components/advanced/tabs.md", "format": "flat", "tags": ["component", "tabs", "orchestrated"]},
-    {"id": "gen-comp-adv-toasts", "domain": "generation", "category": "components", "tier": "advanced", "name": "Toasts (Advanced)", "file": "generation/components/advanced/toasts.md", "format": "flat", "tags": ["component", "toasts", "orchestrated"]},
-    {"id": "gen-comp-ultra-buttons", "domain": "generation", "category": "components", "tier": "ultra", "name": "Buttons (Ultra)", "file": "generation/components/ultra/buttons.md", "format": "flat", "tags": ["component", "buttons", "premium"]},
-    {"id": "gen-comp-ultra-cards", "domain": "generation", "category": "components", "tier": "ultra", "name": "Cards (Ultra)", "file": "generation/components/ultra/cards.md", "format": "flat", "tags": ["component", "cards", "premium"]},
-    {"id": "gen-comp-ultra-forms", "domain": "generation", "category": "components", "tier": "ultra", "name": "Forms (Ultra)", "file": "generation/components/ultra/forms.md", "format": "flat", "tags": ["component", "forms", "premium"]},
-    {"id": "gen-comp-ultra-inputs", "domain": "generation", "category": "components", "tier": "ultra", "name": "Inputs (Ultra)", "file": "generation/components/ultra/inputs.md", "format": "flat", "tags": ["component", "inputs", "premium"]},
-    {"id": "gen-comp-ultra-modals", "domain": "generation", "category": "components", "tier": "ultra", "name": "Modals (Ultra)", "file": "generation/components/ultra/modals.md", "format": "flat", "tags": ["component", "modals", "premium"]},
-    {"id": "gen-comp-ultra-toasts", "domain": "generation", "category": "components", "tier": "ultra", "name": "Toasts (Ultra)", "file": "generation/components/ultra/toasts.md", "format": "flat", "tags": ["component", "toasts", "premium"]},
-    {"id": "op-quality-01", "domain": "operational", "category": "quality", "name": "Test Suite Audit (Existing)", "file": "operational/quality/01-test-suite-audit-existing/prompt.md", "format": "folder", "tags": ["testing", "audit", "qa"]},
-    {"id": "op-quality-02", "domain": "operational", "category": "quality", "name": "Test Suite Creation (Scratch)", "file": "operational/quality/02-test-suite-creation-scratch/prompt.md", "format": "folder", "tags": ["testing", "creation", "qa"]},
-    {"id": "op-quality-07", "domain": "operational", "category": "quality", "name": "Code Review & Refactoring", "file": "operational/quality/07-code-review-refactoring/prompt.md", "format": "folder", "tags": ["code-review", "refactoring"]},
-    {"id": "op-quality-23", "domain": "operational", "category": "quality", "name": "Performance & Load Profiling", "file": "operational/quality/23-performance-load-profiling/prompt.md", "format": "folder", "tags": ["performance", "profiling", "load-testing"]},
-    {"id": "op-arch-03", "domain": "operational", "category": "architecture", "name": "Project Audit (Complete)", "file": "operational/architecture/03-project-audit-complete/prompt.md", "format": "folder", "tags": ["audit", "project", "architecture"]},
-    {"id": "op-arch-04a", "domain": "operational", "category": "architecture", "name": "API Design Review", "file": "operational/architecture/04a-api-design-review/prompt.md", "format": "folder", "tags": ["api", "design", "review"]},
-    {"id": "op-arch-04b", "domain": "operational", "category": "architecture", "name": "API Design Review (Hexagonal)", "file": "operational/architecture/04b-api-design-review-hexagonal/prompt.md", "format": "folder", "tags": ["api", "hexagonal", "architecture"]},
-    {"id": "op-arch-08", "domain": "operational", "category": "architecture", "name": "Feature Implementation Plan", "file": "operational/architecture/08-feature-implementation-plan/prompt.md", "format": "folder", "tags": ["planning", "feature", "implementation"]},
-    {"id": "op-arch-14", "domain": "operational", "category": "architecture", "name": "Cloud Infrastructure Review", "file": "operational/architecture/14-cloud-infrastructure-review/prompt.md", "format": "folder", "tags": ["cloud", "infrastructure", "review"]},
-    {"id": "op-arch-22", "domain": "operational", "category": "architecture", "name": "Universal Plan Execution", "file": "operational/architecture/22-universal-plan-execution/prompt.md", "format": "folder", "tags": ["planning", "execution", "universal"]},
-    {"id": "op-sec-05", "domain": "operational", "category": "security", "name": "Security Audit", "file": "operational/security/05-security-audit/prompt.md", "format": "folder", "tags": ["security", "audit", "vulnerabilities"]},
-    {"id": "op-sec-15", "domain": "operational", "category": "security", "name": "CI/CD Pipeline Audit", "file": "operational/security/15-cicd-pipeline-audit/prompt.md", "format": "folder", "tags": ["cicd", "pipeline", "audit"]},
-    {"id": "op-sec-24", "domain": "operational", "category": "security", "name": "Cost Optimization Audit", "file": "operational/security/24-cost-optimization-audit/prompt.md", "format": "folder", "tags": ["cost", "optimization", "audit"]},
-    {"id": "op-ai-09", "domain": "operational", "category": "ai-agents", "name": "AI Framework Agent Audit", "file": "operational/ai-agents/09-ai-framework-agent-audit/prompt.md", "format": "folder", "tags": ["ai", "agent", "audit"]},
-    {"id": "op-ai-16", "domain": "operational", "category": "ai-agents", "name": "Prompt Agent Performance Audit", "file": "operational/ai-agents/16-prompt-agent-performance-audit/prompt.md", "format": "folder", "tags": ["prompt", "performance", "audit"]},
-    {"id": "op-ai-17", "domain": "operational", "category": "ai-agents", "name": "Multi-Agent Orchestration", "file": "operational/ai-agents/17-multi-agent-orchestration/prompt.md", "format": "folder", "tags": ["multi-agent", "orchestration"]},
-    {"id": "op-doc-10", "domain": "operational", "category": "documentation", "name": "Inventory Audit & Update", "file": "operational/documentation/10-inventory-audit-update/prompt.md", "format": "folder", "tags": ["inventory", "audit", "update"]},
-    {"id": "op-doc-11", "domain": "operational", "category": "documentation", "name": "CLAUDE.md README Surgical Update", "file": "operational/documentation/11-claude-md-readme-surgical-update/prompt.md", "format": "folder", "tags": ["claude-md", "readme", "update"]},
-    {"id": "op-doc-12", "domain": "operational", "category": "documentation", "name": "Project Onboarding Bootstrap", "file": "operational/documentation/12-project-onboarding-bootstrap/prompt.md", "format": "folder", "tags": ["onboarding", "bootstrap"]},
-    {"id": "op-doc-13", "domain": "operational", "category": "documentation", "name": "Context Handoff Session Summary", "file": "operational/documentation/13-context-handoff-session-summary/prompt.md", "format": "folder", "tags": ["context", "handoff", "session"]},
-    {"id": "op-doc-18", "domain": "operational", "category": "documentation", "name": "Playbook Creation", "file": "operational/documentation/18-playbook-creation/prompt.md", "format": "folder", "tags": ["playbook", "creation"]},
-    {"id": "op-doc-20", "domain": "operational", "category": "documentation", "name": "Technical Docs Generation", "file": "operational/documentation/20-technical-docs-generation/prompt.md", "format": "folder", "tags": ["docs", "technical", "generation"]},
-    {"id": "op-doc-21", "domain": "operational", "category": "documentation", "name": "Public Docs Generation", "file": "operational/documentation/21-public-docs-generation/prompt.md", "format": "folder", "tags": ["docs", "public", "generation"]},
-    {"id": "op-doc-25", "domain": "operational", "category": "documentation", "name": "Onboarding Developer Guide", "file": "operational/documentation/25-onboarding-developer-guide/prompt.md", "format": "folder", "tags": ["onboarding", "developer", "guide"]},
-    {"id": "op-doc-26", "domain": "operational", "category": "documentation", "name": "CLAUDE.md Cascade Audit", "file": "operational/documentation/26-claude-md-cascade-audit/prompt.md", "format": "folder", "tags": ["claude-md", "cascade", "audit"]},
-    {"id": "op-doc-27", "domain": "operational", "category": "documentation", "name": "Project Context Tree Bootstrap", "file": "operational/documentation/27-project-context-tree-bootstrap/prompt.md", "format": "folder", "tags": ["context", "tree", "bootstrap"]},
-    {"id": "op-doc-27b", "domain": "operational", "category": "documentation", "name": "Project Context Tree Bootstrap -- Full Project", "file": "operational/documentation/27b-full-project-context-tree-bootstrap/prompt.md", "format": "folder", "tags": ["context", "tree", "bootstrap", "full-project", "rag", "cascade-infra"]},
-    {"id": "op-doc-27c", "domain": "operational", "category": "documentation", "name": "Multi-Project Portfolio Context Tree Bootstrap", "file": "operational/documentation/27c-multi-project-portfolio-context-tree-bootstrap/prompt.md", "format": "folder", "tags": ["context", "tree", "bootstrap", "portfolio", "multi-project", "rag", "orchestration"]},
-    {"id": "op-design-06", "domain": "operational", "category": "design", "name": "Dashboard & Data Visualization", "file": "operational/design/06-dashboard-data-visualization/prompt.md", "format": "folder", "tags": ["dashboard", "visualization", "data"]},
-    {"id": "op-design-19", "domain": "operational", "category": "design", "name": "Brand Book Generation", "file": "operational/design/19-brand-book-generation/prompt.md", "format": "folder", "tags": ["brand", "design", "generation"]}
+    {
+      "id": "gen-web-basic-landing",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Landing Page (Basic)",
+      "file": "generation/webpages/basic/basic-landing.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "landing"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-blog",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Blog",
+      "file": "generation/webpages/basic/blog.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "blog"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-booking",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Booking",
+      "file": "generation/webpages/basic/booking.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "booking"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-community",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Community",
+      "file": "generation/webpages/basic/community.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "community"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-corpo",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Corporate",
+      "file": "generation/webpages/basic/corpo.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "corporate"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-directory",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Directory",
+      "file": "generation/webpages/basic/directory.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "directory"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-ecommerce",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "E-commerce",
+      "file": "generation/webpages/basic/ecommerce.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "ecommerce"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-media",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Media",
+      "file": "generation/webpages/basic/media.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "media"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-onepager",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "One-pager",
+      "file": "generation/webpages/basic/onepager.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "onepager"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-portfolio",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Portfolio",
+      "file": "generation/webpages/basic/portfolio.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "portfolio"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-saas",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "SaaS",
+      "file": "generation/webpages/basic/saas.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "saas"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-webapp",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Web App",
+      "file": "generation/webpages/basic/webapp.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "webapp"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-healthcare",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Healthcare",
+      "file": "generation/webpages/basic/healthcare.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "healthcare"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-education",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Education",
+      "file": "generation/webpages/basic/education.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "education"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-finance",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Finance",
+      "file": "generation/webpages/basic/finance.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "finance"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-realestate",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Real Estate",
+      "file": "generation/webpages/basic/real-estate.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "real-estate"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-fitness",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Fitness",
+      "file": "generation/webpages/basic/fitness.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "fitness"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-travel",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Travel",
+      "file": "generation/webpages/basic/travel.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "travel"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-legal",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Legal",
+      "file": "generation/webpages/basic/legal.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "legal"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-gaming",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Gaming",
+      "file": "generation/webpages/basic/gaming.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "gaming"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-government",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Government",
+      "file": "generation/webpages/basic/government.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "government"
+      ],
+      "quality_score": 90,
+      "loc": 40,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-basic-nonprofit",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "basic",
+      "name": "Non-profit",
+      "file": "generation/webpages/basic/nonprofit.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "nonprofit"
+      ],
+      "quality_score": 90,
+      "loc": 39,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-landing",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Landing Page (Advanced)",
+      "file": "generation/webpages/advanced/basic-landing.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "landing",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-blog",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Blog (Advanced)",
+      "file": "generation/webpages/advanced/blog.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "blog",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-booking",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Booking (Advanced)",
+      "file": "generation/webpages/advanced/booking.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "booking",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-community",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Community (Advanced)",
+      "file": "generation/webpages/advanced/community.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "community",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-corpo",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Corporate (Advanced)",
+      "file": "generation/webpages/advanced/corpo.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "corporate",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-dashboards",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Dashboards (Advanced)",
+      "file": "generation/webpages/advanced/dashboards.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "dashboards",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-directory",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Directory (Advanced)",
+      "file": "generation/webpages/advanced/directory.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "directory",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-ecommerce",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "E-commerce (Advanced)",
+      "file": "generation/webpages/advanced/ecommerce.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "ecommerce",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-entertainment",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Entertainment (Advanced)",
+      "file": "generation/webpages/advanced/entertainment.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "entertainment",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-media",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Media (Advanced)",
+      "file": "generation/webpages/advanced/media.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "media",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-onepager",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "One-pager (Advanced)",
+      "file": "generation/webpages/advanced/onepager.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "onepager",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-portfolio",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Portfolio (Advanced)",
+      "file": "generation/webpages/advanced/portfolio.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "portfolio",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-restaurant",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Restaurant/Delivery (Advanced)",
+      "file": "generation/webpages/advanced/restaurant-delivery.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "restaurant",
+        "delivery",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-saas",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "SaaS (Advanced)",
+      "file": "generation/webpages/advanced/saas.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "saas",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-webapp",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Web App (Advanced)",
+      "file": "generation/webpages/advanced/webapp.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "webapp",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 45,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-healthcare",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Healthcare (Advanced)",
+      "file": "generation/webpages/advanced/healthcare.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "healthcare",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-education",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Education (Advanced)",
+      "file": "generation/webpages/advanced/education.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "education",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-finance",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Finance (Advanced)",
+      "file": "generation/webpages/advanced/finance.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "finance",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-realestate",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Real Estate (Advanced)",
+      "file": "generation/webpages/advanced/real-estate.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "real-estate",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-fitness",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Fitness (Advanced)",
+      "file": "generation/webpages/advanced/fitness.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "fitness",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-travel",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Travel (Advanced)",
+      "file": "generation/webpages/advanced/travel.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "travel",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-legal",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Legal (Advanced)",
+      "file": "generation/webpages/advanced/legal.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "legal",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-gaming",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Gaming (Advanced)",
+      "file": "generation/webpages/advanced/gaming.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "gaming",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-government",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Government (Advanced)",
+      "file": "generation/webpages/advanced/government.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "government",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-adv-nonprofit",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "advanced",
+      "name": "Non-profit (Advanced)",
+      "file": "generation/webpages/advanced/nonprofit.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "nonprofit",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-web-ultra-corpo",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Corporate (Ultra)",
+      "file": "generation/webpages/ultra/corpo.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "corporate",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-dashboards",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Dashboards (Ultra)",
+      "file": "generation/webpages/ultra/dashboards.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "dashboards",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-ecommerce",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "E-commerce (Ultra)",
+      "file": "generation/webpages/ultra/ecommerce.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "ecommerce",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-landing",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Landing Page (Ultra)",
+      "file": "generation/webpages/ultra/landing.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "landing",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-saas",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "SaaS (Ultra)",
+      "file": "generation/webpages/ultra/saas.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "saas",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-webapp",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Web App (Ultra)",
+      "file": "generation/webpages/ultra/webapp.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "webapp",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-healthcare",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Healthcare (Ultra)",
+      "file": "generation/webpages/ultra/healthcare.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "healthcare",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-education",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Education (Ultra)",
+      "file": "generation/webpages/ultra/education.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "education",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-finance",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Finance (Ultra)",
+      "file": "generation/webpages/ultra/finance.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "finance",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-realestate",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Real Estate (Ultra)",
+      "file": "generation/webpages/ultra/real-estate.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "real-estate",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-fitness",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Fitness (Ultra)",
+      "file": "generation/webpages/ultra/fitness.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "fitness",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-travel",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Travel (Ultra)",
+      "file": "generation/webpages/ultra/travel.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "travel",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-legal",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Legal (Ultra)",
+      "file": "generation/webpages/ultra/legal.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "legal",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-gaming",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Gaming (Ultra)",
+      "file": "generation/webpages/ultra/gaming.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "gaming",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-government",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Government (Ultra)",
+      "file": "generation/webpages/ultra/government.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "government",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-web-ultra-nonprofit",
+      "domain": "generation",
+      "category": "webpages",
+      "tier": "ultra",
+      "name": "Non-profit (Ultra)",
+      "file": "generation/webpages/ultra/nonprofit.md",
+      "format": "flat",
+      "tags": [
+        "html",
+        "nonprofit",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-basic-accordion",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Accordion",
+      "file": "generation/components/basic/accordion.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "accordion"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-badges",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Badges",
+      "file": "generation/components/basic/badges.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "badges"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-buttons",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Buttons",
+      "file": "generation/components/basic/buttons.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "buttons"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-cards",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Cards",
+      "file": "generation/components/basic/cards.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "cards"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-dropdowns",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Dropdowns",
+      "file": "generation/components/basic/dropdowns.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "dropdowns"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-forms",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Forms",
+      "file": "generation/components/basic/forms.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "forms"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-inputs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Inputs",
+      "file": "generation/components/basic/inputs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "inputs"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-modals",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Modals",
+      "file": "generation/components/basic/modals.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "modals"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-navigation",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Navigation",
+      "file": "generation/components/basic/navigation.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "navigation"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-progress",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Progress",
+      "file": "generation/components/basic/progress.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "progress"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-tables",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Tables",
+      "file": "generation/components/basic/tables.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tables"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-tabs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Tabs",
+      "file": "generation/components/basic/tabs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tabs"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-toasts",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Toasts",
+      "file": "generation/components/basic/toasts.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "toasts"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-sliders",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Sliders",
+      "file": "generation/components/basic/sliders.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "sliders"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-charts",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Charts",
+      "file": "generation/components/basic/charts.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "charts"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-calendars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Calendars",
+      "file": "generation/components/basic/calendars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "calendars"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-file-upload",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "File Upload",
+      "file": "generation/components/basic/file-upload.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "file-upload"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-rating",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Rating",
+      "file": "generation/components/basic/rating.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "rating"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-pagination",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Pagination",
+      "file": "generation/components/basic/pagination.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "pagination"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-tooltips",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Tooltips",
+      "file": "generation/components/basic/tooltips.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tooltips"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-steppers",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Steppers",
+      "file": "generation/components/basic/steppers.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "steppers"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-timelines",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Timelines",
+      "file": "generation/components/basic/timelines.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "timelines"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-avatars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Avatars",
+      "file": "generation/components/basic/avatars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "avatars"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-sidebars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Sidebars",
+      "file": "generation/components/basic/sidebars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "sidebars"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-search",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Search",
+      "file": "generation/components/basic/search.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "search"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-notifications",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Notifications",
+      "file": "generation/components/basic/notifications.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "notifications"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-breadcrumbs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Breadcrumbs",
+      "file": "generation/components/basic/breadcrumbs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "breadcrumbs"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-basic-color-picker",
+      "domain": "generation",
+      "category": "components",
+      "tier": "basic",
+      "name": "Color Picker",
+      "file": "generation/components/basic/color-picker.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "color-picker"
+      ],
+      "quality_score": 90,
+      "loc": 38,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-accordion",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Accordion (Advanced)",
+      "file": "generation/components/advanced/accordion.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "accordion",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-badges",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Badges (Advanced)",
+      "file": "generation/components/advanced/badges.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "badges",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-buttons",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Buttons (Advanced)",
+      "file": "generation/components/advanced/buttons.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "buttons",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-cards",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Cards (Advanced)",
+      "file": "generation/components/advanced/cards.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "cards",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-dropdowns",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Dropdowns (Advanced)",
+      "file": "generation/components/advanced/dropdowns.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "dropdowns",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-forms",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Forms (Advanced)",
+      "file": "generation/components/advanced/forms.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "forms",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 44,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-inputs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Inputs (Advanced)",
+      "file": "generation/components/advanced/inputs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "inputs",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-modals",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Modals (Advanced)",
+      "file": "generation/components/advanced/modals.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "modals",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-navigation",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Navigation (Advanced)",
+      "file": "generation/components/advanced/navigation.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "navigation",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-progress",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Progress (Advanced)",
+      "file": "generation/components/advanced/progress.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "progress",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-tables",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Tables (Advanced)",
+      "file": "generation/components/advanced/tables.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tables",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-tabs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Tabs (Advanced)",
+      "file": "generation/components/advanced/tabs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tabs",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-toasts",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Toasts (Advanced)",
+      "file": "generation/components/advanced/toasts.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "toasts",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-sliders",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Sliders (Advanced)",
+      "file": "generation/components/advanced/sliders.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "sliders",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-charts",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Charts (Advanced)",
+      "file": "generation/components/advanced/charts.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "charts",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-calendars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Calendars (Advanced)",
+      "file": "generation/components/advanced/calendars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "calendars",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-file-upload",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "File Upload (Advanced)",
+      "file": "generation/components/advanced/file-upload.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "file-upload",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-rating",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Rating (Advanced)",
+      "file": "generation/components/advanced/rating.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "rating",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-pagination",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Pagination (Advanced)",
+      "file": "generation/components/advanced/pagination.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "pagination",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-tooltips",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Tooltips (Advanced)",
+      "file": "generation/components/advanced/tooltips.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tooltips",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-steppers",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Steppers (Advanced)",
+      "file": "generation/components/advanced/steppers.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "steppers",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-timelines",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Timelines (Advanced)",
+      "file": "generation/components/advanced/timelines.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "timelines",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-avatars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Avatars (Advanced)",
+      "file": "generation/components/advanced/avatars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "avatars",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-sidebars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Sidebars (Advanced)",
+      "file": "generation/components/advanced/sidebars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "sidebars",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-search",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Search (Advanced)",
+      "file": "generation/components/advanced/search.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "search",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-notifications",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Notifications (Advanced)",
+      "file": "generation/components/advanced/notifications.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "notifications",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-breadcrumbs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Breadcrumbs (Advanced)",
+      "file": "generation/components/advanced/breadcrumbs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "breadcrumbs",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-adv-color-picker",
+      "domain": "generation",
+      "category": "components",
+      "tier": "advanced",
+      "name": "Color Picker (Advanced)",
+      "file": "generation/components/advanced/color-picker.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "color-picker",
+        "orchestrated"
+      ],
+      "quality_score": 90,
+      "loc": 41,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "gen-comp-ultra-buttons",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Buttons (Ultra)",
+      "file": "generation/components/ultra/buttons.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "buttons",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-cards",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Cards (Ultra)",
+      "file": "generation/components/ultra/cards.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "cards",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-forms",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Forms (Ultra)",
+      "file": "generation/components/ultra/forms.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "forms",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-inputs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Inputs (Ultra)",
+      "file": "generation/components/ultra/inputs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "inputs",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-modals",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Modals (Ultra)",
+      "file": "generation/components/ultra/modals.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "modals",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-toasts",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Toasts (Ultra)",
+      "file": "generation/components/ultra/toasts.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "toasts",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-accordion",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Accordion (Ultra)",
+      "file": "generation/components/ultra/accordion.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "accordion",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-badges",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Badges (Ultra)",
+      "file": "generation/components/ultra/badges.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "badges",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-dropdowns",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Dropdowns (Ultra)",
+      "file": "generation/components/ultra/dropdowns.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "dropdowns",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-navigation",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Navigation (Ultra)",
+      "file": "generation/components/ultra/navigation.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "navigation",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-progress",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Progress (Ultra)",
+      "file": "generation/components/ultra/progress.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "progress",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-tables",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Tables (Ultra)",
+      "file": "generation/components/ultra/tables.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tables",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-tabs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Tabs (Ultra)",
+      "file": "generation/components/ultra/tabs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tabs",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-sliders",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Sliders (Ultra)",
+      "file": "generation/components/ultra/sliders.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "sliders",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-charts",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Charts (Ultra)",
+      "file": "generation/components/ultra/charts.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "charts",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-calendars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Calendars (Ultra)",
+      "file": "generation/components/ultra/calendars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "calendars",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-file-upload",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "File Upload (Ultra)",
+      "file": "generation/components/ultra/file-upload.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "file-upload",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-rating",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Rating (Ultra)",
+      "file": "generation/components/ultra/rating.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "rating",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-pagination",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Pagination (Ultra)",
+      "file": "generation/components/ultra/pagination.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "pagination",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-tooltips",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Tooltips (Ultra)",
+      "file": "generation/components/ultra/tooltips.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "tooltips",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-steppers",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Steppers (Ultra)",
+      "file": "generation/components/ultra/steppers.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "steppers",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-timelines",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Timelines (Ultra)",
+      "file": "generation/components/ultra/timelines.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "timelines",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-avatars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Avatars (Ultra)",
+      "file": "generation/components/ultra/avatars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "avatars",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-sidebars",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Sidebars (Ultra)",
+      "file": "generation/components/ultra/sidebars.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "sidebars",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-search",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Search (Ultra)",
+      "file": "generation/components/ultra/search.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "search",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-notifications",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Notifications (Ultra)",
+      "file": "generation/components/ultra/notifications.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "notifications",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-breadcrumbs",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Breadcrumbs (Ultra)",
+      "file": "generation/components/ultra/breadcrumbs.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "breadcrumbs",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "gen-comp-ultra-color-picker",
+      "domain": "generation",
+      "category": "components",
+      "tier": "ultra",
+      "name": "Color Picker (Ultra)",
+      "file": "generation/components/ultra/color-picker.md",
+      "format": "flat",
+      "tags": [
+        "component",
+        "color-picker",
+        "premium"
+      ],
+      "quality_score": 100,
+      "loc": 76,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-quality-01",
+      "domain": "operational",
+      "category": "quality",
+      "name": "Test Suite Audit (Existing)",
+      "file": "operational/quality/01-test-suite-audit-existing/prompt.md",
+      "format": "folder",
+      "tags": [
+        "testing",
+        "audit",
+        "qa"
+      ],
+      "quality_score": 100,
+      "loc": 82,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-quality-02",
+      "domain": "operational",
+      "category": "quality",
+      "name": "Test Suite Creation (Scratch)",
+      "file": "operational/quality/02-test-suite-creation-scratch/prompt.md",
+      "format": "folder",
+      "tags": [
+        "testing",
+        "creation",
+        "qa"
+      ],
+      "quality_score": 100,
+      "loc": 83,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-quality-07",
+      "domain": "operational",
+      "category": "quality",
+      "name": "Code Review & Refactoring",
+      "file": "operational/quality/07-code-review-refactoring/prompt.md",
+      "format": "folder",
+      "tags": [
+        "code-review",
+        "refactoring"
+      ],
+      "quality_score": 100,
+      "loc": 106,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-quality-23",
+      "domain": "operational",
+      "category": "quality",
+      "name": "Performance & Load Profiling",
+      "file": "operational/quality/23-performance-load-profiling/prompt.md",
+      "format": "folder",
+      "tags": [
+        "performance",
+        "profiling",
+        "load-testing"
+      ],
+      "quality_score": 100,
+      "loc": 138,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-quality-33",
+      "domain": "operational",
+      "category": "quality",
+      "name": "Mutation Testing Plan",
+      "file": "operational/quality/33-mutation-testing-plan/prompt.md",
+      "format": "folder",
+      "tags": [
+        "testing",
+        "mutation",
+        "quality",
+        "coverage"
+      ],
+      "quality_score": 100,
+      "loc": 122,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-arch-03",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Project Audit (Complete)",
+      "file": "operational/architecture/03-project-audit-complete/prompt.md",
+      "format": "folder",
+      "tags": [
+        "audit",
+        "project",
+        "architecture"
+      ],
+      "quality_score": 100,
+      "loc": 114,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-arch-04a",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "API Design Review",
+      "file": "operational/architecture/04a-api-design-review/prompt.md",
+      "format": "folder",
+      "tags": [
+        "api",
+        "design",
+        "review"
+      ],
+      "quality_score": 100,
+      "loc": 100,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-arch-04b",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "API Design Review (Hexagonal)",
+      "file": "operational/architecture/04b-api-design-review-hexagonal/prompt.md",
+      "format": "folder",
+      "tags": [
+        "api",
+        "hexagonal",
+        "architecture"
+      ],
+      "quality_score": 100,
+      "loc": 118,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-arch-08",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Feature Implementation Plan",
+      "file": "operational/architecture/08-feature-implementation-plan/prompt.md",
+      "format": "folder",
+      "tags": [
+        "planning",
+        "feature",
+        "implementation"
+      ],
+      "quality_score": 100,
+      "loc": 115,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-arch-14",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Cloud Infrastructure Review",
+      "file": "operational/architecture/14-cloud-infrastructure-review/prompt.md",
+      "format": "folder",
+      "tags": [
+        "cloud",
+        "infrastructure",
+        "review"
+      ],
+      "quality_score": 100,
+      "loc": 127,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-arch-22",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Universal Plan Execution",
+      "file": "operational/architecture/22-universal-plan-execution/prompt.md",
+      "format": "folder",
+      "tags": [
+        "planning",
+        "execution",
+        "universal"
+      ],
+      "quality_score": 100,
+      "loc": 234,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-sec-05",
+      "domain": "operational",
+      "category": "security",
+      "name": "Security Audit",
+      "file": "operational/security/05-security-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "security",
+        "audit",
+        "vulnerabilities"
+      ],
+      "quality_score": 100,
+      "loc": 106,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-sec-15",
+      "domain": "operational",
+      "category": "security",
+      "name": "CI/CD Pipeline Audit",
+      "file": "operational/security/15-cicd-pipeline-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "cicd",
+        "pipeline",
+        "audit"
+      ],
+      "quality_score": 100,
+      "loc": 120,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-sec-24",
+      "domain": "operational",
+      "category": "security",
+      "name": "Cost Optimization Audit",
+      "file": "operational/security/24-cost-optimization-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "cost",
+        "optimization",
+        "audit"
+      ],
+      "quality_score": 35,
+      "loc": 25,
+      "last_updated": "2026-03-03",
+      "complexity": "simple"
+    },
+    {
+      "id": "op-sec-34",
+      "domain": "operational",
+      "category": "security",
+      "name": "Dependency Audit",
+      "file": "operational/security/34-dependency-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "dependencies",
+        "audit",
+        "cve",
+        "license",
+        "supply-chain"
+      ],
+      "quality_score": 100,
+      "loc": 154,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-ai-09",
+      "domain": "operational",
+      "category": "ai-agents",
+      "name": "AI Framework Agent Audit",
+      "file": "operational/ai-agents/09-ai-framework-agent-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "ai",
+        "agent",
+        "audit"
+      ],
+      "quality_score": 100,
+      "loc": 189,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-ai-16",
+      "domain": "operational",
+      "category": "ai-agents",
+      "name": "Prompt Agent Performance Audit",
+      "file": "operational/ai-agents/16-prompt-agent-performance-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "prompt",
+        "performance",
+        "audit"
+      ],
+      "quality_score": 100,
+      "loc": 134,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-ai-17",
+      "domain": "operational",
+      "category": "ai-agents",
+      "name": "Multi-Agent Orchestration",
+      "file": "operational/ai-agents/17-multi-agent-orchestration/prompt.md",
+      "format": "folder",
+      "tags": [
+        "multi-agent",
+        "orchestration"
+      ],
+      "quality_score": 100,
+      "loc": 136,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-doc-10",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Inventory Audit & Update",
+      "file": "operational/documentation/10-inventory-audit-update/prompt.md",
+      "format": "folder",
+      "tags": [
+        "inventory",
+        "audit",
+        "update"
+      ],
+      "quality_score": 100,
+      "loc": 175,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-11",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "CLAUDE.md README Surgical Update",
+      "file": "operational/documentation/11-claude-md-readme-surgical-update/prompt.md",
+      "format": "folder",
+      "tags": [
+        "claude-md",
+        "readme",
+        "update"
+      ],
+      "quality_score": 100,
+      "loc": 194,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-12",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Project Onboarding Bootstrap",
+      "file": "operational/documentation/12-project-onboarding-bootstrap/prompt.md",
+      "format": "folder",
+      "tags": [
+        "onboarding",
+        "bootstrap"
+      ],
+      "quality_score": 100,
+      "loc": 112,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-doc-13",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Context Handoff Session Summary",
+      "file": "operational/documentation/13-context-handoff-session-summary/prompt.md",
+      "format": "folder",
+      "tags": [
+        "context",
+        "handoff",
+        "session"
+      ],
+      "quality_score": 100,
+      "loc": 110,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-doc-18",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Playbook Creation",
+      "file": "operational/documentation/18-playbook-creation/prompt.md",
+      "format": "folder",
+      "tags": [
+        "playbook",
+        "creation"
+      ],
+      "quality_score": 100,
+      "loc": 188,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-20",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Technical Docs Generation",
+      "file": "operational/documentation/20-technical-docs-generation/prompt.md",
+      "format": "folder",
+      "tags": [
+        "docs",
+        "technical",
+        "generation"
+      ],
+      "quality_score": 100,
+      "loc": 176,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-21",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Public Docs Generation",
+      "file": "operational/documentation/21-public-docs-generation/prompt.md",
+      "format": "folder",
+      "tags": [
+        "docs",
+        "public",
+        "generation"
+      ],
+      "quality_score": 100,
+      "loc": 191,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-25",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Onboarding Developer Guide",
+      "file": "operational/documentation/25-onboarding-developer-guide/prompt.md",
+      "format": "folder",
+      "tags": [
+        "onboarding",
+        "developer",
+        "guide"
+      ],
+      "quality_score": 100,
+      "loc": 177,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-26",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "CLAUDE.md Cascade Audit",
+      "file": "operational/documentation/26-claude-md-cascade-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "claude-md",
+        "cascade",
+        "audit"
+      ],
+      "quality_score": 100,
+      "loc": 294,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-doc-27",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Project Context Tree Bootstrap",
+      "file": "operational/documentation/27-project-context-tree-bootstrap/prompt.md",
+      "format": "folder",
+      "tags": [
+        "context",
+        "tree",
+        "bootstrap"
+      ],
+      "quality_score": 100,
+      "loc": 421,
+      "last_updated": "2026-03-03",
+      "complexity": "enterprise"
+    },
+    {
+      "id": "op-doc-27b",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Project Context Tree Bootstrap -- Full Project",
+      "file": "operational/documentation/27b-full-project-context-tree-bootstrap/prompt.md",
+      "format": "folder",
+      "tags": [
+        "context",
+        "tree",
+        "bootstrap",
+        "full-project",
+        "rag",
+        "cascade-infra"
+      ],
+      "quality_score": 100,
+      "loc": 474,
+      "last_updated": "2026-03-03",
+      "complexity": "enterprise"
+    },
+    {
+      "id": "op-doc-27c",
+      "domain": "operational",
+      "category": "documentation",
+      "name": "Multi-Project Portfolio Context Tree Bootstrap",
+      "file": "operational/documentation/27c-multi-project-portfolio-context-tree-bootstrap/prompt.md",
+      "format": "folder",
+      "tags": [
+        "context",
+        "tree",
+        "bootstrap",
+        "portfolio",
+        "multi-project",
+        "rag",
+        "orchestration"
+      ],
+      "quality_score": 100,
+      "loc": 493,
+      "last_updated": "2026-03-03",
+      "complexity": "enterprise"
+    },
+    {
+      "id": "op-design-06",
+      "domain": "operational",
+      "category": "design",
+      "name": "Dashboard & Data Visualization",
+      "file": "operational/design/06-dashboard-data-visualization/prompt.md",
+      "format": "folder",
+      "tags": [
+        "dashboard",
+        "visualization",
+        "data"
+      ],
+      "quality_score": 100,
+      "loc": 105,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-design-19",
+      "domain": "operational",
+      "category": "design",
+      "name": "Brand Book Generation",
+      "file": "operational/design/19-brand-book-generation/prompt.md",
+      "format": "folder",
+      "tags": [
+        "brand",
+        "design",
+        "generation"
+      ],
+      "quality_score": 100,
+      "loc": 245,
+      "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-design-28",
+      "domain": "operational",
+      "category": "design",
+      "name": "Dashboard Definitivo",
+      "file": "operational/design/28-defDashboard/prompt.md",
+      "format": "folder",
+      "tags": [
+        "dashboard",
+        "design",
+        "audit",
+        "generation"
+      ],
+      "quality_score": 100,
+      "loc": 347,
+      "last_updated": "2026-03-03",
+      "complexity": "enterprise"
+    },
+    {
+      "id": "op-design-29",
+      "domain": "operational",
+      "category": "design",
+      "name": "WebOS Design & Architecture",
+      "file": "operational/design/29-webos/prompt.md",
+      "format": "folder",
+      "tags": [
+        "webos",
+        "design",
+        "architecture",
+        "specification"
+      ],
+      "quality_score": 100,
+      "loc": 713,
+      "last_updated": "2026-03-03",
+      "complexity": "enterprise"
+    },
+    {
+      "id": "op-db-30",
+      "domain": "operational",
+      "category": "database",
+      "name": "Database Schema Audit",
+      "file": "operational/database/30-database-schema-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "database",
+        "schema",
+        "audit",
+        "migration",
+        "indexing"
+      ],
+      "quality_score": 100,
+      "loc": 121,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-db-31",
+      "domain": "operational",
+      "category": "database",
+      "name": "Data Migration Plan",
+      "file": "operational/database/31-data-migration-plan/prompt.md",
+      "format": "folder",
+      "tags": [
+        "database",
+        "migration",
+        "schema",
+        "rollback",
+        "zero-downtime"
+      ],
+      "quality_score": 100,
+      "loc": 119,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    },
+    {
+      "id": "op-db-32",
+      "domain": "operational",
+      "category": "database",
+      "name": "Data Pipeline Audit",
+      "file": "operational/database/32-data-pipeline-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "database",
+        "pipeline",
+        "etl",
+        "data-quality",
+        "observability"
+      ],
+      "quality_score": 100,
+      "loc": 122,
+      "last_updated": "2026-03-03",
+      "complexity": "standard"
+    }
+  ],
+  "chains": [
+    {
+      "chain_id": "chain-full-audit",
+      "name": "Full Project Audit Pipeline",
+      "file": "chaining/pipelines/full-audit.json",
+      "steps": 4,
+      "tags": [
+        "audit",
+        "security",
+        "quality",
+        "testing"
+      ]
+    },
+    {
+      "chain_id": "chain-new-feature",
+      "name": "New Feature Pipeline",
+      "file": "chaining/pipelines/new-feature.json",
+      "steps": 4,
+      "tags": [
+        "feature",
+        "planning",
+        "testing",
+        "review"
+      ]
+    },
+    {
+      "chain_id": "chain-onboarding",
+      "name": "Project Onboarding Pipeline",
+      "file": "chaining/pipelines/onboarding.json",
+      "steps": 4,
+      "tags": [
+        "onboarding",
+        "documentation",
+        "context",
+        "bootstrap"
+      ]
+    },
+    {
+      "chain_id": "chain-security-hardening",
+      "name": "Security Hardening Pipeline",
+      "file": "chaining/pipelines/security-hardening.json",
+      "steps": 4,
+      "tags": [
+        "security",
+        "hardening",
+        "dependencies",
+        "cicd",
+        "cost"
+      ]
+    },
+    {
+      "chain_id": "chain-database-lifecycle",
+      "name": "Database Lifecycle Pipeline",
+      "file": "chaining/pipelines/database-lifecycle.json",
+      "steps": 3,
+      "tags": [
+        "database",
+        "schema",
+        "migration",
+        "pipeline"
+      ]
+    }
   ]
 }

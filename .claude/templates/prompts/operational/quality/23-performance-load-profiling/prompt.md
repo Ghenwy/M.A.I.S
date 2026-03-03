@@ -115,3 +115,24 @@ Plan acceptance criteria:
   — mark as "REQUIRES LOAD TEST VERIFICATION"
 - Final statement: what is the expected performance improvement
   after roadmap execution? (expressed in numeric targets, not adjectives)
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| test_framework | string | No | Profiling/load test tool in use (k6, locust, jmeter, etc.) |
+| focus_areas | array<string> | No | Specific performance layers to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| coverage_report | object | Performance baseline report per layer with numeric targets |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

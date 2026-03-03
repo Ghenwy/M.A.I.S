@@ -1,0 +1,59 @@
+{
+  "chain_id": "chain-security-hardening",
+  "name": "Security Hardening Pipeline",
+  "description": "Comprehensive security hardening: security audit -> dependency audit -> CI/CD audit -> cost optimization. Covers OWASP, supply chain, pipeline, and infrastructure.",
+  "version": "1.0.0",
+  "tags": ["security", "hardening", "dependencies", "cicd", "cost"],
+  "estimated_duration": "3-5h",
+  "steps": [
+    {
+      "step_id": "step-1",
+      "prompt_id": "op-sec-05",
+      "name": "Security Audit",
+      "input_mapping": {},
+      "output_mapping": {
+        "security_findings": "findings",
+        "attack_surface": "attack_surface_map"
+      }
+    },
+    {
+      "step_id": "step-2",
+      "prompt_id": "op-sec-34",
+      "name": "Dependency Audit",
+      "input_mapping": {
+        "focus_areas": "step-1.security_findings[category=dependencies].package"
+      },
+      "output_mapping": {
+        "dependency_findings": "cve_findings",
+        "license_matrix": "license_matrix"
+      }
+    },
+    {
+      "step_id": "step-3",
+      "prompt_id": "op-sec-15",
+      "name": "CI/CD Pipeline Audit",
+      "input_mapping": {
+        "focus_areas": "step-1.security_findings[category=pipeline].location"
+      },
+      "output_mapping": {
+        "cicd_findings": "findings"
+      }
+    },
+    {
+      "step_id": "step-4",
+      "prompt_id": "op-sec-24",
+      "name": "Cost Optimization Audit",
+      "input_mapping": {},
+      "output_mapping": {
+        "cost_findings": "findings",
+        "savings_estimate": "score"
+      },
+      "optional": true
+    }
+  ],
+  "transitions": [
+    { "from": "step-1", "to": "step-2" },
+    { "from": "step-1", "to": "step-3", "condition": "parallel with step-2" },
+    { "from": "step-3", "to": "step-4" }
+  ]
+}

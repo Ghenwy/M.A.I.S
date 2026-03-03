@@ -168,6 +168,27 @@ Before closing:
 - State total changes: files modified / lines added / lines removed / references fixed
 - Cross-platform readiness: confirmed / issues remain
 - Mandatory: any UNVERIFIED change must be flagged for manual review
-  before execution — do not proceed with unverified SoT changes
+  before execution -- do not proceed with unverified SoT changes
 - Final statement: is the updated CLAUDE.md cascade safe to use
   as model context navigation system?
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| doc_format | enum(markdown,html,pdf) | No | Output format for generated documentation |
+| focus_areas | array<string> | No | Specific CLAUDE.md files to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| documents_generated | array<object> | Updated file proposals with before/after content and line counts |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

@@ -1,0 +1,48 @@
+{
+  "chain_id": "chain-database-lifecycle",
+  "name": "Database Lifecycle Pipeline",
+  "description": "Complete database lifecycle: schema audit -> migration plan -> pipeline audit. From schema health to data flow reliability.",
+  "version": "1.0.0",
+  "tags": ["database", "schema", "migration", "pipeline"],
+  "estimated_duration": "2-3h",
+  "steps": [
+    {
+      "step_id": "step-1",
+      "prompt_id": "op-db-30",
+      "name": "Database Schema Audit",
+      "input_mapping": {},
+      "output_mapping": {
+        "schema_map": "schema_map",
+        "schema_findings": "findings"
+      }
+    },
+    {
+      "step_id": "step-2",
+      "prompt_id": "op-db-31",
+      "name": "Data Migration Plan",
+      "input_mapping": {
+        "focus_areas": "step-1.schema_findings[severity=P0].location"
+      },
+      "output_mapping": {
+        "migration_phases": "migration_phases",
+        "rollback_playbook": "rollback_playbook"
+      }
+    },
+    {
+      "step_id": "step-3",
+      "prompt_id": "op-db-32",
+      "name": "Data Pipeline Audit",
+      "input_mapping": {
+        "focus_areas": "step-1.schema_map.tables[].name"
+      },
+      "output_mapping": {
+        "pipeline_findings": "findings",
+        "topology": "topology_map"
+      }
+    }
+  ],
+  "transitions": [
+    { "from": "step-1", "to": "step-2" },
+    { "from": "step-2", "to": "step-3" }
+  ]
+}

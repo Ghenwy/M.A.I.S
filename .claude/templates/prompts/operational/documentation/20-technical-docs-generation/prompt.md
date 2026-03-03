@@ -153,3 +153,24 @@ Acceptance criteria:
 - Flag all REQUIRES RUNTIME VERIFICATION items
 - Final statement: can a new engineer or AI agent work effectively
   using only this documentation?
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| doc_format | enum(markdown,html,pdf) | No | Output format for generated documentation |
+| focus_areas | array<string> | No | Specific modules or APIs to document |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| documents_generated | array<object> | Generated docs: ADRs, API reference, flow diagrams, module wikis, inline docs |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |
