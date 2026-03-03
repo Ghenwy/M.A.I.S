@@ -20,7 +20,7 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 
 ---
 
-## Agents (34) — v2.1 Hierarchy
+## Agents (34) — v2.1.1 Hierarchy
 
 **Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
@@ -71,4 +71,12 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 Via Agent tool with `subagent_type` parameter. Prefer tier-appropriate model.
 
 ---
-*MAIS+ Framework v10.2.2 | Agents Module | v2.1 Hierarchy*
+## Diamond Pair Distinction
+
+- `_one` = Implementation Diamond: features, APIs, complex implementation, Emerald orchestration
+- `_two` = Validation Diamond: peer review, contracts, specialized stack supervision
+- Escalation bugs fixed (v2.1.1): escalation-matrix qa->security + tech_excell->research routing corrected
+- Children ownership: _one owns first Emerald group, _two owns remainder
+
+---
+*MAIS+ Framework v10.2.2 | Agents Module | v2.1.1 Hierarchy*

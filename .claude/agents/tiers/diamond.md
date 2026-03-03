@@ -1,9 +1,15 @@
-# Tier Template: Diamond — MAIS+ v2.1
+# Tier Template: Diamond — MAIS+ v2.1.1
 
 ## Perfil
 - Model: sonnet | Color: blue | Context: fork
-- LOC budget: ~140 | Tools: Read, Edit, Write, Grep, Glob, Bash
+- LOC budget: ~175 (actual range 130-190 per domain) | Tools: Read, Edit, Write, Grep, Glob, Bash
 - 12 agentes: mais_front_one/two, mais_back_one/two, mais_qa_one/two, mais_sec_one/two, mais_ops_docs_one, mais_styles_one, mais_tech_one, mais_researcher
+
+## Diamond Pair Distinction (_one vs _two — PERMANENT)
+- `_one` = **Implementation Diamond**: new features, complex implementation, architecture execution, Emerald orchestration
+- `_two` = **Validation Diamond**: peer review, contract validation, specialized stack supervision, audit output of _worker_*
+- `_one` has priority in P0/P1 for shared Emerald pool. `_two` operates in parallel with acotado scope.
+- Both report to their domain Master. Never direct lateral communication without Master routing.
 
 ## Secciones Requeridas y LOC Targets
 
@@ -56,4 +62,4 @@
 - mais_researcher tools: incluye WebFetch + WebSearch adicionales
 
 ---
-*MAIS+ Framework v2.1 | Tier Template: Diamond*
+*MAIS+ Framework v2.1.1 | Tier Template: Diamond*
