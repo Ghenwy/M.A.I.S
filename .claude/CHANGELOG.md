@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 02:27 UTC                                                                   Total Commits: 117  
+|  Generated: 2026-03-02 17:55 UTC                                                                   Total Commits: 165  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 117 commits | 42 features | 14 fixes | Last: 2 mar 2026
+[R] 165 commits | 57 features | 32 fixes | Last: 2 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    70 commits  (10.0/day)
-|     Last 30d:  117 commits  (3.9/day)
-|     Last 90d:  117 commits  (1.3/day)
+|     Last 7d:   118 commits  (16.9/day)
+|     Last 30d:  165 commits  (5.5/day)
+|     Last 90d:  165 commits  (1.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (22)
+|   [*] NEW (37)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -50,8 +50,23 @@
 |   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
 |   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
 |   [242d0395] 02/03 - feat(rules): implement domain-specific rule stubs (10 files)
+|   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
+|   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
+|   [d4a3f17c] 02/03 - feat(webos): implement Calculator and System Monitor applications
+|   [d8ad641c] 02/03 - feat(webos): apply MAIS branded wallpaper + add desktop icons
+|   [8b083f46] 02/03 - feat(webos): overhaul shell, snap zones, and wire OS services
+|   [7a0810d3] 02/03 - feat(webos): complete app features (terminal, editor, explorer, viewer, calc, monitor)
+|   [7ac15420] 02/03 - feat(webos): implement app mount pipeline + fix service bugs + E2E validation
+|   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
+|   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
+|   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
+|   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
+|   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
+|   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
+|   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
+|   [1925f360] 02/03 - feat(webos): add mini CPU ring to top bar
 |
-|   [!] FIX (12)
+|   [!] FIX (30)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -65,6 +80,24 @@
 |   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
 |   [d9baedd2] 27/02 - fix(test): make notification-config tests environment-agnostic
 |   [52adc167] 27/02 - fix(cascade): CA-01..CA-07 audit remediation - line drift, scoring coverage, keyword gaps...
+|   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
+|   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
+|   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
+|   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
+|   [0e5640fc] 02/03 - fix(test): replace hardcoded /tmp/ with os.tmpdir() in fixer-scripts test
+|   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
+|   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
+|   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
+|   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
+|   [3a85b47d] 02/03 - fix(webos): resolve 5 bugs from Issue #16 + dark theme wallpaper
+|   [47573ae4] 02/03 - fix(webos): enable terminal text selection + strip CLAUDECODE from shell env
+|   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
+|   [41e9d51e] 02/03 - fix(webos): context menu in File Explorer (list + grid modes)
+|   [fd28127f] 02/03 - fix(webos): context menu via native event delegation in File Explorer
+|   [35236d34] 02/03 - fix(webos): context menu position:absolute to bypass transform containing block
+|   [61851f05] 02/03 - fix(webos): resolve 403 on settings + add favicon
+|   [6b09e186] 02/03 - fix(webos): resolve settings write 500 — dynamic homeDir via /api/system/info
+|   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -73,7 +106,7 @@
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |
-|   [#] DOCS (10)
+|   [#] DOCS (13)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -85,14 +118,20 @@
 |   [9aeb737e] 27/02 - docs(brandbook): add CRITICAL AI AGENT warning block at top of file
 |   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
 |   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
+|   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
+|   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
+|   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |
-|   [+] TEST (3)
+|   [+] TEST (6)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
 |   [dbb4b91e] 02/03 - test(audit): FASE 1.2+1.4 - critical-scripts rainy paths + integration slim
+|   [6ff636dc] 02/03 - test(webos): Phase 8 validation — fix 5 TS errors, 28 Svelte warnings, add E2E suite
+|   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
+|   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (14)
+|   [~] CHORE (18)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -108,14 +147,23 @@
 |   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
 |   [dc83853f] 02/03 - chore(rules): audit + reduce CLAUDE.md modules and rules files (-5-15%)
 |   [0a741ce3] 02/03 - chore(rules): eliminate critical/high redundancies across rules and CLAUDE.md cascade
+|   [a6cba560] 02/03 - chore(rules): reduce root CLAUDE.md to bootstrap-only (189->81 LOC)
+|   [b9c78ac9] 02/03 - chore(webos): add .gitignore, remove dist from tracking, fix ImageViewer a11y role
+|   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
+|   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |
-|   [=] OTHER (5)
+|   [=] OTHER (10)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
 |   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
 |   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
+|   [dd90cbe3] 02/03 - Update timestamp in aggregate_daily_2026-03-02.json to reflect new data point
+|   [6a1fbda3] 02/03 - Merge PR #15
+|   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
+|   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
+|   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -146,7 +194,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 153/1000
+|                                   Auto-generated from git log | Lines: 201/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

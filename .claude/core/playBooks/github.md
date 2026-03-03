@@ -110,15 +110,17 @@ node .claude/core/scripts/github/github-actions.js rerun 22180320035
 ```yaml
 Tests (ID: 235778903, State: active)
 ├── Triggers: push (main, feature/*), PR to (main, develop)
-├── OS: ubuntu-latest
+├── OS: ubuntu-latest, windows-latest  [MATRIX - both must pass]
 ├── Node: 22
 ├── Steps:
 │   ├── checkout@v4
 │   ├── setup-node@v4
 │   ├── npm install
-│   └── node .claude/core/test/runner.js
+│   └── node .claude/core/test/runner.js --all
 └── On failure: Upload test report (7 days retention)
 ```
+
+**IMPORTANT**: CI is a 2-OS matrix. A run is only SUCCESS if BOTH ubuntu AND windows pass.
 
 > **NOTE**: Workflow triggers on both "master" and "main" (plus feature/* and develop). CI fires correctly on pushes to master.
 
@@ -553,15 +555,28 @@ githubRequest(path, method, body)
 # 1. Check recent runs
 node .claude/core/scripts/github/github-actions.js runs
 
-# 2. View failed run details
-node .claude/core/scripts/github/github-actions.js view <run-id>
+# 2. View failed run details — identify which OS failed
+node .claude/core/scripts/github/github-actions.js logs <run-id>
+# Output: job IDs per OS + conclusion (success/failure)
 
-# 3. Get full logs
-node .claude/core/scripts/github/github-actions.js logs <run-id> --full
+# 3. Get actual log content — use redirect pattern (logs endpoint returns 302)
+TOKEN="ghp_..."
+JOB_ID=<from step 2>
+LOC=$(curl -s -I -H "Authorization: token $TOKEN" \
+  "https://api.github.com/repos/Ghenwy/M.A.I.S/actions/jobs/$JOB_ID/logs" \
+  | grep -i "^location:" | tr -d '\r' | sed 's/location: //i')
+curl -s "$LOC" | grep -A5 "FAIL\|Error\|ENOENT"
 
-# 4. Fix and re-run
-node .claude/core/scripts/github/github-actions.js rerun <run-id>
+# 4. Fix and push. CI re-triggers automatically on push.
 ```
+
+### CI Known Issues (Windows-specific)
+
+| Issue | Pattern | Fix |
+|-------|---------|-----|
+| ENOENT on temp dir write | Script writes to dir that does not exist in fresh CI | Add `fs.mkdirSync(path.dirname(file), { recursive: true })` before write |
+| ENOENT on `/tmp/` in tests | Hardcoded `/tmp/mais-*.json` → `D:\tmp\` on Windows | Replace with `path.join(os.tmpdir(), 'filename')` |
+| File watcher drops after rename | `fs.watch(file)` loses inode on Linux atomic rename | Watch the directory, filter by filename |
 
 ### Create Feature PR
 
@@ -685,4 +700,4 @@ All endpoints below tested with live token on 2026-02-19:
 
 ---
 
-*MAIS+ Framework v10.2.2 | GitHub Playbook | Last Verified: 2026-02-26*
+*MAIS+ Framework v10.2.2 | GitHub Playbook | Last Verified: 2026-03-02*
