@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 20:59 UTC                                                                   Total Commits: 200  
+|  Generated: 2026-03-03 23:08 UTC                                                                   Total Commits: 204  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 200 commits | 74 features | 35 fixes | Last: 3 mar 2026
+[R] 204 commits | 75 features | 38 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   153 commits  (21.9/day)
-|     Last 30d:  200 commits  (6.7/day)
-|     Last 90d:  200 commits  (2.2/day)
+|     Last 7d:   157 commits  (22.4/day)
+|     Last 30d:  204 commits  (6.8/day)
+|     Last 90d:  204 commits  (2.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (54)
+|   [*] NEW (55)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -82,8 +82,9 @@
 |   [a3abf74a] 03/03 - feat(agents): D1-D2 enterprise elevation — mais_cto CDIS + 7 Masters diamond selection + ADR
 |   [14a8077c] 03/03 - feat(agents): D3 enterprise elevation — 10 Diamonds heartbeat check + performance gates
 |   [6b53a4e8] 03/03 - feat(agents): D4 enterprise elevation — 14 Emeralds heartbeat write + lint gates
+|   [d2895d3a] 03/03 - feat(agents): D+E -- Master ENTERPRISE elevation (68-76 -> 80+) + sec_two OWASP/pentest/c...
 |
-|   [!] FIX (33)
+|   [!] FIX (36)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -118,6 +119,9 @@
 |   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
+|   [bdf6d690] 03/03 - fix(agents): P0 -- ADR dedup (4 Masters) + front_one ownership + sec_two shared pool
+|   [7f0d34dc] 03/03 - fix(agents): P1 -- Prisma fix + ADR path + E2E removal + taxonomy conflicts + PASO numbering
+|   [8245119b] 03/03 - fix(agents): GAP -- LOC enforcement + escalation symmetry + @axe-core + AP-SEC-006/007/008
 |
 |   [?] REFACTOR (8)
 |   ------------------------------------------------------------------------
@@ -156,7 +160,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (22)
+|   [~] CHORE (24)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -180,8 +184,10 @@
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
 |   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
+|   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
+|   [63a3f0df] 03/03 - chore(agents): F -- sync loc_budget post-remediation all 34 agents
 |
-|   [=] OTHER (16)
+|   [=] OTHER (14)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -197,8 +203,6 @@
 |   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
 |   [e54c3d0e] 03/03 - Revise exclusions and config file types in prompt.md
 |   [d7d86bae] 03/03 - Merge branch 'feature/issue-18-prompts-library-enhancement'
-|   [04c6dc11] 03/03 - index on feature/agents-refactor: f2e62bf refactor(agents): E/F spec alignment — shared/r...
-|   [f8766c30] 03/03 - WIP on feature/agents-refactor: f2e62bf refactor(agents): E/F spec alignment — shared/rul...
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -229,7 +233,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 236/1000
+|                                   Auto-generated from git log | Lines: 240/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
