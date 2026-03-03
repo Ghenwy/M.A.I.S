@@ -102,4 +102,25 @@ Acceptance criteria:
 - State estimated monthly cost waste identified
 - Confirm all environments have equivalent security posture
 - Flag any resource that could not be audited without cloud console access
-  — mark as "needs console verification"
+  -- mark as "needs console verification"
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| architecture_type | string | No | Cloud provider and IaC tool (aws+terraform, gcp+pulumi, etc.) |
+| focus_areas | array<string> | No | Specific areas to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| architecture_overview | object | Infrastructure inventory: managed vs unmanaged, IaC drift, environment parity |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

@@ -208,6 +208,27 @@ Before closing — this checklist must be answered with evidence, not assertions
 - [ ] Final State Declaration written without positive framing
       for any unmet criterion?
 
-If any checkbox is unchecked → execution is not complete.
+If any checkbox is unchecked -> execution is not complete.
 Do not declare completion. Do not use production-readiness language.
 Return to the fix loop.
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| architecture_type | string | No | Plan type to execute (audit_fix, feature, refactoring, etc.) |
+| focus_areas | array<string> | No | Specific plan sections to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from execution |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| architecture_overview | object | Execution log: task verdicts, acceptance criteria results, final state declaration |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |
