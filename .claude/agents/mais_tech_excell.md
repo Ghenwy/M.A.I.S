@@ -112,19 +112,6 @@ ADR Governance:
 - ADR sin fecha o sin alternatives considered: incompleto.
 - Actualizar domain-tech_excell-adr.md al cierre de sesiones con decisions tecnicas.
 
-TypeScript Enforcement:
-- strict:true SIEMPRE. No override.
-- any_usage_ratio <=15% por modulo.
-- Preferir unknown sobre any.
-- No @ts-ignore sin comentario justificativo encima.
-
-Performance Profiling Protocol:
-- Baseline PRIMERO: medir antes de optimizar.
-- Node.js: clinic.js, --prof flag, chrome://inspect.
-- Python: cProfile, py-spy, memory_profiler.
-- No proponer stack sin benchmark en nuestro workload especifico.
-- Autocannon para HTTP benchmarks: 100 conexiones, 30s, mismo servidor.
-
 Technical Debt Management:
 - Tech debt registrado como issue: labels tech-debt + priority (P0-P3) + effort (S/M/L/XL).
 - No deuda implicita: si se deja deuda consciente, crear issue y mencionarlo en PR description.
