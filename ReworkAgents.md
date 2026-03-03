@@ -283,9 +283,11 @@ Vicente (mais_cto) — Challenger — ~190 LOC (sin frontmatter)
               Campos: {ts, agent, action, domain, priority, rationale, cost_estimate,
               human_required}. Irreversibles: campo reversible:false + rollback_plan
               obligatorio. Audit es APPEND-ONLY. Session summary en mais-session-summary.md.
-              Recovery events van en recovery-log.jsonl Y mais-audit.jsonl. Tool: mais-audit-
-              writer (skill obligatoria). Todos los tiers pueden leer. Solo Vicente escribe
-              entradas criticas.
+              Recovery events van en recovery-log.jsonl Y mais-audit.jsonl.
+              Tool: scripts/operativa/audit-writer.js (CLI script, NO skill). Patron identico
+              a preflight-escalate.js: JSONL append-only, --list/--stats, sin auto-clean.
+              Protocolo inline en Challenger tier template (seccion AUDIT TRAIL). Solo Vicente
+              escribe entradas criticas. Todos los tiers pueden leer via --list.
 
 -  1 linea:   Version + identidad corporativa.
 
@@ -768,9 +770,10 @@ Emerald — Task Output
 
    Tier       | CORE skills (3-5, obligatorias)              | DOMAIN skills (3-5)           | OPTIONAL (via escalacion)
   ------------|----------------------------------------------|-------------------------------|---------------------------
-  Challenger  | mais-audit-writer, mais-dispatching-parallel | mais-registry-query,          | any skill via Vicente
-              | -agents, mais-memory-writer, mais-escalation | mais-health-aggregator,       |
-              | -matrix-check, mais-heartbeat-monitor        | mais-conflict-resolver        |
+  Challenger  | mais-dispatching-parallel-agents,            | mais-registry-query,          | any skill via Vicente
+              | mais-memory-writer, mais-escalation-matrix   | mais-health-aggregator,       |
+              | -check, mais-heartbeat-monitor               | mais-conflict-resolver        |
+              | [audit via audit-writer.js inline, no skill] |                               |
   ------------|----------------------------------------------|-------------------------------|---------------------------
   Master      | mais-dispatch-domain, mais-memory-writer,    | domain-contract-validator,    | mais-cross-domain-query
               | mais-health-writer, mais-recovery-activator, | domain-adr-writer,            | (via Vicente)
@@ -851,14 +854,22 @@ Estructura: .claude/agents/shared/ (5 bloques) + .claude/agents/tiers/ (4 templa
 .claude/agents/domains/ (8 packs). Agente final = tier[X] + domain[Y] + shared[*] + frontmatter.
 
 AGENT REGISTRY AS CODE (Registro Central de Agentes)
-agent-registry.json: 34 entries. Cada una: agent_id, codename, tier, domain, model, parent,
-children[], skills: {core[], domain[], optional[]}, loc_budget, template_version, color.
-Fuente unica de verdad para queries de jerarquia. CLI: node agent-query.js --tier=diamond
---domain=front retorna agentes matching. Consumido por: orchestrator dispatch, validator,
-generator, dashboard. Reemplaza descripciones en prosa con datos queryables. Ejemplo parcial:
-{"agent_id":"mais_front_one","codename":"front_1","tier":"diamond","domain":"front",
+DECISION: No se crea agent-registry.json separado. Se extiende el indexer existente.
+.claude/core/scripts/build/agent-indexer.js ya parsea frontmatter de todos los agentes y
+genera .claude/core/index/agents.json. Se extiende para incluir campos v2 en frontmatter:
+  tier: challenger|master|diamond|emerald
+  codename: "Vicente"|"SupervisorF"|"front_1"|etc.
+  parent: mais_cto|mais_front_master|etc.
+  children: [mais_front_worker_one, ...]
+  loc_budget: 190|170|140|110
+El agents.json resultante sirve AMBOS propositos: seleccion (scope/useCases/invocation,
+ya existente) + jerarquia (tier/parent/children/codename/loc_budget, nuevo). CLI existente:
+node agent-indexer.js regenera el indice. Consulta jerarquia: filtrar agents.json por tier/
+domain. Unico archivo, sin duplicacion de fuentes de verdad. Ejemplo entrada enriquecida:
+{"name":"mais_front_one","tier":"diamond","codename":"front_1","domain":"front",
 "model":"sonnet","parent":"mais_front_master","children":["mais_front_worker_one",
-"mais_front_worker_two","mais_front_worker_three"],"loc_budget":90,"color":"blue"}
+"mais_front_worker_two","mais_front_worker_three"],"loc_budget":140,"color":"blue",
+"scope":{...},"invocation":{...}}
 
 MARCADORES DE SECCION (Section Markers)
 Convencion: # === SECTION: <nombre> === en agent specs. Habilita conteo automatico de LOC
