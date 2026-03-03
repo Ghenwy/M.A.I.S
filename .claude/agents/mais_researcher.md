@@ -9,7 +9,7 @@ tier: diamond
 codename: researcher
 parent: mais_cto
 children: []
-loc_budget: 175
+loc_budget: 185
 domain: research
 ---
 

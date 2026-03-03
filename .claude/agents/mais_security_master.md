@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorSec
 parent: mais_cto
 children: [mais_sec_one, mais_sec_two, mais_sec_worker_one, mais_sec_worker_two]
-loc_budget: 225
+loc_budget: 255
 domain: security
 ---
 

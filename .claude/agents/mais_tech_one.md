@@ -9,7 +9,7 @@ tier: diamond
 codename: tec_1
 parent: mais_tech_excell
 children: [mais_tech_worker_one]
-loc_budget: 131
+loc_budget: 155
 domain: tech_excell
 ---
 

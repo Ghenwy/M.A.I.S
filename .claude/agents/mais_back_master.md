@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorB
 parent: mais_cto
 children: [mais_back_one, mais_back_two, mais_back_worker_one, mais_back_worker_two, mais_back_worker_three]
-loc_budget: 225
+loc_budget: 245
 domain: back
 ---
 

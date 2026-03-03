@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorF
 parent: mais_cto
 children: [mais_front_one, mais_front_two, mais_front_worker_one, mais_front_worker_two, mais_front_worker_three]
-loc_budget: 225
+loc_budget: 245
 domain: front
 ---
 

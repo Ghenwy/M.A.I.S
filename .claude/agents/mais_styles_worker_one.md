@@ -9,7 +9,7 @@ tier: emerald
 codename: sty_w_1
 parent: mais_styles_one
 children: []
-loc_budget: 126
+loc_budget: 150
 domain: styles
 ---
 

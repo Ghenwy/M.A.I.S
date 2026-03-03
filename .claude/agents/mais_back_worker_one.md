@@ -9,7 +9,7 @@ tier: emerald
 codename: back_w_1
 parent: mais_back_one
 children: []
-loc_budget: 118
+loc_budget: 140
 domain: back
 ---
 

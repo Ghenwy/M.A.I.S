@@ -9,7 +9,7 @@ tier: diamond
 codename: opd_1
 parent: mais_ops_docs_master
 children: [mais_ops_docs_worker_one]
-loc_budget: 133
+loc_budget: 155
 domain: ops_docs
 ---
 

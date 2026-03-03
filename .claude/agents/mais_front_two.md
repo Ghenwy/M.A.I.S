@@ -9,7 +9,7 @@ tier: diamond
 codename: front_2
 parent: mais_front_master
 children: [mais_front_worker_three]
-loc_budget: 151
+loc_budget: 175
 domain: front
 ---
 

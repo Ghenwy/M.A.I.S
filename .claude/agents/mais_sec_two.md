@@ -9,7 +9,7 @@ tier: diamond
 codename: sec_2
 parent: mais_security_master
 children: []
-loc_budget: 134
+loc_budget: 180
 domain: security
 ---
 

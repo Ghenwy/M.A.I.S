@@ -9,7 +9,7 @@ tier: challenger
 codename: Vicente
 parent: null
 children: [mais_front_master, mais_back_master, mais_qa_master, mais_security_master, mais_ops_docs_master, mais_styles_master, mais_tech_excell, mais_researcher]
-loc_budget: 184
+loc_budget: 210
 domain: cross-domain
 ---
 

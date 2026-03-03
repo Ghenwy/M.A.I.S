@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorTech
 parent: mais_cto
 children: [mais_tech_one, mais_tech_worker_one]
-loc_budget: 225
+loc_budget: 250
 domain: tech_excell
 ---
 
