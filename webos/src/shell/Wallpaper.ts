@@ -27,15 +27,16 @@ export class Wallpaper {
       'background-position: center bottom',
       'background-size: cover',
       `background-image: url(${WALLPAPERS[initial] || WALLPAPERS.light})`,
-      'opacity: 0.7',
+      `opacity: ${initial === 'dark' ? '0.9' : '0.7'}`,
       'pointer-events: none',
-      'transition: background-image 0.6s ease',
+      'transition: background-image 0.6s ease, opacity 0.6s ease',
     ].join(';');
     parent.appendChild(this.el);
 
     if (bus) {
       bus.on('theme:change', ({ mode }) => {
         const wp = WALLPAPERS[mode] || WALLPAPERS.light;
+        this.el.style.opacity = mode === 'dark' ? '0.9' : '0.7';
         this.setImage(wp);
       });
     }
