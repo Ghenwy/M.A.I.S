@@ -117,32 +117,14 @@ npm test -- [file]  # jest|mocha|vitest equivalent
 ```
 Expected output: "ALL TESTS PASSED" or "X tests passed". If FAIL: revert + escalate.
 
-## STEP-007: DETAILED BEFORE/AFTER METRICS
-
-Measurement baseline y post-refactor (evidencia obligatoria):
-
+## STEP-007: BEFORE/AFTER METRICS
 ```bash
-# BEFORE REFACTOR
-echo "=== BEFORE ===" && \
-  wc -l [file] && \
-  grep -c "function\|const.*=>" [file] && \
-  grep -c ": any\|as any" [file] && \
+for label in BEFORE AFTER; do
+  echo "=== $label ===" && wc -l [file] && grep -c ": any\|as any" [file] && \
   npx eslint [file] --rule '{"complexity": ["error", 15]}' 2>&1 | grep -i complexity | wc -l
-
-# AFTER REFACTOR
-echo "=== AFTER ===" && \
-  wc -l [file] && \
-  grep -c "function\|const.*=>" [file] && \
-  grep -c ": any\|as any" [file] && \
-  npx eslint [file] --rule '{"complexity": ["error", 15]}' 2>&1 | grep -i complexity | wc -l
+done
 ```
-
-Reporte esperado (sample):
-```
-BEFORE: 280 LOC, 12 functions, 34 any, 2 CCN violations
-AFTER: 240 LOC, 15 functions, 8 any, 0 CCN violations
-Improvement: 40 LOC reduced, 26 any reduced, CCN normalized
-```
+Expected sample: BEFORE 280 LOC / 34 any / 2 CCN violations -> AFTER 240 LOC / 8 any / 0 violations.
 
 ## STEP-008: TEST COVERAGE & VALIDATION
 ```bash
