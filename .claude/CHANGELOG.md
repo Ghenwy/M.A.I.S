@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 08:35 UTC                                                                   Total Commits: 172  
+|  Generated: 2026-03-03 08:58 UTC                                                                   Total Commits: 173  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 172 commits | 62 features | 32 fixes | Last: 3 mar 2026
+[R] 173 commits | 62 features | 32 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   125 commits  (17.9/day)
-|     Last 30d:  172 commits  (5.7/day)
-|     Last 90d:  172 commits  (1.9/day)
+|     Last 7d:   126 commits  (18.0/day)
+|     Last 30d:  173 commits  (5.8/day)
+|     Last 90d:  173 commits  (1.9/day)
 |
 +======================================================================================================================
 
@@ -136,7 +136,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (18)
+|   [~] CHORE (19)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -156,6 +156,7 @@
 |   [b9c78ac9] 02/03 - chore(webos): add .gitignore, remove dist from tracking, fix ImageViewer a11y role
 |   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
+|   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |
 |   [=] OTHER (12)
 |   ------------------------------------------------------------------------
@@ -201,7 +202,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 208/1000
+|                                   Auto-generated from git log | Lines: 209/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
