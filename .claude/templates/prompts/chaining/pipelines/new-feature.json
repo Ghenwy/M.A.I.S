@@ -1,0 +1,59 @@
+{
+  "chain_id": "chain-new-feature",
+  "name": "New Feature Pipeline",
+  "description": "End-to-end feature development: plan -> implementation -> test creation -> code review. Ensures quality from design to delivery.",
+  "version": "1.0.0",
+  "tags": ["feature", "planning", "testing", "review"],
+  "estimated_duration": "3-6h",
+  "steps": [
+    {
+      "step_id": "step-1",
+      "prompt_id": "op-arch-08",
+      "name": "Feature Implementation Plan",
+      "input_mapping": {},
+      "output_mapping": {
+        "implementation_plan": "roadmap",
+        "architecture_overview": "architecture_overview"
+      }
+    },
+    {
+      "step_id": "step-2",
+      "prompt_id": "op-arch-22",
+      "name": "Plan Execution",
+      "input_mapping": {
+        "plan": "step-1.implementation_plan"
+      },
+      "output_mapping": {
+        "execution_results": "findings"
+      }
+    },
+    {
+      "step_id": "step-3",
+      "prompt_id": "op-quality-02",
+      "name": "Test Suite Creation",
+      "input_mapping": {
+        "focus_areas": "step-1.implementation_plan[].location"
+      },
+      "output_mapping": {
+        "test_plan": "findings"
+      }
+    },
+    {
+      "step_id": "step-4",
+      "prompt_id": "op-quality-07",
+      "name": "Code Review",
+      "input_mapping": {
+        "focus_areas": "step-2.execution_results[].location"
+      },
+      "output_mapping": {
+        "review_findings": "findings",
+        "quality_score": "score"
+      }
+    }
+  ],
+  "transitions": [
+    { "from": "step-1", "to": "step-2" },
+    { "from": "step-2", "to": "step-3" },
+    { "from": "step-3", "to": "step-4" }
+  ]
+}

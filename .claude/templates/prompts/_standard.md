@@ -28,6 +28,22 @@ EXTRA_ACCEPTANCE=Ver estandar en .claude/templates/prompts/_standard.md
 | **Media** | Gallery con lightbox + navegacion teclado; Video/audio player con controles accesibles; Playlist con filtros + estados |
 | **Onepager** | Single-page smooth scroll con anchor navigation; Secciones diferenciadas visualmente; CTA multiple con tracking visual |
 | **Restaurants/Delivery** | Menu con categorias + filtros + precios; Checkout con stepper + payment UI; Order confirmation con tracking visual |
+| **Healthcare** | HIPAA-aware UI patterns; appointment stepper multi-step; patient portal tabs; WCAG AA mandatory; emergency contact form; medical records table con filtros |
+| **Education** | Course catalog filtros avanzados; enrollment stepper; student dashboard progress rings; LMS viewer layout; quiz UI con timer + progress |
+| **Finance** | KPI dashboard real-time; transaction table filtros+sort; portfolio charts SVG; compliance badges; 2FA flow UI; currency formatting |
+| **Real Estate** | Property listings map+filtros; gallery lightbox; mortgage calculator; contact form validacion; neighborhood comparison cards |
+| **Fitness** | Workout tracker progress rings; class booking calendar; membership pricing toggle; trainer profiles cards; nutrition tracker charts |
+| **Travel** | Search+filter date range picker; booking stepper; itinerary timeline vertical; reviews ratings stars; destination galleries grid |
+| **Legal** | Document viewer TOC sidebar; case management table filtros; client portal dashboard; billing summary; compliance checklist toggle |
+| **Gaming** | Game catalog rating+tags; player profile stats badges; leaderboard table sorted; store cart; community forum threads |
+| **Government** | Service catalog search; form wizard multi-step accesible; status tracker timeline; WCAG AA mandatory todos; multilingual switcher |
+| **Non-profit** | Donation flow tiers toggle; impact dashboard metrics cards; volunteer signup form; event calendar; campaign progress bars |
+
+## Por Component Type
+
+| Component Type | EXTRA_ACCEPTANCE |
+|----------------|------------------|
+| **Components (All)** | >=5 estados (default/hover/active/focus/disabled); tokens --component-*; responsive; keyboard nav; a11y aria; brandbook m1..m5 estricto |
 
 ---
 

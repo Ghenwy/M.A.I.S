@@ -686,6 +686,27 @@ Before finalizing architecture:
   a MAIS user recognizes "this is our product"?
   If not — state exactly what is missing.
 
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project |
+| target_platform | enum(browser, electron, tauri, native) | No | Target deployment platform |
+| feature_scope | array<string> | No | Core features to implement (shell, apps, vfs, theme) |
+| design_system | string | No | Reference design system or brand book path |
+| performance_target | enum(60fps, 30fps) | No | Target frame rate for window drag (default: 60fps) |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | Architecture decisions, constraints, and recommendations |
+| architecture_spec | object | Stack choices, performance targets, error handling strategy, MAIS brand alignment |
+| component_tree | object | Hierarchical breakdown of all WebOS components (shell, apps, services) |
+| interaction_map | object | User flows, window management behavior, keyboard shortcuts, theme switching |
+| score | number | Architecture feasibility score (1-10) with technical vs MAIS brand balance |
+| metadata | object | Summary: performance targets, MAIS compliance, key risks, recommended path selections |
+
 ---
 
 *MAIS+ Framework v10.2.2 | 29-webos | operational/design*

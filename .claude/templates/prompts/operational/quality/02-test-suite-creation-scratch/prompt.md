@@ -60,3 +60,24 @@ Acceptance criteria for the plan:
 
 ## SELECTION
 Select the path (A/B/C) that maximizes coverage with minimum test count for this specific project. Score each path (1-10) and justify selection before proceeding.
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| test_framework | string | No | Test framework in use (jest, pytest, vitest, etc.) |
+| focus_areas | array<string> | No | Specific areas to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| coverage_report | object | Coverage analysis: boundary map and estimated test count |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |

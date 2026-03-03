@@ -111,5 +111,26 @@ Acceptance criteria:
 - State top 3 failure risks in current or proposed flow
 - Confirm no sub-agent receives more context than necessary
 - Flag any flow step where failure behavior cannot be predicted
-  without live testing — mark as "needs live orchestration test"
+  without live testing -- mark as "needs live orchestration test"
 - Final statement: is the orchestration flow production-ready?
+
+## INPUT_SCHEMA
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| project_path | string | Yes | Root path of the project to analyze |
+| scope | enum(poc,mvp,mvp+,production,enterprise) | No | Project scope for QA gate selection |
+| agent_inventory | string | No | Path to agent roster or orchestration config file |
+| focus_areas | array<string> | No | Specific agents or flow steps to prioritize |
+| exclude_paths | array<string> | No | Paths to exclude from analysis |
+
+## OUTPUT_SCHEMA
+
+| Field | Type | Description |
+|-------|------|-------------|
+| findings | array<object> | List of findings with severity, evidence, location |
+| roadmap | array<object> | Ordered remediation tasks |
+| score | number | Overall health/quality score (1-10) |
+| risk_level | enum(critical,high,medium,low) | Production readiness risk |
+| agent_compatibility_matrix | object | Agent roster, handoff contracts, failure handling, cost analysis |
+| metadata | object | Execution metadata: duration, files_analyzed, coverage |
