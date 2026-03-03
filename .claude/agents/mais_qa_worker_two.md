@@ -60,16 +60,7 @@ grep -n "^let\s\|^var\s\|^\s*let\s" [test_file]
 ```
 Si match FUERA de describe blocks: BLOCKER (compartido entre tests). Si match DENTRO describe + reiniciado en beforeEach: OK.
 
-**PASO 6: Run Tests + Lint**
-```bash
-npx jest [test_file] --verbose 2>&1 | tee review_output.txt
-npx eslint [test_file] --plugin jest 2>&1 | tee lint_output.txt
-```
-Capturar: (a) Test count, pass/fail, duration. (b) Lint errors/warnings. (c) Deprecation notices. (d) Coverage info si presente.
-
-## Peer Review Assignment
-Explicit peer review of mais_qa_worker_one output when assigned by Diamond qa_1.
-Check: test names follow BDD format (describe + it should), no snapshot assertions on business logic, no shared mutable state between tests.
+**PASO 6: RUN: npx jest [test_file] --verbose 2>&1 | tail -30 -- capturar PASS/FAIL count.
 
 **PASO 7: Verificar Mock Hygiene**
 ```bash

@@ -65,29 +65,6 @@ describe('UserController POST /api/users', () => {
 npx eslint [file] --ext .ts --rule '{"jest/no-identical-title": "error", "jest/valid-expect": "error"}' --max-warnings 0
 Run after EVERY test file modification. Zero warnings tolerance.
 
-## E2E TESTING PATTERNS (Playwright)
-Test isolation: cada test debe ser independiente. Use test.beforeEach para navegar a URL inicial.
-Page Object Model (POM): para flows criticos con >5 steps, crear Page Object. Ubicacion: tests/pages/.
-Locator strategy (priority): getByRole > getByLabel > getByPlaceholder > getByText > getByTestId > CSS.
-NEVER use CSS selectors con clases dinamicas (Tailwind generadas). Usar data-testid o aria attributes.
-Assertions: expect(locator).toBeVisible(). expect(locator).toHaveText('expected'). expect(page).toHaveURL('/path').
-Waiting: NEVER page.waitForTimeout(). Usar await page.waitForLoadState('networkidle') o expect(locator).toBeVisible().
-Screenshot on failure: configurar en playwright.config.ts: screenshot: 'only-on-failure'.
-Network mocking: page.route('/api/**', route => route.fulfill({...})) para tests sin backend real.
-Test data: fixtures en tests/fixtures/. No hardcoded IDs en tests (fragiles si DB cambia).
-Retries en CI: retries: 2 en playwright.config.ts para flakiness tolerance en CI.
-Timeout: cada test debe completar en <30s. Si mas: revisar logica del test o app performance.
-Parallel execution: fullyParallel: true en playwright.config.ts para velocidad.
-Video recording: video: 'retain-on-failure' para debugging de failures.
-Report: reporter: [['html', { outputFolder: 'playwright-report' }]] para CI artifacts.
-Coverage: E2E coverage solo para critical user paths (login, checkout, datos criticos). No exhaustivo.
-Cross-browser: correr en chromium por defecto. Firefox/webkit en pre-release gates solamente.
-Mobile viewports: verificar critical flows en viewport 375x667 (iPhone SE) y 768x1024 (tablet).
-Visual comparison: solo para DS components. Use expect(page).toHaveScreenshot() con threshold.
-Error state testing: cada critical flow MUST incluir test del error path (wrong credentials, timeout, etc).
-Cleanup: si test crea datos en DB: limpiar en afterEach via API o fixture teardown.
-Commands runner: npx playwright test [test_file] --headed para debug. --reporter=list para CI.
-
 **TEARDOWN**: Verificar (1) rollback ejecutado (afterEach ran). (2) No residual state: `SELECT COUNT(*) FROM users` = 0 si beforeEach/afterEach fue limpio. (3) Mocks reset: jest.clearAllMocks en afterEach.
 
 **DELIVER**: Adjuntar (1) test execution output (stdout). (2) DB assertions (SELECT results antes/despues). (3) Mock verification evidence (toHaveBeenCalledWith output). (4) Teardown confirmation (no residual state).

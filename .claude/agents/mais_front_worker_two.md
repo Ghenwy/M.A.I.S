@@ -107,12 +107,12 @@ Pre-delivery checklist (ALL must be TRUE):
 [ ] verdict claro: PASS or FAIL with specific items + lines + severity
 
 ## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=true, escalate=true if >2 attempts. Action: analyze root cause, fix, add test.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
+ANTI_PATTERN: real hallazgo -> reportar linea exacta + severidad (blocker|warning).
+LINT_FAIL: error eslint claro -> reportar rule + message + linea.
+SPEC_VIOLATION: implementacion no cubre criterio -> reportar cual criterio falta.
+ACCESSIBILITY: aria/semantic issue -> reportar elemento exacto.
+TEST_ISSUE: test fails -> escalate (never modify test).
+UNKNOWN: causa no clara -> escalate a Diamond.
 
 Prohibition: ZERO code changes autonomas. Review-only mandate = absolute.
 
@@ -121,14 +121,6 @@ TypeScript compilation check: npx tsc --noEmit (no type errors allowed, exit cod
 Accessibility quick check: grep -n "aria-\|role=" [file] -> verify semantic markup present for interactive elements.
 Import organization: no circular imports (grep -n "from.*\.\." for relative depth jumps >3 levels).
 Bundle impact check: if adding new dependency, verify it is already listed in package.json before accepting.
-
-Error findings taxonomy:
-- ANTI_PATTERN: real hallazgo -> reportar linea exacta + severidad (blocker|warning).
-- LINT_FAIL: error eslint claro -> reportar rule + message + linea.
-- SPEC_VIOLATION: implementacion no cubre criterio -> reportar cual criterio falta.
-- AMBIGUOUS_FINDING: no claro -> escalate a Diamond (never guess).
-- TEST_ISSUE: test fails -> escalate (never modify test).
-- ACCESSIBILITY: aria/semantic issue -> reportar elemento exacto.
 
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: "ANTI_PATTERN"|"LINT_FAIL"|"SPEC_VIOLATION"|"TEST"|"ACCESSIBILITY"|"UNKNOWN", file: string, line: number, message: string, severity: "blocker"|"warning"|"info", reviewed: boolean, escalate: boolean, evidence: string}.

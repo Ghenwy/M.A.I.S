@@ -104,7 +104,7 @@ Connection pool config OBLIGATORIO (file: database.ts, db.config.ts o similar):
 Validar pool config en startup: if (!process.env.DB_POOL_MIN) throw new Error('DB_POOL_MIN required')
 
 Query timeout OBLIGATORIO en queries criticos:
-- Prisma: db.$queryRaw.unsafeNesterRawQuery({timeout: 15000})
+- Prisma: await prisma.$executeRawUnsafe('SET LOCAL statement_timeout = \'15s\''); -- before query
 - TypeORM: queryRunner.query(sql, params, {timeout: 15000})
 - Knex: db.timeout(15000).select().from('users')
 - pg raw: client.query(sql, params, {timeout: 15000})

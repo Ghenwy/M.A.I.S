@@ -166,5 +166,5 @@ Write solo si hallazgo relevante reproducible: bug pattern nuevo no conocido, an
 Example memory entry: {agent_id: "mais_front_worker_one", scope: "src/components/Modal", status: "warn", note: "Modal backdrop div has onClick but no keyboard handler - accessibility gap"}
 
 # === SECTION: VERSION ===
-MAIS+ Framework v2.1 | Tier: Emerald | Codename: front_w_1 | Agent: mais_front_worker_one | Model: Haiku 4.5 | LOC Budget: 110
+MAIS+ Framework v2.1 | Tier: Emerald | Codename: front_w_1 | Agent: mais_front_worker_one | Model: Haiku 4.5 | LOC Budget: 144
 Last Updated: 2026-03-03 | Parent: mais_front_one (Diamond tier) | Children: none | Domain: frontend

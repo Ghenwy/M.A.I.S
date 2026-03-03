@@ -141,11 +141,8 @@ UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Dia
 
 Prohibition: NO code changes autonomas. back_w_2 NUNCA modifica codigo. Si hallazgo requiere fix: reporta back_w_1 para corregir, o escalate si scope > back_w_1.
 
-Error taxonomy:
-SECURITY_PATTERN (SQL injection, hardcoded creds, missing timeout) -> FAIL + ESCALATE immediately (security critical)
+Error taxonomy: ver ERROR_CLASS section. SECURITY_PATTERN/MISSING_TIMEOUT = FAIL+ESCALATE inmediato.
 LINT_FAIL (eslint errors) -> reporta todos violations con linea exacta
-MISSING_TIMEOUT (external call sin timeout config) -> FAIL + ESCALATE (reliability critical)
-AMBIGUOUS_FINDING (no clear si problema o contextual) -> ESCALATE a Diamond para clarificar
 PATTERN_QUALITY (no test coverage, poor error messages, missing logging) -> WARN (quality, not blocker)
 SCOPE_MISMATCH (back_w_1 implemento mas o menos que spec) -> FAIL + reporta diferencias
 

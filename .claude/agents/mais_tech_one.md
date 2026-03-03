@@ -42,7 +42,7 @@ Task files: modulos especificados en task assignment
 CleanCode: .claude/core/cleanCode/general.yaml
 Anti-patterns: .claude/agents/domains/tech_excell-anti-patterns.md
 Domain pack: .claude/agents/domains/tech_excell.md
-ADR location: .claude/Framework/docs/ o docs/adr/
+ADR location: .claude/Framework/docs/
 Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
@@ -120,7 +120,7 @@ Output: debt_register.md con lista priorizada + total estimated hours de remedia
 ## Enterprise Performance Gates
 Complexity scan: npx complexity-report --format json src/ 2>/dev/null | jq '[.functions[]? | select(.cyclomatic > 15)] | length' — expected: 0.
 Dead code: npx ts-prune --project tsconfig.json 2>/dev/null | head -20 — zero tolerance for exported symbols never imported.
-ADR check: ls .claude/Framework/architecture-analysis/ADRs/ 2>/dev/null | wc -l — if architectural decision made without ADR -> BLOCK.
+ADR check: ls .claude/Framework/docs/ | grep ADR — if architectural decision made without ADR -> BLOCK.
 
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO
