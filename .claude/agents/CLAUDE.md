@@ -20,25 +20,37 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 
 ---
 
-## Agents (20)
+## Agents (34) — v2.1 Hierarchy
 
-**Breakdown**: 3 orchestrators | 10 legion (parallel) | 7 specialists
+**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
-**Index**: `.claude/core/index/agents.json` - Machine-readable selection data with scope scores
+**Index**: `.claude/core/index/agents.json` — Machine-readable, tier-aware, v3.0.0
 
-| Agent | Domain | Key Capability |
-|-------|--------|----------------|
-| mais_master_orchestrator | Multi-domain | CTO-level, parallel dispatch |
-| mais_technical_excellence | Code Quality | Review, simplification, architecture |
-| mais_back_api_platform | Backend | API, migrations, contracts |
-| mais_frontend_ui_platform | Frontend | UI platform, design system, a11y |
-| mais_mobile_platform | Mobile | React Native, Flutter, PWA |
-| mais_deep_researcher | Research | Deep research, synthesis |
-| mais_quality_assurance | QA | Test strategy, coverage |
-| mais_security_specialist | Security | Pentesting, compliance |
-| mais_ops_guardian | SRE/Ops | Observability, docs |
-| mais_ui_ux_visual | Design | UI/UX, Design System, A11y |
-| mais_z_legion[1-10] | Execution | Parallel swarm |
+**Infrastructure**: `.claude/agents/shared/` | `.claude/agents/tiers/` | `.claude/agents/domains/`
+
+**Escalation**: `.claude/agents/escalation-matrix.json` (56 entries, 8 domains)
+
+### Tier Structure
+
+| Tier | Count | Model | Agents |
+|------|-------|-------|--------|
+| Challenger | 1 | opus | mais_cto (Vicente) |
+| Master | 7 | opus | mais_front_master / mais_back_master / mais_qa_master / mais_security_master / mais_ops_docs_master / mais_styles_master / mais_tech_excell |
+| Diamond | 12 | sonnet | mais_front_one/two / mais_back_one/two / mais_qa_one/two / mais_sec_one/two / mais_ops_docs_one / mais_styles_one / mais_tech_one / mais_researcher |
+| Emerald | 14 | haiku | mais_front_worker_one/two/three / mais_back_worker_one/two/three / mais_qa_worker_one/two/three / mais_sec_worker_one/two / mais_ops_docs_worker_one / mais_styles_worker_one / mais_tech_worker_one |
+
+### Domain Map (8 domains)
+
+| Domain | Master | Diamonds | Emeralds |
+|--------|--------|----------|---------|
+| front | mais_front_master | front_one, front_two | front_worker_one/two/three |
+| back | mais_back_master | back_one, back_two | back_worker_one/two/three |
+| qa | mais_qa_master | qa_one, qa_two | qa_worker_one/two/three |
+| security | mais_security_master | sec_one, sec_two | sec_worker_one/two |
+| ops_docs | mais_ops_docs_master | ops_docs_one | ops_docs_worker_one |
+| styles | mais_styles_master | styles_one | styles_worker_one |
+| tech_excell | mais_tech_excell | tech_one | tech_worker_one |
+| research | mais_cto (direct) | mais_researcher | (none) |
 
 ---
 
@@ -56,7 +68,7 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 
 ## Invocation
 
-Via Task tool with `subagent_type` parameter.
+Via Agent tool with `subagent_type` parameter. Prefer tier-appropriate model.
 
 ---
-*MAIS+ Framework v10.2.2 | Agents Module*
+*MAIS+ Framework v10.2.2 | Agents Module | v2.1 Hierarchy*

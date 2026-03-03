@@ -92,11 +92,33 @@ describe('UserService', () => {
 });
 ```
 
+## JEST/VITEST SPECIFIC PATTERNS
+Test setup: beforeEach para state reset, afterEach para cleanup. NEVER afterAll para cleanup global.
+Mock strategy: jest.mock('[module]') al tope del archivo. Restore con jest.restoreAllMocks() en afterEach.
+Spy vs Mock: jest.spyOn para verificar calls manteniendo implementacion. jest.fn() para reemplazar.
+Timer mocking: jest.useFakeTimers(). Advance: jest.advanceTimersByTime(1000). Restore: jest.useRealTimers().
+Async testing: use await con expect(fn()).resolves.toBe(x). No callback pattern (outdated).
+Error testing: await expect(fn()).rejects.toThrow('message'). Verify error type not just message.
+Coverage report: npx vitest run --coverage --reporter=verbose. Check branch coverage, not just lines.
+Snapshot policy: PROHIBIDO en logica de negocio. Solo en small utility components, con explicit review on change.
+Table-driven tests: describe.each([[input1,expected1],[input2,expected2]]) para multiple scenarios.
+Parameterized tests: test.each para cobertura exhaustiva de edge cases.
+Test isolation: each test creates its own data. No shared references between tests.
+AAA pattern estricto: Arrange (setup) -> Act (execute) -> Assert (verify). Blank line between phases.
+expect.assertions(N): usar en tests async para garantizar que assertions son alcanzadas.
+Custom matchers: si pattern repetido >3 tests, crear custom matcher con expect.extend.
+Test description precision: it('should return null when input is empty string') NOT it('test null').
+Integration vs unit: si el test necesita DB, network o FS -> es integration test, moverlo a integration/.
+beforeAll setup: solo para operaciones costosas que no mutan state (DB seed, container start).
+
 **LINT**: Ejecutar `npx eslint [test_file] --plugin jest --ext .js,.ts`. Verificar no deprecated matchers (toBeTruthy -> toBe(true)). Corregir 1 intento max.
 
 **RUN**: Ejecutar `npx jest [test_file] --coverage --verbose`. Capturar: test names, pass/fail, coverage delta (lineas antes/despues). Si output > 500 lineas, salvar a `.claude/Framework/temp/agents/legion/[test_file]_output.txt`.
 
 **VERIFY**: Validar (1) Coverage delta >= 0 (no regresion). (2) Todos tests PASS sin timeouts. (3) No trivial asserts presentes. (4) BDD format: describe+it. (5) AAA pattern en cada test. (6) Mocks solo I/O externo.
+Coverage thresholds: lines min 40% target 60%. Branch coverage min 25%. Mutation score min 10% (if mutation framework configured).
+Test file naming: [module].test.ts or [module].spec.ts (no mixing in same project). Mirror source tree in __tests__/ if not collocated.
+No floating promises in test bodies: every async operation must be awaited or explicitly rejected via expect().rejects.
 
 **DELIVER**: Adjuntar (1) test output completo. (2) coverage delta en %. (3) lint output. (4) path exacto del archivo test creado/modificado.
 
