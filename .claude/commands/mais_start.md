@@ -42,12 +42,19 @@ Initializes if missing:
 - SOT CLAUDE.md exists
 - Preflight scripts available
 
-### 5. Validation Tests
+### 5. WebOS Dependencies
+Runs only if `webos/` directory exists:
+- Node.js >= 18 check (Vite 6 requirement)
+- `build-essential` check on Linux (make/gcc/g++ for node-pty)
+- Installs `webos/node_modules` via `npm install` if missing
+- Skipped silently if `webos/` not present
+
+### 6. Validation Tests
 - UCP (Universal Context Provider) test
 - MWS (Memory Warmup Service) test
 - Memory health check
 
-### 6. Startup Certificate
+### 7. Startup Certificate
 Generates certificate for audit trail.
 
 ## Modes

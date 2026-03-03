@@ -11,6 +11,7 @@
 const { execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/script_fixer');
@@ -116,7 +117,7 @@ function testAnalysisResolver() {
   // --- CRAPPY / RAINY ---
 
   test('[rainy] --validate valid JSON but wrong report structure returns REPORT-VALIDATION-FAILED', () => {
-    const tmpPath = '/tmp/mais-test-fake-report.json';
+    const tmpPath = path.join(os.tmpdir(), 'mais-test-fake-report.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ version: '1.0', not_a_report: true }));
     const output = runScript('analysis-resolver.js', `--validate --path ${tmpPath}`);
     const result = parseJsonOutput(output);
@@ -312,7 +313,7 @@ function testFindingsFilter() {
   });
 
   test('[rainy] --sort on minimal valid report preserves findings array', () => {
-    const tmpPath = '/tmp/mais-test-findings.json';
+    const tmpPath = path.join(os.tmpdir(), 'mais-test-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
     const output = runScript('findings-filter.js', `--sort --path ${tmpPath}`);
     const result = parseJsonOutput(output);
@@ -325,7 +326,7 @@ function testFindingsFilter() {
   });
 
   test('[rainy] --process with invalid severity filter returns empty findings, no crash', () => {
-    const tmpPath = '/tmp/mais-test-findings.json';
+    const tmpPath = path.join(os.tmpdir(), 'mais-test-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
     const output = runScript('findings-filter.js', `--process --path ${tmpPath} --severity nonexistent_level`);
     const result = parseJsonOutput(output);
@@ -341,7 +342,7 @@ function testFindingsFilter() {
   });
 
   test('[rainy] --count on valid report returns counts with total field', () => {
-    const tmpPath = '/tmp/mais-test-findings.json';
+    const tmpPath = path.join(os.tmpdir(), 'mais-test-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
     const output = runScript('findings-filter.js', `--count --path ${tmpPath}`);
     const result = parseJsonOutput(output);

@@ -1,529 +1,258 @@
 #!/usr/bin/env node
 /**
- * Status Line v2.2.0 - ZhipuAI quota monitor for Claude Code
- * Cross-platform: Works on Windows, Linux, macOS without external dependencies
- * - Uses native https module instead of curl
- * - BOM-safe JSON parsing
- * - Cross-platform project root detection
- * - No hardcoded credentials
+ * Status Line v3.2.0 - Claude Code native status bar
+ *
+ * Fields: model | ctx-bar | tokens | cache-eff | t/s | $session | $weekly | git-status | branch
+ *
+ * Stdin schema (Claude Code injects this automatically):
+ *   model.display_name / model.id
+ *   context_window.used_percentage / total_input_tokens / total_output_tokens
+ *   context_window.current_usage.{input_tokens, cache_creation_input_tokens, cache_read_input_tokens}
+ *   cost.total_cost_usd / total_api_duration_ms
+ *   session_id
  */
+'use strict';
 
-const fs = require('fs');
+const fs   = require('fs');
 const path = require('path');
-const https = require('https');
 const { execSync } = require('child_process');
 
-// ============================================================================
-// PROJECT ROOT DETECTION (Cross-platform)
-// ============================================================================
-function _projectRoot() {
-  // Priority 1: Environment variable
-  const envRoot = process.env.CLAUDE_PROJECT_DIR;
-  if (envRoot) return path.resolve(envRoot);
-
-  // Priority 2: Check if cwd has .claude folder
+// ─── Project root ─────────────────────────────────────────────────────────────
+function findRoot() {
+  const env = process.env.CLAUDE_PROJECT_DIR;
+  if (env) return path.resolve(env);
   const cwd = process.cwd();
-  if (fs.existsSync(path.join(cwd, '.claude'))) {
-    return cwd;
-  }
-
-  // Priority 3: Go up from script location
-  // __dirname is .claude/core/scripts/operativa, go up 4 levels to project root
-  const scriptBasedRoot = path.resolve(__dirname, '../../../../..');
-  if (fs.existsSync(path.join(scriptBasedRoot, '.claude'))) {
-    return scriptBasedRoot;
-  }
-
-  // Fallback: use cwd
+  if (fs.existsSync(path.join(cwd, '.claude'))) return cwd;
+  const up4 = path.resolve(__dirname, '../../../..');
+  if (fs.existsSync(path.join(up4, '.claude'))) return up4;
   return cwd;
 }
 
-const PROJECT_ROOT = _projectRoot();
-const FRAMEWORK_TEMP = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp');
+const ROOT       = findRoot();
+const STATE_FILE = path.join(ROOT, '.claude', 'Framework', 'temp', 'status-line-state.json');
 
-// ============================================================================
-// CONFIG
-// ============================================================================
-const CONFIG = {
-  VERSION: '2.2.0',
-  OVERLOAD_THRESHOLD: 30,
-  CACHE_TTL: 300000, // 5 min in ms
-  BAR_WIDTH: 10,
-  TIMEZONE: 'Europe/Madrid',
-  STATE_FILE: path.join(FRAMEWORK_TEMP, 'zhipuai_state.json'),
-  API_TIMEOUT: 10000, // 10 seconds
-};
-
-// ============================================================================
-// CREDENTIALS (read from settings, NEVER hardcoded)
-// ============================================================================
-function getCredentials() {
-  try {
-    const settingsPath = path.join(PROJECT_ROOT, '.claude', 'settings.local.json');
-    let content = fs.readFileSync(settingsPath, 'utf8');
-    // Handle BOM (Byte Order Mark) - common in Windows editors
-    if (content.charCodeAt(0) === 0xFEFF) {
-      content = content.slice(1);
-    }
-    const settings = JSON.parse(content);
-    return {
-      token: settings?.env?.ANTHROPIC_AUTH_TOKEN || null,
-      baseUrl: settings?.env?.ANTHROPIC_BASE_URL || null,
-    };
-  } catch {
-    return { token: null, baseUrl: null };
-  }
-}
-
-// Cache credentials to avoid repeated file reads
-let _credentialsCache = null;
-function getCachedCredentials() {
-  if (!_credentialsCache) {
-    _credentialsCache = getCredentials();
-  }
-  return _credentialsCache;
-}
-
-function getToken() {
-  return getCachedCredentials().token;
-}
-
-function getApiHost() {
-  const { baseUrl } = getCachedCredentials();
-  if (!baseUrl) return null;
-  try {
-    const url = new URL(baseUrl);
-    return url.host;
-  } catch {
-    return null;
-  }
-}
-
-// ============================================================================
-// ANSI COLORS
-// ============================================================================
+// ─── ANSI colors ──────────────────────────────────────────────────────────────
 const C = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
+  reset:  '\x1b[0m',
+  bold:   '\x1b[1m',
+  dim:    '\x1b[2m',
+  green:  '\x1b[32m',
   yellow: '\x1b[33m',
-  red: '\x1b[31m',
-  redBold: '\x1b[1;31m',
-  cyan: '\x1b[36m',
   orange: '\x1b[38;5;208m',
+  red:    '\x1b[31m',
+  cyan:   '\x1b[36m',
+  blue:   '\x1b[34m',
 };
 
-// ============================================================================
-// CACHE (simple in-memory with TTL)
-// ============================================================================
-const cache = {
-  quota: { data: null, ts: 0 },
-  usage: { data: null, ts: 0 },
-  perf: { data: null, ts: 0 },
-
-  get(key) {
-    const entry = this[key];
-    if (!entry?.data) return null;
-    if (Date.now() - entry.ts > CONFIG.CACHE_TTL) {
-      entry.data = null;
-      return null;
-    }
-    return entry.data;
-  },
-
-  set(key, data) {
-    this[key] = { data, ts: Date.now() };
-  },
-};
-
-// ============================================================================
-// STATE PERSISTENCE
-// ============================================================================
-function ensureStateDir() {
-  const dir = path.dirname(CONFIG.STATE_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-}
-
-function loadState() {
+// ─── State ────────────────────────────────────────────────────────────────────
+function readState() {
   try {
-    if (fs.existsSync(CONFIG.STATE_FILE)) {
-      let content = fs.readFileSync(CONFIG.STATE_FILE, 'utf8');
-      if (content.charCodeAt(0) === 0xFEFF) content = content.slice(1);
-      return JSON.parse(content);
+    if (fs.existsSync(STATE_FILE)) {
+      return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     }
   } catch {}
   return {
-    was_overload: false,
-    last_reset_time: null,
-    yesterday_tokens: null,
-    yesterday_date: null,
-    last_day_tokens: null,
-    last_day_date: null,
+    session_id:             null,
+    today_date:             null,
+    today_accumulated_cost: 0,
+    last_seen_cost:         0,
+    weekly:                 [],
   };
 }
 
-function saveState(state) {
+function writeState(state) {
   try {
-    ensureStateDir();
-    fs.writeFileSync(CONFIG.STATE_FILE, JSON.stringify(state));
+    fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+    fs.writeFileSync(STATE_FILE, JSON.stringify(state), 'utf8');
   } catch {}
 }
 
-// ============================================================================
-// HELPERS (Cross-platform)
-// ============================================================================
-function getBranch() {
-  try {
-    // Git command works on all platforms if git is installed
-    const result = execSync('git rev-parse --abbrev-ref HEAD', {
-      cwd: PROJECT_ROOT,
-      encoding: 'utf8',
-      timeout: 2000,
-      stdio: ['pipe', 'pipe', 'pipe'],
-    }).trim();
-    return result || 'no-git';
-  } catch {
-    return 'no-git';
-  }
-}
-
-function getModel(payload) {
-  // Check payload first
-  for (const key of ['model', 'current_model', 'default_model']) {
-    const val = payload[key];
-    if (typeof val === 'string' && val.trim()) return val.trim();
-    if (val?.display_name) return val.display_name;
-    if (val?.name) return val.name;
-  }
-  // Check env
-  for (const key of ['CLAUDE_CODE_MODEL', 'ANTHROPIC_DEFAULT_MODEL']) {
-    const val = process.env[key];
-    if (val?.trim()) return val.trim();
-  }
-  return 'model?';
-}
-
-function getContext(payload) {
-  const ctx = payload?.context_window?.used_percentage;
-  return (typeof ctx === 'number' && ctx > 0) ? `${Math.round(ctx)}%` : 'N/A';
-}
-
-// ============================================================================
-// API CLIENT (Cross-platform using native https)
-// ============================================================================
-function fetchAPI(endpoint, token) {
-  return new Promise((resolve) => {
-    if (!token) {
-      resolve(null);
-      return;
-    }
-
-    const host = getApiHost();
-    if (!host) {
-      resolve(null);
-      return;
-    }
-
-    const options = {
-      hostname: host,
-      path: endpoint,
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/json',
-      },
-      timeout: CONFIG.API_TIMEOUT,
-    };
-
-    const req = https.request(options, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try {
-          const parsed = JSON.parse(data);
-          resolve(parsed?.success ? parsed.data : null);
-        } catch {
-          resolve(null);
-        }
-      });
-    });
-
-    req.on('error', () => resolve(null));
-    req.on('timeout', () => {
-      req.destroy();
-      resolve(null);
-    });
-
-    req.end();
+// ─── Stdin reader ─────────────────────────────────────────────────────────────
+function readStdin() {
+  if (process.stdin.isTTY) return Promise.resolve({});
+  return new Promise(resolve => {
+    let raw = '';
+    const done = () => { try { resolve(JSON.parse(raw)); } catch { resolve({}); } };
+    const timer = setTimeout(done, 500);
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', c => { raw += c; });
+    process.stdin.on('end', () => { clearTimeout(timer); done(); });
   });
 }
 
-async function getQuotaData() {
-  let data = cache.get('quota');
-  if (!data) {
-    data = await fetchAPI('/api/monitor/usage/quota/limit', getToken());
-    if (data) cache.set('quota', data);
-  }
-
-  const result = { hourlyPct: null, monthlyPct: null, resetTs: null };
-  if (!data?.limits) return result;
-
-  for (const limit of data.limits) {
-    if (limit.type === 'TIME_LIMIT' && limit.unit === 5) {
-      result.monthlyPct = limit.percentage;
-    } else if (limit.type === 'TOKENS_LIMIT' && limit.unit === 3) {
-      result.hourlyPct = limit.percentage;
-      result.resetTs = limit.nextResetTime ? limit.nextResetTime / 1000 : null;
-    }
-  }
-  return result;
+// ─── Formatters ───────────────────────────────────────────────────────────────
+function shortModel(d) {
+  const raw = d?.model?.display_name || d?.model?.id
+            || process.env.CLAUDE_CODE_MODEL || '';
+  if (!raw) return '?';
+  if (raw.length <= 12) return raw;
+  return raw.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, '-$1.$2');
 }
 
-async function getUsageData() {
-  let data = cache.get('usage');
-  if (!data) {
-    const today = new Date().toISOString().split('T')[0];
-    const endpoint = `/api/monitor/usage/model-usage?startTime=${today}+00:00:00&endTime=${today}+23:59:59`;
-    data = await fetchAPI(endpoint, getToken());
-    if (data) cache.set('usage', data);
-  }
-
-  const total = data?.totalUsage || {};
-  return {
-    tokensToday: total.totalTokensUsage ?? null,
-    callsToday: total.totalModelCallCount ?? null,
-  };
+// Context progress bar — green <60% | orange 60-80% | red >=80%
+function fmtCtxBar(pct) {
+  if (pct == null) return null;
+  const p   = Math.round(pct);
+  const col = p < 60 ? C.green : p < 80 ? C.orange : C.red;
+  const W   = 10;
+  const filled = Math.min(W, Math.round(p * W / 100));
+  const empty  = W - filled;
+  const bar = `${col}${'█'.repeat(filled)}${C.dim}${'░'.repeat(empty)}${C.reset}`;
+  return `${C.dim}Ctx${C.reset}[${bar}]${col}${p}%${C.reset}`;
 }
 
-async function getPerformanceData() {
-  let data = cache.get('perf');
-  if (!data) {
-    const end = new Date();
-    const start = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const fmt = d => d.toISOString().split('T')[0];
-    const endpoint = `/api/monitor/usage/model-performance-day?startTime=${fmt(start)}+00:00:00&endTime=${fmt(end)}+23:59:59`;
-    data = await fetchAPI(endpoint, getToken());
-    if (data) cache.set('perf', data);
-  }
-
-  const speeds = data?.proMaxDecodeSpeed || [];
-  for (let i = speeds.length - 1; i >= 0; i--) {
-    if (speeds[i] != null) return { speed: speeds[i] };
-  }
-  return { speed: null };
+// Total tokens (input + output) for the session
+function fmtTotalTokens(d) {
+  const inp = d?.context_window?.total_input_tokens  ?? 0;
+  const out = d?.context_window?.total_output_tokens ?? 0;
+  const t   = inp + out;
+  if (t < 200) return null;
+  const s = t >= 1e6 ? `${(t / 1e6).toFixed(1)}M`
+          : t >= 1e3 ? `${(t / 1e3).toFixed(1)}K`
+          : String(t);
+  return `${C.dim}T:${C.reset}${s}`;
 }
 
-// ============================================================================
-// FORMATTERS
-// ============================================================================
-function formatTokens(n) {
-  if (n == null) return '?';
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
-  return String(n);
+// Cache efficiency: cache_read / (cache_read + cache_write + raw_input)
+function fmtCacheEff(d) {
+  const cu = d?.context_window?.current_usage;
+  if (!cu) return null;
+  const cr  = cu.cache_read_input_tokens      ?? 0;
+  const cw  = cu.cache_creation_input_tokens  ?? 0;
+  const raw = cu.input_tokens                 ?? 0;
+  const tot = cr + cw + raw;
+  if (tot < 500) return null;
+  const eff = Math.round(cr / tot * 100);
+  const col = eff >= 70 ? C.green : eff >= 40 ? C.yellow : C.dim;
+  return `${C.dim}Cache:${C.reset}${col}${eff}%${C.reset}`;
 }
 
-function formatSpeed(s) {
-  if (s == null) return '?t/s';
-  const color = s < 40 ? C.red : s < 60 ? C.orange : C.green;
-  return `${color}${Math.round(s)}t/s${C.reset}`;
+// Tokens per second (mean over session)
+function fmtTps(d) {
+  const tokens = d?.context_window?.total_output_tokens;
+  const apiMs  = d?.cost?.total_api_duration_ms;
+  if (!tokens || !apiMs || apiMs < 500) return null;
+  const tps = Math.round(tokens / (apiMs / 1000));
+  const col = tps < 20 ? C.red : tps < 40 ? C.yellow : C.green;
+  return `${col}${tps}t/s${C.reset}`;
 }
 
-function formatResetInfo(ts) {
-  if (!ts) return { time: '', countdown: '' };
+// Session cost
+function fmtCost(usd) {
+  if (!usd || usd < 0.0001) return null;
+  const s = usd < 0.01 ? usd.toFixed(4) : usd.toFixed(3);
+  return `${C.cyan}$${s}${C.reset}`;
+}
 
-  const remaining = ts - Date.now() / 1000;
-  if (remaining <= 0) return { time: 'NOW', countdown: '0m' };
+// Weekly cost
+function fmtWeekly(total) {
+  if (!total || total < 0.0001) return null;
+  const s = total < 1 ? total.toFixed(3) : total.toFixed(2);
+  return `Wk:${C.yellow}$${s}${C.reset}`;
+}
 
-  const hours = Math.floor(remaining / 3600);
-  const mins = Math.floor((remaining % 3600) / 60);
-
-  // Convert to target timezone (cross-platform)
-  const date = new Date(ts * 1000);
-  let timeStr;
+// Git working tree status
+function fmtGitStatus() {
   try {
-    timeStr = date.toLocaleTimeString('es-ES', {
-      timeZone: CONFIG.TIMEZONE,
-      hour: '2-digit',
-      minute: '2-digit',
+    const out   = execSync('git status --porcelain', {
+      cwd: ROOT, encoding: 'utf8', timeout: 1000,
+      stdio: ['pipe', 'pipe', 'pipe'],
     });
-  } catch {
-    // Fallback if timezone not supported
-    timeStr = date.toTimeString().slice(0, 5);
-  }
-
-  return { time: timeStr, countdown: `${hours}h:${mins.toString().padStart(2, '0')}m` };
+    const files = out.trim().split('\n').filter(Boolean).length;
+    return files === 0
+      ? `${C.green}clean${C.reset}`
+      : `${C.yellow}~${files}${C.reset}`;
+  } catch { return null; }
 }
 
-function getQuotaColor(pct) {
-  if (pct < 15) return C.green;
-  if (pct < 22) return C.yellow;
-  return pct <= CONFIG.OVERLOAD_THRESHOLD ? C.red : C.redBold;
+// Branch with color by type
+function fmtBranch(b) {
+  const col = b.startsWith('feature/') ? C.blue
+            : b.startsWith('fix/')     ? C.yellow
+            : (b === 'master' || b === 'main') ? C.red
+            : C.dim;
+  return `${col}${b}${C.reset}`;
 }
 
-function makeQuotaBar(pct) {
-  const color = getQuotaColor(pct);
-  const filled = pct > CONFIG.OVERLOAD_THRESHOLD
-    ? CONFIG.BAR_WIDTH
-    : Math.floor(pct * CONFIG.BAR_WIDTH / CONFIG.OVERLOAD_THRESHOLD);
-  const bar = '>'.repeat(filled) + '-'.repeat(CONFIG.BAR_WIDTH - filled);
-  return `${color}[${bar}]${C.reset}`;
-}
-
-function getQuotaStatus(pct) {
-  if (pct == null) return '?';
-  const c = getQuotaColor(pct);
-  const sym = pct < 15 ? '+' : pct < 22 ? '~' : pct <= CONFIG.OVERLOAD_THRESHOLD ? '!' : 'X';
-  return `${c}${sym}${C.reset}`;
-}
-
-function getQuotaLabel(pct) {
-  if (pct == null) return '?%';
-  if (pct > CONFIG.OVERLOAD_THRESHOLD) return `${C.redBold}OVERLOAD${C.reset}`;
-  return `${getQuotaColor(pct)}${pct}%${C.reset}`;
-}
-
-// ============================================================================
-// DAILY COMPARISON
-// ============================================================================
-function getDailyComparison(tokensToday) {
-  if (tokensToday == null) return { arrow: '-', prevTokens: null };
-
-  const today = new Date().toISOString().split('T')[0];
-  const state = loadState();
-
-  // First time ever
-  if (!state.yesterday_date) {
-    state.yesterday_date = today;
-    state.yesterday_tokens = tokensToday;
-    saveState(state);
-    return { arrow: '-', prevTokens: null };
-  }
-
-  // New day - rotate
-  if (state.yesterday_date !== today) {
-    state.last_day_tokens = state.yesterday_tokens;
-    state.last_day_date = state.yesterday_date;
-    state.yesterday_date = today;
-    state.yesterday_tokens = tokensToday;
-    saveState(state);
-
-    return compareTokens(tokensToday, state.last_day_tokens);
-  }
-
-  // Same day - compare with last_day
-  return compareTokens(tokensToday, state.last_day_tokens);
-}
-
-function compareTokens(today, yesterday) {
-  if (yesterday == null) return { arrow: '-', prevTokens: null };
-  if (today > yesterday) return { arrow: `${C.red}^${C.reset}`, prevTokens: yesterday };
-  if (today < yesterday) return { arrow: `${C.green}v${C.reset}`, prevTokens: yesterday };
-  return { arrow: '-', prevTokens: yesterday };
-}
-
-// ============================================================================
-// ALERTS
-// ============================================================================
-function checkAlerts(hourlyPct, resetTime) {
-  const alerts = [];
-  const state = loadState();
-
-  // OVERLOAD alert (once per period)
-  const isOverload = hourlyPct != null && hourlyPct > CONFIG.OVERLOAD_THRESHOLD;
-  if (isOverload && !state.was_overload) {
-    alerts.push(`[ALERT] 5H_QUOTA_OVERLOAD - Quota exceeded ${CONFIG.OVERLOAD_THRESHOLD}%!`);
-  }
-  state.was_overload = isOverload;
-
-  // RESET alert
-  if (resetTime && state.last_reset_time && state.last_reset_time !== resetTime) {
-    alerts.push('[ALERT] 5H_QUOTA_RESET - 5H quota has been reset!');
-  }
-  state.last_reset_time = resetTime || state.last_reset_time;
-
-  saveState(state);
-  return alerts;
-}
-
-// ============================================================================
-// MAIN
-// ============================================================================
-async function main() {
-  // Read stdin payload
-  let payload = {};
+function getBranch() {
   try {
-    if (!process.stdin.isTTY) {
-      const input = await new Promise(resolve => {
-        let data = '';
-        process.stdin.on('data', chunk => data += chunk);
-        process.stdin.on('end', () => resolve(data));
-        setTimeout(() => resolve(data), 100);
-      });
-      if (input.trim()) payload = JSON.parse(input);
-    }
-  } catch {}
-
-  // Gather data (parallel where possible)
-  const [quota, usage, perf] = await Promise.all([
-    getQuotaData(),
-    getUsageData(),
-    getPerformanceData(),
-  ]);
-
-  const { time: resetTime, countdown } = formatResetInfo(quota.resetTs);
-  const { arrow } = getDailyComparison(usage.tokensToday);
-
-  // Build status line
-  const parts = [];
-
-  // Model
-  parts.push(`<${getModel(payload)}>`);
-
-  // Context
-  const ctx = getContext(payload);
-  if (ctx !== 'N/A') parts.push(`Ctx:${ctx}`);
-
-  // 5H Quota
-  if (quota.hourlyPct != null) {
-    parts.push(`5H${getQuotaStatus(quota.hourlyPct)}${makeQuotaBar(quota.hourlyPct)}${getQuotaLabel(quota.hourlyPct)}`);
-  }
-
-  // Reset countdown
-  if (resetTime && countdown) {
-    parts.push(`Reset 5H:${resetTime}`);
-    parts.push(`In ${countdown}`);
-  }
-
-  // Today's usage
-  if (usage.tokensToday != null || usage.callsToday != null) {
-    const todayParts = [];
-    if (usage.tokensToday != null) {
-      todayParts.push(`T:${formatTokens(usage.tokensToday)} ${arrow}`);
-    }
-    if (usage.callsToday != null) {
-      todayParts.push(`C:${usage.callsToday}`);
-    }
-    parts.push(`${C.cyan}Today:${todayParts.join(' ')}${C.reset}`);
-  }
-
-  // Speed
-  if (perf.speed != null) {
-    parts.push(`Spd:${formatSpeed(perf.speed)}`);
-  }
-
-  // Branch
-  parts.push(`B:${getBranch()}`);
-
-  // Output
-  console.log(parts.join(' || '));
-
-  // Alerts
-  const alerts = checkAlerts(quota.hourlyPct, resetTime);
-  for (const alert of alerts) {
-    console.log(`### ${alert} ###`);
-  }
+    return execSync('git rev-parse --abbrev-ref HEAD', {
+      cwd: ROOT, encoding: 'utf8', timeout: 1000,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    }).trim() || '?';
+  } catch { return '?'; }
 }
 
-main().catch(() => process.exit(1));
+// ─── Main ─────────────────────────────────────────────────────────────────────
+async function main() {
+  const d       = await readStdin();
+  const state   = readState();
+  const now     = Date.now();
+  const today   = new Date().toISOString().slice(0, 10);
+  const curCost = d?.cost?.total_cost_usd ?? 0;
+  const sid     = d?.session_id ?? null;
+
+  // ── Day rollover ──
+  if (state.today_date !== today) {
+    if (state.today_date) {
+      const yest = state.today_accumulated_cost + state.last_seen_cost;
+      if (yest > 0) {
+        const ex = state.weekly.find(e => e.date === state.today_date);
+        if (ex) ex.cost = yest; else state.weekly.push({ date: state.today_date, cost: yest });
+      }
+    }
+    state.today_date             = today;
+    state.today_accumulated_cost = 0;
+    state.last_seen_cost         = 0;
+    state.session_id             = null;
+  }
+
+  // ── Session change ──
+  if (sid && sid !== state.session_id) {
+    if (state.last_seen_cost > 0) state.today_accumulated_cost += state.last_seen_cost;
+    state.session_id     = sid;
+    state.last_seen_cost = 0;
+  }
+
+  if (curCost > state.last_seen_cost) state.last_seen_cost = curCost;
+
+  // ── Weekly total ──
+  const cutoff = new Date(now - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  state.weekly = state.weekly.filter(e => e.date >= cutoff);
+  const weekTotal = state.weekly.reduce((s, e) => s + e.cost, 0)
+                  + state.today_accumulated_cost + state.last_seen_cost;
+
+  writeState(state);
+
+  // ── Assemble ──
+  const parts = [
+    `${C.bold}${shortModel(d)}${C.reset}`,
+  ];
+
+  const ctx = fmtCtxBar(d?.context_window?.used_percentage);
+  if (ctx)  parts.push(ctx);
+
+  const tok = fmtTotalTokens(d);
+  if (tok)  parts.push(tok);
+
+  const eff = fmtCacheEff(d);
+  if (eff)  parts.push(eff);
+
+  const tps = fmtTps(d);
+  if (tps)  parts.push(tps);
+
+  const cost = fmtCost(curCost);
+  if (cost) parts.push(cost);
+
+  const wk = fmtWeekly(weekTotal);
+  if (wk)   parts.push(wk);
+
+  const gs = fmtGitStatus();
+  if (gs)   parts.push(gs);
+
+  parts.push(fmtBranch(getBranch()));
+
+  process.stdout.write(parts.join(' | ') + '\n');
+}
+
+main().catch(() => {});
