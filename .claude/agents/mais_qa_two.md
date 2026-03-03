@@ -8,7 +8,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 tier: diamond
 codename: qa_2
 parent: mais_qa_master
-children: [mais_qa_worker_one, mais_qa_worker_two, mais_qa_worker_three]
+children: [mais_qa_worker_three]
 loc_budget: 140
 domain: qa
 ---
