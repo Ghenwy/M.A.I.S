@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 15:26 UTC                                                                   Total Commits: 183  
+|  Generated: 2026-03-03 19:01 UTC                                                                   Total Commits: 189  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 183 commits | 67 features | 33 fixes | Last: 3 mar 2026
+[R] 189 commits | 69 features | 33 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   136 commits  (19.4/day)
-|     Last 30d:  183 commits  (6.1/day)
-|     Last 90d:  183 commits  (2.0/day)
+|     Last 7d:   142 commits  (20.3/day)
+|     Last 30d:  189 commits  (6.3/day)
+|     Last 90d:  189 commits  (2.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (47)
+|   [*] NEW (49)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -75,6 +75,8 @@
 |   [b3f7de16] 03/03 - feat(prompts): library enhancement epic — 97 to 184 prompts
 |   [e2ee4dce] 03/03 - feat(skills): add mais-gitlab-actions skill + GitLab API playbook
 |   [9d839d4a] 03/03 - feat(agents): add v2 agent hierarchy vision + 10x strategic analysis
+|   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
+|   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
 |
 |   [!] FIX (31)
 |   ------------------------------------------------------------------------
@@ -110,14 +112,17 @@
 |   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
 |   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
 |
-|   [?] REFACTOR (4)
+|   [?] REFACTOR (7)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
+|   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
+|   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
+|   [0ee325ee] 03/03 - refactor(agents): expand 6 Master agents to budget LOC (153-188)
 |
-|   [#] DOCS (13)
+|   [#] DOCS (14)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -132,6 +137,7 @@
 |   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
+|   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -212,7 +218,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 219/1000
+|                                   Auto-generated from git log | Lines: 225/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
