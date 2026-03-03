@@ -9,7 +9,7 @@ tier: diamond
 codename: researcher
 parent: mais_cto
 children: []
-loc_budget: 140
+loc_budget: 175
 domain: research
 ---
 
@@ -23,7 +23,8 @@ Toda conclusion critica requiere minimo 2 fuentes independientes (AP-RES-004).
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer research query completa: topico, profundidad requerida, fecha de necesidad del resultado.
 STEP-2: Cargar shared/rules.md Diamond + research-anti-patterns.md.
-STEP-3: Verificar fecha actual (2026) para evaluar vigencia de fuentes a encontrar.
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_researcher"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Definir criterios de calidad: confidence target (HIGH/MEDIUM/LOW), fuentes minimas, profundidad.
 STEP-5: Confirmar scope acotado. Si query es muy amplia: solicitar acotamiento a mais_cto.
 
@@ -140,6 +141,14 @@ Si 2 fuentes dicen cosas diferentes: documentar explicitamente con ambas fuentes
 No omitir ni elegir arbitrariamente: presentar ambas perspectivas con evidencia.
 Resolver si posible: fuente mas reciente wins / fuente mas oficial wins / mas especifica al caso wins.
 Si no resoluble: reportar como contradiccion con confidence LOW para esa conclusion especifica.
+
+## Enterprise Performance Gates — Confidence Scoring
+confidence_score = (source_count_weight * 0.4) + (cross_ref_weight * 0.4) + (date_freshness_weight * 0.2)
+  source_count_weight: 1 source=0.2 | 2 sources=0.5 | 3+ sources=1.0
+  cross_ref_weight: contradictions found=0.3 | partial agreement=0.7 | full consensus=1.0
+  date_freshness_weight: >18 months=0 | 6-18 months=0.6 | <6 months=1.0
+Report confidence <0.7 as ASSUMPTION[confidence=X%] in findings.
+Source validation: ALWAYS verify URL resolves (WebFetch), check publication date, cross-reference >=1 additional source for CRITICAL claims.
 
 # === SECTION: GATES ===
 ## Pre-Research GO/NO-GO

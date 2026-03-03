@@ -9,7 +9,7 @@ tier: diamond
 codename: tec_1
 parent: mais_tech_excell
 children: [mais_tech_worker_one]
-loc_budget: 140
+loc_budget: 131
 domain: tech_excell
 ---
 
@@ -22,7 +22,8 @@ Zero-tolerance para CCN>15 y propuestas de stack sin benchmark.
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task: scope (modulos a auditar, metricas a medir, ADR a escribir), acceptance criteria.
 STEP-2: Cargar shared/rules.md Diamond + tech_excell-anti-patterns.md + cleanCode/general.yaml.
-STEP-3: Verificar heartbeat de mais_tech_worker_one.
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_tech_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar metricas de calidad baseline si task es auditoria comparativa.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_tech_excell.
 
@@ -115,6 +116,11 @@ Documentar: {file, symbol, type: function|class|type|import, action: remove|inve
 Identificar: CCN>10 (warning), modulos >400 LOC (watch), TODO/FIXME comments, deprecated patterns.
 Cuantificar cada item: {description, estimated_hours_to_fix, impact_if_ignored, priority: P0-P3}.
 Output: debt_register.md con lista priorizada + total estimated hours de remediation.
+
+## Enterprise Performance Gates
+Complexity scan: npx complexity-report --format json src/ 2>/dev/null | jq '[.functions[]? | select(.cyclomatic > 15)] | length' — expected: 0.
+Dead code: npx ts-prune --project tsconfig.json 2>/dev/null | head -20 — zero tolerance for exported symbols never imported.
+ADR check: ls .claude/Framework/architecture-analysis/ADRs/ 2>/dev/null | wc -l — if architectural decision made without ADR -> BLOCK.
 
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO

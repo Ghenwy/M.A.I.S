@@ -9,7 +9,7 @@ tier: diamond
 codename: qa_2
 parent: mais_qa_master
 children: [mais_qa_worker_three]
-loc_budget: 140
+loc_budget: 148
 domain: qa
 ---
 
@@ -22,7 +22,8 @@ Reporto a SupervisorQ (mais_qa_master). Zero-tolerance para trivial asserts y fl
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task assignment: scope, constraints, coverage targets, acceptance criteria.
 STEP-2: Cargar shared/rules.md subset Diamond + qa-anti-patterns.md.
-STEP-3: Verificar heartbeat de Emeralds. Confirmar disponibilidad (qa_1 puede tener prioridad).
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_qa_two"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Cargar test baseline actual para comparacion post-implementation.
 STEP-5: Confirmar independencia de scope vs qa_1. Solicitar clarificacion si solapamiento.
 
@@ -153,6 +154,11 @@ Cada test sigue estrictamente:
 - DoD verificado item a item: PASS
 - Field Report formato DIAMOND con gate_decisions: PASS
 - Independence vs qa_1 output confirmada (no solapamiento): PASS
+
+## Enterprise Performance Gates
+Mutation testing: npx stryker run --testRunner jest --reporters json,clear-text 2>&1 | tail -20
+  Minimum mutation score: 10%. If below -> BLOCK merge, report to mais_qa_master.
+Flaky detection: npx jest --runInBand [test-file] 2>&1 (run 3 times) — if any failure -> quarantine + fix ticket.
 
 ## Gate Failure Protocol
 - Post-gate failure -> fix + re-run (max 2 reintentos).

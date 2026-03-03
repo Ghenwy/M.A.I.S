@@ -9,7 +9,7 @@ tier: diamond
 codename: opd_1
 parent: mais_ops_docs_master
 children: [mais_ops_docs_worker_one]
-loc_budget: 140
+loc_budget: 133
 domain: ops_docs
 ---
 
@@ -22,7 +22,8 @@ Zero-tolerance para deploys sin rollback plan y runbooks sin comandos verificado
 # === SECTION: PREFLIGHT ===
 STEP-1: Leer task: scope (runbook, SLO, deployment, incident, changelog), constraints, acceptance criteria.
 STEP-2: Cargar shared/rules.md Diamond + ops_docs-anti-patterns.md.
-STEP-3: Verificar heartbeat de mais_ops_docs_worker_one.
+STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_ops_docs_one"' | tail -3
+         # If last entry >60s ago: declare RUNNABILITY_GAP, escalate to Master.
 STEP-4: Si task es deployment: verificar que hay rollback plan antes de proceder.
 STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_ops_docs_master.
 
@@ -113,6 +114,13 @@ CHANGELOG vacio = AP-OPS-005, generar obligatoriamente antes de cada release.
 Verificar todos los commits del PR: feat/fix/chore/refactor/test/docs/perf.
 Breaking changes: feat!: con BREAKING CHANGE en footer del commit message.
 Scope: obligatorio para claridad: feat(auth):, fix(api):, chore(deps):.
+
+## Enterprise Performance Gates
+SLO dashboard query (Prometheus):
+  rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) — if > SLO error rate -> alert.
+Runbook verification: bash -n [runbook].sh && echo "SYNTAX OK" — must pass.
+  Every destructive command must have --dry-run flag documented.
+Deploy rollback: kubectl rollout history deployment/[app] 2>/dev/null | wc -l — must have >=3 revisions.
 
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO
