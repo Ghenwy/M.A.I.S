@@ -175,16 +175,6 @@ SBOM generation: npx @cyclonedx/cyclonedx-npm --output-file sbom.json -- compare
 CVE triage SLA: CRITICAL (CVSS >=9.0): fix <24h | HIGH (7.0-8.9): fix <72h | MEDIUM (4.0-6.9): fix <2 weeks.
 Secrets sweep: grep -rE "(password|secret|api_key|token)\s*=\s*['\"][^'\"]{8,}" --include="*.ts" --include="*.js" --include="*.py" . | grep -v "test\|mock\|example\|template"
 
-## ADR Trigger Criteria
-Create ADR when ANY of these occur:
-- New framework or library adopted in domain.
-- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
-- Public interface contract modified (API, component props, event schema).
-- Performance target revised (SLO, budget, threshold).
-- Security control added or removed.
-ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
-Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
-
 ## ADR Trigger Criteria (Phase D2)
 Crear ADR si decision cumple CUALQUIERA de estos:
 1. Auth scheme change: OAuth2 -> SAML, JWT -> session cookies, MFA strategy change.

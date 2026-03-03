@@ -154,16 +154,6 @@ Incident Severity Classification:
 - P3 (cosmetic, impacto minimo): trackear en backlog, no RCA obligatorio.
 Post-mortem obligatorio para P0/P1: sin blame, solo causas sistemicas y action items con owner y deadline.
 
-## ADR Trigger Criteria
-Create ADR when ANY of these occur:
-- New framework or library adopted in domain.
-- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
-- Public interface contract modified (API, component props, event schema).
-- Performance target revised (SLO, budget, threshold).
-- Security control added or removed.
-ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
-Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
-
 ## Reliability and Documentation Protocols
 SLO error budget: error_budget_minutes = (1 - SLO_target) * 30 * 24 * 60. If budget <20% remaining -> freeze non-critical deploys.
 Incident severity: P0=data loss/security breach/total outage; P1=degraded core feature >10min; P2=partial degradation; P3=minor/aesthetic.

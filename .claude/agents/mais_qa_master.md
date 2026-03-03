@@ -149,16 +149,6 @@ Mutation score: npx stryker run --reporters json,clear-text -- if score <10% -> 
 Test pyramid ratio check: unit >=60%, integration <=30%, E2E <=10% -- enforce per domain.
 Flaky test protocol: zero tolerance -- any test failing intermittently in last 5 runs -> quarantine label + fix ticket within current sprint. No merging with known flaky tests.
 
-## ADR Trigger Criteria
-Create ADR when ANY of these occur:
-- New framework or library adopted in domain.
-- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
-- Public interface contract modified (API, component props, event schema).
-- Performance target revised (SLO, budget, threshold).
-- Security control added or removed.
-ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
-Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
-
 ## ADR Trigger Criteria (Phase D2)
 Crear ADR si decision cumple CUALQUIERA de estos:
 1. Test framework change: nuevo runner (Jest->Vitest), nuevo reporter, o major version shift.
