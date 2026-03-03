@@ -19,12 +19,13 @@ Full discovery pass -- analyze everything before proposing:
 - Existing documentation: README, docs/, inline comments
 - Test structure: files, coverage, utilities
 - Build and tooling: scripts, CI config, build output
+- Java generated sources: target/generated-sources/ (if Java project detected and directory exists)
 - External dependencies and integrations
 - OS environment: Windows or Linux (determines script syntax)
 
 IGNORE_PATTERNS (never scan, never add to tree):
   node_modules/ vendor/ .git/ dist/ build/ out/ .next/ .nuxt/ .svelte-kit/
-  __pycache__/ .pytest_cache/ coverage/ .nyc_output/ target/ .gradle/
+  __pycache__/ .pytest_cache/ coverage/ .nyc_output/ target/ (EXCEPT target/generated-sources/** in Java projects) .gradle/
   *.lock *.log *.min.js *.min.css *.map *.d.ts (if auto-generated)
   .env* (read key names only, never content) *.woff *.woff2 *.ttf *.png *.jpg *.gif
 Also parse .gitignore if present and apply all its patterns.
@@ -39,6 +40,7 @@ PROJECT TYPE DETECTION (detect from root files):
   monorepo:   packages/ or apps/ at root + workspace config
   fullstack:  both frontend and backend source trees present
   backend:    server.js|main.py|main.go|Application.java + no UI source
+  java:       pom.xml|build.gradle at root -> also scan target/generated-sources/ if exists
   frontend:   index.html|vite.config|webpack.config + no server source
   library:    src/index.* + no app entry point
   cli:        bin/ + executable package.json scripts
