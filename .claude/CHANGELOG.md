@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 12:25 UTC                                                                   Total Commits: 282  
+|  Generated: 2026-03-03 14:49 UTC                                                                   Total Commits: 182  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 282 commits | 108 features | 47 fixes | Last: 3 mar 2026
+[R] 182 commits | 66 features | 33 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   157 commits  (22.4/day)
-|     Last 30d:  282 commits  (9.4/day)
-|     Last 90d:  282 commits  (3.1/day)
+|     Last 7d:   135 commits  (19.3/day)
+|     Last 30d:  182 commits  (6.1/day)
+|     Last 90d:  182 commits  (2.0/day)
 |
 +======================================================================================================================
 
@@ -26,17 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (54)
+|   [*] NEW (46)
 |   ------------------------------------------------------------------------
-|   [27ee098b] 24/02 - feat(framework): add build verification, auto-reentry, and dependency management
-|   [64b895ae] 24/02 - feat(framework): add checkpoint integration, constraint validator and multiple fixes
-|   [13b040ec] 24/02 - feat(executor): implement dynamic minimum subphases calculation and state bridge enhancem...
-|   [de4f4436] 24/02 - feat(framework): add interactive plan mode and output chunking support
-|   [3fbe95c2] 25/02 - feat(remote-workspace): add remote workspace synchronization capability and develop2 serv...
-|   [204a7880] 25/02 - feat(monitoring): add swap memory tracking and improve data storage
-|   [7d27e298] 25/02 - feat(monitoring): add global history tracking to monitoring reports
-|   [0200b4d6] 25/02 - feat(remote-monitor): hardening & polishing v2.0.0
-|   [770fffee] 25/02 - feat: Add metrics schema, output format, and self-correction engine templates
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
 |   [db975df2] 26/02 - feat(prd): add HR-PRD-001 to HR-PRD-004 hard rules to prevent output format violations
@@ -48,7 +39,7 @@
 |   [2c5f329a] 26/02 - feat(telegram-control): add research, PRD, and implementation plan for Issue #12
 |   [1c3b0f89] 26/02 - feat(notifications): implement Telegram Bidirectional Control (#12)
 |   [4a8c36e8] 26/02 - feat(telegram-control): implement bidirectional bridge with dual mode
-|   [77e8baff] 27/02 - feat(telegram-control): implement Agent SDK Bridge for real-time bidirectional
+|   [77e8baff] 26/02 - feat(telegram-control): implement Agent SDK Bridge for real-time bidirectional
 |   [971af54e] 27/02 - feat(skills): add mais-telegram skill for bot daemon management
 |   [35801136] 27/02 - feat(gateway): implement Gateway Puro - shared session across Telegram + HTTP
 |   [424e8498] 27/02 - feat(sdk-bridge): rich system prompt builder for cold-start prevention
@@ -78,17 +69,14 @@
 |   [820b3953] 02/03 - feat(webos): add AudioService, editor enhancements, and context menu integration
 |   [766b108d] 02/03 - feat(xss): eliminate XSS vulnerabilities in WindowManager, TopPanel, SearchOverlay
 |   [8c0fc845] 02/03 - feat(a11y): add keyboard navigation to Dock, focus return for popovers, aria-live for CPU...
-|   [0517583b] 03/03 - feat(webos): production hardening — LOC compliance, coverage, a11y, UX polish
+|   [0517583b] 02/03 - feat(webos): production hardening — LOC compliance, coverage, a11y, UX polish
 |   [cfe67c7c] 03/03 - feat(prompts): add prompt 27B — Full Project Context Tree Bootstrap
 |   [e8ebfca7] 03/03 - feat(prompts): add prompt 27C + upgrade prompt 27 to v3
 |   [b3f7de16] 03/03 - feat(prompts): library enhancement epic — 97 to 184 prompts
+|   [e2ee4dce] 03/03 - feat(skills): add mais-gitlab-actions skill + GitLab API playbook
 |
-|   [!] FIX (35)
+|   [!] FIX (31)
 |   ------------------------------------------------------------------------
-|   [3a0518b1] 25/02 - fix(remote-monitor): revert SSH unification due to bash escaping issues
-|   [8f42fee4] 25/02 - fix(remote-monitor): add automatic history migration from old location
-|   [b01b8886] 25/02 - fix(remote-monitor): set CPU min default to 0.3% instead of 0
-|   [9c7369ca] 25/02 - fix(remote-monitor): update CPU and memory usage metrics, adjust load averages and uptime...
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
 |   [9170932f] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -121,23 +109,15 @@
 |   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
 |   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
 |
-|   [?] REFACTOR (8)
+|   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
-|   [823c42a8] 24/02 - refactor(framework): consolidate shared templates and cleanup codebase
-|   [82a834bb] 24/02 - refactor(core): fix shared utility import paths across scripts
-|   [9bd66d90] 25/02 - refactor(templates): move templates to root .claude dir
-|   [86a7bf5a] 25/02 - refactor(templates): consolidate all templates to .claude/templates/
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |
-|   [#] DOCS (17)
+|   [#] DOCS (13)
 |   ------------------------------------------------------------------------
-|   [41c1cda3] 24/02 - docs(commands): update command count to 10, add mais_council
-|   [1c5e6408] 24/02 - docs(commands): add mais plan creator command
-|   [49d3d186] 24/02 - docs(rules): add mandatory directory creation verification rule
-|   [b59fe7d2] 24/02 - docs: agregar guía de configuración para workspace remoto en develop_2_server
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
 |   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
@@ -161,11 +141,8 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (23)
+|   [~] CHORE (21)
 |   ------------------------------------------------------------------------
-|   [4fa5a712] 24/02 - chore: remove escalations.jsonl from tracking
-|   [1e03ecab] 24/02 - chore: remove runtime Framework artifacts and update gitignore
-|   [684520bd] 25/02 - chore(monitoring): update displayed system metrics
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
 |   [37d1a384] 27/02 - chore(audit): deprecation candidates report - Feb 27
@@ -186,6 +163,7 @@
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
+|   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -208,45 +186,6 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Sat, Feb 21 - 7 commit(s)
-|       [*] NEW: 3
-|       [=] OTHER: 2
-|       [!] FIX: 2
-|
-|   [CAL] Fri, Feb 20 - 12 commit(s)
-|       [*] NEW: 9
-|       [!] FIX: 1
-|       [=] OTHER: 1
-|       [~] CHORE: 1
-|
-|   [CAL] Thu, Feb 19 - 12 commit(s)
-|       [*] NEW: 8
-|       [!] FIX: 2
-|       [~] CHORE: 2
-|
-|   [CAL] Wed, Feb 18 - 8 commit(s)
-|       [=] OTHER: 2
-|       [*] NEW: 2
-|       [!] FIX: 3
-|       [#] DOCS: 1
-|
-|   [CAL] Tue, Feb 17 - 21 commit(s)
-|       [*] NEW: 8
-|       [?] REFACTOR: 3
-|       [=] OTHER: 4
-|       [#] DOCS: 3
-|       [!] FIX: 1
-|       [+] TEST: 1
-|       [~] CHORE: 1
-|
-|   [CAL] Mon, Feb 16 - 18 commit(s)
-|       [*] NEW: 4
-|       [!] FIX: 1
-|       [~] CHORE: 1
-|       [?] REFACTOR: 1
-|       [#] DOCS: 9
-|       [=] OTHER: 2
-|
 |   [CAL] Sun, Feb 15 - 7 commit(s)
 |       [*] NEW: 5
 |       [?] REFACTOR: 1
@@ -272,7 +211,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 279/1000
+|                                   Auto-generated from git log | Lines: 218/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
