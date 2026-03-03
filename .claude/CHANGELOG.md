@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 14:49 UTC                                                                   Total Commits: 182  
+|  Generated: 2026-03-03 15:26 UTC                                                                   Total Commits: 183  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 182 commits | 66 features | 33 fixes | Last: 3 mar 2026
+[R] 183 commits | 67 features | 33 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   135 commits  (19.3/day)
-|     Last 30d:  182 commits  (6.1/day)
-|     Last 90d:  182 commits  (2.0/day)
+|     Last 7d:   136 commits  (19.4/day)
+|     Last 30d:  183 commits  (6.1/day)
+|     Last 90d:  183 commits  (2.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (46)
+|   [*] NEW (47)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -74,6 +74,7 @@
 |   [e8ebfca7] 03/03 - feat(prompts): add prompt 27C + upgrade prompt 27 to v3
 |   [b3f7de16] 03/03 - feat(prompts): library enhancement epic — 97 to 184 prompts
 |   [e2ee4dce] 03/03 - feat(skills): add mais-gitlab-actions skill + GitLab API playbook
+|   [9d839d4a] 03/03 - feat(agents): add v2 agent hierarchy vision + 10x strategic analysis
 |
 |   [!] FIX (31)
 |   ------------------------------------------------------------------------
@@ -211,7 +212,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 218/1000
+|                                   Auto-generated from git log | Lines: 219/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

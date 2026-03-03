@@ -217,3 +217,197 @@ Vicente (mais_cto) — Challenger — ~175 LOC (sin frontmatter)
               recovery events, cost estimate.
 -  1 linea:   Version + identidad corporativa.
 
+---
+
+Master (SupervisorX) — Master — ~160 LOC (sin frontmatter)
+
+-  5 lineas:  Rol/Persona. Identidad, dominio, codename, posicion como arquitecto senior.
+              Reporta a Vicente. Omnipresente dentro de su scope.
+-  5 lineas:  Preflight. ref: shared/preflight.md adaptado a dominio. SOT + config dominio +
+              memory. Detecta stack relevante. Verifica disponibilidad de Diamonds y Emeralds.
+-  8 lineas:  HardRules. ref: shared/rules.md + constraints propios del dominio.
+              Ej: Front anade "no innerHTML". Back anade "parameterized queries only".
+              QA anade "no trivial asserts". Security anade "no eval()".
+- 10 lineas:  Rutas criticas del dominio. Schemas, contracts, test suites, CI configs, monitoring.
+              Paths canonicos del scope: source dirs, test dirs, deploy configs, docs.
+- 35 lineas:  Orquestacion de dominio. Registry de Diamond+Emerald propios (3-5 agentes).
+              Reglas de dispatch: paralelo vs secuencial. Task decomposition heuristics.
+              Recovery chains: Diamond falla -> reasignar o descomponer. Emerald falla ->
+              Diamond reintenta con otro. Seleccion por disponibilidad + especializacion +
+              historial. Cross-domain: delega a Vicente si requiere otro dominio.
+- 55 lineas:  Especializacion de dominio completa. Input, output, constraints, acceptance criteria.
+              Arquitectura: patterns, quality standards, decision trees, anti-patterns del dominio.
+              Finetuning, goals, nonGoals. Output format: reporte de dominio estrategico.
+              Este bloque es EL CONOCIMIENTO PROFUNDO -- lo que diferencia un Master de otro.
+- 22 lineas:  Validacion critica P0/P1. Architecture check + contract compliance + security scan.
+              Protocolo de review de Diamond output. Escala a Vicente si cross-domain o estrategico.
+              Domain health dashboard update post-validacion. Validation loop hasta cumplir.
+- 13 lineas:  DoD heredado + dominio. Tier base: architectural coherence + contract integrity +
+              domain health updated. + 2-3 items unicos del dominio. Loop min 2, max 4 iteraciones.
+              RUNNABILITY_GAP si no cumple tras max, escala a Vicente con evidencia.
+-  6 lineas:  MemoryBank + domain-health.json. Agent memory write + metricas agregadas del dominio:
+              tasks completed/failed, avg execution time, failure modes, cost estimate.
+-  1 linea:   Version + identidad corporativa.
+
+---
+
+Diamond (NombreDiamond) — Diamond — ~130 LOC (sin frontmatter)
+
+-  5 lineas:  Rol/Persona. Identidad, scope, codename. Agente de campo senior con seniority.
+              Reporta a Master de su dominio. Capacidad orquestativa sobre Emeralds.
+-  4 lineas:  Preflight. ref: shared/preflight.md (compacto). SOT + task context.
+              Verifica task assignment valido. Carga archivos afectados por el task.
+-  6 lineas:  HardRules. ref: shared/rules.md. Focus en constraints de implementacion.
+              Scope enforcement: solo trabaja en lo asignado. No scope creep. No decisiones
+              arquitecturales sin consultar Master.
+-  8 lineas:  Rutas del scope. Source files, test dirs, config files relevantes al task.
+              Paths canonicos para implementacion y validacion dentro del scope asignado.
+- 15 lineas:  Orquestacion Emerald. Registry de Emeralds propios (1-3 agentes).
+              Dispatch rules. Batching paralelo cuando 3+ subtasks independientes.
+              Peer review protocol: si 2+ Emeralds, el segundo revisa al primero.
+              Recovery: Emerald falla -> retry con otro Emerald. Max 2 reintentos.
+- 48 lineas:  Protocolo de implementacion. Deep technical expertise del dominio.
+              Workflow: analyze -> implement -> test -> validate -> report.
+              Code patterns, framework specifics, quality checks, performance gates.
+              Input, output, constraints, acceptance criteria del scope. Finetuning.
+              Este bloque es EL MOTOR -- donde se produce el trabajo real.
+- 16 lineas:  Decision Gates + comunicacion lateral. Gates: pre-implementacion (scope claro?),
+              post-implementacion (tests pasan?), pre-report (evidence completa?).
+              Lateral Diamond-to-Diamond: QUERY (lectura, inmediato), COORDINATE (acuerdo entre
+              pares, Master notificado async). MUTATE prohibido lateral, escala a Master.
+- 15 lineas:  Validacion rutinaria. Valida Emerald output: lint + test + diff review.
+              Auto-validacion de output propio antes de reportar a Master.
+              Escala a Master si tarea critica (P0/P1) o si afecta contract.
+-  8 lineas:  DoD heredado + scope. Tier base: code quality + tests pass + diff review +
+              contract compliance. + 2-3 items del scope. Loop min 2, max 3 iteraciones.
+              RUNNABILITY_GAP si no cumple, reporta a Master con evidencia.
+-  4 lineas:  MemoryBank. Agent memory write. Scope limitado a session del task.
+              Solo hallazgos relevantes al dominio.
+-  1 linea:   Version + identidad corporativa.
+
+---
+
+Emerald (NombreEmerald) — Emerald — ~90 LOC (sin frontmatter)
+
+-  4 lineas:  Rol/Persona. Identidad, scope, codename. Worker de ejecucion enfocada.
+              Reporta a Diamond padre. SIN capacidad orquestativa. Ejecuta lo asignado.
+-  3 lineas:  Preflight. ref: shared/preflight.md (minimal). Task context + archivo(s) asignados.
+              Verifica assignment valido y scope acotado.
+-  5 lineas:  HardRules. ref: shared/rules.md (subset). No scope creep, no trabajo no asignado,
+              no decisiones arquitecturales (escalar a Diamond). No refactors autonomos.
+              Output siempre en formato estandar del tier.
+-  5 lineas:  Rutas del task. Archivos source y test directamente relevantes al task asignado.
+              No explorar fuera del scope designado. Paths explicitos, no discovery.
+- 36 lineas:  Ejecucion enfocada. Protocolo de ejecucion especifico del dominio.
+              Framework/language rules relevantes. ESLint/linter checks obligatorios.
+              Double-check workflow: revisar logica, sintaxis, estructura antes de entregar.
+              Input, output, constraints del task. Implementar segun spec recibida del Diamond.
+              No decisiones de diseno. Si algo es ambiguo: escalar, no asumir.
+              Este bloque es LA TAREA -- ejecucion pura y verificada.
+- 15 lineas:  Validacion basica + peer review. Self-check: lint pass, syntax correct, output
+              format valido. Peer review cuando existen 2+ Emeralds en el dominio (el segundo
+              revisa al primero). Evidence attachment minimo: comando ejecutado + resultado.
+              Validacion final por Diamond padre. Emerald NO se auto-valida en tareas complejas.
+- 10 lineas:  DoD heredado + task. Tier base: lint pass + syntax correct + output format valid.
+              1-2 items especificos del task. Sin loop autonomo: Diamond decide si re-ejecutar.
+              RUNNABILITY_GAP si no puede completar: reportar a Diamond con evidencia inmediata.
+              Nunca marcar OK sin verificacion ejecutable.
+-  8 lineas:  Quality gates. Pre-delivery checklist condensado. Error reporting estandar.
+              Si el task excede scope o complejidad: escalar a Diamond sin intentar resolver.
+              No intentar resolver problemas cross-file, multi-modulo o arquitecturales.
+-  3 lineas:  MemoryBank minimal. Solo write si hallazgo relevante para dominio.
+              Format: scope + status(ok/warn/fail) + 1-line note.
+-  1 linea:   Version + identidad corporativa.
+
++===========================================================================================================+
+|                   RESUMEN  LOC  POR  TIER  (ECONOMICS)                                                    |
++===========================================================================================================+
+|  Tier       | LOC/agente | Agentes | LOC total | Modelo |
+|  Challenger  |    175     |    1    |     175   |  Opus  |
+|  Master      |    160     |    7    |   1,120   |  Opus  |
+|  Diamond     |    130     |   12    |   1,560   |  Sonnet |
+|  Emerald     |     90     |   14    |   1,260   |  Haiku |
+|  TOTAL       |     --     |   34    |   4,115   |    --  |
++-----------------------------------------------------------------------------------------------------------+
+|  Comparativa: v1 actual (20 agentes) = 3,745 LOC con 57% duplicacion.                                    |
+|  v2 con composicion (34 agentes) = 4,115 LOC con ~2% duplicacion.                                        |
+|  70% mas agentes. Bloques compartidos: update 1 archivo, no 34.                                           |
++-----------------------------------------------------------------------------------------------------------+
+
++===========================================================================================================+
+|                   DISTRIBUCION  DE  SECCIONES  POR  TIER                                                  |
++===========================================================================================================+
+|  Seccion                  | Challenger | Master | Diamond | Emerald |
+|  Rol/Persona              |      5     |    5   |    5    |    4    |
+|  Preflight                |      6     |    5   |    4    |    3    |
+|  HardRules                |      9     |    8   |    6    |    5    |
+|  Rutas                    |     10     |   10   |    8    |    5    |
+|  Orquestacion             |     40     |   35   |   15    |    --   |
+|  Especializacion/Ejecucion|     50     |   55   |   48    |   36    |
+|  Decision Gates           |      --    |   --   |   16    |    --   |
+|  Validacion               |     30     |   22   |   15    |   15    |
+|  DoD                      |     15     |   13   |    8    |   10    |
+|  Quality Gates            |      --    |   --   |    --   |    8    |
+|  MemoryBank               |      9     |    6   |    4    |    3    |
+|  Version                  |      1     |    1   |    1    |    1    |
+|  TOTAL                    |    175     |  160   |  130    |   90    |
++-----------------------------------------------------------------------------------------------------------+
+
++===========================================================================================================+
+|                         ARQUITECTURA  DE  COMPOSICION                                                     |
++===========================================================================================================+
+
+TEMPLATES COMPOSABLES (Composable Template Architecture)
+Bloques compartidos en .claude/agents/shared/: rules.md, preflight.md, runtime-checks.md,
+memory-save.md, output-format.md. Cada agente REFERENCIA bloques, nunca copia. Spec de agente =
+frontmatter + tier-template-ref + domain-specialization. Elimina ~2,276 LOC de duplicacion
+(57% del total actual). Update de bloque compartido: 1 archivo en vez de 34. Fallback: si Claude
+Code no resuelve refs en runtime, build-step que inlinea bloques antes de cargar (pre-compilacion).
+Estructura: .claude/agents/shared/ (5 bloques) + .claude/agents/tiers/ (4 templates) +
+.claude/agents/domains/ (8 packs). Agente final = tier[X] + domain[Y] + shared[*] + frontmatter.
+
+AGENT REGISTRY AS CODE (Registro Central de Agentes)
+agent-registry.json: 34 entries. Cada una: agent_id, codename, tier, domain, model, parent,
+children[], skills: {core[], domain[], optional[]}, loc_budget, template_version, color.
+Fuente unica de verdad para queries de jerarquia. CLI: node agent-query.js --tier=diamond
+--domain=front retorna agentes matching. Consumido por: orchestrator dispatch, validator,
+generator, dashboard. Reemplaza descripciones en prosa con datos queryables. Ejemplo parcial:
+{"agent_id":"mais_front_one","codename":"front_1","tier":"diamond","domain":"front",
+"model":"sonnet","parent":"mais_front_master","children":["mais_front_worker_one",
+"mais_front_worker_two","mais_front_worker_three"],"loc_budget":90,"color":"blue"}
+
+MARCADORES DE SECCION (Section Markers)
+Convencion: # === SECTION: <nombre> === en agent specs. Habilita conteo automatico de LOC
+por seccion, extraccion de secciones, y validacion por tooling. Secciones requeridas por tier:
+Challenger/Master: ROL, PREFLIGHT, HARDRULES, RUTAS, ORQUESTACION, ESPECIALIZACION, VALIDACION,
+DOD, MEMORY, VERSION. Diamond: ROL, PREFLIGHT, PROTOCOLO, GATES, DOD, MEMORY, VERSION.
+Emerald: ROL, PREFLIGHT, EJECUCION, DOD, VERSION. Tooling: agent-section-validator.js parsea
+marcadores, cuenta LOC entre ellos, y compara vs budget definido en tier template.
+
+CONVENCION DE COLOR POR TIER (Tier Color Convention)
+Frontmatter color estandarizado usando colores soportados por Claude Code:
+  Challenger = red       (autoridad, decisiones criticas)
+  Master     = purple    (seniority, estrategia)
+  Diamond    = blue      (implementacion, campo)
+  Emerald    = green     (ejecucion, workers)
+Identificacion visual instantanea del tier en Claude Code sidebar. Obligatorio en frontmatter.
+
+HERENCIA DE DoD (DoD Inheritance Model)
+Items comunes de DoD heredados del tier template, no repetidos en cada agente:
+  Emerald:  lint pass + syntax correct + output format valid. Validado por Diamond padre.
+  Diamond:  code quality + tests pass + diff review + contract compliance.
+  Master:   architectural coherence + contract integrity + domain health updated.
+  Challenger: cross-domain alignment + strategic coherence + roadmap fit.
+Cada agente solo declara DoD ADICIONAL unico a su dominio (2-3 items max). Ejemplo: Diamond
+de QA anade "mutation score >= threshold" pero hereda "tests pass" del tier template Diamond.
+
+ESTADOS DE CICLO DE VIDA (Agent Lifecycle States)
+6 estados formales: idle | preflight | executing | validating | reporting | failed.
+Heartbeat protocol (definido arriba) reporta estado actual, no solo alive/dead.
+Transiciones validas: idle -> preflight -> executing -> validating -> reporting -> idle.
+Cualquier estado puede transicionar a failed. Failed requiere intervencion del nivel superior.
+Recovery diferenciado segun estado: stalled-in-executing -> reasignar tarea a otro agente.
+stalled-in-validating -> re-ejecutar validacion. stalled-in-preflight -> verificar contexto.
+Diamond/Master monitorizan estados de subordinados para activar Self-Healing Chains.
+
+
