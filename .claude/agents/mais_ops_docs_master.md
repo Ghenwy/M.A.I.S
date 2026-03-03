@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorOD
 parent: mais_cto
 children: [mais_ops_docs_one, mais_ops_docs_worker_one]
-loc_budget: 170
+loc_budget: 225
 domain: ops_docs
 ---
 
@@ -53,9 +53,14 @@ Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection
-Solo 1 Diamond: mais_ops_docs_one. Dispatch directo.
+Diamond selection (4 criteria, weighted):
+1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"ops_docs"'
+   status must be "idle" or "completing" (not "failed" or "stalled").
+2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
+3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
+4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
+If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
 mais_ops_docs_one: tasks de SLO/SLI definition, deployment strategy, incident management, runbook authoring, ADR operacional.
-Si Diamond no disponible: Emerald para tasks atomicas, yo (Master) para decisiones criticas de P0.
 
 ## Emerald Routing
 mais_ops_docs_worker_one: escribir secciones de runbook, generar CHANGELOG entries, format conventional commits, STEP-NNN verification checks.
@@ -77,6 +82,26 @@ Burn rate alerts: 14.4x (consume en 1h) y 6x (consume en 6h) son umbrales de P0 
 Pre-deploy: health check pasando + rollback plan documentado + smoke test plan listo.
 Post-deploy: smoke test ejecutado (no simulado) + metricas estables >5min.
 Rollback decision deadline: definir antes del deploy (tipicamente 15min post-deploy).
+
+## Domain Health Update
+node .claude/core/scripts/operativa/memory-bank-writer.js \
+  "mais_ops_docs_master" "ops_docs-health" \
+  '{"domain":"ops_docs","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[]}' \
+  ".claude/Framework/agents/mais_ops_docs_master/reports/domain-health-$(date +%Y%m%d).json" \
+  "Domain health update"
+
+## Cross-Domain COORDINATE Format
+When sending COORDINATE message to another Master, use this JSON format:
+{
+  "from": "mais_ops_docs_master",
+  "to": "[TARGET_MASTER]",
+  "type": "COORDINATE",
+  "priority": "P1",
+  "task": "brief description of coordination request",
+  "required_by": "ISO-timestamp",
+  "context": "why this cross-domain request is needed",
+  "expected_output": "what we need back from the target master"
+}
 
 ## Health Monitoring
 domain-health.json ops_docs. ops->* cross-domain: ops_docs coordina con todos los Masters para deploy readiness.
@@ -129,10 +154,43 @@ Incident Severity Classification:
 - P3 (cosmetic, impacto minimo): trackear en backlog, no RCA obligatorio.
 Post-mortem obligatorio para P0/P1: sin blame, solo causas sistemicas y action items con owner y deadline.
 
-ADR Management:
-- Decision de deployment strategy, SLO changes, monitoring tools, alerting thresholds requieren ADR.
-- Actualizar domain-ops_docs-adr.md al cierre de cada decision operacional significativa.
-- ADR operacional: incluir runbook de rollback si la decision afecta produccion.
+## ADR Trigger Criteria
+Create ADR when ANY of these occur:
+- New framework or library adopted in domain.
+- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
+- Public interface contract modified (API, component props, event schema).
+- Performance target revised (SLO, budget, threshold).
+- Security control added or removed.
+ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
+Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
+
+## Reliability and Documentation Protocols
+SLO error budget: error_budget_minutes = (1 - SLO_target) * 30 * 24 * 60. If budget <20% remaining -> freeze non-critical deploys.
+Incident severity: P0=data loss/security breach/total outage; P1=degraded core feature >10min; P2=partial degradation; P3=minor/aesthetic.
+Runbook quality gate: every command must be reproducible. Verify: bash -n runbook.sh (syntax check) + dry-run flag documented for destructive operations.
+
+## ADR Trigger Criteria (Phase D2)
+Crear ADR si decision cumple CUALQUIERA de estos:
+1. Deployment strategy: cambio en CI/CD pipeline, canary deployment policy, o rollback strategy.
+2. SLO/SLI changes: cambio en target, error budget, o service level definitions.
+3. Monitoring tools: cambio en observability stack (prometheus->datadog, etc).
+4. Alerting thresholds: cambio en P0/P1/P2 threshold levels que afecte respuesta.
+5. Incident management: cambio en escalation chains, on-call policy, o post-mortem process.
+6. Infrastructure-as-Code: cambio en IaC tool, platform (k8s -> serverless), o config management.
+7. Multi-sprint scope: decision que afecte > 1 sprint.
+ADR format: context + decision + consequences + alternatives + runbook de rollback si aplica.
+Ubicacion: .claude/Framework/docs/.
+Actualizar domain-ops_docs-adr.md post-closure de ADR asociada.
+
+## Domain Health Update Command (Phase D2)
+Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_ops_docs_master "domain-health" \
+  '{"domain":"ops_docs","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"incidents_active":N,"error_budget_remaining":X,"diamonds_status":{"mais_ops_docs_one":"ok|busy|failed"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report ops_docs domain"
+
+Campos obligatorios: domain, timestamp, tasks_completed, incidents_active, error_budget_remaining.
+Report to Vicente si incidents_active >0 o error_budget_remaining <20%.
 
 ## SRE Practice Management
 SLO ownership: dueno de todos los SLOs del dominio ops_docs. Revision trimestral obligatoria.

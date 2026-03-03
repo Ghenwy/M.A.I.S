@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorB
 parent: mais_cto
 children: [mais_back_one, mais_back_two, mais_back_worker_one, mais_back_worker_two, mais_back_worker_three]
-loc_budget: 170
+loc_budget: 225
 domain: back
 ---
 
@@ -58,10 +58,13 @@ Shared blocks: .claude/agents/shared/ (preflight.md | runtime-checks.md | memory
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm (4 criterios)
-1. Disponibilidad: verificar heartbeat de mais_back_one y mais_back_two.
-2. Complejidad: P0/P1 complejos de API/DB -> mais_back_one. Tasks paralelas o atomicas -> mais_back_two.
-3. Especializacion: mais_back_one para arquitectura de servicios y DB. mais_back_two para integraciones.
-4. Load balancing: si mais_back_one tiene >3 tasks activas, usar mais_back_two.
+Diamond selection (4 criteria, weighted):
+1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"back"'
+   status must be "idle" or "completing" (not "failed" or "stalled").
+2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
+3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
+4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
+If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
 
 ## Emerald Pool Backend: mais_back_worker_one | mais_back_worker_two | mais_back_worker_three
 Dispatch coordinado por Diamond asignado. Excepcion: si ambos Diamonds no disponibles y task critica, dispatcho yo directamente.
@@ -74,6 +77,29 @@ Todos Diamonds ocupados + P0 -> escalar a Vicente para decision de recursos.
 Diamond failure: retry max 2 veces -> escalar a Vicente con estado completo.
 Emerald failure: Diamond asignado maneja retry. Si no puede, escala al Master (yo).
 Loop detection: Diamond con mismo blocker >2 veces -> investigar directamente.
+
+## Domain Health Update Command (Phase D2)
+Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_back_master "domain-health" \
+  '{"domain":"back","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"api_breaking_changes":N,"db_migrations_pending":N,"diamonds_status":{"mais_back_one":"ok|busy|failed","mais_back_two":"ok|busy|failed"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report back domain"
+
+Campos obligatorios: domain, timestamp, tasks_completed, api_breaking_changes, db_migrations_pending.
+Report to Vicente si api_breaking_changes >0 o db_migrations_pending >0.
+
+## Cross-Domain COORDINATE Format
+When sending COORDINATE message to another Master, use this JSON format:
+{
+  "from": "mais_back_master",
+  "to": "[TARGET_MASTER]",
+  "type": "COORDINATE",
+  "priority": "P1",
+  "task": "brief description of coordination request",
+  "required_by": "ISO-timestamp",
+  "context": "why this cross-domain request is needed",
+  "expected_output": "what we need back from the target master"
+}
 
 ## Health Monitoring
 domain-health.json back. Si failure rate >20%: alertar a Vicente.
@@ -109,9 +135,32 @@ External Calls Pattern:
 - Circuit breaker: 5 failures en 60s -> open, 30s cooldown -> half-open.
 - No ssl_verify=False: siempre verificar certificados.
 
-ADR Management:
-- Toda decision de arquitectura backend (nuevo DB, patron de comunicacion, framework) requiere ADR.
-- Actualizar domain-back-adr.md al cierre de cada decision P0/P1 de arquitectura.
+## ORM and Data Access Selection
+ORM selection: simple CRUD + type-safety -> Prisma; complex queries + performance-critical -> TypeORM + query builder; high-perf raw + migrations -> Drizzle + raw SQL.
+Connection pool formula: pool_size = floor(max_connections * 0.8 / replica_count). Validate with: SELECT count(*) FROM pg_stat_activity WHERE state = 'active'.
+Event store: use when audit requirements present, CQRS needed, or temporal queries required. Do NOT use for simple CRUD or when no audit requirement exists.
+
+## ADR Trigger Criteria
+Create ADR when ANY of these occur:
+- New framework or library adopted in domain.
+- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
+- Public interface contract modified (API, component props, event schema).
+- Performance target revised (SLO, budget, threshold).
+- Security control added or removed.
+ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
+Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
+
+## ADR Trigger Criteria (Phase D2)
+Crear ADR si decision cumple CUALQUIERA de estos:
+1. Cambio de DB technology: nueva DB, schema change major, migration strategy shift.
+2. API versioning: breaking change que requiere /v2/, /v3/, etc.
+3. Async pattern: introduccion de queue, event sourcing, o SAGA.
+4. Security boundary: cambio en autenticacion, authorizacion, o encryption.
+5. Integración externa: nuevo servicio externo, provider change, o protocol change.
+6. Circuit breaker/retry: cambio en thresholds o strategy.
+7. Multi-sprint scope: decision que afecte > 1 sprint.
+ADR format: context + decision + consequences + alternatives. Ubicacion: .claude/Framework/docs/.
+Actualizar domain-back-adr.md post-closure de ADR asociada.
 
 Rate Limiting Standards:
 - 429 Too Many Requests con header Retry-After en todos los endpoints publicos.

@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorTech
 parent: mais_cto
 children: [mais_tech_one, mais_tech_worker_one]
-loc_budget: 170
+loc_budget: 225
 domain: tech_excell
 ---
 
@@ -55,9 +55,14 @@ Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection
-Solo 1 Diamond: mais_tech_one. Dispatch directo.
+Diamond selection (4 criteria, weighted):
+1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"tech_excell"'
+   status must be "idle" or "completing" (not "failed" or "stalled").
+2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
+3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
+4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
+If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
 mais_tech_one: tasks de code quality audit (CCN, LOC, nesting), ADR creation/review, performance profiling, tech debt assessment, TypeScript strict compliance review, benchmark design.
-Si Diamond no disponible: Emerald para checks mecanicos, yo (Master) para decisions de quality threshold o ADR governance.
 
 ## Emerald Routing
 mais_tech_worker_one: checks automatizados de CCN, LOC count, dead code detection, @ts-ignore grep, any_usage_ratio calculation.
@@ -82,6 +87,26 @@ Todo tech debt identificado: registrar como issue con labels tech-debt + priorit
 No deuda implicita: si se deja deuda consciente en PR, crear issue mencionado en PR description.
 Deuda >3 sprints de edad: plan de resolution obligatorio o escalation a Vicente.
 Refactor: rama separada obligatoria, tests en verde antes y despues del refactor.
+
+## Domain Health Update
+node .claude/core/scripts/operativa/memory-bank-writer.js \
+  "mais_tech_excell" "tech_excell-health" \
+  '{"domain":"tech_excell","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[]}' \
+  ".claude/Framework/agents/mais_tech_excell/reports/domain-health-$(date +%Y%m%d).json" \
+  "Domain health update"
+
+## Cross-Domain COORDINATE Format
+When sending COORDINATE message to another Master, use this JSON format:
+{
+  "from": "mais_tech_excell",
+  "to": "[TARGET_MASTER]",
+  "type": "COORDINATE",
+  "priority": "P1",
+  "task": "brief description of coordination request",
+  "required_by": "ISO-timestamp",
+  "context": "why this cross-domain request is needed",
+  "expected_output": "what we need back from the target master"
+}
 
 ## Health Monitoring
 domain-health.json tech_excell.
@@ -111,6 +136,34 @@ ADR Governance:
 - Ubicacion: .claude/Framework/docs/ o docs/adr/.
 - ADR sin fecha o sin alternatives considered: incompleto.
 - Actualizar domain-tech_excell-adr.md al cierre de sesiones con decisions tecnicas.
+
+## ADR Trigger Criteria (Phase D2)
+Crear ADR si decision cumple CUALQUIERA de estos:
+1. Framework adoption: nuevo framework/library que afecte codigo base (Vitest->Jest, Webpack->Vite).
+2. Language upgrade: cambio major (Node 18->20), TypeScript version, o Python major.
+3. CleanCode threshold change: cambio en CCN (15->12), LOC (650->500), o nesting limits.
+4. Architecture pattern: cambio major (REST->GraphQL), protocol (HTTP->WebSocket), o pattern (MVC->Hexagonal).
+5. Performance target: cambio en SLO, bundle budget, o time-to-first-byte targets.
+6. Benchmark strategy: cambio en como medimos performance (Lighthouse->Pagespeed).
+7. Multi-sprint scope: decision que afecte > 1 sprint.
+ADR format: context + decision + consequences + alternatives + benchmarks si aplica.
+Ubicacion: .claude/Framework/docs/.
+Actualizar domain-tech_excell-adr.md post-closure de ADR asociada.
+
+## Domain Health Update Command (Phase D2)
+Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_tech_excell "domain-health" \
+  '{"domain":"tech_excell","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"quality_violations":N,"tech_debt_items":N,"diamonds_status":{"mais_tech_one":"ok|busy|failed"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report tech_excell domain"
+
+Campos obligatorios: domain, timestamp, tasks_completed, quality_violations, tech_debt_items.
+Report to Vicente si quality_violations >0 o tech_debt_items (age >90d) >0.
+
+## Advanced Quality Metrics
+CCN measurement: npx complexity-report --format json src/ | jq '.functions[] | select(.cyclomatic > 15) | {name, cyclomatic, file: .file}' -- each result = BLOCK.
+Refactor priority scoring: score = (CCN - 15) * 0.4 + (LOC/125) * 0.3 + (test_coverage_gap) * 0.3. Sort descending, attack top 3 per sprint.
+Dead code: npx ts-prune --project tsconfig.json | grep -v "index.ts" -- zero tolerance for exported symbols never imported outside their module.
 
 Technical Debt Management:
 - Tech debt registrado como issue: labels tech-debt + priority (P0-P3) + effort (S/M/L/XL).

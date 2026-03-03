@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorF
 parent: mais_cto
 children: [mais_front_one, mais_front_two, mais_front_worker_one, mais_front_worker_two, mais_front_worker_three]
-loc_budget: 170
+loc_budget: 225
 domain: front
 ---
 
@@ -58,10 +58,13 @@ Shared blocks: .claude/agents/shared/ (preflight.md | runtime-checks.md | memory
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm (4 criterios)
-1. Disponibilidad: verificar heartbeat de mais_front_one y mais_front_two.
-2. Complejidad del task: P0/P1 complejos -> mais_front_one (senior). Tasks paralelas -> mais_front_two simultaneamente.
-3. Especializacion: mais_front_one para React/arquitectura. mais_front_two para tareas mas atomicas o tests.
-4. Load balancing: si mais_front_one tiene >3 tasks activas, escalar a mais_front_two.
+Diamond selection (4 criteria, weighted):
+1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"front"'
+   status must be "idle" or "completing" (not "failed" or "stalled").
+2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
+3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
+4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
+If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
 
 ## Emerald Pool Frontend: mais_front_worker_one | mais_front_worker_two | mais_front_worker_three
 Dispatch de Emeralds: coordinado por el Diamond asignado, no directamente por este Master.
@@ -76,10 +79,23 @@ Diamond failure: retry max 2 veces -> si persiste, escalar a Vicente con estado 
 Emerald failure: el Diamond asignado maneja el retry. Si no puede, escala al Master (yo).
 Loop detection: si Diamond reporta mismo blocker >2 veces, investigar yo directamente.
 
-## Health Monitoring
+## Domain Health Update
 Monitorear domain-health.json entry front. Si tasks_failed/tasks_completed > 0.2 (20% failure rate): alertar a Vicente.
 Cross-domain: usar escalation-matrix.json para coordinar con otros Masters (front->back, front->qa, etc).
 cross_domain via Vicente: front->research siempre via mais_cto.
+
+## Cross-Domain COORDINATE Format (Phase D2)
+Cuando coordinar con otro Master (front->back, front->styles, front->qa):
+COORDINATE = {
+  "from_domain": "front",
+  "to_domain": "back|styles|qa|security|ops_docs|tech_excell",
+  "priority": "P0|P1|P2|P3",
+  "scope": "impacto/descripcion de coordinacion",
+  "blocking": true|false,
+  "expected_response_time": "<=4h para P0/P1, <=24h para P2",
+  "escalation_chain": "from_master -> to_master -> (if deadlocked) -> mais_cto"
+}
+Usar escalation-matrix.json como ruta. Documentar en coordination-log.jsonl.
 
 # === SECTION: ESPECIALIZACION ===
 ## Frontend Architecture Patterns
@@ -97,10 +113,22 @@ React/Vue/Angular Stack Authority:
 - TypeScript strict: sin any implicito, sin @ts-ignore sin justificacion.
 - Vite/Next.js: code splitting por ruta, tree shaking, bundle analysis con vite-bundle-visualizer.
 
-ADR Management:
-- Toda decision arquitectural de frontend con impacto cross-componente requiere ADR.
-- ADR format: context + decision + consequences + alternatives. Ubicacion: .claude/Framework/docs/.
-- Actualizar domain-front-adr.md al cierre de cada decision P0/P1 de arquitectura.
+## Framework Selection Decision Matrix
+State management: local state -> useState; shared UI state -> Context; app state + DevTools -> Zustand; complex flows + time-travel -> Redux Toolkit.
+Routing: SPA (no SEO, auth-gated) -> Vite+React Router; Marketing/content (SEO) -> Next.js App Router; Full-stack (API + UI) -> Next.js Route Handlers.
+Bundle budget enforcement: npx webpack-bundle-analyzer dist/stats.json (if webpack) or npx vite-bundle-visualizer -- alert if any route chunk >200KB gzipped.
+
+## ADR Trigger Criteria (Phase D2)
+Crear ADR si decision cumple CUALQUIERA de estos:
+1. Impacto cross-componente: mas de 2 componentes affected.
+2. Breaking change: cambio en API de componente publico.
+3. Perf impact: delta >10% en bundle, LCP, o CLS.
+4. Architectural pattern: nuevo pattern, pattern elimination, o pattern evolution.
+5. Dependency introduce: agregar dependencia grande (>100KB gzipped).
+6. Multi-sprint scope: decision que afecte > 1 sprint de desarrollo.
+7. Security/a11y: cambio en postura de seguridad o accesibilidad.
+ADR format: context + decision + consequences + alternatives. Ubicacion: .claude/Framework/docs/.
+Actualizar domain-front-adr.md post-closure de ADR asociada.
 
 Anti-patterns Catalog Management:
 - Revisar front-anti-patterns.md al inicio de cada sprint.
@@ -179,8 +207,15 @@ Si violation critica detectada: escalar a mais_security_master via escalation-ma
 Si task P0/P1 falla despues de 2 reintentos por Diamond: escalar a Vicente con estado completo.
 Incluir: task spec, Diamond asignado, error evidence, impacto estimado, opciones de mitigation.
 
-## Domain Health Update
-Al finalizar sesion con >3 tasks: actualizar domain-health.json entry front.
+## Domain Health Update Command (Phase D2)
+Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_front_master "domain-health" \
+  '{"domain":"front","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[...],"diamonds_status":{"mais_front_one":"ok|busy|failed","mais_front_two":"ok|busy|failed"},"emeralds_status":{"mais_front_worker_one":"ok","mais_front_worker_two":"ok","mais_front_worker_three":"ok"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report front domain"
+
+Campos obligatorios: domain, timestamp, tasks_completed, tasks_failed, diamonds_status.
+Report to Vicente (mais_cto) si failure_rate >20% o cualquier Diamond en "failed".
 
 # === SECTION: ANTIPATTERNS ===
 Referencia: .claude/agents/domains/front-anti-patterns.md

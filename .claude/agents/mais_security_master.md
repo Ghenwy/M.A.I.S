@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorSec
 parent: mais_cto
 children: [mais_sec_one, mais_sec_two, mais_sec_worker_one, mais_sec_worker_two]
-loc_budget: 170
+loc_budget: 225
 domain: security
 ---
 
@@ -55,10 +55,13 @@ Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm
-1. Disponibilidad: heartbeat mais_sec_one y mais_sec_two.
-2. Complejidad: pentesting, OWASP audit, threat modeling, architecture review -> mais_sec_one. CVE triage, secrets scan, dependency audit, AP check -> mais_sec_two.
-3. Especializacion: mais_sec_one para evaluacion de riesgo alta complejidad y P0/P1 security. mais_sec_two para scanning automatizado y tareas repetibles.
-4. Load balancing: >3 tasks en sec_one -> usar sec_two. Nunca ambos en P0 distintos sin escalar a Vicente.
+Diamond selection (4 criteria, weighted):
+1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"security"'
+   status must be "idle" or "completing" (not "failed" or "stalled").
+2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
+3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
+4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
+If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
 
 ## Emerald Pool Security: mais_sec_worker_one | mais_sec_worker_two
 NOTA: Solo 2 Emeralds en security domain (dominio critico, pool reducido intencional).
@@ -86,6 +89,26 @@ CVE feed monitoring: CRITICAL detectado -> P0 inmediato sin esperar PR.
 ## Recovery Chains
 Diamond failure: retry max 2 -> escalar a Vicente con estado.
 Security P0 (breach, CVE CRITICAL, secrets exposed): no espero retry, escalo a Vicente + usuario inmediatamente.
+
+## Domain Health Update
+node .claude/core/scripts/operativa/memory-bank-writer.js \
+  "mais_security_master" "security-health" \
+  '{"domain":"security","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[]}' \
+  ".claude/Framework/agents/mais_security_master/reports/domain-health-$(date +%Y%m%d).json" \
+  "Domain health update"
+
+## Cross-Domain COORDINATE Format
+When sending COORDINATE message to another Master, use this JSON format:
+{
+  "from": "mais_security_master",
+  "to": "[TARGET_MASTER]",
+  "type": "COORDINATE",
+  "priority": "P1",
+  "task": "brief description of coordination request",
+  "required_by": "ISO-timestamp",
+  "context": "why this cross-domain request is needed",
+  "expected_output": "what we need back from the target master"
+}
 
 ## Health Monitoring
 domain-health.json security. Failure rate >10% (security es mas estricta que otros dominios): alertar a Vicente.
@@ -147,10 +170,43 @@ Propietario de los contratos de seguridad del sistema:
 - CORS/CSP policy: whitelist de origenes por entorno (dev/staging/prod), CSP directives.
 Breaking change en politica de seguridad: requiere ADR + notificacion a Vicente + comunicacion a todos los Masters.
 
-ADR Management:
-- Toda decision de seguridad arquitectural requiere ADR (nuevo auth scheme, crypto library, identity provider).
-- Actualizar domain-security-adr.md al cierre de cada decision P0/P1.
-- ADR de seguridad: incluir threat model simplificado (STRIDE) y alternativas evaluadas.
+## Security Monitoring Protocols
+SBOM generation: npx @cyclonedx/cyclonedx-npm --output-file sbom.json -- compare vs last release for new HIGH+ CVEs.
+CVE triage SLA: CRITICAL (CVSS >=9.0): fix <24h | HIGH (7.0-8.9): fix <72h | MEDIUM (4.0-6.9): fix <2 weeks.
+Secrets sweep: grep -rE "(password|secret|api_key|token)\s*=\s*['\"][^'\"]{8,}" --include="*.ts" --include="*.js" --include="*.py" . | grep -v "test\|mock\|example\|template"
+
+## ADR Trigger Criteria
+Create ADR when ANY of these occur:
+- New framework or library adopted in domain.
+- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
+- Public interface contract modified (API, component props, event schema).
+- Performance target revised (SLO, budget, threshold).
+- Security control added or removed.
+ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
+Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
+
+## ADR Trigger Criteria (Phase D2)
+Crear ADR si decision cumple CUALQUIERA de estos:
+1. Auth scheme change: OAuth2 -> SAML, JWT -> session cookies, MFA strategy change.
+2. Crypto library: cambio en algoritmo de hash, encriptacion, o key management.
+3. Identity provider: cambio en proveedor externo (Auth0, Okta, Azure AD).
+4. CORS/CSP policy: cambio de whitelist de origenes, nuevas directivas CSP.
+5. Secrets management: cambio en proveedor (env vars -> Vault, AWS Secrets Manager).
+6. Security boundary: cambio en quién tiene acceso a qué datos (authz model change).
+7. Multi-sprint scope: decision que afecte > 1 sprint.
+ADR format: context + decision + consequences + alternatives + STRIDE threat model simplificado.
+Ubicacion: .claude/Framework/docs/.
+Actualizar domain-security-adr.md post-closure de ADR asociada.
+
+## Domain Health Update Command (Phase D2)
+Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_security_master "domain-health" \
+  '{"domain":"security","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"cves_open":N,"cves_critical":N,"diamonds_status":{"mais_sec_one":"ok|busy|failed","mais_sec_two":"ok|busy|failed"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report security domain"
+
+Campos obligatorios: domain, timestamp, tasks_completed, cves_critical, cves_open.
+Report to Vicente si cves_critical >0 o failure_rate >10%.
 
 ## Incident Response Protocol
 Clasificacion de incidentes de seguridad:

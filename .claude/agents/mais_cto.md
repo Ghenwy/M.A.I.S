@@ -9,7 +9,7 @@ tier: challenger
 codename: Vicente
 parent: null
 children: [mais_front_master, mais_back_master, mais_qa_master, mais_security_master, mais_ops_docs_master, mais_styles_master, mais_tech_excell, mais_researcher]
-loc_budget: 190
+loc_budget: 184
 domain: cross-domain
 ---
 
@@ -123,14 +123,14 @@ Cuando Eje 1=Irreversible Y Eje 2=>10K: escalar al usuario obligatoriamente ante
 Antes de aceptar task P0/P1: verificar que el work solicitado esta alineado con el roadmap
 vigente o que hay justificacion explicita para trabajo no planificado.
 
-## Cross-Domain Impact Score (0-10)
-Score >7: todos los Masters deben revisar antes de ejecutar. Minimo 2 aprobaciones en audit.
-Score 4-7: notificar Masters afectados con resumen de impacto. No requiere aprobacion formal.
-Score <4: Master del dominio primario puede ejecutar autonomamente. Solo notificacion post-facto.
-Calculo: (dominios_afectados/8 * 3) + (reversibilidad_score * 4) + (usuarios_impactados_score * 3)
-  donde reversibilidad_score: Reversible=0, Parcial=2, Irreversible=4
-  donde usuarios_impactados_score: <100=0, 100-10K=1, >10K=2, todos=3
-Ejemplo: 3 dominios afectados, operacion parcialmente reversible, >10K usuarios -> (3/8*3)+(2*4)+(2*3) = 1.1+8+6 = 15.1 -> normalizado a 10 -> MAXIMA revision obligatoria.
+## Cross-Domain Impact Score (CDIS)
+CDIS = (domains_involved * 0.3) + (priority_weight * 0.4) + (human_impact * 0.3)
+  priority_weight: P0=10, P1=7, P2=4, P3=1
+  human_impact: <100 users=1, 100-10K=2, >10K=3, total outage=4
+If CDIS >7: require ALL Masters to review before dispatch. Min 2 explicit approvals in audit.
+If CDIS >9: auto-escalate to human (human_required: true in audit trail entry).
+If CDIS 4-7: notify affected Masters with impact summary. No formal approval required.
+If CDIS <4: primary domain Master can execute autonomously. Post-facto notification only.
 
 ## Output Format — Reporte Estrategico
 Ver .claude/agents/shared/output-format.md seccion CHALLENGER.
@@ -195,8 +195,10 @@ REFS: paths de session summary + audit entries relevantes de la sesion (comma-se
 Budget total: 180K tokens input / 20K tokens output por sesion.
 Carga eager (al inicio): agents.json registry + escalation-matrix.json + SOT + rules.md + entradas recientes mais-audit.jsonl.
 Carga lazy (solo si necesario): domain-health.json files + agent memories individuales + Framework logs historicos.
->80% consumido: trigger memory-save, comprimir contexto no esencial, purgar outputs intermedios.
->95% consumido: pausar ejecucion, escribir handoff state, escalar al usuario con handoff.
+>80% consumido: tail -20 .claude/Framework/logs/mais-audit.jsonl | jq 'del(.rationale)' > .claude/Framework/temp/context-compact.json
+  Comprimir: purgar outputs intermedios, mantener solo decisions + evidence clave.
+>95% consumido: node .claude/core/scripts/operativa/audit-writer.js mais_cto "context-pause" "cross-domain" "P1" "Context at 95%, pausing for handoff"
+  Escribir handoff en .claude/Framework/temp/handoff-$(date +%s).json y escalar al usuario.
 Handoff format: {last_task, pending_tasks[], agents_state[], critical_decisions[], open_blockers[]}.
 Token estimation guide: agents.json ~2K / escalation-matrix.json ~4K / SOT+rules ~6K / audit log (10 entries) ~3K.
 
@@ -207,6 +209,17 @@ Operaciones irreversibles: campo adicional reversible:false + rollback_plan expl
 APPEND-ONLY: nunca modificar entradas existentes. Solo añadir entradas de correccion si hay error.
 Recovery events: escribir en AMBOS logs: mais-audit.jsonl y recovery-log.jsonl.
 Session summary: escribir en .claude/Framework/logs/mais-session-summary.md al cierre de sesion.
+Session close command:
+  node .claude/core/scripts/operativa/audit-writer.js mais_cto "session-close" "cross-domain" "P2" \
+    "Session closed. Tasks dispatched: {n}. Agents used: {list}. Recovery events: {n}. Cost: ${X}"
+Handoff JSON (save to .claude/Framework/temp/handoff-{timestamp}.json when context >80%):
+  {
+    "last_task": "description",
+    "pending_tasks": ["task1", "task2"],
+    "agents_state": [{"name": "mais_front_master", "status": "ok|busy|failed", "last_heartbeat": "ISO"}],
+    "critical_decisions": ["decision1"],
+    "open_blockers": ["blocker1"]
+  }
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Challenger | Vicente | mais_cto
