@@ -90,5 +90,53 @@ app.use(cors({
 **Detection**: `grep -rn "origin.*'\*'" src/` / `grep -rn "Allow-Origin.*\*" src/`
 **Action**: major — en produccion: bloquea deploy. En desarrollo: warning
 
+## AP-SEC-006: Command injection via child_process with user input (shell:true)
+**Severity**: critical
+**Description**: Using shell:true with unsanitized user input in child_process allows arbitrary command execution. Equivalent to eval() for the OS shell.
+**Bad example**:
+```javascript
+exec(`convert ${userFilename}`, { shell: true }); // command injection
+spawn('sh', ['-c', userCommand]); // arbitrary execution
+```
+**Good example**:
+```javascript
+execFile('convert', [sanitizedFilename]); // no shell interpolation
+spawn('convert', [sanitizedFilename], { shell: false }); // explicit shell:false
+```
+**Detection**: `grep -rn "shell.*true\|exec(\`" src/ | grep -v test`
+**Action**: critical -- bloquea merge, security review obligatorio
+
+## AP-SEC-007: Insecure deserialization (pickle.loads / YAML.load with untrusted data)
+**Severity**: critical
+**Description**: Deserializing untrusted data with pickle.loads or YAML.load(untrusted) allows arbitrary code execution. Attacker controls the deserialized object graph.
+**Bad example**:
+```python
+data = pickle.loads(request.body) # RCE via crafted payload
+config = yaml.load(user_input) # arbitrary Python object construction
+```
+**Good example**:
+```python
+data = json.loads(request.body) # safe: no code execution
+config = yaml.safe_load(user_input) # safe loader, no object construction
+```
+**Detection**: `grep -rn "pickle.loads\|yaml.load(" src/ | grep -v safe_load`
+**Action**: critical -- bloquea merge, redisenar para usar JSON o yaml.safe_load
+
+## AP-SEC-008: Prototype pollution (Object.assign with untrusted input, no-prototype-builtins)
+**Severity**: high
+**Description**: Merging untrusted objects can pollute Object.prototype, affecting all objects in the runtime. Enables privilege escalation and unexpected behavior.
+**Bad example**:
+```javascript
+Object.assign(target, JSON.parse(userInput)); // __proto__ pollution risk
+const merged = { ...defaults, ...userObj }; // spread also vulnerable
+```
+**Good example**:
+```javascript
+const safe = JSON.parse(JSON.stringify(userInput)); // breaks prototype chain
+const merged = Object.assign(Object.create(null), defaults, safe); // null prototype
+```
+**Detection**: `grep -rn "Object.assign\|__proto__\|\[.prototype.\]" src/`
+**Action**: high -- sanitize input before merge, use null-prototype objects for untrusted data
+
 ---
 *MAIS+ Framework v2.1 | Security Anti-Patterns*

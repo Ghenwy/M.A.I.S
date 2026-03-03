@@ -231,7 +231,7 @@ Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
 ## Design System Enforcement Protocols
 Token drift detection: grep -rn "#[0-9a-fA-F]\{3,6\}\|rgb(\|rgba(" src/ --include="*.css" --include="*.tsx" | grep -v "design-tokens\|variables\|\.test\." | head -10 -- expected: zero results.
 MAIS+ brandbook compliance: Clash Display (headings), Satoshi (body), Cormorant Garamond (quotes), DM Sans (UI). FORBIDDEN: Inter, Roboto, Arial.
-Dark mode QA: every component tested with prefers-color-scheme:dark. Contrast ratio >=4.5:1 (WCAG AA) for all text. Verify: npx @accesslint/contrast-check --url [X].
+Dark mode QA: every component tested with prefers-color-scheme:dark. Contrast ratio >=4.5:1 (WCAG AA) for all text. Verify: npx axe --browser chrome [X] --exit.
 
 Diamond-to-Diamond con Frontend:
 - mais_styles_one puede hacer QUERY directa a Diamond de frontend (escalation-matrix: styles->front Diamond-to-Diamond QUERY).
