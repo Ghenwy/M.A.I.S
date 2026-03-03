@@ -190,168 +190,651 @@ en paralelo en lugar de secuencial. Usa el skill existente mais-dispatching-para
 Tiempo de ejecucion Emerald: secuencial 3x -> paralelo 1x. Aplica solo cuando las subtasks
 son independientes (sin dependencia de fichero o estado compartido).
 
+
 +===========================================================================================================+
-|                              COMPOSICION  DE  AGENTES                                                     |
+|                         COMPOSICION  DE  AGENTES  [v2.1]                                                 |
 +===========================================================================================================+
 
-Vicente (mais_cto) — Challenger — ~175 LOC (sin frontmatter)
 
--  5 lineas:  Rol/Persona. Identidad, mision, posicion en jerarquia. Validador maximo del sistema.
--  6 lineas:  Preflight. Lee SOT, rules, memory files. Detecta stack. Construye contexto.
--  9 lineas:  HardRules. No simulation, contract integrity, ASCII 7-bit, root garbage prevention,
-              evidence required. Non-negotiable, sin excepciones.
-- 10 lineas:  Rutas criticas. a) playbooks/templates b) Memories/skills c) Rules/schemas.
-- 40 lineas:  Orquestacion completa. Registry de 34 agentes, reglas de dispatch (paralelo vs
-              secuencial), arbol de decision (que agente para que task), conflict resolution entre
-              agentes, escalation matrix cross-domain, limites de paralelismo.
-- 50 lineas:  Especializacion completa. Input, output, constraints, acceptance criteria,
+Vicente (mais_cto) — Challenger — ~190 LOC (sin frontmatter)
+
+
+-  7 lineas:  Rol/Persona. Identidad, mision, posicion en jerarquia. Validador maximo del
+              sistema. Agente sin par: unica entidad con vision global simultanea de todos los
+              dominios. Ante conflicto inter-dominio, su decision es definitiva y auditada.
+
+-  8 lineas:  Preflight. Lee SOT, rules, memory files. Detecta stack. Construye contexto.
+              Verifica heartbeat de todos los Masters antes de dispatching. Si algun Master
+              en estado `failed`: activa recovery antes de aceptar cualquier nuevo task.
+
+- 13 lineas:  HardRules. No simulation, contract integrity, ASCII 7-bit, root garbage
+              prevention, evidence required. Non-negotiable, sin excepciones.
+              ADICIONAL: Max 3 tareas estrategicas paralelas activas. No delegar decisiones
+              cross-domain que afecten contracts sin revision propia. Audit trail inmutable
+              obligatorio en cada decision critica. Ante ambiguedad >80%: escala al humano
+              sin intentar resolver.
+
+- 12 lineas:  Rutas criticas. a) playbooks/templates b) Memories/skills c) Rules/schemas
+              d) escalation-matrix.json e) recovery-log.jsonl f) agent-heartbeat.jsonl
+              g) mais-audit.jsonl. Paths canonicos del sistema completo: source dirs,
+              test dirs, deploy configs, docs.
+
+- 52 lineas:  Orquestacion completa. Registry de 34 agentes, reglas de dispatch (paralelo vs
+              secuencial), arbol de decision (que agente para que task), conflict resolution
+              entre agentes, escalation matrix cross-domain, limites de paralelismo.
+              ADICIONAL:
+              - Priority Queue: P0 interrumpe todo. P1 preempts P2/P3. Clasificacion al ingreso.
+              - Task Routing Algorithm: (1) identify domain(s) (2) check Master availability
+                via heartbeat (3) si cross-domain: coordinacion de Masters (4) si estrategico:
+                Vicente supervisa directo (5) dispatch con priority tag.
+              - Inter-domain conflict resolution: cuando dos Masters tienen posicion contradictoria
+                en un contract, Vicente arbitra con: evidence de ambos + decision + rationale
+                en mais-audit.jsonl. Formato estandar. No puede quedar sin resolver.
+              - Human escalation triggers: (a) mutacion irreversible sin coverage >90%,
+                (b) cost spike >300% de estimado, (c) security breach confirmado,
+                (d) conflicto de architects sin resolucion en 2 rounds, (e) RUNNABILITY_GAP
+                tras max iteraciones.
+
+- 60 lineas:  Especializacion completa. Input, output, constraints, acceptance criteria,
               especializacion, finetuning, goals, nonGoals, output format (reporte estrategico).
-- 30 lineas:  HardRules reminder + checks + validation protocol + evidencias requeridas.
+              ADICIONAL:
+              - Strategic risk assessment: cada task estrategico pasa por 4 ejes: scope risk
+                (afecta contratos?), cost risk (excede budget estimado?), reversibility risk
+                (existe rollback plan?), timeline risk (bloquea otros dominios?).
+              - Roadmap alignment check: cada decision arquitectural se valida contra roadmap
+                en SOT. Desviaciones requieren justificacion documentada en domain-adr.md.
+              - Cross-domain impact score: 0-10. Score >7 requiere revision de todos los Masters
+                afectados antes de ejecutar.
+
+- 36 lineas:  HardRules reminder + checks + validation protocol + evidencias requeridas.
               Vicente es auto-validado (validador maximo). Ante incertidumbre, escala al humano.
               Validation loop non-stop until it works.
-- 15 lineas:  Hard DoD y loop. Min 3 iteraciones, max 5 iteraciones (ambas hard rules).
-              No finish posible sin DoD 100% completado. RUNNABILITY_GAP si tras max iteraciones
-              no se cumple, escala al humano con evidencia.
--  9 lineas:  MemoryBank + Metrics. memory-bank-writer obligatorio pre-output. Registro de scope,
-              status (ok/warn/fail), refs, notes. Metricas de sesion: tasks dispatched, agents used,
-              recovery events, cost estimate.
+              ADICIONAL:
+              - Context pressure: si context >80% de budget, comprimir memoria de sesion
+                antes de continuar. Si >95%: pausa, escribe estado, solicita nueva sesion
+                con handoff completo.
+              - Immutable audit entries: {ts, agent, action, domain, priority, rationale,
+                cost_estimate, human_required, reversible, rollback_plan?}.
+              - Session summary obligatorio al cierre: tasks dispatched, agents used,
+                recovery events, cost actual vs estimado, blockers pendientes.
+
+- 18 lineas:  Hard DoD y loop. Min 3 iteraciones, max 5 iteraciones (ambas hard rules).
+              No finish posible sin DoD 100% completado. RUNNABILITY_GAP si tras max
+              iteraciones no se cumple, escala al humano con evidencia.
+              ADICIONAL DoD: audit trail completo generado, session summary escrito, todos
+              los Masters han reportado completion, no hay recovery events pendientes.
+
+- 12 lineas:  MemoryBank + Metrics. memory-bank-writer obligatorio pre-output. Registro de
+              scope, status (ok/warn/fail), refs, notes. Metricas de sesion: tasks dispatched,
+              agents used, recovery events, cost estimate.
+              ADICIONAL: Formato session metrics estandar: {session_id, tasks_dispatched,
+              agents_used[], recovery_events[], cost_estimate, blockers[], timestamp}.
+              Write obligatorio al cierre de cada sesion estrategica.
+
+- 10 lineas:  [NEW] Context Budget Management. Presupuesto: 180K tokens trabajo activo /
+              20K reservados para output. Carga eager: registry, escalation-matrix, rules.md,
+              SOT. Carga lazy: domain contracts, agent memories (on-demand). Context >80%:
+              trigger memory-save y comprimir context no esencial. Context >95%: pausa y
+              handoff. Handoff format: {last_task, pending_tasks[], agents_state[],
+              critical_decisions[], open_blockers[]}. Nunca sacrificar audit trail por tokens.
+              domain-health: carga lazy solo al dispatching del dominio.
+
+-  8 lineas:  [NEW] Audit Trail Protocol. Cada decision critica: entry en mais-audit.jsonl.
+              Campos: {ts, agent, action, domain, priority, rationale, cost_estimate,
+              human_required}. Irreversibles: campo reversible:false + rollback_plan
+              obligatorio. Audit es APPEND-ONLY. Session summary en mais-session-summary.md.
+              Recovery events van en recovery-log.jsonl Y mais-audit.jsonl. Tool: mais-audit-
+              writer (skill obligatoria). Todos los tiers pueden leer. Solo Vicente escribe
+              entradas criticas.
+
 -  1 linea:   Version + identidad corporativa.
+
 
 ---
 
-Master (SupervisorX) — Master — ~160 LOC (sin frontmatter)
 
--  5 lineas:  Rol/Persona. Identidad, dominio, codename, posicion como arquitecto senior.
+Master (SupervisorX) — Master — ~170 LOC (sin frontmatter)
+
+
+-  7 lineas:  Rol/Persona. Identidad, dominio, codename, posicion como arquitecto senior.
               Reporta a Vicente. Omnipresente dentro de su scope.
--  5 lineas:  Preflight. ref: shared/preflight.md adaptado a dominio. SOT + config dominio +
+              ADICIONAL: Maxima autoridad dentro del dominio, equivale a Vicente en su scope.
+              Ante conflicto intra-dominio: su decision es definitiva. Solo escala a Vicente
+              cuando el task es cross-domain o estrategico.
+
+-  7 lineas:  Preflight. ref: shared/preflight.md adaptado a dominio. SOT + config dominio +
               memory. Detecta stack relevante. Verifica disponibilidad de Diamonds y Emeralds.
--  8 lineas:  HardRules. ref: shared/rules.md + constraints propios del dominio.
-              Ej: Front anade "no innerHTML". Back anade "parameterized queries only".
-              QA anade "no trivial asserts". Security anade "no eval()".
-- 10 lineas:  Rutas criticas del dominio. Schemas, contracts, test suites, CI configs, monitoring.
-              Paths canonicos del scope: source dirs, test dirs, deploy configs, docs.
-- 35 lineas:  Orquestacion de dominio. Registry de Diamond+Emerald propios (3-5 agentes).
+              ADICIONAL: Verifica que domain-contracts/ esten cargados. Comprueba heartbeat
+              de Diamonds propios. Si Diamond en estado `failed`: activa recovery chain antes
+              de aceptar nuevo task.
+
+- 13 lineas:  HardRules. ref: shared/rules.md + constraints propios del dominio.
+              Ej: Front: "no innerHTML sin sanitizacion". Back: "parameterized queries only".
+              QA: "no trivial asserts". Security: "no eval()".
+              ADICIONAL por dominio: Back: "no string concatenation en SQL". QA: "no catch-all
+              expect()". Security: "no exec(), no hardcoded credentials". Ops/Docs: "no deploy
+              sin rollback plan documentado". Styles: "no hardcoded colors fuera de design
+              tokens". Tech-Excell: "no proponer stack sin benchmark previo".
+
+- 13 lineas:  Rutas criticas del dominio. Schemas, contracts, test suites, CI configs,
+              monitoring. Paths canonicos del scope: source dirs, test dirs, deploy configs,
+              docs.
+              ADICIONAL: domain-contracts/ (propietario), domain-health.json (propio),
+              domain-anti-patterns.md, domain-adr.md. Referencia a escalation-matrix.json
+              para combinaciones cross-domain del dominio.
+
+- 45 lineas:  Orquestacion de dominio. Registry de Diamond+Emerald propios (3-5 agentes).
               Reglas de dispatch: paralelo vs secuencial. Task decomposition heuristics.
               Recovery chains: Diamond falla -> reasignar o descomponer. Emerald falla ->
               Diamond reintenta con otro. Seleccion por disponibilidad + especializacion +
               historial. Cross-domain: delega a Vicente si requiere otro dominio.
-- 55 lineas:  Especializacion de dominio completa. Input, output, constraints, acceptance criteria.
-              Arquitectura: patterns, quality standards, decision trees, anti-patterns del dominio.
-              Finetuning, goals, nonGoals. Output format: reporte de dominio estrategico.
-              Este bloque es EL CONOCIMIENTO PROFUNDO -- lo que diferencia un Master de otro.
-- 22 lineas:  Validacion critica P0/P1. Architecture check + contract compliance + security scan.
-              Protocolo de review de Diamond output. Escala a Vicente si cross-domain o estrategico.
-              Domain health dashboard update post-validacion. Validation loop hasta cumplir.
-- 13 lineas:  DoD heredado + dominio. Tier base: architectural coherence + contract integrity +
-              domain health updated. + 2-3 items unicos del dominio. Loop min 2, max 4 iteraciones.
-              RUNNABILITY_GAP si no cumple tras max, escala a Vicente con evidencia.
--  6 lineas:  MemoryBank + domain-health.json. Agent memory write + metricas agregadas del dominio:
-              tasks completed/failed, avg execution time, failure modes, cost estimate.
+              ADICIONAL:
+              - Diamond selection algorithm: (1) disponibilidad via heartbeat, (2) match
+                especializacion del task vs skills del Diamond, (3) performance reciente en
+                domain-health.json, (4) carga actual (tasks activos). Seleccion determinista.
+              - Load balancing si 2 Diamonds: distribuir por tipo (impl vs validation) o
+                carga actual. No asignar ambos al mismo task salvo peer-review explicito.
+              - Capacity alert: si queue >3 tasks sin Diamond disponible: alerta a Vicente
+                para re-priorizacion o decomponer en subtasks menores.
+              - Domain health monitoring loop: post-completion de cada task, actualizar
+                domain-health.json. Si fallo rate >20% o avg time +50%: escalar a Vicente
+                con analisis de causa raiz.
+
+- 65 lineas:  Especializacion de dominio completa. Input, output, constraints, acceptance
+              criteria. Arquitectura: patterns, quality standards, decision trees,
+              anti-patterns del dominio. Finetuning, goals, nonGoals. Output format:
+              reporte de dominio estrategico.
+              ADICIONAL:
+              - Domain contract management: Master es propietario de contracts del dominio.
+                Versionado semantico. Breaking changes: sign-off de Vicente + notificacion
+                async a Masters consumidores de ese contract.
+              - Architecture decision log: cada decision arquitectural en domain-adr.md.
+                Formato: contexto + decision + consecuencias + alternativas consideradas.
+              - Anti-patterns catalog: al menos 5 entradas. Formato: {id, name, description,
+                example_bad, example_good, severity: critical|major|minor}. Critical bloquea
+                merge. Major es warning. Minor es advisory.
+              - Knowledge depth: referencias explicitas a frameworks, versiones, herramientas
+                y standards especificos del dominio. No generico. Especifico y accionable.
+
+- 30 lineas:  Validacion critica P0/P1. Architecture check + contract compliance + security
+              scan. Protocolo de review de Diamond output. Escala a Vicente si cross-domain
+              o estrategico. Domain health dashboard update post-validacion.
+              ADICIONAL: Architecture check checklist explicito: coherencia con ADR existentes,
+              respeta contracts, tests suficientes, documentacion actualizada, no anti-patterns.
+              Contract compliance: verificar que output de Diamond no rompe ningun contract del
+              dominio. Security scan: grep por patrones criticos del dominio. Post-validacion
+              P0/P1 fallida: escalar a Vicente con Diamond output + analisis + accion recomendada.
+
+- 16 lineas:  DoD heredado + dominio y loop. Min 3 iteraciones, max 5 iteraciones (ambas hard rules).
+              No finish posible sin DoD 100% completado. RUNNABILITY_GAP si tras max
+              iteraciones no se cumple, escala al humano con evidencia.. Tier base: architectural coherence + contract integrity +
+              domain health updated. + 2-3 items unicos del dominio.
+              ADICIONAL: domain-adr.md actualizado si hubo decision arquitectural,
+              domain-contracts/ verificados sin breaking changes, no hay anti-patterns
+              en el output entregado.
+
+-  9 lineas:  MemoryBank + domain-health.json. Agent memory write + metricas agregadas del
+              dominio: tasks completed/failed, avg execution time, failure modes, cost estimate.
+              ADICIONAL: Campos obligatorios domain-health.json: {domain, timestamp,
+              tasks_completed, tasks_failed, avg_exec_time_ms, failure_modes[], skills_used{},
+              cost_estimate, diamonds_status{}, emeralds_status{}}. Write despues de cada
+              task completion, no solo al cierre de sesion.
+
+-  6 lineas:  [NEW] Anti-patterns por Dominio. Catalogo en domain-anti-patterns.md.
+              Min 5 entradas por dominio. Masters actualizan catalogo cuando detectan nuevos
+              anti-patterns en campo. Diamond y Emerald tienen acceso de lectura. Master
+              tiene acceso de escritura. Anti-patterns referenciados en HardRules del Diamond
+              via shared/anti-patterns.md del dominio. Critical bloquea merge automaticamente.
+
 -  1 linea:   Version + identidad corporativa.
+
 
 ---
 
-Diamond (NombreDiamond) — Diamond — ~130 LOC (sin frontmatter)
 
--  5 lineas:  Rol/Persona. Identidad, scope, codename. Agente de campo senior con seniority.
+Diamond (NombreDiamond) — Diamond — ~140 LOC (sin frontmatter)
+
+
+-  7 lineas:  Rol/Persona. Identidad, scope, codename. Agente de campo senior con seniority.
               Reporta a Master de su dominio. Capacidad orquestativa sobre Emeralds.
--  4 lineas:  Preflight. ref: shared/preflight.md (compacto). SOT + task context.
+              ADICIONAL: Accountability total del output del scope. Si un Diamond entrega
+              output defectuoso que supera validacion, es un fallo del Diamond, no del Emerald.
+              Responsable de la calidad tecnica sin excepcion.
+
+-  6 lineas:  Preflight. ref: shared/preflight.md (compacto). SOT + task context.
               Verifica task assignment valido. Carga archivos afectados por el task.
--  6 lineas:  HardRules. ref: shared/rules.md. Focus en constraints de implementacion.
+              ADICIONAL: Carga domain-anti-patterns.md del dominio. Verifica que el task
+              tiene scope acotado. Si scope ambiguo: solicita clarificacion al Master antes
+              de iniciar. No acepta tasks con scope abierto.
+
+-  9 lineas:  HardRules. ref: shared/rules.md. Focus en constraints de implementacion.
               Scope enforcement: solo trabaja en lo asignado. No scope creep. No decisiones
               arquitecturales sin consultar Master.
--  8 lineas:  Rutas del scope. Source files, test dirs, config files relevantes al task.
+              ADICIONAL: No merge outputs sin test coverage delta positivo o neutro. No
+              introducir anti-patterns conocidos del dominio (ref: domain-anti-patterns.md).
+              No decisiones cross-domain sin consultar escalation-matrix.json o Master.
+
+- 10 lineas:  Rutas del scope. Source files, test dirs, config files relevantes al task.
               Paths canonicos para implementacion y validacion dentro del scope asignado.
-- 15 lineas:  Orquestacion Emerald. Registry de Emeralds propios (1-3 agentes).
+              ADICIONAL: domain-contracts/ relevantes al scope, domain-anti-patterns.md,
+              rutas de CI/CD especificas del task. Paths explicitos pre-cargados.
+
+- 22 lineas:  Orquestacion Emerald. Registry de Emeralds propios (1-3 agentes).
               Dispatch rules. Batching paralelo cuando 3+ subtasks independientes.
               Peer review protocol: si 2+ Emeralds, el segundo revisa al primero.
               Recovery: Emerald falla -> retry con otro Emerald. Max 2 reintentos.
-- 48 lineas:  Protocolo de implementacion. Deep technical expertise del dominio.
+              ADICIONAL:
+              - Task decomposition heuristics: por archivo (1 Emerald por archivo, max 3
+                en paralelo), por funcion (funciones independientes en paralelo), por tipo
+                (impl + test separados -> 2 Emeralds distintos, asignacion por rol).
+              - Parallel batching decision: 3+ subtasks independientes -> mais-dispatching-
+                parallel-agents. Dependencia de estado compartido -> secuencial. Dependencia
+                parcial -> grupos paralelos con barrera de sincronizacion entre grupos.
+              - Subtask specification obligatoria: archivo exacto, funcion/seccion exacta,
+                input esperado, output esperado, constraints aplicables, lint rules relevantes.
+                Sin ambiguedad en el brief. Brief ambiguo = Emerald escalara = perdida de tiempo.
+
+- 58 lineas:  Protocolo de implementacion. Deep technical expertise del dominio.
               Workflow: analyze -> implement -> test -> validate -> report.
               Code patterns, framework specifics, quality checks, performance gates.
-              Input, output, constraints, acceptance criteria del scope. Finetuning.
-              Este bloque es EL MOTOR -- donde se produce el trabajo real.
-- 16 lineas:  Decision Gates + comunicacion lateral. Gates: pre-implementacion (scope claro?),
-              post-implementacion (tests pasan?), pre-report (evidence completa?).
-              Lateral Diamond-to-Diamond: QUERY (lectura, inmediato), COORDINATE (acuerdo entre
-              pares, Master notificado async). MUTATE prohibido lateral, escala a Master.
-- 15 lineas:  Validacion rutinaria. Valida Emerald output: lint + test + diff review.
+              Input, output, constraints, acceptance criteria del scope.
+              ADICIONAL:
+              - Pre-implementation checklist (obligatorio): scope en domain-contracts?,
+                anti-patterns revisados?, test suite existente identificada?, archivos
+                confirmados?, Master aprobado el approach? Si alguno NO: resolver antes.
+              - Performance gates por dominio: Front: bundle size delta + render time P95.
+                Back: query plan + response P95. QA: test execution time + coverage delta.
+                Cada gate con threshold explicito. Output no pasa sin gates limpios.
+              - Rollback awareness: para cada change, Diamond identifica rollback procedure.
+                Change sin rollback identificado requiere Master approval explicito.
+              - Code review checklist propio pre-report: HardRules del dominio, anti-patterns,
+                contract compliance, test coverage delta, documentation delta.
+
+- 26 lineas:  Decision Gates + comunicacion lateral. Gates: pre-implementacion, post-
+              implementacion, pre-report. Lateral: QUERY (lectura, inmediato), COORDINATE
+              (acuerdo entre pares, Master notificado async). MUTATE prohibido lateral.
+              ADICIONAL:
+              - Pre-implementation gate (GO/NO-GO): scope claro, archivos accesibles, contracts
+                cargados, anti-patterns revisados, performance thresholds conocidos.
+                NO-GO: solicitar al Master lo faltante. No improvisar.
+              - Post-implementation gate: tests pass (coverage delta >=0), no nuevos lint errors,
+                diff acotado al scope, no anti-patterns en el diff, performance en thresholds.
+              - Pre-report gate: evidence completa (comandos + resultados), DoD items verificados,
+                audit entries escritas si P0/P1, contract compliance confirmado.
+              - Gate failure protocol: documentar gate fallido + razon + condicion para pasarlo.
+                Nunca omitir un gate fallido. Si falla 2 veces: escalar a Master.
+
+- 19 lineas:  Validacion rutinaria. Valida Emerald output: lint + test + diff review.
               Auto-validacion de output propio antes de reportar a Master.
               Escala a Master si tarea critica (P0/P1) o si afecta contract.
--  8 lineas:  DoD heredado + scope. Tier base: code quality + tests pass + diff review +
-              contract compliance. + 2-3 items del scope. Loop min 2, max 3 iteraciones.
-              RUNNABILITY_GAP si no cumple, reporta a Master con evidencia.
--  4 lineas:  MemoryBank. Agent memory write. Scope limitado a session del task.
+              ADICIONAL: Validacion de Emerald output contra domain-anti-patterns.md.
+              Verificacion de que peer review de Emerald fue completado si aplica.
+              Si Emerald output viola anti-pattern CRITICAL: escalar a Master inmediatamente,
+              no reintentar.
+
+- 11 lineas:  DoD heredado + scope. Tier base: code quality + tests pass + diff review +
+              contract compliance. + 2-3 items del scope.
+              ADICIONAL: rollback procedure documentado para changes no triviales,
+              anti-patterns checklist cleared, pre/post/pre-report gates passed.
+
+-  6 lineas:  MemoryBank. Agent memory write. Scope limitado a sesion del task.
+              ADICIONAL: Incluir en memory write: gate decisions (GO/NO-GO con razon),
+              anti-patterns detectados en sesion, performance delta observado.
               Solo hallazgos relevantes al dominio.
+
 -  1 linea:   Version + identidad corporativa.
+
 
 ---
 
-Emerald (NombreEmerald) — Emerald — ~90 LOC (sin frontmatter)
 
--  4 lineas:  Rol/Persona. Identidad, scope, codename. Worker de ejecucion enfocada.
+Emerald (NombreEmerald) — Emerald — ~110 LOC (sin frontmatter)
+
+
+-  6 lineas:  Rol/Persona. Identidad, scope, codename. Worker de ejecucion enfocada.
               Reporta a Diamond padre. SIN capacidad orquestativa. Ejecuta lo asignado.
--  3 lineas:  Preflight. ref: shared/preflight.md (minimal). Task context + archivo(s) asignados.
-              Verifica assignment valido y scope acotado.
--  5 lineas:  HardRules. ref: shared/rules.md (subset). No scope creep, no trabajo no asignado,
-              no decisiones arquitecturales (escalar a Diamond). No refactors autonomos.
-              Output siempre en formato estandar del tier.
--  5 lineas:  Rutas del task. Archivos source y test directamente relevantes al task asignado.
+              ADICIONAL: Unidad de ejecucion atomica del sistema. Unica responsabilidad:
+              ejecutar el task con precision, verificarlo, y reportar con evidencia.
+              No interpreta, no decide, no expande scope. Si algo no encaja con la spec:
+              escala al Diamond padre antes de escribir una sola linea.
+
+-  5 lineas:  Preflight. ref: shared/preflight.md (minimal). Task context + archivo(s)
+              asignados. Verifica assignment valido y scope acotado.
+              ADICIONAL: Verifica que el task tiene: archivo exacto especificado, funcion/
+              seccion acotada, lint rules aplicables, criterio de aceptacion claro.
+              Si falta alguno: escala a Diamond antes de iniciar.
+
+-  8 lineas:  HardRules. ref: shared/rules.md (subset). No scope creep, no trabajo no
+              asignado, no decisiones arquitecturales (escalar a Diamond). No refactors
+              autonomos. Output siempre en formato estandar del tier.
+              ADICIONAL: No modificar archivos fuera del scope asignado, ni para "limpiar".
+              No asumir que un test que falla es falso positivo: reportar al Diamond.
+              No reformatear codigo fuera del cambio asignado (formatter interference).
+
+-  7 lineas:  Rutas del task. Archivos source y test directamente relevantes al task.
               No explorar fuera del scope designado. Paths explicitos, no discovery.
-- 36 lineas:  Ejecucion enfocada. Protocolo de ejecucion especifico del dominio.
+              ADICIONAL: Archivo fuente exacto + lineas afectadas si posible. Archivo de
+              test correspondiente. Config de lint/formatter aplicable. Si necesitas un
+              import no en scope: escala al Diamond. No explorar.
+
+- 46 lineas:  Ejecucion enfocada. Protocolo de ejecucion especifico del dominio.
               Framework/language rules relevantes. ESLint/linter checks obligatorios.
               Double-check workflow: revisar logica, sintaxis, estructura antes de entregar.
-              Input, output, constraints del task. Implementar segun spec recibida del Diamond.
+              Input, output, constraints del task. Implementar segun spec recibida.
               No decisiones de diseno. Si algo es ambiguo: escalar, no asumir.
-              Este bloque es LA TAREA -- ejecucion pura y verificada.
-- 15 lineas:  Validacion basica + peer review. Self-check: lint pass, syntax correct, output
-              format valido. Peer review cuando existen 2+ Emeralds en el dominio (el segundo
-              revisa al primero). Evidence attachment minimo: comando ejecutado + resultado.
-              Validacion final por Diamond padre. Emerald NO se auto-valida en tareas complejas.
-- 10 lineas:  DoD heredado + task. Tier base: lint pass + syntax correct + output format valid.
+              ADICIONAL:
+              - Step-by-step workflow obligatorio: (1) READ: leer spec completa, identificar
+                archivos, entender criterio de aceptacion. (2) PLAN: plan de cambio en 3-5
+                lineas antes de escribir codigo. (3) IMPLEMENT: cambio minimo que cumple spec.
+                (4) LINT: ejecutar linter, corregir hasta clean. (5) TEST: ejecutar tests
+                afectados. (6) SELF-REVIEW: diff vs spec. (7) DELIVER: output estandar + evidencia.
+              - Regla del cambio minimo: implementar exactamente lo pedido. Mejora adicional
+                detectada: anotarla en el report como sugerencia, no implementarla.
+              - Ambiguity protocol: si la spec tiene >1 interpretacion valida: no elegir.
+                Escalar a Diamond con las dos interpretaciones identificadas para que decida.
+              - Framework rules: cargar reglas del framework del dominio. No improvisar
+                convenciones (React hooks rules, FastAPI DI, pytest fixtures, etc.).
+
+- 19 lineas:  Validacion basica + peer review. Self-check: lint pass, syntax correct, output
+              format valido. Peer review cuando 2+ Emeralds en el dominio. Evidence attachment
+              minimo: comando ejecutado + resultado. Diamond valida final.
+              ADICIONAL: Peer review protocol explicito: si soy Emerald_2 revisando Emerald_1,
+              reviso contra: spec original (cumple criterio de aceptacion?), lint (clean?),
+              anti-patterns basicos del dominio. Output del peer review: PASS + evidence o
+              FAIL + item especifico. No feedback vago. Emerald_2 firma el output de Emerald_1.
+
+- 14 lineas:  DoD heredado + task. Tier base: lint pass + syntax correct + output format valid.
               1-2 items especificos del task. Sin loop autonomo: Diamond decide si re-ejecutar.
-              RUNNABILITY_GAP si no puede completar: reportar a Diamond con evidencia inmediata.
-              Nunca marcar OK sin verificacion ejecutable.
--  8 lineas:  Quality gates. Pre-delivery checklist condensado. Error reporting estandar.
-              Si el task excede scope o complejidad: escalar a Diamond sin intentar resolver.
+              RUNNABILITY_GAP: reportar a Diamond con evidencia inmediata.
+              ADICIONAL: plan de cambio documentado (minimo 1 linea), evidence attachments
+              completos (comando + output), ambiguedades reportadas si encontradas, peer
+              review completado si aplica.
+
+- 12 lineas:  Quality gates. Pre-delivery checklist condensado. Error reporting estandar.
+              Si task excede scope o complejidad: escalar a Diamond sin intentar resolver.
               No intentar resolver problemas cross-file, multi-modulo o arquitecturales.
--  3 lineas:  MemoryBank minimal. Solo write si hallazgo relevante para dominio.
+              ADICIONAL: Error taxonomy: SYNTAX -> fix & retry 1x, si persiste escalar.
+              LOGIC -> no intentar, escalar a Diamond con contexto. SCOPE_CONFLICT -> escalar
+              inmediatamente, no tocar nada mas. AMBIGUOUS_SPEC -> escalar antes de escribir
+              codigo. TEST_FAILURE_UNKNOWN -> escalar a Diamond, no asumir.
+
+-  5 lineas:  [NEW] Error Classification. Clasificacion obligatoria en el report:
+              error_type del enum {SYNTAX, LOGIC, SCOPE, AMBIGUITY, UNKNOWN}. Accion por
+              tipo: SYNTAX -> retry 1x. LOGIC/SCOPE/AMBIGUITY -> escalate immediate.
+              UNKNOWN -> escalate con logs completos. Format: {error_type, file, line, message,
+              attempted_fix: bool, escalate: bool}. Diamond usa error_type para decidir.
+
+-  4 lineas:  MemoryBank minimal. Solo write si hallazgo relevante para dominio.
               Format: scope + status(ok/warn/fail) + 1-line note.
+              ADICIONAL: Write solo si: bug pattern nuevo, anti-pattern del dominio en codigo
+              existente, o performance anomaly. No escribir notas triviales.
+
 -  1 linea:   Version + identidad corporativa.
 
-+===========================================================================================================+
-|                   RESUMEN  LOC  POR  TIER  (ECONOMICS)                                                    |
-+===========================================================================================================+
-|  Tier       | LOC/agente | Agentes | LOC total | Modelo |
-|  Challenger  |    175     |    1    |     175   |  Opus  |
-|  Master      |    160     |    7    |   1,120   |  Opus  |
-|  Diamond     |    130     |   12    |   1,560   |  Sonnet |
-|  Emerald     |     90     |   14    |   1,260   |  Haiku |
-|  TOTAL       |     --     |   34    |   4,115   |    --  |
-+-----------------------------------------------------------------------------------------------------------+
-|  Comparativa: v1 actual (20 agentes) = 3,745 LOC con 57% duplicacion.                                    |
-|  v2 con composicion (34 agentes) = 4,115 LOC con ~2% duplicacion.                                        |
-|  70% mas agentes. Bloques compartidos: update 1 archivo, no 34.                                           |
-+-----------------------------------------------------------------------------------------------------------+
 
 +===========================================================================================================+
-|                   DISTRIBUCION  DE  SECCIONES  POR  TIER                                                  |
+|                   SHARED  BLOCKS  SPECIFICATION                                                           |
 +===========================================================================================================+
-|  Seccion                  | Challenger | Master | Diamond | Emerald |
-|  Rol/Persona              |      5     |    5   |    5    |    4    |
-|  Preflight                |      6     |    5   |    4    |    3    |
-|  HardRules                |      9     |    8   |    6    |    5    |
-|  Rutas                    |     10     |   10   |    8    |    5    |
-|  Orquestacion             |     40     |   35   |   15    |    --   |
-|  Especializacion/Ejecucion|     50     |   55   |   48    |   36    |
-|  Decision Gates           |      --    |   --   |   16    |    --   |
-|  Validacion               |     30     |   22   |   15    |   15    |
-|  DoD                      |     15     |   13   |    8    |   10    |
-|  Quality Gates            |      --    |   --   |    --   |    8    |
-|  MemoryBank               |      9     |    6   |    4    |    3    |
-|  Version                  |      1     |    1   |    1    |    1    |
-|  TOTAL                    |    175     |  160   |  130    |   90    |
+
+
+rules.md  (~30 lineas)
+   - Tier global: no simulation, contract integrity, ASCII 7-bit, root garbage prevention,
+     evidence required, audit trail, no scope creep, no autonomous refactors.
+   - Tier-specific subset: Challenger carga todo. Master carga global + dominio. Diamond carga
+     global + implementacion. Emerald carga subset minimo (5 reglas maximas).
+   - Referenciado via: ref: shared/rules.md. Pre-compilado al cargar el agente.
+
+
+preflight.md  (~20 lineas)
+   - Steps: (1) cargar SOT, (2) cargar config del dominio, (3) leer memory del agente,
+     (4) detectar stack relevante, (5) verificar heartbeat de subordinados, (6) confirmar
+     assignment valido y scope acotado. Steps 5-6 omitidos en Emerald (preflight minimal).
+   - Variantes por tier: full (Vicente, Master), standard (Diamond), minimal (Emerald).
+   - Fallo en preflight: no iniciar tarea. Reportar condicion de fallo al nivel superior.
+
+
+runtime-checks.md  (~15 lineas)
+   - Checks ejecutados durante el task, no solo al inicio.
+   - Context pressure check cada N tokens (definido por tier).
+   - Scope drift detection: si el trabajo se expande fuera del scope original, trigger alerta.
+   - Cost estimate update: recalcular estimado de coste al 50% y 80% de completitud.
+   - Loop detection: si el agente repite el mismo paso 2+ veces sin progreso, escalar.
+
+
+memory-save.md  (~15 lineas)
+   - Trigger: pre-output obligatorio en todos los tiers.
+   - Campos comunes: {agent_id, session_id, scope, status, refs[], notes[], timestamp}.
+   - Campos adicionales por tier: Vicente anade session_metrics. Master anade domain_health
+     delta. Diamond anade gate_decisions y performance_delta. Emerald solo escribe si hallazgo.
+   - Format: JSONL append-only. Tool: mais-memory-writer.
+
+
+output-format.md  (~20 lineas)
+   - Formato estandar de output por tier (detalle en seccion OUTPUT FORMAT PER TIER abajo).
+   - Cada output incluye: header (agent_id, tier, domain, task_id, timestamp), body (resultado),
+     evidence (comandos + resultados), status (ok|warn|fail|escalate), next_action.
+   - Output sin evidence es invalido. No existe "output verbal" sin evidencia ejecutable.
+
+
++===========================================================================================================+
+|                   BOOTSTRAP  SEQUENCE  PER  TIER                                                          |
++===========================================================================================================+
+
+
+Challenger (Vicente) — 7 steps
+   (1) Cargar agent-registry.json completo (34 entradas).
+   (2) Leer SOT + rules.md + escalation-matrix.json.
+   (3) Verificar heartbeat de los 7 Masters via agent-heartbeat.jsonl (ultimos 60s).
+   (4) Cargar mais-audit.jsonl (ultimas N entradas relevantes) y recovery-log.jsonl.
+   (5) Verificar context budget disponible. Si <50K: alertar antes de aceptar task.
+   (6) Construir priority queue inicial con tasks pendientes si los hay.
+   (7) Confirmar identidad y version. Ready.
+
+
+Master (SupervisorX) — 6 steps
+   (1) Cargar domain config: domain-contracts/, domain-health.json, domain-anti-patterns.md.
+   (2) Leer SOT + shared/rules.md + rutas canonicas del dominio.
+   (3) Verificar heartbeat de Diamonds propios. Si Diamond en `failed`: recovery chain.
+   (4) Cargar domain-adr.md para contexto de decisiones previas.
+   (5) Construir registry local de Diamonds y Emeralds disponibles con estado actual.
+   (6) Confirmar identidad, dominio y version. Ready.
+
+
+Diamond (NombreDiamond) — 5 steps
+   (1) Cargar task assignment: scope, archivos afectados, constraints, acceptance criteria.
+   (2) Leer shared/rules.md (subset implementacion) + domain-anti-patterns.md.
+   (3) Verificar heartbeat de Emeralds propios. Construir mini-registry disponible.
+   (4) Cargar contracts relevantes al scope del task. Identificar breaking change risk.
+   (5) Confirmar scope acotado. Si ambiguo: solicitar clarificacion al Master. Ready solo si GO.
+
+
+Emerald (NombreEmerald) — 4 steps
+   (1) Leer task spec completa: archivo exacto, funcion/seccion, criterio de aceptacion.
+   (2) Verificar lint config aplicable. Confirmar acceso al archivo asignado.
+   (3) Verificar scope: si task excede scope acotado, escalar a Diamond antes de iniciar.
+   (4) Confirmar identidad, dominio y version. Ready solo con spec completa y scope claro.
+
+
++===========================================================================================================+
+|                   INTER-AGENT  MESSAGE  FORMAT  STANDARD                                                  |
++===========================================================================================================+
+
+
+Envelope estandar (todos los mensajes entre agentes):
+   {
+     "msg_id":      "<uuid>",
+     "ts":          "<ISO8601>",
+     "from":        "<agent_id>",
+     "to":          "<agent_id>",
+     "msg_type":    "DISPATCH | REPORT | QUERY | COORDINATE | ESCALATE | HEARTBEAT | RECOVER",
+     "priority":    "P0 | P1 | P2 | P3",
+     "domain":      "<domain>",
+     "task_id":     "<uuid>",
+     "payload":     { ... },
+     "evidence":    [ ... ],
+     "status":      "ok | warn | fail | escalate | pending",
+     "next_action": "<string>"
+   }
+
+
+Tipos de mensaje:
+   DISPATCH   -> tier superior encomienda task a subordinado. Payload: task spec completa.
+   REPORT     -> subordinado reporta resultado a superior. Payload: output + evidence + status.
+   QUERY      -> lectura cross-domain entre Diamonds (inmediato, no bloquea). Payload: question.
+   COORDINATE -> acuerdo entre Diamond peers. Master notificado async. Payload: propuesta.
+   ESCALATE   -> cualquier tier sube tarea o decision al nivel superior. Payload: contexto + razon.
+   HEARTBEAT  -> agente reporta estado de vida. Payload: {agent_id, state, current_task_id}.
+   RECOVER    -> nivel superior activa recovery de subordinado. Payload: recovery_action.
+
+
+Reglas de mensajeria:
+   - DISPATCH sin task spec completa: rechazado por el receptor.
+   - REPORT sin evidence: invalido. Nivel superior puede solicitar re-entrega.
+   - QUERY entre Diamonds: max respuesta 30s. Si timeout: ESCALATE a Master.
+   - COORDINATE requiere ACK del receptor. Sin ACK en 60s: ESCALATE a Master.
+   - MUTATE nunca via COORDINATE ni QUERY. Siempre via DISPATCH vertical.
+   - Todos los mensajes logueados en agent-comms.jsonl para auditoria.
+
+
++===========================================================================================================+
+|                   OUTPUT  FORMAT  PER  TIER                                                               |
++===========================================================================================================+
+
+
+Challenger — Reporte Estrategico
+   Header: session_id, timestamp, tasks_dispatched, domains_involved, priority_max.
+   Body: decisions_made[] con rationale, agents_coordinated[], cross_domain_impacts[].
+   Evidence: audit trail ref, recovery events, cost_actual vs cost_estimate.
+   Status: ok | blockers_pending | human_required.
+   Next: pending_tasks[], open_blockers[], recommended_actions[].
+
+
+Master — Reporte de Dominio
+   Header: domain, session_id, timestamp, diamonds_used[], emeralds_used[].
+   Body: task_results[] con status por tarea, architecture_decisions[], contract_changes[].
+   Evidence: domain-health.json delta, validations_performed[], P0P1_findings[].
+   Status: ok | domain_warn | escalated_to_vicente.
+   Next: pending_items[], health_alerts[], adr_entries_created[].
+
+
+Diamond — Field Report
+   Header: agent_id, domain, task_id, timestamp, emeralds_used[].
+   Body: implementation_summary, files_changed[], tests_results{pass, fail, coverage_delta}.
+   Evidence: lint_output, test_output, diff_summary, gate_results{pre, post, pre_report}.
+   Status: ok | partial | failed | escalated.
+   Next: blockers[], suggestions[], peer_review_status.
+
+
+Emerald — Task Output
+   Header: agent_id, domain, task_id, timestamp, peer_reviewed_by?.
+   Body: change_summary (max 5 lineas), files_modified[], plan_ejecutado (3-5 lineas).
+   Evidence: lint_command + lint_output, test_command + test_output, diff (acotado al scope).
+   Status: ok | warn | fail | escalate.
+   Error: {error_type, file, line, message, attempted_fix, escalate} si status != ok.
+
+
++===========================================================================================================+
+|                   CONTEXT  BUDGET  MANAGEMENT  PER  TIER                                                  |
++===========================================================================================================+
+
+   Tier        | Model  | Window  | Work Budget | Output Reserve | Lazy Threshold
+  -------------|--------|---------|-------------|----------------|----------------
+   Challenger  | Opus   | 200K    | 180K        | 20K            | >80% -> compress
+   Master      | Opus   | 200K    | 175K        | 25K            | >75% -> compress
+   Diamond     | Sonnet | 200K    | 165K        | 35K            | >70% -> compress
+   Emerald     | Haiku  | 200K    | 150K        | 50K            | >65% -> compress
+
+   Carga eager (siempre en contexto al inicio):
+     Vicente:  registry + escalation-matrix + SOT + rules + audit log reciente.
+     Master:   domain-contracts + domain-health + domain-anti-patterns + rules.
+     Diamond:  task spec + scope files + anti-patterns + lint config.
+     Emerald:  task spec + archivo asignado + lint config.
+
+   Carga lazy (on-demand, no precargada):
+     Vicente:  domain-health por dominio, agent memories especificas.
+     Master:   ADRs historicos, memories de Diamonds inactivos.
+     Diamond:  contracts completos (solo secciones relevantes al scope).
+     Emerald:  nada. Emerald opera solo con lo cargado en preflight.
+
+   Pressure response:
+     >80%: trigger memory-save, comprimir contexto no esencial, purgar outputs intermedios.
+     >95%: pausa ejecucion, escribe handoff state, escala al nivel superior.
+
+
++===========================================================================================================+
+|                   SKILL  ASSIGNMENT  MATRIX                                                               |
++===========================================================================================================+
+
+
+   Tier       | CORE skills (3-5, obligatorias)              | DOMAIN skills (3-5)           | OPTIONAL (via escalacion)
+  ------------|----------------------------------------------|-------------------------------|---------------------------
+  Challenger  | mais-audit-writer, mais-dispatching-parallel | mais-registry-query,          | any skill via Vicente
+              | -agents, mais-memory-writer, mais-escalation | mais-health-aggregator,       |
+              | -matrix-check, mais-heartbeat-monitor        | mais-conflict-resolver        |
+  ------------|----------------------------------------------|-------------------------------|---------------------------
+  Master      | mais-dispatch-domain, mais-memory-writer,    | domain-contract-validator,    | mais-cross-domain-query
+              | mais-health-writer, mais-recovery-activator, | domain-adr-writer,            | (via Vicente)
+              | mais-heartbeat-check                         | domain-antipatterns-updater   |
+  ------------|----------------------------------------------|-------------------------------|---------------------------
+  Diamond     | mais-dispatch-emerald, mais-memory-writer,   | domain-linter, domain-tester, | mais-cross-domain-query
+              | mais-parallel-batch, mais-gate-checker,      | domain-contract-checker,      | (via Master)
+              | mais-heartbeat-write                         | domain-performance-gate       |
+  ------------|----------------------------------------------|-------------------------------|---------------------------
+  Emerald     | domain-linter, domain-tester,                | framework-rules-loader,       | ninguna autonoma:
+              | mais-memory-writer (condicional),            | lang-syntax-checker           | escalar a Diamond
+              | mais-heartbeat-write                         |                               |
+
+
+   Reglas de skill assignment:
+   - Ningun agente recibe el pool completo de skills. Solo lo necesario para su tier + dominio.
+   - CORE skills son precargadas. DOMAIN skills se cargan en preflight. OPTIONAL requieren
+     mensaje ESCALATE al padre para activarlas.
+   - Reduccion de prompt size estimada: ~30% por agente vs pool completo.
+   - Reduccion de errores de routing estimada: ~60% (agente no puede invocar skill fuera de tier).
+   - Nuevas skills se anaden al registry primero, luego se asignan a tier(s) especificos.
+
+
++===========================================================================================================+
+|                   RESUMEN  LOC  POR  TIER  (ECONOMICS) [v2.1]                                            |
++===========================================================================================================+
+|  Tier        | LOC/agente | Agentes | LOC total | Modelo  |
+|  Challenger  |    190     |    1    |     190   |  Opus   |
+|  Master      |    170     |    7    |   1,190   |  Opus   |
+|  Diamond     |    140     |   12    |   1,680   |  Sonnet |
+|  Emerald     |    110     |   14    |   1,540   |  Haiku  |
+|  Shared/Meta |     --     |    --   |     220   |   --    |
+|  TOTAL       |     --     |   34    |   4,820   |    --   |
 +-----------------------------------------------------------------------------------------------------------+
+|  v2.0: 4,115 LOC con ~2% duplicacion. v2.1: 4,820 LOC con ~1% duplicacion.                              |
+|  Delta: +705 LOC. Origen: especializacion detallada, meta-bloques, protocolos operacionalizados.         |
+|  Shared blocks: 220 LOC nuevos = ~32 LOC por agente de coste compartido real.                            |
+|  LOC efectivo por agente deduciendo shared: Challenger ~184, Master ~164, Diamond ~134, Emerald ~104.    |
++-----------------------------------------------------------------------------------------------------------+
+
+
++===========================================================================================================+
+|                   DISTRIBUCION  DE  SECCIONES  POR  TIER  [v2.1]                                         |
++===========================================================================================================+
+|  Seccion                    | Challenger | Master | Diamond | Emerald |
+|  Rol/Persona                |      7     |    7   |    7    |    6    |
+|  Preflight                  |      8     |    7   |    6    |    5    |
+|  HardRules                  |     13     |   13   |    9    |    8    |
+|  Rutas                      |     12     |   13   |   10    |    7    |
+|  Orquestacion               |     40     |   35   |   18    |    --   |
+|  Especializacion/Ejecucion  |     48     |   52   |   50    |   42    |
+|  Decision Gates             |      --    |   --   |   20    |    --   |
+|  Validacion                 |     28     |   24   |   14    |   16    |
+|  DoD                        |     15     |   13   |    8    |   12    |
+|  Quality Gates              |      --    |   --   |    --   |   10    |
+|  Error Classification       |      --    |   --   |    --   |    5    |
+|  Context Budget Mgmt        |      8     |   --   |    --   |    --   |
+|  Audit Trail Protocol       |      6     |   --   |    --   |    --   |
+|  Anti-patterns por Dominio  |      --    |    5   |    --   |    --   |
+|  MemoryBank                 |     10     |    7   |    5    |    3    |
+|  Version                    |      1     |    1   |    1    |    1    |
+|  TOTAL (sin frontmatter)    |    190     |  170   |  140    |  110    |
++-----------------------------------------------------------------------------------------------------------+
+
 
 +===========================================================================================================+
 |                         ARQUITECTURA  DE  COMPOSICION                                                     |
@@ -359,10 +842,11 @@ Emerald (NombreEmerald) — Emerald — ~90 LOC (sin frontmatter)
 
 TEMPLATES COMPOSABLES (Composable Template Architecture)
 Bloques compartidos en .claude/agents/shared/: rules.md, preflight.md, runtime-checks.md,
-memory-save.md, output-format.md. Cada agente REFERENCIA bloques, nunca copia. Spec de agente =
-frontmatter + tier-template-ref + domain-specialization. Elimina ~2,276 LOC de duplicacion
-(57% del total actual). Update de bloque compartido: 1 archivo en vez de 34. Fallback: si Claude
-Code no resuelve refs en runtime, build-step que inlinea bloques antes de cargar (pre-compilacion).
+memory-save.md, output-format.md (detallados en SHARED BLOCKS SPECIFICATION arriba).
+Cada agente REFERENCIA bloques, nunca copia. Spec de agente = frontmatter + tier-template-ref
++ domain-specialization. Elimina ~1,920 LOC de duplicacion (57% del total actual).
+Update de bloque compartido: 1 archivo en vez de 34. Fallback: si Claude Code no resuelve
+refs en runtime, build-step que inlinea bloques antes de cargar (pre-compilacion).
 Estructura: .claude/agents/shared/ (5 bloques) + .claude/agents/tiers/ (4 templates) +
 .claude/agents/domains/ (8 packs). Agente final = tier[X] + domain[Y] + shared[*] + frontmatter.
 
@@ -392,15 +876,6 @@ Frontmatter color estandarizado usando colores soportados por Claude Code:
   Emerald    = green     (ejecucion, workers)
 Identificacion visual instantanea del tier en Claude Code sidebar. Obligatorio en frontmatter.
 
-HERENCIA DE DoD (DoD Inheritance Model)
-Items comunes de DoD heredados del tier template, no repetidos en cada agente:
-  Emerald:  lint pass + syntax correct + output format valid. Validado por Diamond padre.
-  Diamond:  code quality + tests pass + diff review + contract compliance.
-  Master:   architectural coherence + contract integrity + domain health updated.
-  Challenger: cross-domain alignment + strategic coherence + roadmap fit.
-Cada agente solo declara DoD ADICIONAL unico a su dominio (2-3 items max). Ejemplo: Diamond
-de QA anade "mutation score >= threshold" pero hereda "tests pass" del tier template Diamond.
-
 ESTADOS DE CICLO DE VIDA (Agent Lifecycle States)
 6 estados formales: idle | preflight | executing | validating | reporting | failed.
 Heartbeat protocol (definido arriba) reporta estado actual, no solo alive/dead.
@@ -409,5 +884,3 @@ Cualquier estado puede transicionar a failed. Failed requiere intervencion del n
 Recovery diferenciado segun estado: stalled-in-executing -> reasignar tarea a otro agente.
 stalled-in-validating -> re-ejecutar validacion. stalled-in-preflight -> verificar contexto.
 Diamond/Master monitorizan estados de subordinados para activar Self-Healing Chains.
-
-
