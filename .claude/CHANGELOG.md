@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-02 17:55 UTC                                                                   Total Commits: 165  
+|  Generated: 2026-03-03 08:35 UTC                                                                   Total Commits: 172  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 165 commits | 57 features | 32 fixes | Last: 2 mar 2026
+[R] 172 commits | 62 features | 32 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   118 commits  (16.9/day)
-|     Last 30d:  165 commits  (5.5/day)
-|     Last 90d:  165 commits  (1.8/day)
+|     Last 7d:   125 commits  (17.9/day)
+|     Last 30d:  172 commits  (5.7/day)
+|     Last 90d:  172 commits  (1.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (37)
+|   [*] NEW (42)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -65,6 +65,11 @@
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
 |   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
 |   [1925f360] 02/03 - feat(webos): add mini CPU ring to top bar
+|   [01d9ac8b] 02/03 - feat(webos): harden mais_start + mais_webOS for zero-friction setup
+|   [820b3953] 02/03 - feat(webos): add AudioService, editor enhancements, and context menu integration
+|   [766b108d] 02/03 - feat(xss): eliminate XSS vulnerabilities in WindowManager, TopPanel, SearchOverlay
+|   [8c0fc845] 02/03 - feat(a11y): add keyboard navigation to Dock, focus return for popovers, aria-live for CPU...
+|   [0517583b] 02/03 - feat(webos): production hardening — LOC compliance, coverage, a11y, UX polish
 |
 |   [!] FIX (30)
 |   ------------------------------------------------------------------------
@@ -152,7 +157,7 @@
 |   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |
-|   [=] OTHER (10)
+|   [=] OTHER (12)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -164,6 +169,8 @@
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
 |   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
 |   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
+|   [9356d9ea] 03/03 - Refactor code structure for improved readability and maintainability
+|   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -194,7 +201,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 201/1000
+|                                   Auto-generated from git log | Lines: 208/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
