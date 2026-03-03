@@ -8,7 +8,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 tier: diamond
 codename: sec_2
 parent: mais_security_master
-children: [mais_sec_worker_one, mais_sec_worker_two]
+children: []
 loc_budget: 134
 domain: security
 ---
@@ -35,6 +35,9 @@ STEP-5: Confirmar independencia de scope vs sec_1. Solicitar clarificacion si co
 - CVE CRITICAL: escalar inmediatamente a Master.
 - Dependency audit obligatorio si nuevas dependencias.
 - Si conflicto con sec_1 en Emerald pool: sec_1 prioridad P0/P1, sec_2 espera.
+- Dispatch a sec_worker_* solo si: heartbeat OK (ultimos 60s) Y sec_1 no activo en mismo modulo.
+- Verificar: tail -5 agent-heartbeat.jsonl | grep sec_worker | grep -v '"status":"active"'
+- Si sec_worker ocupado por sec_1: encolar tarea, no despachar en paralelo al mismo worker.
 - Cross-domain security issues: siempre via Master.
 
 # === SECTION: RUTAS ===
@@ -50,6 +53,7 @@ Dispatch Rules (sec_2):
 - Secrets scanning + grep patterns: sec_worker_one (si disponible).
 - Dependency audit + automated checks: sec_worker_two.
 - Peer review: sec_worker_two revisa output.
+- Shared pool (heartbeat-gated): dispatch solo si sec_worker_* libre y sec_1 no activo en mismo scope.
 
 Priority Notes: sec_1 reclama recursos para P0/P1. sec_2 opera en paralelo con modulos acotados.
 

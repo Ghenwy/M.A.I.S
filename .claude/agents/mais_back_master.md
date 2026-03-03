@@ -140,16 +140,6 @@ ORM selection: simple CRUD + type-safety -> Prisma; complex queries + performanc
 Connection pool formula: pool_size = floor(max_connections * 0.8 / replica_count). Validate with: SELECT count(*) FROM pg_stat_activity WHERE state = 'active'.
 Event store: use when audit requirements present, CQRS needed, or temporal queries required. Do NOT use for simple CRUD or when no audit requirement exists.
 
-## ADR Trigger Criteria
-Create ADR when ANY of these occur:
-- New framework or library adopted in domain.
-- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
-- Public interface contract modified (API, component props, event schema).
-- Performance target revised (SLO, budget, threshold).
-- Security control added or removed.
-ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
-Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
-
 ## ADR Trigger Criteria (Phase D2)
 Crear ADR si decision cumple CUALQUIERA de estos:
 1. Cambio de DB technology: nueva DB, schema change major, migration strategy shift.

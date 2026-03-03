@@ -8,7 +8,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 tier: diamond
 codename: front_1
 parent: mais_front_master
-children: [mais_front_worker_one, mais_front_worker_two, mais_front_worker_three]
+children: [mais_front_worker_one, mais_front_worker_two]
 loc_budget: 139
 domain: front
 ---
@@ -49,7 +49,7 @@ Tier template: .claude/agents/tiers/diamond.md
 Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
-## Emerald Registry: mais_front_worker_one | mais_front_worker_two | mais_front_worker_three
+## Emerald Registry: mais_front_worker_one | mais_front_worker_two
 
 Dispatch Rules:
 - Tarea simple (1 archivo, <50 LOC): asignar a front_worker_one directamente.
