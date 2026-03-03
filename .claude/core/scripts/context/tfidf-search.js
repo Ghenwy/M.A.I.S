@@ -254,7 +254,7 @@ function buildIndex() {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
   }
 
-  fs.writeFileSync(INDEX_PATH, JSON.stringify(index, null, 2), 'utf8');
+  fs.writeFileSync(INDEX_PATH, JSON.stringify(index), 'utf8');
   console.log(`  Index saved to ${INDEX_PATH}`);
 
   return index;

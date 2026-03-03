@@ -35,6 +35,9 @@ debug_*
 # TOON files (token-optimized JSON, auto-generated)
 *.toon
 
+# TF-IDF cache (regenerable via: node .claude/core/scripts/context/tfidf-search.js --index)
+.claude/Framework/cache/tfidf-index.json
+
 # Preflight runtime data (certificates, escalations - auto-generated)
 .claude/Framework/preflight/certificates/CERT-*.json
 .claude/Framework/preflight/escalations/ESC-*.json
