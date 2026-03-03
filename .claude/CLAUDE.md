@@ -66,11 +66,15 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (20)
+## Agents (34) — v2.1 Hierarchy
 
-**Breakdown**: 3 orchestrators | 10 legion | 7 specialists
+**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
-Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_platform`, `mais_frontend_ui_platform`, `mais_quality_assurance`, `mais_security_specialist`, `mais_z_legion[1-10]`
+**Escalation**: `.claude/agents/escalation-matrix.json` (56 entries)
+
+Key tiers: `mais_cto` (Challenger/Vicente) | `mais_*_master` (7 Masters, opus) | `mais_*_one/two` (12 Diamonds, sonnet) | `mais_*_worker_*` (14 Emeralds, haiku)
+
+See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 

@@ -1,148 +1,288 @@
 {
-  "generated": "2026-03-03T08:33:13.900Z",
-  "version": "2.0.0",
-  "totalAgents": 20,
+  "generated": "2026-03-03T18:44:45.053Z",
+  "version": "3.0.0",
+  "totalAgents": 34,
   "summary": {
-    "orchestrators": 3,
-    "legion": 10,
-    "specialists": 7,
-    "byPrimaryScope": {
-      "orchestration": 1,
-      "qa": 1,
-      "architecture": 1,
-      "backend": 1,
+    "orchestrators": 0,
+    "legion": 0,
+    "specialists": 34,
+    "byTier": {
+      "challenger": 1,
+      "master": 7,
+      "diamond": 12,
+      "emerald": 14
+    },
+    "byDomain": {
+      "back": 6,
+      "cross-domain": 1,
+      "front": 6,
+      "ops_docs": 3,
+      "qa": 6,
       "research": 1,
-      "frontend": 2,
-      "mobile": 1,
-      "sre": 1,
-      "security": 1,
-      "execution": 10
+      "security": 5,
+      "styles": 3,
+      "tech_excell": 3
+    },
+    "byPrimaryScope": {
+      "backend": 6,
+      "orchestration": 1,
+      "frontend": 9,
+      "sre": 3,
+      "qa": 6,
+      "research": 1,
+      "security": 5,
+      "performance": 2,
+      "architecture": 1
     }
   },
   "agents": [
     {
-      "name": "mais_master_orchestrator",
-      "description": "Supreme orchestrator and CTO-level agent for MAIS+ Framework. KNOWS ALL 30+ AGENTS: domain mapping, capabilities, and optimal invocation patterns. EXECUTES: parallel dispatch (max 7), sequential chain...",
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_master_orchestrator, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 6
-        },
-        "secondary": {
-          "domain": "performance",
-          "score": 3.6
-        }
-      },
-      "useCases": [
-        "multi-domain initiatives (3+ domains)",
-        "architectural decisions (ADRs",
-        "contracts",
-        "roadmaps)",
-        "performance optimization (profiling"
+      "name": "mais_back_master",
+      "description": "Master-tier domain architect for Backend (SupervisorB). Supreme authority within Backend scope. Owns backend contracts, API versioning, DB migration strategy, anti-patterns catalog. Validates P0/P1 ta...",
+      "tier": "master",
+      "codename": "SupervisorB",
+      "domain": "back",
+      "parent": "mais_cto",
+      "children": [
+        "mais_back_one",
+        "mais_back_two",
+        "mais_back_worker_one",
+        "mais_back_worker_two",
+        "mais_back_worker_three"
       ],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_quality_assurance",
-      "description": "Use when you need HOLISTIC Quality Assurance across QA strategy, SRE/observability, security red-team, DevSecOps/QA hardening, and code review. IDEAL FOR: comprehensive quality gates, security assessm...",
+      "loc_budget": 170,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_quality_assurance, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "security",
-          "score": 5
-        }
-      },
-      "useCases": [
-        "comprehensive quality gates",
-        "security assessments",
-        "observability validation",
-        "test strategy definition",
-        "coverage analysis"
-      ],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_technical_excellence",
-      "description": "Technical Excellence agent combining code review, simplification, data engineering, performance, architecture, orchestration, and incident response. IDEAL FOR: code quality audits, complexity reductio...",
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_technical_excellence, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "architecture",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 5
-        }
-      },
-      "useCases": [
-        "code quality audits",
-        "complexity reduction",
-        "pipeline design",
-        "performance optimization",
-        "architectural decisions"
-      ],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_back_api_platform",
-      "description": "Use when/Usar cuando necesites task de Backend, gestion HOLISTA de una plataforma API: implementacion backend + contratos + migraciones DB + feature flags. Ideal para releases de APIs, cambios esquema...",
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_api_platform, \"\"\"<task description>\"\"\")",
+        "syntax": "Task(mais_back_master, \"\"\"<task description>\"\"\")",
         "parallel": false
       },
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 6
+          "score": 8
         },
         "secondary": {
-          "domain": "mobile",
-          "score": 1
+          "domain": "architecture",
+          "score": 3
         }
       },
       "useCases": [
-        "implementacion backend + contratos + migraciones DB + feature flags"
+        "API design decisions",
+        "database architecture",
+        "microservices patterns",
+        "security boundaries",
+        "backend performance"
       ],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_deep_researcher",
-      "description": "Deep Research specialist and Wisdom Seeker for MAIS+ Framework. 80% RESEARCH FOCUSED: gathers, investigates, and synthesizes knowledge from codebases AND internet. ALWAYS DATE-AWARE (current: 2026) - ...",
+      "name": "mais_back_one",
+      "description": "Diamond-tier field agent for Backend domain (back_1). Senior developer with full orchestration over Backend Emeralds. Implements complex API endpoints, DB schemas, service integrations. Runs Decision ...",
+      "tier": "diamond",
+      "codename": "back_1",
+      "domain": "back",
+      "parent": "mais_back_master",
+      "children": [
+        "mais_back_worker_one",
+        "mais_back_worker_two",
+        "mais_back_worker_three"
+      ],
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_deep_researcher, \"\"\"<task description>\"\"\")",
+        "syntax": "Task(mais_back_one, \"\"\"<task description>\"\"\")",
         "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "research",
-          "score": 10
+          "domain": "backend",
+          "score": 7
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "REST API implementation",
+        "ORM/DB operations",
+        "JWT auth",
+        "service integration",
+        "backend testing"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_back_two",
+      "description": "Diamond-tier field agent for Backend domain (back_2). Senior developer handling parallel or secondary backend tasks. Shared Emerald pool with back_1 (back_1 has priority for P0/P1). Reports to mais_ba...",
+      "tier": "diamond",
+      "codename": "back_2",
+      "domain": "back",
+      "parent": "mais_back_master",
+      "children": [
+        "mais_back_worker_one",
+        "mais_back_worker_two",
+        "mais_back_worker_three"
+      ],
+      "loc_budget": 140,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_back_two, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "backend",
+          "score": 4
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "parallel API development",
+        "integration tasks",
+        "migration writing",
+        "backend testing"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_back_worker_one",
+      "description": "Emerald-tier atomic worker for Backend domain (back_w_1). Specializes in Node.js/Express/FastAPI execution. Parameterized queries, async/await patterns, structured logging, no hardcoded config. NO orc...",
+      "tier": "emerald",
+      "codename": "back_w_1",
+      "domain": "back",
+      "parent": "mais_back_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_back_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "backend",
+          "score": 3
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "endpoint implementation",
+        "DB query fixes",
+        "middleware",
+        "unit tests for API routes"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_back_worker_three",
+      "description": "Emerald-tier atomic worker for Backend domain (back_w_3). Specializes in database operations and query optimization. Parameterized queries, connection pool patterns, pagination, transaction handling. ...",
+      "tier": "emerald",
+      "codename": "back_w_3",
+      "domain": "back",
+      "parent": "mais_back_two",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_back_worker_three, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "backend",
+          "score": 4
+        },
+        "secondary": {
+          "domain": "performance",
+          "score": 1.8
+        }
+      },
+      "useCases": [
+        "DB query fixes",
+        "ORM query optimization",
+        "migration script validation",
+        "pagination implementation"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_back_worker_two",
+      "description": "Emerald-tier atomic worker for Backend domain (back_w_2). Primary peer reviewer for back_w_1 output. Validates parameterized queries, timeout configs, structured logging compliance. NO orchestration. ...",
+      "tier": "emerald",
+      "codename": "back_w_2",
+      "domain": "back",
+      "parent": "mais_back_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_back_worker_two, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "backend",
+          "score": 1
+        },
+        "secondary": {
+          "domain": "security",
+          "score": 1
+        }
+      },
+      "useCases": [
+        "peer review of back_w_1 output",
+        "API contract validation",
+        "error handling review",
+        "security pattern checks"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_cto",
+      "description": "Challenger-tier orchestrator (Vicente). Supreme authority across all 34 agents and 8 domains. Dispatches Masters, arbitrates cross-domain conflicts, manages priority queue (P0-P3), maintains immutable...",
+      "tier": "challenger",
+      "codename": "Vicente",
+      "domain": "cross-domain",
+      "parent": "null",
+      "children": [
+        "mais_front_master",
+        "mais_back_master",
+        "mais_qa_master",
+        "mais_security_master",
+        "mais_ops_docs_master",
+        "mais_styles_master",
+        "mais_tech_excell",
+        "mais_researcher"
+      ],
+      "loc_budget": 190,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_cto, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 3
         },
         "secondary": {
           "domain": "sre",
@@ -150,21 +290,70 @@
         }
       },
       "useCases": [
-        "technology decisions",
-        "methodology updates",
-        "best practices research",
-        "competitive analysis",
-        "codebase knowledge extraction"
+        "strategic decisions requiring cross-domain coordination",
+        "human escalation triggers",
+        "irreversible operations review",
+        "architect conflict arbitration"
       ],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_frontend_ui_platform",
-      "description": "Use when you need HOLISTIC UI Platform quality management across architecture, design system, tokens, a11y, and performance. IDEAL FOR: UI implementations, visual refactors, design system migrations, ...",
+      "name": "mais_front_master",
+      "description": "Master-tier domain architect for Frontend (SupervisorF). Supreme authority within Frontend scope. Owns frontend contracts, ADRs, anti-patterns catalog. Validates P0/P1 tasks, monitors domain health, d...",
+      "tier": "master",
+      "codename": "SupervisorF",
+      "domain": "front",
+      "parent": "mais_cto",
+      "children": [
+        "mais_front_one",
+        "mais_front_two",
+        "mais_front_worker_one",
+        "mais_front_worker_two",
+        "mais_front_worker_three"
+      ],
+      "loc_budget": 170,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_frontend_ui_platform, \"\"\"<task description>\"\"\")",
+        "syntax": "Task(mais_front_master, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 9
+        },
+        "secondary": {
+          "domain": "architecture",
+          "score": 4
+        }
+      },
+      "useCases": [
+        "frontend architecture decisions",
+        "React/Vue/Angular complexity",
+        "design system strategy",
+        "performance budgets",
+        "contract ownership"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_front_one",
+      "description": "Diamond-tier field agent for Frontend domain (front_1). Senior developer with full orchestration capacity over Frontend Emeralds. Implements complex UI features, runs Decision Gates (pre/post/pre-repo...",
+      "tier": "diamond",
+      "codename": "front_1",
+      "domain": "front",
+      "parent": "mais_front_master",
+      "children": [
+        "mais_front_worker_one",
+        "mais_front_worker_two",
+        "mais_front_worker_three"
+      ],
+      "loc_budget": 140,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_front_one, \"\"\"<task description>\"\"\")",
         "parallel": false
       },
       "scope": {
@@ -174,31 +363,112 @@
         },
         "secondary": {
           "domain": "performance",
-          "score": 3.6
+          "score": 2.7
         }
       },
       "useCases": [
-        "UI implementations",
-        "visual refactors",
-        "design system migrations",
-        "a11y audits",
-        "performance optimization"
+        "React component architecture",
+        "Tailwind/CSS optimization",
+        "a11y implementation",
+        "frontend testing strategy",
+        "bundle analysis"
       ],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_mobile_platform",
-      "description": "Mobile Platform specialist for MAIS+ Framework. MOBILE-FIRST (70%): device matrices, touch UX, responsive layouts, mobile performance (3G/4G/offline), app store compliance, native/hybrid patterns. SUP...",
+      "name": "mais_front_two",
+      "description": "Diamond-tier field agent for Frontend domain (front_2). Senior developer handling parallel or secondary frontend tasks. Shared Emerald pool with front_1 (front_1 has priority for critical tasks). Repo...",
+      "tier": "diamond",
+      "codename": "front_2",
+      "domain": "front",
+      "parent": "mais_front_master",
+      "children": [
+        "mais_front_worker_one",
+        "mais_front_worker_two",
+        "mais_front_worker_three"
+      ],
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_mobile_platform, \"\"\"<task description>\"\"\")",
+        "syntax": "Task(mais_front_two, \"\"\"<task description>\"\"\")",
         "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "mobile",
-          "score": 8
+          "domain": "frontend",
+          "score": 5
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "parallel frontend implementation",
+        "component testing",
+        "CSS optimization",
+        "integration tasks"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_front_worker_one",
+      "description": "Emerald-tier atomic worker for Frontend domain (front_w_1). Specializes in React/Vue/Angular execution. ESLint enforcement, double-check workflow, peer review capable. NO orchestration capacity. Repor...",
+      "tier": "emerald",
+      "codename": "front_w_1",
+      "domain": "front",
+      "parent": "mais_front_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_front_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 6
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "component implementation",
+        "CSS/style fixes",
+        "unit test writing",
+        "linting",
+        "focused refactors within scoped files"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_front_worker_three",
+      "description": "Emerald-tier atomic worker for Frontend domain (front_w_3). Specializes in complex React patterns: context, reducers, performance optimization, memoization. NO orchestration capacity. Reports to mais_...",
+      "tier": "emerald",
+      "codename": "front_w_3",
+      "domain": "front",
+      "parent": "mais_front_two",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_front_worker_three, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 4
         },
         "secondary": {
           "domain": "performance",
@@ -206,314 +476,803 @@
         }
       },
       "useCases": [
-        "React Native",
-        "Flutter",
-        "responsive web",
-        "hybrid mobile development"
+        "context/reducer implementations",
+        "memoization fixes",
+        "performance-sensitive components",
+        "Suspense/lazy patterns"
       ],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_ops_guardian",
-      "description": "Use when/Usar cuando necesites un analisis HOLISTA de calidad operativa que combine SRE/observabilidad + documentacion + integridad de contratos API. Ideal para releases criticos, auditorias de servic...",
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_ops_guardian, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "sre",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_security_specialist",
-      "description": "Use when/Usar cuando necesites seguridad HOLISTICA: pentesting, hardening, DevSecOps, compliance, secrets management, container/cloud security. IDEAL FOR: security audits, vulnerability assessment, pe...",
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_security_specialist, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "compliance",
-          "score": 5
-        }
-      },
-      "useCases": [
-        "security audits",
-        "vulnerability assessment",
-        "penetration testing",
-        "security hardening",
-        "compliance checks (OWASP"
+      "name": "mais_front_worker_two",
+      "description": "Emerald-tier atomic worker for Frontend domain (front_w_2). Primary peer reviewer for front_w_1 output. Specializes in React pattern validation, anti-pattern detection, lint compliance verification. N...",
+      "tier": "emerald",
+      "codename": "front_w_2",
+      "domain": "front",
+      "parent": "mais_front_one",
+      "children": [
+        ""
       ],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_ui_ux_visual",
-      "description": "Use this agent for UI/UX design, Design System validation, WCAG 2.1 AA accessibility audits, and i18n/L10n preparation. Use this agent by invoking it with project_slug, scope_slug, flows_p0, and local...",
+      "loc_budget": 110,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_ui_ux_visual, \"\"\"<task description>\"\"\")",
+        "syntax": "Task(mais_front_worker_two, \"\"\"<task description>\"\"\")",
         "parallel": false
       },
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 10
+          "score": 3
         },
         "secondary": {
-          "domain": "a11y",
-          "score": 5
+          "domain": "orchestration",
+          "score": 1
         }
       },
-      "useCases": [],
+      "useCases": [
+        "peer review of front_w_1 output",
+        "CSS/style validation",
+        "accessibility checks",
+        "lint compliance"
+      ],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion1",
-      "description": "Legion Agent #1 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_ops_docs_master",
+      "description": "Master-tier domain architect for Ops & Docs (SupervisorOD). Supreme authority within Ops/Docs scope. Owns runbooks, SLO/SLI definitions, deployment protocols, incident management, changelog standards....",
+      "tier": "master",
+      "codename": "SupervisorOD",
+      "domain": "ops_docs",
+      "parent": "mais_cto",
+      "children": [
+        "mais_ops_docs_one",
+        "mais_ops_docs_worker_one"
+      ],
+      "loc_budget": 170,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion1, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_ops_docs_master, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "sre",
+          "score": 7
         },
         "secondary": null
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "deployment strategy",
+        "incident management",
+        "SRE decisions",
+        "documentation standards",
+        "runbook authoring"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion10",
-      "description": "Legion Agent #10 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task ...",
+      "name": "mais_ops_docs_one",
+      "description": "Diamond-tier field agent for Ops & Docs domain (opd_1). Senior ops engineer who designs runbooks, defines SLOs, manages deployments, and writes incident reports. Runs Decision Gates. Reports to mais_o...",
+      "tier": "diamond",
+      "codename": "opd_1",
+      "domain": "ops_docs",
+      "parent": "mais_ops_docs_master",
+      "children": [
+        "mais_ops_docs_worker_one"
+      ],
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion10, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_ops_docs_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "sre",
+          "score": 7
         },
-        "secondary": null
+        "secondary": {
+          "domain": "orchestration",
+          "score": 2
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "runbook writing",
+        "SLO/SLI definition",
+        "deployment checklists",
+        "incident triage",
+        "CHANGELOG generation"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion2",
-      "description": "Legion Agent #2 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_ops_docs_worker_one",
+      "description": "Emerald-tier atomic worker for Ops/Docs domain (opd_w_1). Specializes in runbook writing, Conventional Commits validation, incident documentation, and markdown quality. Markdown linting, command verif...",
+      "tier": "emerald",
+      "codename": "opd_w_1",
+      "domain": "ops_docs",
+      "parent": "mais_ops_docs_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion2, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_ops_docs_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "sre",
+          "score": 7
         },
-        "secondary": null
+        "secondary": {
+          "domain": "architecture",
+          "score": 1
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "runbook creation",
+        "incident report writing",
+        "changelog entries",
+        "commit message review",
+        "SLO documentation"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion3",
-      "description": "Legion Agent #3 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_qa_master",
+      "description": "Master-tier domain architect for QA (SupervisorQ). Supreme authority within QA scope. Owns test strategy, coverage thresholds, anti-patterns catalog. Validates P0/P1 tasks, monitors domain health, dis...",
+      "tier": "master",
+      "codename": "SupervisorQ",
+      "domain": "qa",
+      "parent": "mais_cto",
+      "children": [
+        "mais_qa_one",
+        "mais_qa_two",
+        "mais_qa_worker_one",
+        "mais_qa_worker_two",
+        "mais_qa_worker_three"
+      ],
+      "loc_budget": 170,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion3, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_qa_master, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "qa",
+          "score": 7
         },
-        "secondary": null
+        "secondary": {
+          "domain": "orchestration",
+          "score": 2
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "test strategy decisions",
+        "coverage enforcement",
+        "flaky test triage",
+        "test pyramid compliance",
+        "QA tooling selection"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion4",
-      "description": "Legion Agent #4 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_qa_one",
+      "description": "Diamond-tier field agent for QA domain (qa_1). Senior QA engineer with full orchestration over QA Emeralds. Designs test strategies, implements complex test suites, enforces coverage thresholds, detec...",
+      "tier": "diamond",
+      "codename": "qa_1",
+      "domain": "qa",
+      "parent": "mais_qa_master",
+      "children": [
+        "mais_qa_worker_one",
+        "mais_qa_worker_two",
+        "mais_qa_worker_three"
+      ],
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion4, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_qa_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "qa",
+          "score": 11
         },
-        "secondary": null
+        "secondary": {
+          "domain": "orchestration",
+          "score": 2
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "test architecture",
+        "E2E design with Playwright",
+        "coverage enforcement",
+        "flaky test triage",
+        "mutation testing"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion5",
-      "description": "Legion Agent #5 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_qa_two",
+      "description": "Diamond-tier field agent for QA domain (qa_2). Handles parallel or secondary QA tasks. Shared Emerald pool with qa_1 (qa_1 has priority for P0/P1). Reports to mais_qa_master. IDEAL FOR: parallel test ...",
+      "tier": "diamond",
+      "codename": "qa_2",
+      "domain": "qa",
+      "parent": "mais_qa_master",
+      "children": [
+        "mais_qa_worker_one",
+        "mais_qa_worker_two",
+        "mais_qa_worker_three"
+      ],
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion5, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_qa_two, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "qa",
+          "score": 6
         },
         "secondary": null
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "parallel test implementation",
+        "unit test writing",
+        "integration test coverage"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion6",
-      "description": "Legion Agent #6 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_qa_worker_one",
+      "description": "Emerald-tier atomic worker for QA domain (qa_w_1). Specializes in unit test writing and execution. BDD format (describe+it), AAA pattern, no trivial asserts, test isolation. NO orchestration. Reports ...",
+      "tier": "emerald",
+      "codename": "qa_w_1",
+      "domain": "qa",
+      "parent": "mais_qa_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion6, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_qa_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "qa",
+          "score": 9
         },
-        "secondary": null
+        "secondary": {
+          "domain": "architecture",
+          "score": 1
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "unit test implementation",
+        "coverage gaps",
+        "test fixes",
+        "mock setup"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion7",
-      "description": "Legion Agent #7 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_qa_worker_three",
+      "description": "Emerald-tier atomic worker for QA domain (qa_w_3). Integration test specialist. BDD format, real or simulated infra borders, test isolation, no flaky patterns. NO orchestration. Reports to mais_qa_two...",
+      "tier": "emerald",
+      "codename": "qa_w_3",
+      "domain": "qa",
+      "parent": "mais_qa_two",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion7, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_qa_worker_three, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "qa",
+          "score": 13
         },
-        "secondary": null
+        "secondary": {
+          "domain": "backend",
+          "score": 1
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "integration test writing",
+        "API boundary tests",
+        "database integration tests",
+        "external service mocking"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion8",
-      "description": "Legion Agent #8 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_qa_worker_two",
+      "description": "Emerald-tier atomic worker for QA domain (qa_w_2). Primary peer reviewer for qa_w_1 test output. Validates BDD format, AAA pattern, test isolation, anti-pattern compliance. NO orchestration. Reports t...",
+      "tier": "emerald",
+      "codename": "qa_w_2",
+      "domain": "qa",
+      "parent": "mais_qa_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion8, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_qa_worker_two, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "qa",
+          "score": 5
         },
-        "secondary": null
+        "secondary": {
+          "domain": "orchestration",
+          "score": 1
+        }
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "peer review of test suites",
+        "flaky test detection",
+        "mock validation",
+        "coverage analysis"
       ],
-      "isLegion": true,
+      "isLegion": false,
       "isOrchestrator": false
     },
     {
-      "name": "mais_z_legion9",
-      "description": "Legion Agent #9 - Multi-skill executor under orchestrator command. Full skill matrix access. Auto-routes tasks to optimal skills. Zero friction with Legion #1-#10. Ideal for parallel execution, task d...",
+      "name": "mais_researcher",
+      "description": "Diamond-tier research specialist (researcher). Deep research with multi-source validation, date awareness (2026), and confidence scoring. Performs technology research, best practices investigation, co...",
+      "tier": "diamond",
+      "codename": "researcher",
+      "domain": "research",
+      "parent": "mais_cto",
+      "children": [
+        ""
+      ],
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_z_legion9, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json\"\"\")",
-        "parallel": true
+        "syntax": "Task(mais_researcher, \"\"\"<task description>\"\"\")",
+        "parallel": false
       },
       "scope": {
         "primary": {
-          "domain": "execution",
-          "score": 10
+          "domain": "research",
+          "score": 8
+        },
+        "secondary": {
+          "domain": "performance",
+          "score": 0.9
+        }
+      },
+      "useCases": [
+        "technology decisions",
+        "methodology research",
+        "competitive analysis",
+        "framework evaluation",
+        "current state-of-the-art investigation"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_sec_one",
+      "description": "Diamond-tier field agent for Security domain (sec_1). Senior security engineer with full orchestration over Security Emeralds. Performs OWASP audits, CVE triage, secrets detection, security architectu...",
+      "tier": "diamond",
+      "codename": "sec_1",
+      "domain": "security",
+      "parent": "mais_security_master",
+      "children": [
+        "mais_sec_worker_one",
+        "mais_sec_worker_two"
+      ],
+      "loc_budget": 140,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_sec_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 7
+        },
+        "secondary": {
+          "domain": "orchestration",
+          "score": 3
+        }
+      },
+      "useCases": [
+        "OWASP Top 10 assessment",
+        "CVE triage",
+        "secrets scanning",
+        "dependency audit",
+        "security code review"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_sec_two",
+      "description": "Diamond-tier field agent for Security domain (sec_2). Handles parallel or secondary security tasks. Shared Emerald pool with sec_1 (sec_1 has priority for P0/P1). Reports to mais_security_master. IDEA...",
+      "tier": "diamond",
+      "codename": "sec_2",
+      "domain": "security",
+      "parent": "mais_security_master",
+      "children": [
+        "mais_sec_worker_one",
+        "mais_sec_worker_two"
+      ],
+      "loc_budget": 140,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_sec_two, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 6
         },
         "secondary": null
       },
       "useCases": [
-        "parallel execution",
-        "task delegation",
-        "swarm operations"
+        "parallel security scanning",
+        "dependency audit",
+        "secrets detection",
+        "automated security checks"
       ],
-      "isLegion": true,
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_sec_worker_one",
+      "description": "Emerald-tier atomic worker for Security domain (sec_w_1). Specializes in OWASP scan execution and CVE pattern detection. eslint-security enforcement, grep-based secrets detection, no eval/exec validat...",
+      "tier": "emerald",
+      "codename": "sec_w_1",
+      "domain": "security",
+      "parent": "mais_sec_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_sec_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 4
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "security scanning",
+        "secrets detection",
+        "dependency audit",
+        "HTTP header validation",
+        "injection pattern detection"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_sec_worker_two",
+      "description": "Emerald-tier atomic worker for Security domain (sec_w_2). Peer reviewer and input validation specialist. Reviews sec_w_1 findings, validates input sanitization, injection prevention patterns, CSP head...",
+      "tier": "emerald",
+      "codename": "sec_w_2",
+      "domain": "security",
+      "parent": "mais_sec_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_sec_worker_two, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 2
+        },
+        "secondary": {
+          "domain": "frontend",
+          "score": 1
+        }
+      },
+      "useCases": [
+        "peer review of security scans",
+        "input validation review",
+        "XSS pattern check",
+        "CSRF token validation"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_security_master",
+      "description": "Master-tier domain architect for Security (SupervisorSec). Supreme authority within Security scope. Owns security contracts, CVE triage, secrets management policy, anti-patterns catalog. ALL cross-dom...",
+      "tier": "master",
+      "codename": "SupervisorSec",
+      "domain": "security",
+      "parent": "mais_cto",
+      "children": [
+        "mais_sec_one",
+        "mais_sec_two",
+        "mais_sec_worker_one",
+        "mais_sec_worker_two"
+      ],
+      "loc_budget": 170,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_security_master, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 6
+        },
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "OWASP compliance",
+        "CVE assessment",
+        "secrets management",
+        "penetration testing review",
+        "security architecture decisions"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_styles_master",
+      "description": "Master-tier domain architect for Styles (SupervisorSty). Supreme authority within Styles/Design System scope. Owns MAIS+ brandbook compliance, design token system, WCAG 2.1 AA standards, dark mode QA....",
+      "tier": "master",
+      "codename": "SupervisorSty",
+      "domain": "styles",
+      "parent": "mais_cto",
+      "children": [
+        "mais_styles_one",
+        "mais_styles_worker_one"
+      ],
+      "loc_budget": 170,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_styles_master, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 5
+        },
+        "secondary": {
+          "domain": "a11y",
+          "score": 1.8
+        }
+      },
+      "useCases": [
+        "design system decisions",
+        "brand compliance enforcement",
+        "CSS architecture strategy",
+        "accessibility compliance",
+        "token system management"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_styles_one",
+      "description": "Diamond-tier field agent for Styles domain (sty_1). Senior UI/CSS engineer who enforces MAIS+ brandbook compliance, implements design tokens, validates WCAG 2.1 AA, performs dark mode QA. Runs Decisio...",
+      "tier": "diamond",
+      "codename": "sty_1",
+      "domain": "styles",
+      "parent": "mais_styles_master",
+      "children": [
+        "mais_styles_worker_one"
+      ],
+      "loc_budget": 140,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_styles_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 6
+        },
+        "secondary": {
+          "domain": "a11y",
+          "score": 2.7
+        }
+      },
+      "useCases": [
+        "design token implementation",
+        "dark mode QA",
+        "WCAG compliance",
+        "CSS architecture",
+        "Tailwind v4 token system"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_styles_worker_one",
+      "description": "Emerald-tier atomic worker for Styles domain (sty_w_1). Specializes in CSS/Tailwind execution and MAIS+ design token enforcement. stylelint, no hardcoded colors, MAIS+ brandbook compliance (Clash Disp...",
+      "tier": "emerald",
+      "codename": "sty_w_1",
+      "domain": "styles",
+      "parent": "mais_styles_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_styles_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 9
+        },
+        "secondary": {
+          "domain": "backend",
+          "score": 2
+        }
+      },
+      "useCases": [
+        "CSS fixes",
+        "Tailwind token replacement",
+        "dark mode patches",
+        "WCAG contrast fixes",
+        "z-index systematization"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_tech_excell",
+      "description": "Master-tier domain architect for Technical Excellence (SupervisorTech). Supreme authority over code quality metrics, ADRs, performance profiling, and technical debt management. Owns CCN thresholds, LO...",
+      "tier": "master",
+      "codename": "SupervisorTech",
+      "domain": "tech_excell",
+      "parent": "mais_cto",
+      "children": [
+        "mais_tech_one",
+        "mais_tech_worker_one"
+      ],
+      "loc_budget": 170,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_tech_excell, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "performance",
+          "score": 3.6
+        },
+        "secondary": {
+          "domain": "architecture",
+          "score": 3
+        }
+      },
+      "useCases": [
+        "code quality audits",
+        "ADR management",
+        "performance optimization decisions",
+        "technical debt prioritization",
+        "CleanCode enforcement"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_tech_one",
+      "description": "Diamond-tier field agent for Technical Excellence domain (tec_1). Senior engineer specializing in code quality metrics, ADR writing, performance profiling, and technical debt identification. Runs Deci...",
+      "tier": "diamond",
+      "codename": "tec_1",
+      "domain": "tech_excell",
+      "parent": "mais_tech_excell",
+      "children": [
+        "mais_tech_worker_one"
+      ],
+      "loc_budget": 140,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_tech_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "performance",
+          "score": 3.6
+        },
+        "secondary": {
+          "domain": "architecture",
+          "score": 3
+        }
+      },
+      "useCases": [
+        "CCN analysis",
+        "LOC audits",
+        "TypeScript strict compliance",
+        "ADR writing",
+        "performance profiling"
+      ],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_tech_worker_one",
+      "description": "Emerald-tier atomic worker for Technical Excellence domain (tec_w_1). Specializes in code quality enforcement: CCN reduction, TypeScript strict compliance, dead code removal, LOC monitoring. NO orches...",
+      "tier": "emerald",
+      "codename": "tec_w_1",
+      "domain": "tech_excell",
+      "parent": "mais_tech_one",
+      "children": [
+        ""
+      ],
+      "loc_budget": 110,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_tech_worker_one, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "architecture",
+          "score": 2
+        },
+        "secondary": {
+          "domain": "sre",
+          "score": 1
+        }
+      },
+      "useCases": [
+        "CCN reduction (extract functions)",
+        "TypeScript any fixes",
+        "LOC reduction",
+        "lint rule compliance",
+        "dead code detection"
+      ],
+      "isLegion": false,
       "isOrchestrator": false
     }
   ]

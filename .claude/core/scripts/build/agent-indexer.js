@@ -241,7 +241,7 @@ function indexAgents() {
   console.log('======================');
 
   const agents = [];
-  const files = fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md'));
+  const files = fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md') && !f.endsWith('.backup.md'));
 
   console.log(`Found ${files.length} agent files`);
 
@@ -277,9 +277,23 @@ function indexAgents() {
     const isLegion = name.startsWith('mais_z_legion');
     const isOrchestrator = ['mais_master_orchestrator', 'mais_technical_excellence', 'mais_quality_assurance'].includes(name);
 
+    // v2 hierarchy fields
+    const tier = frontmatter.tier || null;
+    const codename = frontmatter.codename || null;
+    const parent = frontmatter.parent || null;
+    const children = Array.isArray(frontmatter.children) ? frontmatter.children : (frontmatter.children ? [frontmatter.children] : []);
+    const locBudget = frontmatter.loc_budget ? parseInt(frontmatter.loc_budget, 10) : null;
+    const domainField = frontmatter.domain || null;
+
     const agentEntry = {
       name: name,
       description: description.slice(0, 200) + (description.length > 200 ? '...' : ''),
+      tier: tier,
+      codename: codename,
+      domain: domainField,
+      parent: parent,
+      children: children,
+      loc_budget: locBudget,
       invocation: getInvocationPattern(name),
       scope: {
         primary: topScopes[0] || { domain: 'general', score: 0 },
@@ -304,14 +318,27 @@ function indexAgents() {
   });
 
   // Build output
+  const byTier = { challenger: 0, master: 0, diamond: 0, emerald: 0 };
+  const byDomain = {};
+  for (const agent of agents) {
+    if (agent.tier && byTier.hasOwnProperty(agent.tier)) {
+      byTier[agent.tier]++;
+    }
+    if (agent.domain) {
+      byDomain[agent.domain] = (byDomain[agent.domain] || 0) + 1;
+    }
+  }
+
   const output = {
     generated: new Date().toISOString(),
-    version: '2.0.0',
+    version: '3.0.0',
     totalAgents: agents.length,
     summary: {
       orchestrators: agents.filter(a => a.isOrchestrator).length,
       legion: agents.filter(a => a.isLegion).length,
       specialists: agents.filter(a => !a.isOrchestrator && !a.isLegion).length,
+      byTier: byTier,
+      byDomain: byDomain,
       byPrimaryScope: {}
     },
     agents: agents
