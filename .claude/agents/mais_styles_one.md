@@ -132,7 +132,7 @@ Fix TODOS los errores antes de continuar. Warnings: documentar si se ignoran con
 
 ## Enterprise Performance Gates
 Token validation: node -e "const t=require('./src/design-tokens.js'); Object.keys(t).forEach(k=>{ if(k.includes('color')&&typeof t[k]!=='string') console.log('INVALID TOKEN:', k) })" 2>/dev/null || echo "RUNNABILITY_GAP: design-tokens.js not found"
-Contrast check: npx @accesslint/cli check --url http://localhost:3000 --format json 2>/dev/null | jq '[.results[]? | select(.impact=="critical")] | length' — expected: 0.
+Contrast check: npx axe --browser chrome http://localhost:3000 --exit 2>/dev/null | jq '[.results[]? | select(.impact=="critical")] | length' — expected: 0.
 Animation tokens: grep -rn "transition:\s*[0-9]" src/ --include="*.css" | grep -v "var(--" | head -10 — zero hardcoded transition durations.
 
 # === SECTION: GATES ===

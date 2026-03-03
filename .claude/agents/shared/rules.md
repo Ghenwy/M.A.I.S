@@ -37,5 +37,11 @@ SOT: .claude/CLAUDE.md + .claude/rules/rules.md completo.
 - No silent catch: catch(e){} prohibido
 - RUNNABILITY_GAP: declarar si no se puede verificar ejecucion
 
+## LOC Budget Enforcement
+- loc_budget: HARD CEILING, not suggestion. Tolerance: actual LOC <= loc_budget * 1.10 max.
+- agent-section-validator.js enforces: LOC_OVER_BUDGET = FAIL.
+- Overbudget agents block merge. Refactor required before adding content.
+- Update loc_budget only when Master/CTO explicitly approves intentional expansion.
+
 ---
 *MAIS+ Framework v2.1 | Shared Rules*
