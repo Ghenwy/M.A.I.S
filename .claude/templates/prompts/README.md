@@ -1,12 +1,12 @@
 # MAIS+ Prompts Library
 
-95 prompts en 2 dominios: **generation** (HTML/CSS) y **operational** (MAIS-PROMPTS framework).
+96 prompts en 2 dominios: **generation** (HTML/CSS) y **operational** (MAIS-PROMPTS framework).
 
 Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance criteria: [_standard.md](_standard.md)
 
 ---
 
-## OPERATIONAL - MAIS-PROMPTS (30 prompts)
+## OPERATIONAL - MAIS-PROMPTS (31 prompts)
 
 ### Quality
 
@@ -58,6 +58,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) / Acceptance cr
 | 25 | [Onboarding Developer Guide](operational/documentation/25-onboarding-developer-guide/prompt.md) | Plan + Edit | Genera guia completa para productividad de nuevo developer en un dia con setup, arquitectura y workflow verificados. |
 | 26 | [CLAUDE.md Cascade Audit v2](operational/documentation/26-claude-md-cascade-audit/prompt.md) | Plan Mode | Audita sistema de cascade context, verifica coherencia entre niveles, mapea conflictos, optimiza navegacion. |
 | 27 | [Project Context Tree Bootstrap v2](operational/documentation/27-project-context-tree-bootstrap/prompt.md) | Plan + Edit | Genera cascade multi-nivel con Context Tree JSON y scripts validados cross-platform. |
+| 27B | [Project Context Tree Bootstrap -- Full Project](operational/documentation/27b-full-project-context-tree-bootstrap/prompt.md) | Plan + Edit | Scope full-project con IGNORE_PATTERNS, deteccion de tipo/sistema existente, 5 componentes RAG, suite de tests >= 15 y 6 passes de validacion. |
 
 ### Design
 
