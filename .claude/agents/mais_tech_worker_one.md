@@ -9,7 +9,7 @@ tier: emerald
 codename: tec_w_1
 parent: mais_tech_one
 children: []
-loc_budget: 123
+loc_budget: 145
 domain: tech_excell
 ---
 

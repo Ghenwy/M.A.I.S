@@ -9,7 +9,7 @@ tier: emerald
 codename: front_w_3
 parent: mais_front_two
 children: []
-loc_budget: 113
+loc_budget: 135
 domain: front
 ---
 

@@ -9,7 +9,7 @@ tier: emerald
 codename: sec_w_2
 parent: mais_sec_one
 children: []
-loc_budget: 150
+loc_budget: 160
 domain: security
 ---
 

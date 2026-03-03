@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorQ
 parent: mais_cto
 children: [mais_qa_one, mais_qa_two, mais_qa_worker_one, mais_qa_worker_two, mais_qa_worker_three]
-loc_budget: 225
+loc_budget: 230
 domain: qa
 ---
 

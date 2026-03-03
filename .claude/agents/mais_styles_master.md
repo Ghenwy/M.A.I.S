@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorSty
 parent: mais_cto
 children: [mais_styles_one, mais_styles_worker_one]
-loc_budget: 225
+loc_budget: 260
 domain: styles
 ---
 

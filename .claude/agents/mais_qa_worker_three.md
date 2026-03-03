@@ -9,7 +9,7 @@ tier: emerald
 codename: qa_w_3
 parent: mais_qa_two
 children: []
-loc_budget: 111
+loc_budget: 110
 domain: qa
 ---
 

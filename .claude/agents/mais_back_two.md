@@ -9,7 +9,7 @@ tier: diamond
 codename: back_2
 parent: mais_back_master
 children: [mais_back_worker_three]
-loc_budget: 175
+loc_budget: 190
 domain: back
 ---
 

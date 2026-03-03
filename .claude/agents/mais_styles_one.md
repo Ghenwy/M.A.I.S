@@ -9,7 +9,7 @@ tier: diamond
 codename: sty_1
 parent: mais_styles_master
 children: [mais_styles_worker_one]
-loc_budget: 145
+loc_budget: 170
 domain: styles
 ---
 
