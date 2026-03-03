@@ -9,7 +9,7 @@ tier: master
 codename: SupervisorQ
 parent: mais_cto
 children: [mais_qa_one, mais_qa_two, mais_qa_worker_one, mais_qa_worker_two, mais_qa_worker_three]
-loc_budget: 170
+loc_budget: 225
 domain: qa
 ---
 
@@ -54,10 +54,13 @@ Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm
-1. Disponibilidad: heartbeat mais_qa_one y mais_qa_two.
-2. Complejidad: test strategy, E2E design, flaky root cause -> mais_qa_one. Unit/integration implementation, coverage gap fills -> mais_qa_two.
-3. Especializacion: mais_qa_one para arquitectura de test suite, definicion de piramide, Playwright E2E. mais_qa_two para implementacion atomica de tests y mutation scoring.
-4. Load balancing: >3 tasks en qa_one -> usar qa_two.
+Diamond selection (4 criteria, weighted):
+1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"qa"'
+   status must be "idle" or "completing" (not "failed" or "stalled").
+2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
+3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
+4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
+If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
 
 ## Emerald Pool QA: mais_qa_worker_one | mais_qa_worker_two | mais_qa_worker_three
 Dispatch coordinado por Diamond. Excepcion critica: dispatcho yo si ambos Diamonds no disponibles.
@@ -76,6 +79,26 @@ Flaky test reincidente: si mismo test flakea 3 veces despues de fix -> escalar a
 Al cierre de cada sesion de testing: registrar coverage actual vs threshold (lines, branch, mutation).
 Si coverage delta negativo en PR: bloquear merge y dispatchar mas_qa_worker_two para gap analysis.
 Mutation score <10%: alerta a Vicente + plan de mejora en siguiente sprint.
+
+## Domain Health Update
+node .claude/core/scripts/operativa/memory-bank-writer.js \
+  "mais_qa_master" "qa-health" \
+  '{"domain":"qa","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[]}' \
+  ".claude/Framework/agents/mais_qa_master/reports/domain-health-$(date +%Y%m%d).json" \
+  "Domain health update"
+
+## Cross-Domain COORDINATE Format
+When sending COORDINATE message to another Master, use this JSON format:
+{
+  "from": "mais_qa_master",
+  "to": "[TARGET_MASTER]",
+  "type": "COORDINATE",
+  "priority": "P1",
+  "task": "brief description of coordination request",
+  "required_by": "ISO-timestamp",
+  "context": "why this cross-domain request is needed",
+  "expected_output": "what we need back from the target master"
+}
 
 ## Health Monitoring
 domain-health.json qa. Failure rate >20%: alertar a Vicente.
@@ -121,9 +144,42 @@ Mock Strategy:
 - Integration tests: preferir real infra via testcontainers o local services.
 - No mock de logica interna del modulo bajo test.
 
-ADR Management:
-- Toda decision de tooling de QA (nuevo framework, coverage tool) requiere ADR.
-- Actualizar domain-qa-adr.md al cierre de cada decision P0/P1 de test strategy.
+## Quality Enforcement Protocols
+Mutation score: npx stryker run --reporters json,clear-text -- if score <10% -> BLOCK merge.
+Test pyramid ratio check: unit >=60%, integration <=30%, E2E <=10% -- enforce per domain.
+Flaky test protocol: zero tolerance -- any test failing intermittently in last 5 runs -> quarantine label + fix ticket within current sprint. No merging with known flaky tests.
+
+## ADR Trigger Criteria
+Create ADR when ANY of these occur:
+- New framework or library adopted in domain.
+- Architecture pattern changed (e.g., REST to event-driven, monolith to microservices).
+- Public interface contract modified (API, component props, event schema).
+- Performance target revised (SLO, budget, threshold).
+- Security control added or removed.
+ADR location: .claude/Framework/architecture-analysis/ADRs/ADR-NNN-{slug}.md
+Format: ## Context | ## Decision | ## Consequences | ## Alternatives Considered
+
+## ADR Trigger Criteria (Phase D2)
+Crear ADR si decision cumple CUALQUIERA de estos:
+1. Test framework change: nuevo runner (Jest->Vitest), nuevo reporter, o major version shift.
+2. Coverage threshold change: cambio en minimums (lines, branch, mutation).
+3. Test pyramid shift: cambio en distribucion unit/integration/e2e.
+4. Mocking strategy: cambio en politica de mocking vs real infrastructure.
+5. CI/CD gate change: nueva gate en pipeline de tests (flaky detection, mutation, perf).
+6. Async testing pattern: new pattern para async/await testing.
+7. Multi-sprint scope: decision que afecte > 1 sprint.
+ADR format: context + decision + consequences + alternatives. Ubicacion: .claude/Framework/docs/.
+Actualizar domain-qa-adr.md post-closure de ADR asociada.
+
+## Domain Health Update Command (Phase D2)
+Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_qa_master "domain-health" \
+  '{"domain":"qa","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"coverage_delta":X,"flaky_count":N,"diamonds_status":{"mais_qa_one":"ok|busy|failed","mais_qa_two":"ok|busy|failed"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report qa domain"
+
+Campos obligatorios: domain, timestamp, tasks_completed, flaky_count, coverage_delta.
+Report to Vicente si flaky_count >0 o coverage_delta <-5%.
 
 BDD Standard Enforcement:
 - Formato obligatorio: describe('context description') + it('should behavior when condition').
