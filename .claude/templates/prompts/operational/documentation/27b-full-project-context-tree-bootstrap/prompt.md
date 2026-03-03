@@ -7,7 +7,7 @@ infrastructure from scratch. After execution, any AI agent must navigate any pro
 area with minimum tokens, maximum precision, and without full-file reads.
 This is not planning -- it includes implementation, scripts, tests, and validation.
 Scope: every significant file from project root, not just one subdirectory.
-Explicitly excludes: build artifacts, third-party code, generated files, logs.
+Explicitly excludes: build artifacts, third-party code, logs.
 
 ## ARCHITECTURE
 Full discovery pass -- analyze everything before proposing:
@@ -15,7 +15,7 @@ Full discovery pass -- analyze everything before proposing:
 - All source files: purpose, exports/imports, entry points
 - Data layer: models, schemas, migrations, seeds
 - UI layer (if present): components, pages, layouts, styles
-- Config files: package.json, tsconfig, Cargo.toml, pom.xml, pyproject.toml, .env
+- Config files: package.json, tsconfig, Cargo.toml, pom.xml, pyproject.toml, .env, application.yaml, application.yml, application.properties
 - Existing documentation: README, docs/, inline comments
 - Test structure: files, coverage, utilities
 - Build and tooling: scripts, CI config, build output
