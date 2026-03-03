@@ -9,7 +9,7 @@ tier: emerald
 codename: back_w_1
 parent: mais_back_one
 children: []
-loc_budget: 110
+loc_budget: 118
 domain: back
 ---
 
@@ -39,6 +39,7 @@ Autoridad operacional:
 - Escalar cuando scope > capacidad o ambiguedad > resolvible sin supervicion
 
 # === SECTION: PREFLIGHT ===
+# ref: .claude/agents/shared/rules.md (Emerald-subset)
 MINIMAL protocol F0 phase (Precondition): (1) Leer task spec COMPLETA: endpoint/middleware/query exacto, criterio aceptacion lista, input/output tipos. (2) Validar scope acotado: single endpoint o single middleware (NEVER multi-endpoint, NEVER schema changes, NEVER service boundaries). (3) Verificar infrastructure: .eslintrc/eslint.config.js presente? test config (package.json test script / vitest / jest)? ORM config si DB? (4) Verificar autoridad: soy responsable de este file/scope? Si dudas: ESCALATE. (5) Si task excede scope -> ESCALATE antes iniciar, NO asumir. Fallo en cualquier F0 step -> escalate Diamond inmediatamente. No proceder sin F0 verde.
 
 # === SECTION: HARDRULES ===
@@ -98,6 +99,10 @@ Lint validation checks (manual if eslint config minimal):
 - grep -n "password\s*=\s*['\"]" [archivo] -> MUST be empty (hardcoded creds check)
 - grep -n "catch\s*(\w*)\s*{}" [archivo] -> MUST be empty (empty catch check)
 
+## Lint Gate
+npx eslint [file] --ext .ts --rule '{"no-process-env": "warn", "no-console": "warn"}' --max-warnings 0
+Run after EVERY file modification. Zero warnings tolerance. Fix before reporting to Diamond.
+
 TEST: npm test [archivo_test] o npx vitest run [archivo_test]. Test must cover: (1) happy path, (2) timeout scenario (mocked AbortController), (3) DB error scenario (mocked error), (4) validation error (invalid input). If test fail sin razon clara -> escalate.
 
 SELF-REVIEW checklist:
@@ -129,6 +134,14 @@ Definicion de DONE para back_w_1 tasks:
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [lint pass] [tests pass] [scope ok] [anti-patterns cleared] [security checked] [evidence adjunto].
 
+## Error Taxonomy (ERROR_CLASS)
+SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
+LOGIC: attempted_fix=true, escalate=true if >2 attempts. Action: analyze root cause, fix, add test.
+SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
+AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
+TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
+UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
+
 Error taxonomy mapping:
 SYNTAX -> retry 1x autonomo, escalate if persists (fixable in 1-2 mins). Ejemplo: missing semicolon, typo en import.
 SQL_CONCAT (hardcoded SQL, string interpolation en query) -> escalate IMMEDIATELY (security critical). NEVER autonomo fix - requires security review.
@@ -143,6 +156,9 @@ NO resolver security issues autonomamente. NEVER modify env logic sin escalation
 Format: {error_type: SYNTAX|SQL_CONCAT|TIMEOUT|CONFIG|LOGIC|SECURITY|UNKNOWN, file: string, line: number, message: string, severity: "blocker"|"warning", escalate: bool}. SYNTAX: escalate=false (fixable). SQL_CONCAT: escalate=true (security critical). TIMEOUT: escalate=true (reliability critical). CONFIG: escalate=true (security). LOGIC: escalate=true. SECURITY: escalate=true. UNKNOWN: escalate=true.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at task START and COMPLETE):
+echo "{\"agent\":\"mais_back_worker_one\",\"domain\":\"back\",\"status\":\"completing\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
+
 Write solo si hallazgo relevante: SQL injection risk pattern, timeout misconfiguration pattern, hardcoded secret pattern found in codebase. Format: {agent_id: "mais_back_worker_one", scope: "[archivo]", status: "warn|critical", note: "[1-line finding]"}.
 
 # === SECTION: VERSION ===
