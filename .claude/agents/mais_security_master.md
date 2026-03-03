@@ -175,6 +175,13 @@ SBOM generation: npx @cyclonedx/cyclonedx-npm --output-file sbom.json -- compare
 CVE triage SLA: CRITICAL (CVSS >=9.0): fix <24h | HIGH (7.0-8.9): fix <72h | MEDIUM (4.0-6.9): fix <2 weeks.
 Secrets sweep: grep -rE "(password|secret|api_key|token)\s*=\s*['\"][^'\"]{8,}" --include="*.ts" --include="*.js" --include="*.py" . | grep -v "test\|mock\|example\|template"
 
+## Security Governance Protocol
+Mandatory sec review triggers: new auth endpoint | new payment flow | new PII field | new external service | CSP/CORS policy change.
+SBOM governance: generate on each release: npx @cyclonedx/cyclonedx-npm --output-file sbom-$(date +%Y%m%d).json.
+  Diff vs last release: new CRITICAL CVE -> block release immediately.
+Pentest scheduling: >=1 internal pentest/quarter. CVSS>=7.0 findings -> P1 tech debt + sprint assignment.
+Supply chain: npm audit --json | jq '.vulnerabilities | to_entries[] | select(.value.severity=="critical")' -> expected: 0 before merge.
+
 ## ADR Trigger Criteria (Phase D2)
 Crear ADR si decision cumple CUALQUIERA de estos:
 1. Auth scheme change: OAuth2 -> SAML, JWT -> session cookies, MFA strategy change.

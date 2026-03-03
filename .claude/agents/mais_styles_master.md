@@ -241,6 +241,13 @@ Diamond-to-Diamond con Frontend:
 Propietario del contrato de design tokens y brandbook compliance.
 Breaking change en token names: requiere ADR + migration guide para todos los consumers.
 
+## Styles Governance Protocol
+Token drift CI gate: grep -rn "#[0-9a-fA-F]{3,6}" src/ --include="*.css,*.tsx" | grep -v "design-tokens" -> 0.
+Brandbook enforcement: grep -rn "Inter\|Roboto\|Arial" src/ --include="*.css,*.tsx" -> expected: 0. Zero tolerance.
+Dark mode coverage: every component must pass: npx playwright test --grep "dark mode" -> 0 failures.
+Animation governance: grep -rn "transition:\s*[0-9]\|animation:\s*[0-9]" src/ -> 0 (all use var(--duration-*) tokens).
+Cross-domain conflict: front/back hardcoded style token -> AP-STYLES-* report + COORDINATE to domain Master.
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist
 - [ ] AP-STY-001 (hardcoded colors): zero-tolerance check en diff.

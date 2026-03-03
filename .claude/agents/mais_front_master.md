@@ -185,6 +185,12 @@ Breaking change en contrato publico: requiere ADR + deprecation notice (min 1 sp
 Comunicar breaking changes a mais_back_master si hay impacto en contratos compartidos.
 Comunicar a mais_styles_master si breaking change involucra design tokens o brandbook.
 
+## Frontend Performance Governance
+CWV P0: LCP >4s in production for >10min -> P0, freeze deploys, notify Vicente.
+Bundle budget: npx webpack-bundle-analyzer stats.json. Alert if route chunk >200KB gzipped. Block if >500KB.
+Component library policy: shadcn/Radix updates require: diff reviewed by front_two + visual regression clean + a11y audit.
+Performance regression protocol: P95 latency +>10% vs 7-day baseline -> P1, COORDINATE with ops_docs_master.
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist (cada PR P0/P1)
 - [ ] No violations de AP-FRONT-001 (innerHTML) detectadas.
