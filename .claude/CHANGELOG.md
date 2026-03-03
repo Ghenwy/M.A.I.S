@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 19:01 UTC                                                                   Total Commits: 189  
+|  Generated: 2026-03-03 20:59 UTC                                                                   Total Commits: 200  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 189 commits | 69 features | 33 fixes | Last: 3 mar 2026
+[R] 200 commits | 74 features | 35 fixes | Last: 3 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   142 commits  (20.3/day)
-|     Last 30d:  189 commits  (6.3/day)
-|     Last 90d:  189 commits  (2.1/day)
+|     Last 7d:   153 commits  (21.9/day)
+|     Last 30d:  200 commits  (6.7/day)
+|     Last 90d:  200 commits  (2.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (49)
+|   [*] NEW (54)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -77,8 +77,13 @@
 |   [9d839d4a] 03/03 - feat(agents): add v2 agent hierarchy vision + 10x strategic analysis
 |   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
 |   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
+|   [a7676513] 03/03 - feat(agents): implement MAIS+ v2.1 agent hierarchy — 34 agents in 4 tiers
+|   [e9477416] 03/03 - feat(agents): rewrite mais_front_two (Validation Diamond SSR/a11y/i18n) + mais_back_two (...
+|   [a3abf74a] 03/03 - feat(agents): D1-D2 enterprise elevation — mais_cto CDIS + 7 Masters diamond selection + ADR
+|   [14a8077c] 03/03 - feat(agents): D3 enterprise elevation — 10 Diamonds heartbeat check + performance gates
+|   [6b53a4e8] 03/03 - feat(agents): D4 enterprise elevation — 14 Emeralds heartbeat write + lint gates
 |
-|   [!] FIX (31)
+|   [!] FIX (33)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -111,8 +116,10 @@
 |   [6b09e186] 02/03 - fix(webos): resolve settings write 500 — dynamic homeDir via /api/system/info
 |   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
 |   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
+|   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
+|   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
 |
-|   [?] REFACTOR (7)
+|   [?] REFACTOR (8)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -121,6 +128,7 @@
 |   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
 |   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
 |   [0ee325ee] 03/03 - refactor(agents): expand 6 Master agents to budget LOC (153-188)
+|   [f2e62bfc] 03/03 - refactor(agents): E/F spec alignment — shared/rules.md refs + LOC budgets + diamond.md v2...
 |
 |   [#] DOCS (14)
 |   ------------------------------------------------------------------------
@@ -148,7 +156,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (21)
+|   [~] CHORE (22)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -171,8 +179,9 @@
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
 |   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
+|   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |
-|   [=] OTHER (14)
+|   [=] OTHER (16)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -188,6 +197,8 @@
 |   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
 |   [e54c3d0e] 03/03 - Revise exclusions and config file types in prompt.md
 |   [d7d86bae] 03/03 - Merge branch 'feature/issue-18-prompts-library-enhancement'
+|   [04c6dc11] 03/03 - index on feature/agents-refactor: f2e62bf refactor(agents): E/F spec alignment — shared/r...
+|   [f8766c30] 03/03 - WIP on feature/agents-refactor: f2e62bf refactor(agents): E/F spec alignment — shared/rul...
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -218,7 +229,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 225/1000
+|                                   Auto-generated from git log | Lines: 236/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
