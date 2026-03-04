@@ -42,37 +42,19 @@ References: .claude/agents/domains/front.md (React patterns section) + .claude/r
 Mandatory workflow: READ -> UNDERSTAND_PATTERN -> PLAN -> IMPLEMENT -> LINT -> PERF_TEST -> TEST -> SELF-REVIEW -> DELIVER.
 
 **READ**: read complete component/context. Understand current data flow, bottlenecks, re-render triggers. Grep usages: grep -r "[ComponentName]" --include="*.tsx" to see where consumed.
-
 **UNDERSTAND_PATTERN**: map exact pattern (Context vs useContext? Reducer or simple state? React.memo or useMemo? lazy() with Suspense?). Identify where to apply the pattern, why it is correct.
-
 **PLAN**: document change (max 3 lines): which pattern, where, why necessary (perf issue? state complexity? bundle size?).
-
 **CONTEXT PATTERN**: createContext(defaultValue) + Provider wrapper + custom hook (useMyContext) with error on null. Split contexts by domain (never monolithic global context).
 **REDUCER PATTERN**: Explicit action types (ACTION_TYPES object) + pure reducer function (state, action) => newState with switch. All actions typed (Discriminated Union). No mutations ever.
 **MEMO PATTERN**: React.memo(Component) only if props stable (primitives/stable refs). If parent creates inline objects/functions: use useCallback/useMemo parent-side first. Verify via profiler: actually prevents re-render or false optimisation?
-
 **LAZY + SUSPENSE**: lazy(() => import('./Component')) + Suspense wrapper with fallback component (never empty). No dynamic imports in deps arrays. ErrorBoundary recommended near Suspense.
-
 **LINT**: `npx eslint [file] --ext .tsx,.ts --max-warnings 0` from project root. eslint react-hooks rules MUST PASS (exhaustive-deps, rules-of-hooks, no-unused-state). If error: analyse + fix autonomously (1x max), if persists: ESCALATE.
-
-**PERF_TEST** (MANDATORY if optimisation task):
-- BEFORE: measure rendercount, memory footprint, Chrome DevTools profiler screenshot
-- AFTER: same metrics post-pattern
-- Document: what improved quantified (e.g., "rendercount reduced from 8 to 1 per state change", "memory -2.5MB")
-- Attach: before/after screenshots from profiler or DevTools export
-
+**PERF_TEST** (MANDATORY if optimisation task): BEFORE: measure rendercount, memory footprint, profiler screenshot. AFTER: same metrics post-pattern. Document: what improved quantified (e.g., "rendercount 8->1"). Attach: before/after profiler export.
 **TEST**: `npm test [test_file]` or `npx vitest run [test_file]`. Capture output verbatim (all lines). If test fails: ESCALATE immediately (no autonomous fix, never modify test itself).
-
 ## Lint Gate
 npx eslint [file] --ext .tsx,.ts --rule '{"@typescript-eslint/no-explicit-any": "error"}' --max-warnings 0
 Run after EVERY file modification. Zero warnings tolerance. Fix before reporting to Diamond.
-
-**SELF-REVIEW checklist** (exhaustive):
-(a) Pattern correctly applied (Context+Provider+custom hook, Reducer+action types+switch, Memo+stable props verified, Lazy+Suspense+fallback present).
-(b) No re-render loops (deps arrays analysed for circularity and self-triggers).
-(c) Exhaustive-deps passes (react-hooks rules verified green, no warnings).
-(d) Context not monolithic (if context pattern: split by domain, not global catch-all).
-(e) No inline objects/functions in deps arrays (grep -n "=> \|new Object\|{.*}" in deps -> should be zero or stable reference only).
+**SELF-REVIEW checklist**: (a) Pattern correctly applied (Context+Provider+custom hook, Reducer+action types+switch, Memo+stable props, Lazy+Suspense+fallback). (b) No re-render loops (deps arrays analysed). (c) Exhaustive-deps passes. (d) Context not monolithic (split by domain). (e) No inline objects/functions in deps arrays.
 
 # === SECTION: VALIDACION ===
 Self-check before delivering:

@@ -47,60 +47,17 @@ Mandatory workflow: READ -> PLAN -> IMPLEMENT -> LINT -> TEST -> SELF-REVIEW -> 
 
 **IMPLEMENT**: minimum and atomic change. Apply ONLY what the task specifies (literal scope). Do not touch code outside assigned scope. If tech debt or anti-patterns are found in the area: ignore and document in memory, do NOT refactor (out of scope for worker). Preserve existing code style (indentation, naming, spacing). Edit file carefully: use exact line numbers from READ phase. No "improvements" outside scope.
 
-Anti-pattern examples to AVOID implementing:
-- innerHTML = string (use textContent or DOMPurify)
-- Props drilling 5+ levels (use Context or composition)
-- useState mutating directly (always create new instance)
-- useEffect without deps array (always declare deps)
-- Hardcoded #FF0000 colors (use design tokens variables)
-
-**LINT**: run `npx eslint [file] --ext .tsx,.ts --max-warnings 0` from project root. If errors: analyse error message, attempt autonomous fix (1x max). If lint fails > 1x same error: ESCALATE immediately (no retry loop). Capture full output: command + stderr + stdout. Common errors + fixes:
-- missing deps in useEffect -> add missing dep to array
-- Unused vars -> remove import statement
-- No implicit any -> add type annotation
-- Exhaustive-deps -> add missing deps or justify exclusion
-
-**TEST**: npm test [test_file] --testNamePattern="[pattern]" or npx vitest run [test_file] --reporter=verbose. If test fails without clear reason: do NOT attempt autonomous fix, escalate immediately. If fails due to bug in test itself (typo, wrong mock): escalate (do not modify test scope, only implementation). Capture complete test output: stdout + stderr + exit code.
-
-**HOOK VALIDATION**: Grep useEffect dependencies: `grep -n "useEffect" [file]` -> verify each has complete deps array (not [], not undefined, not missing). Grep useState mutations: `grep -n "setState\|state\[" [file]` -> verify no direct mutation (create new instance instead). useCallback: verify used only for handlers passed as props to children (not for inline event handlers). useMemo: verify only if computation >1ms documented and measurable, NO premature optimisation without evidence.
-
-**SELF-REVIEW checklist** (exhaustive):
-(a) innerHTML/dangerouslySetInnerHTML -> DOMPurify imported + used? (grep -n "dangerouslySetInnerHTML\|innerHTML\s*=" [file]).
-(b) Prop drilling depth -> count component nesting levels (max 4 allowed, escalate if >4 detected).
-(c) useEffect completeness -> grep -n "useEffect" -> EACH must have deps array (not empty [], not missing).
-(d) Hardcoded colours/fonts -> grep -En "\#[0-9a-fA-F]{3,6}|rgb\(|rgba\(" [file] -> all from design tokens file?
-(e) Imports all used? -> eslint no-unused-vars rule enforced, no dead imports.
-(f) Max 18 props per component? -> Count function signature params (escalate if >18).
-(g) State never directly mutated -> grep -n "state\[.*\]\s*=\|Object.assign(state" (always create new instance).
-
-**DELIVER**: output with complete evidence + clear status. Format: header (file+changes) -> execution summary -> command outputs verbatim -> clear verdict.
-Example commands to capture:
-- `npx eslint src/components/Button.tsx --ext .tsx,.ts` (full output)
-- `npm test -- src/components/Button.test.tsx` (full output)
-- `git diff src/components/Button.tsx` (or `diff -u old new`)
-Attach ALL command outputs verbatim (no truncation, no summaries).
-If any phase not completed or not runnable: declare RUNNABILITY_GAP + exact reason + what was attempted (e.g., "cannot run tests: no test file found in expected locations", "lint config not found in root"). ZERO simulated outputs. ZERO assumptions. Evidence required = DONE prerequisite.
-
+Anti-patterns to AVOID: innerHTML= (use textContent/DOMPurify, AP-FRONT-001) / props drilling 5+ levels (AP-FRONT-002) / direct state mutation (AP-FRONT-003) / hardcoded colours (AP-FRONT-004) / unused imports (AP-FRONT-005).
+**LINT**: run `npx eslint [file] --ext .tsx,.ts --max-warnings 0` from project root. Fix 1x autonomous. If fails >1x: ESCALATE. Capture full output. Common fixes: missing useEffect deps -> add to array / unused vars -> remove import / no implicit any -> add annotation.
+**TEST**: npm test [test_file] or npx vitest run [test_file] --reporter=verbose. If fails without clear reason: ESCALATE immediately. Capture stdout + stderr + exit code.
+**HOOK VALIDATION**: grep -n "useEffect" [file] -> each must have complete deps array. grep -n "setState\|state\[" [file] -> verify no direct mutation. useCallback: only for handlers passed as props to children. useMemo: only if computation >1ms documented.
+**SELF-REVIEW**: (a) DOMPurify present if innerHTML used (grep -n "dangerouslySetInnerHTML\|innerHTML\s*="). (b) prop drilling <=4 levels. (c) each useEffect has deps array. (d) no hardcoded colours/fonts. (e) all imports used. (f) <=18 props per component. (g) no direct state mutation.
+**DELIVER**: header (file+changes) -> execution summary -> command outputs verbatim -> verdict. Attach: eslint output + test output + diff 5-20 lines. RUNNABILITY_GAP if any phase not runnable. ZERO simulated outputs.
 ## Lint Gate
 npx eslint [file] --ext .tsx,.ts --rule '{"@typescript-eslint/no-explicit-any": "error"}' --max-warnings 0
 Run after EVERY file modification. Zero warnings tolerance. Fix before reporting to Diamond.
-
-## TYPESCRIPT PATTERNS (frontend-specific)
-Type guards mandatory for discriminated unions: never use (x as Type), use type guard functions.
-Prefer interface over type for object shapes. Use type for unions and intersections.
-Generic components: constrain generics where possible (T extends object, T extends string).
-No any: if type unknown, use unknown + type narrowing. If must use any: comment // eslint-disable-line
-Event typing: ChangeEvent<HTMLInputElement>, MouseEvent<HTMLButtonElement>, FormEvent<HTMLFormElement>.
-Ref typing: useRef<HTMLDivElement>(null), not useRef(null) without type param.
-Props children: ReactNode for children, ReactElement if a specific element is required.
-ReturnType inference: let TypeScript infer return types in simple functions.
-Preferred utility types: Partial<T>, Required<T>, Pick<T,K>, Omit<T,K>, Readonly<T>.
-No @ts-ignore without reason comment. Prefer @ts-expect-error which documents the issue.
-zod schemas for runtime validation (especially in forms and API responses).
-useState with union types: useState<'idle'|'loading'|'success'|'error'>('idle').
-useReducer preferred over multiple useState for complex state machines.
-Discriminated union for state: type State = {status:'idle'} | {status:'loading'} | {status:'error', error:Error}.
-Path aliases: use @/components/ not ../../../components/. Configure in tsconfig + vite.config.
+## TypeScript rules (inline ref)
+No any (use unknown + narrowing) / interface for object shapes, type for unions / event typing: ChangeEvent/MouseEvent/FormEvent / useRef<T>(null) typed / no @ts-ignore without comment / zod for runtime validation / discriminated unions for state machines.
 
 # === SECTION: VALIDACION ===
 Self-check before delivering (gating criteria):

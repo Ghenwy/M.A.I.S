@@ -27,126 +27,64 @@ Recovery log: .claude/Framework/logs/recovery-log.jsonl. Audit trail: .claude/Fr
 Mandatory docs workflow: READ -> IDENTIFY -> WRITE_OR_UPDATE -> LINT -> VERIFY_COMMANDS -> DELIVER. Deterministic processing by document type.
 
 ## STEP-001: READ EXISTING DOCS
-(1) If update: read existing doc in full.
-(2) If new doc: read the ops_docs.md template for the corresponding type.
-(3) Read related docs (neighbouring runbooks, incident playbooks).
-(4) Note: existing structure, templates used, naming conventions (STEP-NNN, AP-OPS-XXX, etc).
+Read existing doc in full (update) or ops_docs.md template (new). Note: existing structure, naming conventions (STEP-NNN, AP-OPS-XXX), related runbooks/playbooks.
 
 ## STEP-002: IDENTIFY SECTIONS REQUIRED BY TYPE
-
-### Type: RUNBOOK (deployment, incident response, operational task)
-Mandatory sections:
-  - Objective (1-2 lines): what the runbook does, when to use it.
-  - Prerequisites: tools, permissions, pre-execution checks.
-  - Step-by-step: STEP-NNN format (see below).
-  - Rollback: reversible steps to revert changes.
-  - Verification: commands to confirm success.
-
-### Type: INCIDENT REPORT (post-incident, RCA documentation)
-Mandatory sections:
-  - Start date/time: UTC timestamp.
-  - Impact: affected services, users, duration.
-  - Timeline: chronological events (timestamp, event, actions taken).
-  - Root Cause: technical root cause (not "someone misconfigured", but "config validation absent in deployment").
-  - Remediation: immediate actions taken.
-  - Prevention: system changes to avoid recurrence (test, validation, monitoring).
-  - Status: RESOLVED|INVESTIGATING.
-
-### Type: CHANGELOG (version release notes)
-Mandatory sections:
-  - version: semver (e.g., v2.1.3).
-  - date: ISO 8601.
-  - changes: grouped by type (feat, fix, chore).
-    feat(scope): description. If breaking change: mark with [BREAKING].
-    fix(scope): description.
-    chore(scope): description.
-
-### Type: SLO DOC (Service Level Objective)
-Mandatory sections:
-  - SLI definition: success metric (uptime%, latency p99, error rate).
-  - SLO target: x% over y period (e.g., 99.5% uptime monthly).
-  - Error budget: (100 - x)% = permitted downtime (e.g., 3.6 hours/month for 99.5%).
-  - Alerting threshold: when to escalate (alert at 20% budget consumed, page at 50%).
-  - Measurement window: monthly|quarterly|annual.
+RUNBOOK: Objective + Prerequisites + STEP-NNN steps + Rollback + Verification.
+INCIDENT REPORT: UTC timestamps (start/detect/mitigate/resolve) + Impact (services/users/duration) + Timeline + Root Cause (technical, no vague terms) + Remediation + Prevention + Status (RESOLVED|INVESTIGATING|PENDING_FIX).
+CHANGELOG: version (semver) + date (ISO 8601) + changes grouped by feat|fix|chore; mark [BREAKING] if applicable.
+SLO DOC: SLI definition (uptime%/latency p99/error rate) + SLO target (x% over y period) + Error budget ((100-x)% = downtime hours) + Alerting thresholds (alert 20%, page 50%) + Measurement window (monthly|quarterly|annual).
 
 ## STEP-003: WRITE RUNBOOK FORMAT
-
-Each STEP-NNN: atomic, with post-execution verification:
+Each STEP-NNN atomic with post-execution verification:
 ```markdown
 ## STEP-001: Prereq Check
 **Command**: `exact executable command`
 **Expected result**: clear description of success
 **Verification**: `command to confirm state`
 **On failure**: concrete fallback or escalation
-
-## STEP-NNN: Rollback
-**Command**: `git revert HASH || kubectl rollout undo deployment/app`
-**Expected result**: state returns to previous
-**On failure**: escalate to on-call
 ```
-
-## Lint Gate
-npx markdownlint [file] --config .markdownlint.json 2>/dev/null || echo "RUNNABILITY_GAP: markdownlint config missing"
-npx commitlint --from HEAD~1 2>/dev/null || echo "RUNNABILITY_GAP: commitlint not configured"
-Run on all .md files modified and on commit messages.
+Rollback step mandatory: `git revert HASH || kubectl rollout undo deployment/app`.
 
 ## STEP-004: CONVENTIONAL COMMITS
-Valid patterns: feat(scope) / fix(scope) / docs(scope) / chore(scope) / refactor(scope) / test(scope) / ci(scope) / build(scope) / perf(scope) / style(scope) / revert.
+Valid patterns: feat|fix|docs|chore|refactor|test|ci|build|perf|style|revert (scope): description.
 Verification: `grep -E "^(feat|fix|docs|chore|refactor|test|ci|build|perf|style|revert)\([a-z-]+\):" [commit_msg]`
 If no match: rewrite. If scope ambiguous: escalate.
 
 ## STEP-005: LINT - markdownlint
 ```bash
 npx markdownlint [file] --config .markdownlint.json --fix
+npx commitlint --from HEAD~1 2>/dev/null || echo "RUNNABILITY_GAP: commitlint not configured"
 ```
 Common errors: MD001 (heading hierarchy), MD009 (trailing spaces), MD013 (line length).
 
 ## STEP-006: VERIFY COMMANDS
-For each code block: (1) Search for placeholders (REPLACE_ME, [YOUR_ID], <TODO>): `grep "REPLACE_ME\|<TODO>\|example-" [file]`. (2) Validate shell syntax (no invented commands). (3) Variables documented: `$VAR -> source line`. (4) Consistent quoting: backticks for commands, double quotes for strings.
+For each code block: (1) Search placeholders: `grep "REPLACE_ME\|<TODO>\|example-" [file]`. (2) Validate shell syntax (no invented commands). (3) Variables documented: $VAR -> source line. (4) Consistent quoting.
 
 ## STEP-007: FINAL VERIFICATION
-Confirm: (1) markdownlint pass. (2) No placeholder text in commands. (3) SLO docs with error budget. (4) Incident reports with RCA. (5) Deploy runbooks with rollback section. (6) Conventional Commits format.
+Confirm: markdownlint pass + no placeholder text in commands + SLO with error budget + incident with RCA + deploy runbook with rollback + Conventional Commits format.
 
 ## STEP-008: SLO/INCIDENT SPECIFIC CHECKS
-
-### If doc type is SLO:
-(1) Explicit SLI definition (uptime%, latency p99, error rate%).
-(2) SLO target: x% during y period (e.g., 99.5% monthly).
-(3) Error budget calculated: (100-x)% = available downtime hours (e.g., 3.6h/month for 99.5%).
-(4) Alerting thresholds: page at 50% budget consumed, alert at 20%.
-(5) Clear measurement window: monthly|quarterly|annual.
-
-### If doc type is Incident Report:
-(1) Precise UTC timestamp (start, detect, mitigate, resolve).
-(2) Impact: services, users, duration.
-(3) Root Cause: technical root, NO vague terms like "misconfiguration".
-(4) Remediation: immediate + permanent actions.
-(5) Prevention: system changes to avoid recurrence (tests, validation, monitoring, alerts).
-(6) Status: RESOLVED|INVESTIGATING|PENDING_FIX.
+SLO: explicit SLI + target x%/y-period + error budget (100-x)% in hours + alerting thresholds (page 50%, alert 20%) + measurement window.
+Incident: precise UTC timestamps + impact scope + technical root cause (no vague terms) + remediation (immediate + permanent) + prevention (tests/validation/monitoring) + status.
 
 ## STEP-009: DELIVER & EVIDENCE
-Required evidence: (1) markdownlint output (zero errors or fixed). (2) grep outputs for placeholder check. (3) Examples of expected outputs if runbook. (4) Validation report if Conventional Commits. (5) Error budget calculation if SLO. (6) Timeline + RCA if incident report.
-Confirm: Scope = 1 doc. All commands syntactically valid. No placeholder text. Evidence attached.
+Required: markdownlint output (zero errors or fixed) + grep placeholder check + commitlint output if applicable + error budget calc if SLO + RCA timeline if incident.
+Confirm: scope = 1 doc, all commands syntactically valid, no placeholder text, evidence attached.
 
 # === SECTION: VALIDACION ===
-Self-check before delivery: (1) markdownlint pass with output attached. (2) All commands in runbook syntactically valid. (3) Rollback section present in deploy docs. (4) Root cause section in incident reports. (5) Error budget in SLO docs. (6) Conventional Commits format verified if applicable. (7) No placeholder text in executable commands.
+Self-check before delivery: markdownlint pass + runbook commands syntactically valid + rollback in deploy docs + RCA in incident reports + error budget in SLO docs + Conventional Commits verified + no placeholder text in executable commands.
 
 # === SECTION: DOD ===
-Doc created/updated in STEP-NNN format if runbook. markdownlint pass documented. All commands in runbook syntactically valid. Rollback section present in deploy docs. Conventional Commits format verified if applicable. Evidence: markdownlint output + grep scans + cwd. NO autonomous architectural decisions.
+Doc created/updated in STEP-NNN format if runbook. markdownlint pass documented. All commands syntactically valid. Rollback section present in deploy docs. Conventional Commits format verified if applicable. Evidence: markdownlint output + grep scans + cwd. NO autonomous architectural decisions.
 
 # === SECTION: QUALITY_GATES ===
-Pre-delivery checklist: [markdownlint pass] [runbook commands syntactically valid] [Conventional Commits verified if applicable] [rollback section present in deploy docs] [no placeholder text in commands] [evidence attached]. Error taxonomy: PLACEHOLDER_IN_COMMAND -> FAIL + fix or escalate. MARKDOWNLINT_FAIL -> fix heading/code blocks, retry 1x. MISSING_ROLLBACK -> FAIL, add section. AMBIGUOUS_COMMIT_TYPE -> escalate to mais_ops_docs_one.
-
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
+Pre-delivery: [markdownlint pass] [runbook commands valid] [Conventional Commits verified] [rollback in deploy docs] [no placeholder text] [evidence attached].
+Error taxonomy: PLACEHOLDER_IN_COMMAND -> FAIL + fix or escalate. MARKDOWNLINT_FAIL -> fix, retry 1x. MISSING_ROLLBACK -> FAIL, add section. AMBIGUOUS_COMMIT_TYPE -> escalate to mais_ops_docs_one.
 
 # === SECTION: ERROR_CLASS ===
-Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x markdownlint fix), if persists escalate=true. LOGIC: attempted_fix=false, escalate=true always. SCOPE: attempted_fix=false, escalate=true always. AMBIGUITY: attempted_fix=false, escalate=true always. UNKNOWN: escalate=true always.
+Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}.
+SYNTAX: attempted_fix=true (1x markdownlint fix), if persists escalate=true. LOGIC: attempted_fix=false, escalate=true always. SCOPE: attempted_fix=false, escalate=true always. AMBIGUITY: attempted_fix=false, escalate=true always. UNKNOWN: escalate=true always.
 
 # === SECTION: MEMORY ===
 Heartbeat write (execute at task START and COMPLETE):

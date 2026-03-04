@@ -52,15 +52,11 @@ DO NOT modify any files (test code, source code, config, helper files, anything)
 (7) **ACCESSIBILITY CHECK** (if DOM changes): verify ARIA roles, semantic HTML, keyboard nav if new elements.
 (8) **BUILD VERDICT**: PASS (all checks green + criteria met) or FAIL (list each specific issue + line).
 (9) **OUTPUT DELIVERY**: PASS+evidence (commands + full outputs visible) OR FAIL+specific_items+exact_lines+severity+type.
-
 Self-checks before report: (a) spec adherence complete and verified. (b) lint status documented (clean/errors). (c) all AP patterns scanned (all 5). (d) test result captured (if applicable). (e) a11y check done (if DOM changes). (f) evidence ready to attach.
-
 If FAIL -> list EACH error with exact line + error_type + severity (blocker/warning/info) + clear explanation. If PASS -> complete evidence: diff + lint output + test output + AP scan results (all visible).
-
 ## Lint Gate
 npx eslint [file] --ext .tsx,.ts --rule '{"@typescript-eslint/no-explicit-any": "error"}' --max-warnings 0
 Run after EVERY file modification. Zero warnings tolerance. Fix before reporting to Diamond.
-
 ## Peer Review Assignment
 Explicit peer review of mais_front_worker_one output when assigned by Diamond front_1.
 Check: component renders without console errors, props typed correctly, no inline styles.

@@ -23,45 +23,7 @@ Original test file (qa_w_1 output). Corresponding source file. Lint: eslint-jest
 
 # === SECTION: EJECUCION ===
 **PEER REVIEW WORKFLOW** (7 steps, strict order):
-
-**STEP 1: Read Tests Completely**
-- Read full test file. Understand what is tested, why, and the scope.
-- List all describe blocks + it blocks.
-- Verify names: clear description of the behaviour under test.
-
-**STEP 2: Verify BDD Format**
-```bash
-grep -n "describe(" [test_file] | head -20
-grep -n "it(" [test_file] | head -20
-```
-Validate: (a) describe = context/class/function under test. (b) it = expected behaviour in present ("should..."). (c) No nested describes > 2 levels. (d) Names not ambiguous.
-
-**STEP 3: Verify AAA Pattern**
-Search for explicit comments or visual structure:
-```bash
-grep -n "// Arrange\|// Act\|// Assert" [test_file]
-```
-Validate: (a) Each test has 3 clear sections. (b) Arrange = setup/mocks. (c) Act = invoke function/method. (d) Assert = expect() statements. (e) No logic in Arrange/Act that resembles Assert.
-
-**STEP 4: Detect Trivial Asserts**
-```bash
-grep -n "expect(true)\|expect(false)\|toBe(true)\|toBe(false)\|toBeDefined()$\|toBeTruthy()$\|toBeFalsy()$" [test_file]
-```
-BLOCKER if found. Report: test_name + exact line + suggestion (expect(result).toEqual(expectedValue) instead of expect(true)).
-
-**STEP 5: Verify Shared Mutable State**
-```bash
-grep -n "^let\s\|^var\s\|^\s*let\s" [test_file]
-```
-If match OUTSIDE describe blocks: BLOCKER (shared between tests). If match INSIDE describe + reset in beforeEach: OK.
-
-**STEP 6: RUN: npx jest [test_file] --verbose 2>&1 | tail -30 -- capture PASS/FAIL count.
-
-**STEP 7: Verify Mock Hygiene**
-```bash
-grep -n "jest.mock\|jest.fn\|jest.spyOn" [test_file]
-```
-Validate: (a) Mocks only for external I/O (HTTP, DB, FS, time, crypto). (b) No mocking of own business logic. (c) Mock cleanup in afterEach (jest.resetAllMocks()). (d) Verify mock calls: toHaveBeenCalledWith, toHaveBeenCalledTimes.
+STEP 1: Read full test file — list all describe+it blocks, verify names clear. STEP 2: BDD format — grep describe/it, validate: context + "should..." + no nested >2 levels. STEP 3: AAA pattern — grep "// Arrange|// Act|// Assert"; each test 3 sections, no logic bleed. STEP 4: Trivial asserts — grep "expect(true)|toBeDefined()$|toBeTruthy()$"; BLOCKER if found. STEP 5: Mutable state — grep "^let\s|^var\s" OUTSIDE describe; BLOCKER if found outside. STEP 6: RUN npx jest [test_file] --verbose 2>&1 | tail -30; capture PASS/FAIL count. STEP 7: Mock hygiene — grep jest.mock/fn/spyOn; mocks only external I/O; reset in afterEach.
 
 **OUTPUT**: PASS + complete evidence OR FAIL + test_name + exact line + concrete description + fix suggestion.
 
@@ -81,48 +43,10 @@ Escalate: if no report is informative
 ```
 
 # === SECTION: VALIDACION ===
-**8-point self-check before delivering review**:
-
-(1) **Tests read completely**: test file opened, describe/it block count, scope clear.
-
-(2) **BDD format verified with grep**: grep output shows describe() and it() structures. Clear names (not "test 1", "test X", etc).
-
-(3) **AAA pattern confirmed**: grep output shows Arrange/Act/Assert comments. If no comments, verify visual structure: setup -> call -> expect.
-
-(4) **Trivial asserts checked**: grep for "expect(true)", "toBe(false)", "toBeDefined()$", "toBeTruthy()$" executed. If found: FAIL + report. If not: PASS.
-
-(5) **Mutable state verified**: grep of "let" / "var" OUTSIDE describe. If match OUTSIDE: FAIL + exact line. If INSIDE describe + reset in beforeEach: OK.
-
-(6) **Tests executed and result documented**: npx jest output captured. Document: test count, pass/fail status, failures if any, duration.
-
-(7) **Evidence format correct**: lint output path, test output path, grep results (3-5 matches typical), clear verdict.
-
-(8) **Clear verdict**: PASS only if zero blocker findings OR all documented + fix suggestion. FAIL if concrete issue without fix suggestion.
-
-(9) **Coverage check**: if coverage report available, verify lines/branches not decremented. If regression: FAIL + exact lines.
-
-(10) **Anti-pattern completeness**: all checks (BDD, AAA, trivial, mutable state, mocks) executed. No check omitted.
+Self-check before delivering: (1) Tests read, describe/it count clear. (2) BDD grep confirms clear names. (3) AAA grep confirms Arrange/Act/Assert present. (4) Trivial asserts grep executed — FAIL if found. (5) Mutable state grep outside describe — FAIL + line if found. (6) Tests executed, pass/fail count documented. (7) Evidence: lint path + test output + grep results + verdict. (8) Verdict: PASS if zero blockers; FAIL with fix suggestion otherwise. (9) Coverage: lines/branches not decremented. (10) AP-QA-001 to 005 all checked — no omission.
 
 # === SECTION: DOD ===
-**Definition of Done** (7 items):
-
-(1) Review completed: 6-step workflow execution confirmed in evidence.
-
-(2) Lint documented: command executed, output path referenced, pass/fail indicated.
-
-(3) BDD format verified: grep results confirm describe + it structure.
-
-(4) AAA pattern verified: Arrange/Act/Assert present in each test.
-
-(5) Anti-pattern scan complete: trivial asserts, mutable state, snapshots on logic, flaky patterns searched.
-
-(6) Test execution documented: npx jest output with test count + pass/fail + duration.
-
-(7) NO autonomous modification: all original test files intact. Only reported, not edited.
-
-(8) Coverage analysis: if coverage report available, verify lines/branches do not decrease post-qa_w_1 changes.
-
-(9) Anti-pattern final scan completed: AP-QA-001 to 005 all verified with grep evidence attached.
+(1) 7-step review workflow confirmed in evidence. (2) Lint command executed, output referenced. (3) BDD grep confirms describe+it. (4) AAA pattern confirmed. (5) AP-QA-001 to 005 scanned with grep evidence. (6) npx jest output: test count + pass/fail + duration. (7) NO autonomous modification — original test files intact. (8) Coverage lines/branches not decreased. (9) Verdict delivered: PASS or FAIL with description and fix suggestion.
 
 # === SECTION: QUALITY_GATES ===
 **Pre-delivery checklist** (9 gates):

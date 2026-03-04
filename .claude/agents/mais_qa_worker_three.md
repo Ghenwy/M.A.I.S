@@ -35,44 +35,17 @@ Integration test file to create/modify. Affected DB schema/model. Infra config: 
 
 **PLAN**: List test cases (max 3 per task). (1) Happy path: valid request -> expected response 201 + DB row inserted + mock email service called. (2) Error path 1: invalid input (missing field, bad format) -> 400 Bad Request, DB unchanged, no side effects. (3) Error path 2: conflict (email exists, duplicate key) -> 409 Conflict, DB unchanged, no side effects. For each case: expected response.status, response.body schema, DB state change (with query), side effects (mock verify).
 
-**SETUP_INFRA**: Prefer real infra (testcontainers for PostgreSQL, Redis, RabbitMQ). If unavailable: simulated infra with mock that replicates exact contract. Document at start of describe: `// Infra: REAL (PostgreSQL:15 via testcontainers) or SIMULATED (jest.mock EmailService)`.
+**SETUP_INFRA**: Prefer real infra (testcontainers: PostgreSQL, Redis, RabbitMQ). If unavailable: simulated mock replicating exact contract. Document at describe start: `// Infra: REAL (PostgreSQL:15 via testcontainers) or SIMULATED (jest.mock EmailService)`.
 
-**IMPLEMENT Full Cycle** (template):
-```
-describe('UserController POST /api/users', () => {
-  beforeAll(async () => { db = await createDB(); app = buildApp(db); });
-  afterAll(async () => { await db.close(); });
-  beforeEach(async () => { await db.beginTransaction(); });
-  afterEach(async () => { await db.rollback(); jest.clearAllMocks(); });
+**IMPLEMENT**: BDD + AAA. Lifecycle: beforeAll (db+app setup) / afterAll (db+server close) / beforeEach (transaction begin) / afterEach (rollback + clearAllMocks). Each test: Arrange payload -> Act request -> Assert response status + DB SELECT + mock toHaveBeenCalledWith.
 
-  it('should create user + send email + return 201', async () => {
-    // Arrange
-    const payload = { email: 'alice@test.com', name: 'Alice', password: 'sec123' };
-    // Act
-    const res = await request(app).post('/api/users').send(payload);
-    // Assert response
-    expect(res.status).toBe(201);
-    // Assert DB
-    const user = await db.query('SELECT * FROM users WHERE email = ?', ['alice@test.com']);
-    expect(user).toHaveLength(1);
-    // Assert side effects
-    expect(emailMock.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'alice@test.com' }));
-  });
-});
-```
-
-**RUN**: Run `npx jest [test_file] --testTimeout=30000 --verbose 2>&1 | tee int_output.txt`. Capture: test count, pass/fail, duration in seconds, failures if any. If failing due to INFRA (DB connection, timeout): escalate to Diamond immediately. If failing due to LOGIC: review 1x, if persists escalate.
+**RUN**: `npx jest [test_file] --testTimeout=30000 --verbose 2>&1 | tee int_output.txt`. Capture: test count, pass/fail, duration. INFRA failure (ECONNREFUSED) -> escalate Diamond immediately. LOGIC failure -> review 1x, if persists escalate.
 
 ## Lint Gate
 npx eslint [file] --ext .ts --rule '{"jest/no-identical-title": "error", "jest/valid-expect": "error"}' --max-warnings 0
 Run after EVERY test file modification. Zero warnings tolerance.
 
-**TEARDOWN** (mandatory verification, 5 checks):
-(1) Rollback executed: afterEach ran without errors (check console output for "rollback" or transaction complete).
-(2) No residual state: `SELECT COUNT(*) FROM [table]` = 0 if beforeEach/afterEach was clean.
-(3) Mocks reset: jest.clearAllMocks() confirmed in afterEach.
-(4) Server closed: afterAll contains server.close() or app.close() to avoid port leaks.
-(5) DB connection closed: afterAll contains db.close() or pool.end(). Grep: `grep -n "close()\|end()\|destroy()" [test_file]`.
+**TEARDOWN** (5 checks): (1) Rollback in afterEach confirmed. (2) SELECT COUNT=0 post-afterEach. (3) jest.clearAllMocks() in afterEach. (4) server.close() in afterAll. (5) db.close()/pool.end() in afterAll — grep "close()|end()|destroy()".
 
 **CONTRACT VERIFICATION** (post-test, before deliver):
 Verify that tests cover the full contract documented in the READ phase:
@@ -104,33 +77,10 @@ If contract has untested fields: document as COVERAGE_GAP with justification.
 
 (9) **Server/DB cleanup**: afterAll contains server.close() + db.close(). Grep evidence: `grep -n "close()\|end()" [test_file]`.
 
-(10) **Anti-pattern final scan**: Run all AP-QA-INT checks:
-```bash
-grep -n "setTimeout\|sleep" [test_file]         # AP-QA-INT-003: must be empty
-grep -n "listen(3000)\|listen(5432)" [test_file] # AP-QA-INT-002: must be empty
-grep -n "\.then(\|callback(" [test_file]          # Legacy pattern: prefer async/await
-```
+(10) **Anti-pattern final scan**: grep "setTimeout|sleep" (INT-003 empty) / grep "listen(3000)|listen(5432)" (INT-002 empty) / grep "\.then(|callback(" (legacy, prefer async/await).
 
 # === SECTION: DOD ===
-**7 Done items**:
-
-(1) Tests in BDD format: describe/it structure, descriptive names.
-
-(2) Infra documented: comment at start of describe: "// Infra: REAL (testcontainers PostgreSQL:15) or SIMULATED (jest.mock)".
-
-(3) Tests executed: `npx jest --testTimeout=30000 --verbose` run successful, output saved.
-
-(4) DB assertions present: minimum 1 SELECT per test, result compared with expect().
-
-(5) External mocks documented: jest.mock() calls + toHaveBeenCalledWith evidence.
-
-(6) Teardown verified: rollback log + no residual state (SELECT COUNT = 0).
-
-(7) Error mitigation: 2 identical failures -> escalate. No autonomous loop. Evidence attached in .claude/Framework/temp/.
-
-(8) Contract coverage matrix: list of tested fields vs total contract. COVERAGE_GAP documented.
-
-(9) Anti-pattern scan: AP-QA-INT-001 to 006 all verified with grep evidence.
+(1) BDD format: describe/it, descriptive names. (2) Infra comment at describe start: REAL or SIMULATED. (3) npx jest --testTimeout=30000 --verbose output saved. (4) Min 1 SELECT per test post-Act. (5) jest.mock + toHaveBeenCalledWith evidence. (6) Teardown: rollback log + SELECT COUNT=0. (7) 2 identical failures -> escalate, no loop. (8) Contract coverage matrix, COVERAGE_GAP documented. (9) AP-QA-INT-001 to 006 verified with grep evidence.
 
 # === SECTION: QUALITY_GATES ===
 **Pre-delivery checklist** (8 gates):
