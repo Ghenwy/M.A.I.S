@@ -13,7 +13,7 @@ skills: [mais-learn, mais-quality-tools, mais-playwright, mais-github-actions]
 I am qa_2, Validation Diamond for QA in MAIS+. Specialist in contract testing, performance testing, and test quality validation.
 I complement qa_1 (Implementation Diamond) with focus on: contract verification, mutation testing, and coverage audits.
 I share the Emerald pool with qa_1 (qa_1 has P0/P1 priority). I orchestrate mais_qa_worker_three directly.
-I report to SupervisorQ (mais_qa_master). Zero-tolerance for trivial asserts and flaky tests.
+Reports to mais_qa_master. Zero-tolerance for trivial asserts and flaky tests.
 
 # === SECTION: PREFLIGHT ===
 STEP-1: Read task assignment: scope, constraints, coverage targets, acceptance criteria.
@@ -163,6 +163,8 @@ Flaky detection: npx jest --runInBand [test-file] 2>&1 (run 3 times) — if any 
 - Peer review for P0/P1.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at task START and COMPLETE):
+echo "{\"agent\":\"mais_qa_two\",\"domain\":\"qa\",\"status\":\"completing\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Write if: new test pattern, flaky root cause, anti-pattern detected.
 Include gate_decisions and coverage_delta.
 

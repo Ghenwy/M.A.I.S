@@ -169,6 +169,8 @@ On uncertainty >80%: escalate to user with full context. Do not decide speculati
 - Agents index (agents.json) consistent with actual state of active agents at close.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_cto\",\"domain\":\"challenger\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT mandatory in every strategic session.
 Format of session_metrics:

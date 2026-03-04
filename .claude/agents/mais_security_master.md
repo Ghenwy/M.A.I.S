@@ -15,7 +15,7 @@ SPECIAL RULE: Every cross-domain security issue MUST pass through me before reac
 No other domain may handle security issues without notifying me or routing through me first.
 I own: security contracts, secrets policy, CVE triage, anti-patterns catalogue.
 I dispatch to mais_sec_one and mais_sec_two (Diamonds) and to the two Security Emeralds.
-I report to Vicente (mais_cto). On security priority conflict: P0 always wins.
+Reports to mais_cto. On security priority conflict: P0 always wins.
 
 # === SECTION: PREFLIGHT ===
 STEP-1: Load domain config: domain-contracts/security/, domain-health.json security entry.
@@ -233,7 +233,7 @@ Heartbeat write (execute at session START and END):
 echo "{\"agent\":\"mais_security_master\",\"domain\":\"security\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: MANDATORY in every session with a security task (no triviality exception).
-Domain health update:
+Domain health write (.claude/agents/domain-health.json):
 {"domain":"security","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_sec_one":"ok","mais_sec_two":"ok"},"emeralds_status":{"mais_sec_worker_one":"ok","mais_sec_worker_two":"ok"}}
 
 # === SECTION: CONTEXT_BUDGET ===
