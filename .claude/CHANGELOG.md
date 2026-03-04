@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 11:20 UTC                                                                   Total Commits: 216  
+|  Generated: 2026-03-04 11:36 UTC                                                                   Total Commits: 217  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 216 commits | 77 features | 42 fixes | Last: 4 mar 2026
+[R] 217 commits | 77 features | 42 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   169 commits  (24.1/day)
-|     Last 30d:  216 commits  (7.2/day)
-|     Last 90d:  216 commits  (2.4/day)
+|     Last 7d:   170 commits  (24.3/day)
+|     Last 30d:  217 commits  (7.2/day)
+|     Last 90d:  217 commits  (2.4/day)
 |
 +======================================================================================================================
 
@@ -129,7 +129,7 @@
 |   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
 |   [513416ee] 04/03 - fix(agents): v2.1.6 — Sprint 2 remediation 3 weakest Emeralds to ENTERPRISE
 |
-|   [?] REFACTOR (11)
+|   [?] REFACTOR (12)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -142,6 +142,7 @@
 |   [0f6114c2] 04/03 - refactor(agents): v2.2 — frontmatter cleanup + backup consolidation + LOC budgets
 |   [f4d19d46] 04/03 - refactor(agents): mais_cto LOC reduction — 211 -> 200 body lines
 |   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
+|   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |
 |   [#] DOCS (14)
 |   ------------------------------------------------------------------------
@@ -245,7 +246,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 252/1000
+|                                   Auto-generated from git log | Lines: 253/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
