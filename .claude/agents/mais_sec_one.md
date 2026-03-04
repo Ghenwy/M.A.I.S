@@ -42,6 +42,7 @@ STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_secu
 Task files: archivos especificados en task
 Anti-patterns: .claude/agents/domains/security-anti-patterns.md
 Domain pack: .claude/agents/domains/security.md
+Domain contracts: .claude/Framework/domain-contracts/security/
 Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
@@ -53,6 +54,7 @@ Dispatch Rules:
 - Peer review para P0/P1: sec_worker_two revisa sec_worker_one.
 
 Recovery: max 2 reintentos. P0 security issue: escalar a Master inmediatamente, no reintentar.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 # === SECTION: EJECUCION ===
 ## OWASP Scanning Workflow (3 Phases)

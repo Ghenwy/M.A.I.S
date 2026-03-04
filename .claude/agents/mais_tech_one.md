@@ -50,6 +50,7 @@ Shared blocks: .claude/agents/shared/
 
 Solo 1 Emerald. Dispatch para: CCN count individual, LOC count, dead code grep.
 Recovery: max 2 reintentos -> escalar a Master.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 # === SECTION: EJECUCION ===
 ## Tech Excellence Workflow

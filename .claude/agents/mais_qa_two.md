@@ -60,6 +60,7 @@ Parallel Batching:
 1. Dividir scope de qa_2 por modulo independiente.
 2. Verificar no solapamiento con qa_1.
 3. Dispatch. Integrar. Verificar coverage.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 Recovery: max 2 reintentos. Flaky: skip + issue + escalar.
 

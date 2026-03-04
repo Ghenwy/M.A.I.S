@@ -124,6 +124,7 @@ Bundle impact check: if adding new dependency, verify it is already listed in pa
 
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: "ANTI_PATTERN"|"LINT_FAIL"|"SPEC_VIOLATION"|"TEST"|"ACCESSIBILITY"|"UNKNOWN", file: string, line: number, message: string, severity: "blocker"|"warning"|"info", reviewed: boolean, escalate: boolean, evidence: string}.
+Canonical mapping (escalation): ANTI_PATTERN->LOGIC, LINT_FAIL->SYNTAX, SPEC_VIOLATION->SCOPE, TEST->LOGIC, ACCESSIBILITY->SCOPE. Field reports: tipos frontend. Escalation a mais_front_one: canonical types.
 
 Rules per type:
 - ANTI_PATTERN (AP-FRONT-*): reviewed=true, escalate=false (report + document precisely, front_w_2 never fixes).

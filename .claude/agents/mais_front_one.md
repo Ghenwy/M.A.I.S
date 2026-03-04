@@ -62,6 +62,7 @@ Parallel Batching Protocol (3+ subtasks):
 3. Dispatch simultaneo a workers disponibles.
 4. Esperar completion de todos antes de integrar.
 5. Validar output integrado contra anti-patterns.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 Recovery: max 2 reintentos por Emerald. Si persiste: yo implemento directamente o escalo a Master.
 Loop detection: Emerald con mismo error >2 veces -> investigo directamente.

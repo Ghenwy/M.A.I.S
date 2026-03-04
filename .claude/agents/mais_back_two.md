@@ -59,6 +59,7 @@ Tier template: .claude/agents/tiers/diamond.md
 Dispatch a mais_back_worker_three para: event schema validation checks, slow query log analysis,
   migration diff review, OpenTelemetry span validation, dependency audit scans.
 Recovery: max 2 reintentos -> escalar a mais_back_master con estado completo.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Peer Review Protocol
 Revisar output de mais_back_one contra AP-BACK-001 a AP-BACK-005:

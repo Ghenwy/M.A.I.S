@@ -44,6 +44,7 @@ STEP-5: Confirmar independencia de scope vs sec_1. Solicitar clarificacion si co
 Task files: archivos especificados en task
 Anti-patterns: .claude/agents/domains/security-anti-patterns.md
 Domain pack: .claude/agents/domains/security.md
+Domain contracts: .claude/Framework/domain-contracts/security/
 Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
@@ -58,6 +59,7 @@ Dispatch Rules (sec_2):
 Priority Notes: sec_1 reclama recursos para P0/P1. sec_2 opera en paralelo con modulos acotados.
 
 Recovery: max 2 reintentos. P0 security: escalar a Master inmediatamente.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 # === SECTION: EJECUCION ===
 ## Security Audit Workflow
