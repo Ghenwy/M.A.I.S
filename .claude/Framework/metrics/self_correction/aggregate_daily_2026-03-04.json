@@ -16,6 +16,28 @@
     "total_errors_after": 0,
     "total_rollbacks": 0
   },
+  "agent_audit_v2_1_7": {
+    "audit_date": "2026-03-04",
+    "agents_audited": 34,
+    "system_score": 87.6,
+    "system_tier": "ENTERPRISE",
+    "p0_active": 0,
+    "p1_active": 0,
+    "p2_residual": 4,
+    "p3_residual": 3,
+    "phase6_regressions": 0,
+    "capability_present": 8,
+    "capability_partial": 3,
+    "capability_absent": 0,
+    "breaking_changes": 0,
+    "cycle_closed": true,
+    "scores": {
+      "challenger": 89.3,
+      "masters": 84.1,
+      "diamonds": 82.5,
+      "emeralds": 93.6
+    }
+  },
   "targets": {
     "correction_success_rate": {
       "description": "Percentage of errors that were auto-fixed",
