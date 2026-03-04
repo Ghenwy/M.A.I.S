@@ -1,83 +1,67 @@
 # MAIS+ Brandbook (AI-First, Claude-Code-First)
 
-Purpose
-- Canonical token contract for MAIS+ color usage.
-- Domains: `product_ui` and `marketing`.
-- Defaults: `product_ui=light`, `marketing=general/light`.
+Canonical token contract for MAIS+ color usage.
+Domains: `product_ui` | `marketing`. Defaults: `product_ui=light`, `marketing=general/light`.
 
-------------------------------------------------------------
-!! CRITICAL FOR AI AGENTS — MAIS IS NOT ONLY BLUE !!
-------------------------------------------------------------
+---
+## COLOR HIERARCHY — read before generating any UI
+---
 
-READ THIS FILE COMPLETELY before generating any UI, template, or component.
-The brand has three structural color families that must all appear correctly.
-Defaulting to blue is the most common AI mistake — it produces off-brand output.
+The brand has three structural color families at fixed priority. Defaulting to blue is the most common AI mistake.
 
-WHITE / NEUTRAL  (dominant — 75 to 82 percent of all surface area)
-  - Backgrounds, cards, and surfaces in light mode across BOTH domains.
-  - marketing light:  mkt-bg=#FFFFFF, mkt-bg-alt=#FAFAFA, mkt-surface=#FFFFFF
-  - product_ui light: page-bg=#F7FBFF -> #FFFFFF, bg-elevated=#FFFFFF
-  - White is NOT a fallback. It is the primary canvas of the brand.
+```
+PRIORITY 1 — WHITE / NEUTRAL  (75-82% of all surface area)
+  Canvas of the brand. NOT a fallback. Dominant in both domains, both modes.
+  marketing light:  mkt-bg=#FFFFFF, mkt-bg-alt=#FAFAFA, mkt-surface=#FFFFFF
+  product_ui light: page-bg=#F7FBFF -> #FFFFFF, bg-elevated=#FFFFFF
 
-GREEN  (primary brand action color in marketing — NOT blue)
-  - Marketing CTA in general and administration variants: primary-500 = #6DBE45
-  - General ratio:        80% neutral | 15% GREEN | 5% blue
-  - Administration ratio: 82% neutral/white | 15% GREEN | 3% blue
-  - product_ui token:     mais-green=#32CD32 (success, positive KPIs, up-trends)
-  - mais-lime=#7FFF00 (warnings, sparse accent — use sparingly)
-  - Ignoring green produces an off-brand result in every marketing context.
+PRIORITY 2 — GREEN  (primary brand action color — NOT blue)
+  Marketing CTA (general + admin): primary-500=#6DBE45
+  product_ui: mais-green=#32CD32 (success, positive KPIs, up-trends)
+  mais-lime=#7FFF00 (warnings, sparse accent — use sparingly)
+  Ignoring green = off-brand in every marketing context.
 
-BLUE  (secondary — links and system-critical states, NOT dominant surfaces)
-  - product_ui dark: mais-navy=#0B0B45 (dark bg), mais-blue=#1E90FF (primary actions)
-  - marketing:       secondary-500=#0E76BC (links only in general/admin variants)
-  - Systems variant is the ONLY context where blue becomes the primary CTA
-    (ratio 75 neutral / 20 blue / 5 green). Do not apply that ratio elsewhere.
-  - NEVER flood surfaces with solid saturated blue blocks — see Section D card contract.
+PRIORITY 3 — BLUE  (secondary — links and system states, NOT dominant)
+  product_ui dark: mais-navy=#0B0B45 (bg), mais-blue=#1E90FF (actions)
+  marketing: secondary-500=#0E76BC (links only in general/admin)
+  ONLY systems variant promotes blue to primary CTA.
+  NEVER flood surfaces with saturated blue blocks.
+```
 
-RULE: If your output is predominantly blue in a marketing or product_ui light context,
-      it is WRONG. Verify ratios against Sections B, D, and E before finalizing.
+Variant color ratios (scope-specific adaptations):
+| Variant | Neutral | Green | Blue | Extra |
+|---|---|---|---|---|
+| `general` (default) | 80% | 15% | 5% | — |
+| `administration` | 82% | 15% | 3% | — |
+| `developers` | 70% | 10% | 10% | 10% orange (#F28C28 CTA + dark tones) |
+| `systems` | 75% | 5% | 20% | — (only variant where blue is primary) |
 
-------------------------------------------------------------
-Table of Contents
-------------------------------------------------------------
-1. AI Quickstart
-2. A) Product UI palette
-3. B) Marketing palette
-4. C) Domain selection rules
-5. D) Background and gradient presets
-6. E) Audience variants (marketing)
-7. F) Accessibility
-8. G) Reference files
-9. H) Change control
+RULE: If output is predominantly blue in marketing or product_ui light context, it is WRONG.
 
-------------------------------------------------------------
-AI Quickstart
-------------------------------------------------------------
+---
+## Table of Contents
+---
+A) Product UI palette | B) Marketing palette | C) Domain selection | D) Background + gradient presets
+E) Audience variants | F) Accessibility | G) Change control | H) Pre-built components
 
-Execution order (for AI agents / Claude Code)
-1. Select `domain`: `product_ui` or `marketing`.
-2. If `marketing`, select `variant`: `general`, `developers`, `systems`, `administration`.
-3. Select `mode`: `light` or `dark`.
-4. Apply tokens in this order:
-- base scales (Section B)
-- semantic aliases (Section B)
-- mode tokens (Section B)
-- variant overrides (Section E)
-5. Consult `.claude/templates/html/` and `.claude/templates/prompts/generation/` for pre-built web/component layouts. Apply MAIS tokens to existing patterns; do not start blank.
-6. Never mix product background tokens with marketing pages.
+---
+## AI Quickstart
+---
 
-Fast lookup keys
-- `lookup.product.tokens` -> Section A
-- `lookup.marketing.scales` -> Section B
-- `lookup.domain.rules` -> Section C
-- `lookup.backgrounds` -> Section D
-- `lookup.variants` -> Section E
+Execution order:
+1. Select `domain`: `product_ui` or `marketing`
+2. If `marketing`, select `variant`: `general` | `developers` | `systems` | `administration`
+3. Select `mode`: `light` or `dark`
+4. Apply tokens: base scales (B) -> semantic aliases (B) -> mode tokens (B) -> variant overrides (E)
+5. Consult `.claude/templates/html/` and `.claude/templates/prompts/generation/` for pre-built layouts. Apply MAIS tokens to existing patterns; do not start blank.
+6. Never mix product background tokens with marketing pages
 
-------------------------------------------------------------
-A) Product UI palette (Dashboard + WebOS + Extended pages)
-------------------------------------------------------------
+Lookup: `product.tokens` -> A | `marketing.scales` -> B | `domain.rules` -> C | `backgrounds` -> D | `variants` -> E
 
-Fixed brand tokens (exact hex)
+---
+## A) Product UI palette (Dashboard + WebOS + Extended)
+---
+
 | Token | Hex | Role |
 |---|---|---|
 | `mais-navy` | `#0B0B45` | dark background, danger base |
@@ -89,17 +73,15 @@ Fixed brand tokens (exact hex)
 | `mais-ink` | `#333333` | text on light |
 | `mais-white` | `#FFFFFF` | text on dark |
 
-Implementation contract
-- Dark tokens: `:root`
-- Light tokens: `body.light-theme`
-- Mandatory page tokens: `page-bg`, `page-bg-image`
-- Mandatory surface tokens: `bg`, `bg-elevated`, `bg-elevated-soft`
+Implementation: dark -> `:root` | light -> `body.light-theme`
+Mandatory page tokens: `page-bg`, `page-bg-image`
+Mandatory surface tokens: `bg`, `bg-elevated`, `bg-elevated-soft`
 
-------------------------------------------------------------
-B) Marketing / Landing palette (public pages)
-------------------------------------------------------------
+---
+## B) Marketing palette (public pages)
+---
 
-Base anchors (must stay stable)
+Base anchors (stable):
 ```yaml
 primary-100: "#E8F5E0"
 primary-400: "#8FD066"
@@ -111,7 +93,7 @@ secondary-500: "#0E76BC"
 secondary-700: "#085A8F"
 ```
 
-Expanded scales
+Expanded scales:
 ```yaml
 primary:
   50: "#F4FBEE"
@@ -152,7 +134,7 @@ neutral:
   950: "#121212"
 ```
 
-Semantic aliases
+Semantic aliases:
 ```yaml
 mkt-cta: "primary-500"
 mkt-cta-hover: "primary-600"
@@ -162,7 +144,7 @@ mkt-info-soft: "secondary-100"
 mkt-success-soft: "primary-100"
 ```
 
-Mode tokens (general marketing)
+Mode tokens:
 ```yaml
 light:
   mkt-bg: "#FFFFFF"
@@ -189,37 +171,27 @@ dark:
   mkt-link: "#3B95D9"
 ```
 
-Usage (general marketing)
-- Default mode: `light`.
-- Ratio: `80% neutral`, `15% green`, `5% blue`.
-- Light section sequence: `white -> neutral-50 -> secondary-100 -> primary-100`.
-- Dark section sequence: `#121212 -> #212121 -> #102435 -> #1D2C1C`.
+Default: `light`. Ratio: 80% neutral / 15% green / 5% blue.
+Light sequence: `white -> neutral-50 -> secondary-100 -> primary-100`
+Dark sequence: `#121212 -> #212121 -> #102435 -> #1D2C1C`
 
-------------------------------------------------------------
-C) Domain selection rules (no-friction)
-------------------------------------------------------------
+---
+## C) Domain selection
+---
 
-Use `product_ui` for:
-- `dashboard.html`
-- `extendedMetrics`, `extendedMemorySystem`, `configuration`, `webOS`
-- internal tools, ops dashboards, admin views
+`product_ui`: dashboard, extendedMetrics, extendedMemorySystem, configuration, webOS, internal tools, ops dashboards, admin views.
+`marketing`: public landings, brand docs, site components (hero/CTA/sections), audience campaigns (`general` | `developers` | `systems` | `administration`).
+Reference `.claude/templates/html/{blog,corporate,dashboards,community}/` for domain layouts (80+, quality 85-100). Adapt; do not architect from zero.
 
-Use `marketing` for:
-- public landing pages
-- brand/marketing docs and visuals
-- public site components (hero, CTA, marketing sections)
-- audience campaigns (`general`, `developers`, `systems`, `administration`)
-- Reference `.claude/templates/html/{blog,corporate,dashboards,community}/` for domain-specific layouts (80+ templates, quality 85-100). Adapt existing patterns to your variant, do not architect from zero.
+Isolation rules:
+- No marketing green (`#6DBE45`) in product_ui except explicit CTA
+- No navy (`#0B0B45`) as marketing background unless approved
+- No product_ui bg tokens (`bg`, `page-bg`, `page-bg-image`) on marketing pages
+- Theme toggle: switch full token set per mode (no mixed surfaces)
 
-Do not mix
-- Do not use marketing green (`#6DBE45`) in Product UI except explicit CTA.
-- Do not use navy (`#0B0B45`) as marketing background unless explicitly approved.
-- Do not use Product UI background tokens (`bg`, `page-bg`, `page-bg-image`) on marketing pages.
-- If theme toggle exists, switch full token set per mode (no mixed mode surfaces).
-
-------------------------------------------------------------
-D) Background and gradient presets (product + marketing)
-------------------------------------------------------------
+---
+## D) Background + gradient presets
+---
 
 ```yaml
 product_ui:
@@ -249,33 +221,23 @@ marketing:
     border: "#424242"
 ```
 
-Card contract
-- Product UI cards: `bg-elevated`, `bg-elevated-soft`.
-- Marketing cards: `mkt-surface`, `mkt-surface-soft`.
-- Avoid full saturated blue blocks for primary surfaces.
+Card contract: product_ui -> `bg-elevated` / `bg-elevated-soft` | marketing -> `mkt-surface` / `mkt-surface-soft`.
+NEVER use saturated blue blocks as primary card surfaces.
 
-------------------------------------------------------------
-E) Audience variants (marketing campaigns)
-------------------------------------------------------------
+---
+## E) Audience variants (marketing only)
+---
 
-Inheritance
-- Variants apply only to `marketing`.
-- `general` is unchanged default.
-- Keep semantic roles stable (`mkt-cta`, `mkt-link`, `mkt-surface`, `mkt-border`, text tokens).
+Inheritance: variants apply to `marketing` only. `general` = unchanged default. Semantic roles (`mkt-cta`, `mkt-link`, `mkt-surface`, `mkt-border`, text tokens) stay stable across all variants.
 
-General variant (default)
+**General** (default):
 ```yaml
 ratio: "80 neutral / 15 green / 5 blue"
 overrides: {}
 ```
 
-Developers variant (orange-enhanced, MAIS identity preserved)
+**Developers** (orange-enhanced, dark tones — dev onboarding, SDK/API, release notes):
 ```yaml
-intent:
-  - dev onboarding
-  - SDK/API pages
-  - release notes portals
-
 orange:
   50: "#FFF4E8"
   100: "#FEE7CF"
@@ -302,14 +264,8 @@ dark:
 ratio: "70 neutral / 10 green / 10 blue / 10 orange"
 ```
 
-Systems variant (blue-dominant)
+**Systems** (blue-dominant — infra, platform status, architecture, reliability):
 ```yaml
-intent:
-  - infrastructure pages
-  - platform status
-  - architecture/system docs
-  - reliability pages
-
 light:
   mkt-cta: "#0E76BC"
   mkt-cta-hover: "#0B679F"
@@ -327,13 +283,8 @@ dark:
 ratio: "75 neutral / 20 blue / 5 green"
 ```
 
-Administration variant (green + white dominant)
+**Administration** (green+white dominant — management, policy, executive):
 ```yaml
-intent:
-  - management/operations communications
-  - policy pages
-  - executive summaries
-
 light:
   mkt-bg: "#FFFFFF"
   mkt-bg-alt: "#F4FBEE"
@@ -356,58 +307,40 @@ dark:
 ratio: "82 neutral/white / 15 green / 3 blue"
 ```
 
-Variant governance
-- Use one variant per page/surface.
-- Do not mix `developers` orange accents with `systems` CTA mapping.
-- If no audience-specific objective exists, use `general`.
+Governance: one variant per page. No mixing `developers` orange with `systems` CTA. Default to `general` without audience-specific objective.
 
-------------------------------------------------------------
-F) Accessibility
-------------------------------------------------------------
+---
+## F) Accessibility
+---
 
-- Meet WCAG AA (`>= 4.5:1`) for text contrast.
-- Do not use lime as body text.
-- On light backgrounds, use ink-like text (`#333333` family).
+WCAG AA (`>= 4.5:1`) for text contrast. No lime as body text. Light backgrounds: ink text (`#333333`+).
 
-------------------------------------------------------------
-G) Change control
-------------------------------------------------------------
+---
+## G) Change control
+---
 
-- Update this file when any token value or token role changes.
-- If conflict appears, Product UI palette wins for dashboard/internal tools.
+Update this file on any token value or role change. Conflict resolution: product_ui palette wins for dashboard/internal tools.
 
-------------------------------------------------------------
-H) Pre-Built Components Reference
-------------------------------------------------------------
+---
+## H) Pre-built components
+---
 
 Full-page layouts: `.claude/templates/html/{blog,corporate,dashboards,community,booking,directory}/`
-- `blog/` (11 layouts) — articles, masonry, featured post patterns
-- `corporate/` (25 layouts) — homepage, about, services, team, case studies, FAQ, contact
-- `dashboards/` (35 layouts) — executive overview, HR, product analytics, sales CRM, finance, security monitoring
-- `community/` (14 layouts) — forums, Q&A, member directory, activity feeds, reputation systems
-- `booking/` (6 layouts) — availability grids, room pickers, calendar selectors
-- `directory/` (4 layouts) — business listings, comparisons, location finder, reviews
+- `blog/` (11) articles, masonry, featured | `corporate/` (25) homepage, about, services, team, FAQ, contact
+- `dashboards/` (35) executive, HR, product, sales, finance, security | `community/` (14) forums, Q&A, feeds
+- `booking/` (6) availability, room pickers, calendar | `directory/` (4) listings, comparisons, reviews
 
-Reusable component snippets: `.claude/templates/html/snippets-utilizables/` (100+ components)
-- `badges/` — event, notification, discount, status badges
-- `cards/` — article, product, profile, stats, project, case-study, ecommerce cards
-- `headers/` — centered, mega-menu, sticky navigation
-- `heroes/` — split, minimal, video, gradient hero sections
-- `modals/` — confirmation, dialog, form, detail-panel modals
-- `forms/` — contact, newsletter, feedback, checkout, signup (multi-step + quick)
-- `tables/` — data tables, sortable, compact variants
-- `testimonials/` — quoted, featured, card, slider, hero testimonials
-- `team/` — grid, member card, hero section (5 patterns)
-- `pricing/` — tier cards, toggle, pricing section
-- `notifications/` — toast, activity-feed, notification-center
-- `dashboard/` — main layout, sidebar, charts, metric grids
-- `search/` — search-bar, filter-panel, search-results
-- `stats/` — stat-card, counter, side-cards layouts
-- `features/` — feature-card, showcase, hero variants
-- `footers/` — corporate, minimal, newsletter footers
-- `cta/` — banner, offer banner call-to-action blocks
-- `faq/` — accordion, categorized, categories layouts
-- `countdown/` — hero, mini, circular countdown variants
-- `pagination/`, `breadcrumbs/`, `tabs/`, `filters/`, `newsletter/`, `social/`, `ratings/`, `timeline/` and more
+Component snippets: `.claude/templates/html/snippets-utilizables/` (100+)
+- `badges/` event, notification, discount, status | `cards/` article, product, profile, stats, project, ecommerce
+- `headers/` centered, mega-menu, sticky | `heroes/` split, minimal, video, gradient
+- `modals/` confirmation, dialog, form, detail-panel | `forms/` contact, newsletter, feedback, checkout, signup
+- `tables/` data, sortable, compact | `testimonials/` quoted, featured, card, slider, hero
+- `team/` grid, card, hero (5) | `pricing/` tier, toggle, section | `notifications/` toast, feed, center
+- `dashboard/` layout, sidebar, charts, metrics | `search/` bar, filter, results | `stats/` card, counter, side
+- `features/` card, showcase, hero | `footers/` corporate, minimal, newsletter | `cta/` banner, offer
+- `faq/` accordion, categorized | `countdown/` hero, mini, circular
+- `pagination/`, `breadcrumbs/`, `tabs/`, `filters/`, `social/`, `ratings/`, `timeline/` and more
 
-Workflow: (1) Select full-page layout from domain folders OR (2) copy component snippet from snippets-utilizables/ into your page. (3) Apply MAIS tokens (Section A or B). Do not build from scratch.
+Prompt templates (93): `.claude/templates/prompts/generation/` — basic / advanced / ultra tiers.
+
+Workflow: (1) Select layout from domain folder OR copy snippet from `snippets-utilizables/`. (2) Apply MAIS tokens (A or B). Do not build from scratch.
