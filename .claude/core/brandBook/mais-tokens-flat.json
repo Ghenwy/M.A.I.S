@@ -1,0 +1,21 @@
+{
+  "mais-navy": "#0B0B45",
+  "mais-blue": "#1E90FF",
+  "mais-cyan": "#00BFFF",
+  "mais-sky": "#87CEEB",
+  "mais-green": "#32CD32",
+  "mais-lime": "#7FFF00",
+  "mais-ink": "#333333",
+  "mais-white": "#FFFFFF",
+  "bg-elevated": "#15155C",
+  "bg-elevated-soft": "#1B1B6B",
+  "mkt-primary-500": "#6DBE45",
+  "mkt-secondary-500": "#0E76BC",
+  "mkt-neutral-500": "#9E9E9E",
+  "mkt-cta": "#6DBE45",
+  "mkt-cta-hover": "#5DA539",
+  "mkt-link": "#0E76BC",
+  "mkt-link-hover": "#085A8F",
+  "mkt-info-soft": "#E6F3FA",
+  "mkt-success-soft": "#E8F5E0"
+}
