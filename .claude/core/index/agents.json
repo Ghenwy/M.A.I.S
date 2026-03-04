@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T02:33:55.186Z",
+  "generated": "2026-03-04T02:52:00.205Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -762,7 +762,7 @@
       "domain": "qa",
       "parent": "mais_qa_two",
       "children": [],
-      "loc_budget": 110,
+      "loc_budget": 132,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_three, \"\"\"<task description>\"\"\")",
@@ -795,7 +795,7 @@
       "domain": "qa",
       "parent": "mais_qa_one",
       "children": [],
-      "loc_budget": 130,
+      "loc_budget": 128,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_two, \"\"\"<task description>\"\"\")",
@@ -1216,7 +1216,7 @@
       "domain": "tech_excell",
       "parent": "mais_tech_one",
       "children": [],
-      "loc_budget": 145,
+      "loc_budget": 175,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_worker_one, \"\"\"<task description>\"\"\")",

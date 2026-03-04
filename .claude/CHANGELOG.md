@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-03 23:08 UTC                                                                   Total Commits: 204  
+|  Generated: 2026-03-04 08:43 UTC                                                                   Total Commits: 210  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 204 commits | 75 features | 38 fixes | Last: 3 mar 2026
+[R] 210 commits | 75 features | 41 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   157 commits  (22.4/day)
-|     Last 30d:  204 commits  (6.8/day)
-|     Last 90d:  204 commits  (2.3/day)
+|     Last 7d:   163 commits  (23.3/day)
+|     Last 30d:  210 commits  (7.0/day)
+|     Last 90d:  210 commits  (2.3/day)
 |
 +======================================================================================================================
 
@@ -84,7 +84,7 @@
 |   [6b53a4e8] 03/03 - feat(agents): D4 enterprise elevation — 14 Emeralds heartbeat write + lint gates
 |   [d2895d3a] 03/03 - feat(agents): D+E -- Master ENTERPRISE elevation (68-76 -> 80+) + sec_two OWASP/pentest/c...
 |
-|   [!] FIX (36)
+|   [!] FIX (39)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -122,6 +122,9 @@
 |   [bdf6d690] 03/03 - fix(agents): P0 -- ADR dedup (4 Masters) + front_one ownership + sec_two shared pool
 |   [7f0d34dc] 03/03 - fix(agents): P1 -- Prisma fix + ADR path + E2E removal + taxonomy conflicts + PASO numbering
 |   [8245119b] 03/03 - fix(agents): GAP -- LOC enforcement + escalation symmetry + @axe-core + AP-SEC-006/007/008
+|   [be5620d8] 04/03 - fix(agents): v2.1.3 — 10 P1 resolved + BLOCK-002 + operational artifacts
+|   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
+|   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
 |
 |   [?] REFACTOR (8)
 |   ------------------------------------------------------------------------
@@ -160,7 +163,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (24)
+|   [~] CHORE (27)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -186,6 +189,9 @@
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
 |   [63a3f0df] 03/03 - chore(agents): F -- sync loc_budget post-remediation all 34 agents
+|   [e80e4709] 03/03 - chore(framework): v2.1.2 operational artifacts — CHANGELOG, metrics, certifications, skil...
+|   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
+|   [2cf78202] 04/03 - chore(index): regenerate agents.json — production certification v2.1.5
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -233,7 +239,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 240/1000
+|                                   Auto-generated from git log | Lines: 246/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
