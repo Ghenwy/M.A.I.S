@@ -208,6 +208,8 @@ AP-QA-002 (snapshot on business logic), AP-QA-004 (order-dependent): major, warn
 - domain-health.json qa updated at close.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_qa_master\",\"domain\":\"qa\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT if >2 tasks or P0/P1.
 Domain health update mandatory:

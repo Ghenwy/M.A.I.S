@@ -69,14 +69,6 @@ Self-check before delivering: (1) Tests read, describe/it count clear. (2) BDD g
 - AMBIGUOUS_FINDING: escalate to Diamond BEFORE reporting
 - LINT_FAIL: report severity (warn vs error), blocker if error
 
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
-
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: TRIVIAL_ASSERT|FLAKY|MUTABLE_STATE|SNAPSHOT|LINT_FAIL|AMBIGUOUS, file: string, line: number, message: string, severity: "blocker"|"warning", reviewed: bool, escalate: bool}. TRIVIAL_ASSERT: reviewed=true, escalate=false if documented. FLAKY: reviewed=true, escalate=true always. MUTABLE_STATE: reviewed=true, escalate=false if documented. SNAPSHOT: reviewed=true, escalate=false if documented. AMBIGUOUS: reviewed=true, escalate=true always.
 Canonical mapping (escalation): TRIVIAL_ASSERT->LOGIC, FLAKY->LOGIC, MUTABLE_STATE->LOGIC, SNAPSHOT->SCOPE, LINT_FAIL->SYNTAX, AMBIGUOUS->AMBIGUITY. Field reports: QA types. Escalation to mais_qa_one: canonical types.

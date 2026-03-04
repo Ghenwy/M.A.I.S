@@ -89,11 +89,6 @@ Self-check before delivering: lint pass / no unbounded queries (LIMIT/take confi
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [lint pass] [parameterized queries] [pagination present] [no N+1] [transaction rollback if applicable] [valid pool config] [evidence attached].
 
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. LOGIC: attempted_fix=false, escalate=true. SCOPE: attempted_fix=false, escalate=true. AMBIGUITY: attempted_fix=false, escalate=true. TEST: attempted_fix=true, escalate=false. UNKNOWN: attempted_fix=false, escalate=true.
-
-Error taxonomy: SYNTAX -> retry 1x. LOGIC (wrong query) -> escalate Diamond. SCOPE_CONFLICT -> escalate before touching. AMBIGUOUS_SPEC -> escalate BEFORE writing. MIGRATION_RISK -> always escalate.
-
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x), if persists escalate=true. LOGIC: escalate=true always. SCOPE: escalate=true always. AMBIGUITY: escalate=true always. MIGRATION_RISK: escalate=true always.
 

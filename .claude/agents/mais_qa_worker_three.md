@@ -100,14 +100,6 @@ If contract has untested fields: document as COVERAGE_GAP with justification.
 - DB_LEAK: afterEach no rollback -> grep beforeEach/afterEach, verify rollback() present, escalate if persists
 - AMBIGUOUS_CONTRACT: spec lacks clarity on expected DB state or response schema -> escalate to Diamond BEFORE implementing
 
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
-
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x), if persists escalate=true. LOGIC: attempted_fix=false, escalate=true always. SCOPE: attempted_fix=false, escalate=true always. AMBIGUITY: attempted_fix=false, escalate=true always. UNKNOWN: escalate=true always.
 

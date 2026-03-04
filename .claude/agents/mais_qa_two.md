@@ -30,8 +30,8 @@ STEP-5: Confirm scope independence vs qa_1. Request clarification if overlap det
 - No merge without coverage delta >= 0.
 - AP-QA-001 (trivial asserts): zero-tolerance.
 - AP-QA-003 (shared mutable state): zero-tolerance.
-- Zero flaky tests in output.
-- BDD format mandatory.
+- Zero flaky tests in output (AP-QA-004 zero-tolerance; AP-QA-005 mock verification required).
+- BDD format mandatory (AP-QA-002: no snapshots on business logic).
 - If conflict with qa_1 on Emerald pool: qa_1 has P0/P1 priority, qa_2 waits.
 
 # === SECTION: RUTAS ===

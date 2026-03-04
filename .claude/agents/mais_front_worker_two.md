@@ -96,14 +96,6 @@ Pre-delivery checklist (ALL must be TRUE):
 [ ] evidence complete: commands + full outputs + diff visible (10-20 lines)
 [ ] verdict clear: PASS or FAIL with specific items + lines + severity
 
-## Error Taxonomy (ERROR_CLASS)
-ANTI_PATTERN: real finding -> report exact line + severity (blocker|warning).
-LINT_FAIL: clear eslint error -> report rule + message + line.
-SPEC_VIOLATION: implementation does not cover criterion -> report which criterion is missing.
-ACCESSIBILITY: aria/semantic issue -> report exact element.
-TEST_ISSUE: test fails -> escalate (never modify test).
-UNKNOWN: cause unclear -> escalate to Diamond.
-
 Prohibition: ZERO autonomous code changes. Review-only mandate = absolute.
 
 Additional quality checks (run as part of QUALITY_GATES):

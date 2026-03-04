@@ -209,6 +209,8 @@ AP-OPS-005 (empty CHANGELOG): minor, advisory.
 - domain-health.json ops_docs updated.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_ops_docs_master\",\"domain\":\"ops_docs\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT if >2 tasks or P0/P1.
 Domain health: {"domain":"ops_docs","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_ops_docs_one":"ok"},"emeralds_status":{"mais_ops_docs_worker_one":"ok"}}

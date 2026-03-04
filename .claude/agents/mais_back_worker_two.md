@@ -73,11 +73,6 @@ Self-check before delivering review: (1) original spec read completely. (2) diff
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [spec read] [diff reviewed] [lint run] [anti-pattern scan] [evidence complete] [verdict: PASS|FAIL].
 
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=false, escalate=true. LOGIC: attempted_fix=false, escalate=true. SCOPE: attempted_fix=false, escalate=true. AMBIGUITY: attempted_fix=false, escalate=true. TEST: attempted_fix=true, escalate=false. UNKNOWN: attempted_fix=false, escalate=true.
-
-Error taxonomy: SECURITY_PATTERN/MISSING_TIMEOUT = FAIL+ESCALATE immediately. LINT_FAIL -> report all violations with exact line. PATTERN_QUALITY -> WARN. SCOPE_MISMATCH -> FAIL + report differences.
-
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=false, escalate=true. LOGIC: escalate=true always. SCOPE: escalate=true always. AMBIGUITY: escalate=true always. UNKNOWN: escalate=true always.
 

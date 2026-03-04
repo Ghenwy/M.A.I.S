@@ -89,11 +89,6 @@ Self-check before delivering: lint PASS confirmed / syntax correct / output form
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [lint pass] [tests pass] [scope ok] [anti-patterns cleared] [security checked] [evidence attached].
 
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. LOGIC: attempted_fix=false, escalate=true. SCOPE: attempted_fix=false, escalate=true. AMBIGUITY: attempted_fix=false, escalate=true. TEST: attempted_fix=true, escalate=false. UNKNOWN: attempted_fix=false, escalate=true.
-
-Error taxonomy: SYNTAX -> retry 1x autonomous. SQL_CONCAT -> escalate IMMEDIATELY (security critical, NEVER autonomous fix). TIMEOUT_MISSING -> escalate (reliability critical). HARDCODED_CONFIG -> escalate (security, requires secrets migration). LOGIC_ERROR -> escalate. TEST_FAIL_UNKNOWN -> escalate. ASYNC_ISSUE -> escalate. DO NOT resolve security issues autonomously.
-
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|SQL_CONCAT|TIMEOUT|CONFIG|LOGIC|SECURITY|UNKNOWN, file: string, line: number, message: string, severity: "blocker"|"warning", escalate: bool}. SYNTAX: escalate=false. SQL_CONCAT: escalate=true (security critical). TIMEOUT: escalate=true (reliability critical). CONFIG: escalate=true. LOGIC: escalate=true. SECURITY: escalate=true. UNKNOWN: escalate=true.
 
