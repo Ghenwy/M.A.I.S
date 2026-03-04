@@ -1,0 +1,121 @@
+/**
+ * MAIS+ Design System Tokens
+ * Generated: 2026-03-04
+ * Source: tokens.json v1.0.0
+ * DO NOT EDIT DIRECTLY - regenerate with: node compile-tokens.js --format css
+ */
+
+:root {
+  /* MAIS+ Product UI Colors */
+  --mais-mais-navy: #0B0B45;
+  --mais-mais-blue: #1E90FF;
+  --mais-mais-cyan: #00BFFF;
+  --mais-mais-sky: #87CEEB;
+  --mais-mais-green: #32CD32;
+  --mais-mais-lime: #7FFF00;
+  --mais-mais-ink: #333333;
+  --mais-mais-white: #FFFFFF;
+
+  /* MAIS+ Shadows */
+  --mais-shadow-sm: 0 1px 2px rgba(11,11,69,0.08);
+  --mais-shadow-md: 0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);
+  --mais-shadow-lg: 0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05);
+  --mais-shadow-xl: 0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04);
+  --mais-shadow-focus: 0 0 0 3px rgba(30,144,255,0.40);
+  --mais-shadow-success: 0 0 0 3px rgba(50,205,50,0.35);
+
+  /* MAIS+ Spacing */
+  --mais-space-1: 0.25rem;
+  --mais-space-2: 0.5rem;
+  --mais-space-3: 0.75rem;
+  --mais-space-4: 1rem;
+  --mais-space-5: 1.25rem;
+  --mais-space-6: 1.5rem;
+  --mais-space-8: 2rem;
+  --mais-space-10: 2.5rem;
+  --mais-space-12: 3rem;
+  --mais-space-16: 4rem;
+  --mais-space-20: 5rem;
+  --mais-space-24: 6rem;
+  --mais-space-32: 8rem;
+
+  /* MAIS+ Dark Background Tokens */
+  --mais-bg-elevated: #15155C;
+  --mais-bg-elevated-soft: #1B1B6B;
+  --mais-page-bg: #0A0D1A;
+}
+
+body.light-theme {
+  /* MAIS+ Light Theme Overrides */
+  --mais-bg-elevated: #FFFFFF;
+  --mais-bg-elevated-soft: #E6F3FA;
+  --mais-page-bg: #F7FBFF;
+}
+
+.mkt-root, [data-domain="marketing"] {
+  /* MAIS+ Marketing Light Mode (default) */
+  --mais-mkt-bg: #FFFFFF;
+  --mais-mkt-bg-alt: #FAFAFA;
+  --mais-mkt-surface: #FFFFFF;
+  --mais-mkt-surface-soft: #F5F5F5;
+  --mais-mkt-border: #E8E8E8;
+  --mais-mkt-text-main: #212121;
+  --mais-mkt-text-soft: #424242;
+  --mais-mkt-text-mute: #757575;
+  --mais-mkt-cta: #6DBE45;
+  --mais-mkt-link: #0E76BC;
+
+  /* MAIS+ Marketing Semantic */
+  --mais-mkt-cta: #6DBE45;
+  --mais-mkt-cta-hover: #5DA539;
+  --mais-mkt-link: #0E76BC;
+  --mais-mkt-link-hover: #085A8F;
+  --mais-mkt-info-soft: #E6F3FA;
+  --mais-mkt-success-soft: #E8F5E0;
+
+  /* MAIS+ Marketing Primary Scale */
+  --mais-primary-50: #F4FBEE;
+  --mais-primary-100: #E8F5E0;
+  --mais-primary-200: #D3EBC3;
+  --mais-primary-300: #B7DFA1;
+  --mais-primary-400: #8FD066;
+  --mais-primary-500: #6DBE45;
+  --mais-primary-600: #5DA539;
+  --mais-primary-700: #4E9D2D;
+  --mais-primary-800: #3E7D24;
+  --mais-primary-900: #2D5D1A;
+
+  /* MAIS+ Marketing Secondary Scale */
+  --mais-secondary-50: #F1F8FE;
+  --mais-secondary-100: #E6F3FA;
+  --mais-secondary-200: #CCE7F6;
+  --mais-secondary-300: #9FD2EC;
+  --mais-secondary-400: #3B95D9;
+  --mais-secondary-500: #0E76BC;
+  --mais-secondary-600: #0B679F;
+  --mais-secondary-700: #085A8F;
+  --mais-secondary-800: #074A74;
+  --mais-secondary-900: #053A5B;
+}
+
+[data-domain="marketing"][data-mode="dark"] {
+  /* MAIS+ Marketing Dark Mode */
+  --mais-mkt-bg: #121212;
+  --mais-mkt-bg-alt: #1B1B1B;
+  --mais-mkt-surface: #212121;
+  --mais-mkt-surface-soft: #2A2A2A;
+  --mais-mkt-border: #424242;
+  --mais-mkt-text-main: #FAFAFA;
+  --mais-mkt-text-soft: #E8E8E8;
+  --mais-mkt-text-mute: #BDBDBD;
+  --mais-mkt-cta: #8FD066;
+  --mais-mkt-link: #3B95D9;
+}
+
+:root {
+  /* MAIS+ Typography */
+  --mais-font-display: 'Clash Display', sans-serif;
+  --mais-font-body: 'Satoshi', sans-serif;
+  --mais-font-editorial: 'Cormorant Garamond', serif;
+  --mais-font-utility: 'DM Sans', sans-serif;
+}
