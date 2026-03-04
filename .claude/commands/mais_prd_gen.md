@@ -1,7 +1,7 @@
 ---
 name: mais_prd_gen
 description: "PRD/Specs generator for development projects. Creates high-quality implementation specs from user requirements. Integrates with scope-matrix for time/QA constraints."
-agent: mais_technical_excellence
+agent: mais_tech_excell
 context: fork
 ---
 
@@ -9,8 +9,8 @@ context: fork
 
 > **CRITICAL EXECUTION DIRECTIVE (READ BEFORE ANYTHING ELSE)**
 >
-> YOU are executing this command as `mais_technical_excellence`. This is NOT a delegation task.
-> DO NOT use the Task tool to dispatch to `mais_ops_guardian`, `mais_quality_assurance`, or ANY other agent.
+> YOU are executing this command as `mais_tech_excell`. This is NOT a delegation task.
+> DO NOT use the Task tool to dispatch to `mais_ops_docs_one`, `mais_qa_one`, or ANY other agent.
 > DO NOT produce YAML reports, ops assessments, or quality audits. Those are DIFFERENT commands.
 > YOU MUST directly generate a JSON PRD file at: `.claude/Framework/commands/mais_prd_gen/{project_id}.json`
 > Follow the F0-F8 protocol below. Write the JSON file yourself using the Write tool.
@@ -58,8 +58,8 @@ HR-PRD-001: OUTPUT FORMAT ENFORCEMENT
   VIOLATION: ERROR PRD-OUTPUT-FORMAT-VIOLATION -> HALT, do not mark COMPLETED.
 
 HR-PRD-002: AGENT ROUTING ENFORCEMENT
-  AGENT: This command MUST be executed by the agent declared in frontmatter (mais_technical_excellence).
-  NEVER delegate primary PRD generation to: mais_ops_guardian, mais_quality_assurance, or any other agent.
+  AGENT: This command MUST be executed by the agent declared in frontmatter (mais_tech_excell).
+  NEVER delegate primary PRD generation to: mais_ops_docs_one, mais_qa_one, or any other agent.
   Supporting agents may contribute inputs (brainstorming, research) but the FINAL output must be
   generated and written by the frontmatter agent following the F0-F8 protocol defined below.
   VIOLATION: ERROR PRD-AGENT-MISMATCH -> HALT, re-route to correct agent.

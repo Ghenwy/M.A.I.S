@@ -47,13 +47,13 @@ DOCUMENT: documenta|especifica|describe|explica|document
 **Agent Selection:**
 ```
 DOMAIN_AGENT_MAP:
-  frontend: mais_frontend_ui_platform | backend: mais_back_api_platform | mobile: mais_mobile_platform
-  qa: mais_quality_assurance | security: mais_security_specialist | sre: mais_ops_guardian
-  architecture: mais_technical_excellence | research: mais_deep_researcher | multi: mais_master_orchestrator
+  frontend: mais_front_one | backend: mais_back_one | mobile: mais_front_one
+  qa: mais_qa_one | security: mais_sec_one | sre: mais_ops_docs_one
+  architecture: mais_tech_one | research: mais_researcher | multi: mais_cto
 INTENT_AGENT_MAP:
-  analyze|research: mais_deep_researcher | create|modify|migrate: {domain_agent}
-  fix|refactor: mais_technical_excellence | validate: mais_quality_assurance
-PARALLEL_LEGION: [mais_z_legion4, mais_z_legion5, mais_z_legion9]
+  analyze|research: mais_researcher | create|modify|migrate: {domain_agent}
+  fix|refactor: mais_tech_one | validate: mais_qa_one
+PARALLEL_LEGION: [mais_front_worker_one, mais_back_worker_one, mais_qa_worker_one]
 ```
 
 ---
@@ -266,7 +266,7 @@ READ full_plan.md from disk (CONTRACT - not from memory)
 IF is_multi_intent:
   FOR each phase: Task(INTENT_AGENT_MAP[intent.type], "EXECUTE Phase. READ full_plan.md. OUTPUT outputs/phase-{idx}/")
 ELSE IF execution_mode=="parallel":
-  Task(mais_z_legion4,"Group A"), Task(mais_z_legion5,"Group B"), Task(mais_z_legion9,"Group C")
+  Task(mais_front_worker_one,"Group A"), Task(mais_back_worker_one,"Group B"), Task(mais_qa_worker_one,"Group C")
   WAIT: All complete (30min)
 ELSE:
   Task({primary_agent}, "IMPLEMENT plan. READ full_plan.md. OUTPUT outputs/")
