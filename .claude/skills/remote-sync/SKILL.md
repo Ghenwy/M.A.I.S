@@ -5,6 +5,15 @@ description: Sincroniza el framework MAIS+ local con el servidor develop2. Trigg
 
 # remote-sync - Sincronización con Servidor Remoto
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Optional: --dry-run, --verify, --help |
+| **Outputs** | Sync status, file count, remote path confirmation |
+| **Quality Gates** | SSH connection verified, rsync exit code 0 |
+| **Error Codes** | RSYNC-001 (connection failed), RSYNC-002 (permission denied), RSYNC-003 (partial transfer) |
+
 Sincroniza el framework MAIS+ local con el servidor develop2.
 
 ## Triggers

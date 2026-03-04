@@ -287,23 +287,7 @@ For each key question:
 
 ## MAIS+ Integration
 
-```python
-# MAIS+planificador - Research Phase
-if needs_research:
-    result = run_skill("mais-deepresearch", 
-        topic=feature_request,
-        depth="standard"
-    )
-    if result.consensus_level == "low":
-        plan_flags.append("RESEARCH-UNCERTAIN")
-    
-# MAIS+Analist - Technology Assessment
-if technology_evaluation:
-    result = run_skill("mais-deepresearch",
-        topic=f"compare {tech_a} vs {tech_b}",
-        depth="comprehensive"
-    )
-```
+Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
 
 ---
 

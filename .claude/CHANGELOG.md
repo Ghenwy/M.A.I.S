@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 22:43 UTC                                                                   Total Commits: 251  
+|  Generated: 2026-03-04 23:38 UTC                                                                   Total Commits: 254  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 251 commits | 86 features | 52 fixes | Last: 4 mar 2026
+[R] 254 commits | 88 features | 52 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   204 commits  (29.1/day)
-|     Last 30d:  251 commits  (8.4/day)
-|     Last 90d:  251 commits  (2.8/day)
+|     Last 7d:   207 commits  (29.6/day)
+|     Last 30d:  254 commits  (8.5/day)
+|     Last 90d:  254 commits  (2.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (66)
+|   [*] NEW (68)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -94,6 +94,8 @@
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
 |   [11b2f986] 04/03 - feat(commands): migrate agent refs to v2.1.1 -- no functional changes
 |   [2515cf67] 04/03 - feat(framework): migrate agent refs to v2.1.1 -- skills, tests, templates, prompts
+|   [1fbd382b] 04/03 - feat(agents): remove mais-learn from all 34 agents + 37-skill audit
+|   [0dbe1fc0] 04/03 - feat(audit): enrich skills-agent audit with fitness analysis, evidence, decision matrix
 |
 |   [!] FIX (50)
 |   ------------------------------------------------------------------------
@@ -194,7 +196,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (36)
+|   [~] CHORE (37)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -232,6 +234,7 @@
 |   [3aced7a0] 04/03 - chore(metrics): update daily aggregate timestamp + remove ReworkAgents.md
 |   [6bde1dc2] 04/03 - chore(metrics): update daily aggregate 2026-03-04 + CHANGELOG sync
 |   [a016fed5] 04/03 - chore(release): version bump 10.2.2 -> 10.3.2 across 196 files
+|   [83f29c84] 04/03 - chore(framework): sync state, cleanup legacy software specs, add 10x research docs
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -280,7 +283,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 287/1000
+|                                   Auto-generated from git log | Lines: 290/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

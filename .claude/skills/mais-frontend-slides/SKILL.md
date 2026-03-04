@@ -12,6 +12,7 @@ description: "HTML presentation skill for viewport-perfect, animation-rich decks
 | **Inputs** | Mode (new/conversion/enhancement), content spec, preset selection, domain |
 | **Outputs** | HTML presentation file, assets folder, viewport-fitted slides |
 | **Quality Gates** | Viewport fitting (100dvh), content density limits, keyboard/touch navigation |
+| **Error Codes** | SLIDES-001 (viewport overflow -- content exceeds slide bounds), SLIDES-002 (asset not found -- image/font path invalid), SLIDES-003 (brand violation -- non-MAIS+ token detected) |
 | **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## CALIDAD

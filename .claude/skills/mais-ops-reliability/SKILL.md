@@ -268,6 +268,11 @@ ${template.mitigation.rootCause.map(r => `- ${r}`).join('\n') || '- Pending inve
 ### 0.1 Alert Fatigue Analyzer (MR2)
 
 ```javascript
+const groupBy = (arr, key) => arr.reduce((acc, item) => {
+  (acc[item[key]] ??= []).push(item);
+  return acc;
+}, {});
+
 // Analyze alert patterns to identify noise
 function analyzeAlertFatigue(alerts, timeWindow = '7d') {
   const analysis = {
