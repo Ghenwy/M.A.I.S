@@ -26,6 +26,7 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 |-- mais_dev_team.md             # Full pipeline (end-to-end)
 |-- mais_council.md              # Multi-agent council
 |-- mais_plan_mode.md            # Interactive plan mode
+|-- mais_webOS.md                # WebOS dev environment launcher
 |-- tui.md                       # TUI Dashboard
 ```
 

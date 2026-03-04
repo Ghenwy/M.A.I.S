@@ -25,7 +25,6 @@ Runtime outputs and generated artifacts. NOT for source files.
 ```
 .claude/Framework/
 |-- agents/              # Agent execution outputs (mais_master_orchestrator/reports/)
-|-- architecture-analysis/  # ADRs, structure reports, gap analysis
 |-- cache/               # Cascade cache, versioning
 |-- commands/            # Command artifacts (executor logs, PRDs, plans)
 |-- docs/
@@ -62,13 +61,6 @@ Runtime outputs and generated artifacts. NOT for source files.
 | RESEARCH-07 | RAG Graph Implementation | 39 |
 | RESEARCH-08 | Mini IDE Implementation | 25 |
 | RESEARCH-09 | Desktop App Wrapper | 25 |
-
-### Architecture
-| Path | Content |
-|------|---------|
-| `architecture-analysis/ADRs/` | ADR-001 to ADR-003 |
-| `architecture-analysis/structure-report.md` | Directory analysis |
-| `architecture-analysis/gap-analysis.md` | Gaps identified |
 
 ---
 

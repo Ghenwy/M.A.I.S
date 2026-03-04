@@ -16,7 +16,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | Component | Path | Content |
 |-----------|------|---------|
 | **Agents** | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 11 commands |
+| **Commands** | `.claude/commands/CLAUDE.md` | 12 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
@@ -66,7 +66,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (34) — v2.1 Hierarchy
+## Agents (34) — v2.1.1 Hierarchy
 
 **Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
@@ -78,7 +78,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Commands (11)
+## Commands (12)
 
 | Command | Purpose |
 |---------|---------|
@@ -92,6 +92,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
 | /mais_council | Multi-agent council (debate + consensus) |
+| /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
 
 **Workflow**: Start -> PRD -> Plan (or Plan Mode) -> Executor -> Analyst -> Fixer

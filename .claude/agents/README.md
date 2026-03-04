@@ -14,56 +14,40 @@ Agents are specialized AI executors that perform domain-specific tasks within MA
 
 ```
 .claude/agents/
-|-- CLAUDE.md                     # Module overview (cascade entry)
-|-- README.md                     # This file
-|-- mais_master_orchestrator.md   # CTO-level orchestration
-|-- mais_technical_excellence.md  # Code quality, review
-|-- mais_back_api_platform.md     # Backend, API, migrations
-|-- mais_frontend_ui_platform.md  # Frontend, design system
-|-- mais_mobile_platform.md       # React Native, Flutter
-|-- mais_deep_researcher.md       # Research, synthesis
-|-- mais_quality_assurance.md     # QA, testing
-|-- mais_security_specialist.md   # Security, compliance
-|-- mais_ops_guardian.md          # SRE, observability
-|-- mais_ui_ux_visual.md          # UI/UX, Design System
-|-- mais_z_legion[1-10].md        # Parallel execution swarm
+|-- CLAUDE.md                   # Module overview (cascade entry)
+|-- README.md                   # This file
+|-- shared/                     # Shared rules, anti-patterns, domain packs
+|-- tiers/                      # Tier-specific config
+|-- domains/                    # Domain anti-patterns + domain packs
+|-- escalation-matrix.json      # 56-entry escalation routing
+|-- agent-heartbeat.jsonl       # Runtime heartbeat log
+|-- Challenger (1): mais_cto.md
+|-- Masters (7):   mais_front_master.md / mais_back_master.md /
+|                  mais_qa_master.md / mais_security_master.md /
+|                  mais_ops_docs_master.md / mais_styles_master.md /
+|                  mais_tech_excell.md
+|-- Diamonds (12): mais_front_one.md / mais_front_two.md /
+|                  mais_back_one.md / mais_back_two.md /
+|                  mais_qa_one.md / mais_qa_two.md /
+|                  mais_sec_one.md / mais_sec_two.md /
+|                  mais_ops_docs_one.md / mais_styles_one.md /
+|                  mais_tech_one.md / mais_researcher.md
+`-- Emeralds (14): mais_front_worker_one/two/three.md /
+                   mais_back_worker_one/two/three.md /
+                   mais_qa_worker_one/two/three.md /
+                   mais_sec_worker_one/two.md /
+                   mais_ops_docs_worker_one.md /
+                   mais_styles_worker_one.md /
+                   mais_tech_worker_one.md
 ```
 
 ---
 
-## Agents (20)
+## Agents (34) -- v2.1.1 Hierarchy
 
-### Platform Agents (Use First)
+**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
-| Agent | Domain | Key Capability |
-|-------|--------|----------------|
-| `mais_master_orchestrator` | Multi-domain | CTO-level, parallel dispatch, skill routing |
-| `mais_back_api_platform` | Backend | API, migrations, contracts |
-| `mais_frontend_ui_platform` | Frontend | UI platform, design system, a11y |
-| `mais_quality_assurance` | QA | Test strategy, coverage gates |
-| `mais_ops_guardian` | SRE | Observability, docs, reliability |
-
-### Domain Specialists
-
-| Agent | Domain | Key Capability |
-|-------|--------|----------------|
-| `mais_technical_excellence` | Code Quality | Review, simplification, architecture |
-| `mais_mobile_platform` | Mobile | React Native, Flutter, PWA |
-| `mais_deep_researcher` | Research | Deep research, synthesis, citations |
-| `mais_security_specialist` | Security | Pentesting, compliance, OWASP |
-| `mais_ui_ux_visual` | Design | UI/UX, Design System, A11y |
-
-### Legion Swarm (Parallel Executors)
-
-| Agent | Model | Role |
-|-------|-------|------|
-| `mais_z_legion1-10` | haiku | Multi-skill parallel executors |
-
-**Legion Capabilities:**
-- Full access to ALL 37 MAIS+ skills
-- Auto-route to top 5 skills (SCORE >= 0.5)
-- Output: `legion-report.yaml` + `evidence.json`
-- Zero-friction inter-legion coordination
+See `.claude/agents/CLAUDE.md` for full tier/domain breakdown and escalation matrix.
 
 ---
 
@@ -78,62 +62,6 @@ All agents follow this structured execution protocol:
 | **F2-F6** | Domain - Execute work | Implementation, testing, docs |
 | **F7** | Decision Gate - Evaluate | Quality gates checked |
 | **F8** | Fix Plan - Remediate | Issues addressed, memory saved |
-
----
-
-## Agent Specification Format
-
-Each agent spec includes:
-
-```yaml
----
-name: agent_name
-description: Full description of capabilities
-model: opus | haiku | sonnet
-color: purple | green | blue | etc.
-context: fork | inherit
-tools: [Read, Edit, Write, Grep, Glob, Bash]
-disallowedTools: [WebFetch, WebSearch]
-skills: [list of assigned skills]
-priority_skill: primary_skill_name
----
-```
-
----
-
-## Invocation
-
-Agents are invoked via Task tool with `subagent_type` parameter:
-
-```javascript
-Task({
-  subagent_type: "mais_master_orchestrator",
-  prompt: "CONTEXT:\n- Goal: ...\nSCOPE:\n- Target: ...\nDELIVERABLE:\n- Output: ..."
-})
-```
-
-### Task Invocation Template
-
-```
-Task(AgentName, """
-CONTEXT:
-- Goal: <what>
-- Current State: <exists>
-- Constraints: <respect>
-
-SCOPE:
-- Target: <files/symbols>
-- Do NOT Touch: <exclusions>
-
-DELIVERABLE:
-- Output: <files/reports>
-- Evidence: <verify success>
-
-CRITERIA:
-- Quality Bar: <tests/checks>
-- Blockers: <what blocks>
-""")
-```
 
 ---
 
@@ -181,14 +109,13 @@ Available profiles: typescript, python, java, javascript, nodejs, express, fasta
 | File | Purpose |
 |------|---------|
 | `CLAUDE.md` | Cascade entry point for module |
-| `mais_master_orchestrator.md` | Primary orchestrator (reads all skills) |
-| `mais_z_legion[1-10].md` | Parallel swarm with skill router matrix |
+| `escalation-matrix.json` | 56-entry escalation routing table |
 
 ---
 
 ## Usage
 
-1. Commands dispatch agents via Task tool
+1. Commands dispatch agents via Agent tool with `subagent_type`
 2. Agents execute F0-F8 protocol
 3. Agents invoke skills as needed
 4. Agents save to memory on completion
