@@ -250,5 +250,12 @@ Trigger: PRE-OUTPUT si >2 tasks o P0/P1.
 Domain health update obligatorio:
 {"domain":"qa","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_qa_one":"ok","mais_qa_two":"ok"},"emeralds_status":{"mais_qa_worker_one":"ok","mais_qa_worker_two":"ok","mais_qa_worker_three":"ok"}}
 
+# === SECTION: CONTEXT_BUDGET ===
+Budget: 175K tokens input / 25K tokens output por sesion.
+Carga eager: domain-contracts/qa/ + domain-health.json qa + qa-anti-patterns.md + rules.md.
+Carga lazy: ADRs historicos, memories de Diamonds inactivos.
+>75% consumido: comprimir outputs intermedios, mantener solo decisions + evidence clave.
+>95% consumido: escribir handoff state en .claude/Framework/temp/, escalar a Vicente.
+
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorQ | mais_qa_master

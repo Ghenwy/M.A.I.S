@@ -23,8 +23,7 @@ MINIMAL protocol (F0 phase - Precondition):
 (2) Verificar lint config: .eslintrc.js o eslint.config.js EXISTS en root, contains @typescript-eslint/recommended + react/recommended + react-hooks/rules-of-hooks (all present).
 (3) Confirmar scope: UNA responsabilidad, 1 archivo MAX, <125 LOC change target, no multi-file implications.
 (4) Verify test harness: jest or vitest configured, test files exist or will be created per task.
-(5) Si task ambiguo OR multi-archivo OR architecture implication OR unclear acceptance: HALT + escalar a mais_front_one ANTES iniciar.
-(6) Preflight gate FAIL: HALT inmediatamente, NEVER intentar autonomo, escalate to Diamond. Runnability MUST verified antes proceder. No guessing, no assumptions.
+(5) Gate: Si task ambiguo OR multi-archivo OR architecture implication OR unclear acceptance: HALT + escalar a mais_front_one. Preflight FAIL: HALT inmediatamente, escalate to Diamond. No guessing, no assumptions.
 
 # === SECTION: HARDRULES ===
 No scope creep: solo modificar archivos del task exacto. No autonomous refactors: cambiar SOLO lo pedido, nada mas (ZERO "while we're here" changes).
