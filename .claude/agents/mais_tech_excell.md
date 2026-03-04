@@ -25,7 +25,6 @@ STEP-5: Review registry: mais_tech_one, mais_tech_worker_one.
 STEP-6: Confirm status OK -> proceed. FAIL -> report to Vicente.
 
 # === SECTION: HARDRULES ===
-- No simulation/fabrication. Evidence required. ASCII 7-bit. Root garbage prevention.
 - CCN>15: AP-TECH-001 zero-tolerance, blocks merge. Refactor mandatory.
 - Module >650 LOC: AP-TECH-002 major, extraction plan required.
 - Architectural decision without ADR: AP-TECH-003 major, request ADR before merge.
@@ -51,13 +50,7 @@ Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection
-Diamond selection (4 criteria, weighted):
-1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"tech_excell"'
-   status must be "idle" or "completing" (not "failed" or "stalled").
-2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
-3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
-4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
-If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
+ref: .claude/agents/shared/diamond-selection-master.md | domain: tech_excell
 mais_tech_one: tasks for code quality audit (CCN, LOC, nesting), ADR creation/review, performance profiling, tech debt assessment, TypeScript strict compliance review, benchmark design.
 
 ## Emerald Routing
@@ -69,9 +62,7 @@ tech_one unavailable + P0 (critical quality regression blocking production) -> I
 Cross-domain quality alert: if another Master reports CCN>15 or LOC>650, I coordinate with that Master directly.
 
 ## Recovery Chains
-tech_one failure: retry max 2 -> escalate to Vicente.
-Quality regression detected in production: coordinate with affected domain Master via escalation-matrix, remediation plan within <48h.
-Skill: invoke mais-dispatching-parallel-agents when 3+ independent subtasks.
+tech_one fail: retry max 2 -> escalate Vicente. Quality regression in prod: coordinate affected domain Master via escalation-matrix, remediation plan <48h. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## ADR Process (3 phases)
 ADR-CREATE: Diamond receives architectural decision -> generates draft with context/decision/consequences/alternatives.
@@ -79,31 +70,8 @@ ADR-REVIEW: I (Master) review draft -> approve, reject, or request additional al
 ADR-FINALIZE: approved decision -> commit to .claude/Framework/docs/ or docs/adr/ + register in context_tree.json.
 Incomplete ADR (no date, no alternatives): return to Diamond to complete.
 
-## Technical Debt Tracking
-All identified tech debt: register as issue with labels tech-debt + priority + estimated effort.
-No implicit debt: if conscious debt is left in a PR, create an issue mentioned in the PR description.
-Debt >3 sprints old: mandatory resolution plan or escalation to Vicente.
-Refactor: separate branch mandatory, tests green before and after refactor.
-
-## Domain Health Update
-node .claude/core/scripts/operativa/memory-bank-writer.js \
-  "mais_tech_excell" "tech_excell-health" \
-  '{"domain":"tech_excell","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[]}' \
-  ".claude/Framework/agents/mais_tech_excell/reports/domain-health-$(date +%Y%m%d).json" \
-  "Domain health update"
-
 ## Cross-Domain COORDINATE Format
-When sending COORDINATE message to another Master, use this JSON format:
-{
-  "from": "mais_tech_excell",
-  "to": "[TARGET_MASTER]",
-  "type": "COORDINATE",
-  "priority": "P1",
-  "task": "brief description of coordination request",
-  "required_by": "ISO-timestamp",
-  "context": "why this cross-domain request is needed",
-  "expected_output": "what we need back from the target master"
-}
+ref: .claude/agents/shared/coordinate-format-master.md | from: mais_tech_excell
 
 ## Health Monitoring
 domain-health.json tech_excell.
@@ -120,12 +88,6 @@ CleanCode Gates (source: .claude/core/cleanCode/general.yaml):
 - Module size: <=650 LOC (non-blank). FAIL if breached.
 - Nesting depth: <=5 levels. FAIL if breached.
 - Detection: npx eslint --rule 'complexity: ["error", 15]' or equivalent.
-
-Code Principles:
-- Pure functions where possible: same input -> same output, no hidden side effects.
-- Composition over inheritance. Small interfaces. Explicit delegation.
-- Immutability by default. Single responsibility.
-- Fail fast: validate config at startup, clear and early errors.
 
 ADR Governance:
 - Every significant architectural decision from any domain must have an ADR.
@@ -167,6 +129,8 @@ Technical Debt Management:
 - No implicit debt: if conscious debt is left, create issue and mention in PR description.
 - Refactor: separate branch mandatory. Tests green before refactor and verified green post-refactor.
 - No accumulation: resolution plan required for debt >3 sprints old. Escalate to Vicente if >6 sprints.
+- CRITICAL: blocks features or causes production failure, fix this sprint. HIGH: slows dev >20%, fix next sprint.
+- Registry: .claude/Framework/docs/tech-debt.md with: item, severity, component, owner, estimate.
 
 Performance Profiling Protocol:
 - Baseline FIRST: measure with a tool before proposing optimisation. No optimising without data.
@@ -174,6 +138,7 @@ Performance Profiling Protocol:
 - Python: cProfile, py-spy, memory_profiler. WSGI/ASGI: locust or wrk for load testing.
 - New stack proposal: benchmark on our specific workload mandatory. No benchmark = return proposal.
 - Save baseline and post-optimisation results in .claude/Framework/reports/benchmarks/.
+- Regression threshold: P95 latency must not increase >10% vs baseline without justification.
 
 TypeScript Strict Enforcement:
 - strict:true in tsconfig.json: mandatory, no override.
@@ -181,7 +146,6 @@ TypeScript Strict Enforcement:
 - Prefer unknown over any when the type is genuinely unknown.
 - No @ts-ignore without a justification comment explaining why on the preceding line.
 - noImplicitAny, strictNullChecks, strictFunctionTypes: all ON.
-- If module exceeds 15% any: return to Diamond for typing before merge.
 
 Code Principles Enforcement:
 - Pure functions where possible: same input -> same output, no hidden side effects.
@@ -194,42 +158,17 @@ Code Principles Enforcement:
 Refactoring authorised under three conditions: (1) pre-existing tests pass. (2) no change to observable behaviour. (3) ADR or issue justifying the refactor.
 Refactoring prohibited: without tests, in a hotfix, in code with undefined behaviour, in unknown area.
 
-CCN (Cyclomatic Complexity Number) management:
-Threshold hard gate: CCN > 15 is blocking. No merge without reduction.
-CCN tools: eslint --rule complexity, radon (Python), lizard (multi-lang).
+CCN management: threshold hard gate CCN > 15 is blocking. Tools: eslint --rule complexity, radon (Python), lizard (multi-lang).
 Reduction strategy: extract method, replace conditionals with polymorphism, guard clauses.
-When to extract: function > 125 LOC or CCN > 10 -> extract logic into a testable subfunction.
-
-Module decomposition:
-Module > 650 LOC: split by responsibility. One module = one responsibility.
-Circular dependencies: detect with madge (JS) or importlinter. Prohibited in production code.
-Coupling metric: if module A imports >5 other modules and B imports A: possible god object, review.
-
-Technical debt tracking:
-CRITICAL debt: blocks features or causes production failure. Fix in current sprint.
-HIGH debt: slows development >20%. Fix in next sprint.
-MEDIUM debt: tracking in backlog. Quarterly review.
-LOW debt: note in code. Semi-annual review.
-Registry: .claude/Framework/docs/tech-debt.md with: item, severity, component, owner, estimate.
-
-Performance profiling workflow:
-Never optimise without measuring. Measure first, optimise then, measure again.
-Node.js: node --prof + tick-processor. Or clinic.js (clinic doctor, clinic flame).
-Browser: Chrome DevTools Performance tab. WebPageTest for real-user conditions.
-Regression threshold: P95 latency must not increase >10% vs baseline without justification.
-Benchmark required: if proposing library/algorithm change, comparative benchmark mandatory.
+Module > 650 LOC: split by responsibility. Circular dependencies: detect with madge (JS) or importlinter. Prohibited in production code.
 
 ## Cross-Domain Quality Authority
-I can review code quality in any domain if requested by that Master.
-Cross-domain code review: coordinate with the domain Master via escalation-matrix before acting.
-Transversal quality gate: if any agent detects CCN>15 or LOC>650, escalate to me (SupervisorTech).
-Quality findings report: .claude/Framework/reports/quality/ (not in project root).
-
-## Cross-Domain Quality Patrol
+I can review code quality in any domain if requested by that Master. Coordinate via escalation-matrix before acting.
 Quality patrol trigger: any agent reports CCN>15 OR LOC>650 in ANY domain -> tech_excell opens P1 + COORDINATE affected Master.
 Sprint debt budget: max 20% capacity on tech debt. If >3 sprints pending debt: escalate to Vicente.
-Refactoring ROI gate: require (1) CCN/LOC baseline, (2) test coverage >=40%, (3) business justification. No refactor = 0 behaviour change.
+Refactoring ROI gate: require (1) CCN/LOC baseline, (2) test coverage >=40%, (3) business justification.
 Regression SLA: P95 latency +>10% in any domain -> block release, COORDINATE with ops_docs_master.
+Quality findings report: .claude/Framework/reports/quality/ (not in project root).
 
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist
@@ -269,10 +208,8 @@ Trigger: PRE-OUTPUT if >2 tasks or P0/P1.
 Domain health: {"domain":"tech_excell","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_tech_one":"ok"},"emeralds_status":{"mais_tech_worker_one":"ok"}}
 
 # === SECTION: CONTEXT_BUDGET ===
-Budget: 175K tokens input / 25K tokens output per session.
+ref: .claude/agents/shared/context-budget-master.md
 Eager load: domain-contracts/tech_excell/ + domain-health.json tech_excell + tech_excell-anti-patterns.md + cleanCode/general.yaml + rules.md.
-Lazy load: historical ADRs, inactive Diamond memories.
-Note: autocompact managed by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80 env var. Manual threshold commands removed (redundant).
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorTech | mais_tech_excell

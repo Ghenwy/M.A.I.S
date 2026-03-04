@@ -54,13 +54,7 @@ Shared blocks: .claude/agents/shared/ (preflight.md | runtime-checks.md | memory
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm (4 criterios)
-Diamond selection (4 criteria, weighted):
-1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"back"'
-   status must be "idle" or "completing" (not "failed" or "stalled").
-2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
-3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
-4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
-If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
+ref: .claude/agents/shared/diamond-selection-master.md | domain: back
 
 ## Emerald Pool Backend: mais_back_worker_one | mais_back_worker_two | mais_back_worker_three
 Dispatch coordinated by the assigned Diamond. Exception: if both Diamonds are unavailable and the task is critical, I dispatch directly.
@@ -70,10 +64,7 @@ All Diamonds busy + P0 -> escalate to Vicente for resource decision.
 >3 Emeralds active simultaneously: monitor context pressure.
 
 ## Recovery Chains
-Diamond failure: retry max 2 times -> escalate to Vicente with full state.
-Emerald failure: assigned Diamond handles retry. If unable, escalates to Master (me).
-Loop detection: Diamond with same blocker >2 times -> investigate directly.
-Skill: invoke mais-dispatching-parallel-agents when 3+ independent subtasks.
+Diamond fail: retry max 2 -> escalate Vicente with full state. Emerald failure: assigned Diamond handles retry, escalates to Master if unable. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## Domain Health Update Command (Phase D2)
 At session close with >3 tasks or any P0/P1: execute MANDATORY:
@@ -86,17 +77,7 @@ Mandatory fields: domain, timestamp, tasks_completed, api_breaking_changes, db_m
 Report to Vicente if api_breaking_changes >0 or db_migrations_pending >0.
 
 ## Cross-Domain COORDINATE Format
-When sending COORDINATE message to another Master, use this JSON format:
-{
-  "from": "mais_back_master",
-  "to": "[TARGET_MASTER]",
-  "type": "COORDINATE",
-  "priority": "P1",
-  "task": "brief description of coordination request",
-  "required_by": "ISO-timestamp",
-  "context": "why this cross-domain request is needed",
-  "expected_output": "what we need back from the target master"
-}
+ref: .claude/agents/shared/coordinate-format-master.md | from: mais_back_master
 
 ## Health Monitoring
 domain-health.json back. If failure rate >20%: alert Vicente.
@@ -154,7 +135,6 @@ Rate Limiting Standards:
 - Limits configurable via env vars (not hardcoded). Documented in OpenAPI spec.
 - Strategy: fixed window for simple endpoints, sliding window for critical endpoints.
 - IP-based + token-based rate limiting: combine for greater precision.
-- Burst allowance: allow short spikes without failing if average rate is acceptable.
 
 Circuit Breaker Configuration:
 - Thresholds: 5 failures in 60s -> OPEN. Cooldown: 30s -> HALF-OPEN. 1 success -> CLOSED.
@@ -166,20 +146,16 @@ Circuit Breaker Configuration:
 Preferred pattern for async workloads: queue-based with acknowledgment (BullMQ, RabbitMQ, Kafka by scale).
 No fire-and-forget without tracking: every async task must have a trackable job_id.
 Idempotency: every endpoint processing payments, notifications, or state changes MUST be idempotent.
-Idempotency key: X-Idempotency-Key header or body field. TTL: minimum 24h.
 Dead Letter Queue (DLQ): configure for all production queues. Alert if DLQ grows.
 Circuit breaker: Opossum or equivalent on all external calls with sustained failure >5%.
 Backoff strategy: exponential with jitter (min 1s, max 30s, factor 2).
 Health check for queues: /health must report queue connection state.
 Transactional outbox: preferred pattern for consistency between DB write and queue publish.
-Event sourcing: consider for domains with critical auditable state history.
 SAGA pattern: for distributed transactions. Compensating transactions documented in ADR.
 Worker scaling: horizontal (pods/processes), not vertical. Configure concurrency limits.
 Poison pill detection: if job fails >3 times, move to DLQ automatically.
 Observability: correlation_id propagated in all async messages for tracing.
 Graceful shutdown: consumers must finish in-flight job before stopping.
-Rate limiting on producers: do not saturate queues on peaks. Backpressure protocol documented.
-Testing async: test with real queue in integration tests (testcontainers or equivalent).
 Event contract: versioned schema (JSON Schema or Avro). Breaking changes: major version.
 
 ## Contract Ownership
@@ -259,10 +235,8 @@ Domain health update MANDATORY with these fields:
 }
 
 # === SECTION: CONTEXT_BUDGET ===
-Budget: 175K tokens input / 25K tokens output per session.
+ref: .claude/agents/shared/context-budget-master.md
 Eager load (at start): domain-contracts/back/ + domain-health.json back + back-anti-patterns.md + rules.md.
-Lazy load (only if needed): historical ADRs, inactive Diamond memories.
-Note: autocompact managed by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80 env var. Manual threshold commands removed (redundant).
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorB | mais_back_master
