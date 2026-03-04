@@ -73,6 +73,7 @@ Si incident P0 activo con >3 tareas simultaneas: solicitar soporte de Vicente pa
 ## Recovery Chains
 ops_docs_one failure: retry max 2 -> escalar a Vicente con estado completo.
 Incident activo sin Diamond: yo coordino directamente con Masters afectados (front/back/qa) via escalation-matrix.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## SLO/Error Budget Monitoring
 Monitorear burn rate por servicio en domain-health. Si >50% error budget consumido en 30d: alertar a Vicente + freeze features.

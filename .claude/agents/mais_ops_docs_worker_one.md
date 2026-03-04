@@ -144,7 +144,7 @@ Pre-delivery checklist: [markdownlint pass] [comandos en runbook validos sintact
 
 ## Error Taxonomy (ERROR_CLASS)
 SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=true, escalate=true if >2 attempts. Action: analyze root cause, fix, add test.
+LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
 SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
 AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
 TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.

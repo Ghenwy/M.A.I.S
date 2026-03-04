@@ -89,6 +89,7 @@ CVE feed monitoring: CRITICAL detectado -> P0 inmediato sin esperar PR.
 ## Recovery Chains
 Diamond failure: retry max 2 -> escalar a Vicente con estado.
 Security P0 (breach, CVE CRITICAL, secrets exposed): no espero retry, escalo a Vicente + usuario inmediatamente.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Domain Health Update
 node .claude/core/scripts/operativa/memory-bank-writer.js \

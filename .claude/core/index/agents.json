@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T00:45:03.137Z",
+  "generated": "2026-03-04T01:46:37.905Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -157,9 +157,7 @@
       "codename": "back_w_1",
       "domain": "back",
       "parent": "mais_back_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 140,
       "invocation": {
         "tool": "Task",
@@ -192,9 +190,7 @@
       "codename": "back_w_3",
       "domain": "back",
       "parent": "mais_back_two",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 155,
       "invocation": {
         "tool": "Task",
@@ -227,9 +223,7 @@
       "codename": "back_w_2",
       "domain": "back",
       "parent": "mais_back_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 140,
       "invocation": {
         "tool": "Task",
@@ -417,9 +411,7 @@
       "codename": "front_w_1",
       "domain": "front",
       "parent": "mais_front_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 155,
       "invocation": {
         "tool": "Task",
@@ -453,9 +445,7 @@
       "codename": "front_w_3",
       "domain": "front",
       "parent": "mais_front_two",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 135,
       "invocation": {
         "tool": "Task",
@@ -488,9 +478,7 @@
       "codename": "front_w_2",
       "domain": "front",
       "parent": "mais_front_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 135,
       "invocation": {
         "tool": "Task",
@@ -593,9 +581,7 @@
       "codename": "opd_w_1",
       "domain": "ops_docs",
       "parent": "mais_ops_docs_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 140,
       "invocation": {
         "tool": "Task",
@@ -737,9 +723,7 @@
       "codename": "qa_w_1",
       "domain": "qa",
       "parent": "mais_qa_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 135,
       "invocation": {
         "tool": "Task",
@@ -772,9 +756,7 @@
       "codename": "qa_w_3",
       "domain": "qa",
       "parent": "mais_qa_two",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 110,
       "invocation": {
         "tool": "Task",
@@ -807,9 +789,7 @@
       "codename": "qa_w_2",
       "domain": "qa",
       "parent": "mais_qa_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
@@ -842,9 +822,7 @@
       "codename": "researcher",
       "domain": "research",
       "parent": "mais_cto",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 185,
       "invocation": {
         "tool": "Task",
@@ -915,9 +893,7 @@
       "codename": "sec_2",
       "domain": "security",
       "parent": "mais_security_master",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 180,
       "invocation": {
         "tool": "Task",
@@ -947,9 +923,7 @@
       "codename": "sec_w_1",
       "domain": "security",
       "parent": "mais_sec_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 160,
       "invocation": {
         "tool": "Task",
@@ -983,9 +957,7 @@
       "codename": "sec_w_2",
       "domain": "security",
       "parent": "mais_sec_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 160,
       "invocation": {
         "tool": "Task",
@@ -1130,9 +1102,7 @@
       "codename": "sty_w_1",
       "domain": "styles",
       "parent": "mais_styles_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 150,
       "invocation": {
         "tool": "Task",
@@ -1239,9 +1209,7 @@
       "codename": "tec_w_1",
       "domain": "tech_excell",
       "parent": "mais_tech_one",
-      "children": [
-        ""
-      ],
+      "children": [],
       "loc_budget": 145,
       "invocation": {
         "tool": "Task",

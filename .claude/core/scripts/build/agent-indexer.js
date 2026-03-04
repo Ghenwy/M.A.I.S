@@ -165,7 +165,8 @@ function parseFrontmatter(content) {
     let value = line.slice(colonIndex + 1).trim();
 
     if (value.startsWith('[') && value.endsWith(']')) {
-      frontmatter[key] = value.slice(1, -1).split(',').map(s => s.trim().replace(/['"]/g, ''));
+      const inner = value.slice(1, -1).trim();
+      frontmatter[key] = inner === '' ? [] : inner.split(',').map(s => s.trim().replace(/['"]/g, ''));
     }
     else if (value.startsWith('"')) {
       if (value.endsWith('"') && value.length > 1) {

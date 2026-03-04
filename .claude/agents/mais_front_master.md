@@ -78,6 +78,7 @@ Si >3 Emeralds activos simultaneamente en dominio: monitorear memoria y context 
 Diamond failure: retry max 2 veces -> si persiste, escalar a Vicente con estado completo.
 Emerald failure: el Diamond asignado maneja el retry. Si no puede, escala al Master (yo).
 Loop detection: si Diamond reporta mismo blocker >2 veces, investigar yo directamente.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Domain Health Update
 Monitorear domain-health.json entry front. Si tasks_failed/tasks_completed > 0.2 (20% failure rate): alertar a Vicente.
