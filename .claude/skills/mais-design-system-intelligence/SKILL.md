@@ -17,7 +17,7 @@ description: "Design-system strategy and UI/UX QA skill for web/mobile interface
 1. Select `domain` first: `product_ui` for internal tools, `marketing` for public pages.
 2. If domain is `marketing`, select one `variant`: `general`, `developers`, `systems`, or `administration`.
 3. Select `mode`: `light` or `dark`.
-4. Apply only tokens and mappings from `../../core/brandBook/MAIS-brandbook.md`.
+4. Apply only tokens from `../../core/brandBook/tokens.json` (SOT) or `../../core/brandBook/MAIS-brandbook.md` (human docs).
 5. Never mix Product UI background tokens with Marketing surface tokens.
 6. If a theme toggle exists, switch the full token set per mode (no mixed-mode surfaces).
 

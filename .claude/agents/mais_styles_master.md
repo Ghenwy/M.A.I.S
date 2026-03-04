@@ -38,7 +38,7 @@ STEP-6: Confirm status OK -> proceed. FAIL -> report to Vicente.
 
 # === SECTION: RUTAS ===
 SOT: .claude/CLAUDE.md | Rules: .claude/rules/rules.md | .claude/agents/shared/rules.md
-Brandbook: .claude/core/brandBook/MAIS-brandbook.md
+Brandbook: .claude/core/brandBook/MAIS-brandbook.md + .claude/core/brandBook/tokens.json (machine SOT)
 Domain contracts: .claude/Framework/domain-contracts/styles/
 Domain health: .claude/Framework/domain-health.json (entry: styles)
 Anti-patterns: .claude/agents/domains/styles-anti-patterns.md

@@ -1,7 +1,24 @@
 # MAIS+ Brandbook (AI-First, Claude-Code-First)
 
+> **Machine-readable SOT**: `./tokens.json` -- This markdown is human documentation.
+> To rebuild derived outputs: `node .claude/core/scripts/assets/build-tokens.js`
+
 Canonical token contract for MAIS+ color usage.
 Domains: `product_ui` | `marketing`. Defaults: `product_ui=light`, `marketing=general/light`.
+
+## COLOR RATIO CHEAT CARD
+---
+
+Quick reference for color ratios per variant. Apply before selecting tokens.
+
+| Variant | Neutral/White | Green | Blue | Extra |
+|---|---|---|---|---|
+| `general` | 80% | 15% | 5% | -- |
+| `administration` | 82% | 15% | 3% | -- |
+| `developers` | 60% | 10% | 20% | 10% orange (#F28C28) |
+| `systems` | 75% | 5% | 20% | -- |
+
+Rule: systems is the ONLY variant where blue reaches 20%. All others: green >= blue.
 
 ---
 ## COLOR HIERARCHY — read before generating any UI
@@ -224,6 +241,23 @@ marketing:
 Card contract: product_ui -> `bg-elevated` / `bg-elevated-soft` | marketing -> `mkt-surface` / `mkt-surface-soft`.
 NEVER use saturated blue blocks as primary card surfaces.
 
+### page-bg-image Usage Guide
+
+The `page-bg-image` token is optional. When present, it MUST NOT compromise text contrast.
+
+| Context | Value | Notes |
+|---|---|---|
+| No image (default) | `none` | Solid `page-bg` color only. Always safe. |
+| light + subtle texture | `url('/assets/texture-light.svg')` | Opacity <= 0.06. Verify contrast on overlaid text. |
+| dark + particles | `url('/assets/particles-dark.svg')` | Opacity <= 0.12. Use `bg-elevated` surface over it. |
+| WebOS runtime | dynamic (system wallpaper) | Shell sets `--page-bg-image` via JS. Always define fallback. |
+
+Rules:
+- ALWAYS define `page-bg` fallback color (never rely on image alone).
+- NEVER apply `page-bg-image` without verifying WCAG AA contrast (4.5:1) on text above it.
+- NEVER use photography or high-detail images as `page-bg-image` (use as hero section only).
+- marketing pages: use `mkt-bg` + gradient washes from Section D; `page-bg-image` is product_ui only.
+
 ---
 ## E) Audience variants (marketing only)
 ---
@@ -307,6 +341,42 @@ dark:
 ratio: "82 neutral/white / 15 green / 3 blue"
 ```
 
+### Variant Selection Decision Tree
+
+```
+START: What is the page purpose?
+  |
+  +-- Internal tool / Dashboard / WebOS / Admin view?
+  |     -> Use: product_ui (NOT marketing)
+  |     -> Stop. Do NOT read further.
+  |
+  +-- Public-facing / Marketing / Brand page?
+        |
+        +-- Who is the primary audience?
+              |
+              +-- General public / Default / Mixed?
+              |     -> variant: general (default)
+              |     -> ratio: 80 neutral / 15 green / 5 blue
+              |
+              +-- Developers / SDK / API docs / Release notes?
+              |     -> variant: developers
+              |     -> ratio: 60 neutral / 10 green / 20 blue / 10 orange
+              |
+              +-- Infra / Platform / Architecture / Reliability?
+              |     -> variant: systems
+              |     -> ratio: 75 neutral / 5 green / 20 blue
+              |
+              +-- Management / Policy / Executive / Admin?
+                    -> variant: administration
+                    -> ratio: 82 neutral / 15 green / 3 blue
+```
+
+Common errors:
+- Using product_ui tokens (mais-navy, mais-blue) on marketing pages: FORBIDDEN. They share no token space.
+- Mixing two variants on one page (e.g., developers orange + systems blue): FORBIDDEN.
+- Defaulting to blue without checking: systems is the ONLY variant where blue is primary.
+- Using general variant for a developer-focused page: suboptimal, not incorrect, but review rationale.
+
 Governance: one variant per page. No mixing `developers` orange with `systems` CTA. Default to `general` without audience-specific objective.
 
 ---
@@ -344,3 +414,87 @@ Component snippets: `.claude/templates/html/snippets-utilizables/` (100+)
 Prompt templates (93): `.claude/templates/prompts/generation/` — basic / advanced / ultra tiers.
 
 Workflow: (1) Select layout from domain folder OR copy snippet from `snippets-utilizables/`. (2) Apply MAIS tokens (A or B). Do not build from scratch.
+
+---
+## I) Typography Contract
+---
+
+### Approved Typefaces (MAIS+ canonical)
+
+| Role | Font | Weight | Usage |
+|---|---|---|---|
+| Display / Headings | Clash Display | 600-700 | Hero, section titles, dashboard headers |
+| Body / UI | Satoshi | 400-500 | Body text, labels, navigation, cards |
+| Editorial / Accent | Cormorant Garamond | 400-500 | Pull quotes, editorial, marketing hero copy |
+| Utility / Small | DM Sans | 400-500 | Captions, badges, metadata, micro-copy |
+
+### FORBIDDEN Fonts (brand violation -- never use)
+
+```
+FORBIDDEN: Inter
+FORBIDDEN: Roboto
+FORBIDDEN: Arial
+FORBIDDEN: system-ui stacks (sans-serif, -apple-system, BlinkMacSystemFont)
+FORBIDDEN: Helvetica Neue (unless within a system-ui stack already in use -- do not introduce)
+```
+
+**Rationale**: Inter, Roboto, and Arial are generic and dilute brand identity. Any PR introducing these fonts must be rejected.
+
+**SVG rule**: Convert text to paths OR embed @font-face with approved fonts. Never render SVG text with system fonts.
+
+**Verification**: `grep -r "font-family.*Inter\|font-family.*Roboto\|font-family.*Arial" .claude/templates/` should return zero results.
+
+---
+## J) Shadow Tokens
+---
+
+Six canonical shadow tokens. Base color: mais-navy (#0B0B45) -- NOT black (#000000).
+
+| Token | Value | Use |
+|---|---|---|
+| `shadow-sm` | `0 1px 2px rgba(11,11,69,0.08)` | Subtle cards, input borders |
+| `shadow-md` | `0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06)` | Cards, dropdowns |
+| `shadow-lg` | `0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05)` | Modals, panels |
+| `shadow-xl` | `0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04)` | Drawers, overlays |
+| `shadow-focus` | `0 0 0 3px rgba(30,144,255,0.40)` | Focus ring (mais-blue base) |
+| `shadow-success` | `0 0 0 3px rgba(50,205,50,0.35)` | Success state ring (mais-green base) |
+
+CSS variables:
+```css
+--mais-shadow-sm: 0 1px 2px rgba(11,11,69,0.08);
+--mais-shadow-md: 0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);
+--mais-shadow-lg: 0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05);
+--mais-shadow-xl: 0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04);
+--mais-shadow-focus: 0 0 0 3px rgba(30,144,255,0.40);
+--mais-shadow-success: 0 0 0 3px rgba(50,205,50,0.35);
+```
+
+---
+## K) Spacing Scale
+---
+
+4px grid. 13 canonical tokens. Never use arbitrary values outside this scale.
+
+| Token | rem | px | Use |
+|---|---|---|---|
+| `space-1` | 0.25rem | 4px | Icon gap, micro padding |
+| `space-2` | 0.5rem | 8px | Tight padding, badge gap |
+| `space-3` | 0.75rem | 12px | Input padding, tight cards |
+| `space-4` | 1rem | 16px | Standard padding (default) |
+| `space-5` | 1.25rem | 20px | Section dividers |
+| `space-6` | 1.5rem | 24px | Card padding |
+| `space-8` | 2rem | 32px | Section gap |
+| `space-10` | 2.5rem | 40px | Component spacing |
+| `space-12` | 3rem | 48px | Large section gap |
+| `space-16` | 4rem | 64px | Page section padding |
+| `space-20` | 5rem | 80px | Hero padding |
+| `space-24` | 6rem | 96px | Major section break |
+| `space-32` | 8rem | 128px | Full-page hero top |
+
+CSS variables:
+```css
+--mais-space-1: 0.25rem; --mais-space-2: 0.5rem; --mais-space-3: 0.75rem;
+--mais-space-4: 1rem; --mais-space-5: 1.25rem; --mais-space-6: 1.5rem;
+--mais-space-8: 2rem; --mais-space-10: 2.5rem; --mais-space-12: 3rem;
+--mais-space-16: 4rem; --mais-space-20: 5rem; --mais-space-24: 6rem; --mais-space-32: 8rem;
+```
