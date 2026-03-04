@@ -1,4 +1,6 @@
-<svg width="300" height="100" viewBox="0 0 300 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg role="img" aria-labelledby="title desc" viewBox="0 0 300 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<title id="title">MAIS+ Logo Horizontal Dark</title>
+<desc id="desc">Logo horizontal MAIS+ en modo oscuro</desc>
 <rect x="52" y="10" width="16" height="16" fill="#7FFF00"/>
 <rect x="52" y="28" width="16" height="16" fill="#32CD32"/>
 <rect x="34" y="28" width="16" height="16" fill="white"/>

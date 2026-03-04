@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title id="title">MAIS+ Badge</title>
+<desc id="desc">Badge circular con isotipo MAIS+</desc>
   <circle cx="100" cy="100" r="95" fill="#FFFFFF" stroke="#E8E8E8" stroke-width="10"/>
   
   <!-- Isotipo centrado -->

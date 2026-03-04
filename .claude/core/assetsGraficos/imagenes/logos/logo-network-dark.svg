@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" width="600" height="150">
+<svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150">
+<title id="title">MAIS+ Network Logo Dark</title>
+<desc id="desc">Logo MAIS+ Network variante oscura</desc>
   <rect width="600" height="150" fill="#000000"/>
   
   <!-- Isotipo -->

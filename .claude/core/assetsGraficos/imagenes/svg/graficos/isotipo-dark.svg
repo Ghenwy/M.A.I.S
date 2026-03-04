@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<title id="title">MAIS+ Isotipo Dark</title>
+<desc id="desc">Simbolo isotipo MAIS+ variante oscura</desc>
   <rect width="120" height="120" fill="#000000"/>
   <rect x="20" y="60" width="30" height="30" fill="#E8E8E8"/>
   <rect x="50" y="30" width="30" height="30" fill="#E8E8E8"/>
