@@ -1,7 +1,7 @@
 ---
 name: mais_analyst_debug
 description: "Deep project analyzer. Bugs, smells, security, performance, technical debt. Loop/reentry capable."
-agent: mais_technical_excellence
+agent: mais_tech_excell
 context: fork
 ---
 

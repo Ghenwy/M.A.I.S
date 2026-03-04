@@ -1,7 +1,7 @@
 ---
 name: mais_fixer
 description: "Automated fixer for issues found by mais_analyst_debug. Fixes bugs, smells, security issues. Loop/reentry until coverage acceptable."
-agent: mais_technical_excellence
+agent: mais_tech_excell
 context: fork
 ---
 

@@ -102,7 +102,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Initialize framework after clone or in new environment.
 
-**Agent**: `mais_ops_guardian`
+**Agent**: `mais_ops_docs_one`
 
 **Actions**:
 - Verify MCP tools (desktopCommander, playwright)
@@ -118,7 +118,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Generate implementation specs (PRD) from user requirements.
 
-**Agent**: `mais_ops_guardian`
+**Agent**: `mais_ops_docs_one`
 
 **Protocol**: F0-F8 with quality gates
 
@@ -140,7 +140,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Create implementation plan from PRD.
 
-**Agent**: `mais_master_orchestrator`
+**Agent**: `mais_cto`
 
 **Key Features**:
 - Subphase decomposition
@@ -157,7 +157,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Create ATDD (Acceptance Test Driven Development) plan.
 
-**Agent**: `mais_master_orchestrator`
+**Agent**: `mais_cto`
 
 **Key Features**:
 - Tests written FIRST
@@ -172,7 +172,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Execute implementation plan with agent dispatch.
 
-**Agent**: `mais_master_orchestrator`
+**Agent**: `mais_cto`
 
 **Protocol**: E0-E14 execution loop
 
@@ -198,7 +198,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Deep project analysis for bugs, smells, and issues.
 
-**Agent**: `mais_quality_assurance`
+**Agent**: `mais_qa_one`
 
 **Key Features**:
 - Code smell detection
@@ -214,7 +214,7 @@ Full reference: `.claude/templates/errors/errors.md`
 
 **Purpose**: Apply automated fixes from analysis findings.
 
-**Agent**: `mais_technical_excellence`
+**Agent**: `mais_tech_excell`
 
 **Key Features**:
 - Automated remediation
