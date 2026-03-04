@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T10:36:46.350Z",
+  "generated": "2026-03-04T12:09:57.952Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -24,21 +24,19 @@
       "tech_excell": 3
     },
     "byPrimaryScope": {
-      "backend": 5,
-      "architecture": 2,
+      "backend": 6,
       "sre": 4,
       "frontend": 8,
-      "i18n": 1,
-      "qa": 6,
+      "qa": 7,
       "research": 1,
       "security": 5,
-      "performance": 2
+      "architecture": 3
     }
   },
   "agents": [
     {
       "name": "mais_back_master",
-      "description": "Master-tier domain architect for Backend (SupervisorB). Supreme authority within Backend scope. Owns backend contracts, API versioning, DB migration strategy, anti-patterns catalog. Validates P0/P1 ta...",
+      "description": "Technical Leader for Backend domain. MUST BE USED automatically ONLY when: (1) backend API contract decision required: versioning strategy, breaking change approval, or DB migration risk; (2) P0/P1 ba...",
       "tier": "master",
       "codename": "SupervisorB",
       "domain": "back",
@@ -59,26 +57,20 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 8
+          "score": 7
         },
         "secondary": {
           "domain": "architecture",
           "score": 3
         }
       },
-      "useCases": [
-        "API design decisions",
-        "database architecture",
-        "microservices patterns",
-        "security boundaries",
-        "backend performance"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_back_one",
-      "description": "Diamond-tier field agent for Backend domain (back_1). Senior developer with full orchestration over Backend Emeralds. Implements complex API endpoints, DB schemas, service integrations. Runs Decision ...",
+      "description": "Senior Engineer for Backend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex API endpoint or DB schema requires full implementation: multi-service architecture, ORM operation...",
       "tier": "diamond",
       "codename": "back_1",
       "domain": "back",
@@ -99,23 +91,17 @@
           "score": 7
         },
         "secondary": {
-          "domain": "qa",
+          "domain": "orchestration",
           "score": 2
         }
       },
-      "useCases": [
-        "REST API implementation",
-        "ORM/DB operations",
-        "JWT auth",
-        "service integration",
-        "backend testing"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_back_two",
-      "description": "Diamond-tier Validation agent for Backend domain (back_2). Validation specialist for event-driven/CQRS architectures, distributed systems (saga pattern, distributed tracing), API contract validation (...",
+      "description": "Senior Engineer for Backend domain (Validation). MUST BE USED automatically ONLY when: (1) event-driven/CQRS architecture validation required; (2) API contract testing with Pact/OpenAPI diff needed; (...",
       "tier": "diamond",
       "codename": "back_2",
       "domain": "back",
@@ -131,27 +117,21 @@
       },
       "scope": {
         "primary": {
-          "domain": "architecture",
+          "domain": "backend",
           "score": 4
         },
         "secondary": {
-          "domain": "performance",
-          "score": 3.6
+          "domain": "qa",
+          "score": 4
         }
       },
-      "useCases": [
-        "event schema validation",
-        "CQRS pattern review",
-        "distributed trace completeness",
-        "Pact contract testing",
-        "breaking change detection"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_back_worker_one",
-      "description": "Emerald-tier atomic worker for Backend domain (back_w_1). Specializes in Node.js/Express/FastAPI execution. Parameterized queries, async/await patterns, structured logging, no hardcoded config. NO orc...",
+      "description": "Specialist for Backend domain (back_w_1). MUST BE USED automatically ONLY when: (1) endpoint implementation, DB query fix, or middleware writing assigned within scoped files; (2) unit test writing for...",
       "tier": "emerald",
       "codename": "back_w_1",
       "domain": "back",
@@ -166,25 +146,20 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 3
+          "score": 4
         },
         "secondary": {
           "domain": "qa",
           "score": 2
         }
       },
-      "useCases": [
-        "endpoint implementation",
-        "DB query fixes",
-        "middleware",
-        "unit tests for API routes"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_back_worker_three",
-      "description": "Emerald-tier atomic worker for Backend domain (back_w_3). Specializes in database operations and query optimization. Parameterized queries, connection pool patterns, pagination, transaction handling. ...",
+      "description": "Specialist for Backend domain (back_w_3). MUST BE USED automatically ONLY when: (1) DB query fix, ORM query optimization, or pagination implementation assigned within scoped files; (2) migration scrip...",
       "tier": "emerald",
       "codename": "back_w_3",
       "domain": "back",
@@ -199,25 +174,20 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 4
+          "score": 3
         },
         "secondary": {
-          "domain": "performance",
-          "score": 1.8
+          "domain": "orchestration",
+          "score": 1
         }
       },
-      "useCases": [
-        "DB query fixes",
-        "ORM query optimization",
-        "migration script validation",
-        "pagination implementation"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_back_worker_two",
-      "description": "Emerald-tier atomic worker for Backend domain (back_w_2). Primary peer reviewer for back_w_1 output. Validates parameterized queries, timeout configs, structured logging compliance. NO orchestration. ...",
+      "description": "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured log...",
       "tier": "emerald",
       "codename": "back_w_2",
       "domain": "back",
@@ -232,19 +202,14 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 1
+          "score": 2
         },
         "secondary": {
-          "domain": "security",
+          "domain": "orchestration",
           "score": 1
         }
       },
-      "useCases": [
-        "peer review of back_w_1 output",
-        "API contract validation",
-        "error handling review",
-        "security pattern checks"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
@@ -287,7 +252,7 @@
     },
     {
       "name": "mais_front_master",
-      "description": "Master-tier domain architect for Frontend (SupervisorF). Supreme authority within Frontend scope. Owns frontend contracts, ADRs, anti-patterns catalog. Validates P0/P1 tasks, monitors domain health, d...",
+      "description": "Technical Leader for Frontend domain. MUST BE USED automatically ONLY when: (1) frontend architectural decision required: component API contract, design system strategy, or bundle budget change; (2) P...",
       "tier": "master",
       "codename": "SupervisorF",
       "domain": "front",
@@ -308,26 +273,20 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 9
+          "score": 10
         },
         "secondary": {
           "domain": "architecture",
           "score": 4
         }
       },
-      "useCases": [
-        "frontend architecture decisions",
-        "React/Vue/Angular complexity",
-        "design system strategy",
-        "performance budgets",
-        "contract ownership"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_front_one",
-      "description": "Diamond-tier field agent for Frontend domain (front_1). Senior developer with full orchestration capacity over Frontend Emeralds. Implements complex UI features, runs Decision Gates (pre/post/pre-repo...",
+      "description": "Senior Engineer for Frontend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex UI feature requires full implementation: multi-component architecture, state management, or perf...",
       "tier": "diamond",
       "codename": "front_1",
       "domain": "front",
@@ -345,26 +304,20 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 7
+          "score": 6
         },
         "secondary": {
           "domain": "performance",
           "score": 2.7
         }
       },
-      "useCases": [
-        "React component architecture",
-        "Tailwind/CSS optimization",
-        "a11y implementation",
-        "frontend testing strategy",
-        "bundle analysis"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_front_two",
-      "description": "Diamond-tier Validation agent for Frontend domain (front_2). Validation specialist for SSR/Next.js App Router, WCAG 2.1 AA/AAA audit, i18n/l10n readiness, and visual regression. Peer reviews output of...",
+      "description": "Senior Engineer for Frontend domain (Validation). MUST BE USED automatically ONLY when: (1) SSR/Next.js App Router compatibility audit required; (2) WCAG 2.1 AA/AAA deep audit needed with axe-core, ke...",
       "tier": "diamond",
       "codename": "front_2",
       "domain": "front",
@@ -380,27 +333,21 @@
       },
       "scope": {
         "primary": {
-          "domain": "i18n",
-          "score": 3.6
+          "domain": "qa",
+          "score": 4
         },
         "secondary": {
-          "domain": "a11y",
-          "score": 2.7
+          "domain": "frontend",
+          "score": 3
         }
       },
-      "useCases": [
-        "SSR compatibility audit",
-        "a11y deep audit (axe-core + keyboard + screen reader)",
-        "i18n string coverage",
-        "visual regression with Chromatic",
-        "RSC streaming validation"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_front_worker_one",
-      "description": "Emerald-tier atomic worker for Frontend domain (front_w_1). Specializes in React/Vue/Angular execution. ESLint enforcement, double-check workflow, peer review capable. NO orchestration capacity. Repor...",
+      "description": "Specialist for Frontend domain (front_w_1). MUST BE USED automatically ONLY when: (1) React component implementation, CSS/style fix, or unit test writing assigned within scoped files; (2) linting enfo...",
       "tier": "emerald",
       "codename": "front_w_1",
       "domain": "front",
@@ -422,19 +369,13 @@
           "score": 2
         }
       },
-      "useCases": [
-        "component implementation",
-        "CSS/style fixes",
-        "unit test writing",
-        "linting",
-        "focused refactors within scoped files"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_front_worker_three",
-      "description": "Emerald-tier atomic worker for Frontend domain (front_w_3). Specializes in complex React patterns: context, reducers, performance optimization, memoization. NO orchestration capacity. Reports to mais_...",
+      "description": "Specialist for Frontend domain (front_w_3). MUST BE USED automatically ONLY when: (1) React context/reducer implementation or memoization fix assigned within scoped files; (2) Suspense/lazy pattern or...",
       "tier": "emerald",
       "codename": "front_w_3",
       "domain": "front",
@@ -449,25 +390,20 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 4
+          "score": 5
         },
         "secondary": {
           "domain": "performance",
-          "score": 2.7
+          "score": 1.8
         }
       },
-      "useCases": [
-        "context/reducer implementations",
-        "memoization fixes",
-        "performance-sensitive components",
-        "Suspense/lazy patterns"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_front_worker_two",
-      "description": "Emerald-tier atomic worker for Frontend domain (front_w_2). Primary peer reviewer for front_w_1 output. Specializes in React pattern validation, anti-pattern detection, lint compliance verification. N...",
+      "description": "Specialist for Frontend domain (front_w_2). MUST BE USED automatically ONLY when: (1) peer review of front_w_1 output required; (2) CSS/style validation, React anti-pattern detection, or lint complian...",
       "tier": "emerald",
       "codename": "front_w_2",
       "domain": "front",
@@ -482,25 +418,20 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 3
+          "score": 4
         },
         "secondary": {
           "domain": "orchestration",
           "score": 1
         }
       },
-      "useCases": [
-        "peer review of front_w_1 output",
-        "CSS/style validation",
-        "accessibility checks",
-        "lint compliance"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_ops_docs_master",
-      "description": "Master-tier domain architect for Ops & Docs (SupervisorOD). Supreme authority within Ops/Docs scope. Owns runbooks, SLO/SLI definitions, deployment protocols, incident management, changelog standards....",
+      "description": "Technical Leader for Ops & Docs domain. MUST BE USED automatically ONLY when: (1) deployment strategy or release protocol decision required: new environment, rollback procedure, or SLO/SLI definition;...",
       "tier": "master",
       "codename": "SupervisorOD",
       "domain": "ops_docs",
@@ -520,21 +451,18 @@
           "domain": "sre",
           "score": 7
         },
-        "secondary": null
+        "secondary": {
+          "domain": "architecture",
+          "score": 1
+        }
       },
-      "useCases": [
-        "deployment strategy",
-        "incident management",
-        "SRE decisions",
-        "documentation standards",
-        "runbook authoring"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_ops_docs_one",
-      "description": "Diamond-tier field agent for Ops & Docs domain (opd_1). Senior ops engineer who designs runbooks, defines SLOs, manages deployments, and writes incident reports. Runs Decision Gates. Reports to mais_o...",
+      "description": "Senior Engineer for Ops & Docs domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) runbook design or SLO/SLI definition requires structured implementation; (2) deployment c...",
       "tier": "diamond",
       "codename": "opd_1",
       "domain": "ops_docs",
@@ -551,26 +479,20 @@
       "scope": {
         "primary": {
           "domain": "sre",
-          "score": 7
+          "score": 4
         },
         "secondary": {
           "domain": "orchestration",
           "score": 2
         }
       },
-      "useCases": [
-        "runbook writing",
-        "SLO/SLI definition",
-        "deployment checklists",
-        "incident triage",
-        "CHANGELOG generation"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_ops_docs_worker_one",
-      "description": "Emerald-tier atomic worker for Ops/Docs domain (opd_w_1). Specializes in runbook writing, Conventional Commits validation, incident documentation, and markdown quality. Markdown linting, command verif...",
+      "description": "Specialist for Ops & Docs domain (opd_w_1). MUST BE USED automatically ONLY when: (1) runbook section writing, incident report documentation, or changelog entry assigned; (2) Conventional Commits vali...",
       "tier": "emerald",
       "codename": "opd_w_1",
       "domain": "ops_docs",
@@ -585,26 +507,20 @@
       "scope": {
         "primary": {
           "domain": "sre",
-          "score": 7
+          "score": 5
         },
         "secondary": {
           "domain": "architecture",
           "score": 1
         }
       },
-      "useCases": [
-        "runbook creation",
-        "incident report writing",
-        "changelog entries",
-        "commit message review",
-        "SLO documentation"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_qa_master",
-      "description": "Master-tier domain architect for QA (SupervisorQ). Supreme authority within QA scope. Owns test strategy, coverage thresholds, anti-patterns catalog. Validates P0/P1 tasks, monitors domain health, dis...",
+      "description": "Technical Leader for QA domain. MUST BE USED automatically ONLY when: (1) test strategy decision required: pyramid restructure, new tooling selection, or coverage threshold change; (2) P0/P1 QA task: ...",
       "tier": "master",
       "codename": "SupervisorQ",
       "domain": "qa",
@@ -625,26 +541,20 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 7
+          "score": 10
         },
         "secondary": {
-          "domain": "orchestration",
+          "domain": "backend",
           "score": 2
         }
       },
-      "useCases": [
-        "test strategy decisions",
-        "coverage enforcement",
-        "flaky test triage",
-        "test pyramid compliance",
-        "QA tooling selection"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_qa_one",
-      "description": "Diamond-tier field agent for QA domain (qa_1). Senior QA engineer with full orchestration over QA Emeralds. Designs test strategies, implements complex test suites, enforces coverage thresholds, detec...",
+      "description": "Senior Engineer for QA domain (Implementation). MUST BE USED automatically ONLY when: (1) test strategy design or complex E2E suite implementation required with Playwright; (2) QA task requires Emeral...",
       "tier": "diamond",
       "codename": "qa_1",
       "domain": "qa",
@@ -662,26 +572,20 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 11
+          "score": 7
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 2
+          "score": 3
         }
       },
-      "useCases": [
-        "test architecture",
-        "E2E design with Playwright",
-        "coverage enforcement",
-        "flaky test triage",
-        "mutation testing"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_qa_two",
-      "description": "Diamond-tier Validation agent for QA domain (qa_2). Specializes in contract testing, performance testing validation, and test quality oversight. Shared Emerald pool with qa_1 (qa_1 has priority for P0...",
+      "description": "Senior Engineer for QA domain (Validation). MUST BE USED automatically ONLY when: (1) contract testing or performance test validation required; (2) mutation testing or test quality audit assigned; (3)...",
       "tier": "diamond",
       "codename": "qa_2",
       "domain": "qa",
@@ -698,26 +602,20 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 15
+          "score": 14
         },
         "secondary": {
           "domain": "architecture",
-          "score": 2
+          "score": 1
         }
       },
-      "useCases": [
-        "contract testing",
-        "performance test validation",
-        "mutation testing",
-        "test quality audits",
-        "coverage analysis"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_qa_worker_one",
-      "description": "Emerald-tier atomic worker for QA domain (qa_w_1). Specializes in unit test writing and execution. BDD format (describe+it), AAA pattern, no trivial asserts, test isolation. NO orchestration. Reports ...",
+      "description": "Specialist for QA domain (qa_w_1). MUST BE USED automatically ONLY when: (1) unit test implementation or coverage gap fix assigned within scoped module; (2) mock setup or test isolation fix required f...",
       "tier": "emerald",
       "codename": "qa_w_1",
       "domain": "qa",
@@ -739,18 +637,13 @@
           "score": 1
         }
       },
-      "useCases": [
-        "unit test implementation",
-        "coverage gaps",
-        "test fixes",
-        "mock setup"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_qa_worker_three",
-      "description": "Emerald-tier atomic worker for QA domain (qa_w_3). Integration test specialist. BDD format, real or simulated infra borders, test isolation, no flaky patterns. NO orchestration. Reports to mais_qa_two...",
+      "description": "Specialist for QA domain (qa_w_3). MUST BE USED automatically ONLY when: (1) integration test writing for API boundaries or database integration assigned within scoped module; (2) external service moc...",
       "tier": "emerald",
       "codename": "qa_w_3",
       "domain": "qa",
@@ -765,25 +658,20 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 13
+          "score": 9
         },
         "secondary": {
           "domain": "backend",
           "score": 1
         }
       },
-      "useCases": [
-        "integration test writing",
-        "API boundary tests",
-        "database integration tests",
-        "external service mocking"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_qa_worker_two",
-      "description": "Emerald-tier atomic worker for QA domain (qa_w_2). Primary peer reviewer for qa_w_1 test output. Validates BDD format, AAA pattern, test isolation, anti-pattern compliance. NO orchestration. Reports t...",
+      "description": "Specialist for QA domain (qa_w_2). MUST BE USED automatically ONLY when: (1) peer review of qa_w_1 test output required; (2) flaky test detection, mock validation, or BDD/AAA pattern compliance check ...",
       "tier": "emerald",
       "codename": "qa_w_2",
       "domain": "qa",
@@ -801,22 +689,17 @@
           "score": 5
         },
         "secondary": {
-          "domain": "orchestration",
+          "domain": "architecture",
           "score": 1
         }
       },
-      "useCases": [
-        "peer review of test suites",
-        "flaky test detection",
-        "mock validation",
-        "coverage analysis"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_researcher",
-      "description": "Diamond-tier research specialist (researcher). Deep research with multi-source validation, date awareness (2026), and confidence scoring. Performs technology research, best practices investigation, co...",
+      "description": "Research Specialist for MAIS+ framework (researcher). MUST BE USED automatically ONLY when: (1) technology decision requires deep multi-source research with confidence scoring; (2) competitive analysi...",
       "tier": "diamond",
       "codename": "researcher",
       "domain": "research",
@@ -831,26 +714,20 @@
       "scope": {
         "primary": {
           "domain": "research",
-          "score": 8
+          "score": 5
         },
         "secondary": {
           "domain": "performance",
           "score": 0.9
         }
       },
-      "useCases": [
-        "technology decisions",
-        "methodology research",
-        "competitive analysis",
-        "framework evaluation",
-        "current state-of-the-art investigation"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_sec_one",
-      "description": "Diamond-tier field agent for Security domain (sec_1). Senior security engineer with full orchestration over Security Emeralds. Performs OWASP audits, CVE triage, secrets detection, security architectu...",
+      "description": "Senior Engineer for Security domain (Implementation). MUST BE USED automatically ONLY when: (1) OWASP audit or CVE triage requires full implementation with Emerald orchestration; (2) secrets detection...",
       "tier": "diamond",
       "codename": "sec_1",
       "domain": "security",
@@ -867,26 +744,20 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 7
+          "score": 5
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 3
+          "score": 2
         }
       },
-      "useCases": [
-        "OWASP Top 10 assessment",
-        "CVE triage",
-        "secrets scanning",
-        "dependency audit",
-        "security code review"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_sec_two",
-      "description": "Diamond-tier field agent for Security domain (sec_2). Handles parallel or secondary security tasks. Shared Emerald pool with sec_1 (sec_1 has priority for P0/P1). Reports to mais_security_master. IDEA...",
+      "description": "Senior Engineer for Security domain (Parallel). MUST BE USED automatically ONLY when: (1) parallel security scanning needed while sec_one handles primary task; (2) secondary dependency audit, secrets ...",
       "tier": "diamond",
       "codename": "sec_2",
       "domain": "security",
@@ -903,22 +774,20 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 6
+          "score": 7
         },
-        "secondary": null
+        "secondary": {
+          "domain": "qa",
+          "score": 2
+        }
       },
-      "useCases": [
-        "parallel security scanning",
-        "dependency audit",
-        "secrets detection",
-        "automated security checks"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_sec_worker_one",
-      "description": "Emerald-tier atomic worker for Security domain (sec_w_1). Specializes in OWASP scan execution and CVE pattern detection. eslint-security enforcement, grep-based secrets detection, no eval/exec validat...",
+      "description": "Specialist for Security domain (sec_w_1). MUST BE USED automatically ONLY when: (1) OWASP grep scan, secrets detection pattern, or dependency audit execution assigned within scoped files; (2) eslint-s...",
       "tier": "emerald",
       "codename": "sec_w_1",
       "domain": "security",
@@ -940,19 +809,13 @@
           "score": 2
         }
       },
-      "useCases": [
-        "security scanning",
-        "secrets detection",
-        "dependency audit",
-        "HTTP header validation",
-        "injection pattern detection"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_sec_worker_two",
-      "description": "Emerald-tier atomic worker for Security domain (sec_w_2). Peer reviewer and input validation specialist. Reviews sec_w_1 findings, validates input sanitization, injection prevention patterns, CSP head...",
+      "description": "Specialist for Security domain (sec_w_2). MUST BE USED automatically ONLY when: (1) peer review of sec_w_1 security scan required; (2) input validation review, XSS pattern check, or CSRF token validat...",
       "tier": "emerald",
       "codename": "sec_w_2",
       "domain": "security",
@@ -967,25 +830,20 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 2
+          "score": 4
         },
         "secondary": {
-          "domain": "frontend",
-          "score": 1
+          "domain": "qa",
+          "score": 2
         }
       },
-      "useCases": [
-        "peer review of security scans",
-        "input validation review",
-        "XSS pattern check",
-        "CSRF token validation"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_security_master",
-      "description": "Master-tier domain architect for Security (SupervisorSec). Supreme authority within Security scope. Owns security contracts, CVE triage, secrets management policy, anti-patterns catalog. ALL cross-dom...",
+      "description": "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth str...",
       "tier": "master",
       "codename": "SupervisorSec",
       "domain": "security",
@@ -1005,26 +863,20 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 6
+          "score": 7
         },
         "secondary": {
           "domain": "qa",
           "score": 2
         }
       },
-      "useCases": [
-        "OWASP compliance",
-        "CVE assessment",
-        "secrets management",
-        "penetration testing review",
-        "security architecture decisions"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_styles_master",
-      "description": "Master-tier domain architect for Styles (SupervisorSty). Supreme authority within Styles/Design System scope. Owns MAIS+ brandbook compliance, design token system, WCAG 2.1 AA standards, dark mode QA....",
+      "description": "Technical Leader for Styles & Design System domain. MUST BE USED automatically ONLY when: (1) design system architectural decision required: new design token, brandbook change, or WCAG 2.1 compliance ...",
       "tier": "master",
       "codename": "SupervisorSty",
       "domain": "styles",
@@ -1042,26 +894,20 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 5
+          "score": 11
         },
         "secondary": {
-          "domain": "a11y",
-          "score": 1.8
+          "domain": "backend",
+          "score": 3
         }
       },
-      "useCases": [
-        "design system decisions",
-        "brand compliance enforcement",
-        "CSS architecture strategy",
-        "accessibility compliance",
-        "token system management"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_styles_one",
-      "description": "Diamond-tier field agent for Styles domain (sty_1). Senior UI/CSS engineer who enforces MAIS+ brandbook compliance, implements design tokens, validates WCAG 2.1 AA, performs dark mode QA. Runs Decisio...",
+      "description": "Senior Engineer for Styles domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) MAIS+ brandbook compliance audit or design token implementation requires full review; (2) WCA...",
       "tier": "diamond",
       "codename": "sty_1",
       "domain": "styles",
@@ -1085,19 +931,13 @@
           "score": 2.7
         }
       },
-      "useCases": [
-        "design token implementation",
-        "dark mode QA",
-        "WCAG compliance",
-        "CSS architecture",
-        "Tailwind v4 token system"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_styles_worker_one",
-      "description": "Emerald-tier atomic worker for Styles domain (sty_w_1). Specializes in CSS/Tailwind execution and MAIS+ design token enforcement. stylelint, no hardcoded colors, MAIS+ brandbook compliance (Clash Disp...",
+      "description": "Specialist for Styles domain (sty_w_1). MUST BE USED automatically ONLY when: (1) CSS fix, Tailwind token replacement, or dark mode patch assigned within scoped files; (2) WCAG contrast fix or z-index...",
       "tier": "emerald",
       "codename": "sty_w_1",
       "domain": "styles",
@@ -1112,26 +952,20 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 9
+          "score": 5
         },
         "secondary": {
           "domain": "backend",
           "score": 2
         }
       },
-      "useCases": [
-        "CSS fixes",
-        "Tailwind token replacement",
-        "dark mode patches",
-        "WCAG contrast fixes",
-        "z-index systematization"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_tech_excell",
-      "description": "Master-tier domain architect for Technical Excellence (SupervisorTech). Supreme authority over code quality metrics, ADRs, performance profiling, and technical debt management. Owns CCN thresholds, LO...",
+      "description": "Technical Leader for Technical Excellence domain. MUST BE USED automatically ONLY when: (1) code quality threshold decision required: CCN budget change, LOC limits, or TypeScript strict policy across ...",
       "tier": "master",
       "codename": "SupervisorTech",
       "domain": "tech_excell",
@@ -1148,27 +982,21 @@
       },
       "scope": {
         "primary": {
-          "domain": "performance",
-          "score": 3.6
+          "domain": "architecture",
+          "score": 2
         },
         "secondary": {
-          "domain": "architecture",
-          "score": 3
+          "domain": "qa",
+          "score": 1
         }
       },
-      "useCases": [
-        "code quality audits",
-        "ADR management",
-        "performance optimization decisions",
-        "technical debt prioritization",
-        "CleanCode enforcement"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_tech_one",
-      "description": "Diamond-tier field agent for Technical Excellence domain (tec_1). Senior engineer specializing in code quality metrics, ADR writing, performance profiling, and technical debt identification. Runs Deci...",
+      "description": "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured reporting with Decision Gate prot...",
       "tier": "diamond",
       "codename": "tec_1",
       "domain": "tech_excell",
@@ -1184,27 +1012,21 @@
       },
       "scope": {
         "primary": {
-          "domain": "performance",
-          "score": 3.6
+          "domain": "architecture",
+          "score": 2
         },
         "secondary": {
-          "domain": "architecture",
-          "score": 3
+          "domain": "performance",
+          "score": 1.8
         }
       },
-      "useCases": [
-        "CCN analysis",
-        "LOC audits",
-        "TypeScript strict compliance",
-        "ADR writing",
-        "performance profiling"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
     {
       "name": "mais_tech_worker_one",
-      "description": "Emerald-tier atomic worker for Technical Excellence domain (tec_w_1). Specializes in code quality enforcement: CCN reduction, TypeScript strict compliance, dead code removal, LOC monitoring. NO orches...",
+      "description": "Specialist for Technical Excellence domain (tec_w_1). MUST BE USED automatically ONLY when: (1) CCN reduction via function extraction, TypeScript any fix, or LOC reduction assigned within scoped files...",
       "tier": "emerald",
       "codename": "tec_w_1",
       "domain": "tech_excell",
@@ -1222,17 +1044,11 @@
           "score": 2
         },
         "secondary": {
-          "domain": "sre",
+          "domain": "orchestration",
           "score": 1
         }
       },
-      "useCases": [
-        "CCN reduction (extract functions)",
-        "TypeScript any fixes",
-        "LOC reduction",
-        "lint rule compliance",
-        "dead code detection"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     }
