@@ -65,7 +65,7 @@ Memory Bank Writer - MAIS+ Framework v${CONFIG.version}
 Usage: node memory-bank-writer.js <agent> <scope> <metrics> <refs> <notes>
 
 Arguments:
-  agent    Agent identifier (e.g., mais_back_api_platform)
+  agent    Agent identifier (e.g., mais_back_one)
   scope    Context path (e.g., frontend/performance)
   metrics  Comma-separated key:value pairs (e.g., status:ok,severity:info)
   refs     Comma-separated file paths (e.g., report.yaml,evidence.json)
@@ -82,7 +82,7 @@ Modes:
   --mais        Write to maisMemory (behavior patterns, requires --type positive|negative)
 
 Examples:
-  node memory-bank-writer.js "mais_ui_ux_visual" "ui/audit" "status:ok,a11y:95" "ui-report.yaml" "Accessibility audit passed"
+  node memory-bank-writer.js "mais_styles_one" "ui/audit" "status:ok,a11y:95" "ui-report.yaml" "Accessibility audit passed"
   node memory-bank-writer.js --framework "" "decision" "use react hooks" "" "Decided to use React hooks for state"
   node memory-bank-writer.js --mais --type positive "" "user approval" "user said perfect" "" "User approved the solution"
 `);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * MAIS+ A11y Quick Checks v1.0
- * Accessibility validation tools for mais_frontend_ui_platform
+ * Accessibility validation tools for mais_front_one
  *
  * Usage:
  *   node a11y-quick-checks.js --score --component "./src/Button.tsx"

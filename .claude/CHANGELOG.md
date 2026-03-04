@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 18:38 UTC                                                                   Total Commits: 241  
+|  Generated: 2026-03-04 18:47 UTC                                                                   Total Commits: 245  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 241 commits | 85 features | 47 fixes | Last: 4 mar 2026
+[R] 245 commits | 85 features | 48 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   194 commits  (27.7/day)
-|     Last 30d:  241 commits  (8.0/day)
-|     Last 90d:  241 commits  (2.7/day)
+|     Last 7d:   198 commits  (28.3/day)
+|     Last 30d:  245 commits  (8.2/day)
+|     Last 90d:  245 commits  (2.7/day)
 |
 +======================================================================================================================
 
@@ -94,7 +94,7 @@
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
 |   [11b2f986] 04/03 - feat(commands): migrate agent refs to v2.1.1 -- no functional changes
 |
-|   [!] FIX (45)
+|   [!] FIX (46)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -141,8 +141,9 @@
 |   [558a4f2d] 04/03 - fix(agents): Phase 6 -- resolve NEW-F1 to NEW-F6 across 20 agents
 |   [ee9e9d5c] 04/03 - fix(agents): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
 |   [5fbd23e2] 04/03 - fix(commands): close GAP-A/B/C in mais_council -- hierarchy alignment
+|   [5a29bfc4] 04/03 - fix(commands): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
 |
-|   [?] REFACTOR (12)
+|   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -156,8 +157,9 @@
 |   [f4d19d46] 04/03 - refactor(agents): mais_cto LOC reduction — 211 -> 200 body lines
 |   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
+|   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |
-|   [#] DOCS (16)
+|   [#] DOCS (18)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -175,6 +177,8 @@
 |   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
 |   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
 |   [2b9f95b5] 04/03 - docs(inventario): surgical update v2026-03-04 -- 34 agents, 12 commands, skills 38
+|   [29578e57] 04/03 - docs(brandbook): add pre-built components reference — AI agents directed to template catalog
+|   [b804aca3] 04/03 - docs(brandbook): expand H) section with explicit snippets-utilizables catalog
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -270,7 +274,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 277/1000
+|                                   Auto-generated from git log | Lines: 281/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -93,22 +93,46 @@ function friendlyAgentType(agentType) {
     'Explore': 'Explorer',
     'Plan': 'Planner',
     'general-purpose': 'General',
-    'mais_master_orchestrator': 'Orchestrator',
-    'mais_technical_excellence': 'Tech Excellence',
-    'mais_quality_assurance': 'QA',
-    'mais_security_specialist': 'Security',
-    'mais_deep_researcher': 'Deep Research',
-    'mais_back_api_platform': 'Backend API',
-    'mais_frontend_ui_platform': 'Frontend UI',
-    'mais_ui_ux_visual': 'UI/UX Visual',
-    'mais_ops_guardian': 'Ops Guardian',
-    'mais_mobile_platform': 'Mobile'
+    // v2.1.1 Challenger
+    'mais_cto': 'CTO',
+    // v2.1.1 Masters
+    'mais_tech_excell': 'Tech Excellence',
+    'mais_front_master': 'Frontend Master',
+    'mais_back_master': 'Backend Master',
+    'mais_qa_master': 'QA Master',
+    'mais_security_master': 'Security Master',
+    'mais_ops_docs_master': 'Ops/Docs Master',
+    'mais_styles_master': 'Styles Master',
+    // v2.1.1 Diamonds
+    'mais_tech_one': 'Tech Diamond',
+    'mais_front_one': 'Frontend Diamond',
+    'mais_front_two': 'Frontend Diamond 2',
+    'mais_back_one': 'Backend Diamond',
+    'mais_back_two': 'Backend Diamond 2',
+    'mais_qa_one': 'QA Diamond',
+    'mais_qa_two': 'QA Diamond 2',
+    'mais_sec_one': 'Security Diamond',
+    'mais_sec_two': 'Security Diamond 2',
+    'mais_ops_docs_one': 'Ops/Docs Diamond',
+    'mais_styles_one': 'Styles Diamond',
+    'mais_researcher': 'Researcher',
+    // v2.1.1 Emeralds
+    'mais_front_worker_one': 'Front Worker 1',
+    'mais_front_worker_two': 'Front Worker 2',
+    'mais_front_worker_three': 'Front Worker 3',
+    'mais_back_worker_one': 'Back Worker 1',
+    'mais_back_worker_two': 'Back Worker 2',
+    'mais_back_worker_three': 'Back Worker 3',
+    'mais_qa_worker_one': 'QA Worker 1',
+    'mais_qa_worker_two': 'QA Worker 2',
+    'mais_qa_worker_three': 'QA Worker 3',
+    'mais_sec_worker_one': 'Sec Worker 1',
+    'mais_sec_worker_two': 'Sec Worker 2',
+    'mais_tech_worker_one': 'Tech Worker 1',
+    'mais_styles_worker_one': 'Styles Worker 1',
+    'mais_ops_docs_worker_one': 'Ops Worker 1'
   };
   if (MAP[agentType]) return MAP[agentType];
-  if (agentType.startsWith('mais_z_legion')) {
-    const num = agentType.replace('mais_z_legion', '');
-    return 'Legion #' + num;
-  }
   return agentType;
 }
 
