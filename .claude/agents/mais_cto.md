@@ -6,7 +6,7 @@ color: red
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
-skills: [mais-dispatching-parallel-agents, mais-learn, senior-architect, mais-deepresearch, mais-ops-reliability, mais-github-actions]
+skills: [mais-dispatching-parallel-agents, mais-planning-tools, senior-architect, mais-deepresearch, mais-ops-reliability, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

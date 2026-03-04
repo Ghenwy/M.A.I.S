@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-backend-mastery, mais-js]
+skills: [mais-backend-mastery, mais-js, mais-typescript]
 ---
 
 # === SECTION: ROL ===

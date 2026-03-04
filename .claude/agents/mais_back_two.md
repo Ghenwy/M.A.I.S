@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-learn, mais-backend-mastery, mais-security-tools, mais-github-actions]
+skills: [mais-ops-reliability, mais-backend-mastery, mais-security-tools, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

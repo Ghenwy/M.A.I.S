@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-frontend-design-patterns, mais-ui-a11y-tools]
+skills: [mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright]
 ---
 
 # === SECTION: ROL ===
