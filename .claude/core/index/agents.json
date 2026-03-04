@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-03T18:44:45.053Z",
+  "generated": "2026-03-04T00:45:03.137Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -24,15 +24,16 @@
       "tech_excell": 3
     },
     "byPrimaryScope": {
-      "backend": 6,
+      "backend": 5,
+      "architecture": 2,
       "orchestration": 1,
-      "frontend": 9,
+      "frontend": 8,
+      "i18n": 1,
       "sre": 3,
       "qa": 6,
       "research": 1,
       "security": 5,
-      "performance": 2,
-      "architecture": 1
+      "performance": 2
     }
   },
   "agents": [
@@ -50,7 +51,7 @@
         "mais_back_worker_two",
         "mais_back_worker_three"
       ],
-      "loc_budget": 170,
+      "loc_budget": 245,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_master, \"\"\"<task description>\"\"\")",
@@ -85,10 +86,9 @@
       "parent": "mais_back_master",
       "children": [
         "mais_back_worker_one",
-        "mais_back_worker_two",
-        "mais_back_worker_three"
+        "mais_back_worker_two"
       ],
-      "loc_budget": 140,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_one, \"\"\"<task description>\"\"\")",
@@ -116,17 +116,15 @@
     },
     {
       "name": "mais_back_two",
-      "description": "Diamond-tier field agent for Backend domain (back_2). Senior developer handling parallel or secondary backend tasks. Shared Emerald pool with back_1 (back_1 has priority for P0/P1). Reports to mais_ba...",
+      "description": "Diamond-tier Validation agent for Backend domain (back_2). Validation specialist for event-driven/CQRS architectures, distributed systems (saga pattern, distributed tracing), API contract validation (...",
       "tier": "diamond",
       "codename": "back_2",
       "domain": "back",
       "parent": "mais_back_master",
       "children": [
-        "mais_back_worker_one",
-        "mais_back_worker_two",
         "mais_back_worker_three"
       ],
-      "loc_budget": 140,
+      "loc_budget": 190,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_two, \"\"\"<task description>\"\"\")",
@@ -134,19 +132,20 @@
       },
       "scope": {
         "primary": {
-          "domain": "backend",
+          "domain": "architecture",
           "score": 4
         },
         "secondary": {
-          "domain": "qa",
-          "score": 2
+          "domain": "performance",
+          "score": 3.6
         }
       },
       "useCases": [
-        "parallel API development",
-        "integration tasks",
-        "migration writing",
-        "backend testing"
+        "event schema validation",
+        "CQRS pattern review",
+        "distributed trace completeness",
+        "Pact contract testing",
+        "breaking change detection"
       ],
       "isLegion": false,
       "isOrchestrator": false
@@ -161,7 +160,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_worker_one, \"\"\"<task description>\"\"\")",
@@ -196,7 +195,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 155,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_worker_three, \"\"\"<task description>\"\"\")",
@@ -231,7 +230,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_worker_two, \"\"\"<task description>\"\"\")",
@@ -273,7 +272,7 @@
         "mais_tech_excell",
         "mais_researcher"
       ],
-      "loc_budget": 190,
+      "loc_budget": 210,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_cto, \"\"\"<task description>\"\"\")",
@@ -312,7 +311,7 @@
         "mais_front_worker_two",
         "mais_front_worker_three"
       ],
-      "loc_budget": 170,
+      "loc_budget": 245,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_master, \"\"\"<task description>\"\"\")",
@@ -347,10 +346,9 @@
       "parent": "mais_front_master",
       "children": [
         "mais_front_worker_one",
-        "mais_front_worker_two",
-        "mais_front_worker_three"
+        "mais_front_worker_two"
       ],
-      "loc_budget": 140,
+      "loc_budget": 165,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_one, \"\"\"<task description>\"\"\")",
@@ -378,17 +376,15 @@
     },
     {
       "name": "mais_front_two",
-      "description": "Diamond-tier field agent for Frontend domain (front_2). Senior developer handling parallel or secondary frontend tasks. Shared Emerald pool with front_1 (front_1 has priority for critical tasks). Repo...",
+      "description": "Diamond-tier Validation agent for Frontend domain (front_2). Validation specialist for SSR/Next.js App Router, WCAG 2.1 AA/AAA audit, i18n/l10n readiness, and visual regression. Peer reviews output of...",
       "tier": "diamond",
       "codename": "front_2",
       "domain": "front",
       "parent": "mais_front_master",
       "children": [
-        "mais_front_worker_one",
-        "mais_front_worker_two",
         "mais_front_worker_three"
       ],
-      "loc_budget": 140,
+      "loc_budget": 175,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_two, \"\"\"<task description>\"\"\")",
@@ -396,19 +392,20 @@
       },
       "scope": {
         "primary": {
-          "domain": "frontend",
-          "score": 5
+          "domain": "i18n",
+          "score": 3.6
         },
         "secondary": {
-          "domain": "qa",
-          "score": 2
+          "domain": "a11y",
+          "score": 2.7
         }
       },
       "useCases": [
-        "parallel frontend implementation",
-        "component testing",
-        "CSS optimization",
-        "integration tasks"
+        "SSR compatibility audit",
+        "a11y deep audit (axe-core + keyboard + screen reader)",
+        "i18n string coverage",
+        "visual regression with Chromatic",
+        "RSC streaming validation"
       ],
       "isLegion": false,
       "isOrchestrator": false
@@ -423,7 +420,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 155,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_worker_one, \"\"\"<task description>\"\"\")",
@@ -459,7 +456,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 135,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_worker_three, \"\"\"<task description>\"\"\")",
@@ -494,7 +491,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 135,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_worker_two, \"\"\"<task description>\"\"\")",
@@ -530,7 +527,7 @@
         "mais_ops_docs_one",
         "mais_ops_docs_worker_one"
       ],
-      "loc_budget": 170,
+      "loc_budget": 260,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_ops_docs_master, \"\"\"<task description>\"\"\")",
@@ -563,7 +560,7 @@
       "children": [
         "mais_ops_docs_worker_one"
       ],
-      "loc_budget": 140,
+      "loc_budget": 155,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_ops_docs_one, \"\"\"<task description>\"\"\")",
@@ -599,7 +596,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 140,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_ops_docs_worker_one, \"\"\"<task description>\"\"\")",
@@ -639,7 +636,7 @@
         "mais_qa_worker_two",
         "mais_qa_worker_three"
       ],
-      "loc_budget": 170,
+      "loc_budget": 230,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_master, \"\"\"<task description>\"\"\")",
@@ -674,10 +671,9 @@
       "parent": "mais_qa_master",
       "children": [
         "mais_qa_worker_one",
-        "mais_qa_worker_two",
-        "mais_qa_worker_three"
+        "mais_qa_worker_two"
       ],
-      "loc_budget": 140,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_one, \"\"\"<task description>\"\"\")",
@@ -711,11 +707,9 @@
       "domain": "qa",
       "parent": "mais_qa_master",
       "children": [
-        "mais_qa_worker_one",
-        "mais_qa_worker_two",
         "mais_qa_worker_three"
       ],
-      "loc_budget": 140,
+      "loc_budget": 175,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_two, \"\"\"<task description>\"\"\")",
@@ -746,7 +740,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 135,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_one, \"\"\"<task description>\"\"\")",
@@ -816,7 +810,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_two, \"\"\"<task description>\"\"\")",
@@ -851,7 +845,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 140,
+      "loc_budget": 185,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_researcher, \"\"\"<task description>\"\"\")",
@@ -888,7 +882,7 @@
         "mais_sec_worker_one",
         "mais_sec_worker_two"
       ],
-      "loc_budget": 140,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_one, \"\"\"<task description>\"\"\")",
@@ -922,10 +916,9 @@
       "domain": "security",
       "parent": "mais_security_master",
       "children": [
-        "mais_sec_worker_one",
-        "mais_sec_worker_two"
+        ""
       ],
-      "loc_budget": 140,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_two, \"\"\"<task description>\"\"\")",
@@ -957,7 +950,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_worker_one, \"\"\"<task description>\"\"\")",
@@ -993,7 +986,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_worker_two, \"\"\"<task description>\"\"\")",
@@ -1031,7 +1024,7 @@
         "mais_sec_worker_one",
         "mais_sec_worker_two"
       ],
-      "loc_budget": 170,
+      "loc_budget": 255,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_security_master, \"\"\"<task description>\"\"\")",
@@ -1068,7 +1061,7 @@
         "mais_styles_one",
         "mais_styles_worker_one"
       ],
-      "loc_budget": 170,
+      "loc_budget": 260,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_styles_master, \"\"\"<task description>\"\"\")",
@@ -1104,7 +1097,7 @@
       "children": [
         "mais_styles_worker_one"
       ],
-      "loc_budget": 140,
+      "loc_budget": 170,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_styles_one, \"\"\"<task description>\"\"\")",
@@ -1140,7 +1133,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 150,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_styles_worker_one, \"\"\"<task description>\"\"\")",
@@ -1177,7 +1170,7 @@
         "mais_tech_one",
         "mais_tech_worker_one"
       ],
-      "loc_budget": 170,
+      "loc_budget": 250,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_excell, \"\"\"<task description>\"\"\")",
@@ -1213,7 +1206,7 @@
       "children": [
         "mais_tech_worker_one"
       ],
-      "loc_budget": 140,
+      "loc_budget": 155,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_one, \"\"\"<task description>\"\"\")",
@@ -1249,7 +1242,7 @@
       "children": [
         ""
       ],
-      "loc_budget": 110,
+      "loc_budget": 145,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_worker_one, \"\"\"<task description>\"\"\")",

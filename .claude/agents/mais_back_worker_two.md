@@ -132,7 +132,7 @@ Definicion de DONE para back_w_2 peer review:
 Pre-delivery checklist: [spec leida] [diff reviewed] [lint run] [anti-pattern scan realizado] [evidence completo] [verdict claro: PASS|FAIL].
 
 ## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
+SYNTAX: attempted_fix=false, escalate=true. Action: report to Diamond with linter output.
 LOGIC: attempted_fix=true, escalate=true if >2 attempts. Action: analyze root cause, fix, add test.
 SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
 AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.

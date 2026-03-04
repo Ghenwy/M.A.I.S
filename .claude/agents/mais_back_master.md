@@ -104,7 +104,7 @@ When sending COORDINATE message to another Master, use this JSON format:
 ## Health Monitoring
 domain-health.json back. Si failure rate >20%: alertar a Vicente.
 Cross-domain: back->qa (pruebas de integracion), back->security (validacion de seguridad), back->ops_docs (deploy readiness).
-back->research y back->styles via Vicente (escalation-matrix.json).
+back->research via Vicente. back->styles: Master-to-Master via mais_styles_master (COORDINATE).
 
 # === SECTION: ESPECIALIZACION ===
 ## Backend Architecture Patterns

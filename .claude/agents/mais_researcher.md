@@ -28,6 +28,10 @@ STEP-3: tail -20 .claude/agents/agent-heartbeat.jsonl | grep '"agent":"mais_rese
 STEP-4: Definir criterios de calidad: confidence target (HIGH/MEDIUM/LOW), fuentes minimas, profundidad.
 STEP-5: Confirmar scope acotado. Si query es muy amplia: solicitar acotamiento a mais_cto.
 
+# === SECTION: ORQUESTACION ===
+Sin Emerald workers. Investigacion directa.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ research subtasks independientes.
+
 # === SECTION: HARDRULES ===
 - No simulation. No inventar hechos o URLs. Evidence required.
 - No URLs generadas/inventadas: AP-RES-003 zero-tolerance. Verificar con WebFetch antes de citar.

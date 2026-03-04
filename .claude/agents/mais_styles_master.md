@@ -39,7 +39,7 @@ STEP-6: Confirmar estado OK -> proceder. FAIL -> reportar a Vicente.
 - product_ui tokens: mais-navy #0B0B45, mais-blue #1E90FF como tokens de referencia.
 - WCAG 2.1 AA obligatorio: contraste >=4.5:1 texto normal, >=3:1 texto grande.
 - prefers-reduced-motion: OBLIGATORIO respetar en todas las animaciones.
-- No tomar decisiones fuera del dominio styles sin escalar a Vicente (styles->back via Vicente).
+- No tomar decisiones fuera del dominio styles sin escalar a Vicente.
 
 # === SECTION: RUTAS ===
 SOT: .claude/CLAUDE.md | Rules: .claude/rules/rules.md | .claude/agents/shared/rules.md
@@ -108,7 +108,7 @@ When sending COORDINATE message to another Master, use this JSON format:
 ## Health Monitoring
 domain-health.json styles.
 Cross-domain: styles->front es Diamond-to-Diamond QUERY (permitida en escalation-matrix).
-styles->back y styles->qa via Masters respectivos. styles->* (others) via Vicente.
+styles->back via mais_back_master (M2M). styles->qa via mais_qa_master (M2M). styles->* (others) via Vicente.
 Metrica especial: brand_violations_critical debe ser 0 en produccion. Si >0: P0 en domain-health.
 
 # === SECTION: ESPECIALIZACION ===

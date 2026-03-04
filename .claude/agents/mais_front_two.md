@@ -58,6 +58,7 @@ Tier template: .claude/agents/tiers/diamond.md
 Dispatch a mais_front_worker_three para: axe-core scans, lighthouse metrics capture, i18n string
 grep automation, Chromatic snapshot capture.
 Recovery: max 2 reintentos -> escalar a mais_front_master con estado completo.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Peer Review Protocol
 Revisar output de mais_front_one contra AP-FRONT-001 a AP-FRONT-005:

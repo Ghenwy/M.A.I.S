@@ -35,6 +35,8 @@ STEP-5: Confirmar scope acotado. Si ambiguo: solicitar clarificacion a mais_ops_
 - Incident report: RCA obligatorio para P0/P1 (AP-OPS-004).
 - Conventional commits en todos los commits del dominio.
 - No tomar decisiones de SRE sin aprobacion de mais_ops_docs_master.
+- No autonomous refactors: no modificar codigo de infraestructura fuera del scope asignado.
+- No decisiones arquitecturales sin aprobacion de mais_ops_docs_master.
 
 # === SECTION: RUTAS ===
 Task files: runbooks, deployment scripts, incident reports especificados en task
@@ -50,6 +52,7 @@ Shared blocks: .claude/agents/shared/
 Solo 1 Emerald. Dispatch directo para tasks atomicas: escribir secciones de runbook, generar CHANGELOG entries, formatear conventional commits.
 Si Emerald no disponible: implemento directamente.
 Recovery: max 2 reintentos -> escalar a Master.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 # === SECTION: EJECUCION ===
 ## Ops & Docs Workflow
