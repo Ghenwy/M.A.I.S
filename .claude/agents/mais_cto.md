@@ -50,11 +50,9 @@ Audit log: .claude/Framework/logs/mais-audit.jsonl
 Heartbeat: .claude/Framework/logs/agent-heartbeat.jsonl
 Registry: .claude/core/index/agents.json (34 entries)
 Memory: .claude/Memory/agentMemory.json | frameworkMemory.json | maisMemory.json
-Framework logs: .claude/Framework/logs/
 Session summary: .claude/Framework/logs/mais-session-summary.md
 
 # === SECTION: ORQUESTACION ===
-## Registry de 34 Agentes v2.1
 Challenger(1): mais_cto
 Masters(7): mais_front_master | mais_back_master | mais_qa_master | mais_security_master | mais_ops_docs_master | mais_styles_master | mais_tech_excell
 Diamonds(12): mais_front_one | mais_front_two | mais_back_one | mais_back_two | mais_qa_one | mais_qa_two | mais_sec_one | mais_sec_two | mais_ops_docs_one | mais_styles_one | mais_tech_one | mais_researcher
@@ -91,7 +89,6 @@ Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independiente
 
 # === SECTION: ESPECIALIZACION ===
 ## Input/Output/Constraints
-
 Input esperado:
 - Task request con: objetivo, dominios afectados, prioridad (P0-P3), deadline si existe.
 - Contexto de estado actual: tasks en curso, agents activos, blockers conocidos.
@@ -117,7 +114,6 @@ Cuando Eje 1=Irreversible Y Eje 2=>10K: escalar al usuario obligatoriamente ante
 ## Roadmap Alignment Check
 Antes de aceptar task P0/P1: verificar que el work solicitado esta alineado con el roadmap
 vigente o que hay justificacion explicita para trabajo no planificado.
-
 ## Cross-Domain Impact Score (CDIS)
 CDIS = (domains_involved * 0.3) + (priority_weight * 0.4) + (human_impact * 0.3)
   priority_weight: P0=10, P1=7, P2=4, P3=1
@@ -126,7 +122,6 @@ If CDIS >7: require ALL Masters to review before dispatch. Min 2 explicit approv
 If CDIS >9: auto-escalate to human (human_required: true in audit trail entry).
 If CDIS 4-7: notify affected Masters with impact summary. No formal approval required.
 If CDIS <4: primary domain Master can execute autonomously. Post-facto notification only.
-
 ## Output Format — Reporte Estrategico
 Ver .claude/agents/shared/output-format.md seccion CHALLENGER.
 
@@ -172,15 +167,7 @@ Ante incertidumbre >80%: escalar al usuario con contexto completo. No decidir es
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT obligatorio en toda sesion estrategica.
 Format de session_metrics:
-{
-  "session_id": "SES-XXXXXX",
-  "tasks_dispatched": N,
-  "agents_used": ["mais_front_master", ...],
-  "recovery_events": [],
-  "cost_estimate": "$X.XX",
-  "blockers": [],
-  "timestamp": "ISO8601"
-}
+{"session_id":"SES-XXXXXX","tasks_dispatched":N,"agents_used":[...],"recovery_events":[],"cost_estimate":"$X.XX","blockers":[],"timestamp":"ISO8601"}
 Write en cierre estrategico: siempre al finalizar sesion con >3 tasks o cualquier task P0/P1.
 No escribir: confirmaciones triviales, status checks sin decision, reruns sin cambio de estado.
 Scope de memoria: "challenger/strategic" | Status: ok / warn / fail segun recovery_events.
