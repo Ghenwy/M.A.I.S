@@ -192,7 +192,7 @@ function calculateQualityScore(metrics, opts = {}) {
 
 ## MAIS+ Integration
 ```python
-# mais_quality_assurance agent
+# mais_qa_one agent
 if test_analysis:
     tools = run_skill("mais-quality-tools", tool="detectFlaky", options={"runs": 5})
     if tools.quarantined: flags.append("QT-FLAKY-QUARANTINE")

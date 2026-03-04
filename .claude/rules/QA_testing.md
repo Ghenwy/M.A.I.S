@@ -1,4 +1,4 @@
-# QA Testing Rules -- MAIS+ v10.2.2
+# QA Testing Rules -- MAIS+ v10.3.2
 
 ## Scope Matrix QA Gates
 - PoC:        LINT + BUILD + SMOKE + UNIT (core modules).
@@ -41,4 +41,4 @@
 - Minimum coverage: keyboard navigation, ARIA roles, contrast ratios (TST-A11Y-001).
 
 ---
-*MAIS+ Framework v10.2.2 | QA Testing Rules*
+*MAIS+ Framework v10.3.2 | QA Testing Rules*

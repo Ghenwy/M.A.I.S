@@ -72,4 +72,4 @@ Generar 10 variantes de Sidebars component m1..m10 standalone HTML/CSS/JS(min) c
 
 ---
 
-*MAIS+ Framework v10.2.2 | Ultra Components Series*
+*MAIS+ Framework v10.3.2 | Ultra Components Series*

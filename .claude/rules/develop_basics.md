@@ -1,4 +1,4 @@
-# Develop Basics Rules -- MAIS+ v10.2.2
+# Develop Basics Rules -- MAIS+ v10.3.2
 
 ## CleanCode Gates (source: general.yaml)
 - CCN per function: <= 15 (cyclomatic complexity).
@@ -34,4 +34,4 @@
 - No BOM, no smart quotes, no invisible characters in frontmatter or metadata.
 
 ---
-*MAIS+ Framework v10.2.2 | Develop Basics Rules*
+*MAIS+ Framework v10.3.2 | Develop Basics Rules*

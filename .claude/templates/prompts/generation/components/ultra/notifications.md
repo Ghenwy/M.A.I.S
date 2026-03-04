@@ -72,4 +72,4 @@ Generar 10 variantes de Notifications component m1..m10 standalone HTML/CSS/JS(m
 
 ---
 
-*MAIS+ Framework v10.2.2 | Ultra Components Series*
+*MAIS+ Framework v10.3.2 | Ultra Components Series*

@@ -1,4 +1,4 @@
-# WebOS | MAIS+ Framework v10.2.2
+# WebOS | MAIS+ Framework v10.3.2
 
 Web Operating System de grado profesional construido sobre MAIS+ Design System.
 Stack: Vanilla TypeScript WM + Svelte 5 apps + Vite 6 + CSS Custom Properties.
@@ -76,4 +76,4 @@ Si Phase 0 falla en glass verification: simplificar a solid surfaces y re-evalua
 
 ---
 
-*WebOS | MAIS+ Framework v10.2.2 | Branch: feature/webOS*
+*WebOS | MAIS+ Framework v10.3.2 | Branch: feature/webOS*

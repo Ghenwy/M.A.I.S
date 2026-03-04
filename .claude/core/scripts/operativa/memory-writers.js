@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Memory Writers - MAIS+ Framework v10.2.2
+ * Memory Writers - MAIS+ Framework v10.3.2
  *
  * Write operations for all three memory tiers: agentMemory, frameworkMemory, maisMemory.
  * Extracted from memory-bank-writer.js to comply with 650 LOC module limit.

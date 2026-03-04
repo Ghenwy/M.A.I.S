@@ -343,4 +343,4 @@ Antes de cerrar (Fase B):
 | design_system_tokens | object | Metric map, visualization design, performance strategy, generated templates index |
 | metadata | object | Execution metadata: duration, files_analyzed, coverage |
 
-*MAIS+ Framework v10.2.2 | 28-defDashboard | Fusion: advanced + ultra + operational/06*
+*MAIS+ Framework v10.3.2 | 28-defDashboard | Fusion: advanced + ultra + operational/06*

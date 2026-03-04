@@ -1,5 +1,5 @@
 # 06 - Risk Register
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -342,4 +342,4 @@ Regular review: after each phase completion, reassess risks and update mitigatio
 
 ---
 
-*06-risks.md | WebOS | MAIS+ Framework v10.2.2*
+*06-risks.md | WebOS | MAIS+ Framework v10.3.2*

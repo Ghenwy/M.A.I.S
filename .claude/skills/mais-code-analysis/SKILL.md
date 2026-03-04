@@ -249,7 +249,7 @@ function normalizeLine(line) {
 
 ## MAIS+ Integration
 ```python
-# mais_technical_excellence agent
+# mais_tech_excell agent
 if code_analysis:
     tools = run_skill("mais-code-analysis", tool="findDeadCode", options={})
     if tools.summary.total > 10: flags.append("CA-DEAD-CODE-HIGH")

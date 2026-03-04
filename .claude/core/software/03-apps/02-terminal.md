@@ -1,5 +1,5 @@
 # 02 - Terminal App
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -212,4 +212,4 @@ CommandInterpreter.ts and TerminalHistory.ts are preserved in the codebase for a
 
 ---
 
-*02-terminal.md | WebOS | MAIS+ Framework v10.2.2*
+*02-terminal.md | WebOS | MAIS+ Framework v10.3.2*

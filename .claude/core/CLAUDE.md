@@ -1,4 +1,4 @@
-# CORE - MAIS+ Framework v10.2.2
+# CORE - MAIS+ Framework v10.3.2
 
 Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
@@ -16,7 +16,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
-|   |-- shared/          # SHARED UTILITIES (v10.2.2+) - 10 utils, see SOT
+|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 10 utils, see SOT
 |   |-- a11y/            # a11y-quick-checks.js
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
@@ -35,7 +35,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |-- templates/           # MIGRATED -> .claude/templates/ (legacy symlink)
 `-- test/                # Test framework (22+ suites)
     |-- runner.js        # Master test runner
-    |-- integration/     # Integration tests (v10.2.2+) ⭐
+    |-- integration/     # Integration tests (v10.3.2+) ⭐
     |   |-- test-full-pipeline.js
     |   |-- test-prd-to-plan.js
     |   `-- test-plan-to-executor.js
@@ -85,4 +85,4 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
 
 ---
-*MAIS+ Framework v10.2.2 | Core Module*
+*MAIS+ Framework v10.3.2 | Core Module*

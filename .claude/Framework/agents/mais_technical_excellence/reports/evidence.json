@@ -50,7 +50,7 @@
   "runnability_gap": false,
   "legacy_assessment_id": "TE-AUDIT-20260304",
   "legacy_assessment_type": "agents-compatibility-audit",
-  "framework_version": "v10.2.2",
+  "framework_version": "v10.3.2",
   "agent_hierarchy_version": "v2.1",
   "framework_root": "/home/eco-user/projects/M.A.I.S",
 

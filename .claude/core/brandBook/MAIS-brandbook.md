@@ -10,7 +10,7 @@ Domains: `product_ui` | `marketing`. Defaults: `product_ui=light`, `marketing=ge
 The brand has three structural color families at fixed priority. Defaulting to blue is the most common AI mistake.
 
 ```
-PRIORITY 1 — WHITE / NEUTRAL  (75-82% of all surface area)
+PRIORITY 1 — WHITE / NEUTRAL  (60-70% of all surface area)
   Canvas of the brand. NOT a fallback. Dominant in both domains, both modes.
   marketing light:  mkt-bg=#FFFFFF, mkt-bg-alt=#FAFAFA, mkt-surface=#FFFFFF
   product_ui light: page-bg=#F7FBFF -> #FFFFFF, bg-elevated=#FFFFFF
@@ -33,7 +33,7 @@ Variant color ratios (scope-specific adaptations):
 |---|---|---|---|---|
 | `general` (default) | 80% | 15% | 5% | — |
 | `administration` | 82% | 15% | 3% | — |
-| `developers` | 70% | 10% | 10% | 10% orange (#F28C28 CTA + dark tones) |
+| `developers` | 60% | 10% | 20% | 10% orange (#F28C28 CTA + dark tones) |
 | `systems` | 75% | 5% | 20% | — (only variant where blue is primary) |
 
 RULE: If output is predominantly blue in marketing or product_ui light context, it is WRONG.

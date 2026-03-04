@@ -286,7 +286,7 @@ function auditPermissions(projectRoot, opts = {}) {
 
 ## MAIS+ Integration
 ```python
-# mais_security_specialist agent
+# mais_sec_one agent
 if security_scan:
     tools = run_skill("mais-security-tools", tool="scanSecretsDrift", options={"checkHistory": True})
     if tools.current: flags.append("SEC-SECRETS-FOUND")

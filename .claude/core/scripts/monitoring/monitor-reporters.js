@@ -566,7 +566,7 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
           </div>
         </div>
       </div>
-      <div style="font-weight: 600; margin-bottom: 8px; color: ${c.navy};">MAIS+ Framework v10.2.2</div>
+      <div style="font-weight: 600; margin-bottom: 8px; color: ${c.navy};">MAIS+ Framework v10.3.2</div>
       Last updated: ${new Date().toLocaleString()}
       ${history.length > 0 ? '<br><small>Auto-refreshing every 30s...</small>' : ''}
     </div>

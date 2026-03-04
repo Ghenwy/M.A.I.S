@@ -70,4 +70,4 @@ El dashboard incluye:
 
 ---
 
-*MAIS+ Framework v10.2.2*
+*MAIS+ Framework v10.3.2*

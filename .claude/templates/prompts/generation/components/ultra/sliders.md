@@ -72,4 +72,4 @@ Generar 10 variantes de Sliders component m1..m10 standalone HTML/CSS/JS(min) cu
 
 ---
 
-*MAIS+ Framework v10.2.2 | Ultra Components Series*
+*MAIS+ Framework v10.3.2 | Ultra Components Series*

@@ -1,4 +1,4 @@
-# Security Rules -- MAIS+ v10.2.2
+# Security Rules -- MAIS+ v10.3.2
 
 ## Critical Code Prohibitions
 - NEVER use eval(), exec(), or new Function() with user-controlled input.
@@ -36,4 +36,4 @@
 - Pin versions in lock files. Audit periodically: npm audit / pip-audit.
 
 ---
-*MAIS+ Framework v10.2.2 | Security Rules*
+*MAIS+ Framework v10.3.2 | Security Rules*

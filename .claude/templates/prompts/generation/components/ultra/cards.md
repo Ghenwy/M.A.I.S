@@ -72,4 +72,4 @@ Generar 10 variantes de card component m1..m10 standalone HTML/CSS/JS(min) cubri
 
 ---
 
-*MAIS+ Framework v10.2.2 | Ultra Components Series*
+*MAIS+ Framework v10.3.2 | Ultra Components Series*

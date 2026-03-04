@@ -2,7 +2,7 @@
 # Generated: 2026-03-04
 # Agent: M.A.R.V.I.S (Claude Sonnet 4.6) -- auditoria quirurgica post agents-refactor
 # Scope: Framework/inventario/*.md, Framework/docs/*.md, CHANGELOG.md
-# Version: v10.2.2 -- jerarquia v2.1.1
+# Version: v10.3.2 -- jerarquia v2.1.1
 
 inventario:
   status: PASS
@@ -118,22 +118,22 @@ research_docs:
 changelog:
   status: PASS
   format: "MAIS+ v3.0 format with velocity metrics"
-  version_refs: "v10.2.2"
+  version_refs: "v10.3.2"
 
 version_consistency:
   status: PASS
   references_checked:
     - file: .claude/CLAUDE.md
-      version: "v10.2.2"
+      version: "v10.3.2"
       status: OK
     - file: CLAUDE.md (root)
-      version: "v10.2.2"
+      version: "v10.3.2"
       status: OK
     - file: inventario/00-resumen-ejecutivo.md
-      version: "v10.2.2"
+      version: "v10.3.2"
       status: OK
     - file: inventario/09-metrics-total.md
-      version: "v10.2.2"
+      version: "v10.3.2"
       status: OK
   outdated_refs: []
 
