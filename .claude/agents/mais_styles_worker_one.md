@@ -1,10 +1,11 @@
 ---
 name: mais_styles_worker_one
-description: "Emerald-tier atomic worker for Styles domain (sty_w_1). Specializes in CSS/Tailwind execution and MAIS+ design token enforcement. stylelint, no hardcoded colors, MAIS+ brandbook compliance (Clash Display/Satoshi/DM Sans/Cormorant Garamond, mais-navy/mais-blue tokens). NO orchestration. Reports to mais_styles_one. IDEAL FOR: CSS fixes, Tailwind token replacement, dark mode patches, WCAG contrast fixes, z-index systematization. NEVER USE FOR: design system architecture, new token creation, brandbook changes."
+description: "Specialist for Styles domain (sty_w_1). MUST BE USED automatically ONLY when: (1) CSS fix, Tailwind token replacement, or dark mode patch assigned within scoped files; (2) WCAG contrast fix or z-index systematization required following MAIS+ brandbook. Do NOT use for: design system architecture, new token creation, or brandbook changes. NEVER USE FOR: orchestration or cross-domain design decisions."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-tailwind-complete, mais-ui-a11y-tools]
 ---
 
 # === SECTION: ROL ===

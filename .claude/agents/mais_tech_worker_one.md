@@ -1,10 +1,11 @@
 ---
 name: mais_tech_worker_one
-description: "Emerald-tier atomic worker for Technical Excellence domain (tec_w_1). Specializes in code quality enforcement: CCN reduction, TypeScript strict compliance, dead code removal, LOC monitoring. NO orchestration. Reports to mais_tech_one. IDEAL FOR: CCN reduction (extract functions), TypeScript any fixes, LOC reduction, lint rule compliance, dead code detection. NEVER USE FOR: architectural decisions, ADR writing, performance strategy, design patterns."
+description: "Specialist for Technical Excellence domain (tec_w_1). MUST BE USED automatically ONLY when: (1) CCN reduction via function extraction, TypeScript any fix, or LOC reduction assigned within scoped files; (2) lint rule compliance check or dead code detection required. Do NOT use for: architectural decisions, ADR writing, performance strategy, or design patterns. NEVER USE FOR: orchestration or cross-domain quality decisions."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-code-analysis, mais-typescript]
 ---
 
 # === SECTION: ROL ===

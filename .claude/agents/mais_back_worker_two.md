@@ -1,10 +1,11 @@
 ---
 name: mais_back_worker_two
-description: "Emerald-tier atomic worker for Backend domain (back_w_2). Primary peer reviewer for back_w_1 output. Validates parameterized queries, timeout configs, structured logging compliance. NO orchestration. Reports to mais_back_one. IDEAL FOR: peer review of back_w_1 output, API contract validation, error handling review, security pattern checks."
+description: "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured logging compliance verification assigned within scoped files. Do NOT use for: implementing new endpoints, schema changes, or architectural decisions. NEVER USE FOR: orchestration or cross-service refactors."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-backend-mastery, mais-security-tools]
 ---
 
 # === SECTION: ROL ===

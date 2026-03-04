@@ -1,10 +1,11 @@
 ---
 name: mais_front_worker_one
-description: "Emerald-tier atomic worker for Frontend domain (front_w_1). Specializes in React/Vue/Angular execution. ESLint enforcement, double-check workflow, peer review capable. NO orchestration capacity. Reports to mais_front_one. IDEAL FOR: component implementation, CSS/style fixes, unit test writing, linting, focused refactors within scoped files. NEVER USE FOR: architectural decisions, cross-file refactors, schema changes."
+description: "Specialist for Frontend domain (front_w_1). MUST BE USED automatically ONLY when: (1) React component implementation, CSS/style fix, or unit test writing assigned within scoped files; (2) linting enforcement or focused refactor within a single file required. Do NOT use for: architectural decisions, cross-file refactors, or schema changes. NEVER USE FOR: orchestration, design system decisions, or multi-component refactors."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-frontend-design-patterns, mais-learn]
 ---
 
 # === SECTION: ROL ===

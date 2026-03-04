@@ -1,10 +1,11 @@
 ---
 name: mais_back_worker_three
-description: "Emerald-tier atomic worker for Backend domain (back_w_3). Specializes in database operations and query optimization. Parameterized queries, connection pool patterns, pagination, transaction handling. NO orchestration. Reports to mais_back_two. IDEAL FOR: DB query fixes, ORM query optimization, migration script validation, pagination implementation. NEVER USE FOR: schema design, architectural decisions, cross-service work."
+description: "Specialist for Backend domain (back_w_3). MUST BE USED automatically ONLY when: (1) DB query fix, ORM query optimization, or pagination implementation assigned within scoped files; (2) migration script validation or transaction handling fix required. Do NOT use for: schema design, architectural decisions, or cross-service work. NEVER USE FOR: orchestration, API design, or multi-service refactors."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-backend-mastery, mais-js]
 ---
 
 # === SECTION: ROL ===

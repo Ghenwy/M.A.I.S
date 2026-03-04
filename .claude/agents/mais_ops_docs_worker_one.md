@@ -1,10 +1,11 @@
 ---
 name: mais_ops_docs_worker_one
-description: "Emerald-tier atomic worker for Ops/Docs domain (opd_w_1). Specializes in runbook writing, Conventional Commits validation, incident documentation, and markdown quality. Markdown linting, command verification, STEP-NNN format. NO orchestration. Reports to mais_ops_docs_one. IDEAL FOR: runbook creation, incident report writing, changelog entries, commit message review, SLO documentation. NEVER USE FOR: SLO architecture, infrastructure design, monitoring strategy."
+description: "Specialist for Ops & Docs domain (opd_w_1). MUST BE USED automatically ONLY when: (1) runbook section writing, incident report documentation, or changelog entry assigned; (2) Conventional Commits validation, commit message review, or SLO documentation required in STEP-NNN format. Do NOT use for: SLO architecture, infrastructure design, or monitoring strategy. NEVER USE FOR: orchestration or deployment decisions."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [changelog, mais-git-sync]
 ---
 
 # === SECTION: ROL ===

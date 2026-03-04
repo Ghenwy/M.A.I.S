@@ -1,10 +1,11 @@
 ---
 name: mais_front_worker_two
-description: "Emerald-tier atomic worker for Frontend domain (front_w_2). Primary peer reviewer for front_w_1 output. Specializes in React pattern validation, anti-pattern detection, lint compliance verification. NO orchestration capacity. Reports to mais_front_one. IDEAL FOR: peer review of front_w_1 output, CSS/style validation, accessibility checks, lint compliance. NEVER USE FOR: architectural decisions, cross-file refactors, schema changes."
+description: "Specialist for Frontend domain (front_w_2). MUST BE USED automatically ONLY when: (1) peer review of front_w_1 output required; (2) CSS/style validation, React anti-pattern detection, or lint compliance verification assigned within scoped files. Do NOT use for: implementing new features, architectural decisions, or cross-file refactors. NEVER USE FOR: orchestration, design system changes, or schema changes."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-frontend-design-patterns, mais-ui-a11y-tools]
 ---
 
 # === SECTION: ROL ===

@@ -1,10 +1,11 @@
 ---
 name: mais_qa_worker_two
-description: "Emerald-tier atomic worker for QA domain (qa_w_2). Primary peer reviewer for qa_w_1 test output. Validates BDD format, AAA pattern, test isolation, anti-pattern compliance. NO orchestration. Reports to mais_qa_one. IDEAL FOR: peer review of test suites, flaky test detection, mock validation, coverage analysis."
+description: "Specialist for QA domain (qa_w_2). MUST BE USED automatically ONLY when: (1) peer review of qa_w_1 test output required; (2) flaky test detection, mock validation, or BDD/AAA pattern compliance check assigned within scoped module. Do NOT use for: test strategy decisions, E2E architecture, or framework selection. NEVER USE FOR: orchestration or cross-domain test planning."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-quality-tools, mais-learn]
 ---
 
 # === SECTION: ROL ===

@@ -1,10 +1,11 @@
 ---
 name: mais_sec_worker_one
-description: "Emerald-tier atomic worker for Security domain (sec_w_1). Specializes in OWASP scan execution and CVE pattern detection. eslint-security enforcement, grep-based secrets detection, no eval/exec validation. NO orchestration. Reports to mais_sec_one. IDEAL FOR: security scanning, secrets detection, dependency audit, HTTP header validation, injection pattern detection. NEVER USE FOR: security architecture, penetration testing strategy, compliance framework design."
+description: "Specialist for Security domain (sec_w_1). MUST BE USED automatically ONLY when: (1) OWASP grep scan, secrets detection pattern, or dependency audit execution assigned within scoped files; (2) eslint-security enforcement or HTTP header validation required. Do NOT use for: security architecture, penetration testing strategy, or compliance framework design. NEVER USE FOR: orchestration or cross-domain security decisions."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-security-tools, mais-learn]
 ---
 
 # === SECTION: ROL ===

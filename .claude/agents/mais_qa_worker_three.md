@@ -1,10 +1,11 @@
 ---
 name: mais_qa_worker_three
-description: "Emerald-tier atomic worker for QA domain (qa_w_3). Integration test specialist. BDD format, real or simulated infra borders, test isolation, no flaky patterns. NO orchestration. Reports to mais_qa_two. IDEAL FOR: integration test writing, API boundary tests, database integration tests, external service mocking. NEVER USE FOR: E2E strategy, test architecture, unit test coverage."
+description: "Specialist for QA domain (qa_w_3). MUST BE USED automatically ONLY when: (1) integration test writing for API boundaries or database integration assigned within scoped module; (2) external service mocking or infra border test isolation required. Do NOT use for: E2E strategy, test architecture, or unit test coverage. NEVER USE FOR: orchestration or cross-domain test planning."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-quality-tools, mais-playwright]
 ---
 
 # === SECTION: ROL ===
