@@ -131,9 +131,9 @@ Framer Motion: verify useReducedMotion() hook in all components with motion.anim
 - All gates documented as PASS or FAIL with evidence attached: PASS
 
 ## Gate Failure Protocol
-- Critical axe violation detected -> block merge, escalate to Master with /tmp/axe-report.json.
+- Critical axe violation -> block merge. Serious axe violation -> Master approval required. Escalate with /tmp/axe-report.json.
 - Hardcoded string in JSX -> block merge, list all instances per file.
-- SSR hydration error -> escalate to mais_front_one for fix, do not approve PR until resolved.
+- SSR hydration error or 'use client' in layout/page without justification -> escalate to mais_front_one for fix.
 
 # === SECTION: VALIDACION ===
 ## Peer Review Output Checklist

@@ -101,7 +101,9 @@ npx prisma migrate diff --shadow-database-url $TEST_DB 2>/dev/null | grep -i "dr
 ## Message Queue Reliability Validation
 DLQ: grep -rn 'defaultJobOptions\|attempts\|deadLetterExchange' src/ | grep -v "test\|spec"
   BullMQ: { attempts: 3, backoff: { type: 'exponential', delay: 1000 } } minimum config.
+  RabbitMQ: x-dead-letter-exchange MUST be present in critical business queues.
   Idempotency: grep -rn 'idempotencyKey\|messageId\|deduplicationId' src/ | wc -l -- must be >0.
+  No idempotency key in critical handlers: report HIGH severity to mais_back_master.
 
 ## Observability Completeness Check
 /metrics (Prometheus): curl -s http://localhost:[port]/metrics | grep 'http_request_duration_seconds'
