@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 100" width="350" height="100">
+<svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 100">
+<title id="title">MAIS+ Text Logo</title>
+<desc id="desc">Logotipo textual MAIS+ sin isotipo</desc>
   <!-- FONT-TODO: convert text to path (Inkscape: Text > Convert to Path) -->
   <text x="10" y="70" font-family="'Clash Display', 'Satoshi', sans-serif" font-size="70" font-weight="bold" fill="#000000">MAIS+</text>
 </svg>

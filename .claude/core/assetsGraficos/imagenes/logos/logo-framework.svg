@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" width="600" height="150">
+<svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150">
+<title id="title">MAIS+ Framework Logo</title>
+<desc id="desc">Logo del framework MAIS+</desc>
   <!-- Isotipo -->
   <g transform="translate(20, 15)">
     <rect x="0" y="45" width="20" height="20" fill="#E8E8E8" stroke="#000" stroke-width="1"/>

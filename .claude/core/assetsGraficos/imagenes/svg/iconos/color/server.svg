@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
-<title>MAIS+ server icon</title>
+<title id="title">MAIS+ server icon</title>
+<desc id="desc">Icono server del sistema MAIS+ con marca isotipo</desc>
 
 <style>
 :root {
