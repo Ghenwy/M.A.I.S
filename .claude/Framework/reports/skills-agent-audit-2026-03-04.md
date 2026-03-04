@@ -334,5 +334,200 @@ Min: 3 skills / Max: 6 skills / 34/34 compliant [3,7]
 
 ---
 
-*Skills-Agent Audit v1.1 | 37 skills scored | 34 agentes | 33 edits | mais-learn eliminated | 2026-03-04*
+## 11. Analisis de Fitness Skill-Agente (Mejor Asignacion Posible)
+
+Evaluacion de si cada agente tiene las skills MAS ADECUADAS para su dominio y responsabilidad.
+
+### Metodologia
+Para cada agente: (1) Leer su ROL y HARDRULES del .md. (2) Mapear skills asignadas contra responsabilidades declaradas. (3) Detectar desajustes (skill sin relacion con dominio, skill critica ausente). (4) Veredicto: OPTIMO / ACEPTABLE / SUBOPTIMO.
+
+### Resultados por Tier
+
+**Challenger (1)**
+
+| Agente | Veredicto | Justificacion |
+|--------|-----------|---------------|
+| mais_cto | OPTIMO | 6 skills cubren orquestacion (dispatching), planificacion (planning-tools), arquitectura (senior-architect), investigacion (deepresearch), fiabilidad (ops-reliability), devops (github-actions). Perfil CTO completo. |
+
+**Masters (7)**
+
+| Agente | Veredicto | Notas |
+|--------|-----------|-------|
+| mais_front_master | OPTIMO | TS + design-patterns + senior-frontend = stack completo frontend |
+| mais_back_master | OPTIMO | Java + senior-backend + backend-mastery = enterprise backend |
+| mais_qa_master | OPTIMO | code-analysis + quality-tools + playwright = QA pipeline |
+| mais_security_master | OPTIMO | code-analysis + security-tools + deepresearch = threat intel |
+| mais_ops_docs_master | OPTIMO | gitlab-actions + ops-reliability + changelog = ops+docs |
+| mais_styles_master | OPTIMO | slides + design-system + tailwind + a11y = design completo |
+| mais_tech_excell | OPTIMO | quality-tools + senior-architect + code-analysis + TS = quality |
+
+**Diamonds (12)**
+
+| Agente | Veredicto | Notas |
+|--------|-----------|-------|
+| mais_front_one | OPTIMO | Implementation Diamond: shadcn + design-patterns + playwright |
+| mais_front_two | OPTIMO | Validation Diamond: TS strict + a11y + playwright |
+| mais_back_one | OPTIMO | Implementation: python + backend-mastery + js |
+| mais_back_two | ACEPTABLE | ops-reliability es util pero mais-python seria mas directo para validacion backend. Sin embargo, reliability aporta review de SLO/contracts. |
+| mais_qa_one | OPTIMO | Implementation QA: code-analysis + quality-tools + playwright |
+| mais_qa_two | OPTIMO | Validation QA: security-tools cross-check + quality + playwright |
+| mais_sec_one | OPTIMO | Implementation sec: code-analysis + deepresearch + security-tools |
+| mais_sec_two | ACEPTABLE | Solo 3 skills (min). Podria beneficiarse de mais-python para scripting scans. Sin embargo, 3 skills de alta relevancia. |
+| mais_ops_docs_one | OPTIMO | gitlab + ops-reliability + github + changelog + git-sync = ops completo |
+| mais_styles_one | OPTIMO | Mirrors master stack: slides + design-system + tailwind + a11y |
+| mais_tech_one | OPTIMO | planning-tools + code-analysis + TS + senior-architect |
+| mais_researcher | OPTIMO | deepresearch + enhance + deepresearchmicro = research-only Diamond |
+
+**Emeralds (14)**
+
+| Agente | Veredicto | Notas |
+|--------|-----------|-------|
+| mais_front_worker_one | OPTIMO | design-patterns + TS + shadcn = component builder |
+| mais_front_worker_two | OPTIMO | design-patterns + a11y + playwright = review + test |
+| mais_front_worker_three | OPTIMO | design-patterns + shadcn + TS = perf components |
+| mais_back_worker_one | OPTIMO | backend-mastery + js + TS = Node.js worker |
+| mais_back_worker_two | OPTIMO | backend-mastery + security-tools + code-analysis = peer reviewer |
+| mais_back_worker_three | OPTIMO | backend-mastery + js + python = multi-runtime |
+| mais_qa_worker_one | OPTIMO | quality-tools + playwright + code-analysis = test writer |
+| mais_qa_worker_two | OPTIMO | quality-tools + security-tools + playwright = security QA |
+| mais_qa_worker_three | ACEPTABLE | backend-mastery es relevante para integration tests, pero mais-js seria mas especifico para test scripting |
+| mais_sec_worker_one | OPTIMO | security-tools + python + code-analysis = scan scripting |
+| mais_sec_worker_two | OPTIMO | security-tools + TS + code-analysis = TS peer review |
+| mais_ops_docs_worker_one | OPTIMO | changelog + git-sync + ops-reliability = docs+ops |
+| mais_styles_worker_one | OPTIMO | tailwind + a11y + design-system = brand enforcement |
+| mais_tech_worker_one | OPTIMO | code-analysis + TS + quality-tools = CCN+lint worker |
+
+### Resumen Fitness
+
+| Veredicto | Count | % |
+|-----------|-------|---|
+| OPTIMO | 31 | 91% |
+| ACEPTABLE | 3 | 9% |
+| SUBOPTIMO | 0 | 0% |
+
+**Agentes ACEPTABLE**: mais_back_two (considerar python), mais_sec_two (min 3, considerar +1), mais_qa_worker_three (considerar js). Ninguno requiere accion inmediata.
+
+---
+
+## 12. Evidencia Detallada y Double-Check de Findings
+
+Cada finding verificado con evidencia real extraida de los SKILL.md. Double-check independiente confirmado.
+
+### 12.1 remote-sync (AT_RISK -- score 5.25)
+
+**Path**: `.claude/skills/remote-sync/SKILL.md` (49 LOC)
+
+| Check | Resultado | Evidencia |
+|-------|-----------|-----------|
+| IA-First Contract | AUSENTE | Grep `IA-First Contract` en SKILL.md = 0 hits. Sin bloque inputs/outputs/quality gates. |
+| Error codes (XXX-NNN) | AUSENTE | Grep `[A-Z]+-[0-9]` en SKILL.md = 0 hits. Zero codigos de error. |
+| Hardcoded IP/creds | NO | Host simbolico `develop_2_server` lee de `settings.local.json` (linea 23-25). |
+| Output schema | AUSENTE | Sin definicion de formato de salida. |
+| Fallback/retry | AUSENTE | Sin manejo de SSH timeout o rsync failure. |
+
+**Double-check**: Lectura completa del fichero confirma 49 lineas, sin seccion de contrato ni error handling. CONFIRMADO AT_RISK.
+
+### 12.2 remote-monitor (AT_RISK -- score 5.33)
+
+**Path**: `.claude/skills/remote-monitor/SKILL.md` (74 LOC)
+
+| Check | Resultado | Evidencia |
+|-------|-----------|-----------|
+| IA-First Contract | AUSENTE | Grep = 0 hits. |
+| Error codes | AUSENTE | Grep = 0 hits. |
+| Hardcoded IP | **CRITICO** | Linea 56: `Host: <SERVER_HOST_IP>:<SSH_PORT>`. IP publica + puerto hardcoded en spec committed. |
+| Hardcoded user | CRITICO | Linea 57: `Usuario: eco-user`. Username en spec committed. |
+| Hardcoded SSH path | MEDIO | Linea 58: `SSH Key: ~/.ssh/id_ed25519`. Path de llave privada. |
+
+**Double-check**: Confirmado. La seccion `## Configuracion` (lineas 55-58) contiene datos operativos que deberian residir en `settings.local.json`. CONFIRMADO AT_RISK con agravante SECURITY (datos infra en repo).
+
+### 12.3 mais-shadcn-compact (AT_RISK -- score 5.67)
+
+**Path**: `.claude/skills/mais-shadcn-compact/SKILL.md` (604 LOC)
+
+| Check | Resultado | Evidencia |
+|-------|-----------|-----------|
+| IA-First Contract | AUSENTE | Tiene `MAIS+ Brandbook Contract` (lineas 8-16) pero NO es IA-First Contract (sin inputs/outputs tipados). |
+| Error codes | AUSENTE | Grep `SHD-[0-9]` = 0 hits. Zero codigos de error en 604 lineas. |
+| ROB score | 3.0 | Score mas bajo individual de toda la auditoria. Skill de 604 LOC sin error handling. |
+| references/ subdir | NO VERIFICADO | Referencia a subdirectorio `references/` no confirmada en disco. |
+
+**Double-check**: Confirmado. 604 lineas de contenido tecnico sin contrato formal ni codigos de error. CONFIRMADO AT_RISK.
+
+### 12.4 MEDIUM Findings -- Double-Check
+
+**mais-dashboard** (score 6.25): Sin IA-First Contract. Error handling en prosa (lineas 73-79), no codigos `DASH-*`. CONFIRMADO.
+
+**senior-architect/backend/frontend** (DRI 6.5): Legacy names CONFIRMADOS:
+- senior-architect linea 13: `/MAIS+planificador`, `/MAIS+plan_FULL`, `/MAIS+Analist`
+- senior-backend linea 16: `/MAIS+Executor`, `/MAIS+Analist`, `/MAIS+Debug`
+- senior-frontend linea 16: `/MAIS+Executor`, `/MAIS+Analist`, `/MAIS+Debug`
+- Nombres actuales v10.3.2: `/mais_plan_creator`, `/mais_analyst_debug`, `/mais_executor`
+- CONFIRMADO DRIFT.
+
+**mais-ops-reliability** (groupBy): Linea 282 invoca `groupBy(alerts, 'name')`. Grep `function groupBy|const groupBy` = 0 hits. Funcion NO DEFINIDA en skill. CONFIRMADO UNDERPOWERED.
+
+---
+
+## 13. Matriz de Decision (Action Items)
+
+Documento de trabajo: cada finding con accion concreta, owner sugerido, impacto y prioridad.
+
+| # | Finding | Sev | Skill | Accion Requerida | Owner Sugerido | Impacto si no se actua | Deadline |
+|---|---------|-----|-------|------------------|----------------|----------------------|----------|
+| D-001 | IP hardcoded en spec | CRITICAL | remote-monitor | Mover IP/user/SSH a settings.local.json. Reemplazar en SKILL.md con placeholder `{{host}}` | mais_security_master | Exposicion de infra en repo publico | P0-NOW |
+| D-002 | Sin IA-First Contract | HIGH | remote-sync | Anadir bloque IA-First Contract: inputs (local_path, remote_host), outputs (sync_result), error_codes (RSYNC-001..003) | mais_ops_docs_master | Skill inutilizable por agentes automaticos | P0-NOW |
+| D-003 | Sin IA-First Contract | HIGH | remote-monitor | Anadir bloque IA-First Contract: inputs (host, interval), outputs (metrics_json), error_codes (MON-001..003) | mais_ops_docs_master | Skill inutilizable por agentes automaticos | P0-NOW |
+| D-004 | ROB=3.0, sin error codes | HIGH | mais-shadcn-compact | Anadir min 3 error codes SHD-001..003 + IA-First Contract block | mais_front_master | 604 LOC sin error handling = fragil | P1-SOON |
+| D-005 | Sin IA-First Contract | MEDIUM | mais-dashboard | Anadir IA-First Contract (inputs: mode, port; outputs: url, pid) + error codes DASH-001..003 | mais_ops_docs_master | Dashboard sin contrato formal | P1-SOON |
+| D-006 | Legacy command names | MEDIUM | senior-architect | Reemplazar `/MAIS+planificador` -> `/mais_plan_creator`, `/MAIS+Analist` -> `/mais_analyst_debug` en lineas 13, 43, 230 | mais_tech_excell | Confusion en invocacion, drift | P1-SOON |
+| D-007 | Legacy command names | MEDIUM | senior-backend | Reemplazar `/MAIS+Executor` -> `/mais_executor`, `/MAIS+Analist` -> `/mais_analyst_debug`, `/MAIS+Debug` -> `/mais_analyst_debug` en lineas 16, 241, 261, 272 | mais_tech_excell | Confusion en invocacion, drift | P1-SOON |
+| D-008 | Legacy command names | MEDIUM | senior-frontend | Mismo patron que D-007 en lineas 16, 266, 286, 297 | mais_tech_excell | Confusion en invocacion, drift | P1-SOON |
+| D-009 | groupBy undefined | MEDIUM | mais-ops-reliability | Definir `const groupBy = (arr, key) => ...` antes de linea 282 o importar de shared utils | mais_back_master | ReferenceError en runtime | P1-SOON |
+| D-010 | Python pseudocode | LOW | astro, backend-mastery, deepresearch, java | Eliminar bloques `run_skill(...)` Python de seccion MAIS+ Integration | mais_tech_excell | Token bloat sin valor operativo | P2-LATER |
+| D-011 | Sin error codes inline | LOW | mais-enhance | Anadir 3 error codes ENHANCE-001..003 | mais_tech_one | Menor: skill funcional sin codigos | P2-LATER |
+| D-012 | 8 skills huerfanas | LOW | ops-tools, astro, brainstorming, dashboard, game-changing, telegram, remote-sync, remote-monitor | Evaluar asignacion a agentes con <5 skills segun tabla Seccion 6 | mais_cto | Skills infrautilizadas | P2-LATER |
+
+### Resumen Decision Matrix
+
+| Severidad | Count | Accion |
+|-----------|-------|--------|
+| CRITICAL | 1 | D-001: IP en repo. Accion inmediata. |
+| HIGH | 3 | D-002, D-003, D-004: Sin contratos IA-First. Sprint actual. |
+| MEDIUM | 5 | D-005 a D-009: Drift + gaps. Proximo sprint. |
+| LOW | 3 | D-010 a D-012: Cleanup + orphans. Backlog. |
+
+---
+
+## 14. Verificacion Double-Check Global
+
+```
+Verificacion 1: Zero mais-learn en 34 agentes
+  Comando: grep -c "mais-learn" .claude/agents/mais_*.md
+  Resultado: 0 matches / 34 files -> PASS
+
+Verificacion 2: Rango skills [3,7]
+  Comando: grep "^skills:" .claude/agents/mais_*.md | awk -F',' '{print NF}'
+  Resultado: Min=3, Max=6, 34/34 compliant -> PASS
+
+Verificacion 3: Index agents.json coherente
+  Comando: node .claude/core/scripts/build/agent-indexer.js
+  Resultado: 34 agents indexed, exit code 0 -> PASS
+
+Verificacion 4: 37 scorecards completos
+  Resultado: 37 de 37 skills evaluadas (tui excluido: launcher sin SKILL.md standalone) -> PASS
+
+Verificacion 5: AT_RISK evidence double-checked
+  Resultado: 3/3 AT_RISK confirmados con lectura real de SKILL.md -> PASS
+
+Verificacion 6: MEDIUM findings double-checked
+  Resultado: 5/5 MEDIUM confirmados con grep + lectura de lineas exactas -> PASS
+
+Verificacion 7: Fitness skill-agente analizado
+  Resultado: 31 OPTIMO / 3 ACEPTABLE / 0 SUBOPTIMO -> PASS
+```
+
+---
+
+*Skills-Agent Audit v2.0 | 37 skills scored | 34 agentes | 33 edits | 12 action items | mais-learn eliminated | 2026-03-04*
 *MAIS+ Framework v10.3.2*
