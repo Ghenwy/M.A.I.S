@@ -1,0 +1,145 @@
+{
+  "audit_id": "masters-cto-audit-v214",
+  "date": "2026-03-04",
+  "auditor": "mais_technical_excellence",
+  "spec": "ReworkAgents.md",
+  "methodology": "Read all 8 files completely + escalation-matrix.json. LOC via wc -l. Section detection via exact === SECTION: XXX === markers. Frontmatter parsed. Scores assigned realistically 0-10 per criterion.",
+  "commands_run": [
+    {
+      "cmd": "wc -l .claude/agents/mais_cto.md .claude/agents/mais_front_master.md .claude/agents/mais_back_master.md .claude/agents/mais_qa_master.md .claude/agents/mais_security_master.md .claude/agents/mais_ops_docs_master.md .claude/agents/mais_styles_master.md .claude/agents/mais_tech_excell.md",
+      "output": "226 mais_cto | 263 mais_front_master | 266 mais_back_master | 254 mais_qa_master | 280 mais_security_master | 287 mais_ops_docs_master | 290 mais_styles_master | 276 mais_tech_excell | 2142 total"
+    }
+  ],
+  "loc_table": {
+    "mais_cto": { "actual": 226, "spec_target": 190, "declared_budget": 210, "deviation_vs_spec": "+18.9%", "deviation_vs_declared": "+7.6%" },
+    "mais_front_master": { "actual": 263, "spec_target": 170, "declared_budget": 245, "deviation_vs_spec": "+54.7%", "deviation_vs_declared": "+7.3%" },
+    "mais_back_master": { "actual": 266, "spec_target": 170, "declared_budget": 245, "deviation_vs_spec": "+56.5%", "deviation_vs_declared": "+8.6%" },
+    "mais_qa_master": { "actual": 254, "spec_target": 170, "declared_budget": 230, "deviation_vs_spec": "+49.4%", "deviation_vs_declared": "+10.4%" },
+    "mais_security_master": { "actual": 280, "spec_target": 170, "declared_budget": 255, "deviation_vs_spec": "+64.7%", "deviation_vs_declared": "+9.8%" },
+    "mais_ops_docs_master": { "actual": 287, "spec_target": 170, "declared_budget": 260, "deviation_vs_spec": "+68.8%", "deviation_vs_declared": "+10.4%" },
+    "mais_styles_master": { "actual": 290, "spec_target": 170, "declared_budget": 260, "deviation_vs_spec": "+70.6%", "deviation_vs_declared": "+11.5%" },
+    "mais_tech_excell": { "actual": 276, "spec_target": 170, "declared_budget": 250, "deviation_vs_spec": "+62.4%", "deviation_vs_declared": "+10.4%" },
+    "total_actual": 2142,
+    "total_spec_target": 1370,
+    "system_overrun_percent": "+56.4%"
+  },
+  "sections_matrix": {
+    "mais_cto": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": true, "AUDIT_TRAIL": true, "VERSION": true,
+      "ANTIPATTERNS": false,
+      "total_present": 12, "total_required": 12, "compliance": "100%"
+    },
+    "mais_front_master": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    },
+    "mais_back_master": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    },
+    "mais_qa_master": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    },
+    "mais_security_master": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    },
+    "mais_ops_docs_master": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    },
+    "mais_styles_master": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    },
+    "mais_tech_excell": {
+      "ROL": true, "PREFLIGHT": true, "HARDRULES": true, "RUTAS": true,
+      "ORQUESTACION": true, "ESPECIALIZACION": true, "VALIDACION": true,
+      "DOD": true, "MEMORY": true, "CONTEXT_BUDGET": false, "ANTIPATTERNS": true, "VERSION": true,
+      "total_present": 11, "total_required": 12, "compliance": "91.7%"
+    }
+  },
+  "criteria_scores_table": {
+    "criteria": ["structural","loc_compliance","frontmatter","rol_identity","preflight","hardrules","rutas","orquestacion","especializacion","validacion","dod","memory","context_budget","inter_agent_compat"],
+    "mais_cto":           [10, 5, 8, 9, 9, 9,10, 9, 8,10,10,10,10,10],
+    "mais_front_master":  [ 8, 3, 8, 9, 9, 9,10,10, 9, 9, 9, 9, 0, 9],
+    "mais_back_master":   [ 8, 3, 8, 9, 9,10,10,10, 9, 9, 9, 9, 0, 9],
+    "mais_qa_master":     [ 8, 4, 8, 9, 9,10, 9, 9, 9, 9, 9, 9, 0, 9],
+    "mais_security_master":[ 8, 2, 8,10, 9,10, 9,10,10,10, 9, 9, 0,10],
+    "mais_ops_docs_master":[ 8, 2, 8, 9, 9,10, 9, 9, 9, 9, 9, 9, 0, 9],
+    "mais_styles_master": [ 8, 2, 8, 9, 9,10, 9, 9, 9, 9, 9, 9, 0, 9],
+    "mais_tech_excell":   [ 8, 3, 8, 9, 9,10, 9, 9, 9, 9, 9, 9, 0, 9]
+  },
+  "final_scores": {
+    "mais_cto": 88,
+    "mais_front_master": 79,
+    "mais_back_master": 79,
+    "mais_qa_master": 78,
+    "mais_security_master": 80,
+    "mais_ops_docs_master": 76,
+    "mais_styles_master": 76,
+    "mais_tech_excell": 78,
+    "average": 79.25
+  },
+  "levels": {
+    "mais_cto": "ENTERPRISE",
+    "mais_front_master": "PROFESSIONAL",
+    "mais_back_master": "PROFESSIONAL",
+    "mais_qa_master": "PROFESSIONAL",
+    "mais_security_master": "ENTERPRISE",
+    "mais_ops_docs_master": "PROFESSIONAL",
+    "mais_styles_master": "PROFESSIONAL",
+    "mais_tech_excell": "PROFESSIONAL"
+  },
+  "critical_findings": {
+    "context_budget_missing_in_all_masters": {
+      "severity": "HIGH",
+      "agents_affected": 7,
+      "criterion_score_impact": "0/10 on context_budget for all 7 Masters"
+    },
+    "loc_overrun_system_wide": {
+      "severity": "HIGH",
+      "total_actual_loc": 2142,
+      "total_spec_target_loc": 1370,
+      "overrun_percent": 56.4,
+      "largest_absolute_overrun": { "agent": "mais_styles_master", "overrun_loc": 120 },
+      "largest_relative_overrun": { "agent": "mais_styles_master", "overrun_percent": "70.6%" }
+    },
+    "domain_health_path_inconsistency": {
+      "severity": "MEDIUM",
+      "agents_writing_to_shared_path": ["mais_front_master", "mais_back_master"],
+      "agents_writing_to_agent_specific_path": ["mais_qa_master", "mais_security_master", "mais_ops_docs_master", "mais_styles_master", "mais_tech_excell"]
+    }
+  },
+  "escalation_matrix_verification": {
+    "total_entries_in_matrix": 56,
+    "entries_verified": 14,
+    "sample_verified": [
+      "front->styles: Diamond-to-Diamond QUERY CORRECT (matches front/styles agent rules)",
+      "qa->security: Always-via-Master CORRECT (matches security mandatory routing rule)",
+      "security->*: Always-via-Master CORRECT for all security outbound routes",
+      "research->*: Escalate-to-Vicente CORRECT for all research outbound routes",
+      "tech_excell->research: Escalate-to-Vicente CORRECT (matches tech_excell agent content)"
+    ],
+    "conflicts_detected": 0
+  },
+  "output_files": [
+    ".claude/Framework/agents/mais_technical_excellence/reports/masters-cto-audit-v214.yaml",
+    ".claude/Framework/agents/mais_technical_excellence/reports/masters-cto-audit-v214-evidence.json"
+  ]
+}
