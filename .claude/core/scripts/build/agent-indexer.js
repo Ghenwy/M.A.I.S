@@ -94,34 +94,35 @@ const DOMAIN_KEYWORDS = {
   }
 };
 
-// Manual overrides for known agents
+// Manual overrides for known agents (v2.1.1 taxonomy)
 const MANUAL_OVERRIDES = {
-  'mais_z_legion1': { primary: 'execution', secondary: null },
-  'mais_z_legion2': { primary: 'execution', secondary: null },
-  'mais_z_legion3': { primary: 'execution', secondary: null },
-  'mais_z_legion4': { primary: 'execution', secondary: null },
-  'mais_z_legion5': { primary: 'execution', secondary: null },
-  'mais_z_legion6': { primary: 'execution', secondary: null },
-  'mais_z_legion7': { primary: 'execution', secondary: null },
-  'mais_z_legion8': { primary: 'execution', secondary: null },
-  'mais_z_legion9': { primary: 'execution', secondary: null },
-  'mais_z_legion10': { primary: 'execution', secondary: null },
-  'mais_ops_guardian': { primary: 'sre', secondary: 'backend' },
-  'mais_quality_assurance': { primary: 'qa', secondary: 'security' },
-  'mais_technical_excellence': { primary: 'architecture', secondary: 'orchestration' },
-  'mais_ui_ux_visual': { primary: 'frontend', secondary: 'a11y' },
-  'mais_security_specialist': { primary: 'security', secondary: 'compliance' }
+  // Challenger
+  'mais_cto': { primary: 'orchestration', secondary: null },
+  // Masters
+  'mais_tech_excell': { primary: 'architecture', secondary: 'orchestration' },
+  'mais_ops_docs_master': { primary: 'sre', secondary: 'backend' },
+  'mais_security_master': { primary: 'security', secondary: 'compliance' },
+  // Diamonds with ambiguous descriptions
+  'mais_researcher': { primary: 'research', secondary: null },
+  'mais_styles_one': { primary: 'frontend', secondary: 'a11y' },
+  'mais_styles_worker_one': { primary: 'frontend', secondary: 'a11y' }
 };
 
 // Invocation patterns by agent type
 function getInvocationPattern(name) {
-  const isLegion = name.startsWith('mais_z_legion');
-  const isOrchestrator = ['mais_master_orchestrator', 'mais_technical_excellence', 'mais_quality_assurance'].includes(name);
+  // v2.1.1: no z_legion agents; Emeralds (_worker_) replace them
+  // v2.1.1: Challenger + Masters are orchestrators; Emeralds run in parallel
+  const isOrchestrator = (
+    name === 'mais_cto' ||
+    name.endsWith('_master') ||
+    name === 'mais_tech_excell'
+  );
+  const isEmerald = name.includes('_worker_');
 
-  if (isLegion) {
+  if (isEmerald) {
     return {
       tool: 'Task',
-      syntax: `Task(${name}, """TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json""")`,
+      syntax: `Task(${name}, """TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json""")`,
       parallel: true
     };
   }
@@ -287,8 +288,13 @@ function indexAgents() {
     }
 
     const useCases = extractUseCases(description);
-    const isLegion = name.startsWith('mais_z_legion');
-    const isOrchestrator = ['mais_master_orchestrator', 'mais_technical_excellence', 'mais_quality_assurance'].includes(name);
+    // v2.1.1: no legion agents; orchestrators = Challenger + Masters + mais_tech_excell
+    const isLegion = false;
+    const isOrchestrator = (
+      name === 'mais_cto' ||
+      name.endsWith('_master') ||
+      name === 'mais_tech_excell'
+    );
 
     // v2 hierarchy fields — sourced from agents-metadata.json (not frontmatter)
     const meta = agentsMetadata[name] || {};

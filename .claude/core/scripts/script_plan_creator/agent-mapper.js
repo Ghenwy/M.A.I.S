@@ -24,47 +24,48 @@ const AGENTS_PATH = path.resolve(__dirname, '../../index/agents.json');
  */
 const DOMAIN_AGENT_MAP = {
   frontend: {
-    primary: 'mais_frontend_ui_platform',
-    secondary: 'mais_ui_ux_visual'
+    primary: 'mais_front_one',
+    secondary: 'mais_styles_one'
   },
   backend: {
-    primary: 'mais_back_api_platform',
-    secondary: 'mais_ops_guardian'
+    primary: 'mais_back_one',
+    secondary: 'mais_ops_docs_one'
   },
   mobile: {
-    primary: 'mais_mobile_platform',
-    secondary: 'mais_frontend_ui_platform'
+    primary: 'mais_front_one',
+    secondary: 'mais_front_one',
+    note: 'No dedicated mobile domain in v2.1.1; subsumed into frontend'
   },
   qa: {
-    primary: 'mais_quality_assurance',
-    secondary: 'mais_technical_excellence'
+    primary: 'mais_qa_one',
+    secondary: 'mais_tech_one'
   },
   security: {
-    primary: 'mais_security_specialist',
-    secondary: 'mais_quality_assurance'
+    primary: 'mais_sec_one',
+    secondary: 'mais_qa_one'
   },
   sre: {
-    primary: 'mais_ops_guardian',
+    primary: 'mais_ops_docs_one',
     secondary: null
   },
   docs: {
-    primary: 'mais_ops_guardian',
+    primary: 'mais_ops_docs_one',
     secondary: null
   },
   architecture: {
-    primary: 'mais_technical_excellence',
+    primary: 'mais_tech_one',
     secondary: null
   },
   research: {
-    primary: 'mais_deep_researcher',
+    primary: 'mais_researcher',
     secondary: null
   },
   orchestration: {
-    primary: 'mais_master_orchestrator',
+    primary: 'mais_cto',
     secondary: null
   },
   multi_domain: {
-    primary: 'mais_master_orchestrator',
+    primary: 'mais_cto',
     secondary: null,
     note: 'Used when 3+ domains involved'
   }
