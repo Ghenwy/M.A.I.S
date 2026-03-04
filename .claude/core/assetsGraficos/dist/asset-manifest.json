@@ -1,0 +1,351 @@
+{
+  "generated": "2026-03-04T23:52:06.554Z",
+  "totalFiles": 69,
+  "files": [
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/logo-framework-dark-blend.svg",
+      "sha256": "c39095f7088d64ae",
+      "size": 1110
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/logo-framework-dark.svg",
+      "sha256": "834375fb595583ac",
+      "size": 1197
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/logo-framework.svg",
+      "sha256": "ac6a26cdee769ea0",
+      "size": 1251
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/logo-network-dark.svg",
+      "sha256": "d687ebb144eb3166",
+      "size": 1189
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/logo-network.svg",
+      "sha256": "50eaf91b8d3b7d0c",
+      "size": 1239
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/logo-text-only.svg",
+      "sha256": "1612d62e74bc281f",
+      "size": 425
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/maisplus_framework_dark.svg",
+      "sha256": "99735cade79617bc",
+      "size": 1339
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/maisplus_framework_light.svg",
+      "sha256": "157c2bdeeb685924",
+      "size": 1284
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/maisplus_network_dark.svg",
+      "sha256": "bfa09ed9fef27f86",
+      "size": 1333
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/logos/maisplus_network_light.svg",
+      "sha256": "4e0cbfa4ba9f5f54",
+      "size": 1278
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/badge-round.svg",
+      "sha256": "7aa8d15a02a0b11c",
+      "size": 811
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/banner-horizontal.svg",
+      "sha256": "3f1971e214a01937",
+      "size": 1208
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/favicon.svg",
+      "sha256": "bb92940eff79c998",
+      "size": 689
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/icon-square.svg",
+      "sha256": "5bfd5d26cce1bffa",
+      "size": 798
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/isotipo-dark.svg",
+      "sha256": "e40e9f9cb7ecbd30",
+      "size": 699
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/isotipo-minimal.svg",
+      "sha256": "0d720252434a9ee9",
+      "size": 652
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/isotipo.svg",
+      "sha256": "cca24ef8f89f36fd",
+      "size": 654
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/loader-animated.svg",
+      "sha256": "e9d8f9374d3ba9fb",
+      "size": 1606
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/mais_framework_variant.svg",
+      "sha256": "81d1ba289f05c864",
+      "size": 802
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/mais_icon_core.svg",
+      "sha256": "9e6960383626ad38",
+      "size": 627
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/mais_logo_horizontal_dark.svg",
+      "sha256": "174a7f61cc9e3624",
+      "size": 728
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/monogram-black.svg",
+      "sha256": "4771c480ae47f2ab",
+      "size": 637
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/monogram-white.svg",
+      "sha256": "b5b60c0ac1374f24",
+      "size": 638
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/graficos/social-media-square.svg",
+      "sha256": "2ac1790408e333fb",
+      "size": 831
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg",
+      "sha256": "27ad880305bb9ca1",
+      "size": 1538
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/bell.svg",
+      "sha256": "26438c381923e67a",
+      "size": 1320
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/calendar.svg",
+      "sha256": "ea0853ec6bf2c2c3",
+      "size": 1483
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg",
+      "sha256": "21b31bcf6afa37ec",
+      "size": 1387
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/chat.svg",
+      "sha256": "ee1a5277fe917bc3",
+      "size": 1373
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/cloud.svg",
+      "sha256": "aaa5383fe62ff3f7",
+      "size": 1369
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/dashboard.svg",
+      "sha256": "d268a3e4481251e5",
+      "size": 1376
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/docs.svg",
+      "sha256": "dc57cd3b89fbfc96",
+      "size": 1466
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/download.svg",
+      "sha256": "b6bcb2afdfe88d96",
+      "size": 1369
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg",
+      "sha256": "4708fdf22fce9656",
+      "size": 1466
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/link.svg",
+      "sha256": "7744ede6181b9a9f",
+      "size": 1371
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/lock.svg",
+      "sha256": "03ff09484ad68813",
+      "size": 1347
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/network.svg",
+      "sha256": "a2d837f394a5dd7f",
+      "size": 1523
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/plus.svg",
+      "sha256": "3c90e9f5ef99f9b1",
+      "size": 1208
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/search.svg",
+      "sha256": "bb297c5600576ed5",
+      "size": 1298
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/server.svg",
+      "sha256": "795f65c891a53600",
+      "size": 1574
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/settings.svg",
+      "sha256": "2553787d190beac0",
+      "size": 1332
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/shield.svg",
+      "sha256": "75a5dd775fa69887",
+      "size": 1299
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/upload.svg",
+      "sha256": "28ae7b38b11c9be0",
+      "size": 1365
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg",
+      "sha256": "0adf57714ad1ff4b",
+      "size": 1302
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/api.svg",
+      "sha256": "147c47444368e821",
+      "size": 1258
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/bell.svg",
+      "sha256": "ac1c4fae6be45e1b",
+      "size": 1049
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/calendar.svg",
+      "sha256": "aa58a1c3ac462ae2",
+      "size": 1202
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/chart.svg",
+      "sha256": "d4dd617e426213f6",
+      "size": 1112
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/chat.svg",
+      "sha256": "35b0ffbaaa4f749a",
+      "size": 1100
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/clock.svg",
+      "sha256": "b2d325b98b48d165",
+      "size": 419
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/cloud.svg",
+      "sha256": "1fd9c059d582cd70",
+      "size": 1099
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/command.svg",
+      "sha256": "db48592481ac2a4e",
+      "size": 531
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/dashboard.svg",
+      "sha256": "5a22d3a08875a6bd",
+      "size": 1101
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/docs.svg",
+      "sha256": "c6d9404bbd6dcd07",
+      "size": 1191
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/download.svg",
+      "sha256": "7b5240811a8e7f30",
+      "size": 1100
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/email.svg",
+      "sha256": "a38bfbae7805ff27",
+      "size": 1047
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/framework.svg",
+      "sha256": "20a6805e8ddd383f",
+      "size": 1186
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/link.svg",
+      "sha256": "0f47cd2fb0c1a54e",
+      "size": 1101
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/lock.svg",
+      "sha256": "bce01b1d69f9979b",
+      "size": 1077
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/network.svg",
+      "sha256": "f30be77240e35924",
+      "size": 1238
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/plus.svg",
+      "sha256": "b0b0bce5a12bf044",
+      "size": 944
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/search.svg",
+      "sha256": "a5a1c439fc23a6ab",
+      "size": 1027
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/server.svg",
+      "sha256": "8b9e9561aab861dc",
+      "size": 1289
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/settings.svg",
+      "sha256": "f7f6cd5c4a1f1391",
+      "size": 1067
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/shield.svg",
+      "sha256": "5ceedefcb6d267e2",
+      "size": 1033
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/soul.svg",
+      "sha256": "00ad1900ec41bce8",
+      "size": 711
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/upload.svg",
+      "sha256": "15138212038a93de",
+      "size": 1096
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/iconos/mono/user.svg",
+      "sha256": "5074bbc76c4f17d7",
+      "size": 1031
+    },
+    {
+      "path": ".claude/core/assetsGraficos/imagenes/svg/sprites/maisplus-icons.sprite.svg",
+      "sha256": "c02d8bd36b94e845",
+      "size": 20923
+    }
+  ]
+}
