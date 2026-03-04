@@ -20,6 +20,7 @@ const PROJECT_ROOT = process.cwd();
 // Required npm packages for framework operation
 const REQUIRED_PACKAGES = ['@toon-format/toon', 'glob'];
 const CLAUDE_DIR = path.join(PROJECT_ROOT, '.claude');
+const FRAMEWORK_DEPS_DIR = path.join(CLAUDE_DIR, 'core');
 
 // Required directories
 const REQUIRED_DIRS = [
@@ -175,61 +176,55 @@ class MaisInitializer {
   /**
    * PASO 0: Ensure npm dependencies are installed
    * Critical for: SessionStart hooks, PreCompact hooks, toon-sync
-   * Fixes: F-001, F-013
+   * Fixes: F-001, F-013, GH-020 (never touch PROJECT_ROOT package-lock.json)
+   *
+   * Installs framework deps in .claude/core/ (NOT PROJECT_ROOT) to avoid
+   * corrupting the host project's package-lock.json.
    */
   ensureNpmDependencies() {
     this.log('Checking npm dependencies...');
-    const packageJsonPath = path.join(PROJECT_ROOT, 'package.json');
-    const nodeModulesPath = path.join(PROJECT_ROOT, 'node_modules');
+    const pkgJsonPath = path.join(FRAMEWORK_DEPS_DIR, 'package.json');
+    const nodeModulesPath = path.join(FRAMEWORK_DEPS_DIR, 'node_modules');
 
-    // Check if package.json exists
-    if (!fs.existsSync(packageJsonPath)) {
-      this.results.npm.failed.push({ pkg: 'package.json', error: 'package.json not found' });
-      this.results.checks.errors.push('package.json missing - cannot install dependencies');
-      return false;
+    // Ensure .claude/core/package.json exists for framework deps
+    if (!fs.existsSync(pkgJsonPath)) {
+      this.log('Creating package.json for framework dependencies...', 'create');
+      try {
+        fs.writeFileSync(pkgJsonPath, JSON.stringify({
+          name: 'mais-framework-deps',
+          version: '1.0.0',
+          private: true,
+          description: 'MAIS+ Framework internal dependencies. Do not edit manually.'
+        }, null, 2));
+      } catch (error) {
+        this.results.npm.failed.push({ pkg: 'package.json', error: error.message });
+        this.results.checks.errors.push(`Failed to create package.json in .claude/core/: ${error.message}`);
+        return false;
+      }
     }
 
-    // Check if node_modules exists
-    const needsInstall = !fs.existsSync(nodeModulesPath);
+    // Check which required packages are missing
+    const missingPackages = REQUIRED_PACKAGES.filter(pkg => {
+      return !fs.existsSync(path.join(nodeModulesPath, pkg));
+    });
 
-    if (needsInstall) {
-      this.log('node_modules not found - running npm install...', 'warn');
+    if (missingPackages.length > 0) {
+      this.log(`Missing packages: ${missingPackages.join(', ')} - installing in .claude/core/...`, 'warn');
       try {
-        execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT });
-        this.log('npm install completed successfully', 'ok');
-        this.results.npm.installed.push('all');
-        this.results.checks.passed.push('npm dependencies: INSTALLED');
+        execSync(`npm install ${missingPackages.join(' ')}`, {
+          encoding: 'utf8', stdio: 'pipe', cwd: FRAMEWORK_DEPS_DIR
+        });
+        this.log('Framework dependencies installed successfully', 'ok');
+        this.results.npm.installed.push(...missingPackages);
+        this.results.checks.passed.push(`npm dependencies: INSTALLED (${missingPackages.join(', ')})`);
       } catch (error) {
-        this.results.npm.failed.push({ pkg: 'npm install', error: error.message });
+        this.results.npm.failed.push({ pkg: missingPackages.join(','), error: error.message });
         this.results.checks.errors.push(`npm install failed: ${error.message}`);
         return false;
       }
     } else {
-      // Verify each required package exists
-      let missingPackages = [];
-      for (const pkg of REQUIRED_PACKAGES) {
-        const pkgPath = path.join(nodeModulesPath, pkg);
-        if (!fs.existsSync(pkgPath)) {
-          missingPackages.push(pkg);
-        }
-      }
-
-      if (missingPackages.length > 0) {
-        this.log(`Missing packages: ${missingPackages.join(', ')} - running npm install...`, 'warn');
-        try {
-          execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT });
-          this.log('npm install completed successfully', 'ok');
-          this.results.npm.installed.push(...missingPackages);
-          this.results.checks.passed.push(`npm dependencies: INSTALLED (${missingPackages.join(', ')})`);
-        } catch (error) {
-          this.results.npm.failed.push({ pkg: missingPackages.join(','), error: error.message });
-          this.results.checks.errors.push(`npm install failed: ${error.message}`);
-          return false;
-        }
-      } else {
-        this.results.npm.skipped.push('all (already installed)');
-        this.results.checks.passed.push('npm dependencies: OK');
-      }
+      this.results.npm.skipped.push('all (already installed)');
+      this.results.checks.passed.push('npm dependencies: OK');
     }
 
     this.log(`npm: ${this.results.npm.installed.length} installed, ${this.results.npm.skipped.length} skipped`, 'ok');
