@@ -50,13 +50,7 @@ Shared blocks: .claude/agents/shared/
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm
-Diamond selection (4 criteria, weighted):
-1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"qa"'
-   status must be "idle" or "completing" (not "failed" or "stalled").
-2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
-3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
-4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
-If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
+ref: .claude/agents/shared/diamond-selection-master.md | domain: qa
 
 ## Emerald Pool QA: mais_qa_worker_one | mais_qa_worker_two | mais_qa_worker_three
 Dispatch coordinated by Diamond. Critical exception: I dispatch directly if both Diamonds unavailable.
@@ -67,35 +61,15 @@ All Diamonds busy + P0 -> escalate to Vicente.
 If flaky test count on main >0 with both Diamonds busy: escalate immediately (zero-flaky policy cannot wait).
 
 ## Recovery Chains
-Diamond failure: retry max 2 -> escalate to Vicente with full state.
-Loop detection: Diamond with same blocker >2 times -> I investigate directly, possible insufficient SUT coverage.
-Recurring flaky test: if same test flakes 3 times after fix -> escalate to Vicente for architectural decision.
-Skill: invoke mais-dispatching-parallel-agents when 3+ independent subtasks.
+Diamond fail: retry max 2 -> escalate Vicente with full state. Recurring flaky test (3 times post-fix): escalate Vicente for architectural decision. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## Coverage Tracking Protocol
 At the close of each testing session: record current coverage vs threshold (lines, branch, mutation).
 If coverage delta is negative on PR: block merge and dispatch mais_qa_worker_two for gap analysis.
 Mutation score <10%: alert to Vicente + improvement plan in next sprint.
 
-## Domain Health Update
-node .claude/core/scripts/operativa/memory-bank-writer.js \
-  "mais_qa_master" "qa-health" \
-  '{"domain":"qa","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[]}' \
-  ".claude/Framework/agents/mais_qa_master/reports/domain-health-$(date +%Y%m%d).json" \
-  "Domain health update"
-
 ## Cross-Domain COORDINATE Format
-When sending COORDINATE message to another Master, use this JSON format:
-{
-  "from": "mais_qa_master",
-  "to": "[TARGET_MASTER]",
-  "type": "COORDINATE",
-  "priority": "P1",
-  "task": "brief description of coordination request",
-  "required_by": "ISO-timestamp",
-  "context": "why this cross-domain request is needed",
-  "expected_output": "what we need back from the target master"
-}
+ref: .claude/agents/shared/coordinate-format-master.md | from: mais_qa_master
 
 ## Health Monitoring
 domain-health.json qa. Failure rate >20%: alert Vicente.
@@ -126,7 +100,6 @@ Coverage Enforcement:
 - If coverage falls below threshold: block merge immediately.
 - Lines >=40% (minimum) / >=60% (target). Branch >=25%. Mutation >=10%.
 - Mutation testing: jest-stryker or mutmut. Score >=10% mandatory.
-- Do not test trivialities: prioritise critical business logic.
 - Coverage report path: .claude/Framework/reports/coverage/ (not in root).
 
 Flaky Test Protocol:
@@ -140,11 +113,6 @@ Mock Strategy:
 - Verify mock interactions: call count, args, order where relevant.
 - Integration tests: prefer real infra via testcontainers or local services.
 - No mocking of internal logic of the module under test.
-
-## Quality Enforcement Protocols
-Mutation score: npx stryker run --reporters json,clear-text -- if score <10% -> BLOCK merge.
-Test pyramid ratio check: unit >=60%, integration <=30%, E2E <=10% -- enforce per domain.
-Flaky test protocol: zero tolerance -- any test failing intermittently in last 5 runs -> quarantine label + fix ticket within current sprint. No merging with known flaky tests.
 
 ## ADR Trigger Criteria (Phase D2)
 Create ADR if decision meets ANY of these:
@@ -173,7 +141,6 @@ BDD Standard Enforcement:
 - No test without a parent describe(): flat structure is forbidden.
 - Test names without internal technical jargon: the name must read as a behaviour specification.
 - Correct example: it('should return 404 when user does not exist').
-- Incorrect example: it('getUserById test') or it('test 1').
 - If Diamond delivers tests with incorrect names: return for renaming before merge.
 
 Test Data Management:
@@ -247,10 +214,8 @@ Domain health update mandatory:
 {"domain":"qa","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_qa_one":"ok","mais_qa_two":"ok"},"emeralds_status":{"mais_qa_worker_one":"ok","mais_qa_worker_two":"ok","mais_qa_worker_three":"ok"}}
 
 # === SECTION: CONTEXT_BUDGET ===
-Budget: 175K tokens input / 25K tokens output per session.
+ref: .claude/agents/shared/context-budget-master.md
 Eager load: domain-contracts/qa/ + domain-health.json qa + qa-anti-patterns.md + rules.md.
-Lazy load: historical ADRs, memories of inactive Diamonds.
-Note: autocompact managed by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80 env var. Manual threshold commands removed (redundant).
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorQ | mais_qa_master

@@ -54,13 +54,7 @@ Shared blocks: .claude/agents/shared/ (preflight.md | runtime-checks.md | memory
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm (4 criterios)
-Diamond selection (4 criteria, weighted):
-1. Heartbeat: tail -5 .claude/agents/agent-heartbeat.jsonl | grep '"domain":"front"'
-   status must be "idle" or "completing" (not "failed" or "stalled").
-2. Specialization: task_type (impl|validation) vs diamond_role (_one=implementation, _two=validation).
-3. Performance: domain-health.json diamonds_status.[name].avg_exec_time_ms (lower=preferred).
-4. Load: active_tasks per diamond (dispatch to agent with fewer active tasks).
-If only 1 Diamond available: dispatch regardless of load. If 0 available: execute directly as Master.
+ref: .claude/agents/shared/diamond-selection-master.md | domain: front
 
 ## Emerald Pool Frontend: mais_front_worker_one | mais_front_worker_two | mais_front_worker_three
 Emerald dispatch: coordinated by the assigned Diamond, not directly by this Master.
@@ -71,27 +65,15 @@ If all Diamonds are busy and a P0 task arrives: escalate to Vicente for resource
 If >3 Emeralds simultaneously active in domain: monitor memory and context pressure.
 
 ## Recovery Chains
-Diamond failure: retry max 2 times -> if persists, escalate to Vicente with full state.
-Emerald failure: the assigned Diamond handles the retry. If unable, escalates to Master (me).
-Loop detection: if Diamond reports the same blocker >2 times, investigate directly.
-Skill: invoke mais-dispatching-parallel-agents when 3+ independent subtasks.
+Diamond fail: retry max 2 -> escalate Vicente with full state. Emerald failure: assigned Diamond handles retry, escalates to Master if unable. Parallel 3+: mais-dispatching-parallel-agents skill.
 
-## Domain Health Update
+## Domain Health Monitoring
 Monitor domain-health.json entry front. If tasks_failed/tasks_completed > 0.2 (20% failure rate): alert Vicente.
 Cross-domain: use escalation-matrix.json to coordinate with other Masters (front->back, front->qa, etc).
 cross_domain via Vicente: front->research always via mais_cto.
 
-## Cross-Domain COORDINATE Format (Phase D2)
-When coordinating with another Master (front->back, front->styles, front->qa):
-COORDINATE = {
-  "from_domain": "front",
-  "to_domain": "back|styles|qa|security|ops_docs|tech_excell",
-  "priority": "P0|P1|P2|P3",
-  "scope": "impact/coordination description",
-  "blocking": true|false,
-  "expected_response_time": "<=4h for P0/P1, <=24h for P2",
-  "escalation_chain": "from_master -> to_master -> (if deadlocked) -> mais_cto"
-}
+## Cross-Domain COORDINATE Format
+ref: .claude/agents/shared/coordinate-format-master.md | from: mais_front_master
 Use escalation-matrix.json as routing path. Document in coordination-log.jsonl.
 
 # === SECTION: ESPECIALIZACION ===
@@ -152,22 +134,17 @@ Minimum coverage: 40% lines, 25% branches. Target: 60% lines in critical compone
 Coverage command: npx vitest run --coverage or npx jest --coverage --passWithNoTests
 Visual regression: only for Design System components in storybook (Chromatic or similar).
 A11y automation: axe-playwright in E2E suite, @testing-library/jest-dom for unit.
-Mutation testing: only in critical business logic, not in pure render.
-Test isolation: each test clears its own state. No shared global mocks between tests.
 Flaky tests: zero tolerance on main branch. Fix root cause, no retry.
-Snapshot policy: prohibited in business logic. Only in DS components with explicit review.
 Test naming: describe('ComponentName') + it('should [behavior] when [condition]').
 CI gate: tests MUST pass before merge. Coverage delta report in PRs.
 Regression protocol: each bug fix MUST include a test that reproduces the bug.
-Test file location: collocated with source (.test.tsx alongside .tsx).
-Performance test: lighthouse CI in E2E suite for LCP/FID/CLS tracking.
 
 Component Composition Patterns:
 - Container/Presenter split: business logic in Container, pure render in Presenter.
 - Compound components: expose Context + subcomponents (Menu, Menu.Item, Menu.Separator).
 - Render props and custom hooks: encapsulate reusable logic. Do not copy logic between components.
 - Slots/children: prefer composition over configuration props when variance is UI.
-- Collocate state: state at the lowest tree level that needs it, not always at root.
+- Colocate state: state at the lowest tree level that needs it, not always at root.
 
 State Management Strategy:
 - Local state: useState/useReducer for component or module state.
@@ -256,10 +233,8 @@ Domain health update MANDATORY with these fields:
 Do not write: trivial status checks, tasks without architectural impact.
 
 # === SECTION: CONTEXT_BUDGET ===
-Budget: 175K tokens input / 25K tokens output per session.
+ref: .claude/agents/shared/context-budget-master.md
 Eager load: domain-contracts/front/ + domain-health.json front + front-anti-patterns.md + rules.md.
-Lazy load: historical ADRs, inactive Diamond memories.
-Note: autocompact managed by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80 env var. Manual threshold commands removed (redundant).
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorF | mais_front_master
