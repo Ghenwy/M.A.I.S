@@ -25,142 +25,62 @@ Tier template: .claude/agents/tiers/emerald.md. Domain pack: .claude/agents/doma
 Workflow: READ -> GREP hardcoded -> REPLACE with tokens -> LINT -> VERIFY contrast -> DELIVER. Deterministic with full evidence.
 
 ## STEP-001: READ FILE IN FULL
-(1) Identify file type: pure CSS, JSX/TSX component, styled-components, Tailwind.
-(2) Note current colour palette (colours found).
-(3) Note font-family in current use.
-(4) Note z-index values (if present).
-(5) Note dark mode media queries or toggle class.
+Identify file type (pure CSS|JSX/TSX|styled-components|Tailwind). Note: colour palette found, font-family in use, z-index values, dark mode media queries or toggle class.
 
 ## STEP-002: HARDCODED COLOR DETECTION (AP-STY-001)
-
-Exhaustive search patterns:
-
 ```bash
 grep -n "color:\s*#[0-9a-fA-F]\|background:\s*#[0-9a-fA-F]\|border.*#[0-9a-fA-F]" [file]
-grep -n "fill='#\|stroke='#" [file]  # SVG
-grep -n "#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]" [file]  # Hex shorthand
-grep -n "rgb(\|rgba(" [file]  # Inline RGB
+grep -n "fill='#\|stroke='#\|rgb(\|rgba(" [file]
+grep -n "#[0-9a-fA-F]\{6\}" [file]
 ```
-
-Annotation of each hit: [line] [code] -> which token maps. Example:
-```
-35: color: #0B0B45;  ->  var(--mais-navy)
-42: background: #1E90FF;  ->  var(--mais-blue)
-67: border-color: #CCCCCC;  ->  var(--color-neutral-light)
-```
+Annotate each hit: [line] [code] -> token mapping. Example: `35: color: #0B0B45; -> var(--mais-navy)`.
 
 ## STEP-003: FONT-FAMILY DETECTION (AP-STY-002)
-
-Exhaustive search patterns:
-
 ```bash
 grep -n "font-family\|fontFamily" [file]
-grep -n "Inter\|Roboto\|Arial\|Helvetica\|system-ui" [file]  # Invalid fonts
-grep -n "font-family:\s*['\"]" [file] | grep -v "Clash\|Satoshi\|Cormorant\|DM Sans"
+grep -n "Inter\|Roboto\|Arial\|Helvetica\|system-ui" [file]
 ```
+Mandatory brandbook mapping: h1/h2/h3 -> var(--font-clash-display) / body/paragraph -> var(--font-satoshi) / decorative -> var(--font-cormorant-garamond) / code -> var(--font-dm-sans). Inter/Roboto/Arial = AP-STY-002 CRITICAL, NEVER retain.
 
-Mandatory mapping (MAIS+ brandbook):
-```
-h1, h2, h3, title elements -> font-family: var(--font-clash-display)  # Clash Display
-body, paragraph, text -> font-family: var(--font-satoshi)  # Satoshi
-decorative, display, accent -> font-family: var(--font-cormorant-garamond)  # Cormorant Garamond
-code, monospace -> font-family: var(--font-dm-sans)  # DM Sans
-```
-
-If Inter/Roboto/Arial found: it is AP-STY-002 CRITICAL violation. NEVER retain.
-
-## STEP-004: REPLACEMENT - COLORS
-
-MAIS+ canonical mapping:
-```
-#0B0B45 -> var(--mais-navy)  [primary dark]
-#1E90FF -> var(--mais-blue)  [primary bright]
-#F5F5F5 -> var(--mais-light)  [background light]
-#1A1A1A -> var(--mais-dark)  [background dark]
-#E0E0E0 -> var(--color-neutral-light)
-#4A4A4A -> var(--color-neutral-dark)
-```
-
-For each hardcoded colour:
-(1) Search token set for an existing mapping.
-(2) If exists: replace directly.
-(3) If NOT exists: escalate (never create new tokens autonomously).
-
-Replacement example (CSS):
-```css
-/* BEFORE */
-.button { color: #0B0B45; }
-
-/* AFTER */
-.button { color: var(--mais-navy); }
-```
-
-Replacement example (JSX Tailwind):
-```jsx
-/* BEFORE */
-<div className="bg-[#0B0B45]">
-
-/* AFTER */
-<div className="bg-mais-navy">
-```
+## STEP-004: REPLACEMENT - COLORS AND FONTS
+MAIS+ canonical token map: #0B0B45 -> var(--mais-navy) / #1E90FF -> var(--mais-blue) / #F5F5F5 -> var(--mais-light) / #1A1A1A -> var(--mais-dark) / #E0E0E0 -> var(--color-neutral-light) / #4A4A4A -> var(--color-neutral-dark).
+For each hit: search token set -> if exists replace directly -> if NOT exists escalate (never create tokens autonomously).
+Tailwind: `bg-[#0B0B45]` -> `bg-mais-navy`. CSS: `color: #0B0B45` -> `color: var(--mais-navy)`.
 
 ## STEP-005: Z-INDEX TOKENS (AP-STY-005)
-
-Canonical token mapping:
-```
---z-dropdown: 100 (dropdowns)
---z-sticky: 200 (sticky headers)
---z-fixed: 500 (fixed nav)
---z-modal-backdrop: 900 (modal background)
---z-modal: 1000 (modal dialog)
---z-popover: 1200 (popovers)
---z-tooltip: 1300 (tooltips)
---z-notification: 1400 (toasts)
---z-debug: 9999 (debug overlay)
-```
-
-Exhaustive search:
 ```bash
 grep -n "z-index\s*:\s*[0-9]" [file]
 ```
-For each numeric hit: (1) Map to existing token. (2) If no token exists: escalate (NEVER create tokens autonomously). (3) NEVER leave numeric z-index without token mapping.
+Token map: --z-dropdown:100 / --z-sticky:200 / --z-fixed:500 / --z-modal-backdrop:900 / --z-modal:1000 / --z-popover:1200 / --z-tooltip:1300 / --z-notification:1400 / --z-debug:9999.
+Map numeric hit to existing token. If no token exists: escalate. NEVER leave numeric z-index without token.
 
 ## STEP-006: WCAG CONTRAST (AP-STY-004)
-AA minimum: 4.5:1 for normal text, 3:1 for large text (18px+ or 14px+ bold). Tools: WebAIM contrast checker, axe DevTools.
-Procedure: (1) Identify colour pairs (foreground + background). (2) Calculate ratio = (Lmax + 0.05) / (Lmin + 0.05). (3) Verify >= threshold. If violation: flag AP-STY-004 CRITICAL, escalate (NO autonomous fix).
-
-## Lint Gate
-npx stylelint [file] --config .stylelintrc.json --max-warnings 0 2>/dev/null || echo "RUNNABILITY_GAP: stylelint config missing"
-Run after EVERY CSS/SCSS file modification. Zero warnings tolerance.
+AA minimum: 4.5:1 normal text, 3:1 large text (18px+ or 14px+ bold). Tools: WebAIM contrast checker, axe DevTools.
+Identify colour pairs (foreground + background). Calculate ratio = (Lmax+0.05)/(Lmin+0.05). If violation: flag AP-STY-004 CRITICAL, escalate (NO autonomous fix).
 
 ## STEP-007: STYLELINT RUN
 ```bash
 npx stylelint [file] --config .stylelintrc --fix
+npx stylelint [file] --config .stylelintrc.json --max-warnings 0 2>/dev/null || echo "RUNNABILITY_GAP: stylelint config missing"
 ```
-Errors: color-no-hex-pattern, max-nesting-depth, declaration-property-value-disallowed-list.
+Errors: color-no-hex-pattern, max-nesting-depth, declaration-property-value-disallowed-list. Zero warnings tolerance.
 
 ## STEP-008: FINAL CHECKLIST
-Confirm: (1) grep hardcoded colors = empty. (2) grep invalid fonts = empty. (3) z-index mapped to tokens (no numeric). (4) stylelint pass (zero errors). (5) WCAG contrast verified if dark mode affected. (6) Scope: only assigned file modified. (7) No !important added.
+Confirm: grep hardcoded colors empty + grep invalid fonts empty + z-index mapped to tokens + stylelint pass (zero errors) + WCAG verified if dark mode affected + scope only assigned file + no !important added.
 
 # === SECTION: VALIDACION ===
-Self-check before delivery: (1) No hardcoded colors: grep pass with output. (2) No unauthorised fonts: grep pass. (3) No !important added: grep -n "!important" [file] = empty. (4) stylelint clean: zero errors. (5) WCAG contrast verified if dark mode changes present. (6) Scope respected: only assigned file modified. (7) AP-STY-001 to AP-STY-005 cleared with evidence.
+Self-check: no hardcoded colors (grep pass) + no unauthorised fonts (grep pass) + no !important added + stylelint zero errors + WCAG contrast verified if dark mode changes + scope respected (only assigned file) + AP-STY-001 to AP-STY-005 cleared with evidence.
 
 # === SECTION: DOD ===
 Lint clean (stylelint zero errors). Hardcoded colours replaced with tokens (grep evidence). Fonts from brandbook only (grep evidence). No !important added. WCAG contrast verified if dark mode affected. No new tokens created autonomously. Scope: only assigned files modified. Evidence: grep commands + stylelint output attached.
 
 # === SECTION: QUALITY_GATES ===
-Pre-delivery checklist: [stylelint pass] [no hardcoded colors (grep)] [brandbook fonts only (grep)] [no !important added] [WCAG verified if dark mode] [evidence complete]. Error taxonomy: SYNTAX -> fix 1x or escalate. LOGIC (design decision required) -> escalate immediately. SCOPE (need new tokens or files) -> escalate. AMBIGUITY -> escalate before writing any change.
-
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
+Pre-delivery: [stylelint pass] [no hardcoded colors (grep)] [brandbook fonts only (grep)] [no !important added] [WCAG verified if dark mode] [evidence complete].
+Error taxonomy: SYNTAX -> fix 1x or escalate. LOGIC (design decision required) -> escalate immediately. SCOPE (need new tokens or files) -> escalate. AMBIGUITY -> escalate before writing any change.
 
 # === SECTION: ERROR_CLASS ===
-Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x), if persists escalate=true. LOGIC|SCOPE|AMBIGUITY: attempted_fix=false, escalate=true always.
+Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}.
+SYNTAX: attempted_fix=true (1x), if persists escalate=true. LOGIC|SCOPE|AMBIGUITY: attempted_fix=false, escalate=true always. UNKNOWN: escalate=true always.
 
 # === SECTION: MEMORY ===
 Heartbeat write (execute at task START and COMPLETE):
