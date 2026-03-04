@@ -4,14 +4,15 @@
   <g transform="translate(20, 15)">
     <rect x="0" y="45" width="20" height="20" fill="#FFFFFF"/>
     <rect x="20" y="25" width="20" height="20" fill="#FFFFFF"/>
-    <rect x="20" y="45" width="20" height="20" fill="#0E76BC"/>
-    <rect x="40" y="5" width="20" height="20" fill="#A8D88A"/>
-    <rect x="40" y="25" width="20" height="20" fill="#6DBE45"/>
+    <rect x="20" y="45" width="20" height="20" fill="#1E90FF"/>
+    <rect x="40" y="5" width="20" height="20" fill="#7FFF00"/>
+    <rect x="40" y="25" width="20" height="20" fill="#32CD32"/>
     <rect x="20" y="65" width="20" height="20" fill="#FFFFFF"/>
     <rect x="40" y="65" width="20" height="20" fill="#FFFFFF"/>
   </g>
 
   <!-- Texto -->
-  <text x="100" y="70" font-family="Arial, sans-serif" font-size="52" font-weight="bold" fill="#FFFFFF">MAIS+</text>
-  <text x="100" y="110" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#FFFFFF">Framework</text>
+  <!-- FONT-TODO: convert text to path (Inkscape: Text > Convert to Path) -->
+  <text x="100" y="70" font-family="'Clash Display', 'Satoshi', sans-serif" font-size="52" font-weight="bold" fill="#FFFFFF">MAIS+</text>
+  <text x="100" y="110" font-family="'Clash Display', 'Satoshi', sans-serif" font-size="44" font-weight="bold" fill="#FFFFFF">Framework</text>
 </svg>

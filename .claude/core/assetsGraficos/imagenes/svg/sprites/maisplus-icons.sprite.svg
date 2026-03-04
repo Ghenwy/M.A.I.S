@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<style>
+:root {
+  --mais-black:      #000000;
+  --mais-white:      #FFFFFF;
+  --mais-blue:       #1E90FF;
+  --mais-green:      #32CD32;
+  --mais-greenLight: #7FFF00;
+  --mais-grey:       #ADB5BD;
+}
+</style>
 <symbol id="mais-dashboard" viewBox="0 0 24 24">
 <title>MAIS+ dashboard icon</title>
 
