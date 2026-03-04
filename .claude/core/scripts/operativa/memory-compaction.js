@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Memory Compaction - MAIS+ Framework v10.2.2
+ * Memory Compaction - MAIS+ Framework v10.3.2
  *
  * FIFO compaction system for agent and framework memory banks.
  * Extracted from memory-bank-writer.js to comply with 650 LOC module limit.

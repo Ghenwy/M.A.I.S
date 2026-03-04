@@ -1,4 +1,4 @@
-# TEMPLATES - MAIS+ Framework v10.2.2
+# TEMPLATES - MAIS+ Framework v10.3.2
 
 Centralized template repository: schemas, executor, pipeline, prompts, shared patterns, error codes.
 
@@ -79,4 +79,4 @@ Two domains separated by purpose:
 Full mapping: `PATH-MAPPINGS.json`
 
 ---
-*MAIS+ Framework v10.2.2 | Templates Module*
+*MAIS+ Framework v10.3.2 | Templates Module*

@@ -23,7 +23,7 @@ export async function seedVFS(vfs: VirtualFileSystem): Promise<void> {
       '- Use `ls` to list files, `cat` to read them',
       '- Open File Explorer to browse visually',
       '',
-      'Version: 1.0.0 | MAIS+ Framework v10.2.2',
+      'Version: 1.0.0 | MAIS+ Framework v10.3.2',
     ].join('\n')],
 
     // Documents

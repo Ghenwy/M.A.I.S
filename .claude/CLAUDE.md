@@ -1,4 +1,4 @@
-# CLAUDE.md - MAIS+ Framework v10.2.2 - Source Of Truth
+# CLAUDE.md - MAIS+ Framework v10.3.2 - Source Of Truth
 
 Enterprise autonomous software development framework by MAIS+. IA-first, deterministic, evidence-driven.
 
@@ -157,7 +157,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Shared Utilities (v10.2.2+)
+## Shared Utilities (v10.3.2+)
 
 The framework includes shared utilities in `.claude/core/scripts/shared/` to eliminate code duplication:
 
@@ -196,4 +196,4 @@ const data = readJson('./file.json');
 **Benefits**: ~1,376 lines eliminated | consistent error handling | atomic writes | -40-44% friction | +6-17% compatibility. See [CHANGELOG.md](CHANGELOG.md).
 
 ---
-*MAIS+ Framework v10.2.2*
+*MAIS+ Framework v10.3.2*

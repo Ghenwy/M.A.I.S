@@ -78,4 +78,4 @@ Default: `.claude/output-styles/mais-montse.md` (Spanish -> Valenciano -> Englis
 
 ---
 
-*MAIS+ Framework v10.2.2*
+*MAIS+ Framework v10.3.2*

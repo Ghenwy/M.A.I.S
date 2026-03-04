@@ -1,4 +1,4 @@
-# File Limits Rules -- MAIS+ v10.2.2
+# File Limits Rules -- MAIS+ v10.3.2
 
 ## CLAUDE.md Files
 - Primary SOT (.claude/CLAUDE.md): <= 200 LOC enforced. Split into cascade if exceeded.
@@ -19,4 +19,4 @@
 - If a file approaches its limit: extract content to a new domain file and add reference.
 
 ---
-*MAIS+ Framework v10.2.2 | File Limits Rules*
+*MAIS+ Framework v10.3.2 | File Limits Rules*

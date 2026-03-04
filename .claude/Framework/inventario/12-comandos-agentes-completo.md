@@ -1,4 +1,4 @@
-# INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.2.2
+# INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.3.2
 
 Actualizado: 2026-03-04
 Total: 12 Comandos | 34 Agentes
@@ -603,6 +603,6 @@ DEBATE MULTI-AGENTE:
 
 =====================================================================
 
-*MAIS+ Framework v10.2.2 | Inventario Completo*
+*MAIS+ Framework v10.3.2 | Inventario Completo*
 *Actualizado: 2026-03-04*
 *Refleja jerarquia v2.1.1 — 34 agentes / 12 comandos / 38 skills*

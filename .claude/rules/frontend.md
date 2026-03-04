@@ -1,4 +1,4 @@
-# Frontend Rules -- MAIS+ v10.2.2
+# Frontend Rules -- MAIS+ v10.3.2
 
 ## DOM Security
 - NEVER use innerHTML= directly. Use textContent or sanitize with DOMPurify (RCT-DOMXSS-001).
@@ -39,4 +39,4 @@
 - Bundle per route target: <= 700 KB JS, <= 200 KB CSS-in-JS (RCT-BUNDLE-001).
 
 ---
-*MAIS+ Framework v10.2.2 | Frontend Rules*
+*MAIS+ Framework v10.3.2 | Frontend Rules*

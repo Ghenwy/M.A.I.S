@@ -8,7 +8,7 @@
 
 ```
 .claude/                                 # Framework core
-|-- CLAUDE.md                            # Source of Truth (SOT) v10.2.2
+|-- CLAUDE.md                            # Source of Truth (SOT) v10.3.2
 |-- CHANGELOG.md                         # Historial cambios
 |
 |-- agents/                              # 34 agentes v2.1.1
@@ -131,7 +131,7 @@
 |   |   |-- script_plan_creator_atdd/    # 1 script
 |   |   |-- script_prd_gen/              # 3 scripts
 |   |   |-- setup/                       # 2 scripts
-|   |   |-- shared/                      # 17 scripts (NUEVO v10.2.2)
+|   |   |-- shared/                      # 17 scripts (NUEVO v10.3.2)
 |   |   |-- snippets/                    # 1 script
 |   |   |-- toon/                        # 2 scripts
 |   |   +-- validation/                  # 1 script

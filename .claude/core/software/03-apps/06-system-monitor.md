@@ -1,5 +1,5 @@
 # 06 - System Monitor App
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -494,4 +494,4 @@ killProcess(pid) {
 
 ---
 
-*06-system-monitor.md | WebOS | MAIS+ Framework v10.2.2*
+*06-system-monitor.md | WebOS | MAIS+ Framework v10.3.2*

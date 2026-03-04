@@ -167,4 +167,4 @@ node .claude/core/scripts/prompt-enhancer/cli.js --force --json "fix bug"
 
 ---
 
-*MAIS-PROMPTS v1.1 | MAIS+ Framework v10.2.2*
+*MAIS-PROMPTS v1.1 | MAIS+ Framework v10.3.2*

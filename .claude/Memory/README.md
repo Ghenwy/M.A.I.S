@@ -1,4 +1,4 @@
-# MEMORY - MAIS+ Framework v10.2.2
+# MEMORY - MAIS+ Framework v10.3.2
 
 Three-tier memory system for learning, context persistence, and behavioral patterns.
 
@@ -357,4 +357,4 @@ TOON_PATTERN: Prefer .toon with .json fallback
 
 ---
 
-*MAIS+ Framework v10.2.2 | Memory Module*
+*MAIS+ Framework v10.3.2 | Memory Module*

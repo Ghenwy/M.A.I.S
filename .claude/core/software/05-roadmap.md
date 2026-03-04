@@ -1,5 +1,5 @@
 # 05 - Implementation Roadmap
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -327,4 +327,4 @@ All phases:
 
 ---
 
-*05-roadmap.md | WebOS | MAIS+ Framework v10.2.2*
+*05-roadmap.md | WebOS | MAIS+ Framework v10.3.2*

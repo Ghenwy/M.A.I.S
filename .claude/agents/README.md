@@ -1,4 +1,4 @@
-# AGENTS - MAIS+ Framework v10.2.2
+# AGENTS - MAIS+ Framework v10.3.2
 
 Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decision | Fix
 
@@ -123,4 +123,4 @@ Available profiles: typescript, python, java, javascript, nodejs, express, fasta
 
 ---
 
-*MAIS+ Framework v10.2.2 | Agents Module*
+*MAIS+ Framework v10.3.2 | Agents Module*

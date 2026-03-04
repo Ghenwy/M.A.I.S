@@ -1,4 +1,4 @@
-# Backend Rules -- MAIS+ v10.2.2
+# Backend Rules -- MAIS+ v10.3.2
 
 ## External Calls
 - ALL outbound calls (HTTP, gRPC, queue publish): set explicit timeout (connect + read).
@@ -36,4 +36,4 @@
 - Document all required env vars in README or settings.template.json.
 
 ---
-*MAIS+ Framework v10.2.2 | Backend Rules*
+*MAIS+ Framework v10.3.2 | Backend Rules*

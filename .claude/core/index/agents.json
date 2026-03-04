@@ -1,11 +1,11 @@
 {
-  "generated": "2026-03-04T14:54:41.450Z",
+  "generated": "2026-03-04T19:02:02.498Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
-    "orchestrators": 0,
+    "orchestrators": 8,
     "legion": 0,
-    "specialists": 34,
+    "specialists": 26,
     "byTier": {
       "challenger": 1,
       "master": 7,
@@ -18,19 +18,20 @@
       "front": 6,
       "ops_docs": 3,
       "qa": 6,
-      "research": 1,
       "security": 5,
       "styles": 3,
-      "tech_excell": 3
+      "tech_excell": 3,
+      "research": 1
     },
     "byPrimaryScope": {
       "backend": 6,
-      "sre": 4,
+      "orchestration": 1,
       "frontend": 8,
+      "sre": 3,
       "qa": 7,
-      "research": 1,
       "security": 5,
-      "architecture": 3
+      "architecture": 3,
+      "research": 1
     }
   },
   "agents": [
@@ -51,8 +52,9 @@
       "loc_budget": 180,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_back_master, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_back_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
       },
       "scope": {
         "primary": {
@@ -66,7 +68,242 @@
       },
       "useCases": [],
       "isLegion": false,
-      "isOrchestrator": false
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_cto",
+      "description": "Supreme authority across 34 agents and 8 domains. MUST BE USED automatically ONLY when: (1) task spans 3+ domains requiring cross-domain orchestration, (2) irreversible or production-impacting operati...",
+      "tier": "challenger",
+      "codename": "Vicente",
+      "domain": "cross-domain",
+      "parent": "null",
+      "children": [
+        "mais_front_master",
+        "mais_back_master",
+        "mais_qa_master",
+        "mais_security_master",
+        "mais_ops_docs_master",
+        "mais_styles_master",
+        "mais_tech_excell",
+        "mais_researcher"
+      ],
+      "loc_budget": 200,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_cto, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 10
+        },
+        "secondary": null
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_front_master",
+      "description": "Technical Leader for Frontend domain. MUST BE USED automatically ONLY when: (1) frontend architectural decision required: component API contract, design system strategy, or bundle budget change; (2) P...",
+      "tier": "master",
+      "codename": "SupervisorF",
+      "domain": "front",
+      "parent": "mais_cto",
+      "children": [
+        "mais_front_one",
+        "mais_front_two",
+        "mais_front_worker_one",
+        "mais_front_worker_two",
+        "mais_front_worker_three"
+      ],
+      "loc_budget": 180,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_front_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "architecture",
+          "score": 4
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_ops_docs_master",
+      "description": "Technical Leader for Ops & Docs domain. MUST BE USED automatically ONLY when: (1) deployment strategy or release protocol decision required: new environment, rollback procedure, or SLO/SLI definition;...",
+      "tier": "master",
+      "codename": "SupervisorOD",
+      "domain": "ops_docs",
+      "parent": "mais_cto",
+      "children": [
+        "mais_ops_docs_one",
+        "mais_ops_docs_worker_one"
+      ],
+      "loc_budget": 180,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_ops_docs_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "sre",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "backend",
+          "score": 5
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_qa_master",
+      "description": "Technical Leader for QA domain. MUST BE USED automatically ONLY when: (1) test strategy decision required: pyramid restructure, new tooling selection, or coverage threshold change; (2) P0/P1 QA task: ...",
+      "tier": "master",
+      "codename": "SupervisorQ",
+      "domain": "qa",
+      "parent": "mais_cto",
+      "children": [
+        "mais_qa_one",
+        "mais_qa_two",
+        "mais_qa_worker_one",
+        "mais_qa_worker_two",
+        "mais_qa_worker_three"
+      ],
+      "loc_budget": 180,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_qa_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "qa",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "backend",
+          "score": 2
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_security_master",
+      "description": "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth str...",
+      "tier": "master",
+      "codename": "SupervisorSec",
+      "domain": "security",
+      "parent": "mais_cto",
+      "children": [
+        "mais_sec_one",
+        "mais_sec_two",
+        "mais_sec_worker_one",
+        "mais_sec_worker_two"
+      ],
+      "loc_budget": 180,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_security_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "security",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "compliance",
+          "score": 5
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_styles_master",
+      "description": "Technical Leader for Styles & Design System domain. MUST BE USED automatically ONLY when: (1) design system architectural decision required: new design token, brandbook change, or WCAG 2.1 compliance ...",
+      "tier": "master",
+      "codename": "SupervisorSty",
+      "domain": "styles",
+      "parent": "mais_cto",
+      "children": [
+        "mais_styles_one",
+        "mais_styles_worker_one"
+      ],
+      "loc_budget": 180,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_styles_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "frontend",
+          "score": 11
+        },
+        "secondary": {
+          "domain": "backend",
+          "score": 3
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
+    },
+    {
+      "name": "mais_tech_excell",
+      "description": "Technical Leader for Technical Excellence domain. MUST BE USED automatically ONLY when: (1) code quality threshold decision required: CCN budget change, LOC limits, or TypeScript strict policy across ...",
+      "tier": "master",
+      "codename": "SupervisorTech",
+      "domain": "tech_excell",
+      "parent": "mais_cto",
+      "children": [
+        "mais_tech_one",
+        "mais_tech_worker_one"
+      ],
+      "loc_budget": 180,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_tech_excell, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
+        "parallel": false,
+        "canDispatch": true
+      },
+      "scope": {
+        "primary": {
+          "domain": "architecture",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "orchestration",
+          "score": 5
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": true
     },
     {
       "name": "mais_back_one",
@@ -140,8 +377,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_back_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_back_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -168,8 +405,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_back_worker_three, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_back_worker_three, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -196,8 +433,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_back_worker_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_back_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -207,77 +444,6 @@
         "secondary": {
           "domain": "orchestration",
           "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_cto",
-      "description": "Supreme authority across 34 agents and 8 domains. MUST BE USED automatically ONLY when: (1) task spans 3+ domains requiring cross-domain orchestration, (2) irreversible or production-impacting operati...",
-      "tier": "challenger",
-      "codename": "Vicente",
-      "domain": "cross-domain",
-      "parent": "null",
-      "children": [
-        "mais_front_master",
-        "mais_back_master",
-        "mais_qa_master",
-        "mais_security_master",
-        "mais_ops_docs_master",
-        "mais_styles_master",
-        "mais_tech_excell",
-        "mais_researcher"
-      ],
-      "loc_budget": 200,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_cto, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "sre",
-          "score": 2
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_front_master",
-      "description": "Technical Leader for Frontend domain. MUST BE USED automatically ONLY when: (1) frontend architectural decision required: component API contract, design system strategy, or bundle budget change; (2) P...",
-      "tier": "master",
-      "codename": "SupervisorF",
-      "domain": "front",
-      "parent": "mais_cto",
-      "children": [
-        "mais_front_one",
-        "mais_front_two",
-        "mais_front_worker_one",
-        "mais_front_worker_two",
-        "mais_front_worker_three"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_master, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 4
         }
       },
       "useCases": [],
@@ -356,8 +522,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_front_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_front_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -384,8 +550,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_front_worker_three, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_front_worker_three, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -412,8 +578,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_front_worker_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_front_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -422,37 +588,6 @@
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_ops_docs_master",
-      "description": "Technical Leader for Ops & Docs domain. MUST BE USED automatically ONLY when: (1) deployment strategy or release protocol decision required: new environment, rollback procedure, or SLO/SLI definition;...",
-      "tier": "master",
-      "codename": "SupervisorOD",
-      "domain": "ops_docs",
-      "parent": "mais_cto",
-      "children": [
-        "mais_ops_docs_one",
-        "mais_ops_docs_worker_one"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_ops_docs_master, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "sre",
-          "score": 7
-        },
-        "secondary": {
-          "domain": "architecture",
           "score": 1
         }
       },
@@ -501,8 +636,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_ops_docs_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_ops_docs_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -512,40 +647,6 @@
         "secondary": {
           "domain": "architecture",
           "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_master",
-      "description": "Technical Leader for QA domain. MUST BE USED automatically ONLY when: (1) test strategy decision required: pyramid restructure, new tooling selection, or coverage threshold change; (2) P0/P1 QA task: ...",
-      "tier": "master",
-      "codename": "SupervisorQ",
-      "domain": "qa",
-      "parent": "mais_cto",
-      "children": [
-        "mais_qa_one",
-        "mais_qa_two",
-        "mais_qa_worker_one",
-        "mais_qa_worker_two",
-        "mais_qa_worker_three"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_master, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 2
         }
       },
       "useCases": [],
@@ -624,8 +725,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_qa_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_qa_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -652,8 +753,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_qa_worker_three, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_qa_worker_three, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -680,8 +781,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_qa_worker_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_qa_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -714,12 +815,9 @@
       "scope": {
         "primary": {
           "domain": "research",
-          "score": 5
+          "score": 10
         },
-        "secondary": {
-          "domain": "performance",
-          "score": 0.9
-        }
+        "secondary": null
       },
       "useCases": [],
       "isLegion": false,
@@ -796,8 +894,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_sec_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_sec_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -824,8 +922,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_sec_worker_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_sec_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
@@ -835,70 +933,6 @@
         "secondary": {
           "domain": "qa",
           "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_security_master",
-      "description": "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth str...",
-      "tier": "master",
-      "codename": "SupervisorSec",
-      "domain": "security",
-      "parent": "mais_cto",
-      "children": [
-        "mais_sec_one",
-        "mais_sec_two",
-        "mais_sec_worker_one",
-        "mais_sec_worker_two"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_security_master, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 7
-        },
-        "secondary": {
-          "domain": "qa",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_styles_master",
-      "description": "Technical Leader for Styles & Design System domain. MUST BE USED automatically ONLY when: (1) design system architectural decision required: new design token, brandbook change, or WCAG 2.1 compliance ...",
-      "tier": "master",
-      "codename": "SupervisorSty",
-      "domain": "styles",
-      "parent": "mais_cto",
-      "children": [
-        "mais_styles_one",
-        "mais_styles_worker_one"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_styles_master, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 11
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 3
         }
       },
       "useCases": [],
@@ -924,11 +958,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 6
+          "score": 10
         },
         "secondary": {
           "domain": "a11y",
-          "score": 2.7
+          "score": 5
         }
       },
       "useCases": [],
@@ -946,48 +980,17 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_styles_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_styles_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {
           "domain": "frontend",
+          "score": 10
+        },
+        "secondary": {
+          "domain": "a11y",
           "score": 5
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_tech_excell",
-      "description": "Technical Leader for Technical Excellence domain. MUST BE USED automatically ONLY when: (1) code quality threshold decision required: CCN budget change, LOC limits, or TypeScript strict policy across ...",
-      "tier": "master",
-      "codename": "SupervisorTech",
-      "domain": "tech_excell",
-      "parent": "mais_cto",
-      "children": [
-        "mais_tech_one",
-        "mais_tech_worker_one"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_tech_excell, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "architecture",
-          "score": 2
-        },
-        "secondary": {
-          "domain": "qa",
-          "score": 1
         }
       },
       "useCases": [],
@@ -1035,8 +1038,8 @@
       "loc_budget": 130,
       "invocation": {
         "tool": "Task",
-        "syntax": "Task(mais_tech_worker_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
+        "syntax": "Task(mais_tech_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
+        "parallel": true
       },
       "scope": {
         "primary": {

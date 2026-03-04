@@ -1,5 +1,5 @@
 # 04 - Component Library
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -516,4 +516,4 @@ All components use these canonical tokens:
 
 ---
 
-*04-components.md | WebOS | MAIS+ Framework v10.2.2*
+*04-components.md | WebOS | MAIS+ Framework v10.3.2*

@@ -1,5 +1,5 @@
 # 05 - Calculator App
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -371,4 +371,4 @@ Row 4:  [ deg ]  [ rad ]  [ ( ]  [ ) ]
 
 ---
 
-*05-calculator.md | WebOS | MAIS+ Framework v10.2.2*
+*05-calculator.md | WebOS | MAIS+ Framework v10.3.2*

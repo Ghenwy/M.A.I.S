@@ -1,5 +1,5 @@
 # 01 - Technical Architecture Document
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -426,4 +426,4 @@ export interface AppManifest {
 
 ---
 
-*01-architecture.md | WebOS | MAIS+ Framework v10.2.2*
+*01-architecture.md | WebOS | MAIS+ Framework v10.3.2*

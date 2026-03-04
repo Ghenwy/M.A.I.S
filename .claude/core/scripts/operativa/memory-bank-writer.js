@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Memory Bank Writer - MAIS+ Framework v10.2.2
+ * Memory Bank Writer - MAIS+ Framework v10.3.2
  *
  * Writes entries to the three-tier memory system using templates.
  * Operational: agentMemory

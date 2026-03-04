@@ -1,4 +1,4 @@
-# Playbooks Rules -- MAIS+ v10.2.2
+# Playbooks Rules -- MAIS+ v10.3.2
 
 ## Canonical Location
 - All playbooks: .claude/core/playBooks/ (singular canonical path).
@@ -34,4 +34,4 @@
 - Playbooks unverified >90 days: mark DRAFT until re-verified.
 
 ---
-*MAIS+ Framework v10.2.2 | Playbooks Rules*
+*MAIS+ Framework v10.3.2 | Playbooks Rules*

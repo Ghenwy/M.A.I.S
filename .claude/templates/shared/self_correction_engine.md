@@ -64,7 +64,7 @@ FOR error IN errors:
 ```
 FOR error IN retryable:
   IF known_fix IN memory: USE known_fix
-  ELSE: CALL mais_technical_excellence to generate
+  ELSE: CALL mais_tech_excell to generate
   FILTER by confidence_threshold
 ```
 
@@ -157,7 +157,7 @@ const engine = require('self_correction_engine');
 
 const result = await engine.execute({
   task: { type: 'implement', spec: '...' },
-  agent: mais_technical_excellence,
+  agent: mais_tech_excell,
   context: { project_id: 'API-0001' },
   options: { max_iterations: 3 }
 });

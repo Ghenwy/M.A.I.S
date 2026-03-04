@@ -1,5 +1,5 @@
 # 03 - Text Editor App
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -332,4 +332,4 @@ if (result.ok) {
 
 ---
 
-*03-text-editor.md | WebOS | MAIS+ Framework v10.2.2*
+*03-text-editor.md | WebOS | MAIS+ Framework v10.3.2*

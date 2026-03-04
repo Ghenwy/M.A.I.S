@@ -45,7 +45,7 @@ block_release: true | false
 
 ## Agent-Specific Decision Triggers
 
-### Backend/API Platform (mais_back_api_platform)
+### Backend (mais_back_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Breaking change AND no deprecation path | CRITICAL | Yes |
@@ -54,7 +54,7 @@ block_release: true | false
 | Behavior-change with uncertain impact | AT_RISK | No |
 | High lock risk without mitigation | AT_RISK | No |
 
-### Technical Excellence (mais_technical_excellence)
+### Technical Excellence (mais_tech_excell)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | P0 correctness/security bug unresolved | CRITICAL | Yes |
@@ -64,7 +64,7 @@ block_release: true | false
 | SLA/SLO cannot be met | AT_RISK | No |
 | p95/error-rate violates hard budget | AT_RISK | No |
 
-### Quality Assurance (mais_quality_assurance)
+### Quality Assurance (mais_qa_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Critical SLO violation AND no mitigation | CRITICAL | Yes |
@@ -75,7 +75,7 @@ block_release: true | false
 | High-severity code issues unresolved | AT_RISK | No |
 | Regression risk identified | AT_RISK | No |
 
-### Frontend UI Platform (mais_frontend_ui_platform)
+### Frontend (mais_front_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Critical a11y violations AND no mitigation | CRITICAL | Yes |
@@ -85,7 +85,7 @@ block_release: true | false
 | Missing error boundaries for P0 flows | AT_RISK | No |
 | TypeScript errors in components | AT_RISK | No |
 
-### Ops Guardian (mais_ops_guardian)
+### Ops & Docs (mais_ops_docs_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Breaking change AND no deprecation path | CRITICAL | Yes |

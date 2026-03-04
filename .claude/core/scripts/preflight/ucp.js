@@ -181,7 +181,7 @@ function formatOutput(context, format) {
     return `**PROJECT_CONTEXT**: ${context.project_name}
 **PROJECT_TYPE**: ${context.project_type}
 **CONFIG_FILE**: ${context.config_file || 'none'}
-**FRAMEWORK_VERSION**: MAIS+ v10.2.2
+**FRAMEWORK_VERSION**: MAIS+ v10.3.2
 **SOT_PATH**: .claude/CLAUDE.md`;
   }
 

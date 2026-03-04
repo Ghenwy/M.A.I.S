@@ -1,4 +1,4 @@
-# AGENTS - MAIS+ Framework v10.2.2
+# AGENTS - MAIS+ Framework v10.3.2
 
 Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decision | Fix
 
@@ -79,4 +79,4 @@ Via Agent tool with `subagent_type` parameter. Prefer tier-appropriate model.
 - Children ownership: _one owns first Emerald group, _two owns remainder
 
 ---
-*MAIS+ Framework v10.2.2 | Agents Module | v2.1.1 Hierarchy*
+*MAIS+ Framework v10.3.2 | Agents Module | v2.1.1 Hierarchy*

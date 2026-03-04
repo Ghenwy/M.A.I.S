@@ -1,4 +1,4 @@
-# COMMANDS - MAIS+ Framework v10.2.2
+# COMMANDS - MAIS+ Framework v10.3.2
 
 Workflow commands for MAIS+ development cycle. IA-First contracts.
 
@@ -84,4 +84,4 @@ WHEN TO SHARE:
 ```
 
 ---
-*MAIS+ Framework v10.2.2 | Commands Module*
+*MAIS+ Framework v10.3.2 | Commands Module*

@@ -1,5 +1,5 @@
 # 01 - File Explorer App
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -257,4 +257,4 @@ const unsubscribe = ipc.on('vfs:change', (event) => {
 
 ---
 
-*01-file-explorer.md | WebOS | MAIS+ Framework v10.2.2*
+*01-file-explorer.md | WebOS | MAIS+ Framework v10.3.2*

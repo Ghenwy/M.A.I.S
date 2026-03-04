@@ -1,5 +1,5 @@
 # 04 - Image Viewer App
-## WebOS | MAIS+ Framework v10.2.2
+## WebOS | MAIS+ Framework v10.3.2
 
 ---
 
@@ -353,4 +353,4 @@ ipc.on('vfs:change', (event) => {
 
 ---
 
-*04-image-viewer.md | WebOS | MAIS+ Framework v10.2.2*
+*04-image-viewer.md | WebOS | MAIS+ Framework v10.3.2*

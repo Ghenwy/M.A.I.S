@@ -295,7 +295,7 @@ function checkFocusVisible(projectRoot, opts = {}) {
 
 ## MAIS+ Integration
 ```python
-# mais_ui_ux_visual agent
+# mais_styles_one agent
 if a11y_audit:
     tools = run_skill("mais-ui-a11y-tools", tool="checkContrast", options={})
     if tools.summary.fail > 0: flags.append("A11Y-CONTRAST-FAIL")

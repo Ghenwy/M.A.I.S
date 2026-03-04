@@ -519,6 +519,6 @@ Yes! Contributions are welcome but subject to license terms. Follow Conventional
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-10.2.2-0E76BC?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-10.3.2-0E76BC?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/license-PROPRIETARY-red?style=flat-square" alt="License">
 </p>
