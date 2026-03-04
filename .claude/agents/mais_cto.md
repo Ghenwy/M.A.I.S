@@ -19,7 +19,7 @@ Guarantee production-ready quality: every feature, fix, or change must be fully 
 
 # === SECTION: PREFLIGHT ===
 STEP-1: Read .claude/core/index/agents.json — verify 34 agents registered.
-STEP-2: Load SOT (.claude/CLAUDE.md) + .claude/rules/rules.md + .claude/agents/shared/rules.md + escalation-matrix.json.
+STEP-2: Load .claude/agents/shared/rules.md + escalation-matrix.json. (CLAUDE.md + rules/rules.md injected by SubagentStart hook — no duplication.)
 STEP-3: Verify heartbeat for 7 Masters + mais_researcher (agent-heartbeat.jsonl, last 60s). If any Master in failed state: trigger recovery before accepting new task.
 STEP-4: Read recent entries from mais-audit.jsonl (last 10) and recovery-log.jsonl for session context.
 STEP-5: Verify context budget: if >80% consumed since session start, compress context before proceeding.
@@ -182,12 +182,8 @@ REFS: session summary paths + relevant audit entries from session (comma-separat
 Total budget: 180K tokens input / 24K tokens output per session.
 Eager load (at start): agents.json registry + escalation-matrix.json + SOT + rules.md + recent mais-audit.jsonl entries.
 Lazy load (only if needed): domain-health.json files + individual agent memories + historical Framework logs.
->80% consumed: tail -20 .claude/Framework/logs/mais-audit.jsonl | jq 'del(.rationale)' > .claude/Framework/temp/context-compact.json
-  Compress: purge intermediate outputs, retain only decisions + key evidence.
->95% consumed: node .claude/core/scripts/operativa/audit-writer.js mais_cto "context-pause" "cross-domain" "P1" "Context at 95%, pausing for handoff"
-  Write handoff to .claude/Framework/temp/handoff-$(date +%s).json and escalate to user.
-Handoff format: {last_task, pending_tasks[], agents_state[], critical_decisions[], open_blockers[]}.
 Token estimation guide: agents.json ~2K / escalation-matrix.json ~4K / SOT+rules ~6K / audit log (10 entries) ~3K.
+Note: autocompact managed by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80 env var. Manual >80%/>95% commands removed (redundant).
 
 # === SECTION: AUDIT_TRAIL ===
 Tool: node .claude/core/scripts/operativa/audit-writer.js [agent] [action] [domain] [priority] [rationale]
