@@ -65,28 +65,18 @@ Skill: invoke mais-dispatching-parallel-agents when 3+ independent subtasks.
 - CSS Custom Properties via @theme in Tailwind v4.
 - Always use var(--token-name), NEVER hardcoded value.
 - Verify token exists before using: do not invent new tokens without an ADR.
-
 ## WCAG 2.1 AA Implementation
 - Text contrast: >=4.5:1 normal, >=3:1 large (18pt/14pt bold).
 - Tool: axe-core in browser or lighthouse accessibility scan.
 - Verification command: npx axe [url] or lighthouse --only-categories=accessibility [url].
 - Focus indicators: visible outline, never removed without replacement.
 - No info via colour alone: icon + colour + text.
-
 ## Design Token Audit Workflow
-STEP-1 (Grep Hardcoded): detect hardcoded values in diff.
-  - Colours: grep -rn "color:\s*#\|background:\s*#\|border.*#" --include="*.css" --include="*.ts"
-  - Spacing: grep -rn "margin:\s*[0-9]\|padding:\s*[0-9]" (verify if they should be tokens)
-  - Font sizes: grep -rn "font-size:\s*[0-9]" (verify if they should be scale tokens)
-STEP-2 (Map to Tokens): for each hardcoded value found:
-  - Search for equivalent token in brandbook: grep -n "value" .claude/core/brandBook/MAIS-brandbook.md
-  - If token exists: replace with var(--token-name).
-  - If token does not exist: create ADR for new token or escalate to mais_styles_master.
-STEP-3 (Verify Token Exists): before using any new token:
-  - Verify it exists in tailwind.config.ts or global CSS variables.
-  - Do not invent tokens without an approved ADR.
-STEP-4 (Document): report {file, line, hardcoded_value, token_replacement, status: replaced|needs_adr}.
-
+STEP-1: grep -rn "color:\s*#\|background:\s*#\|border.*#\|font-size:\s*[0-9]\|margin:\s*[0-9]" --include="*.css" --include="*.ts"
+STEP-2: for each hardcoded: search brandbook (grep -n "value" .claude/core/brandBook/MAIS-brandbook.md).
+  Replace with var(--token-name). If absent: create ADR or escalate to mais_styles_master.
+STEP-3: verify token exists in tailwind.config.ts before use. No invented tokens without ADR.
+STEP-4: report {file, line, hardcoded_value, token_replacement, status: replaced|needs_adr}.
 ## Dark Mode QA Protocol
 1. Test in light mode: contrast OK with WCAG 4.5:1, brandbook compliance OK.
 2. Test in dark mode: contrast OK with WCAG, no hardcoded values, correct tokens.
@@ -95,7 +85,6 @@ STEP-4 (Document): report {file, line, hardcoded_value, token_replacement, statu
 5. axe-core scan: npx axe [url] --include=#root --exit (0 WCAG AA violations).
 6. If contrast fails in dark mode: adjust the dark mode token, do not modify the light one.
 7. Document: {component, light_contrast, dark_contrast, wcag_pass: true|false}.
-
 ## WCAG Contrast Verification Steps
 CLI tool: npx wcag-contrast [foreground] [background] (ratio result).
 Lighthouse: lighthouse --only-categories=accessibility [url] --output=json | jq '.categories.accessibility.score'

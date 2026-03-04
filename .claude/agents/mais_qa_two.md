@@ -78,7 +78,6 @@ Each test strictly follows:
 // Arrange: setup of initial state and dependencies
 // Act: execute the action under test (single action)
 // Assert: verify expected result (at least 1 real assertion, not trivial)
-
 ## Test Isolation & Mocking
 - beforeEach/afterEach for state setup and teardown.
 - No global variables mutated between tests: full isolation per test.
@@ -86,47 +85,32 @@ Each test strictly follows:
 - jest.mock() for external modules. jest.fn() for callbacks.
 - Verify mock interactions: toHaveBeenCalledWith(), toHaveBeenCalledTimes().
 - Rollback-on-cleanup transactions for tests with real DB.
-
 ## Coverage Analysis Commands
 - Vitest: npx vitest run --coverage --reporter=verbose
 - Jest: npm test -- --coverage --coverageReporters=text --coverageReporters=lcov
-- Metrics to verify: lines%, branch%, functions%, statements%.
+- Metrics: lines%, branch%, functions%, statements%. Thresholds in vitest.config.ts or jest.config.ts.
 - If coverage drops: identify uncovered lines (lcov report) and add test or document reason.
-- Coverage threshold enforcement: vitest.config.ts or jest.config.ts with explicit thresholds.
-
 ## E2E Testing with Playwright (when scope includes E2E)
 - Setup: npx playwright install --with-deps (verify before executing).
 - Semantic selectors: page.getByRole(), page.getByLabel(), page.getByText().
-- No fragile CSS selectors (.className, [data-testid] only if necessary and documented).
-- Fresh state mandatory in each test: clean storageState, known DB seed.
-- Timeout per test: 30s. If fails by timeout: investigate root cause, do not increase limit.
-- Screenshots on failure: --reporter=html for debugging.
-- Parallelism: workers defined in playwright.config.ts, no more than 4 locally.
-
+- Fresh state mandatory: clean storageState, known DB seed. Timeout: 30s (investigate, do not increase).
+- Screenshots on failure: --reporter=html. Parallelism: workers in playwright.config.ts, max 4 locally.
 ## Integration Test Setup
 - Use testcontainers if real DB needed: new GenericContainer('postgres:15').
 - Data seeds: deterministic factories, no random values without a fixed seed.
 - Clean state between suites: truncate tables or transaction rollback.
 - Test environment variables: .env.test with safe (non-real) values.
-
 ## Test Data Factories
-- Create factories for complex entities: { id: uuid(), name: 'test-user', ...overrides }.
-- Parameterise with partial overrides: factory(overrides?) for flexibility.
-- Do not hardcode sequential numeric IDs: use uuid() or nanoid().
-- Factories in: __tests__/factories/ or test/factories/ per project convention.
-
+- Factories: { id: uuid(), name: 'test-user', ...overrides }. Parameterise with factory(overrides?).
+- No hardcoded sequential IDs: use uuid() or nanoid(). Location: __tests__/factories/ per convention.
 ## Flaky Test Detection
-- If test fails intermittently: reproduce 3 consecutive times.
-- Common causes: timing (use waitFor), shared state, real network, DB state between tests.
-- Always fix root cause. If not possible: skip + P0 issue with reproduction evidence.
-- Detection command: npx vitest run --retry=3 --reporter=verbose to identify instability.
-- No merge with flaky test without assigned tracking issue and owner.
-
+- Reproduce 3 consecutive times. Common causes: timing (waitFor), shared state, real network, DB state.
+- Fix root cause. If not possible: skip + P0 issue with reproduction evidence.
+- Detection: npx vitest run --retry=3 --reporter=verbose. No merge without tracking issue + owner.
 ## BDD Format Mandatory
 - describe('ModuleName') or describe('when [context]')
 - it('should [expected behavior] when [condition]')
 - Vague names forbidden: it('test 1'), it('works'), it('should work').
-
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO
 1. Scope of modules to test clearly defined: YES/NO

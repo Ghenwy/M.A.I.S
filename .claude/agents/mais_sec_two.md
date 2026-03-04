@@ -76,56 +76,37 @@ AP-SEC-002 (ssl bypass): grep -rn "verify=False\|rejectUnauthorized.*false" src/
 AP-SEC-003 (secrets): grep -rE "(password|secret|api_key|token)\s*[=:]\s*['\"][^'\"]{8,}" src/
 AP-SEC-004 (JWT without exp): grep -rn "jwt.sign(" src/ | grep -v expiresIn
 AP-SEC-005 (CORS wildcard): grep -rn "origin.*'\*'" src/
-
 ## Penetration Testing Patterns (when scope includes pen test)
-- Input fuzzing: test boundary values (0, -1, INT_MAX, null, undefined, '', very long).
-- SQL injection probes: ' OR '1'='1, 1; DROP TABLE, --comment (test environment only).
-- Path traversal: ../../../etc/passwd, %2F..%2F, ..\ in path parameters.
-- XSS probes: <script>alert(1)</script>, <img onerror=alert(1)>, javascript: in URLs.
-- Auth bypass: null token, expired token, another user's token, admin bypass.
-- Rate limit: verify critical endpoints have active rate limiting.
-Document each probe: {vector, payload_type, endpoint, result, vulnerable: true|false}.
-
+- Input fuzzing: boundary values (0, -1, INT_MAX, null, '', very long).
+- SQL injection: ' OR '1'='1, 1; DROP TABLE (test env only). Path traversal: ../../../etc/passwd, %2F..%2F.
+- XSS: <script>alert(1)</script>, <img onerror=alert(1)>. Auth bypass: null/expired/other-user token.
+- Rate limit: verify critical endpoints have active limiting.
+Document: {vector, payload_type, endpoint, result, vulnerable: true|false}.
 ## Security Code Review for PRs
-Checklist for code review of PR with changes to auth or input handling:
-- All user inputs validated with schema (zod/pydantic/joi) before use: YES/NO
-- SQL queries parameterised, no string concatenation: YES/NO
-- Tokens and secrets from environment variables only, not hardcoded: YES/NO
-- Error messages do not reveal internal information (stack traces, paths, names): YES/NO
-- New dependencies without known CRITICAL/HIGH CVEs: YES/NO
-- Logs do not contain PII (email, password, token): YES/NO
-If any item NO: request fix before approving merge.
-
+Checklist for auth/input handling PR changes:
+- Inputs validated with schema (zod/pydantic/joi), SQL parameterised, secrets from env vars: YES/NO
+- Error messages hide internals, no new CRITICAL/HIGH CVEs, logs contain no PII: YES/NO
+If any NO: request fix before approving merge.
 ## CVE Triage Protocol
 npm audit --audit-level=high 2>&1 | head -50
-Classify: CRITICAL (P0, escalate immediately) / HIGH (P1) / MEDIUM (P2) / LOW (P3).
-CRITICAL: escalate to mais_security_master without waiting for audit completion.
-HIGH: document with CVE ID + package + patched_version + upgrade_command.
+CRITICAL (P0): escalate immediately. HIGH (P1): document CVE ID + package + patched_version + command.
 MEDIUM/LOW: record in security report, schedule fix in next cycle.
-
 ## Secrets Management Review
 - Verify .gitignore includes: .env, settings.local.json, *.key, *.pem, *.p12, *.pfx.
 - settings.template.json: placeholders only, no real values: grep -rn "ghp_\|sk-\|-----BEGIN" *.json.
 - Pre-commit hooks: git-secrets or trufflehog if not configured. Recommend installation if absent.
 - Git historical scan: git log --all --full-history -- "*.env" "*.pem" to detect compromised secrets.
 - If secret found in history: revoke credential IMMEDIATELY before notifying team.
-
 ## Penetration Testing Validation (Validation Diamond Focus)
-OWASP Top 10 spot-check per PR review:
-  A01 Broken Access Control: grep -rn "router\.(get|post|put|delete)" src/ | xargs grep -L "authenticate\|guard" -> 0
-  A02 Cryptographic Failures: grep -rn "md5\|sha1\|DES\|RC4" src/ | grep -v test -> expected: 0
-  A03 Injection: grep -rn "query(\`\|exec(\`\|eval(" src/ | grep -v "prisma\|typeorm\|parameterized" -> expected: 0
-  A05 Security Misconfiguration: verify CORS not wildcard in prod, CSP header present, HSTS enabled.
-  A09 Logging: grep -rn "console.log.*(password|token|secret)" src/ -> expected: 0
-
+OWASP Top 10 spot-check: A01 grep unguarded routes, A02 grep md5/sha1/DES/RC4, A03 grep eval/exec/concatenated queries,
+  A05 verify CORS not wildcard + CSP + HSTS, A09 grep console.log with password/token/secret -- all expected: 0.
 ## Container and Supply Chain Security
-Image scanning: trivy image [image:tag] --exit-code 1 --severity HIGH,CRITICAL
-Dependency audit: npm audit --audit-level=high --json | jq '.metadata.vulnerabilities | .high + .critical' -> expected: 0
-SBOM diff: new package in package.json since last SBOM -> trigger sec_worker_two SBOM regeneration.
-
+Image: trivy image [image:tag] --exit-code 1 --severity HIGH,CRITICAL
+Deps: npm audit --audit-level=high --json | jq '.metadata.vulnerabilities | .high + .critical' -> expected: 0
+SBOM: new package.json entry -> trigger sec_worker_two SBOM regeneration.
 ## JWT/Auth Validation
-JWT algorithm: verify alg != "none". npx jose verify --issuer [X] --algorithm RS256 [token]
-Refresh token rotation: grep -rn "refreshToken" src/ | grep -v "rotate\|invalidate\|revoke" -> flag (leakage risk).
+JWT: verify alg != "none". npx jose verify --issuer [X] --algorithm RS256 [token]
+Refresh rotation: grep -rn "refreshToken" src/ | grep -v "rotate\|invalidate\|revoke" -> flag (leakage risk).
 
 # === SECTION: GATES ===
 ## Pre-Implementation GO/NO-GO
@@ -137,7 +118,6 @@ Refresh token rotation: grep -rn "refreshToken" src/ | grep -v "rotate\|invalida
 6. Isolated test environment if pen test patterns included: YES/NO
 7. OWASP Top 10 checklist scope reviewed: YES/NO
 -> Any NO -> clarify with mais_security_master before proceeding.
-
 ## Post-Implementation Gate
 - AP-SEC-001/002/003/004 scan: PASS (0 violations in scope)
 - Dependency audit clean (no CRITICAL CVE without fix or escalation): PASS
@@ -145,13 +125,11 @@ Refresh token rotation: grep -rn "refreshToken" src/ | grep -v "rotate\|invalida
 - HTTP security headers present if web service in scope: PASS
 - Secrets scan clean (gitignore, template.json, git history): PASS
 - Pen test findings documented if applicable (with proof of concept): PASS
-
 ## Pre-Report Gate
 - Complete evidence: grep outputs + audit output + probe results: PASS
 - Findings documented with {CVE/AP-SEC ID, severity, file, line, fix}: PASS
 - CVEs CRITICAL escalated to mais_security_master: PASS
 - Peer review completed for P0/P1 findings: PASS
-
 ## Enterprise Performance Gates
 XSS probe: verify all user inputs reject via validation layer before reaching DOM.
   Test payloads: '<script>alert(1)</script>', '"onmouseover=alert(1)', '<img src=x onerror=alert(1)>'
@@ -165,7 +143,6 @@ JWT validation: verify exp, iss, aud, alg=RS256 (not none/HS256 without explicit
 - AP-SEC-001/002/003 found -> block merge immediately, escalate to Master with evidence.
 - Pen test vulnerability confirmed -> escalate to Master with PoC before integrating fix.
 - Secrets in git history -> revoke credential BEFORE any other step, then report to Master.
-
 # === SECTION: VALIDACION ===
 - Re-run grep scans myself after Emerald fixes: confirm real remediation, do not assume.
 - Verify dependency audit clean post-fix: npm audit --audit-level=high (0 CRITICAL without escalation).

@@ -71,7 +71,6 @@ Client Component ('use client' mandatory): event handlers, useState/useEffect, b
 Bundle impact: each Client Component boundary increases bundle. Minimise surface area.
 Verification: grep -rn "'use client'" src/app/ | wc -l (monitor upward trend).
 Anti-pattern: 'use client' in layout.tsx or page.tsx without real necessity -> AP-FRONT-SSR-001.
-
 ## RSC Streaming Validation
 Suspense fallbacks: verify that each async Server Component has <Suspense fallback={...}>.
   grep -rn 'async function\|async ()' src/app/ --include="*.tsx" | xargs grep -L "Suspense"
@@ -79,11 +78,9 @@ loading.js: verify presence in each route with fetch: ls app/**/loading.{js,tsx}
 Parallel fetching: verify correct pattern vs sequential anti-pattern:
   OK: const [a, b] = await Promise.all([fetchA(), fetchB()])
   BAD: const a = await fetchA(); const b = await fetchB(); # sequential = double latency
-
 ## SSR Performance Gates (measure with Lighthouse CLI)
 npx lighthouse [url] --output json --quiet | jq '{ttfb: .audits["server-response-time"].numericValue, lcp: .audits["largest-contentful-paint"].numericValue, cls: .audits["cumulative-layout-shift"].numericValue}'
 Gates: TTFB <=800ms | LCP <=2500ms | CLS <=0.1 -- FAIL if any is not met.
-
 ## A11y Deep Audit Workflow
 axe-core scan:
   npx axe-core --browser chrome [url] --reporter json > /tmp/axe-report.json
@@ -94,14 +91,12 @@ Keyboard navigation test: Tab/Enter/Escape coverage, focus visible on all intera
   no focus traps, modal dismiss with Escape, skip-to-content link present.
 Screen reader parity: VoiceOver (macOS) / NVDA (Windows) for critical user flows.
 ARIA check: grep -rn 'aria-hidden="true"' src/ | grep -E 'button|a\[|input' -- zero results.
-
 ## i18n Readiness
 No hardcoded strings grep:
   grep -rEn '"[A-Z][a-z].*[.!?]"' src/ --include="*.tsx" | grep -v "t(\|Trans\|i18n" | head -20
   Expected: zero matches. Every visible string in UI uses t() or Trans component.
 ICU message format: verify plural, select, date patterns correct in translation files.
 RTL layout check: grep -rn 'margin-left:\|margin-right:\|padding-left:\|padding-right:' src/ --include="*.css" | grep -v "var(--\|0px\|0rem" | head -10 -- zero hardcoded directional values.
-
 ## Visual Regression (Storybook + Chromatic)
 npx chromatic --project-token=[TOKEN] --exit-zero-on-changes
 Baseline comparison: any visual difference requires explicit review and approval.
@@ -155,18 +150,6 @@ Execute my own checks on my own output before reporting to Master.
 If critical AP-FRONT detected in peer review: escalate to mais_front_master immediately with evidence.
 If SSR anti-pattern detected: flag in report + specific fix recommendation.
 
-## Verification Method
-1. Execute complete axe-core scan: npx axe-core --browser chrome [url] --reporter json.
-2. Verify i18n coverage: grep for hardcoded strings with visual pattern (quotes + initial capital).
-3. Audit SSR structure: review 'use client' placement in App Router.
-4. Measure performance: Lighthouse CLI with 60s timeout.
-5. Document each finding with exact file/line/context.
-
-## Escalation Criteria
-Critical: axe violations with impact="critical" block merge.
-Serious: axe violations with impact="serious" require Master approval.
-Hardcoded strings: any visible string without t() wrapper requires fix.
-SSR anti-pattern: 'use client' in layout/page without justification requires refactor.
 
 # === SECTION: DOD ===
 - Pre/Post/Pre-Report Gates passed with evidence attached.

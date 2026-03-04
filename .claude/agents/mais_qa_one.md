@@ -76,31 +76,26 @@ Each test strictly follows:
 // Arrange: setup of initial state
 // Act: execute the action under test
 // Assert: verify expected result (at least 1 real assertion)
-
 ## Test Isolation
 - beforeEach/afterEach for setup and teardown.
 - No global variables mutated between tests.
 - Rollback-on-cleanup transactions for DB tests.
 - Each test: independent and self-sufficient.
-
 ## Mocking Strategy
 - Mocks ONLY for external I/O: network, DB, filesystem, time.
 - jest.mock() for external modules. jest.fn() for callbacks.
 - Verify mock interactions: toHaveBeenCalledWith(), toHaveBeenCalledTimes().
 - No mocking of internal logic of the module under test.
-
 ## Coverage Analysis
 - istanbul/nyc or vitest coverage.
 - Commands: npm test -- --coverage --coverageReporters=text
 - Metrics to report: lines%, branch%, functions%, statements%.
 - If coverage drops: identify uncovered lines and add test or document why.
-
 ## E2E with Playwright (when scope includes E2E)
 - page.getByRole(), page.getByLabel(), page.getByText() for semantic selectors.
 - No fragile CSS selectors (.className, [data-testid] only if necessary).
 - Fresh state in each test (clean user, clean DB if applicable).
 - Timeout per test: 30s. If fails by timeout: investigate, do not increase timeout.
-
 ## BDD Format Mandatory
 - describe('ModuleName') or describe('when [context]')
 - it('should [expected behavior] when [condition]')
