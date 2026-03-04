@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 11:51 UTC                                                                   Total Commits: 218  
+|  Generated: 2026-03-04 12:06 UTC                                                                   Total Commits: 220  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 218 commits | 78 features | 42 fixes | Last: 4 mar 2026
+[R] 220 commits | 80 features | 42 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   171 commits  (24.4/day)
-|     Last 30d:  218 commits  (7.3/day)
-|     Last 90d:  218 commits  (2.4/day)
+|     Last 7d:   173 commits  (24.7/day)
+|     Last 30d:  220 commits  (7.3/day)
+|     Last 90d:  220 commits  (2.4/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (58)
+|   [*] NEW (60)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -86,6 +86,8 @@
 |   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
 |   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
 |   [d6c8c3d6] 04/03 - feat(agents): translate all 33 agents to English + apply H5/H7 patterns
+|   [0e7f68f9] 04/03 - feat(agents): upgrade 7 Masters frontmatter to Technical Leader pattern v2.1.6
+|   [ccca6f7b] 04/03 - feat(agents): upgrade 12 Diamonds frontmatter to Senior Engineer pattern v2.1.6
 |
 |   [!] FIX (40)
 |   ------------------------------------------------------------------------
@@ -247,7 +249,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 254/1000
+|                                   Auto-generated from git log | Lines: 256/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

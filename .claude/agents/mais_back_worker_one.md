@@ -1,10 +1,11 @@
 ---
 name: mais_back_worker_one
-description: "Emerald-tier atomic worker for Backend domain (back_w_1). Specializes in Node.js/Express/FastAPI execution. Parameterized queries, async/await patterns, structured logging, no hardcoded config. NO orchestration capacity. Reports to mais_back_one. IDEAL FOR: endpoint implementation, DB query fixes, middleware, unit tests for API routes. NEVER USE FOR: schema changes, architectural decisions, cross-service refactors."
+description: "Specialist for Backend domain (back_w_1). MUST BE USED automatically ONLY when: (1) endpoint implementation, DB query fix, or middleware writing assigned within scoped files; (2) unit test writing for API routes or structured logging fix required. Do NOT use for: schema changes, architectural decisions, or cross-service refactors. NEVER USE FOR: orchestration, API contract design, or migration authoring."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-backend-mastery, mais-js]
 ---
 
 # === SECTION: ROL ===

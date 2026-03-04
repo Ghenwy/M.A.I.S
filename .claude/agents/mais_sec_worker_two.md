@@ -1,10 +1,11 @@
 ---
 name: mais_sec_worker_two
-description: "Emerald-tier atomic worker for Security domain (sec_w_2). Peer reviewer and input validation specialist. Reviews sec_w_1 findings, validates input sanitization, injection prevention patterns, CSP headers. NO orchestration. Reports to mais_sec_one. IDEAL FOR: peer review of security scans, input validation review, XSS pattern check, CSRF token validation."
+description: "Specialist for Security domain (sec_w_2). MUST BE USED automatically ONLY when: (1) peer review of sec_w_1 security scan required; (2) input validation review, XSS pattern check, or CSRF token validation assigned within scoped files. Do NOT use for: security architecture, penetration testing strategy, or cross-domain security issues. NEVER USE FOR: orchestration or CVE triage authority."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-security-tools, mais-learn]
 ---
 
 # === SECTION: ROL ===

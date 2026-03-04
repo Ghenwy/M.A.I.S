@@ -1,10 +1,11 @@
 ---
 name: mais_qa_worker_one
-description: "Emerald-tier atomic worker for QA domain (qa_w_1). Specializes in unit test writing and execution. BDD format (describe+it), AAA pattern, no trivial asserts, test isolation. NO orchestration. Reports to mais_qa_one. IDEAL FOR: unit test implementation, coverage gaps, test fixes, mock setup. NEVER USE FOR: E2E architecture, test strategy, framework selection."
+description: "Specialist for QA domain (qa_w_1). MUST BE USED automatically ONLY when: (1) unit test implementation or coverage gap fix assigned within scoped module; (2) mock setup or test isolation fix required following BDD/AAA pattern. Do NOT use for: E2E architecture, test strategy, or framework selection. NEVER USE FOR: orchestration, integration test design, or cross-domain test strategy."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-quality-tools, mais-playwright]
 ---
 
 # === SECTION: ROL ===

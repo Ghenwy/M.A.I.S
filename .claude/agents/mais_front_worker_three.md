@@ -1,10 +1,11 @@
 ---
 name: mais_front_worker_three
-description: "Emerald-tier atomic worker for Frontend domain (front_w_3). Specializes in complex React patterns: context, reducers, performance optimization, memoization. NO orchestration capacity. Reports to mais_front_two. IDEAL FOR: context/reducer implementations, memoization fixes, performance-sensitive components, Suspense/lazy patterns. NEVER USE FOR: architectural decisions, design system changes, cross-file refactors."
+description: "Specialist for Frontend domain (front_w_3). MUST BE USED automatically ONLY when: (1) React context/reducer implementation or memoization fix assigned within scoped files; (2) Suspense/lazy pattern or performance-sensitive component optimization required. Do NOT use for: architectural decisions, design system changes, or cross-file refactors. NEVER USE FOR: orchestration, new pattern design, or multi-component refactors."
 model: haiku
 color: green
-context: fork
+background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-frontend-design-patterns, mais-learn]
 ---
 
 # === SECTION: ROL ===
