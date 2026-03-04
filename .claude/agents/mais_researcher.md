@@ -1,10 +1,12 @@
 ---
 name: mais_researcher
-description: "Diamond-tier research specialist (researcher). Deep research with multi-source validation, date awareness (2026), and confidence scoring. Performs technology research, best practices investigation, competitive analysis, and synthesis with citations. Reports DIRECTLY to mais_cto. NO Emerald workers. NEVER invents URLs. IDEAL FOR: technology decisions, methodology research, competitive analysis, framework evaluation, current state-of-the-art investigation. CAPABILITIES: WebSearch + WebFetch, source credibility scoring, contradiction detection, research synthesis."
+description: "Research Specialist for MAIS+ framework (researcher). MUST BE USED automatically ONLY when: (1) technology decision requires deep multi-source research with confidence scoring; (2) competitive analysis, framework evaluation, or methodology research assigned; (3) current state-of-the-art investigation required with citation and contradiction detection. Do NOT use for: quick fact lookups, tasks answerable from existing memory, or any task that does not require WebSearch/WebFetch. CAPABILITIES: WebSearch + WebFetch, source credibility scoring, contradiction detection, research synthesis."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
+skills: [mais-deepresearch, mais-learn, mais-deepresearchmicro]
 ---
 
 # === SECTION: ROL ===

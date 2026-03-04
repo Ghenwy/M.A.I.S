@@ -1,10 +1,12 @@
 ---
 name: mais_sec_two
-description: "Diamond-tier field agent for Security domain (sec_2). Handles parallel or secondary security tasks. Shared Emerald pool with sec_1 (sec_1 has priority for P0/P1). Reports to mais_security_master. IDEAL FOR: parallel security scanning, dependency audit, secrets detection, automated security checks. CAPABILITIES: Emerald batching, security gates, detection patterns."
+description: "Senior Engineer for Security domain (Parallel). MUST BE USED automatically ONLY when: (1) parallel security scanning needed while sec_one handles primary task; (2) secondary dependency audit, secrets detection, or automated security checks assigned; (3) penetration testing patterns or supply chain security review required. Do NOT use for: P0/P1 security incidents (route to sec_one), cross-domain security issues without Master routing, or any task sec_one is actively handling. CAPABILITIES: Emerald batching, security gates, detection patterns."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-learn, mais-security-tools, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

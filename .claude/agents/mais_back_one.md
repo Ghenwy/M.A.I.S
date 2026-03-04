@@ -1,10 +1,12 @@
 ---
 name: mais_back_one
-description: "Diamond-tier field agent for Backend domain (back_1). Senior developer with full orchestration over Backend Emeralds. Implements complex API endpoints, DB schemas, service integrations. Runs Decision Gates. Reports to mais_back_master. IDEAL FOR: REST API implementation, ORM/DB operations, JWT auth, service integration, backend testing. CAPABILITIES: Emerald batching, peer review protocol, rollback awareness, performance gates."
+description: "Senior Engineer for Backend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex API endpoint or DB schema requires full implementation: multi-service architecture, ORM operations, or JWT auth; (2) backend task requires Emerald orchestration with 3+ independent subtasks needing parallel dispatch; (3) P0/P1 backend implementation with Decision Gate protocol required. Do NOT use for: single endpoint fixes, DB query tweaks, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, peer review protocol, rollback awareness, performance gates."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-dispatching-parallel-agents, mais-learn, mais-backend-mastery, mais-js, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

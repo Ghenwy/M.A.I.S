@@ -1,10 +1,12 @@
 ---
 name: mais_front_two
-description: "Diamond-tier Validation agent for Frontend domain (front_2). Validation specialist for SSR/Next.js App Router, WCAG 2.1 AA/AAA audit, i18n/l10n readiness, and visual regression. Peer reviews output of mais_front_one and front_worker_*. Shared Emerald pool — front_1 has priority in P0/P1. Reports to mais_front_master. IDEAL FOR: SSR compatibility audit, a11y deep audit (axe-core + keyboard + screen reader), i18n string coverage, visual regression with Chromatic, RSC streaming validation. CAPABILITIES: peer review protocol, SSR validation, zero axe violations enforcement, i18n coverage 100%."
+description: "Senior Engineer for Frontend domain (Validation). MUST BE USED automatically ONLY when: (1) SSR/Next.js App Router compatibility audit required; (2) WCAG 2.1 AA/AAA deep audit needed with axe-core, keyboard, or screen reader validation; (3) i18n/l10n coverage audit or visual regression review assigned. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or tasks an Emerald can resolve atomically. CAPABILITIES: peer review protocol, SSR validation, zero axe violations enforcement, i18n coverage 100%."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-learn, mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

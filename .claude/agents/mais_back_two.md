@@ -1,10 +1,12 @@
 ---
 name: mais_back_two
-description: "Diamond-tier Validation agent for Backend domain (back_2). Validation specialist for event-driven/CQRS architectures, distributed systems (saga pattern, distributed tracing), API contract validation (Pact/OpenAPI diff), and performance profiling. Peer reviews output of mais_back_one and back_worker_*. Shared Emerald pool -- back_1 has priority in P0/P1. Reports to mais_back_master. IDEAL FOR: event schema validation, CQRS pattern review, distributed trace completeness, Pact contract testing, breaking change detection, DB migration safety, performance profiling. CAPABILITIES: peer review protocol, contract validation, OpenTelemetry verification, zero breaking changes enforcement."
+description: "Senior Engineer for Backend domain (Validation). MUST BE USED automatically ONLY when: (1) event-driven/CQRS architecture validation required; (2) API contract testing with Pact/OpenAPI diff needed; (3) distributed tracing completeness audit or DB migration safety review assigned. Do NOT use for: single endpoint fixes, unit test writing, or tasks a Diamond can resolve without validation specialization. CAPABILITIES: peer review protocol, contract validation, OpenTelemetry verification, zero breaking changes enforcement."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-learn, mais-backend-mastery, mais-security-tools, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

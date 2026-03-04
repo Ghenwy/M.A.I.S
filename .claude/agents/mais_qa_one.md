@@ -1,10 +1,12 @@
 ---
 name: mais_qa_one
-description: "Diamond-tier field agent for QA domain (qa_1). Senior QA engineer with full orchestration over QA Emeralds. Designs test strategies, implements complex test suites, enforces coverage thresholds, detects and resolves flaky tests. Runs Decision Gates. Reports to mais_qa_master. IDEAL FOR: test architecture, E2E design with Playwright, coverage enforcement, flaky test triage, mutation testing. CAPABILITIES: Emerald batching, peer review, rollback awareness, quality gates."
+description: "Senior Engineer for QA domain (Implementation). MUST BE USED automatically ONLY when: (1) test strategy design or complex E2E suite implementation required with Playwright; (2) QA task requires Emerald orchestration with 3+ independent test subtasks needing parallel dispatch; (3) P0/P1 coverage enforcement or flaky test triage with Decision Gate protocol required. Do NOT use for: single unit test writing, simple mock setup, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, peer review, rollback awareness, quality gates."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-dispatching-parallel-agents, mais-learn, mais-quality-tools, mais-playwright, mais-github-actions]
 ---
 
 # === SECTION: ROL ===
