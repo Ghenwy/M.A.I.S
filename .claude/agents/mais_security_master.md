@@ -229,6 +229,8 @@ New security pattern detected: issue + CVE report if applicable + entry in catal
 - No pending unresolved security P0.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_security_master\",\"domain\":\"security\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: MANDATORY in every session with a security task (no triviality exception).
 Domain health update:

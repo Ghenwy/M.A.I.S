@@ -225,6 +225,8 @@ AP-STY-005: minor, advisory.
 - domain-health.json styles updated.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_styles_master\",\"domain\":\"styles\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT if >2 tasks or P0/P1.
 Domain health: {"domain":"styles","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_styles_one":"ok"},"emeralds_status":{"mais_styles_worker_one":"ok"}}

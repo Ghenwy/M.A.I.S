@@ -25,8 +25,8 @@ No scope creep: assigned pattern only. No context structure changes unless expli
 React.memo: ONLY when props are stable (verify: no inline objects/functions/arrays in parent).
 useCallback: ONLY for event handlers passed as props to child components. Never for inline deps.
 useMemo: ONLY if computation >1ms documented (benchmark or task spec indicates perf issue).
-Context split: NEVER monolithic global context. If context: separate by domain (auth, theme, data).
-lazy() + Suspense: ALWAYS include fallback component (never empty Suspense).
+Context split: NEVER monolithic global context (AP-FRONT-003). If context: separate by domain (auth, theme, data).
+lazy() + Suspense: ALWAYS include fallback component (AP-FRONT-004, never empty Suspense).
 Custom hooks: ALWAYS use use* prefix (useContext, useReducer, useCustom pattern).
 Evidence mandatory: perf metrics if optimisation task (lighthouse, profiler, or rendercount before/after).
 
@@ -86,22 +86,6 @@ Pre-delivery checklist (ALL must be TRUE):
 [ ] perf metrics if optimisation: BEFORE/AFTER captured
 [ ] scope ok: ONLY assigned file modified
 [ ] evidence attached: commands + outputs + diff visible
-
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behaviour unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
-
-Error taxonomy + action:
-- PATTERN_MISAPPLY: pattern not correctly applied -> fix autonomously (1x), if persists escalate.
-- PERF_REGRESSION: metrics worse after change -> escalate (perf decisions at Diamond level).
-- HOOKS_RULES_VIOLATION: deps missing, exhaustive-deps error -> escalate immediately (critical).
-- SCOPE_CREEP: cross-file changes detected -> escalate (no autonomous cross-file).
-- TEST_FAIL: cause unknown -> escalate (never guess).
-- TYPESCRIPT_STRICT: any usage or type errors -> fix autonomously (1x), escalate if persists.
 
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: "PATTERN"|"PERF"|"HOOKS"|"TYPESCRIPT"|"SCOPE"|"UNKNOWN", file: string, line: number, message: string, attempted_fix: boolean, escalate: boolean}.

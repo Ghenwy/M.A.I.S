@@ -30,8 +30,8 @@ STEP-5: Confirm scope is bounded. If ambiguous: request clarification from mais_
 - No merge without coverage delta >= 0.
 - No trivial asserts: expect(true).toBe(true) FORBIDDEN (AP-QA-001 zero-tolerance).
 - No shared mutable state between tests (AP-QA-003 critical).
-- Zero flaky tests in output: if test is flaky, fix before reporting or escalate.
-- No snapshots on business logic.
+- Zero flaky tests in output: fix root cause before reporting or escalate (AP-QA-004 test order independence).
+- No snapshots on business logic (AP-QA-002: field-specific assertions required).
 - BDD format mandatory: describe + it.
 
 # === SECTION: RUTAS ===

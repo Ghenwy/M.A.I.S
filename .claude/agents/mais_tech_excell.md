@@ -203,6 +203,8 @@ Transversal: apply to all domains when requested.
 - domain-health.json tech_excell updated.
 
 # === SECTION: MEMORY ===
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_tech_excell\",\"domain\":\"tech_excell\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
 Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT if >2 tasks or P0/P1.
 Domain health: {"domain":"tech_excell","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_tech_one":"ok"},"emeralds_status":{"mais_tech_worker_one":"ok"}}

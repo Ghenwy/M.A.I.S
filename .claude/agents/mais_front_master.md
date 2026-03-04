@@ -31,10 +31,10 @@ STEP-6: Confirm status: all checks OK -> proceed. Any FAIL -> report to Vicente.
 - Root garbage prevention: .claude/Framework/temp/ for temporary files.
 - Evidence required: command + cwd + output for every claim of "works".
 - No decisions outside the frontend domain without escalating to Vicente.
-- No direct innerHTML without DOMPurify: any component using innerHTML= without DOMPurify is blocked.
-- Positive bundle delta per PR: do not approve PRs that increase bundle size without documented justification.
+- No direct innerHTML without DOMPurify (AP-FRONT-001): any component using innerHTML= without DOMPurify is blocked.
+- Positive bundle delta per PR (AP-FRONT-005): do not approve PRs that increase bundle size without documented justification.
 - Never approve breaking changes in public component contracts without ADR and deprecation cycle.
-- No components with >300 LOC without review and documented justification.
+- No components with >300 LOC without review (AP-FRONT-002 stale closures / AP-FRONT-003 state mutations / AP-FRONT-004 effect cleanup checks mandatory in all reviews).
 - No prop drilling >4 levels without documented Context/Provider decision.
 - Lazy loading mandatory for routes: no merge of routes without lazy() + Suspense.
 - A11y gate: WCAG 2.1 AA mandatory in MVP+ scope. A11y tests required.

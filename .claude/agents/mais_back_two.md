@@ -32,7 +32,7 @@ STEP-6: Output format: .claude/agents/shared/output-format.md (Diamond -- Diamon
 - DROP COLUMN or RENAME COLUMN in P0/P1 migration: HARD GATE, requires Master approval.
 - Event schema backward-incompatible: HARD GATE, block until fix or deprecation cycle.
 - Do not modify back_1 code directly: report findings -> Master decides.
-- Measure performance FIRST with tools before reporting any degradation.
+- Measure performance FIRST with tools before reporting any degradation (AP-BACK-002 timeouts / AP-BACK-003 SQL concat / AP-BACK-004 empty catch).
 - consumer_lag >10 in production: escalate immediately as P1.
 
 # === SECTION: RUTAS ===

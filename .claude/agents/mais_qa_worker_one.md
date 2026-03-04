@@ -54,16 +54,6 @@ Tests written in BDD format. AAA pattern in each test. Lint clean: eslint withou
 # === SECTION: QUALITY_GATES ===
 Pre-delivery checklist: [lint pass] [tests pass] [no trivial asserts] [coverage delta >= 0] [no shared mutable state] [BDD format verified] [AAA pattern verified] [evidence attached].
 
-## Error Taxonomy (ERROR_CLASS)
-SYNTAX: attempted_fix=true, escalate=false. Action: fix syntax before reporting. Use linter output.
-LOGIC: attempted_fix=false, escalate=true. Action: report to Diamond with root cause analysis.
-SCOPE: attempted_fix=false, escalate=true. Action: report to Diamond immediately, await clarification.
-AMBIGUITY: attempted_fix=false, escalate=true. Action: request clarification from Diamond, do not guess.
-TEST: attempted_fix=true, escalate=false. Action: fix test first, verify real code behavior unchanged.
-UNKNOWN: attempted_fix=false, escalate=true. Action: escalate immediately to Diamond with full context.
-
-Error taxonomy: SYNTAX -> retry 1x. LOGIC (incorrect test) -> escalate Diamond. FLAKY_TEST -> always escalate. AMBIGUOUS_SPEC -> escalate BEFORE writing. COVERAGE_REGRESSION -> escalate.
-
 # === SECTION: ERROR_CLASS ===
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|FLAKY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x), if persists escalate=true. LOGIC: attempted_fix=false, escalate=true always. SCOPE: attempted_fix=false, escalate=true always. FLAKY: attempted_fix=false, escalate=true always. AMBIGUITY: attempted_fix=false, escalate=true always.
 
