@@ -102,7 +102,7 @@ This allows TUI to run in separate process while executor runs in main terminal.
 | ETA: 12m 34s | Elapsed: 8m 12s                   |
 +--------------------------------------------------+
 | Current: SP-CORE-03 - Implement user auth        |
-| Agent: mais_back_api_platform                    |
+| Agent: mais_back_one                             |
 | Phase: Core Implementation                       |
 +--------------------------------------------------+
 | Recent Log:                                      |

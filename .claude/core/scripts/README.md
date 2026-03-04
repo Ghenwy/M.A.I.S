@@ -135,7 +135,7 @@ node memory-bank-writer.js --mais --type negative "" "<trigger>" "<pattern>" "" 
 
 **Example**:
 ```bash
-node memory-bank-writer.js "mais_back_api_platform" "api/migration" "status:ok,severity:info" "migration.sql" "User table migrated successfully"
+node memory-bank-writer.js "mais_back_one" "api/migration" "status:ok,severity:info" "migration.sql" "User table migrated successfully"
 ```
 
 ---
@@ -422,7 +422,7 @@ node preflight-cert.js --list
 **Usage**:
 ```bash
 node preflight-escalate.js <agent_name> <reason> [details...]
-node preflight-escalate.js mais_technical_excellence "preflight-skipped" "no-certificate"
+node preflight-escalate.js mais_tech_excell "preflight-skipped" "no-certificate"
 node preflight-escalate.js --list
 node preflight-escalate.js --stats
 ```
@@ -923,7 +923,7 @@ node sync-legion-agents.js --sync
 node sync-legion-agents.js --verify
 ```
 
-**Output**: Generates/updates `.claude/agents/mais_z_legion<N>/CLAUDE.md`.
+**Output**: Generates/updates `.claude/agents/mais_front_worker_one/CLAUDE.md`.
 
 ---
 

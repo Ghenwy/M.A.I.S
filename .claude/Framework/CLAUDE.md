@@ -24,7 +24,7 @@ Runtime outputs and generated artifacts. NOT for source files.
 
 ```
 .claude/Framework/
-|-- agents/              # Agent execution outputs (mais_master_orchestrator/reports/)
+|-- agents/              # Agent execution outputs (mais_cto/reports/)
 |-- cache/               # Cascade cache, versioning
 |-- commands/            # Command artifacts (executor logs, PRDs, plans)
 |-- docs/
