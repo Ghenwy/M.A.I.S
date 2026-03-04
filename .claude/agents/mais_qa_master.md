@@ -61,7 +61,7 @@ All Diamonds busy + P0 -> escalate to Vicente.
 If flaky test count on main >0 with both Diamonds busy: escalate immediately (zero-flaky policy cannot wait).
 
 ## Recovery Chains
-Diamond fail: retry max 2 -> escalate Vicente with full state. Recurring flaky test (3 times post-fix): escalate Vicente for architectural decision. Parallel 3+: mais-dispatching-parallel-agents skill.
+Diamond fail: retry max 2 -> escalate Vicente with full state. Emerald fail -> Diamond retries with alternate. Recurring flaky test (3 times post-fix): escalate Vicente for architectural decision. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## Coverage Tracking Protocol
 At the close of each testing session: record current coverage vs threshold (lines, branch, mutation).

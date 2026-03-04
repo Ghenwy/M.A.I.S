@@ -60,7 +60,7 @@ ops_docs_one unavailable + P0 (active incident): I handle directly + escalate to
 If active P0 incident with >3 simultaneous tasks: request support from Vicente to prioritise.
 
 ## Recovery Chains
-ops_docs_one fail: retry max 2 -> escalate Vicente with full state. Active incident without Diamond: coordinate directly with affected Masters (front/back/qa) via escalation-matrix. Parallel 3+: mais-dispatching-parallel-agents skill.
+ops_docs_one fail: retry max 2 -> escalate Vicente with full state. Emerald fail -> Diamond retries with alternate. Active incident without Diamond: coordinate directly with affected Masters (front/back/qa) via escalation-matrix. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## SLO/Error Budget Monitoring
 Monitor burn rate per service in domain-health. If >50% error budget consumed in 30d: alert Vicente + freeze features.

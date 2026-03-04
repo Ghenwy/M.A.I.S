@@ -62,7 +62,7 @@ tech_one unavailable + P0 (critical quality regression blocking production) -> I
 Cross-domain quality alert: if another Master reports CCN>15 or LOC>650, I coordinate with that Master directly.
 
 ## Recovery Chains
-tech_one fail: retry max 2 -> escalate Vicente. Quality regression in prod: coordinate affected domain Master via escalation-matrix, remediation plan <48h. Parallel 3+: mais-dispatching-parallel-agents skill.
+tech_one fail: retry max 2 -> escalate Vicente. Emerald fail -> Diamond retries with alternate. Quality regression in prod: coordinate affected domain Master via escalation-matrix, remediation plan <48h. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## ADR Process (3 phases)
 ADR-CREATE: Diamond receives architectural decision -> generates draft with context/decision/consequences/alternatives.

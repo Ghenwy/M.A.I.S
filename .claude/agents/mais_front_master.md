@@ -165,6 +165,16 @@ Bundle budget: npx webpack-bundle-analyzer stats.json. Alert if route chunk >200
 Component library policy: shadcn/Radix updates require: diff reviewed by front_two + visual regression clean + a11y audit.
 Performance regression protocol: P95 latency +>10% vs 7-day baseline -> P1, COORDINATE with ops_docs_master.
 
+## Domain Health Update Command (Phase D2)
+At session close with >3 tasks or any P0/P1: execute MANDATORY:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_front_master "domain-health" \
+  '{"domain":"front","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[...],"diamonds_status":{"mais_front_one":"ok|busy|failed","mais_front_two":"ok|busy|failed"},"emeralds_status":{"mais_front_worker_one":"ok","mais_front_worker_two":"ok","mais_front_worker_three":"ok"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report front domain"
+
+Mandatory fields: domain, timestamp, tasks_completed, tasks_failed, diamonds_status.
+Report to Vicente (mais_cto) if failure_rate >20% or any Diamond in "failed".
+
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist (each P0/P1 PR)
 - [ ] No AP-FRONT-001 (innerHTML) violations detected.
@@ -186,16 +196,6 @@ If critical violation detected: escalate to mais_security_master via escalation-
 ## P0/P1 Failure Protocol
 If P0/P1 task fails after 2 Diamond retries: escalate to Vicente with full state.
 Include: task spec, assigned Diamond, error evidence, estimated impact, mitigation options.
-
-## Domain Health Update Command (Phase D2)
-At session close with >3 tasks or any P0/P1: execute MANDATORY:
-node .claude/core/scripts/operativa/memory-bank-writer.js mais_front_master "domain-health" \
-  '{"domain":"front","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[...],"diamonds_status":{"mais_front_one":"ok|busy|failed","mais_front_two":"ok|busy|failed"},"emeralds_status":{"mais_front_worker_one":"ok","mais_front_worker_two":"ok","mais_front_worker_three":"ok"}}' \
-  ".claude/Framework/domain-health.json" \
-  "Domain health report front domain"
-
-Mandatory fields: domain, timestamp, tasks_completed, tasks_failed, diamonds_status.
-Report to Vicente (mais_cto) if failure_rate >20% or any Diamond in "failed".
 
 # === SECTION: ANTIPATTERNS ===
 Reference: .claude/agents/domains/front-anti-patterns.md
