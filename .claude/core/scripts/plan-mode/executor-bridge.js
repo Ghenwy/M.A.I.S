@@ -55,7 +55,7 @@ function convertPlanToExecutorFormat(planModeDir, planId) {
                     id: `SP-${idx + 1}-01`,
                     name: intent.deliverables?.join(', ') || `${intent.type} task`,
                     objective: intent.objective || `Execute ${intent.type}`,
-                    assigned_agent: state.agents?.primary || 'mais_technical_excellence',
+                    assigned_agent: state.agents?.primary || 'mais_tech_excell',
                     secondary_agent: state.agents?.fallback,
                     tasks: intent.deliverables || [],
                     dod: [`Complete ${intent.type} phase`, 'All deliverables created'],

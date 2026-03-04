@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * MAIS+ Contract Evolution Tracker v1.0
- * Tracks API schema changes for mais_back_api_platform
+ * Tracks API schema changes for mais_back_one
  *
  * Usage:
  *   node contract-evolution-tracker.js --record --endpoint "/api/users" --change "added field: role"
@@ -40,7 +40,7 @@ function recordChange(endpoint, change, breaking = false) {
     endpoint: cleanEndpoint,
     change,
     breaking,
-    agent: 'mais_back_api_platform'
+    agent: 'mais_back_one'
   };
   evolution.entries.push(entry);
   

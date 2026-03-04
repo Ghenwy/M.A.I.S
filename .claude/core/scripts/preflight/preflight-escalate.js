@@ -7,7 +7,7 @@
  *
  * Usage:
  *   node preflight-escalate.js <agent_name> <reason> [details...]
- *   node preflight-escalate.js mais_technical_excellence "preflight-skipped" "no-certificate"
+ *   node preflight-escalate.js mais_tech_excell "preflight-skipped" "no-certificate"
  *   node preflight-escalate.js --list
  *   node preflight-escalate.js --stats
  */
