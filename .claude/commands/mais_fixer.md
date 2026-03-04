@@ -87,6 +87,12 @@ PRIORITY PATTERNS (F1-F4)
 APPROACH: Same as F1
 EXIT: all processed OR 10 consecutive failures (resets on success/phase change)
 
+DOMAIN ESCALATION (when auto-fix fails OR confidence < 0.7):
+  security findings  -> Task(mais_sec_one, "APPLY OWASP-compliant fix for {finding_id}: {description}. PATCH {file}:{line}.")
+  frontend findings  -> Task(mais_front_one, "APPLY component/a11y fix for {finding_id}: {description}. PATCH {file}:{line}.")
+  backend findings   -> Task(mais_back_one, "APPLY query/API fix for {finding_id}: {description}. PATCH {file}:{line}.")
+  DEFAULT: mais_tech_excell continues (no escalation needed)
+
 ### F5: Verification & Testing
 ```
 AUTO: syntax | lint (eslint/ruff) | types (tsc/mypy) | tests
