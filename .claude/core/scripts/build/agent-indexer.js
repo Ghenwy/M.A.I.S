@@ -12,6 +12,18 @@ const path = require('path');
 // Configuration
 const AGENTS_DIR = path.join(__dirname, '..', '..', '..', 'agents');
 const OUTPUT_FILE = path.join(__dirname, '..', '..', 'index', 'agents.json');
+const METADATA_FILE = path.join(__dirname, '..', '..', 'index', 'agents-metadata.json');
+
+// LOC budget per tier (v2.2 spec — sin frontmatter)
+const TIER_LOC_BUDGET = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
+
+// Load static metadata (tier, codename, parent, children, domain)
+let agentsMetadata = {};
+try {
+  agentsMetadata = JSON.parse(fs.readFileSync(METADATA_FILE, 'utf8'));
+} catch (e) {
+  console.warn('[WARN] agents-metadata.json not found, metadata fields will be null');
+}
 
 // Refined domain keywords - specific and mutually exclusive where possible
 const DOMAIN_KEYWORDS = {
@@ -278,13 +290,14 @@ function indexAgents() {
     const isLegion = name.startsWith('mais_z_legion');
     const isOrchestrator = ['mais_master_orchestrator', 'mais_technical_excellence', 'mais_quality_assurance'].includes(name);
 
-    // v2 hierarchy fields
-    const tier = frontmatter.tier || null;
-    const codename = frontmatter.codename || null;
-    const parent = frontmatter.parent || null;
-    const children = Array.isArray(frontmatter.children) ? frontmatter.children : (frontmatter.children ? [frontmatter.children] : []);
-    const locBudget = frontmatter.loc_budget ? parseInt(frontmatter.loc_budget, 10) : null;
-    const domainField = frontmatter.domain || null;
+    // v2 hierarchy fields — sourced from agents-metadata.json (not frontmatter)
+    const meta = agentsMetadata[name] || {};
+    const tier = meta.tier || null;
+    const codename = meta.codename || null;
+    const parent = meta.parent || null;
+    const children = Array.isArray(meta.children) ? meta.children : [];
+    const locBudget = tier ? (TIER_LOC_BUDGET[tier] || null) : null;
+    const domainField = meta.domain || null;
 
     const agentEntry = {
       name: name,

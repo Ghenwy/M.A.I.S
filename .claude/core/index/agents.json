@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T02:52:00.205Z",
+  "generated": "2026-03-04T09:20:04.084Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -51,7 +51,7 @@
         "mais_back_worker_two",
         "mais_back_worker_three"
       ],
-      "loc_budget": 245,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_master, \"\"\"<task description>\"\"\")",
@@ -124,7 +124,7 @@
       "children": [
         "mais_back_worker_three"
       ],
-      "loc_budget": 190,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_two, \"\"\"<task description>\"\"\")",
@@ -158,7 +158,7 @@
       "domain": "back",
       "parent": "mais_back_one",
       "children": [],
-      "loc_budget": 140,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_worker_one, \"\"\"<task description>\"\"\")",
@@ -191,7 +191,7 @@
       "domain": "back",
       "parent": "mais_back_two",
       "children": [],
-      "loc_budget": 155,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_worker_three, \"\"\"<task description>\"\"\")",
@@ -224,7 +224,7 @@
       "domain": "back",
       "parent": "mais_back_one",
       "children": [],
-      "loc_budget": 140,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_back_worker_two, \"\"\"<task description>\"\"\")",
@@ -266,7 +266,7 @@
         "mais_tech_excell",
         "mais_researcher"
       ],
-      "loc_budget": 210,
+      "loc_budget": 200,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_cto, \"\"\"<task description>\"\"\")",
@@ -305,7 +305,7 @@
         "mais_front_worker_two",
         "mais_front_worker_three"
       ],
-      "loc_budget": 245,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_master, \"\"\"<task description>\"\"\")",
@@ -342,7 +342,7 @@
         "mais_front_worker_one",
         "mais_front_worker_two"
       ],
-      "loc_budget": 165,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_one, \"\"\"<task description>\"\"\")",
@@ -378,7 +378,7 @@
       "children": [
         "mais_front_worker_three"
       ],
-      "loc_budget": 175,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_two, \"\"\"<task description>\"\"\")",
@@ -412,7 +412,7 @@
       "domain": "front",
       "parent": "mais_front_one",
       "children": [],
-      "loc_budget": 155,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_worker_one, \"\"\"<task description>\"\"\")",
@@ -446,7 +446,7 @@
       "domain": "front",
       "parent": "mais_front_two",
       "children": [],
-      "loc_budget": 135,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_worker_three, \"\"\"<task description>\"\"\")",
@@ -479,7 +479,7 @@
       "domain": "front",
       "parent": "mais_front_one",
       "children": [],
-      "loc_budget": 135,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_front_worker_two, \"\"\"<task description>\"\"\")",
@@ -515,7 +515,7 @@
         "mais_ops_docs_one",
         "mais_ops_docs_worker_one"
       ],
-      "loc_budget": 260,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_ops_docs_master, \"\"\"<task description>\"\"\")",
@@ -548,7 +548,7 @@
       "children": [
         "mais_ops_docs_worker_one"
       ],
-      "loc_budget": 155,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_ops_docs_one, \"\"\"<task description>\"\"\")",
@@ -582,7 +582,7 @@
       "domain": "ops_docs",
       "parent": "mais_ops_docs_one",
       "children": [],
-      "loc_budget": 140,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_ops_docs_worker_one, \"\"\"<task description>\"\"\")",
@@ -622,7 +622,7 @@
         "mais_qa_worker_two",
         "mais_qa_worker_three"
       ],
-      "loc_budget": 230,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_master, \"\"\"<task description>\"\"\")",
@@ -695,7 +695,7 @@
       "children": [
         "mais_qa_worker_three"
       ],
-      "loc_budget": 175,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_two, \"\"\"<task description>\"\"\")",
@@ -729,7 +729,7 @@
       "domain": "qa",
       "parent": "mais_qa_one",
       "children": [],
-      "loc_budget": 135,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_one, \"\"\"<task description>\"\"\")",
@@ -762,7 +762,7 @@
       "domain": "qa",
       "parent": "mais_qa_two",
       "children": [],
-      "loc_budget": 132,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_three, \"\"\"<task description>\"\"\")",
@@ -795,7 +795,7 @@
       "domain": "qa",
       "parent": "mais_qa_one",
       "children": [],
-      "loc_budget": 128,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_qa_worker_two, \"\"\"<task description>\"\"\")",
@@ -828,7 +828,7 @@
       "domain": "research",
       "parent": "mais_cto",
       "children": [],
-      "loc_budget": 185,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_researcher, \"\"\"<task description>\"\"\")",
@@ -900,7 +900,7 @@
       "children": [
         "mais_sec_worker_two"
       ],
-      "loc_budget": 180,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_two, \"\"\"<task description>\"\"\")",
@@ -930,7 +930,7 @@
       "domain": "security",
       "parent": "mais_sec_one",
       "children": [],
-      "loc_budget": 160,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_worker_one, \"\"\"<task description>\"\"\")",
@@ -964,7 +964,7 @@
       "domain": "security",
       "parent": "mais_sec_one",
       "children": [],
-      "loc_budget": 160,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_sec_worker_two, \"\"\"<task description>\"\"\")",
@@ -1002,7 +1002,7 @@
         "mais_sec_worker_one",
         "mais_sec_worker_two"
       ],
-      "loc_budget": 255,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_security_master, \"\"\"<task description>\"\"\")",
@@ -1039,7 +1039,7 @@
         "mais_styles_one",
         "mais_styles_worker_one"
       ],
-      "loc_budget": 260,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_styles_master, \"\"\"<task description>\"\"\")",
@@ -1075,7 +1075,7 @@
       "children": [
         "mais_styles_worker_one"
       ],
-      "loc_budget": 170,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_styles_one, \"\"\"<task description>\"\"\")",
@@ -1109,7 +1109,7 @@
       "domain": "styles",
       "parent": "mais_styles_one",
       "children": [],
-      "loc_budget": 150,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_styles_worker_one, \"\"\"<task description>\"\"\")",
@@ -1146,7 +1146,7 @@
         "mais_tech_one",
         "mais_tech_worker_one"
       ],
-      "loc_budget": 250,
+      "loc_budget": 180,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_excell, \"\"\"<task description>\"\"\")",
@@ -1182,7 +1182,7 @@
       "children": [
         "mais_tech_worker_one"
       ],
-      "loc_budget": 155,
+      "loc_budget": 160,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_one, \"\"\"<task description>\"\"\")",
@@ -1216,7 +1216,7 @@
       "domain": "tech_excell",
       "parent": "mais_tech_one",
       "children": [],
-      "loc_budget": 175,
+      "loc_budget": 130,
       "invocation": {
         "tool": "Task",
         "syntax": "Task(mais_tech_worker_one, \"\"\"<task description>\"\"\")",

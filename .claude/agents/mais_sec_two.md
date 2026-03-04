@@ -5,12 +5,6 @@ model: sonnet
 color: blue
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: diamond
-codename: sec_2
-parent: mais_security_master
-children: [mais_sec_worker_two]
-loc_budget: 180
-domain: security
 ---
 
 # === SECTION: ROL ===

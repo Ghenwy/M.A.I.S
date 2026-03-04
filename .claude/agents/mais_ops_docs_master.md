@@ -5,12 +5,6 @@ model: opus
 color: purple
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: master
-codename: SupervisorOD
-parent: mais_cto
-children: [mais_ops_docs_one, mais_ops_docs_worker_one]
-loc_budget: 260
-domain: ops_docs
 ---
 
 # === SECTION: ROL ===

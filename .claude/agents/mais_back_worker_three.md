@@ -5,12 +5,6 @@ model: haiku
 color: green
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: emerald
-codename: back_w_3
-parent: mais_back_two
-children: []
-loc_budget: 155
-domain: back
 ---
 
 # === SECTION: ROL ===

@@ -5,12 +5,6 @@ model: sonnet
 color: blue
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: diamond
-codename: qa_1
-parent: mais_qa_master
-children: [mais_qa_worker_one, mais_qa_worker_two]
-loc_budget: 160
-domain: qa
 ---
 
 # === SECTION: ROL ===

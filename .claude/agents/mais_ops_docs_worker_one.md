@@ -5,12 +5,6 @@ model: haiku
 color: green
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: emerald
-codename: opd_w_1
-parent: mais_ops_docs_one
-children: []
-loc_budget: 140
-domain: ops_docs
 ---
 
 # === SECTION: ROL ===
