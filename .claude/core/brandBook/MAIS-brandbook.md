@@ -380,10 +380,7 @@ G) Change control
 H) Pre-Built Components Reference
 ------------------------------------------------------------
 
-Template catalog location: `.claude/templates/html/`
-Prompt templates (93): `.claude/templates/prompts/generation/`
-
-Categories (HTML templates):
+Full-page layouts: `.claude/templates/html/{blog,corporate,dashboards,community,booking,directory}/`
 - `blog/` (11 layouts) — articles, masonry, featured post patterns
 - `corporate/` (25 layouts) — homepage, about, services, team, case studies, FAQ, contact
 - `dashboards/` (35 layouts) — executive overview, HR, product analytics, sales CRM, finance, security monitoring
@@ -391,4 +388,26 @@ Categories (HTML templates):
 - `booking/` (6 layouts) — availability grids, room pickers, calendar selectors
 - `directory/` (4 layouts) — business listings, comparisons, location finder, reviews
 
-AI-first recommendation: Select domain + layout + apply MAIS tokens (Section A or B). Do not re-architect; customize existing proven patterns.
+Reusable component snippets: `.claude/templates/html/snippets-utilizables/` (100+ components)
+- `badges/` — event, notification, discount, status badges
+- `cards/` — article, product, profile, stats, project, case-study, ecommerce cards
+- `headers/` — centered, mega-menu, sticky navigation
+- `heroes/` — split, minimal, video, gradient hero sections
+- `modals/` — confirmation, dialog, form, detail-panel modals
+- `forms/` — contact, newsletter, feedback, checkout, signup (multi-step + quick)
+- `tables/` — data tables, sortable, compact variants
+- `testimonials/` — quoted, featured, card, slider, hero testimonials
+- `team/` — grid, member card, hero section (5 patterns)
+- `pricing/` — tier cards, toggle, pricing section
+- `notifications/` — toast, activity-feed, notification-center
+- `dashboard/` — main layout, sidebar, charts, metric grids
+- `search/` — search-bar, filter-panel, search-results
+- `stats/` — stat-card, counter, side-cards layouts
+- `features/` — feature-card, showcase, hero variants
+- `footers/` — corporate, minimal, newsletter footers
+- `cta/` — banner, offer banner call-to-action blocks
+- `faq/` — accordion, categorized, categories layouts
+- `countdown/` — hero, mini, circular countdown variants
+- `pagination/`, `breadcrumbs/`, `tabs/`, `filters/`, `newsletter/`, `social/`, `ratings/`, `timeline/` and more
+
+Workflow: (1) Select full-page layout from domain folders OR (2) copy component snippet from snippets-utilizables/ into your page. (3) Apply MAIS tokens (Section A or B). Do not build from scratch.
