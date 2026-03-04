@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 11:36 UTC                                                                   Total Commits: 217  
+|  Generated: 2026-03-04 11:51 UTC                                                                   Total Commits: 218  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 217 commits | 77 features | 42 fixes | Last: 4 mar 2026
+[R] 218 commits | 78 features | 42 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   170 commits  (24.3/day)
-|     Last 30d:  217 commits  (7.2/day)
-|     Last 90d:  217 commits  (2.4/day)
+|     Last 7d:   171 commits  (24.4/day)
+|     Last 30d:  218 commits  (7.3/day)
+|     Last 90d:  218 commits  (2.4/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (57)
+|   [*] NEW (58)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -85,6 +85,7 @@
 |   [d2895d3a] 03/03 - feat(agents): D+E -- Master ENTERPRISE elevation (68-76 -> 80+) + sec_two OWASP/pentest/c...
 |   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
 |   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
+|   [d6c8c3d6] 04/03 - feat(agents): translate all 33 agents to English + apply H5/H7 patterns
 |
 |   [!] FIX (40)
 |   ------------------------------------------------------------------------
@@ -246,7 +247,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 253/1000
+|                                   Auto-generated from git log | Lines: 254/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
