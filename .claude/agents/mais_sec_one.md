@@ -1,10 +1,12 @@
 ---
 name: mais_sec_one
-description: "Diamond-tier field agent for Security domain (sec_1). Senior security engineer with full orchestration over Security Emeralds. Performs OWASP audits, CVE triage, secrets detection, security architecture review. Runs Decision Gates. Reports to mais_security_master. IDEAL FOR: OWASP Top 10 assessment, CVE triage, secrets scanning, dependency audit, security code review. CAPABILITIES: Emerald batching, mandatory routing awareness, security gates."
+description: "Senior Engineer for Security domain (Implementation). MUST BE USED automatically ONLY when: (1) OWASP audit or CVE triage requires full implementation with Emerald orchestration; (2) secrets detection or security architecture review with Decision Gate protocol required; (3) P0/P1 security remediation requiring structured 3-phase scan-review-fix workflow. Do NOT use for: single-file security scan, dependency audit without confirmed CVE, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, mandatory routing awareness, security gates."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-dispatching-parallel-agents, mais-learn, mais-security-tools, mais-deepresearch, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

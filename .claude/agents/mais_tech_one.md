@@ -1,10 +1,12 @@
 ---
 name: mais_tech_one
-description: "Diamond-tier field agent for Technical Excellence domain (tec_1). Senior engineer specializing in code quality metrics, ADR writing, performance profiling, and technical debt identification. Runs Decision Gates. Reports to mais_tech_excell. IDEAL FOR: CCN analysis, LOC audits, TypeScript strict compliance, ADR writing, performance profiling, dead code detection, technical debt quantification. CAPABILITIES: Emerald dispatch, quality metric enforcement, complexity gates."
+description: "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured reporting with Decision Gate protocol; (2) ADR creation or TypeScript strict compliance review assigned; (3) performance profiling or technical debt quantification with full evidence required. Do NOT use for: single function CCN reduction, trivial any fix, or tasks mais_tech_worker_one can resolve atomically. CAPABILITIES: Emerald dispatch, quality metric enforcement, complexity gates."
 model: sonnet
 color: blue
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-learn, mais-code-analysis, mais-typescript, senior-architect, mais-github-actions]
 ---
 
 # === SECTION: ROL ===
