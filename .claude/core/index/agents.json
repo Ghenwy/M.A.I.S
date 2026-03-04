@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T09:20:04.084Z",
+  "generated": "2026-03-04T10:30:01.483Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -26,10 +26,9 @@
     "byPrimaryScope": {
       "backend": 5,
       "architecture": 2,
-      "orchestration": 1,
+      "sre": 4,
       "frontend": 8,
       "i18n": 1,
-      "sre": 3,
       "qa": 6,
       "research": 1,
       "security": 5,
@@ -251,7 +250,7 @@
     },
     {
       "name": "mais_cto",
-      "description": "Challenger-tier orchestrator (Vicente). Supreme authority across all 34 agents and 8 domains. Dispatches Masters, arbitrates cross-domain conflicts, manages priority queue (P0-P3), maintains immutable...",
+      "description": "Supreme authority across 34 agents and 8 domains. MUST BE USED automatically ONLY when: (1) task spans 3+ domains requiring cross-domain orchestration, (2) irreversible or production-impacting operati...",
       "tier": "challenger",
       "codename": "Vicente",
       "domain": "cross-domain",
@@ -274,20 +273,15 @@
       },
       "scope": {
         "primary": {
-          "domain": "orchestration",
-          "score": 3
+          "domain": "sre",
+          "score": 2
         },
         "secondary": {
-          "domain": "sre",
-          "score": 1
+          "domain": "architecture",
+          "score": 2
         }
       },
-      "useCases": [
-        "strategic decisions requiring cross-domain coordination",
-        "human escalation triggers",
-        "irreversible operations review",
-        "architect conflict arbitration"
-      ],
+      "useCases": [],
       "isLegion": false,
       "isOrchestrator": false
     },
