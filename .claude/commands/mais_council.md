@@ -2,6 +2,7 @@
 name: mais_council
 description: "Multi-agent council: debate(3-15 rounds) + consensus + parallel implementation + review loop. Autonomous execution."
 argument-hint: "<topic>"
+agent: mais_cto
 allowed-tools: Task, Read, Write, Edit, Bash
 ---
 
@@ -102,6 +103,22 @@ IF latest.json EXISTS AND (status == "in_progress" OR "blocked"):
 ```
 GLOB: .claude/templates/html/snippets-utilizables/*.md -> snippets_catalog
 REFERENCE: .claude/templates/html/analysis/master-index.md
+```
+
+### C0.6: Master Notification (P0/P1 only)
+
+```
+DETECT council_priority from topic keywords:
+  P0: "critical"|"production down"|"security breach"|"data loss"|"P0"
+  P1: "breaking change"|"regression"|"P1"|"high severity"
+  DEFAULT: P2
+
+IF council_priority IN [P0, P1]:
+  DETECT domains from topic -> IDENTIFY relevant Masters
+  FOR each relevant Master (mais_front_master|mais_back_master|mais_security_master|mais_tech_excell):
+    IF domain present in topic:
+      Task(master, "HEADS UP: Council {council_id} P{level} initiated. Topic: {topic}. Monitor outputs/ for escalation requests.")
+  UPDATE council_state.json: council_priority
 ```
 
 ---
@@ -299,7 +316,7 @@ WHILE review.md contains blockers UNDER [BLOCK]:
       IF remaining == 0: BREAK
 
     WHEN ESCALATE:
-      Task(mais_tech_one, "DECIDE: MANUAL_INTERVENTION / ACCEPT_DEBT / ALTERNATIVE. WRITE reports/escalation-decision.md")
+      Task(mais_tech_excell, "DECIDE: MANUAL_INTERVENTION / ACCEPT_DEBT / ALTERNATIVE. WRITE reports/escalation-decision.md")
       READ decision
       IF "MANUAL_INTERVENTION": ERROR COUNCIL-ESCALATE-REQUIRED
       ELSE: APPLY decision

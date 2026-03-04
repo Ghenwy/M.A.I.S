@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 17:32 UTC                                                                   Total Commits: 236  
+|  Generated: 2026-03-04 18:21 UTC                                                                   Total Commits: 239  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 236 commits | 84 features | 46 fixes | Last: 4 mar 2026
+[R] 239 commits | 85 features | 46 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   189 commits  (27.0/day)
-|     Last 30d:  236 commits  (7.9/day)
-|     Last 90d:  236 commits  (2.6/day)
+|     Last 7d:   192 commits  (27.4/day)
+|     Last 30d:  239 commits  (8.0/day)
+|     Last 90d:  239 commits  (2.7/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (64)
+|   [*] NEW (65)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -92,6 +92,7 @@
 |   [b18a6b8b] 04/03 - feat(agents): Masters LOC reduction Phase 1+2+3 — 7 Masters 246-282 -> 205-238 LOC
 |   [5094eeb1] 04/03 - feat(agents): Diamond LOC reduction Phase 4 -- 8 Diamonds to target
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
+|   [11b2f986] 04/03 - feat(commands): migrate agent refs to v2.1.1 -- no functional changes
 |
 |   [!] FIX (44)
 |   ------------------------------------------------------------------------
@@ -155,7 +156,7 @@
 |   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |
-|   [#] DOCS (15)
+|   [#] DOCS (16)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -172,6 +173,7 @@
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
 |   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
+|   [2b9f95b5] 04/03 - docs(inventario): surgical update v2026-03-04 -- 34 agents, 12 commands, skills 38
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -182,7 +184,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (33)
+|   [~] CHORE (34)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -217,6 +219,7 @@
 |   [8c3185f6] 04/03 - chore(audit): final audit v2.1.7 -- 34 agents ENTERPRISE 87.6 + issue #21 fourth entry
 |   [4237d37e] 04/03 - chore(metrics): embed audit v2.1.7 results in daily aggregate 2026-03-04
 |   [1edfd3a9] 04/03 - chore(context): surgical update context_tree v1.0.0->v1.1.0 -- 17 stale fields
+|   [3aced7a0] 04/03 - chore(metrics): update daily aggregate timestamp + remove ReworkAgents.md
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -265,7 +268,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 272/1000
+|                                   Auto-generated from git log | Lines: 275/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
