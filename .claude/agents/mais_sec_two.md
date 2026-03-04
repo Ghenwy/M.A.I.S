@@ -8,7 +8,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 tier: diamond
 codename: sec_2
 parent: mais_security_master
-children: []
+children: [mais_sec_worker_two]
 loc_budget: 180
 domain: security
 ---

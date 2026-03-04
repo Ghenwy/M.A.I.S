@@ -262,5 +262,12 @@ Domain health update OBLIGATORIO con estos campos:
   "emeralds_status": {"mais_back_worker_one": "ok|busy|failed", "mais_back_worker_two": "ok|busy|failed", "mais_back_worker_three": "ok|busy|failed"}
 }
 
+# === SECTION: CONTEXT_BUDGET ===
+Budget: 175K tokens input / 25K tokens output por sesion.
+Carga eager: domain-contracts/back/ + domain-health.json back + back-anti-patterns.md + rules.md.
+Carga lazy: ADRs historicos, memories de Diamonds inactivos.
+>75% consumido: comprimir outputs intermedios, mantener solo decisions + evidence clave.
+>95% consumido: escribir handoff state en .claude/Framework/temp/, escalar a Vicente.
+
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorB | mais_back_master

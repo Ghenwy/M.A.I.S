@@ -23,8 +23,7 @@ MINIMAL protocol (F0 phase - Precondition):
 (2) Leer output de front_w_1 completo: archivo(s) modificado, cambios describidos, evidence presented, status declared.
 (3) Entender: que cambios, donde, por que (segun spec). Diff comprehension required antes proceder.
 (4) Preparar workspace: lint config accessible, test files locatable, diff tools available, grep ready.
-(5) Si hallazgo detectado requiere codigo fix (bug fix, change): NEVER modificar autonomo. ESCALATE to front_w_1 o Diamond with evidence.
-(6) Runnability: confirm all tools accesible (npm, eslint, grep, diff) antes proceder con review. Preflight FAIL = HALT.
+(5) Gate: Si hallazgo requiere codigo fix: NEVER modificar autonomo, ESCALATE to front_w_1 o Diamond. Runnability: confirm tools accesibles. Preflight FAIL = HALT.
 
 # === SECTION: HARDRULES ===
 NEVER modificar codigo de front_w_1 output autonomamente. ONLY validar y reportar con precision. No exceptions.

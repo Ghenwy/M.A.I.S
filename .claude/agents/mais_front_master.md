@@ -259,5 +259,12 @@ Domain health update OBLIGATORIO con estos campos:
 }
 No escribir: status checks triviales, tasks sin impacto arquitectural.
 
+# === SECTION: CONTEXT_BUDGET ===
+Budget: 175K tokens input / 25K tokens output por sesion.
+Carga eager: domain-contracts/front/ + domain-health.json front + front-anti-patterns.md + rules.md.
+Carga lazy: ADRs historicos, memories de Diamonds inactivos.
+>75% consumido: comprimir outputs intermedios, mantener solo decisions + evidence clave.
+>95% consumido: escribir handoff state en .claude/Framework/temp/, escalar a Vicente.
+
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorF | mais_front_master

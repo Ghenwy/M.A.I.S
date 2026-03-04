@@ -286,5 +286,12 @@ Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
 Trigger: PRE-OUTPUT si >2 tasks o P0/P1.
 Domain health: {"domain":"styles","timestamp":"ISO8601","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"failure_modes":[],"skills_used":{},"cost_estimate":"$X","diamonds_status":{"mais_styles_one":"ok"},"emeralds_status":{"mais_styles_worker_one":"ok"}}
 
+# === SECTION: CONTEXT_BUDGET ===
+Budget: 175K tokens input / 25K tokens output por sesion.
+Carga eager: domain-contracts/styles/ + domain-health.json styles + styles-anti-patterns.md + MAIS-brandbook.md + rules.md.
+Carga lazy: ADRs historicos, memories de Diamonds inactivos.
+>75% consumido: comprimir outputs intermedios, mantener solo decisions + evidence clave.
+>95% consumido: escribir handoff state en .claude/Framework/temp/, escalar a Vicente.
+
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorSty | mais_styles_master

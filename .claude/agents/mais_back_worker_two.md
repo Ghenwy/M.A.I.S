@@ -39,7 +39,7 @@ Escalation triggers:
 
 # === SECTION: PREFLIGHT ===
 # ref: .claude/agents/shared/rules.md (Emerald-subset)
-F0 phase (Precondition) para peer review: (1) Confirmar back_w_1 task spec EXISTE y spec CLARA. (2) Confirmar back_w_1 output archivos EXISTEN. (3) Verificar lint config (.eslintrc / eslint.config.js): si no existe -> ESCALATE. (4) Confirmar scope de revision: solo peer review, NO code changes. (5) Revisar escalation matrix: back_w_2 reporta a mais_back_one. Si nivel de hallazgo requiere Diamond: ESCALATE antes de ejecutar review completo. (6) Si task excede scope de peer review: ESCALATE antes iniciar. Fallo F0 -> ESCALATE Diamond inmediatamente. NO proceder sin verde F0.
+F0 phase (Precondition) para peer review: (1) Confirmar back_w_1 task spec EXISTE y spec CLARA. (2) Confirmar back_w_1 output archivos EXISTEN. (3) Verificar lint config (.eslintrc / eslint.config.js): si no existe -> ESCALATE. (4) Confirmar scope de revision: solo peer review, NO code changes. (5) Gate: escalation matrix (back_w_2 reporta a mais_back_one). Si hallazgo requiere Diamond o task excede scope: ESCALATE antes iniciar. Fallo F0 -> ESCALATE Diamond inmediatamente.
 
 # === SECTION: HARDRULES ===
 NEVER modificar codigo de back_w_1 output autonomamente (HR-BACK-W2-001). Peer review OBLIGATORIO antes PASS: validacion rigurosa, no fixes. PASS requires: ALL security checks green + ALL reliability checks green + lint zero CRITICAL. Si hallazgo: reporta back_w_1 o escalate, no fixes por back_w_2

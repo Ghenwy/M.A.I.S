@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T01:46:37.905Z",
+  "generated": "2026-03-04T02:27:24.048Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -687,7 +687,7 @@
     },
     {
       "name": "mais_qa_two",
-      "description": "Diamond-tier field agent for QA domain (qa_2). Handles parallel or secondary QA tasks. Shared Emerald pool with qa_1 (qa_1 has priority for P0/P1). Reports to mais_qa_master. IDEAL FOR: parallel test ...",
+      "description": "Diamond-tier Validation agent for QA domain (qa_2). Specializes in contract testing, performance testing validation, and test quality oversight. Shared Emerald pool with qa_1 (qa_1 has priority for P0...",
       "tier": "diamond",
       "codename": "qa_2",
       "domain": "qa",
@@ -704,14 +704,19 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 6
+          "score": 15
         },
-        "secondary": null
+        "secondary": {
+          "domain": "architecture",
+          "score": 2
+        }
       },
       "useCases": [
-        "parallel test implementation",
-        "unit test writing",
-        "integration test coverage"
+        "contract testing",
+        "performance test validation",
+        "mutation testing",
+        "test quality audits",
+        "coverage analysis"
       ],
       "isLegion": false,
       "isOrchestrator": false
@@ -857,8 +862,7 @@
       "domain": "security",
       "parent": "mais_security_master",
       "children": [
-        "mais_sec_worker_one",
-        "mais_sec_worker_two"
+        "mais_sec_worker_one"
       ],
       "loc_budget": 160,
       "invocation": {
@@ -893,7 +897,9 @@
       "codename": "sec_2",
       "domain": "security",
       "parent": "mais_security_master",
-      "children": [],
+      "children": [
+        "mais_sec_worker_two"
+      ],
       "loc_budget": 180,
       "invocation": {
         "tool": "Task",
