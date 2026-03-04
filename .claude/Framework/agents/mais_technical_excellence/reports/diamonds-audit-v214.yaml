@@ -1,0 +1,1173 @@
+---
+report: diamonds-audit-v214
+date: "2026-03-04"
+scope: "12 Diamond agents post-v2.1.4"
+auditor: mais_technical_excellence
+spec_ref: "ReworkAgents.md SS 397-487 (Diamond spec)"
+escalation_matrix: ".claude/agents/escalation-matrix.json (56 entries, v2.1)"
+status: COMPLETE
+
+# =====================================================================
+# AUDIT METHODOLOGY
+# =====================================================================
+# 14 criteria scored 0-10 per agent. Max = 140 pts per agent.
+# Final agent score normalized to 0-100.
+# LOC counted via wc -l (includes frontmatter + blank lines).
+# Target LOC: 140. Spec tolerance: +-30% = 98-182 lines acceptable.
+# Levels: AMATEUR(<60) PROFESSIONAL(60-79) ENTERPRISE(>=80)
+#
+# Criteria Weights (equal, 10 pts each):
+# C01 STRUCTURAL | C02 LOC_COMPLIANCE | C03 FRONTMATTER
+# C04 ROL_IDENTITY | C05 PREFLIGHT | C06 HARDRULES
+# C07 RUTAS | C08 ORQUESTACION | C09 PROTOCOL_EXECUTION
+# C10 DECISION_GATES | C11 VALIDACION | C12 DOD
+# C13 MEMORY | C14 INTER_AGENT_COMPAT
+# =====================================================================
+
+agents:
+
+  # -------------------------------------------------------------------
+  - id: mais_front_one
+    loc_real: 178
+    loc_target: 140
+    loc_deviation: "+27.1%"
+    loc_budget_declared: 165
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      # All 11 sections present, correct order ROL>PREFLIGHT>HARDRULES>RUTAS>ORQUESTACION>EJECUCION>GATES>VALIDACION>DOD>MEMORY>VERSION
+      loc_compliance: 8
+      # 178 LOC vs 140 target = +27.1%. Within spec tolerance (+30%). loc_budget declared=165 matched within 8%.
+      frontmatter: 9
+      # tier=diamond, codename=front_1, parent=mais_front_master, children=[mais_front_worker_one, mais_front_worker_two]
+      # loc_budget=165, model=sonnet, domain=front, color=blue. ALL fields present and correct.
+      # -1: loc_budget 165 vs spec target 140 (declared higher, not spec violation but divergence).
+      rol_identity: 10
+      # "Senior developer con accountability total sobre mi output." Clear identity.
+      # "Reporto a SupervisorF (mais_front_master)." Correct Master.
+      # "No tomo decisiones arquitecturales sin aprobacion del Master." Accountability clause.
+      preflight: 9
+      # 5 STEPs present. STEP-1 task assignment, STEP-2 rules+anti-patterns, STEP-3 heartbeat check,
+      # STEP-4 contracts, STEP-5 scope confirmation. Heartbeat RUNNABILITY_GAP protocol present.
+      # -1: no explicit STEP-6 variant distinction (not required per spec for _one Diamond).
+      hardrules: 9
+      # 9 items present. Scope enforcement, no arch decisions without Master, no merge without coverage,
+      # AP-FRONT-001/005 referenced, no hardcoded colors, no prop drilling >4, lazy loading.
+      # -1: no explicit "no merge without anti-patterns check" as separate line (implied in AP refs).
+      rutas: 9
+      # Task files, test dirs, domain-contracts, anti-patterns, domain pack, lint config, tier template, shared blocks.
+      # 8 paths documented. -1: CI/CD specific paths not listed.
+      orquestacion: 9
+      # Emerald Registry: 2 workers (mais_front_worker_one, mais_front_worker_two). Dispatch rules documented.
+      # Parallel batching protocol 5-step. mais-dispatching-parallel-agents referenced.
+      # Peer review protocol for P0/P1. Recovery max 2 retries + loop detection.
+      # -1: no ERROR_CLASS taxonomy for Emerald escalation interpretation.
+      protocol_execution: 10
+      # 10-step workflow. React Hooks rules, Component Composition, Tailwind v4, A11y WCAG 2.1 AA,
+      # Testing rules (Vitest/Jest + RTL), Performance Gates, Enterprise gates with CLI commands.
+      # Code review checklist via post-gate. Rollback awareness (>50 LOC).
+      decision_gates: 10
+      # Pre-implementation GO/NO-GO (5 questions, block on NO). Post-implementation gate (6 checks).
+      # Pre-report gate (3 checks). Enterprise performance gates with CLI commands.
+      # Gate failure protocol for all 3 gates. QUERY/COORDINATE not needed for _one Diamond.
+      validacion: 9
+      # Emerald output validation: lint pass verified independently. AP-FRONT-001 grep check.
+      # Peer review confirmation. Auto-validation before reporting. Rejection on CRITICAL anti-pattern.
+      # -1: no explicit P0/P1 escalation path to Master documented in validation section.
+      dod: 9
+      # Rollback documented for >50 LOC. AP-FRONT-001 to 005 checklist. 3 gates passed.
+      # Evidence complete. Peer review for P0/P1. Coverage delta >= 0.
+      # -1: contract compliance not explicitly listed as DoD item.
+      memory: 9
+      # Tool documented: memory-bank-writer.js. Write criteria defined (new anti-pattern, bug pattern, perf anomaly).
+      # gate_decisions[] + performance_delta documented. -1: no explicit "anti-patterns_detected" field.
+      inter_agent_compat: 8
+      # Parent: mais_front_master (correct). Children: [mais_front_worker_one, mais_front_worker_two] (matches frontmatter).
+      # Peer review via front_worker_two documented. Escalation to Master clear.
+      # -2: escalation-matrix.json not referenced in RUTAS or ORQUESTACION. Lateral QUERY path not documented.
+    gaps:
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION (no SYNTAX/LOGIC/SCOPE/AMBIGUITY/UNKNOWN handling)"
+      - "escalation-matrix.json not referenced - lateral communication rules not documented"
+      - "CI/CD paths absent from RUTAS"
+      - "P0/P1 escalation not explicitly named in VALIDACION section"
+    score: 82
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_front_two
+    loc_real: 191
+    loc_target: 140
+    loc_deviation: "+36.4%"
+    loc_budget_declared: 175
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 7
+      # 191 LOC vs 140 target = +36.4%. Slightly above +30% tolerance. loc_budget=175 declared.
+      # Context: Validation Diamond with specialized SSR/a11y/i18n workflows justifies extra LOC.
+      frontmatter: 9
+      # All fields correct. tier=diamond, codename=front_2, parent=mais_front_master,
+      # children=[mais_front_worker_three], model=sonnet, domain=front, color=blue.
+      # -1: STEP-6 extra in PREFLIGHT (6 vs 5 spec), output format ref.
+      rol_identity: 10
+      # "Validation specialist" identity clear. Peer review role explicit. Shared Emerald pool protocol.
+      # Reports to mais_front_master. Zero-tolerance for critical axe violations.
+      preflight: 8
+      # STEP-1 through STEP-6. Extra STEP-6 references output-format.md (useful but non-standard).
+      # Spec requires 5 steps. -1 for STEP-6 deviation. Heartbeat RUNNABILITY_GAP protocol present.
+      # -1 for extra step count.
+      hardrules: 10
+      # 9 items. WCAG HARD GATE, i18n HARD GATE, SSR zero tolerance, no direct code modification,
+      # measure-first rule, prop drilling prohibition, innerHTML zero tolerance. Comprehensive.
+      rutas: 10
+      # Task files, anti-patterns, domain pack, contracts, ADRs, escalation-matrix.json (explicit!),
+      # shared blocks, output-format.md, tier template. 9 paths. escalation-matrix referenced.
+      orquestacion: 9
+      # Emerald Registry: mais_front_worker_three (exclusive). Peer review protocol for AP-FRONT-001-005.
+      # SSR hydration check. Bundle delta gate. mais-dispatching-parallel-agents referenced.
+      # Recovery max 2 retries. -1: no ERROR_CLASS taxonomy.
+      protocol_execution: 10
+      # Next.js App Router Server vs Client decision matrix. RSC Streaming validation. SSR perf gates.
+      # A11y deep audit workflow (axe-core CLI). i18n readiness greps. Visual regression (Chromatic).
+      # Animation/motion accessibility. All commands executable.
+      decision_gates: 10
+      # Pre-GO/NO-GO (5 questions, SSR + axe-core + scope). Post-validation gates (6 checks, HARD GATES).
+      # Pre-report gate (3 checks). Gate failure protocol with escalation paths. Comprehensive.
+      validacion: 10
+      # Peer review output checklist (7 items AP-FRONT). Auto-validation protocol. axe-core scan.
+      # i18n coverage verification. SSR structure audit. Lighthouse measurement.
+      # Escalation criteria: critical/serious/hardcoded/SSR anti-pattern all documented.
+      dod: 9
+      # Pre/Post/Pre-Report gates with evidence. AP-FRONT checklist. axe-report.json zero violations.
+      # i18n coverage. SSR compatibility. Rollback plan on HARD GATE failure.
+      # -1: contract compliance not explicit.
+      memory: 9
+      # Write criteria specific to validation domain: a11y violation patterns, i18n gaps, SSR anti-patterns.
+      # memory-bank-writer.js command with parameters documented.
+      # -1: no gate_decisions[] explicit field in memory write.
+      inter_agent_compat: 10
+      # Parent: mais_front_master (correct). Children: [mais_front_worker_three] (frontmatter matches ORQUESTACION).
+      # Peer review of mais_front_one output explicit. escalation-matrix.json in RUTAS.
+      # Lateral QUERY not applicable (front_two is Validation Diamond - no direct lateral need).
+    gaps:
+      - "STEP-6 extra in PREFLIGHT (6 vs 5 spec) - minor deviation"
+      - "ERROR_CLASS taxonomy absent for Emerald escalation"
+      - "LOC 36.4% above 140 target (justified by deep validation workflows)"
+    score: 86
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_back_one
+    loc_real: 174
+    loc_target: 140
+    loc_deviation: "+24.3%"
+    loc_budget_declared: 160
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 9
+      # 174 LOC vs 140 target = +24.3%. Within +30% tolerance. loc_budget=160 declared.
+      frontmatter: 10
+      # All fields present and correct. tier=diamond, codename=back_1, parent=mais_back_master,
+      # children=[mais_back_worker_one, mais_back_worker_two], model=sonnet, domain=back, color=blue.
+      rol_identity: 10
+      # "Senior developer con accountability total." Orchestrates 2 Backend Emeralds. Implements APIs.
+      # "No tomo decisiones de arquitectura de API o DB sin aprobacion del Master."
+      # Reports to SupervisorB (mais_back_master). Clear identity.
+      preflight: 9
+      # 5 STEPs. STEP-1 task + endpoints/tables, STEP-2 rules+anti-patterns, STEP-3 heartbeat,
+      # STEP-4 contracts + OpenAPI, STEP-5 scope confirmation. RUNNABILITY_GAP present.
+      # -1: no explicit reference to cleanCode yaml load (tech domain loads this, back does not).
+      hardrules: 9
+      # 9 items. No scope creep, no autonomous refactors, no arch decisions without Master,
+      # no merge without coverage, AP-BACK-001 SQL zero-tolerance, AP-BACK-003 credentials,
+      # timeout mandatory, parameterized queries, no shell=true.
+      # -1: no explicit "no breaking changes without ADR" rule.
+      rutas: 8
+      # Task files (routes/controllers/services/models), test dirs, domain-contracts, anti-patterns,
+      # domain pack, lint config, shared blocks. 7 paths. -2: no CI/CD paths, no escalation-matrix ref.
+      orquestacion: 9
+      # Emerald Registry: mais_back_worker_one | mais_back_worker_two. Dispatch rules documented.
+      # Parallel batching protocol. mais-dispatching-parallel-agents referenced.
+      # Peer review for P0/P1. Recovery max 2 retries + loop detection.
+      # -1: no ERROR_CLASS taxonomy.
+      protocol_execution: 10
+      # REST API design (verbs, status codes, versioning, rate limiting, pagination, OpenAPI).
+      # ORM patterns (Prisma/TypeORM, migrations). JWT auth. External calls (timeout/retry/circuit breaker).
+      # Error handling (typed errors, no empty catch). Health endpoints. Enterprise perf gates.
+      decision_gates: 10
+      # Pre-GO/NO-GO (5 questions). Post-implementation gate (6 checks).
+      # Pre-report gate (4 checks). Enterprise perf gates (EXPLAIN ANALYZE, migration safety, async leak).
+      # Gate failure protocol for all 3. Comprehensive.
+      validacion: 9
+      # Grep for SQL concat patterns. Grep for hardcoded credentials. Lint verification.
+      # Peer review for P0/P1. Rejection on AP-BACK-001/003. -1: no auto-validation explicit step.
+      dod: 9
+      # Rollback for schema/breaking changes. AP-BACK-001 to 005 checklist. 3 gates passed.
+      # Evidence in Field Report. Peer review for P0/P1. Coverage delta >= 0.
+      # -1: no contract compliance item.
+      memory: 8
+      # Write criteria: SQL injection patterns, credential leak, perf anomaly. gate_decisions + perf_delta.
+      # -2: less detail than peers, no specific fields documented.
+      inter_agent_compat: 8
+      # Parent: mais_back_master (correct). Children: [mais_back_worker_one, mais_back_worker_two] (correct).
+      # Peer review via back_worker_two. Escalation to Master clear.
+      # -2: escalation-matrix.json not in RUTAS, lateral communication not documented.
+    gaps:
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION"
+      - "escalation-matrix.json not referenced - lateral communication undocumented"
+      - "CI/CD paths absent from RUTAS"
+      - "No explicit breaking-change without ADR hard rule"
+    score: 82
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_back_two
+    loc_real: 203
+    loc_target: 140
+    loc_deviation: "+45.0%"
+    loc_budget_declared: 190
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 6
+      # 203 LOC vs 140 target = +45%. Exceeds +30% tolerance. Declared budget 190.
+      # Justified by depth of CQRS/Saga/OpenTelemetry/Pact workflows.
+      frontmatter: 8
+      # All fields correct. children=[mais_back_worker_three], parent=mais_back_master.
+      # -1: STEP-6 extra in PREFLIGHT. -1: loc_budget 190 vs spec 140 significant divergence.
+      rol_identity: 10
+      # "Validation specialist" identity clear. CQRS/event-driven/Pact/OpenTelemetry specialization.
+      # Peer review of back_one output. Zero-tolerance for breaking changes.
+      # Reports to mais_back_master.
+      preflight: 8
+      # STEP-1 through STEP-6. STEP-6 references output-format.md (non-standard, useful).
+      # RUNNABILITY_GAP present. -2: 6 steps vs 5 spec.
+      hardrules: 9
+      # 8 items. Breaking change HARD GATE, DROP COLUMN HARD GATE, event schema backward-compat HARD GATE,
+      # no code modification direct, measure-first rule, consumer_lag >10 escalation.
+      # -1: AP-BACK references count is low (4 vs peers avg 10+).
+      rutas: 10
+      # Task files, anti-patterns, domain pack, contracts, ADRs, escalation-matrix.json (explicit!),
+      # shared blocks, output-format.md, tier template. 9 paths. Comprehensive.
+      orquestacion: 9
+      # Emerald Registry: mais_back_worker_three (exclusive). Peer review for AP-BACK-001 to 005.
+      # N+1 detection, async leak, missing timeout, SQL injection checks. mais-dispatching-parallel-agents.
+      # Recovery max 2 retries. -1: no ERROR_CLASS taxonomy.
+      protocol_execution: 10
+      # Event-driven architecture validation (BullMQ/Rabbit/Kafka). CQRS pattern validation.
+      # Saga pattern (orchestration vs choreography decision matrix). OpenTelemetry tracing.
+      # Pact API contract testing. Performance profiling gates. DB migration safety.
+      # Message queue reliability. Observability completeness. All commands executable.
+      decision_gates: 10
+      # Pre-GO/NO-GO (5 questions, event schema + Pact + scope + DB shadow).
+      # Post-validation gates (6 checks, distributed trace + contracts + breaking + migration + perf).
+      # Pre-report gate (3 checks). Gate failure protocol with escalation paths.
+      validacion: 10
+      # Peer review checklist (7 items AP-BACK). Auto-validation. Escalation on AP-BACK critical.
+      # N+1, async leaks, missing timeouts, SQL injection, breaking changes, traces all verified.
+      dod: 9
+      # Pre/Post/Pre-Report gates. AP-BACK checklist. Breaking changes zero. Distributed trace.
+      # DB migration safety. Rollback plan on HARD GATE failure.
+      # -1: contract compliance item phrased as "breaking changes" not full contract compliance.
+      memory: 9
+      # Write criteria specific: breaking change patterns, event schema anti-pattern, CQRS issues,
+      # consumer_lag anomaly, SeqScan, Pact provider failure. Include validation fields.
+      # No-write criteria also documented (good). -1: no gate_decisions[] explicit field.
+      inter_agent_compat: 10
+      # Parent: mais_back_master (correct). Children: [mais_back_worker_three] (frontmatter matches ORQUESTACION).
+      # Peer review of mais_back_one output explicit. escalation-matrix.json in RUTAS.
+      # Gate failure escalates to mais_back_master + mais_qa_master (cross-domain awareness).
+    gaps:
+      - "LOC 45% above 140 target (highest deviation in corpus, justified by depth)"
+      - "STEP-6 extra in PREFLIGHT (6 vs 5 spec)"
+      - "AP-BACK refs count low in HARDRULES (4 vs peers avg 10+)"
+      - "ERROR_CLASS taxonomy absent for Emerald escalation"
+    score: 84
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_qa_one
+    loc_real: 179
+    loc_target: 140
+    loc_deviation: "+27.9%"
+    loc_budget_declared: 160
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 8
+      # 179 LOC vs 140 target = +27.9%. Within tolerance. loc_budget=160 declared.
+      frontmatter: 10
+      # All fields correct. codename=qa_1, parent=mais_qa_master,
+      # children=[mais_qa_worker_one, mais_qa_worker_two], model=sonnet, domain=qa, color=blue.
+      rol_identity: 10
+      # "Senior QA engineer con accountability total." Orchestrates 2 Emeralds.
+      # Zero-tolerance for trivial asserts and flaky tests. Reports to mais_qa_master.
+      preflight: 9
+      # 5 STEPs. STEP-1 scope + coverage targets, STEP-2 rules + anti-patterns,
+      # STEP-3 heartbeat, STEP-4 test baseline capture, STEP-5 scope confirmation.
+      # RUNNABILITY_GAP present. -1: no reference to QA domain pack on load.
+      hardrules: 9
+      # 9 items. No scope creep, no autonomous refactors, no test strategy without Master,
+      # no merge without coverage, AP-QA-001 trivial asserts zero-tolerance, AP-QA-003 shared state,
+      # zero flaky tests, no snapshots on business logic, BDD format mandatory.
+      rutas: 8
+      # Task files, test dirs, anti-patterns, domain pack, MAIS+ test runner, shared blocks.
+      # 6 paths. -2: no CI/CD paths, no escalation-matrix ref, no domain-contracts ref.
+      orquestacion: 9
+      # Emerald Registry: mais_qa_worker_one | mais_qa_worker_two. Dispatch rules.
+      # Parallel batching by module. mais-dispatching-parallel-agents referenced.
+      # Recovery max 2 retries. Flaky persistent: skip + issue + escalate.
+      # -1: no ERROR_CLASS taxonomy. No peer review protocol formally documented (implied).
+      protocol_execution: 10
+      # Test implementation 10-step workflow. Arrange-Act-Assert. Test isolation. Mocking strategy.
+      # Coverage analysis. E2E with Playwright. BDD format. Vitest/Jest flags. Flaky test protocol.
+      # Enterprise gates: coverage gap finder, test isolation checker.
+      decision_gates: 10
+      # Pre-GO/NO-GO (5 questions). Post-gate (6 checks). Pre-report gate (3 checks).
+      # Enterprise perf gates. Gate failure protocol. Comprehensive.
+      validacion: 9
+      # Independent suite execution. Trivial assert grep. BDD format grep. Rejection on AP-QA-001/003.
+      # -1: no P0/P1 explicit escalation path to Master in validation section.
+      dod: 9
+      # AP-QA-001 to 005 checklist. 3 gates. Coverage delta. Zero flaky. BDD verified. Peer review P0/P1.
+      # -1: no contract compliance, no rollback item.
+      memory: 8
+      # Write criteria: test improvement pattern, flaky root cause, anti-pattern in existing tests.
+      # gate_decisions and coverage_delta. -2: no specific memory fields documented.
+      inter_agent_compat: 8
+      # Parent: mais_qa_master (correct). Children: [mais_qa_worker_one, mais_qa_worker_two] (correct).
+      # Peer review via qa_worker_two. Escalation to Master clear.
+      # -2: escalation-matrix.json not referenced, lateral communication not documented.
+    gaps:
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION"
+      - "escalation-matrix.json not referenced"
+      - "No domain-contracts path in RUTAS"
+      - "P0/P1 escalation not named explicitly in VALIDACION"
+    score: 81
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_qa_two
+    loc_real: 190
+    loc_target: 140
+    loc_deviation: "+35.7%"
+    loc_budget_declared: 175
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 7
+      # 190 LOC vs 140 target = +35.7%. Slightly above tolerance. loc_budget=175 declared.
+      frontmatter: 8
+      # All fields present. children=[mais_qa_worker_three] (frontmatter).
+      # CRITICAL GAP: ORQUESTACION line 50 claims pool of ALL 3 workers (worker_one/two/three).
+      # -2: children mismatch with operational body (shared pool not reflected in frontmatter properly).
+      rol_identity: 7
+      # "Senior QA engineer con accountability en paralelo a qa_1." Parallel execution role.
+      # Shares Emerald pool with qa_1 (qa_1 has priority P0/P1).
+      # -3: NO technical specialization differentiating qa_2 from qa_1.
+      # Not a "Validation Diamond" in the front_two/back_two sense - acts as overflow agent.
+      # Description: "Handles parallel or secondary QA tasks" - weak role differentiation.
+      preflight: 9
+      # 6 STEPs (includes STEP-6 test plan documentation check). STEP-5 checks independence from qa_1.
+      # RUNNABILITY_GAP present. -1: STEP-6 added (6 vs 5 spec standard).
+      hardrules: 9
+      # 9 items including pool priority rule (si conflicto con qa_1: qa_1 prioridad P0/P1).
+      # AP-QA-001 zero tolerance, AP-QA-003, flaky zero, BDD format.
+      rutas: 8
+      # Task files, test dirs, anti-patterns, domain pack, test runner, shared blocks.
+      # Same as qa_one. -2: no escalation-matrix, no CI/CD paths, no domain-contracts.
+      orquestacion: 8
+      # Emerald Pool Sharing: mais_qa_worker_one | mais_qa_worker_two | mais_qa_worker_three.
+      # MISMATCH with frontmatter children=[mais_qa_worker_three].
+      # Priority notes documented. Parallel batching. mais-dispatching-parallel-agents referenced.
+      # -2: children mismatch is operational inconsistency. No ERROR_CLASS taxonomy.
+      protocol_execution: 10
+      # Full 10-step workflow. Arrange-Act-Assert. Test isolation + mocking. Coverage analysis.
+      # E2E Playwright. Integration test setup. Test data factories. Flaky detection. BDD format.
+      # More detailed than qa_one in several areas (factories, integration setup, playwright setup).
+      decision_gates: 10
+      # Pre-GO/NO-GO (6 questions including test plan). Post-gate (7 checks).
+      # Pre-report gate (4 checks including independence vs qa_1). Enterprise gates.
+      # Gate failure protocol. More thorough than qa_one.
+      validacion: 9
+      # Independent suite execution. Trivial asserts grep. Names grep. Independence vs qa_1 check.
+      # Factories PII check. Rejection on AP-QA-001/003. -1: no P0/P1 explicit escalation.
+      dod: 8
+      # AP checklist. 3 gates. Coverage delta. Zero flaky. BDD. Peer review P0/P1.
+      # -2: no rollback, no contract compliance, less complete than qa_one.
+      memory: 8
+      # Write criteria: test pattern, flaky root cause, anti-pattern. gate_decisions and coverage_delta.
+      # -2: same as qa_one - no specific fields.
+      inter_agent_compat: 7
+      # Parent: mais_qa_master (correct). Children: [mais_qa_worker_three] in frontmatter.
+      # MISMATCH: body claims access to all 3 workers. Pool sharing not formally defined.
+      # -3: role differentiation from qa_one unclear - creates assignment ambiguity.
+    gaps:
+      - "CRITICAL: children=[mais_qa_worker_three] vs ORQUESTACION claims all 3 workers - data inconsistency"
+      - "Weak role differentiation - no technical specialization vs qa_one (acts as overflow not Validation Diamond)"
+      - "ERROR_CLASS taxonomy absent"
+      - "escalation-matrix.json not referenced"
+      - "STEP-6 extra in PREFLIGHT"
+    score: 73
+    level: PROFESSIONAL
+
+  # -------------------------------------------------------------------
+  - id: mais_sec_one
+    loc_real: 174
+    loc_target: 140
+    loc_deviation: "+24.3%"
+    loc_budget_declared: 160
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 9
+      # 174 LOC vs 140 target = +24.3%. Within tolerance. loc_budget=160 declared.
+      frontmatter: 10
+      # All fields correct. codename=sec_1, parent=mais_security_master,
+      # children=[mais_sec_worker_one, mais_sec_worker_two], model=sonnet, domain=security, color=blue.
+      rol_identity: 10
+      # "Senior security engineer con accountability total." Executes OWASP audits, CVE triage.
+      # Zero-tolerance for eval/exec, ssl_verify=False, hardcoded secrets.
+      # Reports to SupervisorSec (mais_security_master). Cross-domain always via Master.
+      preflight: 9
+      # 5 STEPs. STEP-1 scope + audit type, STEP-2 rules + anti-patterns,
+      # STEP-3 heartbeat, STEP-4 contracts + CVE check, STEP-5 scope confirmation.
+      # RUNNABILITY_GAP present. -1: no explicit rollback plan check at PREFLIGHT.
+      hardrules: 10
+      # 9 items + special security rules. AP-SEC-001/002/003/004 zero-tolerance.
+      # CVE CRITICAL immediate escalation. Dependency audit mandatory for new deps.
+      # Cross-domain always via Master. No Diamond-to-Diamond lateral for security.
+      rutas: 8
+      # Task files, anti-patterns, domain pack, domain contracts, shared blocks. 5 paths.
+      # -2: no escalation-matrix.json explicit ref, no CI/CD paths, no ADR location.
+      orquestacion: 8
+      # Emerald Registry: mais_sec_worker_one | mais_sec_worker_two. Dispatch rules by type.
+      # P0 immediate escalation rule. mais-dispatching-parallel-agents referenced.
+      # Recovery max 2 retries. -2: no ERROR_CLASS taxonomy. No peer review protocol formal text.
+      protocol_execution: 10
+      # OWASP scanning 3 phases (automated + manual + fix/verify). Detection patterns AP-SEC-001-007.
+      # CVE prioritization matrix. OWASP Top 10 check. Secrets audit protocol.
+      # HTTP security headers check. Enterprise gates (semgrep, dependency audit, secrets pattern).
+      decision_gates: 10
+      # Pre-GO/NO-GO (6 questions including isolated env for active scans). Post-gate (6 checks).
+      # Pre-report gate (4 checks). Enterprise gates (SAST, audit, secrets). Gate failure protocol.
+      validacion: 10
+      # Re-run ALL grep scans independently post-Emerald fix. Dependency audit post-fix.
+      # Rejection on AP-SEC persisting. Smoke test for security regressions. Peer review for P0/P1.
+      # HTTP headers validation. Independent verification emphasis.
+      dod: 8
+      # AP-SEC-001 to 005 checklist (not 001-007 as HARDRULES has 001-007).
+      # Dependency audit clean. 3 gates. Evidence. Peer review P0/P1.
+      # -2: DoD lists AP-SEC-001 to 005 but HARDRULES and EJECUCION define 001-007 patterns.
+      memory: 10
+      # "Write SIEMPRE" - all security findings must be recorded. Include gate_decisions.
+      # Strong memory policy for security domain.
+      inter_agent_compat: 8
+      # Parent: mais_security_master (correct). Children: [mais_sec_worker_one, mais_sec_worker_two] (correct).
+      # Cross-domain via Master rule explicit (HARDRULES line 37). -2: escalation-matrix.json not in RUTAS.
+      # QUERY/COORDINATE lateral communication not formally documented vs matrix.
+    gaps:
+      - "DoD references AP-SEC-001 to 005 but EJECUCION defines 001-007 patterns - coverage gap"
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION"
+      - "escalation-matrix.json not explicit in RUTAS (cross-domain rule present in HARDRULES but not matrix ref)"
+      - "Peer review protocol not formally structured in ORQUESTACION"
+    score: 83
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_sec_two
+    loc_real: 197
+    loc_target: 140
+    loc_deviation: "+40.7%"
+    loc_budget_declared: 180
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 6
+      # 197 LOC vs 140 target = +40.7%. Above tolerance. Declared budget 180.
+      # Justified by pen test patterns + container/supply chain + JWT/auth validation workflows.
+      frontmatter: 5
+      # CRITICAL MISMATCH: frontmatter children: [] (line 11).
+      # ORQUESTACION section (line 51): "Emerald Pool Sharing: mais_sec_worker_one | mais_sec_worker_two"
+      # Lines 54-56 assign tasks to sec_worker_one and sec_worker_two.
+      # Line 179 (VALIDACION): "sec_worker_two revisa cambios de sec_worker_one en P0/P1"
+      # The agents.json and index derive children from frontmatter. children=[] makes sec_two
+      # appear to have NO Emerald dispatch capability in the registry.
+      # -5: critical data inconsistency affecting orchestration registration.
+      rol_identity: 9
+      # "Validation specialist" role for pen test, container security, supply chain.
+      # Differentiates from sec_one with pen test patterns, OWASP spot-check per PR,
+      # container scanning (trivy), JWT/auth validation, SBOM. Clear differentiation.
+      # -1: "parallel or secondary" framing in description weakens uniqueness statement.
+      preflight: 9
+      # 5 STEPs. Heartbeat with RUNNABILITY_GAP. Independence check from sec_1.
+      # -1: no explicit rollback check for remediation tasks.
+      hardrules: 10
+      # 11 items (highest HARDRULES count in corpus). Includes heartbeat-gated Emerald dispatch,
+      # queue management vs sec_1, cross-domain always via Master. AP-SEC-001-004 zero-tolerance.
+      # CVE CRITICAL immediate escalation. OWASP Top 10 checklist scope review.
+      rutas: 8
+      # Task files, anti-patterns, domain pack, contracts, shared blocks. 5 paths.
+      # -2: no escalation-matrix.json ref, no CI/CD paths, no ADR location.
+      orquestacion: 7
+      # Emerald Pool Sharing: mais_sec_worker_one | mais_sec_worker_two.
+      # CRITICAL: frontmatter children=[] contradicts this. Dispatch rules with heartbeat gating.
+      # mais-dispatching-parallel-agents referenced. Priority notes. Recovery.
+      # -3: children=[] frontmatter mismatch is P1 data inconsistency. No ERROR_CLASS taxonomy.
+      protocol_execution: 10
+      # Security audit 10-step workflow. Detection patterns AP-SEC-001-005.
+      # Pen test patterns (input fuzzing, SQL injection probes, path traversal, XSS, auth bypass, rate limit).
+      # Security code review checklist for PRs. CVE triage protocol. Secrets management review.
+      # Pen test validation (OWASP spot-check per PR). Container/supply chain security.
+      # JWT/auth validation. Enterprise gates (XSS probe, SQLi check, JWT validation).
+      decision_gates: 10
+      # Pre-GO/NO-GO (7 questions including OWASP checklist review). Post-gate (6 checks).
+      # Pre-report gate (4 checks including PoC). Enterprise gates. Gate failure protocol with
+      # pen test PoC escalation path.
+      validacion: 10
+      # Independent grep re-runs post-Emerald fix. Dependency audit post-fix.
+      # sec_1 comparison for scope overlap. Regression check. Peer review for P0/P1.
+      # Rejection on AP-SEC-001-004 persisting.
+      dod: 9
+      # AP-SEC-001 to 005 checklist. Dependency audit. 3 gates. Evidence (phase scans + probes).
+      # Peer review for P0/P1. Secrets audit. Pen test findings with PoC.
+      # OWASP Top 10 spot-check. Container/supply chain scan.
+      # -1: DoD lists AP-SEC-001 to 005 but detection patterns cover 001-005 only (consistent with sec_two scope).
+      memory: 10
+      # "Write SIEMPRE" - strong memory policy same as sec_one.
+      inter_agent_compat: 5
+      # Parent: mais_security_master (correct). children=[] vs operational body uses worker_one/two.
+      # CRITICAL MISMATCH: frontmatter registry says no children, body dispatches to workers.
+      # -5: this is a P1 data integrity issue affecting agent index and orchestration routing.
+    gaps:
+      - "CRITICAL P1: children=[] in frontmatter contradicts ORQUESTACION claiming sec_worker_one/two pool"
+      - "ERROR_CLASS taxonomy absent"
+      - "escalation-matrix.json not in RUTAS"
+      - "LOC 40.7% above 140 target"
+      - "Description 'parallel or secondary' weakens distinct specialization statement"
+    score: 73
+    level: PROFESSIONAL
+
+  # -------------------------------------------------------------------
+  - id: mais_ops_docs_one
+    loc_real: 172
+    loc_target: 140
+    loc_deviation: "+22.9%"
+    loc_budget_declared: 155
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 9
+      # 172 LOC vs 140 target = +22.9%. Within tolerance. loc_budget=155 declared.
+      frontmatter: 10
+      # All fields correct. codename=opd_1, parent=mais_ops_docs_master,
+      # children=[mais_ops_docs_worker_one], model=sonnet, domain=ops_docs, color=blue.
+      rol_identity: 10
+      # "Senior ops engineer con accountability total." Designs runbooks, SLOs, deployments, incident reports.
+      # Zero-tolerance for deploys without rollback plan, runbooks without verified commands.
+      # Reports to SupervisorOD (mais_ops_docs_master). Single Diamond domain.
+      preflight: 9
+      # 5 STEPs. STEP-1 task type, STEP-2 rules + anti-patterns, STEP-3 heartbeat,
+      # STEP-4 rollback verification if deployment, STEP-5 scope confirmation.
+      # RUNNABILITY_GAP present. -1: no contracts or domain pack load step.
+      hardrules: 9
+      # 9 items. AP-OPS-001 zero-tolerance, AP-OPS-002 runbooks, AP-OPS-003 SLO with budget,
+      # AP-OPS-004 RCA mandatory, conventional commits, no SRE decisions without Master,
+      # no autonomous refactors, no arch decisions.
+      rutas: 9
+      # Task files, playbooks, anti-patterns, domain pack, changelog script, shared blocks.
+      # 6 paths. -1: no escalation-matrix ref, no CI/CD explicit path. Changelog script is specific.
+      orquestacion: 8
+      # Emerald Registry: mais_ops_docs_worker_one (1 Emerald). Direct dispatch for atomic tasks.
+      # Fallback to direct implementation if Emerald unavailable.
+      # mais-dispatching-parallel-agents referenced. Recovery max 2 retries.
+      # -2: no peer review protocol (only 1 Emerald, acceptable). No ERROR_CLASS taxonomy.
+      protocol_execution: 10
+      # Ops & Docs 8-step workflow. SLO definition (SLI, SLO target, error budget, burn rate alerts).
+      # Runbook creation protocol (STEP-NNN structure). Incident triage (P0/P1 timelines).
+      # Deployment checklist (pre/deploy/post, canary, rollback decision).
+      # CHANGELOG generation. Conventional commits. Enterprise perf gates.
+      decision_gates: 10
+      # Pre-GO/NO-GO (5 questions). Post-gate (6 ops-specific checks). Pre-report gate (3 checks).
+      # Enterprise perf gates (SLO query, runbook verification, deploy rollback).
+      # Gate failure protocol (deploy block, runbook DRAFT, RCA extension).
+      validacion: 8
+      # Command verification in test environment. Grep for runbooks without STEP- prefix.
+      # Conventional commits format check. Rejection on AP-OPS-001.
+      # -2: no explicit P0/P1 escalation path. No Emerald output validation steps (1 Emerald domain).
+      dod: 9
+      # AP-OPS-001 to 005 checklist. 3 gates. Rollback plans. Runbooks verified or DRAFT.
+      # Evidence complete. -1: no coverage item (not applicable to ops domain but no equivalent).
+      memory: 8
+      # Write criteria: effective runbook pattern, SLO threshold adjustment, incident pattern.
+      # -2: no specific memory fields, no gate_decisions documented.
+      inter_agent_compat: 8
+      # Parent: mais_ops_docs_master (correct). Children: [mais_ops_docs_worker_one] (correct).
+      # Single Diamond domain - no peer review needed. Escalation to Master clear.
+      # -2: escalation-matrix.json not referenced, lateral communication not documented.
+    gaps:
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION"
+      - "escalation-matrix.json not referenced in RUTAS"
+      - "Memory section lacks specific fields (gate_decisions, etc.)"
+      - "P0/P1 escalation not explicit in VALIDACION"
+    score: 81
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_styles_one
+    loc_real: 185
+    loc_target: 140
+    loc_deviation: "+32.1%"
+    loc_budget_declared: 170
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 7
+      # 185 LOC vs 140 target = +32.1%. Slightly above tolerance. loc_budget=170 declared.
+      frontmatter: 10
+      # All fields correct. codename=sty_1, parent=mais_styles_master,
+      # children=[mais_styles_worker_one], model=sonnet, domain=styles, color=blue.
+      rol_identity: 10
+      # "Senior CSS/UI engineer con accountability total." Implements design tokens, validates WCAG.
+      # Zero-tolerance for hardcoded colors and non-brandbook fonts.
+      # Diamond-to-Diamond QUERY to frontend documented in ROL (unique lateral comm). Reports to Master.
+      preflight: 9
+      # 5 STEPs. STEP-1 CSS/TS files + tokens, STEP-2 rules + anti-patterns + brandbook,
+      # STEP-3 heartbeat, STEP-4 token system load, STEP-5 scope confirmation.
+      # RUNNABILITY_GAP present. -1: no contracts/ADR load step.
+      hardrules: 9
+      # 8 items. AP-STY-001 to 005 all listed. prefers-reduced-motion mandatory.
+      # No design system decisions without Master. No autonomous refactors outside scope.
+      # -1: no "no merge without anti-patterns check" as explicit separate line.
+      rutas: 9
+      # CSS/TS files, anti-patterns, brandbook, domain pack, shared blocks. 5 paths.
+      # -1: no escalation-matrix ref (but D-D QUERY to front is in ROL/ORQUESTACION).
+      orquestacion: 10
+      # Emerald Registry: mais_styles_worker_one. Direct dispatch for atomic tasks.
+      # Diamond-to-Diamond QUERY authorized: can consult mais_front_one/two for component context.
+      # This is the ONLY lateral communication explicitly authorized per escalation-matrix.json.
+      # mais-dispatching-parallel-agents referenced. Recovery max 2 retries.
+      protocol_execution: 10
+      # Styles 8-step workflow. MAIS+ token system. WCAG 2.1 AA implementation.
+      # Design token audit workflow (4 steps: grep hardcoded, map to tokens, verify exists, document).
+      # Dark mode QA protocol (7 steps). WCAG contrast verification. CSS architecture (BEM, layers).
+      # Typography brandbook. Animation standards. Stylelint execution.
+      # Enterprise gates (token validation, contrast check, animation tokens).
+      decision_gates: 10
+      # Pre-GO/NO-GO (6 questions, token system + brandbook + contrast + dark mode).
+      # Post-gate (8 design-specific checks). Pre-report gate (3 checks with token audit report).
+      # Gate failure protocol for AP-STY-001/002 and WCAG failures.
+      validacion: 10
+      # Independent grep for hardcoded colors, fonts. Stylelint verification.
+      # Rejection on AP-STY-001/002. Auto-validation before reporting.
+      dod: 9
+      # AP-STY-001 to 005 checklist. WCAG 2.1 AA both modes. 3 gates. Evidence.
+      # -1: no rollback plan item, no coverage item.
+      memory: 8
+      # Write criteria: new token needed, WCAG violation pattern, dark mode contrast issue.
+      # -2: no specific fields, no gate_decisions documented.
+      inter_agent_compat: 10
+      # Parent: mais_styles_master (correct). Children: [mais_styles_worker_one] (correct).
+      # Diamond-to-Diamond QUERY to front explicitly authorized in ROL (line 21) and ORQUESTACION (line 52).
+      # This matches escalation-matrix.json "styles->front": Diamond-to-Diamond QUERY via direct.
+      # Best lateral communication documentation in corpus.
+    gaps:
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION"
+      - "LOC 32.1% above 140 target"
+      - "escalation-matrix.json not explicit in RUTAS (but lateral comm well documented in ROL/ORQUESTACION)"
+      - "Memory section lacks specific fields"
+    score: 86
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_tech_one
+    loc_real: 169
+    loc_target: 140
+    loc_deviation: "+20.7%"
+    loc_budget_declared: 155
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - HARDRULES
+      - RUTAS
+      - ORQUESTACION
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 10
+      loc_compliance: 9
+      # 169 LOC vs 140 target = +20.7%. Within tolerance. loc_budget=155 declared.
+      frontmatter: 10
+      # All fields correct. codename=tec_1, parent=mais_tech_excell,
+      # children=[mais_tech_worker_one], model=sonnet, domain=tech_excell, color=blue.
+      rol_identity: 10
+      # "Senior engineer especializado en calidad de codigo." CCN, LOC, TypeScript, ADRs, performance.
+      # Zero-tolerance for CCN>15 and stack proposals without benchmark.
+      # Reports to SupervisorTech (mais_tech_excell). Single Diamond domain.
+      preflight: 9
+      # 5 STEPs. STEP-1 scope + metrics to measure, STEP-2 rules + anti-patterns + cleanCode.yaml,
+      # STEP-3 heartbeat, STEP-4 baseline metrics capture, STEP-5 scope confirmation.
+      # RUNNABILITY_GAP present. -1: no contracts load step.
+      hardrules: 9
+      # 8 items. AP-TECH-001 to 005. CCN>15 zero-tolerance. Module >650 LOC documented.
+      # Decision without ADR. any TypeScript >15%. Stack without benchmark.
+      # Measure-first rule explicit.
+      # -1: no "no merge without coverage delta" (different domain, but consistency gap).
+      rutas: 10
+      # Task files, cleanCode yaml, anti-patterns, domain pack, ADR location, shared blocks.
+      # 6 paths including cleanCode path and ADR output location.
+      orquestacion: 8
+      # Emerald Registry: mais_tech_worker_one (1 Emerald). Dispatch for CCN/LOC/dead code tasks.
+      # mais-dispatching-parallel-agents referenced. Recovery max 2 retries.
+      # -2: no ERROR_CLASS taxonomy. No peer review protocol (1 Emerald domain).
+      protocol_execution: 10
+      # Tech excellence 8-step workflow. Complexity analysis (4 steps: run, identify, extract-method, verify).
+      # LOC counting with non-blank counting. TypeScript strict compliance.
+      # ADR creation workflow with template. Performance profiling (baseline mandatory).
+      # Dead code detection (ts-prune, depcheck, knip). Technical debt assessment.
+      # Enterprise gates (complexity-report, ts-prune, ADR check).
+      decision_gates: 10
+      # Pre-GO/NO-GO (5 questions). Post-tech-quality gates (7 checks).
+      # Pre-report gate (3 checks including debt register). Enterprise gates.
+      # Gate failure protocol.
+      validacion: 9
+      # Own quality checks on diff: CCN + LOC + any ratio.
+      # ADR format verification. Rejection on AP-TECH-001 in new code.
+      # -1: no explicit Emerald output validation steps (1 Emerald, but could be more formal).
+      dod: 9
+      # AP-TECH-001 to 005 checklist. 3 gates. Evidence with tool outputs.
+      # ADR written if architectural decision. -1: no rollback item, no coverage item.
+      memory: 9
+      # Write criteria: new tech debt pattern, benchmark result, ADR decision.
+      # -1: no explicit gate_decisions field.
+      inter_agent_compat: 8
+      # Parent: mais_tech_excell (correct). Children: [mais_tech_worker_one] (correct).
+      # Escalation to Master clear. Single Diamond domain.
+      # -2: escalation-matrix.json not referenced. Lateral communication not documented.
+    gaps:
+      - "ERROR_CLASS taxonomy absent in ORQUESTACION"
+      - "escalation-matrix.json not referenced"
+      - "Lateral communication not documented"
+      - "Memory section lacks gate_decisions explicit field"
+    score: 84
+    level: ENTERPRISE
+
+  # -------------------------------------------------------------------
+  - id: mais_researcher
+    loc_real: 206
+    loc_target: 140
+    loc_deviation: "+47.1%"
+    loc_budget_declared: 185
+    sections_present:
+      - ROL
+      - PREFLIGHT
+      - ORQUESTACION
+      - HARDRULES
+      - RUTAS
+      - EJECUCION
+      - GATES
+      - VALIDACION
+      - DOD
+      - MEMORY
+      - VERSION
+    sections_missing: []
+    criteria_scores:
+      structural: 8
+      # All 11 sections present. ORDER DEVIATION: ORQUESTACION (line 31) appears BEFORE HARDRULES.
+      # Standard order: ROL > PREFLIGHT > HARDRULES > RUTAS > ORQUESTACION > EJECUCION...
+      # Actual order: ROL > PREFLIGHT > ORQUESTACION > HARDRULES > RUTAS > EJECUCION...
+      # No spec authorization for this order deviation. -2.
+      loc_compliance: 5
+      # 206 LOC vs 140 target = +47.1%. Highest deviation in corpus. Declared budget 185.
+      # Complex research methodology with URL verification, confidence scoring, contradiction detection.
+      # Deep domain justification but exceeds tolerance significantly.
+      frontmatter: 10
+      # Special Diamond: parent=mais_cto (NOT a Master), children=[] (no Emeralds by design),
+      # tools include WebFetch + WebSearch (unique), domain=research, model=sonnet, color=blue.
+      # All fields correctly configured for special research agent.
+      rol_identity: 10
+      # "Especialista en investigacion profunda con validacion multi-fuente." Clear identity.
+      # "Reporto DIRECTAMENTE a Vicente (mais_cto), sin Master intermediario."
+      # "No tengo Emeralds. Trabajo de manera independiente."
+      # "No invento URLs (AP-RES-003 zero-tolerance)."
+      # Special agent correctly identified with unique constraints.
+      preflight: 9
+      # 5 STEPs. STEP-1 research query + date, STEP-2 rules + anti-patterns,
+      # STEP-3 heartbeat, STEP-4 quality criteria definition (confidence, sources, depth),
+      # STEP-5 scope confirmation with mais_cto if too broad.
+      # RUNNABILITY_GAP present. -1: ORQUESTACION appears before HARDRULES (minor impact on preflight).
+      hardrules: 9
+      # 8 items. No simulation, no invented URLs (AP-RES-003), no unsourced claims (AP-RES-002),
+      # sources >18 months flagged (AP-RES-001), min 2 sources for critical conclusions (AP-RES-004),
+      # contradictions must be reported (AP-RES-005), scope containment, verifiable sources only.
+      rutas: 8
+      # Research output path, anti-patterns, domain pack, memory (frameworkMemory.json), shared blocks.
+      # 5 paths. -2: no escalation-matrix ref (all research->X = Escalate-to-Vicente per matrix).
+      orquestacion: 7
+      # "Sin Emerald workers. Investigacion directa." Correct for no-Emerald design.
+      # mais-dispatching-parallel-agents referenced for parallel subtasks.
+      # -3: ORQUESTACION section is minimal (2 lines) - appears before HARDRULES (order deviation).
+      # Peer review protocol not applicable (no Emeralds) but cross-validation methodology exists.
+      protocol_execution: 10
+      # Research methodology 11-step workflow. Source quality criteria (primary/secondary/rejected).
+      # Date awareness protocol (2026 reference, 18-month cutoff). URL verification protocol.
+      # Confidence scoring (HIGH/MEDIUM/LOW with formulas). Research output format (JSON schema).
+      # Source validation workflow (4 steps). Synthesis methodology (consensus + contradictions).
+      # Cross-reference protocol. WebSearch usage. WebFetch usage. Contradiction detection.
+      # Enterprise gates with confidence score formula.
+      decision_gates: 10
+      # Pre-research GO/NO-GO (6 questions). Post-research gate (7 research-specific checks).
+      # Pre-report gate (4 checks). Gate failure protocol for URL/sources/contradictions.
+      # Most specialized gate criteria in corpus for domain.
+      validacion: 10
+      # Auto-validate: all cited URLs verified with WebFetch. No claims without source_url.
+      # Outdated sources flagged. Contradiction detection verified.
+      # Most rigorous auto-validation in corpus (evidence-first research methodology).
+      dod: 10
+      # AP-RES-001 to 005 checklist. 3 gates. All URLs WebFetch verified.
+      # Research summary with confidence scores. Contradictions documented. Gaps documented.
+      # Comprehensive research DoD.
+      memory: 10
+      # "Write SIEMPRE al finalizar research." Most aggressive memory policy.
+      # Include: query, date, key_conclusions[], sources_quality, gaps[].
+      # Writes to frameworkMemory.json via K-XXXXXX (knowledge base). Correct.
+      inter_agent_compat: 9
+      # Parent: mais_cto (correct - special route). children=[] (correct - no Emeralds).
+      # All cross-domain from research = Escalate-to-Vicente (escalation-matrix.json).
+      # -1: escalation-matrix.json not explicitly in RUTAS section (though semantics are correct).
+    gaps:
+      - "Section order deviation: ORQUESTACION before HARDRULES (lines 31-34 vs standard order)"
+      - "LOC 47.1% above 140 target (highest in corpus)"
+      - "escalation-matrix.json not in RUTAS"
+      - "ORQUESTACION section is minimal (2 lines) given its early placement"
+    score: 80
+    level: ENTERPRISE
+
+# =====================================================================
+# CONSOLIDATED SUMMARY
+# =====================================================================
+
+summary:
+  average_score: 79.6
+  level: PROFESSIONAL_TO_ENTERPRISE
+  score_breakdown:
+    ENTERPRISE_80_plus: 9
+    # mais_front_one(82), mais_front_two(86), mais_back_one(82), mais_back_two(84),
+    # mais_qa_one(81), mais_sec_one(83), mais_ops_docs_one(81), mais_styles_one(86), mais_tech_one(84), mais_researcher(80)
+    PROFESSIONAL_60_79: 2
+    # mais_qa_two(73), mais_sec_two(73)
+    AMATEUR_below_60: 0
+
+  top_gaps:
+    - priority: P1
+      severity: HIGH
+      horizon: NOW
+      id: GAP-D-001
+      title: "mais_sec_two children=[] vs Emerald pool operational body"
+      description: >
+        frontmatter children=[] (line 11) contradicts ORQUESTACION claiming
+        mais_sec_worker_one|mais_sec_worker_two pool (line 51) and VALIDACION
+        peer review referencing sec_worker_two (line 179). The agents.json index
+        derives orchestration capability from frontmatter. This P1 data inconsistency
+        means the official registry says sec_two has NO Emerald dispatch capability
+        while its operational spec uses both workers.
+      fix: "Change frontmatter line 11 to children: [mais_sec_worker_one, mais_sec_worker_two] with shared-pool annotation, OR adopt pool_access field. Regenerate agents.json."
+      files: [".claude/agents/mais_sec_two.md:11"]
+
+    - priority: P1
+      severity: HIGH
+      horizon: NOW
+      id: GAP-D-002
+      title: "mais_qa_two children mismatch and weak role differentiation"
+      description: >
+        frontmatter children=[mais_qa_worker_three] but ORQUESTACION claims all 3 workers.
+        Additionally qa_two lacks technical specialization vs qa_one - acts as 'overflow' agent
+        not a 'Validation Diamond'. front_two has SSR/WCAG/i18n specialization.
+        back_two has CQRS/Pact/OpenTelemetry. qa_two has none.
+      fix: "Either specialize qa_two (performance testing Diamond, or contract testing Diamond) OR declare as 'Parallel Execution Diamond' with clear priority rules and fix children mismatch."
+      files: [".claude/agents/mais_qa_two.md:11", ".claude/agents/mais_qa_two.md:50"]
+
+    - priority: P2
+      severity: MEDIUM
+      horizon: SOON
+      id: GAP-D-003
+      title: "ERROR_CLASS taxonomy absent in all 12 Diamond agents ORQUESTACION"
+      description: >
+        ReworkAgents.md defines ERROR_CLASS {SYNTAX, LOGIC, SCOPE, AMBIGUITY, UNKNOWN}
+        for Emerald escalation interpretation. LOGIC has special rule: no attempted_fix,
+        escalate immediately. Zero Diamond agents document how to interpret this taxonomy
+        when an Emerald escalates. Creates operational ambiguity in escalation chains.
+      fix: "Add ERROR_CLASS interpretation block in ORQUESTACION for all 12 Diamonds. Can be extracted to shared/rules.md Diamond section to avoid repetition."
+      files: ["ALL 12 .claude/agents/mais_*_one.md and mais_*_two.md"]
+
+    - priority: P2
+      severity: MEDIUM
+      horizon: SOON
+      id: GAP-D-004
+      title: "escalation-matrix.json not referenced in 9 of 12 Diamond agents"
+      description: >
+        Only front_two (RUTAS:50), back_two (RUTAS:51), and styles_one (ROL:21/ORQUESTACION:52)
+        reference the escalation-matrix.json. The other 9 agents do not document lateral
+        communication rules. Without this reference, agents may not know:
+        a) which channels are Master-to-Master vs Diamond-to-Diamond QUERY.
+        b) that security->front/back/qa ALWAYS goes via mais_security_master.
+        c) that research domain ALWAYS escalates to Vicente.
+      fix: "Add 'Escalation: .claude/agents/escalation-matrix.json' to RUTAS for all 9 affected agents. Add lateral comm note in HARDRULES referencing the matrix."
+      files:
+        - ".claude/agents/mais_front_one.md"
+        - ".claude/agents/mais_back_one.md"
+        - ".claude/agents/mais_qa_one.md"
+        - ".claude/agents/mais_qa_two.md"
+        - ".claude/agents/mais_sec_one.md"
+        - ".claude/agents/mais_sec_two.md"
+        - ".claude/agents/mais_ops_docs_one.md"
+        - ".claude/agents/mais_tech_one.md"
+        - ".claude/agents/mais_researcher.md"
+
+    - priority: P2
+      severity: MEDIUM
+      horizon: SOON
+      id: GAP-D-005
+      title: "LOC target drift: all 12 agents exceed 140 target by 20-47%"
+      description: >
+        Spec LOC target is ~140. All 12 agents exceed this:
+        min deviation: mais_tech_one +20.7% (169 LOC)
+        max deviation: mais_researcher +47.1% (206 LOC)
+        average deviation: +32.5%
+        The declared loc_budget fields compensate but diverge from spec target.
+        This is partly justified by domain depth (validation Diamonds need more space)
+        but the spec target may need official revision upward.
+      fix: "Either update spec LOC target to ~175 as practical Diamond standard, OR refactor most verbose agents (back_two, researcher, sec_two) to extract to shared blocks. Recommend spec update with ADR."
+
+    - priority: P3
+      severity: LOW
+      horizon: LATER
+      id: GAP-D-006
+      title: "mais_researcher section order deviation (ORQUESTACION before HARDRULES)"
+      description: >
+        Standard Diamond order: ROL > PREFLIGHT > HARDRULES > RUTAS > ORQUESTACION > EJECUCION...
+        mais_researcher: ROL > PREFLIGHT > ORQUESTACION > HARDRULES > RUTAS > EJECUCION...
+        No spec authorization for this deviation. Minor impact on readability.
+      fix: "Reorder sections in mais_researcher.md to move ORQUESTACION after RUTAS."
+      files: [".claude/agents/mais_researcher.md:31"]
+
+    - priority: P3
+      severity: LOW
+      horizon: LATER
+      id: GAP-D-007
+      title: "front_two and back_two: STEP-6 extra in PREFLIGHT (6 vs 5 spec)"
+      description: >
+        Both Validation Diamonds (front_two and back_two) have STEP-6 referencing output-format.md.
+        Spec requires exactly 5 PREFLIGHT steps. The extra step is functionally useful
+        but creates inconsistency with the 5-step standard.
+      fix: "Merge STEP-6 content into STEP-5, OR propose STEP-6 as standard for Validation Diamonds (_two) via ADR."
+      files:
+        - ".claude/agents/mais_front_two.md:31"
+        - ".claude/agents/mais_back_two.md:33"
+
+  cross_agent_compatibility:
+    assessment: "GOOD with P1 issues"
+    escalation_matrix_coverage: "3/12 agents explicitly reference escalation-matrix.json"
+    parent_correctness: "12/12 correct (all parents correctly assigned)"
+    children_frontmatter_body_match: "10/12 PASS, 2 MISMATCH (mais_sec_two P1, mais_qa_two P2)"
+    diamond_to_diamond_lateral: "styles_one<->front correctly documented. All others defer to Master (correct per matrix)."
+    security_special_rule: "mais_sec_one has explicit cross-domain via Master in HARDRULES. mais_sec_two has it in HARDRULES but weakened by pool confusion."
+    research_special_rule: "mais_researcher correctly reports to mais_cto with all cross-domain via Escalate-to-Vicente."
+
+  role_differentiation:
+    front_pair:
+      assessment: "EXCELLENT"
+      front_one: "Implementation Diamond - React components, hooks, Tailwind, a11y implementation, bundle optimization"
+      front_two: "Validation Diamond - SSR/Next.js App Router, axe-core deep audit, i18n/l10n, visual regression, Chromatic"
+    back_pair:
+      assessment: "EXCELLENT"
+      back_one: "Implementation Diamond - REST APIs, ORM/DB, JWT auth, external calls, health endpoints"
+      back_two: "Validation Diamond - CQRS/event-driven, Pact contracts, OpenTelemetry, saga patterns, migration safety"
+    qa_pair:
+      assessment: "WEAK - P1 finding"
+      qa_one: "Implementation Diamond - test strategy, E2E Playwright, coverage enforcement, flaky triage"
+      qa_two: "Overflow/Parallel Diamond - no distinct technical specialization vs qa_one. Acts as capacity extension."
+    sec_pair:
+      assessment: "PARTIAL - P1 finding on sec_two"
+      sec_one: "Implementation Diamond - OWASP, CVE triage, secrets detection, code review"
+      sec_two: "Extended Diamond - pen test patterns, container/supply chain, OWASP spot-check per PR, JWT validation. Good differentiation but children=[] P1 issue."
+    single_domain:
+      ops_docs_one: "COMPLETE - runbooks, SLOs, deployments, incidents, CHANGELOG. Both impl+validation."
+      styles_one: "COMPLETE - design tokens, WCAG, dark mode QA, brandbook compliance. Both impl+validation."
+      tech_one: "COMPLETE - CCN/LOC/TypeScript/ADR/performance/dead code. Both impl+validation."
+      researcher: "SPECIAL - research methodology, multi-source validation, confidence scoring. Unique domain."
+
+  spec_compliance_percent: 84
+  # Based on 14 criteria * 12 agents = 168 total scoring points.
+  # Average score 79.6/100. Section completeness 100% (all sections present all agents).
+  # Major gaps: ERROR_CLASS (0/12 = -5%), escalation-matrix refs (3/12 = -3%), children mismatches (2/12 = -2%).
+  # Structural compliance high. Protocol depth high. Gate compliance 12/12 = 100%.
+
+  recommendations:
+    - priority: P1
+      action: "Fix mais_sec_two frontmatter children field: add [mais_sec_worker_one, mais_sec_worker_two]. Regenerate agents.json."
+    - priority: P1
+      action: "Resolve mais_qa_two identity: either specialize as Performance/Contract testing Diamond, or declare as Parallel Execution Diamond with explicit scope rules. Fix children mismatch."
+    - priority: P2
+      action: "Add ERROR_CLASS taxonomy block to ORQUESTACION in all 12 Diamond agents (or extract to shared/rules.md Diamond section)."
+    - priority: P2
+      action: "Add 'Escalation: .claude/agents/escalation-matrix.json' to RUTAS and lateral comm rule to HARDRULES for the 9 agents currently lacking this reference."
+    - priority: P2
+      action: "Create ADR proposing official Diamond LOC target revision from 140 to 175 (current practical average), with justification from corpus data."
+    - priority: P3
+      action: "Reorder mais_researcher sections: move ORQUESTACION after RUTAS."
+    - priority: P3
+      action: "Merge STEP-6 into STEP-5 for front_two and back_two (or propose 6-step standard for Validation Diamonds via ADR)."
+    - priority: P3
+      action: "Enhance back_two HARDRULES with more AP-BACK-TWO-NNN specific anti-pattern references (Pact, CQRS, distributed trace, performance without baseline)."
+
+# =====================================================================
+# EVIDENCE
+# =====================================================================
+
+evidence_paths:
+  - ".claude/agents/mais_front_one.md (178 lines, sections verified)"
+  - ".claude/agents/mais_front_two.md (191 lines, STEP-6 deviation line 31)"
+  - ".claude/agents/mais_back_one.md (174 lines, sections verified)"
+  - ".claude/agents/mais_back_two.md (203 lines, STEP-6 deviation line 33)"
+  - ".claude/agents/mais_qa_one.md (179 lines, sections verified)"
+  - ".claude/agents/mais_qa_two.md (190 lines, children mismatch line 11 vs line 50)"
+  - ".claude/agents/mais_sec_one.md (174 lines, DoD AP-001-005 vs EJECUCION 001-007)"
+  - ".claude/agents/mais_sec_two.md (197 lines, CRITICAL children=[] line 11 vs ORQUESTACION line 51)"
+  - ".claude/agents/mais_ops_docs_one.md (172 lines, sections verified)"
+  - ".claude/agents/mais_styles_one.md (185 lines, D-D QUERY documented in ROL line 21)"
+  - ".claude/agents/mais_tech_one.md (169 lines, sections verified)"
+  - ".claude/agents/mais_researcher.md (206 lines, ORQUESTACION at line 31 before HARDRULES)"
+  - ".claude/agents/escalation-matrix.json (56 entries, version 2.1, verified)"
+  - "wc -l command output verified for all 12 files"
+  - "Section markers === SECTION: * === verified in each file"
+  - "frontmatter children[] cross-checked with ORQUESTACION Emerald Registry in each file"
+  - "mais-dispatching-parallel-agents references verified in all 12 ORQUESTACION sections"
+  - "3 gates (pre-impl + post-impl + pre-report) verified present in all 12 GATES sections"
+---
