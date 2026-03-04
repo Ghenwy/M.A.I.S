@@ -596,15 +596,7 @@ class UserServiceIntegrationTest {
 
 ## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if java_project:
-    result = run_skill("mais-java", target=codebase)
-    if result.n1_queries:
-        flags.append("JAVA-N+1-DETECTED")
-    if result.missing_transactions:
-        flags.append("JAVA-TRANS-MISSING")
-```
+Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
 
 ---
 

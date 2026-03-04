@@ -10,7 +10,7 @@ Production-ready architecture toolkit with living codebase analysis, debt tracki
 - **Keywords**: architecture, arquitectura, sistema, design, patterns, escalabilidad, tech stack
 - **Triggers**: diseño del sistema, arquitectura del proyecto, como estructuramos, que stack usamos, refactor arquitectonico, decision tecnica
 - **Files**: `package.json`, `tsconfig.json`, `**/*.ts`, `**/*.js`, `pom.xml`, `requirements.txt`, `go.mod`
-- **Commands**: `/MAIS+planificador`, `/MAIS+plan_FULL`, `/MAIS+Analist`
+- **Commands**: `/mais_plan_creator`, `/mais_plan_creator`, `/mais_analyst_debug`
 
 ## WORKFLOW
 **F1**: Analisis estructura (capas, modulos, dependencias) → mapa C4 vivo
@@ -40,13 +40,13 @@ Production-ready architecture toolkit with living codebase analysis, debt tracki
 
 ## INTEGRACION MAIS+
 ```python
-# MAIS+planificador/maisAnalist - F2
+# /mais_plan_creator/mais_analyst_debug - F2
 if architecture_mode == "deep":
     result = run_skill("senior-architect", target=codebase)
     if result.arch_debt_score < 50:
         plan_flags.append("ARCH-DEBT-HIGH")
 
-# MAIS+Executor - F7
+# /mais_executor - F7
 if pr_review_required:
     result = run_skill("senior-architect", mode="review-bot", target=pr_diff)
     if result.critical_violations > 0:
@@ -227,7 +227,7 @@ if pr_review_required:
 
 **FLUJO**: usuario invoca skill → Oracle mapa vivo → Debt Tracker deuda+score → Review Bot violaciones (si PR) → ADL decisiones → Templates/Estimators/Recommenders planificacion → Dashboard observable
 
-**INTEGRACION**: `maisAnalist` (Oracle→deep-analysis), `maisDebug` (Debt→findings), `MAIS+Executor` (Review→QA), `MAIS+planificador` (ADL/Templates), `DashMetrics` (widget)
+**INTEGRACION**: `mais_analyst_debug` (Oracle→deep-analysis), `mais_analyst_debug` (Debt→findings), `mais_executor` (Review→QA), `mais_plan_creator` (ADL/Templates), `mais_dashboard` (widget)
 
 **OUTPUT**: Living architecture map + debt financial model + ADR library + review automation + pattern library + risk visualization + compatibility matrix
 

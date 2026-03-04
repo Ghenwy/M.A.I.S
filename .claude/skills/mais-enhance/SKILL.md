@@ -14,6 +14,7 @@ Enhances user prompts using the MAIS-PROMPTS framework for better AI interaction
 | **Inputs** | User prompt text, optional mode flag (--tot, --linear) |
 | **Outputs** | MAIS-PROMPTS formatted enhancement (Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths, Tests, Selection) |
 | **Quality Gates** | Mode detection accuracy >90%, prompt structure complete |
+| **Error Codes** | ENHANCE-001 (empty prompt -- input validation failed), ENHANCE-002 (mode detection failed -- ambiguous structure), ENHANCE-003 (output generation failed -- template expansion error) |
 | **Error Reference** | `.claude/templates/errors/errors.md` |
 
 ## Usage

@@ -52,10 +52,10 @@ node .claude/core/scripts/monitoring/remote-monitor.js --watch
 
 ## Configuración
 
-El script lee desde el código:
-- Host: <SERVER_HOST_IP>:<SSH_PORT>
-- Usuario: eco-user
-- SSH Key: ~/.ssh/id_ed25519
+El script lee desde `settings.local.json` (gitignored):
+- Host: {{secrets.remote_server.host}} (configurado en settings.local.json)
+- Usuario: {{secrets.remote_server.user}} (configurado en settings.local.json)
+- SSH Key: {{secrets.remote_server.ssh_key}} (configurado en settings.local.json)
 - Umbrales: CPU > 80%, Memory > 85%, Disk > 90%
 
 ## Dashboard HTML
