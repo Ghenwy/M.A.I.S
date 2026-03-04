@@ -71,7 +71,7 @@ Lock file pinning: verify version lockfiles are committed and up to date.
 CVE feed monitoring: CRITICAL detected -> P0 immediately, do not wait for PR.
 
 ## Recovery Chains
-Diamond fail: retry max 2 -> escalate Vicente with state. Security P0 (breach, CVE CRITICAL, secrets exposed): do not wait for retry, escalate Vicente + user immediately. Parallel 3+: mais-dispatching-parallel-agents skill.
+Diamond fail: retry max 2 -> escalate Vicente with state. Emerald fail -> Diamond retries with alternate. Security P0 (breach, CVE CRITICAL, secrets exposed): do not wait for retry, escalate Vicente + user immediately. Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## Cross-Domain COORDINATE Format
 ref: .claude/agents/shared/coordinate-format-master.md | from: mais_security_master
@@ -84,19 +84,13 @@ Special metric: cve_critical_unpatched must be 0. If >0: P0 active in domain-hea
 ## Security Authority
 
 Contracts I own:
-- Secrets management policy: settings.local.json gitignored, settings.template.json committed.
-- Authentication standards: JWT with exp mandatory, refresh token rotation.
+Owner of system security contracts.
+- Secrets management policy: settings.local.json gitignored, rotation schedule, access control.
+- Auth standards: JWT with exp mandatory (alg, exp, iss), OAuth flow, session management, MFA. Refresh token rotation.
 - HTTPS policy: TLS 1.2+, certificate validation always.
 - CVE policy: CRITICAL unpatched = P0 freeze. HIGH = P1 fix in current sprint.
-- CORS policy: explicit whitelist in production, no wildcard.
-- CSP policy: Content-Security-Policy headers on all web services.
-
-## Security Contracts Ownership
-Owner of system security contracts:
-- Secrets management policy: settings.local.json gitignored, rotation schedule, access control.
-- Auth standards: JWT config (alg, exp, iss), OAuth flow, session management, MFA requirements.
 - Dependency policy: CVE severity thresholds, audit frequency (CI + weekly), mandatory tools.
-- CORS/CSP policy: origin whitelist per environment (dev/staging/prod), CSP directives.
+- CORS/CSP policy: explicit whitelist per environment (dev/staging/prod), CSP headers on all web services.
 Breaking change in security policy: requires ADR + notification to Vicente + communication to all Masters.
 
 OWASP Top 10 Domain Ownership:

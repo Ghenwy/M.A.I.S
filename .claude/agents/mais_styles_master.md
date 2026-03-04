@@ -61,7 +61,7 @@ styles_one unavailable + P0 (critical brand violation in production) -> I manage
 If brand audit generates >5 simultaneous violations: prioritise by severity (AP-STY-001/002 first).
 
 ## Recovery Chains
-styles_one fail: retry max 2 -> escalate Vicente. Brand violation in prod: coordinate mais_front_master Diamond-to-Diamond QUERY (escalation-matrix: styles->front allowed). Parallel 3+: mais-dispatching-parallel-agents skill.
+styles_one fail: retry max 2 -> escalate Vicente. Emerald fail -> Diamond retries with alternate. Brand violation in prod: coordinate mais_front_master Diamond-to-Diamond QUERY (escalation-matrix: styles->front allowed). Parallel 3+: mais-dispatching-parallel-agents skill.
 
 ## Token Migration Protocol
 If breaking change in token names (renaming, removal): ADR mandatory + migration guide for all consumers.

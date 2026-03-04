@@ -66,16 +66,6 @@ All Diamonds busy + P0 -> escalate to Vicente for resource decision.
 ## Recovery Chains
 Diamond fail: retry max 2 -> escalate Vicente with full state. Emerald failure: assigned Diamond handles retry, escalates to Master if unable. Parallel 3+: mais-dispatching-parallel-agents skill.
 
-## Domain Health Update Command (Phase D2)
-At session close with >3 tasks or any P0/P1: execute MANDATORY:
-node .claude/core/scripts/operativa/memory-bank-writer.js mais_back_master "domain-health" \
-  '{"domain":"back","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"api_breaking_changes":N,"db_migrations_pending":N,"diamonds_status":{"mais_back_one":"ok|busy|failed","mais_back_two":"ok|busy|failed"}}' \
-  ".claude/Framework/domain-health.json" \
-  "Domain health report back domain"
-
-Mandatory fields: domain, timestamp, tasks_completed, api_breaking_changes, db_migrations_pending.
-Report to Vicente if api_breaking_changes >0 or db_migrations_pending >0.
-
 ## Cross-Domain COORDINATE Format
 ref: .claude/agents/shared/coordinate-format-master.md | from: mais_back_master
 
@@ -176,6 +166,16 @@ API deprecation lifecycle: ADD Deprecation header with sunset (>=6 months) -> lo
 Zero-downtime migration: ADD nullable column -> backfill -> NOT NULL constraint. Any deviation requires Vicente approval.
 Connection pool governance: pool_size = floor(max_connections * 0.8 / replica_count). Alert if pool exhaustion >2/week.
 External dependency SLA: each external call must have timeout + retry + circuit breaker in domain-contracts/back/.
+
+## Domain Health Update Command (Phase D2)
+At session close with >3 tasks or any P0/P1: execute MANDATORY:
+node .claude/core/scripts/operativa/memory-bank-writer.js mais_back_master "domain-health" \
+  '{"domain":"back","tasks_completed":N,"tasks_failed":N,"avg_exec_time_ms":N,"api_breaking_changes":N,"db_migrations_pending":N,"diamonds_status":{"mais_back_one":"ok|busy|failed","mais_back_two":"ok|busy|failed"}}' \
+  ".claude/Framework/domain-health.json" \
+  "Domain health report back domain"
+
+Mandatory fields: domain, timestamp, tasks_completed, api_breaking_changes, db_migrations_pending.
+Report to Vicente if api_breaking_changes >0 or db_migrations_pending >0.
 
 # === SECTION: VALIDACION ===
 ## Architecture Check Checklist (each P0/P1 PR)
