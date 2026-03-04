@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 18:21 UTC                                                                   Total Commits: 239  
+|  Generated: 2026-03-04 18:28 UTC                                                                   Total Commits: 240  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 239 commits | 85 features | 46 fixes | Last: 4 mar 2026
+[R] 240 commits | 85 features | 47 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   192 commits  (27.4/day)
-|     Last 30d:  239 commits  (8.0/day)
-|     Last 90d:  239 commits  (2.7/day)
+|     Last 7d:   193 commits  (27.6/day)
+|     Last 30d:  240 commits  (8.0/day)
+|     Last 90d:  240 commits  (2.7/day)
 |
 +======================================================================================================================
 
@@ -94,7 +94,7 @@
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
 |   [11b2f986] 04/03 - feat(commands): migrate agent refs to v2.1.1 -- no functional changes
 |
-|   [!] FIX (44)
+|   [!] FIX (45)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -140,6 +140,7 @@
 |   [98c33815] 04/03 - fix(agents): micro-fix LOW findings post audit -- mais_front_two + mais_back_two
 |   [558a4f2d] 04/03 - fix(agents): Phase 6 -- resolve NEW-F1 to NEW-F6 across 20 agents
 |   [ee9e9d5c] 04/03 - fix(agents): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
+|   [5fbd23e2] 04/03 - fix(commands): close GAP-A/B/C in mais_council -- hierarchy alignment
 |
 |   [?] REFACTOR (12)
 |   ------------------------------------------------------------------------
@@ -268,7 +269,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 275/1000
+|                                   Auto-generated from git log | Lines: 276/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
