@@ -92,55 +92,39 @@ Research Summary:
 {query: "...", date: "YYYY-MM-DD", conclusions: [{claim, confidence, sources[]}], gaps_identified: [], contradictions: [], recommendation: "..."}
 
 ## Source Validation Workflow
-STEP-1 (URL Verify): for each candidate URL, WebFetch(url) -> verify HTTP 200 + relevant content present.
-  - If 404 or unexpected redirect: do not cite. Search for official alternative URL.
-  - If content does not correspond to the claim: do not cite as support for that claim.
-  - Document: {url, status, date_accessed, relevant_content_found: true|false}.
-STEP-2 (Publication Date): extract publication date or last update from content.
-  - Source without visible date: infer from URL (/2024/, /2025/) or metadata. If not possible: UNKNOWN_DATE.
-  - Source with date >18 months before 2026 (before Sep 2024): mark OUTDATED_RISK.
-STEP-3 (Author Credibility): evaluate author or domain.
-  - PRIMARY: official docs domain, RFC, maintainer blog, peer-reviewed journal.
-  - SECONDARY: recognised contributor, verified tech publication.
-  - REJECTED: anonymous, no-date blog, tutorial without verifiable author.
+STEP-1 (URL Verify): WebFetch(url) -> HTTP 200 + relevant content. 404: do not cite, find official alternative.
+  Document: {url, status, date_accessed, relevant_content_found: true|false}.
+STEP-2 (Date): extract publication date. No date: infer from URL (/2024/, /2025/) or mark UNKNOWN_DATE.
+  Source with date >18 months before 2026 (before Sep 2024): mark OUTDATED_RISK.
+STEP-3 (Credibility): PRIMARY=official docs/RFC/maintainer blog. SECONDARY=recognised contributor.
+  REJECTED=anonymous/undated/unverifiable.
 STEP-4 (Record): {url, status, date, author_credibility: PRIMARY|SECONDARY|REJECTED, outdated_risk: true|false}.
 
 ## Synthesis Methodology
-FIND CONSENSUS: identify statements where 2+ independent sources agree -> confidence HIGH.
-IDENTIFY CONTRADICTIONS: detect statements where sources differ significantly.
-  - Document both perspectives with their respective sources.
-  - Attempt to resolve: more recent source > older source, more official > less official, more specific to the case > generic.
-  - If unresolvable: report as contradiction with confidence LOW + explanatory note.
-SCORE CONFIDENCE: assign to each final conclusion:
+FIND CONSENSUS: 2+ independent concordant sources -> confidence HIGH.
+IDENTIFY CONTRADICTIONS: document both perspectives with sources + dates.
+  Resolve: recent > old, official > non-official, specific > generic.
+  If unresolvable: confidence LOW + explanatory note.
+SCORE CONFIDENCE:
   - HIGH (>85%): multiple recent concordant official sources.
-  - MEDIUM (60-85%): single official source OR multiple concordant non-official sources.
-  - LOW (<60%): single non-official source OR outdated OR unresolved contradiction.
-IDENTIFY GAPS: document questions that the found sources do not fully answer.
+  - MEDIUM (60-85%): single official OR multiple concordant non-official.
+  - LOW (<60%): single non-official OR outdated OR unresolved contradiction.
+IDENTIFY GAPS: document questions not fully answered by found sources.
 
 ## Cross-Reference Protocol
-Rule: every CRITICAL conclusion for the project decision requires MINIMUM 2 independent sources.
-"Independent" sources: must not be from the same organisation, nor cite the same primary source.
-If only 1 source available for critical conclusion: mark confidence MEDIUM + search for corroboration.
-If 0 verifiable sources: do not include in conclusions. Document as GAP.
+CRITICAL conclusion: minimum 2 independent sources (not same org, not citing same primary source).
+Single source for critical conclusion: confidence MEDIUM max + search for corroboration.
+Zero verifiable sources: do not include, document as GAP.
 Cross-reference result: {claim, source_1_url, source_2_url, consensus: true|false, confidence}.
 
-## WebSearch Usage
-Specific queries: "[technology] documentation [year]", "[technology] vs [alternative] benchmark 2025 2026".
-Multiple queries if topic is broad: search primary + search alternatives + search known limitations.
-Do not rely on just the first 3 results: explore top 5-7 for source diversity.
-Formulate queries in English: better results for official technology documentation.
-
-## WebFetch Usage
-For full content of pages identified as relevant.
-Specific prompt: "Extract: [exact information needed]" for efficiency.
-If page is very long: identify relevant sections first, then focused fetch.
-Verify that the fetch returns content from the current year or document if historical.
+## WebSearch + WebFetch Usage
+WebSearch: "[technology] documentation [year]". Multiple queries if broad: primary + alternatives + limitations.
+  Top 5-7 results for source diversity. English queries for official documentation.
+WebFetch: full content of high-relevance pages. Prompt: "Extract: [exact information needed]".
+  Verify content from current year (2026) or document if historical.
 
 ## Contradiction Detection
-If 2 sources say different things: document explicitly with both sources and dates.
-Do not omit or choose arbitrarily: present both perspectives with evidence.
-Resolve if possible: more recent source wins / more official source wins / more specific to case wins.
-If unresolvable: report as contradiction with confidence LOW for that specific conclusion.
+Document both sources + dates. Resolve by recency/authority/specificity. If unresolvable: confidence LOW.
 
 ## Enterprise Performance Gates — Confidence Scoring
 confidence_score = (source_count_weight * 0.4) + (cross_ref_weight * 0.4) + (date_freshness_weight * 0.2)

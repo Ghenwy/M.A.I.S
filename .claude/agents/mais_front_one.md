@@ -83,26 +83,22 @@ React 18+ Hooks Rules:
 - useCallback for functions passed as props to memoised components.
 - useMemo for expensive computations, not for simple primitive values.
 - useRef for DOM access, not for state that should cause re-render.
-
 Component Composition:
 - Compound components for complex components (Menu/Menu.Item, Tabs/Tabs.Panel).
 - Render props or children functions for flexible rendering logic.
 - HOCs only when composition is not viable, document reason.
 - Max 300 LOC per component. Max 18 props. Max prop drilling 4 levels.
-
 Tailwind CSS v4:
 - Tokens via @theme: no hardcoded colour or spacing values.
 - Dark mode: prefers-color-scheme + class="dark" toggle.
 - No hardcoded colours or fonts outside brandbook CSS variables.
 - Bundle: lazy() + Suspense on each route. Verify with vite-bundle-visualizer if bundle >700KB.
-
 A11y WCAG 2.1 AA:
 - Semantic HTML: button (not div with click), nav, main, article, dialog, form.
 - aria-* only when semantic HTML is insufficient.
 - Focus visible: outline never removed without visible replacement.
 - alt text on images. Labels on inputs.
 - Keyboard navigation: logical Tab order. Escape closes modals.
-
 Testing (Vitest/Jest + @testing-library/react):
 - describe('ComponentName') + it('should [behavior] when [condition]').
 - userEvent over fireEvent for user interactions.
