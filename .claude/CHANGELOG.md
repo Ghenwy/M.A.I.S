@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 16:35 UTC                                                                   Total Commits: 233  
+|  Generated: 2026-03-04 17:32 UTC                                                                   Total Commits: 236  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 233 commits | 84 features | 45 fixes | Last: 4 mar 2026
+[R] 236 commits | 84 features | 46 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   186 commits  (26.6/day)
-|     Last 30d:  233 commits  (7.8/day)
-|     Last 90d:  233 commits  (2.6/day)
+|     Last 7d:   189 commits  (27.0/day)
+|     Last 30d:  236 commits  (7.9/day)
+|     Last 90d:  236 commits  (2.6/day)
 |
 +======================================================================================================================
 
@@ -93,7 +93,7 @@
 |   [5094eeb1] 04/03 - feat(agents): Diamond LOC reduction Phase 4 -- 8 Diamonds to target
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
 |
-|   [!] FIX (43)
+|   [!] FIX (44)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -138,6 +138,7 @@
 |   [45b57c13] 04/03 - fix(agents): standardize Masters post-LOC-reduction -- Emerald recovery + contract placem...
 |   [98c33815] 04/03 - fix(agents): micro-fix LOW findings post audit -- mais_front_two + mais_back_two
 |   [558a4f2d] 04/03 - fix(agents): Phase 6 -- resolve NEW-F1 to NEW-F6 across 20 agents
+|   [ee9e9d5c] 04/03 - fix(agents): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
 |
 |   [?] REFACTOR (12)
 |   ------------------------------------------------------------------------
@@ -154,7 +155,7 @@
 |   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |
-|   [#] DOCS (14)
+|   [#] DOCS (15)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -170,6 +171,7 @@
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
+|   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -180,7 +182,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (32)
+|   [~] CHORE (33)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -214,6 +216,7 @@
 |   [af5484d4] 04/03 - chore(audit): Third Audit MAIS+ Agents v2.1.6 post Phase 1-5
 |   [8c3185f6] 04/03 - chore(audit): final audit v2.1.7 -- 34 agents ENTERPRISE 87.6 + issue #21 fourth entry
 |   [4237d37e] 04/03 - chore(metrics): embed audit v2.1.7 results in daily aggregate 2026-03-04
+|   [1edfd3a9] 04/03 - chore(context): surgical update context_tree v1.0.0->v1.1.0 -- 17 stale fields
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -262,7 +265,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 269/1000
+|                                   Auto-generated from git log | Lines: 272/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

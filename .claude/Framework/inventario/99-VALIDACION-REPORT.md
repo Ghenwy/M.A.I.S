@@ -1,9 +1,9 @@
 # INVENTARIO MAIS+ FRAMEWORK - Reporte de Validacion
 
-**Fecha**: 2026-02-27
-**Validado por**: Montse MAIS+ Agent
-**Metodo**: Verificacion directa contra repositorio
-**Estado**: INVENTARIO REGENERADO v10.2.2
+**Fecha**: 2026-03-04
+**Validado por**: M.A.R.V.I.S (Claude Sonnet 4.6)
+**Metodo**: Verificacion directa contra repositorio — auditoria quirurgica
+**Estado**: INVENTARIO ACTUALIZADO v10.2.2 — post agents-refactor
 
 ---
 
@@ -11,20 +11,19 @@
 
 | Aspecto | Estado | Nota |
 |---------|--------|------|
-| **Integridad general** | REGENERADO | 15 archivos actualizados |
+| **Integridad general** | ACTUALIZADO | 10 archivos actualizados (auditoria 2026-03-04) |
 | **Precision metricas** | 99% | Datos verificados via filesystem |
 | **Rutas verificadas** | OK | Todas las rutas existen |
 | **Telegram system** | DOCUMENTADO | 14 scripts, 6 hooks, SDK Bridge, Gateway |
-| **Version** | v10.2.2 | Actualizado desde v10.0.0 |
+| **Version** | v10.2.2 | Agents refactor v2.1.1 aplicado |
 
-**Cambios aplicados (2026-02-27)**:
-- Skills: 32 -> 37 (+5 nuevos: mais-telegram, mais-github-actions, remote-sync, remote-monitor, senior-frontend)
-- Commands: 8 -> 11 (+3: /mais_plan_mode, /mais_council, /mais_dev_team ya existian pero no documentados)
-- Scripts: 72 -> 138 (+66 scripts, incluyendo 14 notifications/, 17 shared/, 6 hardening/, 4 plan-mode/)
-- Dependencias: 2 -> 7 (+5 para Telegram: grammy, claude-agent-sdk, pino, auto-retry, ratelimiter)
-- Memory: compactada/migrada (226 -> 42 entries post-migracion schema v2.0)
-- Total archivos: 520+ -> 1,442 (+177% crecimiento)
-- Hooks: 13 -> 24 comandos (+6 Telegram notification hooks)
+**Cambios aplicados (2026-03-04 — auditoria post-refactor)**:
+- Agents: 20 (old taxonomy) -> 34 (jerarquia v2.1.1: 1 Challenger, 7 Masters, 12 Diamonds, 14 Emeralds)
+- Commands: 11 -> 12 (+1: /mais_webOS)
+- Skills: 37 -> 38 (+1: mais-gitlab-actions, skill real pre-existente no contabilizado)
+- Memory: agentMemory 36->43, frameworkMemory 4->43 (crecimiento organico post-sessions)
+- GAPs 001-005: todos CERRADOS (commit ee9e9d5)
+- context_tree.json: v1.0.0 -> v1.1.0 (commit 1edfd3a)
 
 ---
 
@@ -60,26 +59,27 @@
 
 | Item | Inventario | Real | Estado |
 |------|------------|------|--------|
-| Orchestrators | 3 | 3 | OK |
-| Specialists | 7 | 7 | OK |
-| Legion swarm | 10 | 10 | OK |
-| **Total** | **20** | **20** | **OK** |
+| Challenger | 1 | 1 | OK |
+| Masters | 7 | 7 | OK |
+| Diamonds | 12 | 12 | OK |
+| Emeralds | 14 | 14 | OK |
+| **Total** | **34** | **34** | **OK** |
 
 ### Commands
 
 | Item | Inventario v10.0.0 | Inventario v10.2.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total commands | 8 | **11** | 11 | **OK** |
+| Total commands | 8 | **12** | 12 | **OK** |
 
-**Agregados**: /mais_plan_mode, /mais_council, /mais_dev_team (ya existian, ahora documentados)
+**Agregados**: /mais_plan_mode, /mais_council, /mais_dev_team (documentados), /mais_webOS (nuevo)
 
 ### Skills
 
 | Item | Inventario v10.0.0 | Inventario v10.2.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total skills | 32 | **37** | 37 | **OK** |
+| Total skills | 32 | **38** | 38 | **OK** |
 
-**Nuevas**: mais-telegram, mais-github-actions, remote-sync, remote-monitor, senior-frontend
+**Nuevas (respecto v10.0.0)**: mais-telegram, mais-github-actions, mais-gitlab-actions, remote-sync, remote-monitor, senior-frontend
 
 ### CleanCode Profiles
 
@@ -91,11 +91,11 @@
 
 | Item | Inventario v10.0.0 | Inventario v10.2.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| agentMemory entries | 164 | **36** | 36 | **OK** |
-| frameworkMemory entries | 31 | **4** | 4 | **OK** |
+| agentMemory entries | 164 | **43** | 43 | **OK** |
+| frameworkMemory entries | 31 | **43** | 43 | **OK** |
 | maisMemory entries | 31 | **2** | 2 | **OK** |
 
-**Nota**: Memory compactada/migrada a schema v2.0. Los conteos reflejan estado post-migracion.
+**Nota**: Memory crece organicamente con sesiones de trabajo. Crecimiento de 36->43 (agentMemory) y 4->43 (frameworkMemory) refleja sesiones acumuladas 2026-02-27 a 2026-03-04.
 
 ### Research Artifacts
 
@@ -198,7 +198,7 @@ El inventario esta completamente regenerado y refleja con precision el estado ac
 
 ---
 
-*Validacion completada: 2026-02-27*
-*Metodo: Verificacion directa con filesystem commands*
-*Estado: APROBADO - INVENTARIO REGENERADO v10.2.2*
-*Cambios: +5 skills, +3 commands documentados, +66 scripts, +5 dependencias, +14 notification scripts*
+*Validacion completada: 2026-03-04*
+*Metodo: Verificacion directa con filesystem commands + memory reads*
+*Estado: APROBADO - INVENTARIO ACTUALIZADO v10.2.2 post agents-refactor*
+*Cambios: +14 agents (20->34), +1 command (mais_webOS), +1 skill (gitlab-actions), memory counts actualizados, GAPs 1-5 cerrados*
