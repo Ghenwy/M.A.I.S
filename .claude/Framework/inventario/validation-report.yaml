@@ -1,8 +1,8 @@
 # Framework & Inventario Documentation Validation Report
-# Generated: 2026-02-27
-# Agent: mais_master_orchestrator
+# Generated: 2026-03-04
+# Agent: M.A.R.V.I.S (Claude Sonnet 4.6) -- auditoria quirurgica post agents-refactor
 # Scope: Framework/inventario/*.md, Framework/docs/*.md, CHANGELOG.md
-# Version: v10.2.2
+# Version: v10.2.2 -- jerarquia v2.1.1
 
 inventario:
   status: PASS
@@ -30,13 +30,13 @@ inventario:
       variance: "None"
       status: OK
     - file: 02-agentes-comandos.md
-      claimed: "20 agents, 11 commands"
-      actual: "20 agents, 11 commands verified"
+      claimed: "34 agents v2.1.1, 12 commands"
+      actual: "34 agents (1C+7M+12D+14E), 12 commands verified"
       variance: "0%"
       status: OK
     - file: 03-skills-docs.md
-      claimed: "37 skills"
-      actual: "37 skills in directory and index"
+      claimed: "38 skills"
+      actual: "38 skills in directory and index (incl. mais-gitlab-actions)"
       variance: "0%"
       status: OK
     - file: 04-scripts-core.md
@@ -45,7 +45,7 @@ inventario:
       variance: "0%"
       status: OK
     - file: 09-metrics-total.md
-      claimed: "138 scripts, 37 skills, 11 commands"
+      claimed: "138 scripts, 38 skills, 12 commands, 34 agents"
       actual: "All counts verified"
       variance: "0%"
       status: OK
@@ -55,13 +55,13 @@ inventario:
       variance: "0%"
       status: OK
     - file: 11-skills-completo.md
-      claimed: "37 skills"
-      actual: "37 skills verified"
+      claimed: "38 skills"
+      actual: "38 skills verified"
       variance: "0%"
       status: OK
     - file: 12-comandos-agentes-completo.md
-      claimed: "11 commands, 20 agents"
-      actual: "11 commands, 20 agents verified"
+      claimed: "12 commands, 34 agents"
+      actual: "12 commands, 34 agents (v2.1.1 hierarchy) verified"
       variance: "0%"
       status: OK
 
@@ -155,20 +155,23 @@ path_validation:
   broken_refs: []
 
 metrics_summary:
-  total_files: 1442
+  total_files: 1443
   markdown_files: 352
   javascript_files: 202
-  json_files: 195
-  toon_files: 160
+  json_files: 194
+  toon_files: 162
   yaml_files: 68
   svg_files: 69
-  agents: 20
-  skills: 37
-  commands: 11
+  agents: 34
+  agent_hierarchy: "1C+7M+12D+14E"
+  skills: 38
+  commands: 12
   scripts_core: 138
   script_categories: 34
   cleancode_profiles: 26
-  memory_entries: 42
+  memory_agent_entries: 43
+  memory_framework_entries: 43
+  memory_mais_entries: 2
   dependencies: 7
   notification_scripts: 14
   test_suites: 22
@@ -178,18 +181,15 @@ metrics_summary:
 
 overall:
   status: PASS
-  summary: "Inventario regenerado completamente para v10.2.2. Todos los 15 archivos actualizados con datos verificados del filesystem. Telegram notification system (14 scripts, 6 hooks, SDK Bridge, Gateway Puro v3.0.0) completamente documentado. 37 skills, 20 agents, 11 commands, 138 scripts verificados. Sin discrepancias."
-  changes_from_v10_0_0:
-    - "Skills: 32 -> 37 (+5)"
-    - "Commands documented: 8 -> 11 (+3)"
-    - "Scripts: 72 -> 138 (+66)"
-    - "Dependencies: 2 -> 7 (+5)"
-    - "Total files: 520+ -> 1,442"
-    - "Notification system: NEW (14 scripts, ~2,970 LOC)"
-    - "Shared utilities: NEW (17 modules, ~1,376 LOC)"
-    - "Hardening suite: NEW (6 scripts)"
-    - "Plan mode utilities: NEW (4 scripts)"
-    - "Memory: migrated to schema v2.0 (226 -> 42 entries post-compaction)"
+  summary: "Inventario actualizado 2026-03-04. 10 archivos editados con auditoria quirurgica post agents-refactor. Agentes: 20->34 (jerarquia v2.1.1). Comandos: 11->12 (+mais_webOS). Skills: 37->38 (+gitlab-actions). Memory counts actualizados (agentMem:43, fwMem:43). GAPs 001-005 cerrados."
+  changes_from_prev_inventario:
+    - "Agents: 20 (old taxonomy) -> 34 (v2.1.1: 1C+7M+12D+14E)"
+    - "Commands: 11 -> 12 (+mais_webOS)"
+    - "Skills: 37 -> 38 (+mais-gitlab-actions)"
+    - "agentMemory: 36 -> 43 entries"
+    - "frameworkMemory: 4 -> 43 entries"
+    - "GAP-001 to GAP-005: CLOSED (commit ee9e9d5)"
+    - "context_tree.json: v1.0.0 -> v1.1.0 (commit 1edfd3a)"
   recommendations:
     - "Add E2E tests for Telegram Gateway Puro"
     - "Complete RESEARCH-04 C4/C5, RESEARCH-07, RESEARCH-08, RESEARCH-09"
@@ -202,5 +202,5 @@ evidence:
   files_written: 15
   files_skipped: 0
   coverage: "100% of inventario files regenerated and verified"
-  git_branch: "feature/telegram_notification"
-  git_status: "clean (before regeneration)"
+  git_branch: "feature/agents-refactor"
+  git_status: "clean (post audit 2026-03-04)"

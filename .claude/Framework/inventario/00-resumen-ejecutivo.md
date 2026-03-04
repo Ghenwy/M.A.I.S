@@ -25,24 +25,25 @@
 
 ## Componentes Principales
 
-### Agents (20)
-- 3 orchestrators (master, technical_excellence, quality_assurance)
-- 10 legion swarm (mais_z_legion1-10)
-- 7 specialists (backend, frontend, mobile, research, security, ops, ui_ux)
-- Protocolo F0-F8 implementado
-- DoD con evidencia obligatoria
+### Agents (34) — Jerarquia v2.1.1
+- 1 Challenger (mais_cto — CTO / Vicente, autoridad suprema)
+- 7 Masters (front, back, qa, security, ops_docs, styles, tech_excell)
+- 12 Diamonds (field agents + validation agents por dominio)
+- 14 Emeralds (atomic workers especializados)
+- 8 dominios: frontend, backend, qa, security, ops_docs, styles, tech_excell, research
+- Escalation matrix: 56 entries (.claude/agents/escalation-matrix.json v2.1)
 
-### Skills (37)
+### Skills (38)
 - 4 Frontend (design-patterns, shadcn, tailwind, slides)
 - 2 Backend (mastery, senior-backend)
-- 5 Languages (typescript, python, java, js, **mais-telegram**)
+- 5 Languages (typescript, python, java, js, mais-telegram)
 - 3 Architecture (senior-architect, design-system, ui-a11y)
 - 3 Ops (reliability, ops-tools, playwright)
 - 5 Research (deepresearch, deepresearchmicro, game-changing, brainstorming, planning-tools)
-- 12 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, enhance, learn, context, dashboard, **remote-sync**)
+- 13 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, enhance, learn, context, dashboard, remote-sync)
 - 3 Other (astro, remote-monitor, senior-frontend)
 
-### Commands (11)
+### Commands (12)
 - /mais_start - Init framework
 - /mais_prd_gen - PRD/Specs
 - /mais_plan_creator - Implementation plan
@@ -53,6 +54,7 @@
 - /mais_fixer - Fixes
 - /mais_dev_team - Full pipeline
 - /mais_council - Multi-agent council (debate + consensus)
+- /mais_webOS - Launch WebOS dev environment
 - /tui - Dashboard monitoring
 
 ### Core Scripts (138 en scripts/ + 14 en context/)

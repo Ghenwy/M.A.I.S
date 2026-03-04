@@ -1,6 +1,6 @@
 # INVENTARIO MAIS+ FRAMEWORK - Issues, TODOs, Gaps Detectados
 
-**Fecha**: 2026-02-27
+**Fecha**: 2026-03-04
 **Version**: v10.2.2
 
 ---
@@ -20,6 +20,18 @@
 - `core/templates/memory/frameworkMemory/frameworkMemoryTemplate.json`
 - `core/templates/memory/maisMemory/maisMemoryTemplate.json`
 - Todos los agentes (en seccion DoD)
+
+---
+
+## GAPs de Agentes Refactor (CERRADOS — 2026-03-04)
+
+| GAP | Descripcion | Estado | Commit |
+|-----|-------------|--------|--------|
+| GAP-001 | HB_CMD — heartbeat command | CERRADO | ee9e9d5 |
+| GAP-002 | AP-QA-005 — QA agent protocol gap | CERRADO | ee9e9d5 |
+| GAP-003 | ZT5 — zero-tolerance gate #5 | CERRADO | ee9e9d5 |
+| GAP-004 | Agents refactor v2.1.1 | CERRADO | ee9e9d5 |
+| GAP-005 | Escalation matrix 56 entries | CERRADO | ee9e9d5 |
 
 ---
 
@@ -173,4 +185,4 @@
 ---
 
 *Generado por: mais_master_orchestrator*
-*Actualizado: 2026-02-27*
+*Actualizado: 2026-03-04*

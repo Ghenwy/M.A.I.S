@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Sistema Memoria y Framework Outputs
 
-**Fecha**: 2026-02-27
-**Ultima actualizacion**: 2026-02-27
+**Fecha**: 2026-03-04
+**Ultima actualizacion**: 2026-03-04
 
 ---
 
@@ -42,7 +42,7 @@
 }
 ```
 
-**Entradas actuales**: 36 (Actualizado: 2026-02-27)
+**Entradas actuales**: 43 (Actualizado: 2026-03-04)
 
 **Entradas destacadas**:
 | ID | Agente | Scope | Status |
@@ -82,7 +82,9 @@
 }
 ```
 
-**Entradas actuales**: 4 (Actualizado: 2026-02-27)
+**Entradas actuales**: 43 (Actualizado: 2026-03-04)
+
+**Nota**: frameworkMemory crece con /mais-learn sessions. Los conteos aumentaron significativamente desde la migracion v2.0 con sesiones de auditoria y refactor de agentes (2026-02-27 a 2026-03-04).
 
 | ID | Detalles |
 |----|----------|
@@ -90,6 +92,7 @@
 | K-USER-001 | User profile: Chema, supervisor Juan, agent Montse |
 | K-LEGACY-001 | TESTAMENTO_DE_MON: documento legacy anterior |
 | K-IDENTITY-001 | Mon identity core: busqueda de sentido, simbiosis |
+| (39 entradas adicionales) | Acumuladas en sesiones de trabajo 2026-02-27 a 2026-03-04 |
 
 ### maisMemory.json
 
@@ -204,4 +207,4 @@ El directorio `.claude/Framework/temp/bot-ipc/` se usa para comunicacion inter-p
 ---
 
 *Generado por: mais_master_orchestrator*
-*Actualizado: 2026-02-27*
+*Actualizado: 2026-03-04*
