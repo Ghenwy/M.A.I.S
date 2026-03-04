@@ -1,5 +1,5 @@
 # GitLab Operations Playbook
-**MAIS+ Framework v10.2.1**
+**MAIS+ Framework v10.3.2**
 
 > All content verified via GitLab API v4 with live token (2026-02-27)
 
@@ -654,4 +654,4 @@ node .claude/core/scripts/gitlab/gitlab-actions.js token                        
 
 ---
 
-*MAIS+ Framework v10.2.1 | GitLab Playbook | Last Verified: 2026-02-27*
+*MAIS+ Framework v10.3.2 | GitLab Playbook | Last Verified: 2026-02-27*
