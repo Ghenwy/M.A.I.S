@@ -149,6 +149,7 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 4. **ASCII 7-bit** - No emojis in operational output
 5. **Evidence Required** - Attach command, cwd, output
 6. **Slash Priority** - Apply HR-001/HR-002/HR-003 from `.claude/rules/rules.md`
+7. **No Token Exposure** - SEC-TOKEN-001: NEVER show tokens/PAT/keys in terminal or chat. Always [REDACTED]
 
 ---
 
