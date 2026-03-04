@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 19:09 UTC                                                                   Total Commits: 248  
+|  Generated: 2026-03-04 22:43 UTC                                                                   Total Commits: 251  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 248 commits | 85 features | 50 fixes | Last: 4 mar 2026
+[R] 251 commits | 86 features | 52 fixes | Last: 4 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   201 commits  (28.7/day)
-|     Last 30d:  248 commits  (8.3/day)
-|     Last 90d:  248 commits  (2.8/day)
+|     Last 7d:   204 commits  (29.1/day)
+|     Last 30d:  251 commits  (8.4/day)
+|     Last 90d:  251 commits  (2.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (65)
+|   [*] NEW (66)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -93,8 +93,9 @@
 |   [5094eeb1] 04/03 - feat(agents): Diamond LOC reduction Phase 4 -- 8 Diamonds to target
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
 |   [11b2f986] 04/03 - feat(commands): migrate agent refs to v2.1.1 -- no functional changes
+|   [2515cf67] 04/03 - feat(framework): migrate agent refs to v2.1.1 -- skills, tests, templates, prompts
 |
-|   [!] FIX (48)
+|   [!] FIX (50)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -144,6 +145,8 @@
 |   [5a29bfc4] 04/03 - fix(commands): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
 |   [321e2806] 04/03 - fix(core/scripts): migrate agent refs to v2.1.1 -- 8 scripts, no logic changes
 |   [49c5f5e4] 04/03 - fix(scripts): migrate agent refs to v2.1.1 -- build + plan-creator scripts
+|   [4dbd40ce] 04/03 - fix(playbooks): update gitlab.md version from v10.2.1 to v10.3.2
+|   [fde7a711] 04/03 - fix(mais_start): install framework deps in .claude/core/ instead of PROJECT_ROOT
 |
 |   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
@@ -277,7 +280,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 284/1000
+|                                   Auto-generated from git log | Lines: 287/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

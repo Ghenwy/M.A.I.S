@@ -6,7 +6,7 @@ color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-learn, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools]
+skills: [mais-dispatching-parallel-agents, mais-frontend-slides, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

@@ -6,7 +6,7 @@ color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-learn, mais-security-tools, mais-deepresearch, mais-github-actions]
+skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions]
 ---
 
 # === SECTION: ROL ===

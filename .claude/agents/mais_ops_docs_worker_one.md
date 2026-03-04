@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [changelog, mais-git-sync]
+skills: [changelog, mais-git-sync, mais-ops-reliability]
 ---
 
 # === SECTION: ROL ===
