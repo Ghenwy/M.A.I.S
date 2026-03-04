@@ -27,7 +27,7 @@ Generar 10 variantes de button component m1..m10 standalone HTML/CSS/JS(min) cub
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_master_orchestrator`
+1. Orquestador: `mais_cto`
 2. Skills: aplicar disponibles según necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (UX/States): estados completos + microinteracciones + animations specs

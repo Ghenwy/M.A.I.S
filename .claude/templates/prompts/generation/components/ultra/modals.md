@@ -27,7 +27,7 @@ Generar 10 variantes de modal component m1..m10 standalone HTML/CSS/JS cubriendo
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_master_orchestrator`
+1. Orquestador: `mais_cto`
 2. Skills: aplicar disponibles según necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (UX/Overlay): backdrop + positioning + close patterns + animations specs

@@ -117,7 +117,7 @@ function detectConflicts(dispatches) {
 ### Smart Load Balancer (NEW)
 
 ```javascript
-function selectAgent(tasks, agentPool = LEGION_POOL) {
+function selectAgent(tasks, agentPool = EMERALD_POOL) {
   const loads = getAgentLoads(); // From metrics
   const scores = agentPool.map(a => ({
     agent: a,
@@ -126,9 +126,13 @@ function selectAgent(tasks, agentPool = LEGION_POOL) {
   return scores.sort((a, b) => b.score - a.score)[0].agent;
 }
 
-const LEGION_POOL = ['mais_z_legion1', 'mais_z_legion2', 'mais_z_legion3', 'mais_z_legion4',
-                     'mais_z_legion5', 'mais_z_legion6', 'mais_z_legion7', 'mais_z_legion8',
-                     'mais_z_legion9', 'mais_z_legion10'];
+const EMERALD_POOL = [
+  'mais_front_worker_one', 'mais_front_worker_two', 'mais_front_worker_three',
+  'mais_back_worker_one', 'mais_back_worker_two', 'mais_back_worker_three',
+  'mais_qa_worker_one', 'mais_qa_worker_two', 'mais_qa_worker_three',
+  'mais_sec_worker_one', 'mais_sec_worker_two',
+  'mais_tech_worker_one'
+];
 ```
 
 ---
@@ -320,9 +324,9 @@ function calcSuccessRate(agent, range = '7d') {
 name: Parallel workflow
 pattern: testByFile
 dispatches:
-  - agent: mais_z_legion1
+  - agent: mais_front_worker_one
     scope: src/auth/**/*.test.ts
-  - agent: mais_z_legion2
+  - agent: mais_back_worker_one
     scope: src/payment/**/*.test.ts
 queue: { maxConcurrent: 5, backpressure: 20 }
 retry: { maxRetries: 3, backoff: exponential }
@@ -349,13 +353,13 @@ Commands: `--dashboard` | `--history` | `--metrics` | `--status`
 
 ## MAIS+ AGENT MAPPING
 
-| Domain | Primary Agent | Legion Fallback |
+| Domain | Primary Agent | Emerald Workers |
 |--------|---------------|-----------------|
-| Frontend | mais_frontend_ui_platform | mais_z_legion1-3 |
-| Backend | mais_back_api_platform | mais_z_legion4-6 |
-| Database | mais_back_api_platform | mais_z_legion7 |
-| Security | mais_security_specialist | mais_z_legion8 |
-| QA | mais_quality_assurance | mais_z_legion9-10 |
+| Frontend | mais_front_one | mais_front_worker_one/two/three |
+| Backend | mais_back_one | mais_back_worker_one/two/three |
+| Database | mais_back_one | mais_back_worker_three |
+| Security | mais_sec_one | mais_sec_worker_one/two |
+| QA | mais_qa_one | mais_qa_worker_one/two/three |
 
 ---
 

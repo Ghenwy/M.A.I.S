@@ -27,7 +27,7 @@ Generar 10 templates m1..m10 standalone HTML/CSS/JS(min) cubriendo PATTERNS.
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_master_orchestrator`
+1. Orquestador: `mais_cto`
 2. Skills: aplicar disponibles según necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (IA/UX): secciones + microcopy ES + fixtures + estados E/L/Err

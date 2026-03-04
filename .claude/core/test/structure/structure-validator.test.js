@@ -79,14 +79,14 @@ const agentFiles = fs.existsSync(AGENTS_DIR)
   : [];
 
 const coreAgents = [
-  'mais_master_orchestrator',
-  'mais_technical_excellence',
-  'mais_back_api_platform',
-  'mais_frontend_ui_platform',
-  'mais_deep_researcher',
-  'mais_quality_assurance',
-  'mais_security_specialist',
-  'mais_ops_guardian'
+  'mais_cto',
+  'mais_tech_excell',
+  'mais_back_one',
+  'mais_front_one',
+  'mais_researcher',
+  'mais_qa_one',
+  'mais_sec_one',
+  'mais_ops_docs_one'
 ];
 
 for (const agent of coreAgents) {

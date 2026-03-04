@@ -55,7 +55,7 @@ if (cmdContent.startsWith('---')) {
   if (cmdContent.includes('name: mais_dev_team')) pass('  - name field correct');
   else fail('  - name field missing or incorrect');
 
-  if (cmdContent.includes('agent: mais_master_orchestrator')) pass('  - agent field correct');
+  if (cmdContent.includes('agent: mais_cto')) pass('  - agent field correct');
   else fail('  - agent field missing or incorrect');
 
   if (cmdContent.includes('context: fork')) pass('  - context field correct');
