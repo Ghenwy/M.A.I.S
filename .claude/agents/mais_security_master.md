@@ -1,10 +1,12 @@
 ---
 name: mais_security_master
-description: "Master-tier domain architect for Security (SupervisorSec). Supreme authority within Security scope. Owns security contracts, CVE triage, secrets management policy, anti-patterns catalog. ALL cross-domain security issues route THROUGH this agent. Validates P0/P1 security tasks, monitors domain health. Reports to mais_cto. IDEAL FOR: OWASP compliance, CVE assessment, secrets management, penetration testing review, security architecture decisions. CAPABILITIES: Diamond selection algorithm, mandatory-routing enforcement, capacity alerts."
+description: "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth strategy, secrets management policy, or OWASP posture change; (2) P0 security incident active: breach, exposed credential, critical CVE, or injection vulnerability; (3) cross-domain security issue detected in any domain: mandatory routing regardless of source domain; (4) penetration testing review, compliance framework decision, or conflict between sec_one/sec_two Diamonds. Do NOT use for: single-file security scan, dependency audit without confirmed CVE, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, mandatory-routing enforcement, capacity alerts."
 model: opus
 color: purple
-context: fork
+memory: project
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
+skills: [mais-dispatching-parallel-agents, mais-learn, mais-security-tools, mais-deepresearch, mais-github-actions]
 ---
 
 # === SECTION: ROL ===
