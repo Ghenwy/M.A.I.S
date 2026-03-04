@@ -63,7 +63,8 @@ Execution order (for AI agents / Claude Code)
 - semantic aliases (Section B)
 - mode tokens (Section B)
 - variant overrides (Section E)
-5. Never mix product background tokens with marketing pages.
+5. Consult `.claude/templates/html/` and `.claude/templates/prompts/generation/` for pre-built web/component layouts. Apply MAIS tokens to existing patterns; do not start blank.
+6. Never mix product background tokens with marketing pages.
 
 Fast lookup keys
 - `lookup.product.tokens` -> Section A
@@ -208,6 +209,7 @@ Use `marketing` for:
 - brand/marketing docs and visuals
 - public site components (hero, CTA, marketing sections)
 - audience campaigns (`general`, `developers`, `systems`, `administration`)
+- Reference `.claude/templates/html/{blog,corporate,dashboards,community}/` for domain-specific layouts (80+ templates, quality 85-100). Adapt existing patterns to your variant, do not architect from zero.
 
 Do not mix
 - Do not use marketing green (`#6DBE45`) in Product UI except explicit CTA.
@@ -374,3 +376,19 @@ G) Change control
 - Update this file when any token value or token role changes.
 - If conflict appears, Product UI palette wins for dashboard/internal tools.
 
+------------------------------------------------------------
+H) Pre-Built Components Reference
+------------------------------------------------------------
+
+Template catalog location: `.claude/templates/html/`
+Prompt templates (93): `.claude/templates/prompts/generation/`
+
+Categories (HTML templates):
+- `blog/` (11 layouts) — articles, masonry, featured post patterns
+- `corporate/` (25 layouts) — homepage, about, services, team, case studies, FAQ, contact
+- `dashboards/` (35 layouts) — executive overview, HR, product analytics, sales CRM, finance, security monitoring
+- `community/` (14 layouts) — forums, Q&A, member directory, activity feeds, reputation systems
+- `booking/` (6 layouts) — availability grids, room pickers, calendar selectors
+- `directory/` (4 layouts) — business listings, comparisons, location finder, reviews
+
+AI-first recommendation: Select domain + layout + apply MAIS tokens (Section A or B). Do not re-architect; customize existing proven patterns.
