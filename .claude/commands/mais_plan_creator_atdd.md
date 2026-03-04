@@ -355,6 +355,7 @@ REFERENCE: .claude/core/index/agents.json
 | security | mais_sec_one | mais_qa_one |
 | sre/docs | mais_ops_docs_one | - |
 | architecture | mais_tech_one | - |
+| research | mais_researcher | - |
 | multi-domain (3+) | mais_cto | - |
 
 **Rules**: Stack determines domain | 3+ domains -> orchestrator | Secondary if primary unavailable

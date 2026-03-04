@@ -52,8 +52,8 @@ DOMAIN_AGENT_MAP:
   architecture: mais_tech_one | research: mais_researcher | multi: mais_cto
 INTENT_AGENT_MAP:
   analyze|research: mais_researcher | create|modify|migrate: {domain_agent}
-  fix|refactor: mais_tech_one | validate: mais_qa_one
-PARALLEL_LEGION: [mais_front_worker_one, mais_back_worker_one, mais_qa_worker_one]
+  fix|refactor: {domain_agent} | validate: mais_qa_one
+PARALLEL_LEGION: [mais_front_worker_one, mais_back_worker_one, mais_qa_worker_one, mais_sec_worker_one, mais_tech_worker_one]
 ```
 
 ---
@@ -266,7 +266,7 @@ READ full_plan.md from disk (CONTRACT - not from memory)
 IF is_multi_intent:
   FOR each phase: Task(INTENT_AGENT_MAP[intent.type], "EXECUTE Phase. READ full_plan.md. OUTPUT outputs/phase-{idx}/")
 ELSE IF execution_mode=="parallel":
-  Task(mais_front_worker_one,"Group A"), Task(mais_back_worker_one,"Group B"), Task(mais_qa_worker_one,"Group C")
+  Task(mais_front_worker_one,"Group A"), Task(mais_back_worker_one,"Group B"), Task(mais_qa_worker_one,"Group C"), Task(mais_sec_worker_one,"Group D"), Task(mais_tech_worker_one,"Group E")
   WAIT: All complete (30min)
 ELSE:
   Task({primary_agent}, "IMPLEMENT plan. READ full_plan.md. OUTPUT outputs/")
