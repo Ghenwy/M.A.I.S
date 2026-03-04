@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAIS+ Design System Tokens v1.0.0</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Satoshi', 'DM Sans', system-ui, sans-serif; background: #F7FBFF; color: #212121; transition: background 0.3s, color 0.3s; }
+    @media (max-width: 768px) { .container { padding: 16px !important; } }
+    nav { position: sticky; top: 0; background: rgba(247,251,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #E8E8E8; padding: 12px 32px; display: flex; gap: 24px; z-index: 100; }
+    nav a { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #424242; text-decoration: none; font-weight: 500; }
+    nav a:hover { color: #0B0B45; }
+  </style>
+</head>
+<body>
+  <header style="background:linear-gradient(135deg,#0B0B45 0%,#1E90FF 100%);padding:32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgMTYwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+Cjx0aXRsZSBpZD0idGl0bGUiPk1BSVMrIEZyYW1ld29yayBEYXJrPC90aXRsZT4KPGRlc2MgaWQ9ImRlc2MiPkxvZ28gTUFJUysgRnJhbWV3b3JrIGZvbmRvIG9zY3VybzwvZGVzYz4KPHJlY3Qgd2lkdGg9JzUxMicgaGVpZ2h0PScxNjAnIGZpbGw9JyMwMDAwMDAnIHJ4PScyNCcvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDApIj4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSI+PHJlY3QgeD0iMjQiIHk9IjQyIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSIwLjgiIGZpbGw9IiNFOEU4RTgiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjQ4IiB5PSIxOCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiByeD0iMC44IiBmaWxsPSIjRThFOEU4IiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSI0OCIgeT0iNDIiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjAuOCIgZmlsbD0iIzFFOTBGRiIvPgo8cmVjdCB4PSI0OCIgeT0iNjYiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjAuOCIgZmlsbD0iI0U4RThFOCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iNzIiIHk9IjE4IiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSIwLjgiIGZpbGw9IiM3RkZGMDAiLz4KPHJlY3QgeD0iNzIiIHk9IjQyIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSIwLjgiIGZpbGw9IiMzMkNEMzIiLz48L2c+CjwhLS0gRk9OVC1UT0RPOiBjb252ZXJ0IHRleHQgdG8gcGF0aCAoSW5rc2NhcGU6IFRleHQgPiBDb252ZXJ0IHRvIFBhdGgpIC0tPgogIDx0ZXh0IHg9IjEzMCIgeT0iNzgiIGZvbnQtc2l6ZT0iNzYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtZmFtaWx5PSInQ2xhc2ggRGlzcGxheScsICdTYXRvc2hpJywgc2Fucy1zZXJpZiIgZmlsbD0iI0ZGRkZGRiI+TUFJUzwvdGV4dD4KPHRleHQgeD0iMzIwIiB5PSI3OCIgZm9udC1zaXplPSI3NiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1mYW1pbHk9IidDbGFzaCBEaXNwbGF5JywgJ1NhdG9zaGknLCBzYW5zLXNlcmlmIiBmaWxsPSIjQURCNUJEIj4rPC90ZXh0Pgo8dGV4dCB4PSIxMzAiIHk9IjEyOCIgZm9udC1zaXplPSI1NiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1mYW1pbHk9IidDbGFzaCBEaXNwbGF5JywgJ1NhdG9zaGknLCBzYW5zLXNlcmlmIiBmaWxsPSIjRkZGRkZGIj5GcmFtZXdvcms8L3RleHQ+CjwvZz4KPC9zdmc+Cg==" alt="MAIS+" style="height:32px;filter:brightness(0) invert(1);">
+      <div>
+        <h1 style="font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;color:#FFFFFF;line-height:1.1;">Design System Tokens</h1>
+        <p style="font-family:'Satoshi',sans-serif;font-size:14px;color:rgba(255,255,255,0.75);margin-top:4px;">v1.0.0 | Generated 2026-03-04</p>
+      </div>
+    </div>
+    <button id="toggle-btn" onclick="toggleTheme()" style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:1px solid rgba(255,255,255,0.3);padding:8px 18px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;">Dark Mode</button>
+  </header>
+  <nav>
+    <a href="#colors">Colors</a>
+    <a href="#typography">Typography</a>
+    <a href="#shadows">Shadows</a>
+    <a href="#spacing">Spacing</a>
+    <a href="#components">Components</a>
+  </nav>
+  <main class="container" style="max-width:1200px;margin:0 auto;padding:48px 32px;">
+    
+    <section id="colors" style="margin-bottom:48px;">
+      <h2 style="font-family:'Clash Display',sans-serif;font-size:24px;font-weight:600;color:#0B0B45;margin-bottom:24px;padding-bottom:8px;border-bottom:2px solid #E8E8E8;">
+        Color Tokens
+      </h2>
+      <h3 style="font-family:'Satoshi',sans-serif;font-size:16px;font-weight:600;color:#212121;margin-bottom:16px;">Product UI</h3>
+      <div style="margin-bottom:32px;"><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#0B0B45;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#FFFFFF;font-weight:600;">#0B0B45</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-navy</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#1E90FF;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#FFFFFF;font-weight:600;">#1E90FF</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-blue</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#00BFFF;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#0B0B45;font-weight:600;">#00BFFF</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-cyan</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#87CEEB;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#0B0B45;font-weight:600;">#87CEEB</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-sky</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#32CD32;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#0B0B45;font-weight:600;">#32CD32</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-green</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#7FFF00;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#0B0B45;font-weight:600;">#7FFF00</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-lime</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#333333;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#FFFFFF;font-weight:600;">#333333</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-ink</div>
+    </div><div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+      <div style="width:120px;height:80px;background:#FFFFFF;border-radius:8px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 4px rgba(11,11,69,0.10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#0B0B45;font-weight:600;">#FFFFFF</span>
+      </div>
+      <div style="margin-top:6px;font-size:12px;font-family:'DM Sans',sans-serif;color:#212121;font-weight:500;">mais-white</div>
+    </div></div>
+      <h3 style="font-family:'Satoshi',sans-serif;font-size:16px;font-weight:600;color:#212121;margin-bottom:16px;">Marketing Primary Scale</h3>
+      <div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#F4FBEE;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">50</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#E8F5E0;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">100</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#D3EBC3;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">200</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#B7DFA1;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">300</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#8FD066;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">400</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#6DBE45;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">500</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#5DA539;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#0B0B45;">600</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#4E9D2D;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#FFFFFF;">700</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#3E7D24;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#FFFFFF;">800</span>
+      </div>
+    </div><div style="display:inline-block;margin:4px;vertical-align:top;">
+      <div style="width:80px;height:50px;background:#2D5D1A;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;font-family:'DM Sans',sans-serif;color:#FFFFFF;">900</span>
+      </div>
+    </div></div>
+    </section>
+
+    <section id="typography" style="margin-bottom:48px;">
+      <h2 style="font-family:'Clash Display',sans-serif;font-size:24px;font-weight:600;color:#0B0B45;margin-bottom:24px;padding-bottom:8px;border-bottom:2px solid #E8E8E8;">
+        Typography
+      </h2>
+      <div style="margin-bottom:24px;padding:24px;background:#FAFAFA;border-radius:8px;border:1px solid #E8E8E8;">
+      <div style="font-size:12px;font-family:'DM Sans',sans-serif;color:#757575;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">display</div>
+      <div style="font-family:'Clash Display',sans-serif;font-size:36px;color:#0B0B45;line-height:1.2;">Clash Display</div>
+      <div style="font-family:'Clash Display',sans-serif;font-size:16px;color:#424242;margin-top:8px;">
+        The quick brown fox jumps over the lazy dog. 0123456789
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#9E9E9E;">--mais-font-display: 'Clash Display'</div>
+    </div><div style="margin-bottom:24px;padding:24px;background:#FAFAFA;border-radius:8px;border:1px solid #E8E8E8;">
+      <div style="font-size:12px;font-family:'DM Sans',sans-serif;color:#757575;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">body</div>
+      <div style="font-family:'Satoshi',sans-serif;font-size:36px;color:#0B0B45;line-height:1.2;">Satoshi</div>
+      <div style="font-family:'Satoshi',sans-serif;font-size:16px;color:#424242;margin-top:8px;">
+        The quick brown fox jumps over the lazy dog. 0123456789
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#9E9E9E;">--mais-font-body: 'Satoshi'</div>
+    </div><div style="margin-bottom:24px;padding:24px;background:#FAFAFA;border-radius:8px;border:1px solid #E8E8E8;">
+      <div style="font-size:12px;font-family:'DM Sans',sans-serif;color:#757575;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">editorial</div>
+      <div style="font-family:'Cormorant Garamond',sans-serif;font-size:36px;color:#0B0B45;line-height:1.2;">Cormorant Garamond</div>
+      <div style="font-family:'Cormorant Garamond',sans-serif;font-size:16px;color:#424242;margin-top:8px;">
+        The quick brown fox jumps over the lazy dog. 0123456789
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#9E9E9E;">--mais-font-editorial: 'Cormorant Garamond'</div>
+    </div><div style="margin-bottom:24px;padding:24px;background:#FAFAFA;border-radius:8px;border:1px solid #E8E8E8;">
+      <div style="font-size:12px;font-family:'DM Sans',sans-serif;color:#757575;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">utility</div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:36px;color:#0B0B45;line-height:1.2;">DM Sans</div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:16px;color:#424242;margin-top:8px;">
+        The quick brown fox jumps over the lazy dog. 0123456789
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#9E9E9E;">--mais-font-utility: 'DM Sans'</div>
+    </div>
+      <div style="margin-top:24px;padding:16px;background:#FFF8F8;border:1px solid #FFCCCC;border-radius:8px;">
+        <div style="font-size:12px;font-family:'DM Sans',sans-serif;color:#CC0000;font-weight:700;margin-bottom:8px;">FORBIDDEN FONTS -- never use:</div>
+        <span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">Inter</span><span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">Roboto</span><span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">Arial</span><span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">system-ui</span><span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">sans-serif</span><span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">-apple-system</span><span style="display:inline-block;margin:4px;padding:4px 10px;background:#FFF0F0;border:1px solid #FFCCCC;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;color:#CC0000;">BlinkMacSystemFont</span>
+      </div>
+    </section>
+
+    <section id="shadows" style="margin-bottom:48px;">
+      <h2 style="font-family:'Clash Display',sans-serif;font-size:24px;font-weight:600;color:#0B0B45;margin-bottom:24px;padding-bottom:8px;border-bottom:2px solid #E8E8E8;">
+        Shadow Tokens
+      </h2>
+      <div style="background:#F5F5F5;padding:24px;border-radius:8px;"><div style="display:inline-block;margin:12px;vertical-align:top;text-align:center;">
+      <div style="width:140px;height:100px;background:#FFFFFF;border-radius:8px;box-shadow:0 1px 2px rgba(11,11,69,0.08);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#757575;">shadow-sm</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#424242;">--mais-shadow-sm</div>
+    </div><div style="display:inline-block;margin:12px;vertical-align:top;text-align:center;">
+      <div style="width:140px;height:100px;background:#FFFFFF;border-radius:8px;box-shadow:0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#757575;">shadow-md</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#424242;">--mais-shadow-md</div>
+    </div><div style="display:inline-block;margin:12px;vertical-align:top;text-align:center;">
+      <div style="width:140px;height:100px;background:#FFFFFF;border-radius:8px;box-shadow:0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#757575;">shadow-lg</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#424242;">--mais-shadow-lg</div>
+    </div><div style="display:inline-block;margin:12px;vertical-align:top;text-align:center;">
+      <div style="width:140px;height:100px;background:#FFFFFF;border-radius:8px;box-shadow:0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#757575;">shadow-xl</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#424242;">--mais-shadow-xl</div>
+    </div><div style="display:inline-block;margin:12px;vertical-align:top;text-align:center;">
+      <div style="width:140px;height:100px;background:#FFFFFF;border-radius:8px;box-shadow:0 0 0 3px rgba(30,144,255,0.40);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#757575;">shadow-focus</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#424242;">--mais-shadow-focus</div>
+    </div><div style="display:inline-block;margin:12px;vertical-align:top;text-align:center;">
+      <div style="width:140px;height:100px;background:#FFFFFF;border-radius:8px;box-shadow:0 0 0 3px rgba(50,205,50,0.35);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:11px;font-family:'DM Sans',sans-serif;color:#757575;">shadow-success</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;font-family:'DM Sans',sans-serif;color:#424242;">--mais-shadow-success</div>
+    </div></div>
+    </section>
+
+    <section id="spacing" style="margin-bottom:48px;">
+      <h2 style="font-family:'Clash Display',sans-serif;font-size:24px;font-weight:600;color:#0B0B45;margin-bottom:24px;padding-bottom:8px;border-bottom:2px solid #E8E8E8;">
+        Spacing Scale (4px grid)
+      </h2>
+      <div style="background:#FFFFFF;padding:24px;border-radius:8px;border:1px solid #E8E8E8;"><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-1</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">0.25rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">4px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:4px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-2</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">0.5rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">8px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:8px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-3</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">0.75rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">12px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:12px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-4</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">1rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">16px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:16px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-5</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">1.25rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">20px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:20px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-6</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">1.5rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">24px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:24px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-8</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">2rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">32px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:32px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-10</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">2.5rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">40px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:40px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-12</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">3rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">48px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:48px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-16</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">4rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">64px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:64px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-20</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">5rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">80px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:80px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-24</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">6rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">96px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:96px;"></div>
+    </div><div style="display:flex;align-items:center;margin-bottom:8px;padding:8px 0;border-bottom:1px solid #F5F5F5;">
+      <div style="width:120px;font-family:'DM Sans',sans-serif;font-size:13px;color:#424242;font-weight:500;">--mais-space-32</div>
+      <div style="width:60px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">8rem</div>
+      <div style="width:40px;font-family:'DM Sans',sans-serif;font-size:12px;color:#757575;">128px</div>
+      <div style="background:#1E90FF;height:8px;border-radius:2px;width:128px;"></div>
+    </div></div>
+    </section>
+
+    <section id="components" style="margin-bottom:48px;">
+      <h2 style="font-family:'Clash Display',sans-serif;font-size:24px;font-weight:600;color:#0B0B45;margin-bottom:24px;padding-bottom:8px;border-bottom:2px solid #E8E8E8;">
+        Component Examples
+      </h2>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:32px;">
+        <button style="background:#1E90FF;color:#FFFFFF;padding:12px 24px;border:none;border-radius:6px;font-family:'Satoshi',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);">Primary Action</button>
+        <button style="background:#32CD32;color:#FFFFFF;padding:12px 24px;border:none;border-radius:6px;font-family:'Satoshi',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);">Success Action</button>
+        <button style="background:transparent;color:#1E90FF;padding:12px 24px;border:2px solid #1E90FF;border-radius:6px;font-family:'Satoshi',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">Ghost Button</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;">
+        <div style="background:#FFFFFF;padding:20px;border-radius:8px;box-shadow:0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);min-width:200px;flex:1;">
+          <div style="font-family:'Satoshi',sans-serif;font-size:12px;color:#757575;text-transform:uppercase;letter-spacing:0.05em;">Metric</div>
+          <div style="font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;color:#0B0B45;">94.2%</div>
+          <div style="font-size:13px;font-family:'Satoshi',sans-serif;color:#32CD32;">+2.4% vs last period</div>
+        </div>
+        <div style="background:#0B0B45;padding:20px;border-radius:8px;box-shadow:0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05);min-width:200px;flex:1;">
+          <div style="font-family:'Satoshi',sans-serif;font-size:12px;color:#87CEEB;text-transform:uppercase;letter-spacing:0.05em;">Dark Card</div>
+          <div style="font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;color:#FFFFFF;">1,284</div>
+          <div style="font-size:13px;font-family:'Satoshi',sans-serif;color:#00BFFF;">Active sessions</div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer style="text-align:center;padding:32px;border-top:1px solid #E8E8E8;font-family:'DM Sans',sans-serif;font-size:12px;color:#9E9E9E;">
+    MAIS+ Framework v10.3.2 | Generated from tokens.json SOT | DO NOT EDIT DIRECTLY
+  </footer>
+  <script>
+    var isDark = false;
+    function toggleTheme() {
+      isDark = !isDark;
+      document.body.style.background = isDark ? '#0B0B45' : '#F7FBFF';
+      document.body.style.color = isDark ? '#FFFFFF' : '#212121';
+      document.getElementById('toggle-btn').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+  </script>
+</body>
+</html>
