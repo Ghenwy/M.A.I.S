@@ -43,7 +43,7 @@ const SECTION_OVERRIDES = {
 
 // Required frontmatter fields for v2 (official Claude Code fields only)
 // Removed: tier, codename, parent, children, loc_budget, domain — sourced from agents-metadata.json
-const REQUIRED_FRONTMATTER = ['name', 'description', 'model', 'color', 'context', 'tools'];
+const REQUIRED_FRONTMATTER = ['name', 'description', 'model', 'color', 'tools'];
 
 // Expected model per tier
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
