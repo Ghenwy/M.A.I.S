@@ -380,7 +380,7 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 | Module | CLAUDE.md | Content |
 |--------|-----------|---------|
 | SOT | `.claude/CLAUDE.md` | Index, routing, critical rules |
-| Agents | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 protocol |
+| Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 protocol |
 | Commands | `.claude/commands/CLAUDE.md` | 11 commands, workflow |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
 | Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |

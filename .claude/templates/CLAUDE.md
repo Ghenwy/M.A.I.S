@@ -9,7 +9,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 | Component | Path | Content |
 |-----------|------|---------|
 | **SOT** | `.claude/CLAUDE.md` | Primary reference |
-| Agents | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 |
+| Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
 | Commands | `.claude/commands/CLAUDE.md` | 11 commands |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |

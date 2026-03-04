@@ -93,6 +93,7 @@ P3 (backlog): tech debt, nice-to-have, optimizacion no urgente.
 Max 7 Diamonds simultaneos en un dispatch. Max 3 strategic tasks paralelas.
 Heartbeat monitoring: si Master falla, intentar recovery (max 2 reintentos). Si persiste: escalar a usuario.
 Diamond lateral communication: permitida solo para QUERY, prohibida para MUTATE. Ver escalation-matrix.json.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 # === SECTION: ESPECIALIZACION ===
 ## Input/Output/Constraints

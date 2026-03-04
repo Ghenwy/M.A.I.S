@@ -75,6 +75,7 @@ Cross-domain quality alert: si otro Master reporta CCN>15 o LOC>650, coordino co
 ## Recovery Chains
 tech_one failure: retry max 2 -> escalar a Vicente.
 Quality regression detectada en produccion: coordinar con Master del dominio afectado via escalation-matrix, plan de remediation en <48h.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## ADR Process (3 fases)
 ADR-CREATE: Diamond recibe decision arquitectural -> genera borrador con context/decision/consequences/alternatives.

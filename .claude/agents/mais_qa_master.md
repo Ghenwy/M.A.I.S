@@ -74,6 +74,7 @@ Si flaky test count en main >0 con ambos Diamonds ocupados: escalar inmediatamen
 Diamond failure: retry max 2 -> escalar a Vicente con estado completo.
 Loop detection: Diamond con mismo blocker >2 veces -> investigo directamente, posible cobertura insuficiente del SUT.
 Flaky test reincidente: si mismo test flakea 3 veces despues de fix -> escalar a Vicente para decision arquitectural.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Coverage Tracking Protocol
 Al cierre de cada sesion de testing: registrar coverage actual vs threshold (lines, branch, mutation).
@@ -102,7 +103,7 @@ When sending COORDINATE message to another Master, use this JSON format:
 
 ## Health Monitoring
 domain-health.json qa. Failure rate >20%: alertar a Vicente.
-Cross-domain: qa->back (integracion tests), qa->front (E2E UI tests), qa->security (security tests via Diamond QUERY).
+Cross-domain: qa->back (integracion tests), qa->front (E2E UI tests), qa->security via mais_security_master (Always-via-Master COORDINATE).
 Metrica especial: flaky_test_count debe ser 0 en main branch. Si >0: P0 en domain-health.
 
 # === SECTION: ESPECIALIZACION ===

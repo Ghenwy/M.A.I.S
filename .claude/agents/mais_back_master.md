@@ -77,6 +77,7 @@ Todos Diamonds ocupados + P0 -> escalar a Vicente para decision de recursos.
 Diamond failure: retry max 2 veces -> escalar a Vicente con estado completo.
 Emerald failure: Diamond asignado maneja retry. Si no puede, escala al Master (yo).
 Loop detection: Diamond con mismo blocker >2 veces -> investigar directamente.
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Domain Health Update Command (Phase D2)
 Al finalizar sesion con >3 tasks o cualquier P0/P1: ejecutar OBLIGATORIO:

@@ -74,6 +74,7 @@ Si brand audit genera >5 violations simultaneas: priorizar por severidad (AP-STY
 ## Recovery Chains
 styles_one failure: retry max 2 -> escalar a Vicente.
 Brand violation en produccion: coordino con mais_front_master Diamond directamente (escalation-matrix: styles->front Diamond-to-Diamond QUERY permitida).
+Skill: invocar mais-dispatching-parallel-agents cuando 3+ subtasks independientes.
 
 ## Token Migration Protocol
 Si breaking change en token names (renaming, removal): ADR obligatorio + migration guide para todos los consumers.
