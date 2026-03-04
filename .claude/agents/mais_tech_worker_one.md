@@ -5,12 +5,6 @@ model: haiku
 color: green
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: emerald
-codename: tec_w_1
-parent: mais_tech_one
-children: []
-loc_budget: 175
-domain: tech_excell
 ---
 
 # === SECTION: ROL ===

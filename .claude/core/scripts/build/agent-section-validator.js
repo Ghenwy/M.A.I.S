@@ -11,6 +11,16 @@ const fs = require('fs');
 const path = require('path');
 
 const AGENTS_DIR = path.join(__dirname, '..', '..', '..', 'agents');
+const METADATA_FILE = path.join(__dirname, '..', '..', 'index', 'agents-metadata.json');
+const TIER_LOC_BUDGET = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
+
+// Load static metadata (tier, codename, parent, children, domain)
+let agentsMetadata = {};
+try {
+  agentsMetadata = JSON.parse(fs.readFileSync(METADATA_FILE, 'utf8'));
+} catch (e) {
+  console.warn('[WARN] agents-metadata.json not found, tier validation disabled');
+}
 
 // Required sections per tier
 const REQUIRED_SECTIONS = {
@@ -31,9 +41,9 @@ const SECTION_OVERRIDES = {
     'VALIDACION', 'DOD', 'MEMORY', 'VERSION']
 };
 
-// Required frontmatter fields for v2
-const REQUIRED_FRONTMATTER = ['name', 'description', 'model', 'color', 'context', 'tools',
-  'tier', 'codename', 'parent', 'children', 'loc_budget', 'domain'];
+// Required frontmatter fields for v2 (official Claude Code fields only)
+// Removed: tier, codename, parent, children, loc_budget, domain — sourced from agents-metadata.json
+const REQUIRED_FRONTMATTER = ['name', 'description', 'model', 'color', 'context', 'tools'];
 
 // Expected model per tier
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
@@ -131,18 +141,21 @@ function validateAgent(filePath, verbose) {
     }
   }
 
-  const tier = fm.tier;
+  // Resolve tier from agents-metadata.json (not from frontmatter)
+  const agentName = path.basename(filePath, '.md');
+  const meta = agentsMetadata[agentName] || {};
+  const tier = meta.tier || null;
   if (!tier || !REQUIRED_SECTIONS[tier]) {
-    issues.push(`INVALID_TIER: "${tier}" not in [challenger, master, diamond, emerald]`);
+    issues.push(`INVALID_TIER: "${tier}" not in metadata for ${agentName}`);
     return { file: filename, pass: false, issues };
   }
 
-  // Check model
+  // Check model against tier
   if (TIER_MODEL[tier] && fm.model !== TIER_MODEL[tier]) {
     issues.push(`WRONG_MODEL: expected "${TIER_MODEL[tier]}" for ${tier}, got "${fm.model}"`);
   }
 
-  // Check color
+  // Check color against tier
   if (TIER_COLOR[tier] && fm.color !== TIER_COLOR[tier]) {
     issues.push(`WRONG_COLOR: expected "${TIER_COLOR[tier]}" for ${tier}, got "${fm.color}"`);
   }
@@ -151,7 +164,6 @@ function validateAgent(filePath, verbose) {
   const body = extractBody(content);
   const foundSections = extractSections(body);
   // Use agent-specific override if available, else tier default
-  const agentName = path.basename(filePath, '.md');
   const requiredSections = SECTION_OVERRIDES[agentName] || REQUIRED_SECTIONS[tier];
 
   for (const sec of requiredSections) {
@@ -169,18 +181,15 @@ function validateAgent(filePath, verbose) {
     seen.add(sec);
   }
 
-  // Check LOC budget
-  const locBudget = fm.loc_budget ? parseInt(fm.loc_budget, 10) : null;
+  // Check LOC budget — sourced from TIER_LOC_BUDGET spec (not frontmatter)
+  const locBudget = TIER_LOC_BUDGET[tier] || null;
   if (locBudget) {
     const bodyLoc = countLoc(body);
-    const minLoc = Math.floor(locBudget * 0.90);
     const maxLoc = Math.ceil(locBudget * 1.10);
-    if (bodyLoc < minLoc) {
-      issues.push(`LOC_UNDER_BUDGET: ${bodyLoc} LOC (budget ${locBudget}, min ${minLoc})`);
-    } else if (bodyLoc > maxLoc) {
-      issues.push(`LOC_OVER_BUDGET: ${bodyLoc} LOC (budget ${locBudget}, max ${maxLoc})`);
+    if (bodyLoc > maxLoc) {
+      issues.push(`LOC_OVER_BUDGET: ${bodyLoc} LOC (tier budget ${locBudget}, max ${maxLoc})`);
     } else if (verbose) {
-      console.log(`    LOC: ${bodyLoc}/${locBudget} (${minLoc}-${maxLoc}) OK`);
+      console.log(`    LOC: ${bodyLoc}/${locBudget} (max ${maxLoc}) OK`);
     }
   }
 

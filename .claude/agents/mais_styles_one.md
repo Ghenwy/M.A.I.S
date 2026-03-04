@@ -5,12 +5,6 @@ model: sonnet
 color: blue
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: diamond
-codename: sty_1
-parent: mais_styles_master
-children: [mais_styles_worker_one]
-loc_budget: 170
-domain: styles
 ---
 
 # === SECTION: ROL ===

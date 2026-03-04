@@ -196,7 +196,7 @@ son independientes (sin dependencia de fichero o estado compartido).
 +===========================================================================================================+
 
 
-Vicente (mais_cto) — Challenger — ~190 LOC (sin frontmatter)
+Vicente (mais_cto) — Challenger — ~200 LOC (sin frontmatter, v2.2)
 
 
 -  7 lineas:  Rol/Persona. Identidad, mision, posicion en jerarquia. Validador maximo del
@@ -295,7 +295,7 @@ Vicente (mais_cto) — Challenger — ~190 LOC (sin frontmatter)
 ---
 
 
-Master (SupervisorX) — Master — ~170 LOC (sin frontmatter)
+Master (SupervisorX) — Master — ~180 LOC (sin frontmatter, v2.2)
 
 
 -  7 lineas:  Rol/Persona. Identidad, dominio, codename, posicion como arquitecto senior.
@@ -394,7 +394,7 @@ Master (SupervisorX) — Master — ~170 LOC (sin frontmatter)
 ---
 
 
-Diamond (NombreDiamond) — Diamond — ~140 LOC (sin frontmatter)
+Diamond (NombreDiamond) — Diamond — ~160 LOC (sin frontmatter, v2.2)
 
 
 -  7 lineas:  Rol/Persona. Identidad, scope, codename. Agente de campo senior con seniority.
@@ -490,7 +490,7 @@ Diamond (NombreDiamond) — Diamond — ~140 LOC (sin frontmatter)
 ---
 
 
-Emerald (NombreEmerald) — Emerald — ~110 LOC (sin frontmatter)
+Emerald (NombreEmerald) — Emerald — ~130 LOC (sin frontmatter, v2.2)
 
 
 -  6 lineas:  Rol/Persona. Identidad, scope, codename. Worker de ejecucion enfocada.
@@ -798,20 +798,20 @@ Emerald — Task Output
 
 
 +===========================================================================================================+
-|                   RESUMEN  LOC  POR  TIER  (ECONOMICS) [v2.1]                                            |
+|                   RESUMEN  LOC  POR  TIER  (ECONOMICS) [v2.2]                                            |
 +===========================================================================================================+
-|  Tier        | LOC/agente | Agentes | LOC total | Modelo  |
-|  Challenger  |    190     |    1    |     190   |  Opus   |
-|  Master      |    170     |    7    |   1,190   |  Opus   |
-|  Diamond     |    140     |   12    |   1,680   |  Sonnet |
-|  Emerald     |    110     |   14    |   1,540   |  Haiku  |
-|  Shared/Meta |     --     |    --   |     220   |   --    |
-|  TOTAL       |     --     |   34    |   4,820   |    --   |
+|  Tier        | Budget v2.2 | Agentes | LOC target | Modelo  |
+|  Challenger  |     200     |    1    |       200  |  Opus   |
+|  Master      |     180     |    7    |     1,260  |  Opus   |
+|  Diamond     |     160     |   12    |     1,920  |  Sonnet |
+|  Emerald     |     130     |   14    |     1,820  |  Haiku  |
+|  Shared/Meta |      --     |    --   |       220  |   --    |
+|  TOTAL       |      --     |   34    |     5,420  |    --   |
 +-----------------------------------------------------------------------------------------------------------+
-|  v2.0: 4,115 LOC con ~2% duplicacion. v2.1: 4,820 LOC con ~1% duplicacion.                              |
-|  Delta: +705 LOC. Origen: especializacion detallada, meta-bloques, protocolos operacionalizados.         |
-|  Shared blocks: 220 LOC nuevos = ~32 LOC por agente de coste compartido real.                            |
-|  LOC efectivo por agente deduciendo shared: Challenger ~184, Master ~164, Diamond ~134, Emerald ~104.    |
+|  v2.1: 4,820 LOC target (190/170/140/110). v2.2: 5,420 LOC target (200/180/160/130).                    |
+|  Delta v2.1->v2.2: +600 LOC target. Origen: aumento de budget para mayor especializacion por tier.       |
+|  Sin frontmatter (v2.2): tier/codename/parent/children/loc_budget/domain movidos a agents-metadata.json. |
+|  Anthropic enterprise techo real: ~90 LOC (Piebald-AI RE de Claude Code v2.1.3 system prompts).          |
 +-----------------------------------------------------------------------------------------------------------+
 
 

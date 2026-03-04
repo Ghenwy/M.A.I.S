@@ -5,12 +5,6 @@ model: haiku
 color: green
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: emerald
-codename: qa_w_3
-parent: mais_qa_two
-children: []
-loc_budget: 132
-domain: qa
 ---
 
 # === SECTION: ROL ===

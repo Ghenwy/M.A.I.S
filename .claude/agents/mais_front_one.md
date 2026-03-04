@@ -5,12 +5,6 @@ model: sonnet
 color: blue
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: diamond
-codename: front_1
-parent: mais_front_master
-children: [mais_front_worker_one, mais_front_worker_two]
-loc_budget: 165
-domain: front
 ---
 
 # === SECTION: ROL ===

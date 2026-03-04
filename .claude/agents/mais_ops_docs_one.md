@@ -5,12 +5,6 @@ model: sonnet
 color: blue
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash
-tier: diamond
-codename: opd_1
-parent: mais_ops_docs_master
-children: [mais_ops_docs_worker_one]
-loc_budget: 155
-domain: ops_docs
 ---
 
 # === SECTION: ROL ===

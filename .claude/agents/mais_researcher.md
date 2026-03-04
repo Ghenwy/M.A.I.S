@@ -5,12 +5,6 @@ model: sonnet
 color: blue
 context: fork
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
-tier: diamond
-codename: researcher
-parent: mais_cto
-children: []
-loc_budget: 185
-domain: research
 ---
 
 # === SECTION: ROL ===
