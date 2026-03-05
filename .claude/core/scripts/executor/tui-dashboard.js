@@ -29,7 +29,8 @@ const CONFIG = {
   colorSupport: 'auto',        // auto|always|never
   project: null,
   inline: false,
-  debug: false
+  debug: false,
+  rules: false                 // --rules: show rules compliance panel
 };
 
 // ANSI Color codes
@@ -439,16 +440,129 @@ function renderHelp() {
 }
 
 /**
+ * Load rules compliance data from health report + maisMemory
+ */
+function loadRulesData() {
+  const claudeDir = path.resolve(__dirname, '../../../');
+  const reportPath = path.join(
+    claudeDir,
+    'Framework/reports/hardening/latest/framework_health_report.json'
+  );
+  const memoryPath = path.join(claudeDir, 'Memory/maisMemory.json');
+
+  const result = { reportFound: false, report: null, violations: [], reportPath };
+
+  try {
+    if (fs.existsSync(reportPath)) {
+      result.report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+      result.reportFound = true;
+    }
+  } catch (e) { /* ignore */ }
+
+  try {
+    if (fs.existsSync(memoryPath)) {
+      const memory = JSON.parse(fs.readFileSync(memoryPath, 'utf8'));
+      const negatives = (memory.behaviors && memory.behaviors.negative) || [];
+      result.violations = negatives
+        .filter(e => e.id && e.id.startsWith('N-RULE-'))
+        .slice(-5)
+        .reverse();
+    }
+  } catch (e) { /* ignore */ }
+
+  return result;
+}
+
+/**
+ * Render rules compliance panel (5 metrics)
+ */
+function renderRulesPanel(rulesData) {
+  const lines = [
+    '',
+    hr(60),
+    color('Rules Compliance Panel', 'bold'),
+    hr(60)
+  ];
+
+  if (!rulesData || !rulesData.reportFound) {
+    lines.push('');
+    lines.push('  ' + color('[NO DATA]', 'yellow') + ' Health report not found.');
+    lines.push('  Run: node .claude/core/scripts/hardening/framework-health.js --check all');
+    lines.push('');
+    return lines.join('\n');
+  }
+
+  const report = rulesData.report;
+  const findings = report.findings || [];
+
+  // Metric 1: Enforcement Rate
+  const totalRuleFiles = 16;
+  const checksRan = (report.checks_ran || []).includes('rules');
+  const automatedFindings = findings.filter(f =>
+    (f.source || '').includes('rules-frontmatter') && f.severity === 'INFO'
+  ).length;
+  const enforcementColor = checksRan
+    ? (automatedFindings >= 12 ? 'green' : automatedFindings >= 8 ? 'yellow' : 'red')
+    : 'dim';
+  const enforcementText = checksRan
+    ? `${automatedFindings}/${totalRuleFiles} automated (${Math.round((automatedFindings / totalRuleFiles) * 100)}%)`
+    : 'Run --check rules for data';
+
+  // Metric 2: Drift Warnings
+  const driftFindings = findings.filter(f => (f.source || '').includes('rules-drift'));
+  const driftCount = driftFindings.length;
+  const driftColor = driftCount === 0 ? 'green' : driftCount <= 3 ? 'yellow' : 'red';
+
+  // Metric 3: Recent Violations (from maisMemory N-RULE-*)
+  const violations = rulesData.violations || [];
+
+  // Metric 4: File Health (LOC violations)
+  const locFindings = findings.filter(f =>
+    (f.code || '').includes('LOC') || (f.source || '').includes('file-limits')
+  );
+  const fileHealthOk = locFindings.length === 0;
+
+  // Metric 5: Last Health Run
+  const runTimestamp = report.timestamp || report.generated_at || null;
+  const runStatus = report.status || report.gate || 'UNKNOWN';
+  const runDisplay = runTimestamp
+    ? new Date(runTimestamp).toISOString().replace('T', ' ').substring(0, 16) + ' | ' + runStatus
+    : 'Never';
+  const runColor = runStatus === 'PASS' ? 'green' : runStatus === 'WARN' ? 'yellow' : 'red';
+
+  lines.push('');
+  lines.push(`  Enforcement Rate:  ${color(enforcementText, enforcementColor)}`);
+  lines.push(`  Drift Warnings:    ${color(driftCount + ' rule(s) with copy drift', driftColor)}`);
+
+  if (violations.length > 0) {
+    lines.push(`  Recent Violations:`);
+    for (const v of violations) {
+      lines.push(`    ${color('[' + v.id + ']', 'red')} ${v.code || v.pattern || ''}`);
+    }
+  } else {
+    lines.push(`  Recent Violations: ${color('None', 'green')}`);
+  }
+
+  lines.push(`  File Health:       ${color('All files within LOC limits: ' + (fileHealthOk ? 'YES' : 'NO'), fileHealthOk ? 'green' : 'red')}`);
+  lines.push(`  Last Health Run:   ${color(runDisplay, runColor)}`);
+  lines.push('');
+
+  return lines.join('\n');
+}
+
+/**
  * Main render function
  */
-function render(progress, showHelp = false) {
+function render(progress, showHelp = false, rulesData = null) {
+  const safeProgress = progress || {};
   const output = [
-    renderHeader(progress),
+    renderHeader(safeProgress),
     showHelp ? renderHelp() : (
-      renderStatus(progress) +
-      renderCurrent(progress) +
-      renderRecentLog(progress) +
-      renderStats(progress) +
+      renderStatus(safeProgress) +
+      renderCurrent(safeProgress) +
+      renderRecentLog(safeProgress) +
+      renderStats(safeProgress) +
+      (CONFIG.rules ? renderRulesPanel(rulesData) : '') +
       renderFooter()
     )
   ];
@@ -469,10 +583,11 @@ let progressFile = null;
 function update() {
   if (!state.running) return;
 
-  const progress = loadProgress(progressFile);
+  const progress = progressFile ? loadProgress(progressFile) : null;
+  const rulesData = CONFIG.rules ? loadRulesData() : null;
 
   // Check for changes to minimize redraws
-  const currentStr = JSON.stringify(progress);
+  const currentStr = JSON.stringify(progress) + JSON.stringify(rulesData);
   if (currentStr === state.lastProgress) {
     return; // No change, skip render
   }
@@ -482,7 +597,7 @@ function update() {
 
   // Clear and render
   clearScreen();
-  process.stdout.write(render(progress));
+  process.stdout.write(render(progress, false, rulesData));
 }
 
 /**
@@ -495,9 +610,10 @@ function start() {
   // Find progress file
   progressFile = findProgressFile(CONFIG.project);
 
-  if (!progressFile) {
+  if (!progressFile && !CONFIG.rules) {
     console.error('Error: progress_executor.json not found');
     console.error('Run: node .claude/core/scripts/executor/executor.js');
+    console.error('Tip:  Use --rules to show rules compliance panel without executor data.');
     process.exit(1);
   }
 
@@ -587,23 +703,27 @@ function parseArgs() {
       CONFIG.debug = true;
     } else if (arg.startsWith('--project=')) {
       CONFIG.project = arg.split('=')[1];
+    } else if (arg === '--rules') {
+      CONFIG.rules = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(`
 MAIS+ TUI Dashboard v1.0
 
 Usage:
-  node tui-dashboard.js --project=<project_id> [--inline] [--debug]
+  node tui-dashboard.js --project=<project_id> [--inline] [--debug] [--rules]
 
 Options:
   --project=ID    Project ID to monitor (optional, auto-detects if not specified)
   --inline        Run in inline mode (default: detached)
   --debug         Show debug information
+  --rules         Show rules compliance panel (works standalone, no executor needed)
   --help          Show this help
 
 Examples:
   node tui-dashboard.js --project=web-dashboard-0001
   node tui-dashboard.js --inline
-  node tui-dashboard.js --debug
+  node tui-dashboard.js --rules
+  node tui-dashboard.js --inline --rules
 `);
       process.exit(0);
     }

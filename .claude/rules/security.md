@@ -1,3 +1,11 @@
+---
+id: RULE-SEC-001
+domain: security
+tier: diamond
+enforcement: automated
+error_codes: [JS-DOMXSS-001, PY-SQL-001]
+last_verified: 2026-03-05
+---
 # Security Rules -- MAIS+ v10.3.2
 
 ## Critical Code Prohibitions
@@ -36,4 +44,4 @@
 - Pin versions in lock files. Audit periodically: npm audit / pip-audit.
 
 ---
-*MAIS+ Framework v10.3.2 | Security Rules*
+*MAIS+ Framework v10.3.2 | Security Rules | Verified: 2026-03-05*

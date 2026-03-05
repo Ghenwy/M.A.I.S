@@ -1,5 +1,11 @@
-# Slash Command Rules
-
+---
+id: RULE-OPS-003
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
+# Slash Command Rules -- MAIS+ v10.3.2
 ## 1. HR-001: Command Recognition Priority
 ```
 IF user_input contains slash command token:
@@ -43,4 +49,4 @@ MANDATORY FORMAT for skill invocation result:
 ```
 
 ---
-*MAIS+ Framework v10.3.2 | Slash Command Rules*
+*MAIS+ Framework v10.3.2 | Slash Command Rules | Verified: 2026-03-05*

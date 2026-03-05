@@ -1,3 +1,11 @@
+---
+id: RULE-QA-001
+domain: qa
+tier: diamond
+enforcement: behavioral
+error_codes: [TST-TRIV-001, TST-SNAP-001, TST-FLK-001, TST-A11Y-001]
+last_verified: 2026-03-05
+---
 # QA Testing Rules -- MAIS+ v10.3.2
 
 ## Scope Matrix QA Gates
@@ -41,4 +49,4 @@
 - Minimum coverage: keyboard navigation, ARIA roles, contrast ratios (TST-A11Y-001).
 
 ---
-*MAIS+ Framework v10.3.2 | QA Testing Rules*
+*MAIS+ Framework v10.3.2 | QA Testing Rules | Verified: 2026-03-05*
