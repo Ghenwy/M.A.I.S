@@ -1,0 +1,55 @@
+{
+  "council_id": "COUNCIL-20260305160503",
+  "topic": "Sistema evolutivo auto-healing con genoma + GA engine — Round 2 (Deep Research + Game-Changing Features)",
+  "parent_council": "COUNCIL-20260305154443",
+  "started_at": "2026-03-05T16:05:03Z",
+  "completed_at": "2026-03-05T17:30:00Z",
+  "phase": "done",
+  "rounds_completed": 3,
+  "status": "completed",
+  "council_priority": "P2",
+  "stack": "javascript",
+  "agents": ["mais_cto", "mais_tech_excell", "mais_back_master", "mais_ops_master", "mais_qa_master"],
+  "methodology": {
+    "phase1": "Deep framework analysis + brainstorm (15+ integration points)",
+    "phase2": "Deep research (17 sources) + /mais-game-changing-features analysis (4GC+6MR+10Gems)",
+    "phase3": "Definitive synthesis (game-changing proposals + final architecture v3.0)",
+    "each_phase": "documented as GitHub Issue #36 comment"
+  },
+  "critical_findings": {
+    "sdk_bridge_correction": "executeQuery(text, channel, typingTarget) — second param is channel NOT sessionId. GABridge must use @anthropic-ai/claude-agent-sdk query() directly.",
+    "session_management": "Global via gateway-session.json, QueryMutex FIFO, isCliBusy() guard",
+    "ga_bridge_architecture": "maxTurns:1, allowedTools:[], permissionMode:bypassPermissions. Optional session inherit via loadGatewaySession().",
+    "game_changers_selected": ["GC1-BayGA", "GC2-MAP-Elites", "GC3-MAB", "GC4-Transfer"],
+    "new_integration_points": ["sequence-manager.js (run IDs)", "notification-hook.js (ga-evolution-complete)", "progress-indicator.js (GA terminal progress)", "settings-loader.js (ga_config)"],
+    "modules": 8,
+    "total_loc_estimate": 1430
+  },
+  "convergence_metrics": {
+    "pass_count": 5,
+    "total_agents": 5,
+    "convergence_ratio": 1.0,
+    "last_progress_round": 3
+  },
+  "github_comments": {
+    "phase1": 4006166910,
+    "phase2": "posted 2026-03-05",
+    "phase3": "posted 2026-03-05",
+    "addendum_v3_1": 4006399426,
+    "addendum_final_v3_2": 4006489956
+  },
+  "artifacts": {
+    "session_file": ".claude/docs/ai/evolutionary-healer/10x/session-1.md",
+    "fase1_analysis": ".claude/Framework/commands/mais_council/COUNCIL-20260305160503/outputs/fase1_deep_analysis.md",
+    "comment7_body": ".claude/Framework/temp/issue36-comment7.md",
+    "comment7_url": "https://github.com/Ghenwy/M.A.I.S/issues/36#issuecomment-4006399426",
+    "comment8_final_body": ".claude/Framework/temp/issue36-comment8-final.md",
+    "comment8_final_url": "https://github.com/Ghenwy/M.A.I.S/issues/36#issuecomment-4006489956"
+  },
+  "checkpoints": [
+    {"round": 1, "phase": "deep_audit", "timestamp": "2026-03-05T16:10:00Z", "pass_count": 0},
+    {"round": 2, "phase": "research", "timestamp": "2026-03-05T16:45:00Z", "pass_count": 3},
+    {"round": 3, "phase": "synthesis", "timestamp": "2026-03-05T17:30:00Z", "pass_count": 5}
+  ],
+  "related_issue": 36
+}
