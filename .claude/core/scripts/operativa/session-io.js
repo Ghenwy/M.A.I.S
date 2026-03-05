@@ -1,5 +1,6 @@
 'use strict';
 /**
+ * @owner mais_ops_docs_one
  * Session IO - MAIS+ Framework v10.3.2
  *
  * File system operations and main analysis orchestration for session analysis.
@@ -29,6 +30,7 @@ const {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Get Claude projects directory (cross-platform)
  * Returns: ~/.claude/projects/ or equivalent
  */
@@ -39,6 +41,7 @@ function getClaudeProjectsDir() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get project slug from current directory
  * Converts path like /home/user/projects/my-project to my-project
  */
@@ -50,6 +53,7 @@ function getProjectSlug() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Find the most recent JSONL session file
  * Searches in Claude projects directory for the current project
  */
@@ -99,6 +103,7 @@ function findCurrentSessionFile() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Find the most recent JSONL file in a directory
  * Excludes subagent files (prefers main session file)
  */
@@ -144,6 +149,7 @@ function findMostRecentJsonl(directory) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get framework root directory
  */
 function getFrameworkRoot() {
@@ -163,6 +169,7 @@ function getFrameworkRoot() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main analysis function
  */
 async function analyzeSession(jsonlPath, outputPath = null) {

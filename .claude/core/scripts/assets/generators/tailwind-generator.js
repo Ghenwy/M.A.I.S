@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * tailwind-generator - MAIS+ Framework Design System
  * Generates Tailwind CSS v3 config and v4 @theme blocks from tokens
  * Pure function: f(tokens) -> {v3Config, v4Css}
@@ -8,6 +9,7 @@
 'use strict';
 
 /**
+ * @owner mais_tech_one
  * Build Tailwind v3 colors object from tokens
  * @param {Object} tokens - Full tokens object
  * @returns {Object} Tailwind colors object
@@ -31,6 +33,7 @@ function buildTailwindColors(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Build Tailwind v3 box shadow config from tokens
  * @param {Object} tokens - Full tokens object
  * @returns {Object} Tailwind boxShadow config
@@ -45,6 +48,7 @@ function buildTailwindShadows(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Build Tailwind v3 spacing config from tokens
  * @param {Object} tokens - Full tokens object
  * @returns {Object} Tailwind spacing config
@@ -59,6 +63,7 @@ function buildTailwindSpacing(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate Tailwind v3 CommonJS config string
  * @param {Object} tokens - Tokens object
  * @returns {string} Tailwind v3 config as CommonJS module
@@ -95,6 +100,7 @@ function generateTailwindV3Config(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate Tailwind v4 @theme CSS block
  * @param {Object} tokens - Tokens object
  * @returns {string} Tailwind v4 @theme CSS string
@@ -155,6 +161,7 @@ function generateTailwindV4Css(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate both Tailwind v3 and v4 outputs
  * @param {Object} tokens - Tokens object
  * @returns {{v3Config: string, v4Css: string}}

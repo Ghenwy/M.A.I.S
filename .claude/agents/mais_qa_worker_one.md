@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-playwright, mais-code-analysis]
+tier: emerald
+domain: qa
+parent: mais_qa_one
+children: []
+loc_budget: 800
+codename: qa_w_1
+context: "Atomic QA execution: unit tests, coverage gaps, mock setup"
 ---
 
 # === SECTION: ROL ===

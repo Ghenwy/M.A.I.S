@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Framework - Correction Metrics
  *
  * Calculates and reports self-correction system metrics.
@@ -36,6 +37,7 @@ if (!fs.existsSync(METRICS_DIR)) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load JSON safely
  */
 function loadJson(filePath, defaultContent = {}) {
@@ -43,6 +45,7 @@ function loadJson(filePath, defaultContent = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Calculate metrics from session history
  */
 function calculateMetrics(sessions) {
@@ -97,6 +100,7 @@ function calculateMetrics(sessions) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Calculate percentile
  */
 function calculatePercentile(values, percentile) {
@@ -108,6 +112,7 @@ function calculatePercentile(values, percentile) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load targets from schema
  */
 function loadTargets() {
@@ -123,6 +128,7 @@ function loadTargets() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Check if metric passes target
  */
 function checkTarget(metricName, value, targets) {
@@ -143,6 +149,7 @@ function checkTarget(metricName, value, targets) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Generate ASCII dashboard
  */
 function generateDashboard(metrics, targets) {
@@ -184,6 +191,7 @@ function generateDashboard(metrics, targets) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Save metrics to file
  */
 function saveMetrics(metrics) {
@@ -203,6 +211,7 @@ function saveMetrics(metrics) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Export metrics
  */
 function exportMetrics(metrics, format) {
@@ -219,6 +228,7 @@ function exportMetrics(metrics, format) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Main function
  */
 function run() {

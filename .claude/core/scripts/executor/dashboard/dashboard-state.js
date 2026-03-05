@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard State Manager
  *
  * Gestor de estado tipo Zustand para el dashboard.
@@ -12,6 +13,7 @@
  */
 
 /**
+ * @owner mais_ops_docs_one
  * Create a Zustand-like store
  * @param {string} name - Store name
  * @param {Object} initialState - Initial state
@@ -145,6 +147,7 @@ function createStore(name, initialState = {}, options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Dashboard Store - Pre-configured store for dashboard data
  */
 function createDashboardStore() {
@@ -188,6 +191,7 @@ function createDashboardStore() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Combine multiple stores
  * @param {Object} stores - Object of stores
  * @returns {Object} - Combined store

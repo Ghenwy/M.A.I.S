@@ -3,6 +3,15 @@ name: mais-ops-tools
 description: "Ops tooling: quota predictor, memory deduplication. Use for operations automation."
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | tool_name (predictQuotaExhaustion / deduplicateMemoryEntries), quota history data or memory file path, options (dryRun) |
+| **Outputs** | JSON report con predictions, deduplication results, recommendation (PAUSE_NOW / MONITOR / HEALTHY) |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | OPS-NO-DATA: insufficient history data / OPS-QUOTA-CRITICAL: quota exhaustion imminent / OPS-DEDUP-FAIL: deduplication error |
+
 # MAIS+ Ops Tools v1.0
 
 > 2 operations tools in one skill. IA-first, compact, executable.
@@ -226,12 +235,8 @@ function writeFile(path, content) {
 ```
 
 ## MAIS+ Integration
-```python
-# operativa scripts integration
-if quota_check:
-    tools = run_skill("mais-ops-tools", tool="predictQuotaExhaustion", options={"history": quotaHistory})
-    if tools.recommendation == "PAUSE_NOW": trigger_alert("quota-critical")
-```
+
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

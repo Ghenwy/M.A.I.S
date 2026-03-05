@@ -1,10 +1,10 @@
 {
   "metadata": {
-    "generated_at": "2026-03-05T00:15:32.315Z",
-    "profile": "invalid_profile_xyz"
+    "generated_at": "2026-03-05T01:50:25.915Z",
+    "profile": "production"
   },
   "gate": {
-    "profile": "invalid_profile_xyz",
+    "profile": "production",
     "status": "PASS",
     "findings": []
   },

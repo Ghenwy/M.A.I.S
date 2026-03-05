@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * build-icons.js -- F5 (GC2): Svelte 5 Icon Library Generator
  * Reads mono SVGs from assetsGraficos, generates Svelte 5 components + barrel export.
  *

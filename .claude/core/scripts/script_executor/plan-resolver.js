@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Plan Resolver Script
  *
  * Deterministic plan detection and validation for mais_executor E0.
@@ -22,6 +23,7 @@ const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('../s
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_ops_docs_one
  * Detect latest implementation plan from framework directories
  * @param {Object} options - Detection options
  * @param {string} [options.projectId] - Filter by project ID
@@ -106,6 +108,7 @@ function detectLatestPlan(options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Validate plan structure using shared utilities
  * @param {string} planPath - Path to plan file
  * @returns {Object} Validation result
@@ -197,6 +200,7 @@ function validatePlan(planPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Count total subphases in plan
  * @param {Object} plan - Plan content
  * @returns {number} Total subphases
@@ -214,6 +218,7 @@ function countSubphases(plan) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Resolve plan - detect or use specified path
  * @param {Object} options - Resolution options
  * @returns {Object} Resolution result with validation

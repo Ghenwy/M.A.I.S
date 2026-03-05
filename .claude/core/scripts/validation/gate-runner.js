@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Gate Runner v1.0
  * Ejecuta SUCCESS_CRITERIA gates y reporta pass/fail
  *
@@ -49,6 +50,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Parsea YAML frontmatter de markdown
  * Formato esperado:
  * ---
@@ -95,6 +97,7 @@ function parseYAMLFrontmatter(content) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Carga gates desde un plan (JSON o MD)
  */
 function loadGates(planPath) {
@@ -199,6 +202,7 @@ function loadGates(planPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Parsea expresion expected y valida contra output
  * Soporta: exit_code=0, coverage>=40, exit_code=0 AND coverage>=40
  */
@@ -225,6 +229,7 @@ function parseExpected(expected) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Evalua condiciones expected contra resultado de ejecucion
  */
 function validateExpected(output, exitCode, expected) {
@@ -288,6 +293,7 @@ function validateExpected(output, exitCode, expected) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Ejecuta un gate individual
  */
 function executeGate(gate) {
@@ -369,6 +375,7 @@ function executeGate(gate) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Verifica artifacts generados
  */
 function checkArtifacts(gate, workingDir) {
@@ -384,6 +391,7 @@ function checkArtifacts(gate, workingDir) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Ejecuta todos los gates
  */
 async function run(params) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 /**
+ * @owner mais_tech_one
  * MAIS+ Prompt Enhancer - UserPromptSubmit Hook
  *
  * Este hook analiza el prompt del usuario y genera sugerencias de mejora.
@@ -38,6 +39,7 @@ const CONFIG = {
 };
 
 /**
+ * @owner mais_tech_one
  * Log analysis for later review
  */
 function logAnalysis(prompt, analysis) {
@@ -65,6 +67,7 @@ function logAnalysis(prompt, analysis) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main hook function
  */
 async function main() {

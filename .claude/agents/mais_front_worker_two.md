@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright]
+tier: emerald
+domain: frontend
+parent: mais_front_one
+children: []
+loc_budget: 800
+codename: front_w_2
+context: "Atomic frontend peer review: lint compliance, anti-pattern detection"
 ---
 
 # === SECTION: ROL ===

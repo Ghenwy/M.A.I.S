@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-quality-tools, mais-playwright, mais-github-actions]
+tier: diamond
+domain: qa
+parent: mais_qa_master
+children: [mais_qa_worker_one, mais_qa_worker_two]
+loc_budget: 2000
+codename: qa_1
+context: "QA implementation, E2E suites, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

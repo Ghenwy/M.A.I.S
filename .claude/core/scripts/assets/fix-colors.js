@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * fix-colors.js -- F1: MAIS+ Asset Color Unification
  * Gem7+MR1: Unify 3 non-canonical palettes -> canonical product_ui tokens
  * Remediates font violations (RUNNABILITY_GAP: text-to-path requires manual Inkscape)

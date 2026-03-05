@@ -3,6 +3,15 @@ name: remote-monitor
 description: Monitoriza el servidor develop2 en tiempo real. Triggers: "/remote-monitor", "remote monitor", "monitor remoto"
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | target server (develop2), mode (watch / snapshot), interval (default: 30s) |
+| **Outputs** | Real-time metrics (CPU, RAM, Disk, Swap, Load Average), HTML dashboard with auto-refresh |
+| **Quality Gates** | SMOKE |
+| **Error Codes** | RM-SSH-FAIL: SSH connection failed / RM-METRICS-TIMEOUT: metrics collection timed out / RM-SERVER-UNREACHABLE: target server not reachable |
+
 # remote-monitor - Monitorización de Servidor Remoto
 
 Monitoriza el servidor develop2 con métricas en tiempo real: CPU, RAM, Disk, Swap, Load Average.

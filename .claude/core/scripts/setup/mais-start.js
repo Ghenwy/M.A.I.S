@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Framework Initializer - Zero-Friction Setup
  * Initializes all required files, directories, and configurations
  * for MAIS+ Framework to work from first run.
@@ -13,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { readJson } = require('../shared/file-utils');
+const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
 
 const PROJECT_ROOT = process.cwd();
 

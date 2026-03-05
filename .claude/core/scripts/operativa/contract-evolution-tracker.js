@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Contract Evolution Tracker v1.0
  * Tracks API schema changes for mais_back_one
  *

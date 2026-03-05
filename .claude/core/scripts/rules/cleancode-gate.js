@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ CleanCode Gate
  * Validates JS files against CleanCode thresholds from YAML profiles.
  *

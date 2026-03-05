@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-ops-reliability, mais-backend-mastery, mais-security-tools, mais-github-actions]
+tier: diamond
+domain: backend
+parent: mais_back_master
+children: [mais_back_worker_three]
+loc_budget: 2000
+codename: back_2
+context: "Backend validation, contract testing, and distributed tracing audit"
 ---
 
 # === SECTION: ROL ===

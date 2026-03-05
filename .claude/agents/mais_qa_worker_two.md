@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-security-tools, mais-playwright]
+tier: emerald
+domain: qa
+parent: mais_qa_one
+children: []
+loc_budget: 800
+codename: qa_w_2
+context: "Atomic QA peer review: flaky test detection, BDD/AAA compliance"
 ---
 
 # === SECTION: ROL ===

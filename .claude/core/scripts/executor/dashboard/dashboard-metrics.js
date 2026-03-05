@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard Metrics Collector
  *
  * Recolector de métricas para el dashboard.
@@ -16,6 +17,7 @@ const path = require('path');
 const { readJson } = require('../../shared/file-utils');
 
 /**
+ * @owner mais_ops_docs_one
  * Metrics Collector Class
  */
 class MetricsCollector {

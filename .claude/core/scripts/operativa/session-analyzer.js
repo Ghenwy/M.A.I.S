@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Session Analyzer - MAIS+ Framework v10.3.2
  *
  * Parses session JSONL files with BRUTAL heuristics to extract:

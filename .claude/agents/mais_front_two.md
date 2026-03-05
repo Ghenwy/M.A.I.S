@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-typescript, mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright, mais-github-actions]
+tier: diamond
+domain: frontend
+parent: mais_front_master
+children: [mais_front_worker_three]
+loc_budget: 2000
+codename: front_2
+context: "Frontend validation, SSR audit, WCAG compliance, and i18n coverage"
 ---
 
 # === SECTION: ROL ===

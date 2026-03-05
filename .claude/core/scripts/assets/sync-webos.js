@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * sync-webos.js -- F3 (GC3 partial): Wallpaper sync assetsGraficos -> webos/public
  * Compares SHA256 and copies if different. Reports result.
  */

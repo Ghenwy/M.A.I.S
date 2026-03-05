@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Interactive Hook Test - Simulates real hook execution
  *
  * This tests the actual hook behavior without requiring a real git push.

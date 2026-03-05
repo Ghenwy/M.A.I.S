@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Incremental Memory Updater - MAIS+ Framework
  * JSONL delta-based memory updates with periodic compaction
  *
@@ -32,6 +33,7 @@ const CONFIG = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Ensure delta file exists
  */
 function ensureDeltaFile() {
@@ -41,6 +43,7 @@ function ensureDeltaFile() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Ensure cache directory exists
  */
 function ensureCacheDir() {
@@ -50,6 +53,7 @@ function ensureCacheDir() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Append a delta entry
  */
 function appendDelta(memoryType, entry) {
@@ -84,6 +88,7 @@ function appendDelta(memoryType, entry) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load all pending deltas
  */
 function loadDeltas() {
@@ -109,6 +114,7 @@ function loadDeltas() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load memory file
  */
 function loadMemoryFile(type) {
@@ -128,6 +134,7 @@ function loadMemoryFile(type) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Save memory file
  */
 function saveMemoryFile(type, data) {
@@ -137,6 +144,7 @@ function saveMemoryFile(type, data) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get entry array path for memory type
  */
 function getEntriesPath(type) {
@@ -149,6 +157,7 @@ function getEntriesPath(type) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Merge delta into memory data
  */
 function mergeEntry(data, type, entry) {
@@ -176,6 +185,7 @@ function mergeEntry(data, type, entry) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Compact deltas into main memory files
  */
 function compact(force = false) {
@@ -261,6 +271,7 @@ function compact(force = false) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get pending deltas stats
  */
 function getStats() {
@@ -309,6 +320,7 @@ function getStats() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Format output
  */
 function formatOutput(data, format) {
@@ -348,6 +360,7 @@ function formatOutput(data, format) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Main
  */
 function main() {

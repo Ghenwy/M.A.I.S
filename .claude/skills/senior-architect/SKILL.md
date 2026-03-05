@@ -2,6 +2,16 @@
 name: senior-architect
 description: Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions.
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | project_root or codebase target, mode (oracle / debt / review-bot / adl / templates), optional PR diff |
+| **Outputs** | living-oracle.json, debt-tracker.json, ADR files, review-report.json, risk-heatmap.html |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | ARCH-NO-SCOPE: scope not provided / ARCH-NO-EVIDENCE: no files to analyze / ARCH-ADR-MISSING: decisions without ADRs / ARCH-DEBT-TOO-HIGH: score below 50 |
+
 # Senior Architect v2.0
 
 Production-ready architecture toolkit with living codebase analysis, debt tracking, decision logging, and automated review.
@@ -38,20 +48,9 @@ Production-ready architecture toolkit with living codebase analysis, debt tracki
 - risk-heatmap.html (visualizacion)
 ```
 
-## INTEGRACION MAIS+
-```python
-# /mais_plan_creator/mais_analyst_debug - F2
-if architecture_mode == "deep":
-    result = run_skill("senior-architect", target=codebase)
-    if result.arch_debt_score < 50:
-        plan_flags.append("ARCH-DEBT-HIGH")
+## MAIS+ Integration
 
-# /mais_executor - F7
-if pr_review_required:
-    result = run_skill("senior-architect", mode="review-bot", target=pr_diff)
-    if result.critical_violations > 0:
-        qa_global.status = "FAILED"
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

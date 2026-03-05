@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Drift Detector
  *
  * Compares command specs, runtime scripts, templates, and tests for drift.

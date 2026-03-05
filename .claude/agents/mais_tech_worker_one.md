@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-code-analysis, mais-typescript, mais-quality-tools]
+tier: emerald
+domain: tech
+parent: mais_tech_one
+children: []
+loc_budget: 800
+codename: tec_w_1
+context: "Atomic quality execution: CCN reduction, any cleanup, dead code removal"
 ---
 
 # === SECTION: ROL ===

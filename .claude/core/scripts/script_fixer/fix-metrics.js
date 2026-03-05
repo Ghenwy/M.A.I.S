@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework - Fix Metrics Script
  *
  * Deterministic fix metrics calculation for mais_fixer F6.
@@ -19,6 +20,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_tech_one
  * Calculate fix rate percentage
  * @param {number} fixed - Number of fixed findings
  * @param {number} total - Total findings
@@ -30,6 +32,7 @@ function calculateFixRate(fixed, total) {
 }
 
 /**
+ * @owner mais_tech_one
  * Determine success level from overall rate
  * @param {number} overallRate - Overall fix rate percentage
  * @returns {string} Success level
@@ -42,6 +45,7 @@ function determineSuccessLevel(overallRate) {
 }
 
 /**
+ * @owner mais_tech_one
  * Determine remaining risk from counts
  * @param {Object} counts - Severity counts with remaining
  * @returns {string} Risk level
@@ -55,6 +59,7 @@ function determineRemainingRisk(counts) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calculate comprehensive fix metrics
  * @param {Object} options - Metrics options
  * @param {Object} [options.severityCounts] - Original severity counts
@@ -152,6 +157,7 @@ function calculateMetrics(options) {
 }
 
 /**
+ * @owner mais_tech_one
  * Check quality gates
  * @param {Object} metrics - Metrics object from calculateMetrics
  * @returns {Object} Quality gate check results
@@ -193,6 +199,7 @@ function checkQualityGates(metrics) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate metrics report
  * @param {Object} options - Report options
  * @param {string} options.fixId - Fix ID
@@ -240,6 +247,7 @@ function generateMetricsReport(options) {
 }
 
 /**
+ * @owner mais_tech_one
  * Prepare auto-reentry for fixer loop (F-022 fix)
  * @param {Object} options - Reentry options
  * @param {string} options.fixId - Current fix ID

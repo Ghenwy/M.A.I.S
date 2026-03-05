@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ QA Gates Mapper v1.0
  * Mapea scope a QA gates requeridos segun scope-matrix
  *
@@ -13,6 +14,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * QA Gates definition by scope (from scope-matrix Table 2)
  */
 const QA_GATES = {
@@ -86,6 +88,7 @@ const QA_GATES = {
 };
 
 /**
+ * @owner mais_tech_one
  * Stack-specific command overrides
  */
 const STACK_COMMANDS = {
@@ -108,6 +111,7 @@ const STACK_COMMANDS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Normalize scope name
  */
 function normalizeScope(scope) {
@@ -122,6 +126,7 @@ function normalizeScope(scope) {
 }
 
 /**
+ * @owner mais_tech_one
  * Map scope to QA gates
  */
 function mapGates(scope, stack = null) {
@@ -170,6 +175,7 @@ function mapGates(scope, stack = null) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r) {
@@ -200,6 +206,7 @@ function formatText(r) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intelligence]
+tier: emerald
+domain: styles
+parent: mais_styles_one
+children: []
+loc_budget: 800
+codename: sty_w_1
+context: "Atomic styles execution: CSS fixes, token replacement, contrast fixes"
 ---
 
 # === SECTION: ROL ===

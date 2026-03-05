@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-quality-tools, senior-architect, mais-code-analysis, mais-typescript, mais-github-actions]
+tier: master
+domain: tech
+parent: mais_cto
+children: [mais_tech_one]
+loc_budget: 4000
+codename: SupervisorTech
+context: "Technical excellence, code quality thresholds, and ADR governance"
 ---
 
 # === SECTION: ROL ===

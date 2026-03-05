@@ -7,6 +7,15 @@ description: "Code analysis tooling: dead code finder, memory leak detector, dup
 
 > 3 code analysis tools in one skill. IA-first, compact, executable.
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | project_root, tool_name (findDeadCode / detectMemoryLeaks / findDuplicateCode), options (extensions, threshold, similarity) |
+| **Outputs** | JSON report con findings, summary, recommendation (HEALTHY / REVIEW_SUGGESTED / CLEANUP_REQUIRED / FIX_IMMEDIATELY) |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | CA-NO-FILES: no source files found / CA-PARSE-FAIL: file parsing error / CA-UNSUPPORTED-LANG: language not supported |
+
 ## Contract
 
 | Aspect | Value |
@@ -248,12 +257,8 @@ function normalizeLine(line) {
 ```
 
 ## MAIS+ Integration
-```python
-# mais_tech_excell agent
-if code_analysis:
-    tools = run_skill("mais-code-analysis", tool="findDeadCode", options={})
-    if tools.summary.total > 10: flags.append("CA-DEAD-CODE-HIGH")
-```
+
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

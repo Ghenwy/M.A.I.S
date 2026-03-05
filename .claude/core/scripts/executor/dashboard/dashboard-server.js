@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard Web Server
  *
  * Servidor HTTP con SSE para dashboard en tiempo real.
@@ -48,6 +49,7 @@ const CONFIG = {
 const clients = new Set();
 
 /**
+ * @owner mais_ops_docs_one
  * Add SSE client
  */
 function addClient(res) {
@@ -63,6 +65,7 @@ function addClient(res) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Remove SSE client
  */
 function removeClient(res) {
@@ -71,6 +74,7 @@ function removeClient(res) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Broadcast to all SSE clients
  */
 function broadcast(event, data) {
@@ -90,6 +94,7 @@ function broadcast(event, data) {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Serve static file
  */
 function serveFile(filePath, contentType, res) {
@@ -111,6 +116,7 @@ function serveFile(filePath, contentType, res) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Handle SSE connection
  */
 function handleSSE(req, res) {
@@ -139,6 +145,7 @@ function handleSSE(req, res) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * API: Get current metrics
  */
 function handleMetricsAPI(req, res) {
@@ -152,6 +159,7 @@ function handleMetricsAPI(req, res) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * API: Get current state
  */
 function handleStateAPI(req, res) {
@@ -165,6 +173,7 @@ function handleStateAPI(req, res) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main request handler
  */
 function handleRequest(req, res) {
@@ -222,6 +231,7 @@ function handleRequest(req, res) {
 let broadcastInterval = null;
 
 /**
+ * @owner mais_ops_docs_one
  * Start periodic metric broadcasts
  */
 function startBroadcasting() {
@@ -237,6 +247,7 @@ function startBroadcasting() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Stop periodic broadcasts
  */
 function stopBroadcasting() {
@@ -251,6 +262,7 @@ function stopBroadcasting() {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Subscribe to dashboard events and broadcast them
  */
 function setupEventSubscriptions() {
@@ -267,6 +279,7 @@ function setupEventSubscriptions() {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Start the server
  */
 function start() {

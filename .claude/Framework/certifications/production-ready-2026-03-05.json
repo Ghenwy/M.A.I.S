@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "generated_at": "2026-03-05T00:15:32.314Z",
+    "generated_at": "2026-03-05T01:50:25.914Z",
     "version": "2026-03-05",
     "project_root": "/home/eco-user/projects/M.A.I.S"
   },
   "certification": {
     "name": "production-ready",
     "status": "CERTIFIED",
-    "profile": "invalid_profile_xyz",
+    "profile": "production",
     "gate_status": "PASS",
     "reason": "All blocking controls passed"
   },

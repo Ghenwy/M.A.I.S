@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [changelog, mais-git-sync, mais-ops-reliability]
+tier: emerald
+domain: ops_docs
+parent: mais_ops_docs_one
+children: []
+loc_budget: 800
+codename: opd_w_1
+context: "Atomic ops/docs execution: runbooks, incident reports, changelog"
 ---
 
 # === SECTION: ROL ===

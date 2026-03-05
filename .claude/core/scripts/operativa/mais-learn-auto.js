@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS-Learn-Auto - Automatic Session Learning Extractor
  *
  * Runs automatically on PreCompact hook to extract learnings from session

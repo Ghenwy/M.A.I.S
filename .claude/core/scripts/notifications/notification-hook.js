@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Notification Hook - Lifecycle event bridge for Claude Code hooks
  *
  * Lightweight standalone script: read stdin -> config check -> render -> send -> exit.
@@ -56,6 +57,7 @@ const notifType = EVENT_MAP[event];
 if (!notifType) process.exit(0);
 
 /**
+ * @owner mais_ops_docs_one
  * Read JSON from stdin (Claude Code passes hook context as JSON).
  * Returns null if stdin is a TTY or parsing fails.
  */
@@ -85,6 +87,7 @@ function readStdinJson() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Map well-known agent_type values to human-friendly labels.
  */
 function friendlyAgentType(agentType) {
@@ -137,6 +140,7 @@ function friendlyAgentType(agentType) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Truncate a string to maxLen, adding ellipsis if needed.
  */
 function truncate(str, maxLen) {
@@ -145,6 +149,7 @@ function truncate(str, maxLen) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Write a single heartbeat tick and PID to state-sync.json on session-start.
  * This function only performs the one-time PID registration and initial heartbeat write.
  * Periodic heartbeat ticks run in bot-daemon.js (long-lived process).
@@ -164,6 +169,7 @@ function writeInitialHeartbeat() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Cleanup IPC PID file on session-end.
  */
 function cleanupHeartbeat() {
@@ -176,6 +182,7 @@ function cleanupHeartbeat() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Extract last assistant text response from Claude Code transcript JSONL.
  * Reads last 200 lines efficiently via tail for large transcripts.
  *

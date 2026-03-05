@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Framework - Constraint Validator
  *
  * Detects mutually exclusive constraints in PRD specs.
@@ -16,6 +17,7 @@ const path = require('path');
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 
 /**
+ * @owner mais_tech_excell
  * Constraint conflict matrix
  * Keys are constraint names, values are arrays of incompatible constraints
  */
@@ -99,6 +101,7 @@ const CONFLICT_MATRIX = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Detect constraints from PRD spec
  * @param {Object} prdSpec - PRD specification object
  * @returns {Array<string>} Detected constraint keys
@@ -175,6 +178,7 @@ function detectConstraints(prdSpec) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Find conflicts between constraints
  * @param {Array<string>} constraints - Detected constraint keys
  * @returns {Array<Object>} Conflict objects
@@ -215,6 +219,7 @@ function findConflicts(constraints) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate PRD spec for constraint conflicts
  * @param {Object} prdSpec - PRD specification object
  * @returns {Object} Validation result
@@ -237,6 +242,7 @@ function validateConstraints(prdSpec) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate PRD file from path
  * @param {string} specPath - Path to PRD spec JSON
  * @returns {Object} Validation result with file info

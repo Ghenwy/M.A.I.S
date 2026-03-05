@@ -205,6 +205,53 @@ REQUIRED: [What needs to be done]
 
 ---
 
+## Code Analysis Error Codes (CA*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `CA-NO-FILES` | No source files found matching target extensions | Check project path and file extensions |
+| `CA-PARSE-FAIL` | Source file could not be parsed | Fix syntax errors in target file |
+| `CA-UNSUPPORTED-LANG` | Language not supported by analysis tool | Use supported language or add profile |
+
+---
+
+## Quality Tools Error Codes (QT*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `QT-NO-COVERAGE` | No coverage data found | Run tests with coverage enabled |
+| `QT-NO-TESTS` | No test files detected in project | Create test files |
+| `QT-PARSE-FAIL` | Test or coverage file could not be parsed | Fix file format or regenerate |
+
+---
+
+## Architecture Error Codes (ARCH*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `ARCH-NO-STRUCTURE-DETECTED` | Cannot detect project architecture | Provide structure hints or manual config |
+| `ARCH-DEBT-TOO-HIGH` | Technical debt exceeds acceptable threshold | Prioritize debt reduction sprint |
+| `ARCH-CIRCULAR-DEPENDENCY` | Circular dependency detected between modules | Break cycle with interface or mediator |
+| `ARCH-GOD-CLASS` | Class/module exceeds responsibility threshold | Split into focused modules |
+| `ARCH-VIOLATION-LAYER` | Layer boundary violation detected | Enforce dependency direction |
+| `ARCH-ADR-MISSING` | Significant decision lacks ADR | Create ADR for decision |
+| `ARCH-PATTERN-MISMATCH` | Implementation deviates from declared pattern | Align code with pattern or update ADR |
+| `ARCH-RISK-HIGH` | High architectural risk identified | Review and mitigate before proceeding |
+| `ARCH-NO-SCOPE` | Scope not provided for assessment | Specify scope parameter |
+| `ARCH-NO-EVIDENCE` | Claim lacks verifiable evidence | Attach command + output evidence |
+
+---
+
+## Dashboard Error Codes (DASH*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `DASH-NO-DATA` | No executor data available for display | Run executor first or check paths |
+| `DASH-PORT-IN-USE` | Dashboard port already occupied | Kill existing process or use different port |
+| `DASH-RENDER-FAIL` | Dashboard render error | Check terminal capabilities or use web mode |
+
+---
+
 ## Error Output Format
 
 ### Standard Format

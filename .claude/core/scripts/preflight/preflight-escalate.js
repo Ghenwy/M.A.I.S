@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Preflight Skip Escalation - MAIS+ Framework
  * Emits escalation events when agents skip/fail preflight
  *

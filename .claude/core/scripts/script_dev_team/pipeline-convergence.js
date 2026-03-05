@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline Convergence v2.0
  * Stagnation detection + recovery strategies for self-correction loop
  *
@@ -55,6 +56,7 @@ const CORE_STEPS = ['prd', 'plan', 'exec'];
 const SKIPPABLE_STEPS = ['analyst', 'fixer', 'verify'];
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -136,6 +138,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -184,6 +187,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Compute error signature
  * Creates deterministic hash from build/tests status and error output
  */
@@ -202,6 +206,7 @@ function computeSignature(buildPassed, testsPassed, errorOutput) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check stagnation
  * Compares current and last signature to detect repeated errors
  */
@@ -252,6 +257,7 @@ function checkStagnation(currentSig, lastSig, threshold, stagnationCount) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Resolve path
  */
 function resolvePath(inputPath) {
@@ -261,6 +267,7 @@ function resolvePath(inputPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse JSON input - can be string, file path, or object
  */
 function parseJsonInput(input) {
@@ -278,6 +285,7 @@ function parseJsonInput(input) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Determine if rollback is needed
  * Compares before/after states to detect regression
  */
@@ -360,6 +368,7 @@ function shouldRollback(beforeJson, afterJson) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load state from file
  */
 function loadState(statePath) {
@@ -379,6 +388,7 @@ function loadState(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Decide recovery action based on current state
  * Implements 5 recovery strategies: RETRY, SKIP, SIMPLIFY, ROLLBACK, ESCALATE
  */
@@ -560,6 +570,7 @@ function decideRecoveryAction(statePath, step, errorMessage) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get recommendation text for action
  */
 function getActionRecommendation(action, step) {
@@ -574,6 +585,7 @@ function getActionRecommendation(action, step) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get next step for action
  */
 function getNextStepForAction(action, currentStep) {
@@ -597,6 +609,7 @@ function getNextStepForAction(action, currentStep) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Full convergence check from state file
  */
 function checkConvergence(statePath) {
@@ -703,6 +716,7 @@ function checkConvergence(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

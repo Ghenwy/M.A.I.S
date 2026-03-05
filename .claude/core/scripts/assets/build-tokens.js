@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * build-tokens.js -- F4 (GC1): Brand Token Pipeline
  * Generates CSS + flat JSON + Tailwind config from tokens.json SOT.
  *

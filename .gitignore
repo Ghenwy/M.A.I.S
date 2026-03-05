@@ -68,3 +68,7 @@ debug_*
 .claude/Framework/logs/agent-comms.jsonl
 .claude/Framework/logs/agent-heartbeat.jsonl
 
+# MAIS+ runtime generated files
+.claude/agents/agent-heartbeat.jsonl
+.claude/Framework/cache/
+

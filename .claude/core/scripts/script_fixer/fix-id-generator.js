@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework - Fix ID Generator Script
  *
  * Deterministic FIX-ID generation for mais_fixer F0.
@@ -22,6 +23,7 @@ const PROJECT_ROOT = getProjectRoot();
 const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_fixer/.sequence');
 
 /**
+ * @owner mais_tech_one
  * Read sequence file using shared utilities
  * @returns {Object} Sequence data
  */
@@ -34,6 +36,7 @@ function readSequence() {
 }
 
 /**
+ * @owner mais_tech_one
  * Write sequence file using shared utilities
  * @param {Object} data - Sequence data to write
  */
@@ -43,6 +46,7 @@ function writeSequence(data) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate next FIX-ID
  * @param {Object} options - Generation options
  * @param {string} [options.projectPath] - Project path for hash
@@ -89,6 +93,7 @@ function generateFixId(options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get current sequence status
  * @returns {Object} Sequence status
  */
@@ -105,6 +110,7 @@ function getSequenceStatus() {
 }
 
 /**
+ * @owner mais_tech_one
  * Initialize sequence file
  * @returns {Object} Initialization result
  */

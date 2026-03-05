@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Agent Section Validator v1.0
  * Validates v2 agent section markers and LOC budgets.
  *

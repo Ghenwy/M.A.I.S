@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Memory Bank Writer - MAIS+ Framework v10.3.2
  *
  * Writes entries to the three-tier memory system using templates.

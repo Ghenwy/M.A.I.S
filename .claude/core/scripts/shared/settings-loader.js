@@ -1,5 +1,6 @@
 'use strict';
 /**
+ * @owner mais_tech_excell
  * Settings Loader - MAIS+ Framework
  * Cached loader for settings.local.json with template fallback.
  *
@@ -18,6 +19,7 @@ const SETTINGS_TEMPLATE_PATH = path.join(PROJECT_ROOT, '.claude', 'settings.temp
 let _cache = null;
 
 /**
+ * @owner mais_tech_excell
  * Load settings with local -> template fallback. Cached after first call.
  * @param {boolean} [refresh=false] - Force re-read from disk
  * @returns {Object} Settings object
@@ -29,6 +31,7 @@ function getSettings(refresh) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Clear the settings cache.
  */
 function resetSettingsCache() {

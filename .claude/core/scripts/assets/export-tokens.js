@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * export-tokens - MAIS+ Framework Design System
  * Exports design tokens from tokens.json to CSS and Tailwind formats
  * @usage node export-tokens.js [--output path]
@@ -15,6 +16,7 @@ const TOKENS_PATH = path.join(ROOT, '.claude/core/brandBook/tokens.json');
 const EXPORTS_DIR = path.join(ROOT, '.claude/core/brandBook/exports');
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  * @returns {Object} Parsed options
  */
@@ -30,6 +32,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Export CSS tokens
  * @param {Object} tokens - Tokens object
  * @param {string} outputDir - Output directory
@@ -42,6 +45,7 @@ function exportCss(tokens, outputDir) {
 }
 
 /**
+ * @owner mais_tech_one
  * Export Tailwind theme files
  * @param {Object} tokens - Tokens object
  * @param {string} outputDir - Output directory
@@ -57,6 +61,7 @@ function exportTailwind(tokens, outputDir) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main export pipeline
  */
 function main() {

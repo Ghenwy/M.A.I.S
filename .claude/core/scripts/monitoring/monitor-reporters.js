@@ -1,6 +1,7 @@
 'use strict';
 
 /**
+ * @owner mais_tech_excell
  * MAIS+ Remote Monitor - Reporters Module
  * Terminal display, history persistence, and HTML dashboard generation
  *
@@ -25,6 +26,7 @@ const dataBaseDir = path.join(__dirname, '../../../Framework/temp/monitoring');
 const historyFile = path.join(dataBaseDir, 'remote-monitor-history.json');
 
 /**
+ * @owner mais_tech_excell
  * Displays progress bar in terminal
  * @param {number} value - Current value
  * @param {number} max - Maximum value (default: 100)
@@ -39,6 +41,7 @@ function displayBar(value, max = 100, width = 30) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Prints terminal report with metrics and history
  * @param {Object} metrics - Metrics object from getAllMetrics()
  * @param {Object} maxMinHistory - History object with max/min values
@@ -114,6 +117,7 @@ function printReport(metrics, maxMinHistory = null) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Loads history from JSON file
  * @returns {Object} History object with max/min values for each metric
  */
@@ -143,6 +147,7 @@ function loadHistory() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Saves history to JSON file using atomic write
  * @param {Object} history - History object to save
  */
@@ -151,6 +156,7 @@ function saveHistory(history) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Updates history with new metrics and saves to file
  * @param {Object} metrics - New metrics object
  * @returns {Object} Updated history object
@@ -182,344 +188,149 @@ function updateHistory(metrics) {
   return hist;
 }
 
-function generateHTML(metrics, history = [], maxMinHistory = null) {
-  // MAIS+ Brandbook - Product UI palette (complete)
-  const c = {
-    navy: '#0B0B45',      // dark background, danger base
-    blue: '#1E90FF',      // primary actions, links
-    cyan: '#00BFFF',      // info, highlights
-    sky: '#87CEEB',       // soft surfaces, subtle borders
-    green: '#32CD32',     // success, positive
-    lime: '#7FFF00',      // warnings, sparse accents
-    white: '#FFFFFF',     // text on dark
-    ink: '#333333',       // text on light
-    red: '#DC2626',       // alert (custom)
-    yellow: '#F59E0B'     // warning (custom)
-  };
+// MAIS+ Brandbook - Product UI palette (complete)
+const BRAND_COLORS = {
+  navy: '#0B0B45',      // dark background, danger base
+  blue: '#1E90FF',      // primary actions, links
+  cyan: '#00BFFF',      // info, highlights
+  sky: '#87CEEB',       // soft surfaces, subtle borders
+  green: '#32CD32',     // success, positive
+  lime: '#7FFF00',      // warnings, sparse accents
+  white: '#FFFFFF',     // text on dark
+  ink: '#333333',       // text on light
+  red: '#DC2626',       // alert (custom)
+  yellow: '#F59E0B'     // warning (custom)
+};
 
-  // Semantic color mapping based on state
-  const cpuColor = metrics.cpu.alert ? c.red : (metrics.cpu.usage > 50 ? c.lime : c.green);
-  const memColor = metrics.memory.alert ? c.red : (metrics.memory.usage > 60 ? c.lime : c.green);
-  const diskColor = metrics.disk.alert ? c.red : (metrics.disk.usage > 70 ? c.lime : c.green);
-  const swapColor = metrics.swap.alert ? c.red : (metrics.swap.usage > 50 ? c.lime : c.green);
+/**
+ * @owner mais_tech_excell
+ * Get semantic color for a metric based on alert state and threshold
+ */
+function getMetricColor(alert, value, threshold) {
+  if (alert) return BRAND_COLORS.red;
+  return value > threshold ? BRAND_COLORS.lime : BRAND_COLORS.green;
+}
 
-  const maxMin = maxMinHistory || { cpu: {}, memory: {}, disk: {}, swap: {} };
-
-  return `
-<!DOCTYPE html>
+/**
+ * @owner mais_tech_excell
+ * Render HTML head with styles and meta tags
+ */
+function renderHeader(hasHistory) {
+  const c = BRAND_COLORS;
+  return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
   <title>MAIS+ Remote Monitor - develop2</title>
-  ${history.length > 0 ? '<meta http-equiv="refresh" content="30">' : ''}
+  ${hasHistory ? '<meta http-equiv="refresh" content="30">' : ''}
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
+      width: 100%; height: 100%; margin: 0; padding: 0;
     }
     body {
       background-image: url('../../../core/assetsGraficos/imagenes/Fondos/maiswp.jpeg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-      color: ${c.ink};
-      padding: 40px 20px;
-      min-height: 100vh;
-      position: relative;
+      background-size: cover; background-position: center;
+      background-repeat: no-repeat; background-attachment: fixed;
+      color: ${c.ink}; padding: 40px 20px;
+      min-height: 100vh; position: relative;
     }
     body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      content: ''; position: fixed; top: 0; left: 0;
+      width: 100vw; height: 100vh;
       background: rgba(255, 255, 255, 0.70);
-      z-index: -1;
-      pointer-events: none;
+      z-index: -1; pointer-events: none;
     }
     .container { max-width: 1400px; margin: 0 auto; }
     h1 {
-      text-align: center;
-      color: ${c.navy};
-      font-size: 2.75rem;
-      margin-bottom: 10px;
-      font-weight: 800;
-      letter-spacing: -1px;
+      text-align: center; color: ${c.navy}; font-size: 2.75rem;
+      margin-bottom: 10px; font-weight: 800; letter-spacing: -1px;
       line-height: 1.1;
       font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
-    .subtitle {
-      text-align: center;
-      color: ${c.blue};
-      margin-bottom: 40px;
-      font-size: 1rem;
-      font-weight: 500;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-      margin-bottom: 30px;
-    }
+    .subtitle { text-align: center; color: ${c.blue}; margin-bottom: 40px; font-size: 1rem; font-weight: 500; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
     .card {
-      background: ${c.white};
-      border-radius: 14px;
-      padding: 20px;
-      border: 2px solid ${c.sky};
-      box-shadow: 0 4px 20px rgba(11, 11, 69, 0.1);
+      background: ${c.white}; border-radius: 14px; padding: 20px;
+      border: 2px solid ${c.sky}; box-shadow: 0 4px 20px rgba(11, 11, 69, 0.1);
       transition: all 0.2s ease;
     }
     .card:hover {
       box-shadow: 0 8px 30px rgba(11, 11, 69, 0.15);
-      border-color: ${c.blue};
-      transform: translateY(-2px);
+      border-color: ${c.blue}; transform: translateY(-2px);
     }
-    .card h3 {
-      color: ${c.ink};
-      font-size: 11px;
-      margin-bottom: 16px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      font-weight: 600;
-    }
-    .metric {
-      font-size: 42px;
-      font-weight: 800;
-      margin-bottom: 10px;
-      line-height: 1;
-    }
-    .metric-label {
-      color: ${c.sky};
-      font-size: 14px;
-    }
-    .bar-bg {
-      background: #f0f0f0;
-      height: 16px;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-top: 16px;
-      border: 1px solid #e8e8e8;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 8px;
-      transition: width 0.5s ease;
-    }
-    .details {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 12px;
-      font-size: 12px;
-      color: ${c.ink};
-    }
-    .alert {
-      color: ${c.white};
-      font-size: 13px;
-      margin-top: 12px;
-      font-weight: 600;
-      padding: 10px 14px;
-      background: ${c.red};
-      border-radius: 8px;
-      border: 2px solid ${c.red};
-    }
-    .history-stats {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #e8e8e8;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .history-stat {
-      text-align: center;
-      padding: 6px;
-      background: #f8f9fa;
-      border-radius: 6px;
-    }
-    .history-stat-label {
-      font-size: 9px;
-      color: ${c.sky};
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 3px;
-    }
-    .history-stat-value {
-      font-size: 14px;
-      font-weight: 700;
-      color: ${c.ink};
-    }
+    .card h3 { color: ${c.ink}; font-size: 11px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
+    .metric { font-size: 42px; font-weight: 800; margin-bottom: 10px; line-height: 1; }
+    .metric-label { color: ${c.sky}; font-size: 14px; }
+    .bar-bg { background: #f0f0f0; height: 16px; border-radius: 8px; overflow: hidden; margin-top: 16px; border: 1px solid #e8e8e8; }
+    .bar-fill { height: 100%; border-radius: 8px; transition: width 0.5s ease; }
+    .details { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: ${c.ink}; }
+    .alert { color: ${c.white}; font-size: 13px; margin-top: 12px; font-weight: 600; padding: 10px 14px; background: ${c.red}; border-radius: 8px; border: 2px solid ${c.red}; }
+    .history-stats { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e8e8e8; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .history-stat { text-align: center; padding: 6px; background: #f8f9fa; border-radius: 6px; }
+    .history-stat-label { font-size: 9px; color: ${c.sky}; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .history-stat-value { font-size: 14px; font-weight: 700; color: ${c.ink}; }
     .history-stat-value.max { color: ${c.red}; }
     .history-stat-value.min { color: ${c.green}; }
-    .timestamp {
-      text-align: center;
-      color: ${c.sky};
-      margin-top: 40px;
-      font-size: 14px;
-      padding: 20px 16px 16px 16px;
-      background: ${c.white};
-      border-radius: 16px;
-      border: 2px solid ${c.sky};
-      box-shadow: 0 4px 20px rgba(11, 11, 69, 0.08);
-    }
-    .history-section {
-      background: #f8f9fa;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .history-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: ${c.ink};
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .history-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-    .history-item {
-      text-align: center;
-      padding: 12px;
-      background: ${c.white};
-      border-radius: 8px;
-      border: 1px solid ${c.sky};
-    }
-    .history-item-label {
-      font-size: 10px;
-      color: ${c.sky};
-      margin-bottom: 6px;
-    }
-    .history-item-values {
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .badge {
-      display: inline-block;
-      padding: 5px 14px;
-      background: ${c.navy};
-      color: ${c.white};
-      border-radius: 20px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      margin-bottom: 8px;
-    }
-    strong {
-      color: ${c.ink};
-      font-weight: 600;
-    }
+    .timestamp { text-align: center; color: ${c.sky}; margin-top: 40px; font-size: 14px; padding: 20px 16px 16px 16px; background: ${c.white}; border-radius: 16px; border: 2px solid ${c.sky}; box-shadow: 0 4px 20px rgba(11, 11, 69, 0.08); }
+    .history-section { background: #f8f9fa; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .history-title { font-size: 12px; font-weight: 600; color: ${c.ink}; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .history-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .history-item { text-align: center; padding: 12px; background: ${c.white}; border-radius: 8px; border: 1px solid ${c.sky}; }
+    .history-item-label { font-size: 10px; color: ${c.sky}; margin-bottom: 6px; }
+    .history-item-values { font-size: 13px; font-weight: 600; }
+    .badge { display: inline-block; padding: 5px 14px; background: ${c.navy}; color: ${c.white}; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+    strong { color: ${c.ink}; font-weight: 600; }
   </style>
-</head>
-<body>
-  <div class="container">
-    <h1>MAIS+ Remote Monitor</h1>
-    <p class="subtitle">develop2 Server • Real-time Metrics</p>
+</head>`;
+}
 
-    <div class="grid">
-      <div class="card">
-        <span class="badge">CPU</span>
-        <h3>Processor Usage</h3>
-        <div class="metric" style="color: ${cpuColor}">${metrics.cpu.usage.toFixed(1)}%</div>
+/**
+ * @owner mais_tech_excell
+ * Render a metric card with badge, bar, alert, and history stats
+ */
+function renderMetricCard(badge, title, usage, color, maxMin, opts) {
+  const usageDisplay = opts.usageFixed ? usage.toFixed(1) + '%' : usage + '%';
+  const barWidth = opts.clampBar ? Math.min(usage, 100) : usage;
+  const detailsHtml = opts.details
+    ? `<div class="details"><span>Used: <strong>${opts.details.used}</strong></span><span>Total: <strong>${opts.details.total}</strong></span></div>`
+    : '';
+  const alertHtml = opts.alert
+    ? `<div class="alert">[ALERT] HIGH ${badge.toUpperCase()} USAGE</div>`
+    : `<div class="metric-label">[OK] ${opts.okLabel}</div>`;
+  const maxVal = maxMin.max != null ? (opts.maxFixed ? maxMin.max.toFixed(1) + '%' : maxMin.max + '%') : 'N/A';
+  const minVal = maxMin.min != null ? (opts.minFixed ? maxMin.min.toFixed(1) + '%' : maxMin.min + '%') : 'N/A';
+
+  return `      <div class="card">
+        <span class="badge">${badge}</span>
+        <h3>${title}</h3>
+        <div class="metric" style="color: ${color}">${usageDisplay}</div>
+        ${detailsHtml}
         <div class="bar-bg">
-          <div class="bar-fill" style="width: ${Math.min(metrics.cpu.usage, 100)}%; background: ${cpuColor};"></div>
+          <div class="bar-fill" style="width: ${barWidth}%; background: ${color};"></div>
         </div>
-        ${metrics.cpu.alert ? '<div class="alert">[ALERT] HIGH CPU USAGE</div>' : '<div class="metric-label">[OK] Load normal</div>'}
+        ${alertHtml}
         <div class="history-stats">
           <div class="history-stat">
             <div class="history-stat-label">Max</div>
-            <div class="history-stat-value max">${maxMin.cpu.max ? maxMin.cpu.max.toFixed(1) + '%' : 'N/A'}</div>
+            <div class="history-stat-value max">${maxVal}</div>
           </div>
           <div class="history-stat">
             <div class="history-stat-label">Min</div>
-            <div class="history-stat-value min">${maxMin.cpu.min ? maxMin.cpu.min.toFixed(1) + '%' : 'N/A'}</div>
+            <div class="history-stat-value min">${minVal}</div>
           </div>
         </div>
-      </div>
+      </div>`;
+}
 
-      <div class="card">
-        <span class="badge">Memory</span>
-        <h3>RAM Usage</h3>
-        <div class="metric" style="color: ${memColor}">${metrics.memory.usage}%</div>
-        <div class="details">
-          <span>Used: <strong>${metrics.memory.used}</strong></span>
-          <span>Total: <strong>${metrics.memory.total}</strong></span>
-        </div>
-        <div class="bar-bg">
-          <div class="bar-fill" style="width: ${metrics.memory.usage}%; background: ${memColor};"></div>
-        </div>
-        ${metrics.memory.alert ? '<div class="alert">[ALERT] HIGH MEMORY USAGE</div>' : '<div class="metric-label">[OK] ' + metrics.memory.free + ' free</div>'}
-        <div class="history-stats">
-          <div class="history-stat">
-            <div class="history-stat-label">Max</div>
-            <div class="history-stat-value max">${maxMin.memory.max ? maxMin.memory.max.toFixed(1) + '%' : 'N/A'}</div>
-          </div>
-          <div class="history-stat">
-            <div class="history-stat-label">Min</div>
-            <div class="history-stat-value min">${maxMin.memory.min ? maxMin.memory.min.toFixed(1) + '%' : 'N/A'}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="badge">Storage</span>
-        <h3>Disk Usage (/)</h3>
-        <div class="metric" style="color: ${diskColor}">${metrics.disk.usage}%</div>
-        <div class="details">
-          <span>Used: <strong>${metrics.disk.used}</strong></span>
-          <span>Total: <strong>${metrics.disk.total}</strong></span>
-        </div>
-        <div class="bar-bg">
-          <div class="bar-fill" style="width: ${metrics.disk.usage}%; background: ${diskColor};"></div>
-        </div>
-        ${metrics.disk.alert ? '<div class="alert">[ALERT] HIGH DISK USAGE</div>' : '<div class="metric-label">[OK] ' + metrics.disk.avail + ' available</div>'}
-        <div class="history-stats">
-          <div class="history-stat">
-            <div class="history-stat-label">Max</div>
-            <div class="history-stat-value max">${maxMin.disk.max ? maxMin.disk.max + '%' : 'N/A'}</div>
-          </div>
-          <div class="history-stat">
-            <div class="history-stat-label">Min</div>
-            <div class="history-stat-value min">${maxMin.disk.min ? maxMin.disk.min + '%' : 'N/A'}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="badge">Swap</span>
-        <h3>Swap Memory</h3>
-        <div class="metric" style="color: ${swapColor}">${metrics.swap.usage}%</div>
-        <div class="details">
-          <span>Used: <strong>${metrics.swap.used}</strong></span>
-          <span>Total: <strong>${metrics.swap.total}</strong></span>
-        </div>
-        <div class="bar-bg">
-          <div class="bar-fill" style="width: ${Math.min(metrics.swap.usage, 100)}%; background: ${swapColor};"></div>
-        </div>
-        ${metrics.swap.alert ? '<div class="alert">[ALERT] HIGH SWAP USAGE</div>' : '<div class="metric-label">[OK] ' + metrics.swap.free + ' free</div>'}
-        <div class="history-stats">
-          <div class="history-stat">
-            <div class="history-stat-label">Max</div>
-            <div class="history-stat-value max">${maxMin.swap.max ? maxMin.swap.max.toFixed(1) + '%' : 'N/A'}</div>
-          </div>
-          <div class="history-stat">
-            <div class="history-stat-label">Min</div>
-            <div class="history-stat-value min">${maxMin.swap.min ? maxMin.swap.min.toFixed(1) + '%' : 'N/A'}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top: 24px;">
+/**
+ * @owner mais_tech_excell
+ * Render system info card (load average + uptime)
+ */
+function renderSystemCard(metrics) {
+  const c = BRAND_COLORS;
+  return `    <div class="card" style="margin-top: 24px;">
       <span class="badge">System</span>
       <h3>Load Average & Uptime</h3>
       <div class="details" style="font-size: 18px; margin-top: 20px;">
@@ -530,49 +341,87 @@ function generateHTML(metrics, history = [], maxMinHistory = null) {
       <div style="margin-top: 16px; font-size: 16px; color: ${c.ink};">
         <strong>Uptime:</strong> ${metrics.uptime}
       </div>
-    </div>
+    </div>`;
+}
 
-    <div class="timestamp">
+/**
+ * @owner mais_tech_excell
+ * Render footer with global history and timestamp
+ */
+function renderFooter(maxMin, hasHistory) {
+  const c = BRAND_COLORS;
+  const historyItems = [
+    { label: 'CPU', max: maxMin.cpu.max, min: maxMin.cpu.min, fixed: true },
+    { label: 'Memory', max: maxMin.memory.max, min: maxMin.memory.min, fixed: true },
+    { label: 'Disk', max: maxMin.disk.max, min: maxMin.disk.min, fixed: false },
+    { label: 'Swap', max: maxMin.swap.max, min: maxMin.swap.min, fixed: true }
+  ];
+
+  const itemsHtml = historyItems.map(item => {
+    const maxStr = item.max != null ? (item.fixed ? item.max.toFixed(1) + '%' : item.max + '%') : '--';
+    const minStr = item.min != null ? (item.fixed ? item.min.toFixed(1) + '%' : item.min + '%') : '--';
+    return `          <div class="history-item">
+            <div class="history-item-label">${item.label}</div>
+            <div class="history-item-values">
+              <span style="color: ${c.red}">Max: ${maxStr}</span><br>
+              <span style="color: ${c.green}">Min: ${minStr}</span>
+            </div>
+          </div>`;
+  }).join('\n');
+
+  return `    <div class="timestamp">
       <div class="history-section">
         <div class="history-title">Global History (All Time Max/Min)</div>
         <div class="history-grid">
-          <div class="history-item">
-            <div class="history-item-label">CPU</div>
-            <div class="history-item-values">
-              <span style="color: ${c.red}">Max: ${maxMin.cpu.max ? maxMin.cpu.max.toFixed(1) + '%' : '--'}</span><br>
-              <span style="color: ${c.green}">Min: ${maxMin.cpu.min ? maxMin.cpu.min.toFixed(1) + '%' : '--'}</span>
-            </div>
-          </div>
-          <div class="history-item">
-            <div class="history-item-label">Memory</div>
-            <div class="history-item-values">
-              <span style="color: ${c.red}">Max: ${maxMin.memory.max ? maxMin.memory.max.toFixed(1) + '%' : '--'}</span><br>
-              <span style="color: ${c.green}">Min: ${maxMin.memory.min ? maxMin.memory.min.toFixed(1) + '%' : '--'}</span>
-            </div>
-          </div>
-          <div class="history-item">
-            <div class="history-item-label">Disk</div>
-            <div class="history-item-values">
-              <span style="color: ${c.red}">Max: ${maxMin.disk.max ? maxMin.disk.max + '%' : '--'}</span><br>
-              <span style="color: ${c.green}">Min: ${maxMin.disk.min ? maxMin.disk.min + '%' : '--'}</span>
-            </div>
-          </div>
-          <div class="history-item">
-            <div class="history-item-label">Swap</div>
-            <div class="history-item-values">
-              <span style="color: ${c.red}">Max: ${maxMin.swap.max ? maxMin.swap.max.toFixed(1) + '%' : '--'}</span><br>
-              <span style="color: ${c.green}">Min: ${maxMin.swap.min ? maxMin.swap.min.toFixed(1) + '%' : '--'}</span>
-            </div>
-          </div>
+${itemsHtml}
         </div>
       </div>
       <div style="font-weight: 600; margin-bottom: 8px; color: ${c.navy};">MAIS+ Framework v10.3.2</div>
       Last updated: ${new Date().toLocaleString()}
-      ${history.length > 0 ? '<br><small>Auto-refreshing every 30s...</small>' : ''}
+      ${hasHistory ? '<br><small>Auto-refreshing every 30s...</small>' : ''}
     </div>
   </div>
 </body>
-</html>
+</html>`;
+}
+
+function generateHTML(metrics, history = [], maxMinHistory = null) {
+  const cpuColor = getMetricColor(metrics.cpu.alert, metrics.cpu.usage, 50);
+  const memColor = getMetricColor(metrics.memory.alert, metrics.memory.usage, 60);
+  const diskColor = getMetricColor(metrics.disk.alert, metrics.disk.usage, 70);
+  const swapColor = getMetricColor(metrics.swap.alert, metrics.swap.usage, 50);
+  const maxMin = maxMinHistory || { cpu: {}, memory: {}, disk: {}, swap: {} };
+  const hasHistory = history.length > 0;
+
+  const cpuCard = renderMetricCard('CPU', 'Processor Usage', metrics.cpu.usage, cpuColor, maxMin.cpu,
+    { usageFixed: true, clampBar: true, alert: metrics.cpu.alert, okLabel: 'Load normal', maxFixed: true, minFixed: true });
+  const memCard = renderMetricCard('Memory', 'RAM Usage', metrics.memory.usage, memColor, maxMin.memory,
+    { details: { used: metrics.memory.used, total: metrics.memory.total }, alert: metrics.memory.alert, okLabel: metrics.memory.free + ' free', maxFixed: true, minFixed: true });
+  const diskCard = renderMetricCard('Storage', 'Disk Usage (/)', metrics.disk.usage, diskColor, maxMin.disk,
+    { details: { used: metrics.disk.used, total: metrics.disk.total }, alert: metrics.disk.alert, okLabel: metrics.disk.avail + ' available' });
+  const swapCard = renderMetricCard('Swap', 'Swap Memory', metrics.swap.usage, swapColor, maxMin.swap,
+    { details: { used: metrics.swap.used, total: metrics.swap.total }, clampBar: true, alert: metrics.swap.alert, okLabel: metrics.swap.free + ' free', maxFixed: true, minFixed: true });
+
+  return `
+${renderHeader(hasHistory)}
+<body>
+  <div class="container">
+    <h1>MAIS+ Remote Monitor</h1>
+    <p class="subtitle">develop2 Server • Real-time Metrics</p>
+
+    <div class="grid">
+${cpuCard}
+
+${memCard}
+
+${diskCard}
+
+${swapCard}
+    </div>
+
+${renderSystemCard(metrics)}
+
+${renderFooter(maxMin, hasHistory)}
   `;
 }
 

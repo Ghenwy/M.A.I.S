@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-shadcn-compact, mais-frontend-design-patterns, mais-playwright, mais-github-actions]
+tier: diamond
+domain: frontend
+parent: mais_front_master
+children: [mais_front_worker_one, mais_front_worker_two]
+loc_budget: 2000
+codename: front_1
+context: "Frontend implementation, complex UI features, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

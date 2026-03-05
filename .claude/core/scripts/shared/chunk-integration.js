@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Chunk Integration Helper v1.0
  * 
  * Provides easy integration for forked commands to use chunked output.

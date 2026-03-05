@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * build.js -- F6 (GC3): MAIS+ Asset Optimization Pipeline
  * Phases: SCAN -> VALIDATE -> OPTIMIZE (SVGO) -> RASTER (sharp) -> SYNC -> MANIFEST -> REPORT
  *

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Error Codes Indexer
  * Scans .claude/rules/*.md for error codes and validates against canonical index.
  *
@@ -49,6 +50,7 @@ function parseArgs(argv) {
 }
 
 /**
+ * @owner mais_tech_one
  * Parse YAML frontmatter from markdown content.
  */
 function parseFrontmatter(content) {
@@ -80,6 +82,7 @@ function parseFrontmatter(content) {
 }
 
 /**
+ * @owner mais_tech_one
  * Scan a single rule file for error codes via frontmatter + inline regex.
  * Returns array of { code, source_file }.
  */
@@ -115,6 +118,7 @@ function extractCodesFromFile(filePath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Build a map of code -> { files_found: string[], count: number }.
  * Scan all rule files and aggregate findings.
  */

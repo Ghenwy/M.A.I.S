@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework - Analysis Resolver Script
  *
  * Deterministic analysis report detection and validation for mais_fixer F0.
@@ -20,6 +21,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_tech_one
  * Detect latest analysis report from mais_analyst_debug output
  * @param {Object} options - Detection options
  * @param {string} [options.projectId] - Filter by project ID
@@ -92,6 +94,7 @@ function detectLatestAnalysis(options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate analysis report structure using shared utilities
  * @param {string} reportPath - Path to analysis report
  * @returns {Object} Validation result
@@ -177,6 +180,7 @@ function validateAnalysisReport(reportPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Resolve analysis report - detect or use specified path
  * @param {Object} options - Resolution options
  * @returns {Object} Resolution result with validation

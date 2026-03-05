@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Learning PRD Engine
  * Integrates with Memory system to learn from past PRD specs
  *
@@ -19,6 +20,7 @@ const SPECS_DIR = path.join(__dirname, '../../../Framework/commands/mais_prd_gen
 const CURATED_TEMPLATES_DIR = path.join(__dirname, '../templates/schemas/specs/curated_templates/');
 
 /**
+ * @owner mais_tech_one
  * Load framework memory
  */
 function loadMemory() {
@@ -30,6 +32,7 @@ function loadMemory() {
 }
 
 /**
+ * @owner mais_tech_one
  * Save framework memory
  */
 function saveMemory(memory) {
@@ -37,6 +40,7 @@ function saveMemory(memory) {
 }
 
 /**
+ * @owner mais_tech_one
  * Load all existing specs
  */
 function loadExistingSpecs() {
@@ -66,6 +70,7 @@ function loadExistingSpecs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract features from spec for comparison
  */
 function extractFeatures(spec) {
@@ -83,6 +88,7 @@ function extractFeatures(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract architecture patterns from spec
  */
 function extractPatterns(spec) {
@@ -99,6 +105,7 @@ function extractPatterns(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calculate similarity between two specs
  */
 function calculateSimilarity(spec1, query) {
@@ -126,6 +133,7 @@ function calculateSimilarity(spec1, query) {
 }
 
 /**
+ * @owner mais_tech_one
  * Query for similar projects and learned insights
  */
 function queryInsights(query) {
@@ -199,6 +207,7 @@ function queryInsights(query) {
 }
 
 /**
+ * @owner mais_tech_one
  * Record a new spec to memory
  */
 function recordSpec(specPath) {
@@ -241,6 +250,7 @@ function recordSpec(specPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get statistics about learned data
  */
 function getStats() {
@@ -275,6 +285,7 @@ function getStats() {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-java, senior-backend, mais-backend-mastery, mais-github-actions]
+tier: master
+domain: backend
+parent: mais_cto
+children: [mais_back_one, mais_back_two]
+loc_budget: 4000
+codename: SupervisorB
+context: "Backend architecture, API contracts, and Diamond orchestration"
 ---
 
 # === SECTION: ROL ===

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework Skills Indexer v1.0
  * Generates skills.json index with category detection and extraction
  *
@@ -10,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Configuration
-const { getProjectRoot } = require('../shared/project-root');
+const { getProjectRoot } = require(path.join(__dirname, '../shared/project-root'));
 const _root = getProjectRoot();
 const SKILLS_DIR = path.join(_root, '.claude', 'skills');
 const OUTPUT_FILE = path.join(_root, '.claude', 'core', 'index', 'skills.json');
@@ -115,6 +116,7 @@ const MANUAL_OVERRIDES = {
 };
 
 /**
+ * @owner mais_tech_one
  * Parse frontmatter from markdown (multiline-aware)
  * Reused from agent-indexer.js
  */
@@ -175,6 +177,7 @@ function parseFrontmatter(content) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calculate category scores based on keyword matching
  */
 function calculateCategoryScores(name, description) {
@@ -197,6 +200,7 @@ function calculateCategoryScores(name, description) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get top category for a skill
  */
 function getTopCategory(scores) {
@@ -210,6 +214,7 @@ function getTopCategory(scores) {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract use cases from description
  */
 function extractUseCases(description) {
@@ -239,6 +244,7 @@ function extractUseCases(description) {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract capabilities from description
  */
 function extractCapabilities(description) {
@@ -266,6 +272,7 @@ function extractCapabilities(description) {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract purpose from description
  */
 function extractPurpose(description) {
@@ -282,6 +289,7 @@ function extractPurpose(description) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get invocation pattern for a skill
  */
 function getInvocationPattern(name) {
@@ -293,6 +301,7 @@ function getInvocationPattern(name) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main indexing function
  */
 function indexSkills() {

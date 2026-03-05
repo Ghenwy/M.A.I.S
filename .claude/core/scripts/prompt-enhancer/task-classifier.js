@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * Task Classifier for MAIS+ Prompt Enhancer
  *
  * Classifies the type of task to select appropriate components.
@@ -9,6 +10,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * Task Type Definitions
  * Based on RESEARCH-03 Section 4.4 Component Activation
  */
@@ -189,6 +191,7 @@ const TASK_TYPES = {
 };
 
 /**
+ * @owner mais_tech_one
  * TaskClassifier class
  */
 class TaskClassifier {

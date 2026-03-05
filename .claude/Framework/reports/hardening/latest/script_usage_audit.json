@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-03-05T00:15:30.281Z",
+    "generated_at": "2026-03-05T01:50:15.899Z",
     "project_root": "/home/eco-user/projects/M.A.I.S",
     "source": "script-usage-audit"
   },
@@ -1417,11 +1417,11 @@
         ".claude/core/scripts/plan-mode/reentry-detector.js",
         ".claude/core/scripts/planning/complexity-analyzer.js",
         ".claude/core/scripts/planning/learning-prd-engine.js",
-        ".claude/core/scripts/preflight/mws.js",
         ".claude/core/scripts/preflight/preflight-cert.js",
         ".claude/core/scripts/preflight/preflight-escalate.js",
         ".claude/core/scripts/prompt-enhancer/enhance-suggestion-hook.js",
         ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
+        ".claude/core/scripts/remote-sync.js",
         ".claude/core/scripts/research/parallel-aggregator.js",
         ".claude/core/scripts/rules/cleancode-gate.js",
         ".claude/core/scripts/rules/rules-drift-detector.js",
@@ -1448,7 +1448,6 @@
         ".claude/core/scripts/script_plan_creator/prd-detector.js",
         ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
         ".claude/core/scripts/script_prd_gen/id-generator.js",
-        ".claude/core/scripts/setup/mais-start.js",
         ".claude/core/scripts/shared/chunk-integration.js",
         ".claude/core/scripts/shared/compatibility-bridge.js",
         ".claude/core/scripts/shared/output-chunker.js",
@@ -1523,13 +1522,13 @@
       "owner": "mais_cto",
       "direct_references": [],
       "imported_by": [
-        ".claude/core/scripts/build/skills-indexer.js",
         ".claude/core/scripts/github/github-actions.js",
         ".claude/core/scripts/gitlab/gitlab-actions.js",
         ".claude/core/scripts/hardening/hardening-utils.js",
         ".claude/core/scripts/plan-mode/executor-bridge.js",
         ".claude/core/scripts/plan-mode/exit-plan-mode.js",
         ".claude/core/scripts/plan-mode/reentry-detector.js",
+        ".claude/core/scripts/remote-sync.js",
         ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
         ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
         ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
@@ -1628,7 +1627,6 @@
       "direct_references": [],
       "imported_by": [
         ".claude/core/scripts/operativa/memory-utils.js",
-        ".claude/core/scripts/preflight/mws.js",
         ".claude/core/scripts/toon/toon-manager.js"
       ]
     },

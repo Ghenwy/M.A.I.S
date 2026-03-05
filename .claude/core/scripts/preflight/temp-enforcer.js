@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Temp File Location Enforcer - MAIS+ Framework
  * Enforces .claude/Framework/temp/agents/ location for temp files
  *

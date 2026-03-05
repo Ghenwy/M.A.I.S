@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Agent Mapper v1.0
  * Maps task domain/stack to appropriate MAIS+ agents
  *
@@ -20,6 +21,7 @@ const { readJson } = require('../shared/file-utils');
 const AGENTS_PATH = path.resolve(__dirname, '../../index/agents.json');
 
 /**
+ * @owner mais_tech_one
  * Domain to Agent mapping (from mais_plan_creator spec)
  */
 const DOMAIN_AGENT_MAP = {
@@ -72,6 +74,7 @@ const DOMAIN_AGENT_MAP = {
 };
 
 /**
+ * @owner mais_tech_one
  * Stack to Domain mapping
  */
 const STACK_DOMAIN_MAP = {
@@ -121,6 +124,7 @@ const STACK_DOMAIN_MAP = {
 };
 
 /**
+ * @owner mais_tech_one
  * Load agents from index
  */
 function loadAgents() {
@@ -136,6 +140,7 @@ function loadAgents() {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate agent exists in agents.json
  */
 function validateAgent(agentName, agents) {
@@ -143,6 +148,7 @@ function validateAgent(agentName, agents) {
 }
 
 /**
+ * @owner mais_tech_one
  * Map domain to agents
  */
 function mapDomainToAgents(domain, agents = null) {
@@ -182,6 +188,7 @@ function mapDomainToAgents(domain, agents = null) {
 }
 
 /**
+ * @owner mais_tech_one
  * Map stack to domain and then to agents
  */
 function mapStackToAgents(stack) {
@@ -232,6 +239,7 @@ function mapStackToAgents(stack) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r) {
@@ -255,6 +263,7 @@ function formatText(r) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ File Utilities - Shared JSON I/O
  * Used by 71+ scripts across the framework
  *
@@ -10,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 /**
+ * @owner mais_tech_excell
  * Read JSON file with default value fallback
  *
  * @param {string} filePath - Path to JSON file
@@ -30,6 +32,7 @@ function readJson(filePath, defaultValue = null) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Write JSON file with optional atomic write
  *
  * @param {string} filePath - Path to write JSON file
@@ -55,6 +58,7 @@ function writeJson(filePath, data, atomic = true) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Ensure directory exists, create if missing
  *
  * @param {string} dirPath - Directory path to ensure
@@ -67,6 +71,7 @@ function ensureDir(dirPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Read file content with encoding
  *
  * @param {string} filePath - Path to file
@@ -78,6 +83,7 @@ function readFile(filePath, encoding = 'utf8') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Write file content
  *
  * @param {string} filePath - Path to file
@@ -92,6 +98,7 @@ function writeFile(filePath, content, encoding = 'utf8') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Check if file exists
  *
  * @param {string} filePath - Path to check
@@ -102,6 +109,7 @@ function fileExists(filePath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Delete file if exists
  *
  * @param {string} filePath - Path to delete

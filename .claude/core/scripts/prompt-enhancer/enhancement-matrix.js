@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * Enhancement Matrix for MAIS+ Prompt Enhancer
  *
  * Decides whether to AUTO, SUGGEST, or SKIP enhancement.
@@ -9,6 +10,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * Enhancement Decision Matrix Configuration
  * Based on RESEARCH-03 Section 4.3
  */
@@ -54,6 +56,7 @@ const ENHANCEMENT_MATRIX = {
 };
 
 /**
+ * @owner mais_tech_one
  * Action Types
  */
 const ACTIONS = {
@@ -64,6 +67,7 @@ const ACTIONS = {
 };
 
 /**
+ * @owner mais_tech_one
  * EnhancementMatrix class
  */
 class EnhancementMatrix {

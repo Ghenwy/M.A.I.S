@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Sequence Manager
  * Shared ID sequence management for generators
  *
@@ -13,6 +14,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 /**
+ * @owner mais_tech_excell
  * Load sequence file
  *
  * @param {string} sequenceFile - Path to sequence JSON file
@@ -34,6 +36,7 @@ function loadSequence(sequenceFile) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Save sequence file
  *
  * @param {string} sequenceFile - Path to sequence JSON file
@@ -53,6 +56,7 @@ function saveSequence(sequenceFile, sequence) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Generate hash from name
  *
  * @param {string} name - Name to hash
@@ -64,6 +68,7 @@ function generateHash(name) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get next sequence number
  *
  * @param {string} sequenceFile - Path to sequence JSON file
@@ -83,6 +88,7 @@ function getNextSequence(sequenceFile, dryRun = false) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Generate formatted ID with hash and sequence
  *
  * @param {string} name - Base name for hash

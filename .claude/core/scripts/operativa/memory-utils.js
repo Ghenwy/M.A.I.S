@@ -1,5 +1,6 @@
 'use strict';
 /**
+ * @owner mais_ops_docs_one
  * Memory Utils - MAIS+ Framework v10.3.2
  *
  * Shared configuration and utility functions for the memory bank system.
@@ -63,6 +64,7 @@ const CONFIG = {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Generate ISO8601 UTC timestamp with milliseconds
  */
 function generateTimestamp() {
@@ -71,6 +73,7 @@ function generateTimestamp() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate SHA256 hash
  */
 function sha256(content) {
@@ -78,6 +81,7 @@ function sha256(content) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate content hash (16 chars)
  */
 function generateContentHash(metrics, refs, notes) {
@@ -86,6 +90,7 @@ function generateContentHash(metrics, refs, notes) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate entry hash for deduplication
  */
 function generateEntryHash(scope, metrics, refs, notes) {
@@ -94,6 +99,7 @@ function generateEntryHash(scope, metrics, refs, notes) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate log ID
  */
 function generateLogId(timestamp, agent, scope, contentHash) {
@@ -102,6 +108,7 @@ function generateLogId(timestamp, agent, scope, contentHash) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Sanitize field value (remove delimiters, normalize whitespace)
  */
 function sanitizeField(value) {
@@ -114,6 +121,7 @@ function sanitizeField(value) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Normalize scope to lowercase slash-delimited tokens
  */
 function normalizeScope(scope) {
@@ -135,6 +143,7 @@ function normalizeScope(scope) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse metrics string to object
  */
 function parseMetrics(metricsStr) {
@@ -156,6 +165,7 @@ function parseMetrics(metricsStr) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse refs string to array
  */
 function parseRefs(refsStr) {
@@ -164,6 +174,7 @@ function parseRefs(refsStr) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Auto-detect framework root
  */
 function getFrameworkRoot() {
@@ -185,6 +196,7 @@ function getFrameworkRoot() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check if refs exist
  */
 function checkMissingRefs(root, refs) {
@@ -195,6 +207,7 @@ function checkMissingRefs(root, refs) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate sequential entry ID
  */
 function generateEntryId(prefix, count) {
@@ -202,6 +215,7 @@ function generateEntryId(prefix, count) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate compact ID
  */
 function generateCompactId(count) {
@@ -213,6 +227,7 @@ function generateCompactId(count) {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Load template from file
  */
 function loadTemplate(root, templatePath) {
@@ -230,6 +245,7 @@ function loadTemplate(root, templatePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load memory file
  */
 function loadMemory(root, memoryPath) {
@@ -246,6 +262,7 @@ function loadMemory(root, memoryPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Save memory file with formatting and TOON cache invalidation
  */
 function saveMemory(root, memoryPath, data) {

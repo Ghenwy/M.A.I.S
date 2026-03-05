@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-security-tools, mais-quality-tools, mais-playwright, mais-github-actions]
+tier: diamond
+domain: qa
+parent: mais_qa_master
+children: [mais_qa_worker_three]
+loc_budget: 2000
+codename: qa_2
+context: "QA validation, contract testing, mutation testing, and coverage analysis"
 ---
 
 # === SECTION: ROL ===

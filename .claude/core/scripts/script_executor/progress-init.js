@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Progress Init Script
  *
  * Deterministic progress_executor.json initialization for mais_executor E1.
@@ -22,6 +23,7 @@ const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('../s
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_ops_docs_one
  * Generate unique executor ID
  * @param {string} projectId - Project identifier
  * @returns {string} Executor ID in format EXEC-{project}-{timestamp}
@@ -32,6 +34,7 @@ function generateExecutorId(projectId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Extract execution order from plan dependency graph
  * @param {Object} plan - Plan content
  * @returns {Array<string>} Execution order array
@@ -58,6 +61,7 @@ function extractExecutionOrder(plan) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Extract checkpoints from plan
  * @param {Object} plan - Plan content
  * @returns {Object} Checkpoints object
@@ -82,6 +86,7 @@ function extractCheckpoints(plan) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Initialize progress_executor.json
  * @param {Object} options - Initialization options
  * @param {string} options.planPath - Path to implementation plan
@@ -269,6 +274,7 @@ function initProgress(options) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Auto-detect latest plan file (F-018 fix)
  * Searches for implementation_plan.json in standard locations
  * @returns {Object} Detection result with plan path or error
@@ -316,6 +322,7 @@ function autoDetectPlan() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Ensure progress is initialized (F-018 fix)
  * Auto-creates progress file if missing
  * @param {Object} options - Options
@@ -355,6 +362,7 @@ function ensureProgressInitialized(options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get current progress status
  * @returns {Object} Current progress or null
  */

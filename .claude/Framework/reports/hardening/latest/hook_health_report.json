@@ -1,7 +1,7 @@
 {
   "success": true,
   "metadata": {
-    "generated_at": "2026-03-05T00:15:30.187Z",
+    "generated_at": "2026-03-05T01:50:15.791Z",
     "project_root": "/home/eco-user/projects/M.A.I.S",
     "settings_path": ".claude/settings.template.json"
   },
@@ -13,65 +13,8 @@
       "CRITICAL": 0,
       "HIGH": 0,
       "MEDIUM": 0,
-      "LOW": 8
+      "LOW": 0
     }
   },
-  "issues": [
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "SessionStart",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js session-start",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "Notification",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js idle",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "UserPromptSubmit",
-      "command": "node .claude/core/scripts/notifications/bot-bridge-hook.js",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "UserPromptSubmit",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js status-busy",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "SubagentStart",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-start",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "TaskCompleted",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js task-completed",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "SubagentStop",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-stop",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    },
-    {
-      "severity": "LOW",
-      "code": "HOOK-COMMAND-NOT-IN-REGISTRY",
-      "event": "SessionEnd",
-      "command": "node .claude/core/scripts/notifications/notification-hook.js session-end",
-      "message": "Hook command is active but not listed in allowed_commands registry"
-    }
-  ]
+  "issues": []
 }

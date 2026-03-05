@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework Agent Indexer v2
  * Generates agents.json index with refined heuristics
  *

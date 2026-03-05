@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-design-patterns, mais-typescript, mais-shadcn-compact]
+tier: emerald
+domain: frontend
+parent: mais_front_one
+children: []
+loc_budget: 800
+codename: front_w_1
+context: "Atomic frontend execution: components, CSS fixes, unit tests"
 ---
 
 # === SECTION: ROL ===

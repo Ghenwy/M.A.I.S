@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Audit Writer - MAIS+ Framework v2 Agent Hierarchy
  *
  * Writes immutable audit entries to mais-audit.jsonl.
@@ -49,6 +50,7 @@ function generateAuditId() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create an audit entry object.
  * @param {string} agent       - Agent identifier (e.g., mais_cto)
  * @param {string} action      - Action taken (e.g., dispatch-diamond, architecture-decision)
@@ -82,6 +84,7 @@ function createAuditEntry(agent, action, domain, priority, rationale, opts = {})
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Append entry to mais-audit.jsonl. APPEND-ONLY, never rewrite.
  */
 function saveAuditEntry(entry) {
@@ -91,6 +94,7 @@ function saveAuditEntry(entry) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Read all audit entries from log.
  */
 function readEntries() {
@@ -103,6 +107,7 @@ function readEntries() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * List entries with optional filters.
  */
 function listEntries(opts = {}) {
@@ -121,6 +126,7 @@ function listEntries(opts = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Aggregate stats across all audit entries.
  */
 function getStats() {

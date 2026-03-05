@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Preflight Completion Certificate - MAIS+ Framework
  * Generates and stores preflight completion certificate for audit trail
  *
