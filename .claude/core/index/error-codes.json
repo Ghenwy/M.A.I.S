@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generated_at": "2026-03-04T23:55:35.570Z",
+  "generated_at": "2026-03-05T00:17:15.952Z",
   "codes": {
     "JS-DOMXSS-001": {
       "description": "Direct innerHTML assignment without sanitizer",

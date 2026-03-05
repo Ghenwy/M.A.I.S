@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "generated_at": "2026-03-04T20:28:48.336Z",
+    "generated_at": "2026-03-05T00:15:32.485Z",
     "source": ".claude/NONEXISTENT_PATH",
     "runtime": ".claude/core/scripts",
     "project_root": "/home/eco-user/projects/M.A.I.S"
   },
   "summary": {
     "command_files": 0,
-    "runtime_scripts": 149,
-    "total_issues": 207,
+    "runtime_scripts": 168,
+    "total_issues": 243,
     "by_severity": {
       "CRITICAL": 0,
       "HIGH": 0,
-      "MEDIUM": 58,
-      "LOW": 149
+      "MEDIUM": 75,
+      "LOW": 168
     }
   },
   "issues": [
@@ -418,6 +418,54 @@
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/scope/scope-calculator.js",
       "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/cleancode-gate.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/cleancode-gate.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/rules-drift-detector.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/rules-drift-detector.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/violation-logger.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/violation-logger.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/validators/frontmatter-validator.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/rules/validators/frontmatter-validator.js",
+      "message": "Runtime script has no direct reference in test suites"
     },
     {
       "severity": "LOW",
@@ -1034,7 +1082,19 @@
     {
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/hardening/evidence-collector.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/hardening/framework-health.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/hardening/gate-runner.js",
       "message": "Runtime script not directly referenced in command specs"
     },
     {
@@ -1250,8 +1310,164 @@
     {
       "severity": "LOW",
       "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/build/error-codes-indexer.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/build/error-codes-indexer.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
       "runtime_script": ".claude/core/scripts/build/skills-indexer.js",
       "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/audit-templates.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/audit-templates.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/build-icons.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/build-icons.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/build-tokens.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/build-tokens.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/build.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/build.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/compile-tokens.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/compile-tokens.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/export-tokens.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/export-tokens.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/fix-a11y.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/fix-a11y.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/fix-colors.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/fix-colors.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/sync-webos.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/sync-webos.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/generators/css-generator.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/generators/css-generator.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/generators/style-guide-generator.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/generators/style-guide-generator.js",
+      "message": "Runtime script has no direct reference in test suites"
+    },
+    {
+      "severity": "LOW",
+      "code": "DRIFT-UNDOCUMENTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/generators/tailwind-generator.js",
+      "message": "Runtime script not directly referenced in command specs"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "DRIFT-UNTESTED-SCRIPT",
+      "runtime_script": ".claude/core/scripts/assets/generators/tailwind-generator.js",
+      "message": "Runtime script has no direct reference in test suites"
     },
     {
       "severity": "LOW",

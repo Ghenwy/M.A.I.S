@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-04 23:38 UTC                                                                   Total Commits: 254  
+|  Generated: 2026-03-05 00:31 UTC                                                                   Total Commits: 264  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 254 commits | 88 features | 52 fixes | Last: 4 mar 2026
+[R] 264 commits | 93 features | 56 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   207 commits  (29.6/day)
-|     Last 30d:  254 commits  (8.5/day)
-|     Last 90d:  254 commits  (2.8/day)
+|     Last 7d:   217 commits  (31.0/day)
+|     Last 30d:  264 commits  (8.8/day)
+|     Last 90d:  264 commits  (2.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (68)
+|   [*] NEW (73)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -96,8 +96,13 @@
 |   [2515cf67] 04/03 - feat(framework): migrate agent refs to v2.1.1 -- skills, tests, templates, prompts
 |   [1fbd382b] 04/03 - feat(agents): remove mais-learn from all 34 agents + 37-skill audit
 |   [0dbe1fc0] 04/03 - feat(audit): enrich skills-agent audit with fitness analysis, evidence, decision matrix
+|   [d3496a02] 04/03 - feat(tokens): create tokens.json SOT + build-tokens.js + cascade updates (GC1)
+|   [51cf6be1] 04/03 - feat(icons): add Svelte 5 icon component library 24 icons (GC2)
+|   [38d920ca] 04/03 - feat(pipeline): add asset optimization build pipeline with SVGO+sharp (GC3)
+|   [c1f2c992] 04/03 - feat(design-system): brand token pipeline + living style guide (#31)
+|   [bb7ef8b1] 05/03 - feat(rules): MAIS+ Rules Engine — Issue #32 (14 features, 3 phases)
 |
-|   [!] FIX (50)
+|   [!] FIX (54)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -149,6 +154,10 @@
 |   [49c5f5e4] 04/03 - fix(scripts): migrate agent refs to v2.1.1 -- build + plan-creator scripts
 |   [4dbd40ce] 04/03 - fix(playbooks): update gitlab.md version from v10.2.1 to v10.3.2
 |   [fde7a711] 04/03 - fix(mais_start): install framework deps in .claude/core/ instead of PROJECT_ROOT
+|   [734c6385] 04/03 - fix(skills): remediate 12 findings from skills-agent-audit v2.0
+|   [32e948eb] 04/03 - fix(assets): add WCAG a11y to all SVGs, remove hardcoded dimensions (MR3+Gem4)
+|   [382a68c2] 04/03 - fix(assets): add wallpaper sync script, verify webos/public in sync (GC3-partial)
+|   [2c2af327] 05/03 - fix(rules-engine): cascade-config.js Gem7+GC2 modules + evidence-collector PROJECT_ROOT
 |
 |   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
@@ -196,7 +205,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (37)
+|   [~] CHORE (38)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -235,6 +244,7 @@
 |   [6bde1dc2] 04/03 - chore(metrics): update daily aggregate 2026-03-04 + CHANGELOG sync
 |   [a016fed5] 04/03 - chore(release): version bump 10.2.2 -> 10.3.2 across 196 files
 |   [83f29c84] 04/03 - chore(framework): sync state, cleanup legacy software specs, add 10x research docs
+|   [705e9892] 04/03 - chore(assets): unify brand color palette across 69 SVGs (Gem7+MR1)
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -283,7 +293,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 290/1000
+|                                   Auto-generated from git log | Lines: 300/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
