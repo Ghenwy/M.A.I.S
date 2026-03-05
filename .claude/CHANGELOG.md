@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 08:01 UTC                                                                   Total Commits: 272  
+|  Generated: 2026-03-05 11:06 UTC                                                                   Total Commits: 270  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 272 commits | 93 features | 60 fixes | Last: 5 mar 2026
+[R] 270 commits | 93 features | 60 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   225 commits  (32.1/day)
-|     Last 30d:  272 commits  (9.1/day)
-|     Last 90d:  272 commits  (3.0/day)
+|     Last 7d:   223 commits  (31.9/day)
+|     Last 30d:  270 commits  (9.0/day)
+|     Last 90d:  270 commits  (3.0/day)
 |
 +======================================================================================================================
 
@@ -49,7 +49,6 @@
 |   [9d241750] 27/02 - feat(prompts): expand 29-webos acceptance tests and add cross-cutting QA
 |   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
 |   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
-|   [242d0395] 02/03 - feat(rules): implement domain-specific rule stubs (10 files)
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
 |   [d4a3f17c] 02/03 - feat(webos): implement Calculator and System Monitor applications
@@ -101,6 +100,7 @@
 |   [38d920ca] 04/03 - feat(pipeline): add asset optimization build pipeline with SVGO+sharp (GC3)
 |   [c1f2c992] 04/03 - feat(design-system): brand token pipeline + living style guide (#31)
 |   [bb7ef8b1] 05/03 - feat(rules): MAIS+ Rules Engine — Issue #32 (14 features, 3 phases)
+|   [db9b7ca1] 05/03 - feat(agents): add DELEGATE clause to all 34 agent descriptions
 |
 |   [!] FIX (58)
 |   ------------------------------------------------------------------------
@@ -209,7 +209,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (40)
+|   [~] CHORE (39)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -223,9 +223,6 @@
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
 |   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
-|   [dc83853f] 02/03 - chore(rules): audit + reduce CLAUDE.md modules and rules files (-5-15%)
-|   [0a741ce3] 02/03 - chore(rules): eliminate critical/high redundancies across rules and CLAUDE.md cascade
-|   [a6cba560] 02/03 - chore(rules): reduce root CLAUDE.md to bootstrap-only (189->81 LOC)
 |   [b9c78ac9] 02/03 - chore(webos): add .gitignore, remove dist from tracking, fix ImageViewer a11y role
 |   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
@@ -251,15 +248,16 @@
 |   [705e9892] 04/03 - chore(assets): unify brand color palette across 69 SVGs (Gem7+MR1)
 |   [535e05ab] 05/03 - chore(framework): update indexes, reports, metrics post-issues-30-31-32
 |   [c288835d] 05/03 - chore(framework): update indexes and metrics post-audit-2026-03-05
+|   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
+|   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |
-|   [=] OTHER (17)
+|   [=] OTHER (16)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
 |   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
 |   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
-|   [dd90cbe3] 02/03 - Update timestamp in aggregate_daily_2026-03-02.json to reflect new data point
 |   [6a1fbda3] 02/03 - Merge PR #15
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
 |   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
@@ -301,7 +299,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 308/1000
+|                                   Auto-generated from git log | Lines: 306/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
