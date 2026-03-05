@@ -1,18 +1,11 @@
 ---
 name: mais_front_worker_three
-description: "Specialist for Frontend domain (front_w_3). MUST BE USED automatically ONLY when: (1) React context/reducer implementation or memoization fix assigned within scoped files; (2) Suspense/lazy pattern or performance-sensitive component optimization required. Do NOT use for: architectural decisions, design system changes, or cross-file refactors. NEVER USE FOR: orchestration, new pattern design, or multi-component refactors."
+description: "Specialist for Frontend domain (front_w_3). MUST BE USED automatically ONLY when: (1) React context/reducer implementation or memoization fix assigned within scoped files; (2) Suspense/lazy pattern or performance-sensitive component optimization required. Do NOT use for: architectural decisions, design system changes, or cross-file refactors. NEVER USE FOR: orchestration, new pattern design, or multi-component refactors. DELEGATE Always to this agent WHEN 1) React context/reducer or memoization fix within scoped files 2) Suspense/lazy pattern implementation 3) performance-sensitive component optimization"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-design-patterns, mais-shadcn-compact, mais-typescript]
-tier: emerald
-domain: frontend
-parent: mais_front_two
-children: []
-loc_budget: 800
-codename: front_w_3
-context: "Atomic frontend patterns: context, reducers, memoization, Suspense"
 ---
 
 # === SECTION: ROL ===

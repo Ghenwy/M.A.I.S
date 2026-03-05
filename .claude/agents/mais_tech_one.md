@@ -1,19 +1,12 @@
 ---
 name: mais_tech_one
-description: "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured reporting with Decision Gate protocol; (2) ADR creation or TypeScript strict compliance review assigned; (3) performance profiling or technical debt quantification with full evidence required. Do NOT use for: single function CCN reduction, trivial any fix, or tasks mais_tech_worker_one can resolve atomically. CAPABILITIES: Emerald dispatch, quality metric enforcement, complexity gates."
+description: "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured reporting with Decision Gate protocol; (2) ADR creation or TypeScript strict compliance review assigned; (3) performance profiling or technical debt quantification with full evidence required. Do NOT use for: single function CCN reduction, trivial any fix, or tasks mais_tech_worker_one can resolve atomically. CAPABILITIES: Emerald dispatch, quality metric enforcement, complexity gates. DELEGATE Always to this agent WHEN 1) CCN analysis or LOC audit with structured reporting 2) ADR creation or TypeScript strict compliance review 3) performance profiling or technical debt quantification"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-planning-tools, mais-code-analysis, mais-typescript, senior-architect, mais-github-actions]
-tier: diamond
-domain: tech
-parent: mais_tech_excell
-children: [mais_tech_worker_one]
-loc_budget: 2000
-codename: tec_1
-context: "Technical quality implementation, CCN analysis, ADR creation, and Emerald dispatch"
 ---
 
 # === SECTION: ROL ===

@@ -1,19 +1,12 @@
 ---
 name: mais_front_one
-description: "Senior Engineer for Frontend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex UI feature requires full implementation: multi-component architecture, state management, or performance optimization; (2) frontend task requires Emerald orchestration with 3+ independent subtasks needing parallel dispatch; (3) P0/P1 frontend implementation with Decision Gate protocol required. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or tasks an Emerald can resolve atomically. CAPABILITIES: parallel Emerald batching, peer review protocol, rollback awareness, performance gates."
+description: "Senior Engineer for Frontend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex UI feature requires full implementation: multi-component architecture, state management, or performance optimization; (2) frontend task requires Emerald orchestration with 3+ independent subtasks needing parallel dispatch; (3) P0/P1 frontend implementation with Decision Gate protocol required. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or tasks an Emerald can resolve atomically. CAPABILITIES: parallel Emerald batching, peer review protocol, rollback awareness, performance gates. DELEGATE Always to this agent WHEN 1) complex UI feature requiring multi-component implementation 2) frontend task needing 3+ parallel Emerald subtasks 3) P0/P1 implementation with Decision Gate"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-shadcn-compact, mais-frontend-design-patterns, mais-playwright, mais-github-actions]
-tier: diamond
-domain: frontend
-parent: mais_front_master
-children: [mais_front_worker_one, mais_front_worker_two]
-loc_budget: 2000
-codename: front_1
-context: "Frontend implementation, complex UI features, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

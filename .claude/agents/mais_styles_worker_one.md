@@ -1,18 +1,11 @@
 ---
 name: mais_styles_worker_one
-description: "Specialist for Styles domain (sty_w_1). MUST BE USED automatically ONLY when: (1) CSS fix, Tailwind token replacement, or dark mode patch assigned within scoped files; (2) WCAG contrast fix or z-index systematization required following MAIS+ brandbook. Do NOT use for: design system architecture, new token creation, or brandbook changes. NEVER USE FOR: orchestration or cross-domain design decisions."
+description: "Specialist for Styles domain (sty_w_1). MUST BE USED automatically ONLY when: (1) CSS fix, Tailwind token replacement, or dark mode patch assigned within scoped files; (2) WCAG contrast fix or z-index systematization required following MAIS+ brandbook. Do NOT use for: design system architecture, new token creation, or brandbook changes. NEVER USE FOR: orchestration or cross-domain design decisions. DELEGATE Always to this agent WHEN 1) CSS fix or Tailwind token replacement within scoped files 2) dark mode patch or WCAG contrast fix 3) z-index systematization following brandbook"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intelligence]
-tier: emerald
-domain: styles
-parent: mais_styles_one
-children: []
-loc_budget: 800
-codename: sty_w_1
-context: "Atomic styles execution: CSS fixes, token replacement, contrast fixes"
 ---
 
 # === SECTION: ROL ===

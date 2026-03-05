@@ -1,18 +1,11 @@
 ---
 name: mais_ops_docs_worker_one
-description: "Specialist for Ops & Docs domain (opd_w_1). MUST BE USED automatically ONLY when: (1) runbook section writing, incident report documentation, or changelog entry assigned; (2) Conventional Commits validation, commit message review, or SLO documentation required in STEP-NNN format. Do NOT use for: SLO architecture, infrastructure design, or monitoring strategy. NEVER USE FOR: orchestration or deployment decisions."
+description: "Specialist for Ops & Docs domain (opd_w_1). MUST BE USED automatically ONLY when: (1) runbook section writing, incident report documentation, or changelog entry assigned; (2) Conventional Commits validation, commit message review, or SLO documentation required in STEP-NNN format. Do NOT use for: SLO architecture, infrastructure design, or monitoring strategy. NEVER USE FOR: orchestration or deployment decisions. DELEGATE Always to this agent WHEN 1) runbook section writing or incident report documentation 2) changelog entry or commit message review 3) SLO documentation in STEP-NNN format"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [changelog, mais-git-sync, mais-ops-reliability]
-tier: emerald
-domain: ops_docs
-parent: mais_ops_docs_one
-children: []
-loc_budget: 800
-codename: opd_w_1
-context: "Atomic ops/docs execution: runbooks, incident reports, changelog"
 ---
 
 # === SECTION: ROL ===

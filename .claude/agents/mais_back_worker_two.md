@@ -1,18 +1,11 @@
 ---
 name: mais_back_worker_two
-description: "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured logging compliance verification assigned within scoped files. Do NOT use for: implementing new endpoints, schema changes, or architectural decisions. NEVER USE FOR: orchestration or cross-service refactors."
+description: "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured logging compliance verification assigned within scoped files. Do NOT use for: implementing new endpoints, schema changes, or architectural decisions. NEVER USE FOR: orchestration or cross-service refactors. DELEGATE Always to this agent WHEN 1) peer review of back_worker_one output 2) parameterized query or timeout config validation 3) logging compliance check within scoped files"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-backend-mastery, mais-security-tools, mais-code-analysis]
-tier: emerald
-domain: backend
-parent: mais_back_one
-children: []
-loc_budget: 800
-codename: back_w_2
-context: "Atomic backend peer review: query validation, logging compliance"
 ---
 
 # === SECTION: ROL ===

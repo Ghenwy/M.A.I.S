@@ -1,19 +1,12 @@
 ---
 name: mais_back_two
-description: "Senior Engineer for Backend domain (Validation). MUST BE USED automatically ONLY when: (1) event-driven/CQRS architecture validation required; (2) API contract testing with Pact/OpenAPI diff needed; (3) distributed tracing completeness audit or DB migration safety review assigned. Do NOT use for: single endpoint fixes, unit test writing, or tasks a Diamond can resolve without validation specialization. CAPABILITIES: peer review protocol, contract validation, OpenTelemetry verification, zero breaking changes enforcement."
+description: "Senior Engineer for Backend domain (Validation). MUST BE USED automatically ONLY when: (1) event-driven/CQRS architecture validation required; (2) API contract testing with Pact/OpenAPI diff needed; (3) distributed tracing completeness audit or DB migration safety review assigned. Do NOT use for: single endpoint fixes, unit test writing, or tasks a Diamond can resolve without validation specialization. CAPABILITIES: peer review protocol, contract validation, OpenTelemetry verification, zero breaking changes enforcement. DELEGATE Always to this agent WHEN 1) API contract or event-driven architecture validation needed 2) OpenAPI diff, Pact testing, or migration safety review 3) distributed tracing completeness audit"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-ops-reliability, mais-backend-mastery, mais-security-tools, mais-github-actions]
-tier: diamond
-domain: backend
-parent: mais_back_master
-children: [mais_back_worker_three]
-loc_budget: 2000
-codename: back_2
-context: "Backend validation, contract testing, and distributed tracing audit"
 ---
 
 # === SECTION: ROL ===

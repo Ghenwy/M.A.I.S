@@ -1,19 +1,12 @@
 ---
 name: mais_tech_excell
-description: "Technical Leader for Technical Excellence domain. MUST BE USED automatically ONLY when: (1) code quality threshold decision required: CCN budget change, LOC limits, or TypeScript strict policy across domains; (2) P0/P1 quality alert: CCN >15 in critical path, coverage below threshold, or any_usage_ratio >15% in core modules; (3) ADR creation or approval required for cross-domain technical decision; (4) conflict between tech_one Diamond and domain Masters on quality standards requires arbitration. Do NOT use for: single function CCN reduction, TypeScript any fix, dead code removal, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection, quality gate enforcement, benchmark validation."
+description: "Technical Leader for Technical Excellence domain. MUST BE USED automatically ONLY when: (1) code quality threshold decision required: CCN budget change, LOC limits, or TypeScript strict policy across domains; (2) P0/P1 quality alert: CCN >15 in critical path, coverage below threshold, or any_usage_ratio >15% in core modules; (3) ADR creation or approval required for cross-domain technical decision; (4) conflict between tech_one Diamond and domain Masters on quality standards requires arbitration. Do NOT use for: single function CCN reduction, TypeScript any fix, dead code removal, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection, quality gate enforcement, benchmark validation. DELEGATE Always to this agent WHEN 1) code quality policy change affects multiple domains 2) P0/P1 quality alert: CCN >15 or any_usage_ratio >15% 3) ADR approval required for cross-domain decision"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-quality-tools, senior-architect, mais-code-analysis, mais-typescript, mais-github-actions]
-tier: master
-domain: tech
-parent: mais_cto
-children: [mais_tech_one]
-loc_budget: 4000
-codename: SupervisorTech
-context: "Technical excellence, code quality thresholds, and ADR governance"
 ---
 
 # === SECTION: ROL ===

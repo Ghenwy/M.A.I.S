@@ -1,19 +1,12 @@
 ---
 name: mais_security_master
-description: "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth strategy, secrets management policy, or OWASP posture change; (2) P0 security incident active: breach, exposed credential, critical CVE, or injection vulnerability; (3) cross-domain security issue detected in any domain: mandatory routing regardless of source domain; (4) penetration testing review, compliance framework decision, or conflict between sec_one/sec_two Diamonds. Do NOT use for: single-file security scan, dependency audit without confirmed CVE, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, mandatory-routing enforcement, capacity alerts."
+description: "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth strategy, secrets management policy, or OWASP posture change; (2) P0 security incident active: breach, exposed credential, critical CVE, or injection vulnerability; (3) cross-domain security issue detected in any domain: mandatory routing regardless of source domain; (4) penetration testing review, compliance framework decision, or conflict between sec_one/sec_two Diamonds. Do NOT use for: single-file security scan, dependency audit without confirmed CVE, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, mandatory-routing enforcement, capacity alerts. DELEGATE Always to this agent WHEN 1) any security issue crosses domain boundaries 2) P0 security incident: breach, exposed credential, or critical CVE 3) security architecture decision required"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions]
-tier: master
-domain: security
-parent: mais_cto
-children: [mais_sec_one, mais_sec_two]
-loc_budget: 4000
-codename: SupervisorSec
-context: "Security architecture, OWASP posture, and mandatory cross-domain routing"
 ---
 
 # === SECTION: ROL ===

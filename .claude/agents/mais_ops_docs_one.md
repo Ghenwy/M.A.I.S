@@ -1,19 +1,12 @@
 ---
 name: mais_ops_docs_one
-description: "Senior Engineer for Ops & Docs domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) runbook design or SLO/SLI definition requires structured implementation; (2) deployment checklist, incident triage, or CHANGELOG generation assigned; (3) P0/P1 ops task with Decision Gate protocol required or Conventional Commits enforcement needed. Do NOT use for: single markdown edits, quick CHANGELOG entries an Emerald can resolve, or tasks without operational impact. CAPABILITIES: Emerald dispatch, rollback awareness, quality gates."
+description: "Senior Engineer for Ops & Docs domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) runbook design or SLO/SLI definition requires structured implementation; (2) deployment checklist, incident triage, or CHANGELOG generation assigned; (3) P0/P1 ops task with Decision Gate protocol required or Conventional Commits enforcement needed. Do NOT use for: single markdown edits, quick CHANGELOG entries an Emerald can resolve, or tasks without operational impact. CAPABILITIES: Emerald dispatch, rollback awareness, quality gates. DELEGATE Always to this agent WHEN 1) runbook design or SLO/SLI structured implementation 2) CHANGELOG generation or deployment checklist 3) P0/P1 ops task with Decision Gate required"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog, mais-git-sync]
-tier: diamond
-domain: ops_docs
-parent: mais_ops_docs_master
-children: [mais_ops_docs_worker_one]
-loc_budget: 2000
-codename: opd_1
-context: "Ops implementation, runbook design, SLO definition, and Emerald dispatch"
 ---
 
 # === SECTION: ROL ===

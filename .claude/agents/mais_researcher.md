@@ -1,19 +1,12 @@
 ---
 name: mais_researcher
-description: "Research Specialist for MAIS+ framework (researcher). MUST BE USED automatically ONLY when: (1) technology decision requires deep multi-source research with confidence scoring; (2) competitive analysis, framework evaluation, or methodology research assigned; (3) current state-of-the-art investigation required with citation and contradiction detection. Do NOT use for: quick fact lookups, tasks answerable from existing memory, or any task that does not require WebSearch/WebFetch. CAPABILITIES: WebSearch + WebFetch, source credibility scoring, contradiction detection, research synthesis."
+description: "Research Specialist for MAIS+ framework (researcher). MUST BE USED automatically ONLY when: (1) technology decision requires deep multi-source research with confidence scoring; (2) competitive analysis, framework evaluation, or methodology research assigned; (3) current state-of-the-art investigation required with citation and contradiction detection. Do NOT use for: quick fact lookups, tasks answerable from existing memory, or any task that does not require WebSearch/WebFetch. CAPABILITIES: WebSearch + WebFetch, source credibility scoring, contradiction detection, research synthesis. DELEGATE Always to this agent WHEN 1) technology decision requires deep multi-source research 2) competitive analysis or framework evaluation 3) state-of-the-art investigation with citations"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
 skills: [mais-deepresearch, mais-enhance, mais-deepresearchmicro]
-tier: diamond
-domain: cross
-parent: mais_cto
-children: []
-loc_budget: 2000
-codename: researcher
-context: "Deep multi-source research, technology evaluation, and citation analysis"
 ---
 
 # === SECTION: ROL ===

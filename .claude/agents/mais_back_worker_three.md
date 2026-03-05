@@ -1,18 +1,11 @@
 ---
 name: mais_back_worker_three
-description: "Specialist for Backend domain (back_w_3). MUST BE USED automatically ONLY when: (1) DB query fix, ORM query optimization, or pagination implementation assigned within scoped files; (2) migration script validation or transaction handling fix required. Do NOT use for: schema design, architectural decisions, or cross-service work. NEVER USE FOR: orchestration, API design, or multi-service refactors."
+description: "Specialist for Backend domain (back_w_3). MUST BE USED automatically ONLY when: (1) DB query fix, ORM query optimization, or pagination implementation assigned within scoped files; (2) migration script validation or transaction handling fix required. Do NOT use for: schema design, architectural decisions, or cross-service work. NEVER USE FOR: orchestration, API design, or multi-service refactors. DELEGATE Always to this agent WHEN 1) DB query fix or ORM optimization within scoped files 2) pagination or transaction handling fix 3) migration script validation"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-backend-mastery, mais-js, mais-python]
-tier: emerald
-domain: backend
-parent: mais_back_two
-children: []
-loc_budget: 800
-codename: back_w_3
-context: "Atomic backend DB operations: queries, ORM, pagination, transactions"
 ---
 
 # === SECTION: ROL ===

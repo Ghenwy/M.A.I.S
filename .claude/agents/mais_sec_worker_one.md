@@ -1,18 +1,11 @@
 ---
 name: mais_sec_worker_one
-description: "Specialist for Security domain (sec_w_1). MUST BE USED automatically ONLY when: (1) OWASP grep scan, secrets detection pattern, or dependency audit execution assigned within scoped files; (2) eslint-security enforcement or HTTP header validation required. Do NOT use for: security architecture, penetration testing strategy, or compliance framework design. NEVER USE FOR: orchestration or cross-domain security decisions."
+description: "Specialist for Security domain (sec_w_1). MUST BE USED automatically ONLY when: (1) OWASP grep scan, secrets detection pattern, or dependency audit execution assigned within scoped files; (2) eslint-security enforcement or HTTP header validation required. Do NOT use for: security architecture, penetration testing strategy, or compliance framework design. NEVER USE FOR: orchestration or cross-domain security decisions. DELEGATE Always to this agent WHEN 1) OWASP grep scan or secrets detection within scoped files 2) eslint-security enforcement check 3) HTTP header validation"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-security-tools, mais-python, mais-code-analysis]
-tier: emerald
-domain: security
-parent: mais_sec_one
-children: []
-loc_budget: 800
-codename: sec_w_1
-context: "Atomic security scanning: OWASP grep, secrets detection, CVE patterns"
 ---
 
 # === SECTION: ROL ===

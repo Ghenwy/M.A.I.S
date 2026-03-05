@@ -1,19 +1,12 @@
 ---
 name: mais_styles_one
-description: "Senior Engineer for Styles domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) MAIS+ brandbook compliance audit or design token implementation requires full review; (2) WCAG 2.1 AA validation or dark mode QA with Decision Gate protocol required; (3) CSS architecture decision or Tailwind v4 token system implementation assigned. Do NOT use for: single CSS variable fix, minor token tweak, or tasks mais_styles_worker_one can resolve atomically. CAPABILITIES: Emerald dispatch, stylelint enforcement, accessibility gates."
+description: "Senior Engineer for Styles domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) MAIS+ brandbook compliance audit or design token implementation requires full review; (2) WCAG 2.1 AA validation or dark mode QA with Decision Gate protocol required; (3) CSS architecture decision or Tailwind v4 token system implementation assigned. Do NOT use for: single CSS variable fix, minor token tweak, or tasks mais_styles_worker_one can resolve atomically. CAPABILITIES: Emerald dispatch, stylelint enforcement, accessibility gates. DELEGATE Always to this agent WHEN 1) brandbook compliance audit or token implementation 2) WCAG 2.1 AA validation or dark mode QA 3) CSS architecture or Tailwind v4 token system"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-slides, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions]
-tier: diamond
-domain: styles
-parent: mais_styles_master
-children: [mais_styles_worker_one]
-loc_budget: 2000
-codename: sty_1
-context: "Styles implementation, brandbook audit, WCAG validation, and Emerald dispatch"
 ---
 
 # === SECTION: ROL ===

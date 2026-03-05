@@ -1,19 +1,12 @@
 ---
 name: mais_qa_two
-description: "Senior Engineer for QA domain (Validation). MUST BE USED automatically ONLY when: (1) contract testing or performance test validation required; (2) mutation testing or test quality audit assigned; (3) coverage analysis or test independence verification needed across QA output. Do NOT use for: single unit test writing, simple flaky test fix, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, peer review, quality gates, validation-focused testing."
+description: "Senior Engineer for QA domain (Validation). MUST BE USED automatically ONLY when: (1) contract testing or performance test validation required; (2) mutation testing or test quality audit assigned; (3) coverage analysis or test independence verification needed across QA output. Do NOT use for: single unit test writing, simple flaky test fix, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, peer review, quality gates, validation-focused testing. DELEGATE Always to this agent WHEN 1) contract testing or mutation testing validation 2) test quality audit across QA output 3) coverage analysis or test independence verification"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-security-tools, mais-quality-tools, mais-playwright, mais-github-actions]
-tier: diamond
-domain: qa
-parent: mais_qa_master
-children: [mais_qa_worker_three]
-loc_budget: 2000
-codename: qa_2
-context: "QA validation, contract testing, mutation testing, and coverage analysis"
 ---
 
 # === SECTION: ROL ===
