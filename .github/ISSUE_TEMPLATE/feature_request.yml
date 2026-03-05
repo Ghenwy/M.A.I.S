@@ -1,0 +1,117 @@
+name: "Feature Request"
+description: "Proponer una nueva funcionalidad o mejora para MAIS+ Framework"
+title: "feat(<scope>): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## MAIS+ Feature Request
+        Completa todos los campos obligatorios. Cuanto mas contexto, mejor la implementacion.
+
+  - type: input
+    id: scope
+    attributes:
+      label: Scope / Modulo afectado
+      description: "Componente principal: agents, core, skills, commands, rules, webos, framework, dashboard, telegram"
+      placeholder: "ej: agents, core/scripts, webos/shell"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+      description: "Que problema resuelve esto? Que dolor existe hoy? Se especifico y cuantifica si es posible."
+      placeholder: |
+        Hoy, cuando ejecuto /mais_executor con 5+ fases, no hay forma de saber
+        el progreso sin leer el terminal completo. Esto obliga a revisar ~200 lineas
+        de output para encontrar en que fase esta.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solucion propuesta
+      description: "Como deberia funcionar? Describe el comportamiento esperado."
+      placeholder: |
+        Un progress bar inline que muestre: fase actual / total, % completado,
+        y tiempo estimado restante. Visible en TUI y terminal.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridad (DevFamily)
+      description: "P0=critico P1=alto P2=medio P3=bajo"
+      options:
+        - P0 - Critico (bloquea trabajo)
+        - P1 - Alto (impacta productividad)
+        - P2 - Medio (mejora notable)
+        - P3 - Bajo (nice to have)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizonte
+      description: "Cuando deberia implementarse?"
+      options:
+        - NOW (esta semana)
+        - SOON (este mes)
+        - LATER (backlog)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope_matrix
+    attributes:
+      label: Scope Matrix estimado
+      description: "Complejidad estimada segun MAIS+ Scope Matrix"
+      options:
+        - PoC (<2.5h IA)
+        - MVP (<5h IA)
+        - "MVP+ (<8.3h IA)"
+        - Production (<20h IA)
+        - Enterprise (<50h IA)
+        - No estoy seguro
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptacion
+      description: "Condiciones verificables que definen DONE. Usa checklist."
+      placeholder: |
+        - [ ] Progress bar visible en TUI con fase actual/total
+        - [ ] Porcentaje de completado actualizado en tiempo real
+        - [ ] Tests unitarios para el calculo de progreso
+        - [ ] Documentado en commands/CLAUDE.md
+      value: |
+        - [ ] Funcionalidad implementada y verificada
+        - [ ] Tests relevantes pasan (runner.js --all)
+        - [ ] Sin regresiones en CI (ubuntu + windows)
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto adicional
+      description: "Referencias, mockups, issues relacionados, links a ficheros relevantes. Opcional."
+      placeholder: "Relacionado con #9. Ver .claude/core/scripts/executor/ para contexto."
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: "Otras opciones evaluadas y por que se descartaron. Opcional."
+      placeholder: "Alternativa A: polling via API — descartada por complejidad de endpoint adicional."
+    validations:
+      required: false

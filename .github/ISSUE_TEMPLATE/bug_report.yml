@@ -1,0 +1,131 @@
+name: "Bug Report"
+description: "Reportar un bug o comportamiento inesperado en MAIS+ Framework"
+title: "bug(<scope>): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## MAIS+ Bug Report
+        Incluye pasos de reproduccion exactos. Sin evidencia verificable = no es un bug.
+
+  - type: input
+    id: scope
+    attributes:
+      label: Scope / Modulo afectado
+      description: "Componente donde ocurre el bug"
+      placeholder: "ej: mais_start, agents/mais_cto, core/scripts/hardening"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripcion del bug
+      description: "Que ocurre? Se preciso."
+      placeholder: |
+        Al ejecutar /mais_executor con un plan de 8 fases, el checkpoint
+        de la fase 5 no se escribe y el executor repite las fases 5-8
+        en el siguiente reentry.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos para reproducir
+      description: "Secuencia exacta de acciones. Comandos en code fences."
+      placeholder: |
+        1. Crear plan con 8 fases via /mais_plan_creator
+        2. Ejecutar /mais_executor
+        3. Observar que fase 5 checkpoint no se escribe
+        4. Interrumpir y re-ejecutar /mais_executor
+        5. Las fases 5-8 se repiten desde cero
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      description: "Que deberia ocurrir?"
+      placeholder: "El checkpoint de fase 5 deberia escribirse en .claude/Framework/commands/mais_executor/ y el reentry deberia continuar desde fase 6."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamiento actual
+      description: "Que ocurre realmente? Incluye output o logs."
+      placeholder: |
+        ```
+        [EXEC] Phase 5/8: implementing auth middleware
+        [EXEC] Phase 5/8: implementing auth middleware   <-- repeated
+        ```
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severidad
+      description: "Impacto del bug"
+      options:
+        - CRITICAL (perdida de datos, crash, bloqueo total)
+        - HIGH (funcionalidad rota, workaround dificil)
+        - MEDIUM (funcionalidad degradada, workaround existe)
+        - LOW (cosmetico, edge case raro)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridad (DevFamily)
+      options:
+        - P0 - Critico (fix inmediato)
+        - P1 - Alto (fix esta semana)
+        - P2 - Medio (proximo sprint)
+        - P3 - Bajo (backlog)
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: "OS, Node version, MAIS+ version"
+      placeholder: "Ubuntu 24.04, Node 22, MAIS+ v10.3.2"
+    validations:
+      required: true
+
+  - type: input
+    id: branch
+    attributes:
+      label: Branch / Commit
+      description: "Branch y commit donde se reproduce"
+      placeholder: "feature/dashboard @ fe33fec"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / evidencia
+      description: "Output relevante, paths a ficheros, screenshots. Obligatorio."
+      placeholder: |
+        ```
+        $ node .claude/core/test/runner.js --suite=agents
+        [FAIL] agent-v2-structure: 3 tests failed
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround conocido
+      description: "Si existe una forma temporal de evitar el bug. Opcional."
+    validations:
+      required: false

@@ -1,0 +1,139 @@
+name: "Epic / Research"
+description: "Iniciativa grande con multiples fases, o investigacion tecnica"
+title: "epic(<scope>): "
+labels: ["enhancement", "research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## MAIS+ Epic / Research
+        Para iniciativas que requieren multiples PRs, fases, o investigacion previa.
+
+  - type: input
+    id: scope
+    attributes:
+      label: Scope / Dominio
+      description: "Area principal del epic"
+      placeholder: "ej: webos, agents, framework, infrastructure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumen ejecutivo
+      description: "Que es esto y por que importa? 3-5 lineas max."
+      placeholder: |
+        Implementar sistema de Graph RAG para razonamiento multi-hop
+        sobre dependencias de codigo e interacciones entre agentes.
+        Mejora la precision del context provider de 72% a ~95%.
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivacion / Problema
+      description: "Por que es necesario? Cuantifica el dolor actual."
+      placeholder: |
+        El sistema actual de context (tfidf-search.js) tiene precision
+        limitada para queries multi-hop. Ejemplo: "que agentes usan
+        skills de frontend?" requiere 3 queries separadas y correlacion
+        manual. Con Graph RAG seria 1 query con relaciones.
+    validations:
+      required: true
+
+  - type: textarea
+    id: roadmap
+    attributes:
+      label: Roadmap / Fases
+      description: "Desglose en fases con entregables concretos por fase."
+      placeholder: |
+        ### Phase 1: Foundation (Scope: PoC)
+        - [ ] Schema de entidades MAIS+ (agents, skills, commands)
+        - [ ] Ingestion pipeline basico
+        - [ ] Query engine con 5 test queries
+        Entregable: PoC funcional con datos reales
+
+        ### Phase 2: Integration (Scope: MVP)
+        - [ ] Conectar con context provider existente
+        - [ ] API endpoint para queries
+        Entregable: Reemplazo funcional de tfidf-search
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridad (DevFamily)
+      options:
+        - P0 - Critico
+        - P1 - Alto
+        - P2 - Medio
+        - P3 - Bajo
+    validations:
+      required: true
+
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizonte
+      options:
+        - NOW (esta semana)
+        - SOON (este mes)
+        - LATER (backlog)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope_matrix
+    attributes:
+      label: Scope Matrix total estimado
+      options:
+        - PoC (<2.5h IA)
+        - MVP (<5h IA)
+        - "MVP+ (<8.3h IA)"
+        - Production (<20h IA)
+        - Enterprise (<50h IA)
+    validations:
+      required: true
+
+  - type: textarea
+    id: success
+    attributes:
+      label: Criterios de exito del epic
+      description: "Como sabemos que el epic esta DONE?"
+      placeholder: |
+        - [ ] Todas las fases completadas con evidencia
+        - [ ] Tests pasan en CI (ubuntu + windows)
+        - [ ] Documentado en CLAUDE.md cascade
+        - [ ] Metric objetivo alcanzado: precision >90%
+      value: |
+        - [ ] Todas las fases completadas con evidencia
+        - [ ] Tests pasan en CI (ubuntu + windows)
+        - [ ] Sin regresiones en framework-health.js
+    validations:
+      required: true
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: Riesgos y dependencias
+      description: "Que puede salir mal? Que dependencias externas existen?"
+      placeholder: |
+        - Riesgo: Memgraph no soporta Windows nativo -> Mitigacion: Docker
+        - Dependencia: necesita agents.json indexado (ya existe)
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Referencias
+      description: "Issues relacionados, documentos, links externos."
+      placeholder: |
+        - Relacionado: #14 (Cascade v2.1)
+        - Doc: .claude/Framework/docs/graph-rag-proposal.md
+        - Ref: https://docs.llamaindex.ai/en/stable/
+    validations:
+      required: false

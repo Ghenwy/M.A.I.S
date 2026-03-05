@@ -457,7 +457,33 @@ curl -s "$LOC" | grep -A5 "FAIL\|Error\|ENOENT"
 
 ---
 
-## 10. ERROR CODES
+## 10. ISSUE TEMPLATES
+
+Location: `.github/ISSUE_TEMPLATE/` -- YAML form-based (enforced structure, no blank issues)
+
+| Template | File | Required Fields |
+|----------|------|-----------------|
+| Feature Request | `feature_request.yml` | scope, problem, solution, priority, horizon, scope_matrix, acceptance criteria |
+| Bug Report | `bug_report.yml` | scope, description, reproduction steps, expected, actual, severity, priority, environment, branch, logs |
+| Epic / Research | `epic.yml` | scope, summary, motivation, roadmap with phases, priority, horizon, scope_matrix, success criteria |
+
+Config: `config.yml` -- `blank_issues_enabled: false` (prevents empty issues)
+
+DevFamily trio fields (priority P0-P3, severity, horizon NOW/SOON/LATER) built into all templates. Scope Matrix dropdown aligns with `.claude/core/scopeMatrix/`.
+
+---
+
+## 11. CI WORKFLOWS
+
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `test.yml` | push + PR | Test suite (2-OS matrix) + framework health check. Concurrency: cancels duplicate runs. |
+| `health.yml` | weekly cron (Mon 08:00 UTC) + manual | `framework-health.js --strict` + `release-gate.js --strict`. Drift detection. |
+| `labeler.yml` | PR open/sync | Auto-labels PRs by changed paths (10 labels: agents/core/skills/commands/rules/framework/templates/webos/ci/docs) |
+
+---
+
+## 12. ERROR CODES
 
 | Error | Meaning | Solution |
 |-------|---------|----------|
@@ -469,7 +495,7 @@ curl -s "$LOC" | grep -A5 "FAIL\|Error\|ENOENT"
 
 ---
 
-## 11. ENDPOINTS TESTED (VERIFIED - 2026-03-05)
+## 13. ENDPOINTS TESTED (VERIFIED - 2026-03-05)
 
 ```
 [Repo]     /repos/Ghenwy/M.A.I.S  |  /branches  |  /tags  |  /releases  |  /hooks
