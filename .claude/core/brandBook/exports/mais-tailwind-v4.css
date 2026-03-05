@@ -1,0 +1,71 @@
+/**
+ * MAIS+ Tailwind v4 Theme
+ * Generated: 2026-03-04
+ * Usage: @import this file in your main CSS
+ * DO NOT EDIT - regenerate with: node compile-tokens.js --format tailwind
+ */
+
+@theme {
+  /* MAIS+ Product UI Colors */
+  --color-mais-navy: #0B0B45;
+  --color-mais-blue: #1E90FF;
+  --color-mais-cyan: #00BFFF;
+  --color-mais-sky: #87CEEB;
+  --color-mais-green: #32CD32;
+  --color-mais-lime: #7FFF00;
+  --color-mais-ink: #333333;
+  --color-mais-white: #FFFFFF;
+
+  /* MAIS+ Marketing Primary Scale */
+  --color-primary-50: #F4FBEE;
+  --color-primary-100: #E8F5E0;
+  --color-primary-200: #D3EBC3;
+  --color-primary-300: #B7DFA1;
+  --color-primary-400: #8FD066;
+  --color-primary-500: #6DBE45;
+  --color-primary-600: #5DA539;
+  --color-primary-700: #4E9D2D;
+  --color-primary-800: #3E7D24;
+  --color-primary-900: #2D5D1A;
+
+  /* MAIS+ Marketing Secondary Scale */
+  --color-secondary-50: #F1F8FE;
+  --color-secondary-100: #E6F3FA;
+  --color-secondary-200: #CCE7F6;
+  --color-secondary-300: #9FD2EC;
+  --color-secondary-400: #3B95D9;
+  --color-secondary-500: #0E76BC;
+  --color-secondary-600: #0B679F;
+  --color-secondary-700: #085A8F;
+  --color-secondary-800: #074A74;
+  --color-secondary-900: #053A5B;
+
+  /* MAIS+ Shadows */
+  --shadow-sm: 0 1px 2px rgba(11,11,69,0.08);
+  --shadow-md: 0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);
+  --shadow-lg: 0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05);
+  --shadow-xl: 0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04);
+  --shadow-focus: 0 0 0 3px rgba(30,144,255,0.40);
+  --shadow-success: 0 0 0 3px rgba(50,205,50,0.35);
+
+  /* MAIS+ Spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+
+  /* MAIS+ Typography */
+  --font-display: 'Clash Display', sans-serif;
+  --font-body: 'Satoshi', sans-serif;
+  --font-editorial: 'Cormorant Garamond', serif;
+  --font-utility: 'DM Sans', sans-serif;
+}

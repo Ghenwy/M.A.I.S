@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 /**
+ * @owner mais_tech_one
  * MAIS+ Snippet Quality Scorer
  * Evaluates HTML snippets on multiple quality dimensions (0-100 scale)
  *
@@ -28,6 +29,7 @@ const WEIGHTS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Score a single HTML snippet file
  */
 function scoreSnippet(filePath) {
@@ -81,6 +83,7 @@ function scoreSnippet(filePath) {
 }
 
 /**
+ * @owner mais_tech_one
  * HTML Structure: Semantic elements, ARIA, proper nesting
  */
 function scoreHtmlStructure(content, details) {
@@ -110,6 +113,7 @@ function scoreHtmlStructure(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * CSS Completeness: Complete styles, no placeholders
  */
 function scoreCssCompleteness(content, details) {
@@ -144,6 +148,7 @@ function scoreCssCompleteness(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Responsive Design: Media queries, mobile approach
  */
 function scoreResponsive(content, details) {
@@ -174,6 +179,7 @@ function scoreResponsive(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Accessibility: ARIA, focus, keyboard support
  */
 function scoreAccessibility(content, details) {
@@ -205,6 +211,7 @@ function scoreAccessibility(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Self-contained: No external dependencies
  */
 function scoreSelfContained(content, details) {
@@ -233,6 +240,7 @@ function scoreSelfContained(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Brand Alignment: MAIS+ tokens and colors
  */
 function scoreBrandAlignment(content, details) {
@@ -263,6 +271,7 @@ function scoreBrandAlignment(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Dark Mode Support
  */
 function scoreDarkMode(content, details) {
@@ -285,6 +294,7 @@ function scoreDarkMode(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Reduced Motion Support
  */
 function scoreReducedMotion(content, details) {
@@ -307,6 +317,7 @@ function scoreReducedMotion(content, details) {
 }
 
 /**
+ * @owner mais_tech_one
  * Convert numeric score to letter grade
  */
 function getGrade(score) {
@@ -318,6 +329,7 @@ function getGrade(score) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main execution
  */
 function main() {

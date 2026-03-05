@@ -606,4 +606,4 @@ node .claude/core/scripts/monitoring/remote-monitor.js --json
 ---
 
 *Plan generado: 2026-02-24*
-*MAIS+ Framework v10.2.2 - Remote Workspace Setup*
+*MAIS+ Framework v10.3.2 - Remote Workspace Setup*

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * Component Templates for MAIS+ Prompt Enhancer
  *
  * Generates content for each MAIS-PROMPTS component.
@@ -9,6 +10,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * MAIS-PROMPTS Component Definitions
  */
 const COMPONENT_DEFINITIONS = {
@@ -108,6 +110,7 @@ const COMPONENT_DEFINITIONS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Default persona options
  */
 const PERSONAS = {
@@ -139,6 +142,7 @@ const PERSONAS = {
 };
 
 /**
+ * @owner mais_tech_one
  * ComponentTemplates class
  */
 class ComponentTemplates {

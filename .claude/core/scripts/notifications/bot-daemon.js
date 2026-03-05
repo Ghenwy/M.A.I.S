@@ -1,3 +1,4 @@
+/** @owner mais_ops_docs_one */
 /**
  * MAIS+ Bot Daemon - Telegram bot for bidirectional CLI control
  *
@@ -152,11 +153,11 @@ async function selfTest(bot, authorizedUsers) {
  */
 function gracefulShutdown() {
   if (_gatewayServer) {
-    try { _gatewayServer.close(); } catch (_e) {}
+    try { _gatewayServer.close(); } catch (_e) { appendAuditLog({ event: 'SHUTDOWN_ERR', component: 'gateway', error: String(_e && _e.message || _e) }); }
     _gatewayServer = null;
   }
   if (_watcher) {
-    try { _watcher.close(); } catch (_e) {}
+    try { _watcher.close(); } catch (_e) { appendAuditLog({ event: 'SHUTDOWN_ERR', component: 'watcher', error: String(_e && _e.message || _e) }); }
     _watcher = null;
   }
   if (_tokenCleanupInterval) {
@@ -169,7 +170,7 @@ function gracefulShutdown() {
   }
   cleanupIpc();
   if (_bot) {
-    try { _bot.stop(); } catch (_e) {}
+    try { _bot.stop(); } catch (_e) { appendAuditLog({ event: 'SHUTDOWN_ERR', component: 'bot', error: String(_e && _e.message || _e) }); }
     _bot = null;
   }
   process.exit(0);
@@ -279,7 +280,7 @@ async function main() {
     try {
       const state = readState();
       writeState(Object.assign({}, state, { last_heartbeat: new Date().toISOString() }));
-    } catch (_e) {}
+    } catch (_e) { appendAuditLog({ event: 'HEARTBEAT_ERR', error: String(_e && _e.message || _e) }); }
   };
   _heartbeatInterval = setInterval(heartbeatTick, hbIntervalSecs * 1000);
 

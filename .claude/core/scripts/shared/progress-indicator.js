@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Progress Indicator
  * Show progress during script execution
  *
@@ -11,6 +12,7 @@
 // readline removed (dead import)
 
 /**
+ * @owner mais_tech_excell
  * ANSI color codes for terminal output
  */
 const Colors = {
@@ -25,6 +27,7 @@ const Colors = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Progress bar class
  */
 class ProgressBar {
@@ -93,6 +96,7 @@ class ProgressBar {
 }
 
 /**
+ * @owner mais_tech_excell
  * Spinner for indeterminate progress
  */
 class Spinner {
@@ -141,6 +145,7 @@ class Spinner {
 }
 
 /**
+ * @owner mais_tech_excell
  * Execute tasks with progress bar
  * @param {Array} tasks - Array of tasks { name, fn }
  * @param {Function} onProgress - Progress callback
@@ -174,6 +179,7 @@ async function withProgress(tasks, onProgress) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Simple step counter
  */
 class StepCounter {
@@ -209,6 +215,7 @@ class StepCounter {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

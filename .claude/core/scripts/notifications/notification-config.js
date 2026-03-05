@@ -1,4 +1,5 @@
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Notification Config - Cargador de configuracion
  *
  * Lee settings.local.json y retorna configuracion tipada.
@@ -26,6 +27,7 @@ const DEFAULT_CONFIG = {
 const PLACEHOLDER_TOKENS = ['YOUR_BOT_TOKEN_HERE', 'YOUR_CHAT_ID_HERE', '__'];
 
 /**
+ * @owner mais_ops_docs_one
  * Detect if a value is a placeholder (not configured yet).
  *
  * @param {string} value
@@ -37,6 +39,7 @@ function isPlaceholder(value) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Mask bot token for safe logging.
  *
  * @param {string} token
@@ -48,6 +51,7 @@ function maskToken(token) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load and validate notification configuration.
  * Reads settings.local.json first, falls back to template schema.
  * Returns config with enabled:false when token is placeholder.
@@ -79,6 +83,7 @@ function loadConfig() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check if notifications are fully configured (non-placeholder token and chat_id).
  *
  * @returns {boolean}
@@ -100,6 +105,7 @@ const DEFAULT_CONTROL_CONFIG = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Load bidirectional control configuration from settings.local.json.
  * Returns defaults if not configured.
  *
@@ -133,6 +139,7 @@ const DEFAULT_GATEWAY_CONFIG = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Load Gateway configuration from settings.local.json.
  * Gateway enables shared-session access via localhost HTTP alongside Telegram.
  *

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MEMORY MAINTENANCE - Automated memory health check
  *
  * Checks frameworkMemory and agentMemory health, performs auto-fix if needed
@@ -35,6 +36,7 @@ const MEMORY_FILES = {
 let verbose = false;
 
 /**
+ * @owner mais_ops_docs_one
  * Load memory JSON
  */
 function loadMemory(filePath) {
@@ -49,6 +51,7 @@ function loadMemory(filePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check if memory size exceeds maxEntries
  */
 function checkSize(memory, config) {
@@ -66,6 +69,7 @@ function checkSize(memory, config) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check if oldest entry exceeds maxAgeDays
  */
 function checkAge(memory, config) {
@@ -93,6 +97,7 @@ function checkAge(memory, config) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check for garbage entries (low quality)
  */
 function checkQuality(memory) {
@@ -122,6 +127,7 @@ function checkQuality(memory) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check LT sync (is frameworkMemoryLD populated?)
  */
 function checkLTSync(st, lt) {
@@ -142,6 +148,7 @@ function checkLTSync(st, lt) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Remove garbage entries from memory
  */
 function removeGarbage(memoryPath, garbageIds) {
@@ -175,6 +182,7 @@ function removeGarbage(memoryPath, garbageIds) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Run all maintenance checks with auto-fix
  */
 function runMaintenance(fix = false, silent = false) {
@@ -287,6 +295,7 @@ function runMaintenance(fix = false, silent = false) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Start scheduler daemon
  */
 function startScheduler() {

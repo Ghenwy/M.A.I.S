@@ -7,6 +7,15 @@ description: "Planning tooling: plan-actual tracker, complexity trends, scope ma
 
 > 5 planning tools in one skill. IA-first, compact, executable.
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | tool_name (trackPlanActual / analyzeComplexityTrends / mapComplexityToScope / cacheComplexityScore / validateSpecSchema), spec/plan files, options |
+| **Outputs** | JSON report con comparison, metrics, calibration, scope mapping, validation results |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | PLAN-NO-SPEC: spec file not found / PLAN-NO-HISTORY: insufficient history data / PLAN-SCHEMA-FAIL: schema validation failed |
+
 ## Contract
 
 | Aspect | Value |
@@ -319,13 +328,8 @@ function validateSpecSchema(spec, opts = {}) {
 ```
 
 ## MAIS+ Integration
-```python
-# mais_plan_creator agent
-if complexity_analysis:
-    tools = run_skill("mais-planning-tools", tool="mapComplexityToScope", options={"score": complexityScore})
-    scope = tools.scope
-    timeEstimate = tools.timeEstimate
-```
+
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

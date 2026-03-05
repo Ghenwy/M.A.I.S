@@ -76,6 +76,6 @@ After each subphase completion
 [RUN] 15/35 | Phase: CORE | ETA: 12m 34s
 Progress: [##########..........] 43%
 Current: SP-CORE-03 - Implement user auth
-Agent: mais_back_api_platform
+Agent: mais_back_one
 [=========================================]
 ```

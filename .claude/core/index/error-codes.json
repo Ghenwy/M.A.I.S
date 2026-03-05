@@ -1,0 +1,91 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-03-05T00:17:15.952Z",
+  "codes": {
+    "JS-DOMXSS-001": {
+      "description": "Direct innerHTML assignment without sanitizer",
+      "severity": "CRITICAL",
+      "domain": [
+        "security",
+        "frontend"
+      ],
+      "source_file": ".claude/rules/security.md",
+      "canonical": true
+    },
+    "PY-SQL-001": {
+      "description": "SQL query string concatenation with user input",
+      "severity": "CRITICAL",
+      "domain": [
+        "security",
+        "backend"
+      ],
+      "source_file": ".claude/rules/security.md",
+      "canonical": true
+    },
+    "RCT-BUNDLE-001": {
+      "description": "Bundle per route exceeds size target (700KB JS / 200KB CSS)",
+      "severity": "HIGH",
+      "domain": [
+        "frontend"
+      ],
+      "source_file": ".claude/rules/frontend.md",
+      "canonical": true
+    },
+    "TST-TRIV-001": {
+      "description": "Trivial assertion with no real value",
+      "severity": "HIGH",
+      "domain": [
+        "qa"
+      ],
+      "source_file": ".claude/rules/QA_testing.md",
+      "canonical": true
+    },
+    "TST-SNAP-001": {
+      "description": "Snapshot test on core business logic instead of field assertions",
+      "severity": "MEDIUM",
+      "domain": [
+        "qa"
+      ],
+      "source_file": ".claude/rules/QA_testing.md",
+      "canonical": true
+    },
+    "TST-FLK-001": {
+      "description": "Flaky test merged without root cause fix",
+      "severity": "HIGH",
+      "domain": [
+        "qa"
+      ],
+      "source_file": ".claude/rules/QA_testing.md",
+      "canonical": true
+    },
+    "TST-A11Y-001": {
+      "description": "UI screen missing a11y tests at MVP+ scope",
+      "severity": "HIGH",
+      "domain": [
+        "qa",
+        "frontend"
+      ],
+      "source_file": ".claude/rules/QA_testing.md",
+      "canonical": true
+    },
+    "GEN-CONFIG-001": {
+      "description": "Configuration not validated at startup - missing fail fast",
+      "severity": "HIGH",
+      "domain": [
+        "tech",
+        "backend"
+      ],
+      "source_file": ".claude/rules/develop_basics.md",
+      "canonical": true
+    },
+    "GEN-ERRORS-001": {
+      "description": "Silent catch block - catch(e){} or except: pass",
+      "severity": "HIGH",
+      "domain": [
+        "tech"
+      ],
+      "source_file": ".claude/rules/develop_basics.md",
+      "canonical": true
+    }
+  }
+}

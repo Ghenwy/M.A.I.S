@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Framework - MCP Server Setup Script
  * Cross-platform installation for Playwright + Desktop Commander MCP
  *

@@ -5,6 +5,16 @@ description: Use when/Usar cuando you need a backend deep dive with performance,
 model: opus
 color: blue
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | codebase target, mode (performance / security / contracts / architecture), optional PR diff |
+| **Outputs** | performance-report.json, security-findings.json, contract-validation.json, architecture-map.json |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | BACK-NO-SCOPE: scope not provided / BACK-NO-EVIDENCE: no files to analyze / BACK-PERF-CRITICAL: performance threshold exceeded / BACK-SEC-VULN: security vulnerability detected |
+
 # Senior Backend v2.0
 
 Production-ready backend toolkit with living architecture analysis, performance profiling, security scanning, and contract validation.
@@ -13,7 +23,7 @@ Production-ready backend toolkit with living architecture analysis, performance 
 - **Keywords**: backend, api, database, performance, security, servidor, microservicios
 - **Triggers**: arquitectura backend, lento, cuello de botella, vulnerabilidad, contrato API, N+1 queries, boilerplate, dependencias
 - **Files**: `**/*.ts`, `**/*.js`, `**/*.go`, `**/*.py`, `**/routes/**`, `**/controllers/**`, `**/models/**`
-- **Commands**: `/MAIS+Executor`, `/MAIS+Analist`, `/MAIS+Debug`
+- **Commands**: `/mais_executor`, `/mais_analyst_debug`, `/mais_analyst_debug`
 
 ## REGLAS CRITICAS
 - `BACK-ARCH-NO-STRUCTURE`: No arquitectura detectable
@@ -235,10 +245,10 @@ Production-ready backend toolkit with living architecture analysis, performance 
 5. CI gate: bloquea READY si P0/P1 findings
 
 **INTEGRACION**:
-- `maisAnalist` → Oracle deep analysis
-- `maisDebug` → Performance + Security findings
+- `mais_analyst_debug` → Oracle deep analysis
+- `mais_analyst_debug` → Performance + Security findings
 - `maisBackend` agent → Contract validation + refactors
-- `MAIS+Executor` → CI gate en F3 (qa_global)
+- `mais_executor` → CI gate en F3 (qa_global)
 
 **OUTPUT COMPLETO**: Arquitectura viva + performance heatmap + security findings + contract validation + debt tracker + dependency health + usage analysis.
 
@@ -255,26 +265,9 @@ Production-ready backend toolkit with living architecture analysis, performance 
 
 ---
 
-## Integracion MAIS+
+## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if backend_mode == "deep":
-    result = run_skill("senior-backend", target=codebase)
-    if result.security_p0_count > 0:
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "BACKEND-SECURITY",
-            "errors": result.security_p0,
-            "severity": "CRITICAL"
-        })
-
-# MAIS+Analist - F2
-if architecture_analysis:
-    result = run_skill("senior-backend", mode="oracle")
-    if result.debt_score < 50:
-        flags.append("BACK-DEBT-HIGH")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

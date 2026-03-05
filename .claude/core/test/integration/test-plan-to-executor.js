@@ -31,7 +31,7 @@ async function testPlanToExecutorCompatibility() {
         name: 'Skeleton',
         weight: 20,
         subphases: [
-          { id: 'P1-S1', title: 'Setup', assigned_agent: 'mais_frontend_ui_platform' }
+          { id: 'P1-S1', title: 'Setup', assigned_agent: 'mais_front_one' }
         ]
       },
       {

@@ -1,4 +1,4 @@
-# FRAMEWORK - MAIS+ Framework v10.2.2
+# FRAMEWORK - MAIS+ Framework v10.3.2
 
 Runtime outputs and generated artifacts. NOT for source files.
 
@@ -24,8 +24,7 @@ Runtime outputs and generated artifacts. NOT for source files.
 
 ```
 .claude/Framework/
-|-- agents/              # Agent execution outputs (mais_master_orchestrator/reports/)
-|-- architecture-analysis/  # ADRs, structure reports, gap analysis
+|-- agents/              # Agent execution outputs (mais_cto/reports/)
 |-- cache/               # Cascade cache, versioning
 |-- commands/            # Command artifacts (executor logs, PRDs, plans)
 |-- docs/
@@ -63,13 +62,6 @@ Runtime outputs and generated artifacts. NOT for source files.
 | RESEARCH-08 | Mini IDE Implementation | 25 |
 | RESEARCH-09 | Desktop App Wrapper | 25 |
 
-### Architecture
-| Path | Content |
-|------|---------|
-| `architecture-analysis/ADRs/` | ADR-001 to ADR-003 |
-| `architecture-analysis/structure-report.md` | Directory analysis |
-| `architecture-analysis/gap-analysis.md` | Gaps identified |
-
 ---
 
 ## Temp Directory Rules
@@ -94,4 +86,4 @@ Runtime outputs and generated artifacts. NOT for source files.
 **Output Styles**: `.claude/output-styles/` (e.g., `mais-montse.md`)
 
 ---
-*MAIS+ Framework v10.2.2 | Framework Runtime*
+*MAIS+ Framework v10.3.2 | Framework Runtime*

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Common utilities for changelog scripts
  * MAIS+ Framework - Changelog Skill v3.0
  */
@@ -47,6 +48,7 @@ const MAX_DETAIL_DAYS = 7;
 const MAX_MEDIUM_DAYS = 30;
 
 /**
+ * @owner mais_ops_docs_one
  * Get git commits using git log
  * @param {Object} options - Filter options
  * @returns {Array} Array of commit objects
@@ -90,6 +92,7 @@ function getGitCommits(options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse a conventional commit subject
  * @param {string} subject - Commit subject
  * @returns {Object} Parsed result with type, scope, description
@@ -116,6 +119,7 @@ function parseConventionalCommit(subject) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Categorize a commit by its subject
  * @param {string} subject - Commit subject
  * @returns {Object} Category info with emoji and name
@@ -131,6 +135,7 @@ function categorizeCommit(subject) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect if commit is a breaking change
  * @param {Object} commit - Commit object with subject and optional body
  * @returns {boolean}
@@ -142,6 +147,7 @@ function isBreakingChange(commit) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Validate a commit message
  * @param {string} message - Full commit message
  * @returns {Object} Validation result
@@ -196,6 +202,7 @@ function validateCommitMessage(message) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Calculate stats from commits
  * @param {Array} commits - Array of commit objects
  * @returns {Object} Stats object
@@ -230,6 +237,7 @@ function calculateStats(commits) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get repository root path
  * @returns {string}
  */
@@ -242,6 +250,7 @@ function getRepoRoot() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get framework root (parent of .claude)
  * @returns {string}
  */
@@ -250,6 +259,7 @@ function getFrameworkRoot() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format date for display (Spanish format)
  * @param {string} dateStr - ISO date string
  * @returns {string}
@@ -264,6 +274,7 @@ function formatDate(dateStr) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format date short (DD/MM - Spanish format)
  * @param {string} dateStr - ISO date string
  * @returns {string}

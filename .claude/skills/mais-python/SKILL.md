@@ -423,15 +423,7 @@ def cached_func(n: int) -> int:
 
 ## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if python_project:
-    result = run_skill("mais-python", target=codebase)
-    if result.type_errors:
-        flags.append("PY-TYPE-ERRORS")
-    if result.lint_errors:
-        flags.append("PY-LINT-FAIL")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

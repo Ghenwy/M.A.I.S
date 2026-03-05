@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard Event Bus
  *
  * Event bus centralizado para comunicación entre componentes del dashboard.
@@ -14,6 +15,7 @@
 const EventEmitter = require('events');
 
 /**
+ * @owner mais_ops_docs_one
  * Dashboard Event Bus - Extends EventEmitter with history and patterns
  */
 class DashboardEventBus extends EventEmitter {
@@ -162,6 +164,7 @@ class DashboardEventBus extends EventEmitter {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Predefined event types for dashboard
  */
 const EVENTS = {
@@ -206,6 +209,7 @@ const EVENTS = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Create event data payload
  * @param {string} type - Event type
  * @param {*} payload - Event payload

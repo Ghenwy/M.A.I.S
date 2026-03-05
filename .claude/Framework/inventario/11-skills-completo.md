@@ -1,7 +1,7 @@
 # MAIS+ Framework - Inventario Completo de Skills
 
 **Generado**: 2026-02-27
-**Version Framework**: v10.2.2
+**Version Framework**: v10.3.2
 **Total Skills**: 37
 
 ---
@@ -128,7 +128,7 @@
 - Applying modern JS patterns
 **Output**: Decision rationale, implementation pattern, production-ready code
 
-### mais-telegram (NUEVO v10.2.2)
+### mais-telegram (NUEVO v10.3.2)
 **Tipo**: Language/Ops
 **Invocacion**: /mais-telegram
 **Proposito**: Telegram bot daemon management. Start/stop bot Gateway daemon for bidirectional control via Agent SDK. Shared session across Telegram + HTTP.
@@ -291,7 +291,7 @@
 - Conventional Commits generation
 **Output**: Commit hash, push status, sync report
 
-### mais-github-actions (NUEVO v10.2.2)
+### mais-github-actions (NUEVO v10.3.2)
 **Tipo**: Automation
 **Invocacion**: /mais-github-actions
 **Proposito**: GitHub Actions API helper for workflow monitoring, issue management, PR operations.
@@ -382,7 +382,7 @@
 - Web dashboard (SSE :3333) or TUI
 **Output**: Dashboard UI with metrics, state, events
 
-### remote-sync (NUEVO v10.2.2)
+### remote-sync (NUEVO v10.3.2)
 **Tipo**: Automation
 **Invocacion**: /remote-sync
 **Proposito**: Remote sync operations for distributed framework usage.
@@ -406,7 +406,7 @@
 - Marketing pages, zero-JS-by-default
 **Output**: Configured Astro project with content collections
 
-### remote-monitor (NUEVO v10.2.2)
+### remote-monitor (NUEVO v10.3.2)
 **Tipo**: Other
 **Invocacion**: /remote-monitor
 **Proposito**: Remote monitoring operations for distributed framework usage.
@@ -499,7 +499,7 @@
 | Con IA-First Contract | 33 |
 | Con Quality Gates | 33 |
 | Con Error Codes | 33 |
-| Nuevos en v10.2.2 | 5 (mais-telegram, mais-github-actions, remote-sync, remote-monitor, senior-frontend) |
+| Nuevos en v10.3.2 | 5 (mais-telegram, mais-github-actions, remote-sync, remote-monitor, senior-frontend) |
 
 ---
 
@@ -532,4 +532,4 @@ Skills siguen fases F0-F4 o F0-F5:
 ---
 
 *Informe generado: 2026-02-27*
-*MAIS+ Framework v10.2.2*
+*MAIS+ Framework v10.3.2*

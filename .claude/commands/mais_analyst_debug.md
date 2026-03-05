@@ -1,7 +1,7 @@
 ---
 name: mais_analyst_debug
 description: "Deep project analyzer. Bugs, smells, security, performance, technical debt. Loop/reentry capable."
-agent: mais_technical_excellence
+agent: mais_tech_excell
 context: fork
 ---
 
@@ -123,6 +123,8 @@ DEPENDENCIES: known CVEs, outdated, abandoned
 AUTH: hardcoded creds, missing auth checks, authorization bypass, session issues
 
 LOOP IF --loops > 1: verify critical findings
+# DOMAIN SPECIALIST: IF critical_security_findings >= 3 OR finding.confidence < 0.7:
+#   Task(mais_sec_one, "AUDIT security findings: {critical_findings}. OWASP Top 10 validation. SUPPLEMENT P4 in analysis_report.json.")
 ```
 
 ### P5: Performance
@@ -165,6 +167,8 @@ PATTERNS: missing patterns, misuse, god classes, singleton abuse
 MODULARITY: high coupling, low cohesion, missing boundaries
 
 LOOP IF --loops > 1: map dependency graph, trace call chains
+# DOMAIN SPECIALIST: IF complex_arch_findings >= 3:
+#   Task(mais_tech_one, "REVIEW architecture findings: {arch_findings}. Validate patterns and boundaries. SUPPLEMENT P6 in analysis_report.json.")
 ```
 
 ### P7: Documentation
@@ -314,4 +318,4 @@ MAIS+ Command finished successfully.
 
 ---
 
-*MAIS+ Framework v10.2.2 | Analyst Debug v1.0*
+*MAIS+ Framework v10.3.2 | Analyst Debug v1.0*

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework Agent Indexer v2
  * Generates agents.json index with refined heuristics
  *
@@ -12,6 +13,18 @@ const path = require('path');
 // Configuration
 const AGENTS_DIR = path.join(__dirname, '..', '..', '..', 'agents');
 const OUTPUT_FILE = path.join(__dirname, '..', '..', 'index', 'agents.json');
+const METADATA_FILE = path.join(__dirname, '..', '..', 'index', 'agents-metadata.json');
+
+// LOC budget per tier (v2.2 spec — sin frontmatter)
+const TIER_LOC_BUDGET = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
+
+// Load static metadata (tier, codename, parent, children, domain)
+let agentsMetadata = {};
+try {
+  agentsMetadata = JSON.parse(fs.readFileSync(METADATA_FILE, 'utf8'));
+} catch (e) {
+  console.warn('[WARN] agents-metadata.json not found, metadata fields will be null');
+}
 
 // Refined domain keywords - specific and mutually exclusive where possible
 const DOMAIN_KEYWORDS = {
@@ -82,34 +95,35 @@ const DOMAIN_KEYWORDS = {
   }
 };
 
-// Manual overrides for known agents
+// Manual overrides for known agents (v2.1.1 taxonomy)
 const MANUAL_OVERRIDES = {
-  'mais_z_legion1': { primary: 'execution', secondary: null },
-  'mais_z_legion2': { primary: 'execution', secondary: null },
-  'mais_z_legion3': { primary: 'execution', secondary: null },
-  'mais_z_legion4': { primary: 'execution', secondary: null },
-  'mais_z_legion5': { primary: 'execution', secondary: null },
-  'mais_z_legion6': { primary: 'execution', secondary: null },
-  'mais_z_legion7': { primary: 'execution', secondary: null },
-  'mais_z_legion8': { primary: 'execution', secondary: null },
-  'mais_z_legion9': { primary: 'execution', secondary: null },
-  'mais_z_legion10': { primary: 'execution', secondary: null },
-  'mais_ops_guardian': { primary: 'sre', secondary: 'backend' },
-  'mais_quality_assurance': { primary: 'qa', secondary: 'security' },
-  'mais_technical_excellence': { primary: 'architecture', secondary: 'orchestration' },
-  'mais_ui_ux_visual': { primary: 'frontend', secondary: 'a11y' },
-  'mais_security_specialist': { primary: 'security', secondary: 'compliance' }
+  // Challenger
+  'mais_cto': { primary: 'orchestration', secondary: null },
+  // Masters
+  'mais_tech_excell': { primary: 'architecture', secondary: 'orchestration' },
+  'mais_ops_docs_master': { primary: 'sre', secondary: 'backend' },
+  'mais_security_master': { primary: 'security', secondary: 'compliance' },
+  // Diamonds with ambiguous descriptions
+  'mais_researcher': { primary: 'research', secondary: null },
+  'mais_styles_one': { primary: 'frontend', secondary: 'a11y' },
+  'mais_styles_worker_one': { primary: 'frontend', secondary: 'a11y' }
 };
 
 // Invocation patterns by agent type
 function getInvocationPattern(name) {
-  const isLegion = name.startsWith('mais_z_legion');
-  const isOrchestrator = ['mais_master_orchestrator', 'mais_technical_excellence', 'mais_quality_assurance'].includes(name);
+  // v2.1.1: no z_legion agents; Emeralds (_worker_) replace them
+  // v2.1.1: Challenger + Masters are orchestrators; Emeralds run in parallel
+  const isOrchestrator = (
+    name === 'mais_cto' ||
+    name.endsWith('_master') ||
+    name === 'mais_tech_excell'
+  );
+  const isEmerald = name.includes('_worker_');
 
-  if (isLegion) {
+  if (isEmerald) {
     return {
       tool: 'Task',
-      syntax: `Task(${name}, """TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: legion-report.yaml, evidence.json""")`,
+      syntax: `Task(${name}, """TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json""")`,
       parallel: true
     };
   }
@@ -165,7 +179,8 @@ function parseFrontmatter(content) {
     let value = line.slice(colonIndex + 1).trim();
 
     if (value.startsWith('[') && value.endsWith(']')) {
-      frontmatter[key] = value.slice(1, -1).split(',').map(s => s.trim().replace(/['"]/g, ''));
+      const inner = value.slice(1, -1).trim();
+      frontmatter[key] = inner === '' ? [] : inner.split(',').map(s => s.trim().replace(/['"]/g, ''));
     }
     else if (value.startsWith('"')) {
       if (value.endsWith('"') && value.length > 1) {
@@ -241,7 +256,7 @@ function indexAgents() {
   console.log('======================');
 
   const agents = [];
-  const files = fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md'));
+  const files = fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md') && !f.endsWith('.backup.md'));
 
   console.log(`Found ${files.length} agent files`);
 
@@ -274,12 +289,32 @@ function indexAgents() {
     }
 
     const useCases = extractUseCases(description);
-    const isLegion = name.startsWith('mais_z_legion');
-    const isOrchestrator = ['mais_master_orchestrator', 'mais_technical_excellence', 'mais_quality_assurance'].includes(name);
+    // v2.1.1: no legion agents; orchestrators = Challenger + Masters + mais_tech_excell
+    const isLegion = false;
+    const isOrchestrator = (
+      name === 'mais_cto' ||
+      name.endsWith('_master') ||
+      name === 'mais_tech_excell'
+    );
+
+    // v2 hierarchy fields — sourced from agents-metadata.json (not frontmatter)
+    const meta = agentsMetadata[name] || {};
+    const tier = meta.tier || null;
+    const codename = meta.codename || null;
+    const parent = meta.parent || null;
+    const children = Array.isArray(meta.children) ? meta.children : [];
+    const locBudget = tier ? (TIER_LOC_BUDGET[tier] || null) : null;
+    const domainField = meta.domain || null;
 
     const agentEntry = {
       name: name,
       description: description.slice(0, 200) + (description.length > 200 ? '...' : ''),
+      tier: tier,
+      codename: codename,
+      domain: domainField,
+      parent: parent,
+      children: children,
+      loc_budget: locBudget,
       invocation: getInvocationPattern(name),
       scope: {
         primary: topScopes[0] || { domain: 'general', score: 0 },
@@ -304,14 +339,27 @@ function indexAgents() {
   });
 
   // Build output
+  const byTier = { challenger: 0, master: 0, diamond: 0, emerald: 0 };
+  const byDomain = {};
+  for (const agent of agents) {
+    if (agent.tier && byTier.hasOwnProperty(agent.tier)) {
+      byTier[agent.tier]++;
+    }
+    if (agent.domain) {
+      byDomain[agent.domain] = (byDomain[agent.domain] || 0) + 1;
+    }
+  }
+
   const output = {
     generated: new Date().toISOString(),
-    version: '2.0.0',
+    version: '3.0.0',
     totalAgents: agents.length,
     summary: {
       orchestrators: agents.filter(a => a.isOrchestrator).length,
       legion: agents.filter(a => a.isLegion).length,
       specialists: agents.filter(a => !a.isOrchestrator && !a.isLegion).length,
+      byTier: byTier,
+      byDomain: byDomain,
       byPrimaryScope: {}
     },
     agents: agents

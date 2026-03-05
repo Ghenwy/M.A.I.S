@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Preflight Skip Escalation - MAIS+ Framework
  * Emits escalation events when agents skip/fail preflight
  *
@@ -7,7 +8,7 @@
  *
  * Usage:
  *   node preflight-escalate.js <agent_name> <reason> [details...]
- *   node preflight-escalate.js mais_technical_excellence "preflight-skipped" "no-certificate"
+ *   node preflight-escalate.js mais_tech_excell "preflight-skipped" "no-certificate"
  *   node preflight-escalate.js --list
  *   node preflight-escalate.js --stats
  */

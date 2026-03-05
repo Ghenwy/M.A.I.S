@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Hardening Utilities
  * Shared helpers for hardening scripts.
  */

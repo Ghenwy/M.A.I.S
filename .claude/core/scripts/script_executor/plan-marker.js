@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Plan Marker Script
  *
  * Deterministic plan subphase marking for mais_executor E9.
@@ -20,6 +21,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_ops_docs_one
  * Find subphase in plan structure
  * @param {Object} plan - Plan content
  * @param {string} subphaseId - Subphase ID to find
@@ -48,6 +50,7 @@ function findSubphase(plan, subphaseId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Mark subphase in implementation plan
  * @param {Object} options - Mark options
  * @param {string} options.planPath - Path to implementation plan
@@ -219,6 +222,7 @@ function markSubphase(options) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get subphase status from plan
  * @param {string} planPath - Path to implementation plan
  * @param {string} subphaseId - Subphase ID
@@ -277,6 +281,7 @@ function getSubphaseStatus(planPath, subphaseId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get completion statistics for plan
  * @param {string} planPath - Path to implementation plan
  * @returns {Object} Completion statistics

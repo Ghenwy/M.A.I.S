@@ -6,6 +6,15 @@ user-invokable: true
 
 # Skill: mais_dashboard
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Mode (1=Web/2=TUI), optional port (default: 3333) |
+| **Outputs** | URL http://localhost:3333 (web) or terminal session (TUI) |
+| **Quality Gates** | Server starts without port conflict, executor data accessible |
+| **Error Codes** | DASH-001 (port in use), DASH-002 (executor data not found), DASH-003 (browser launch failed) |
+
 ## Description
 
 MAIS+ Dashboard launcher with dynamic mode selection. Prompts user to choose between Web or TUI dashboard for real-time executor monitoring.

@@ -27,7 +27,7 @@ Generar 10 variantes de Tabs component m1..m10 standalone HTML/CSS/JS(min) cubri
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_master_orchestrator`
+1. Orquestador: `mais_cto`
 2. Skills: aplicar disponibles segun necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (UX/States): estados completos + microinteracciones + animations specs
@@ -72,4 +72,4 @@ Generar 10 variantes de Tabs component m1..m10 standalone HTML/CSS/JS(min) cubri
 
 ---
 
-*MAIS+ Framework v10.2.2 | Ultra Components Series*
+*MAIS+ Framework v10.3.2 | Ultra Components Series*

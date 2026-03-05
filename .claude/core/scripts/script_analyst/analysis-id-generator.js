@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Analysis ID Generator v1.0
  * P0: Generate ANALYST-{project}-{NNNN} IDs with stable project hash
  *
@@ -21,6 +22,7 @@ const SEQUENCE_FILE = '.claude/Framework/commands/mais_analyst_debug/.sequence';
 const DEFAULT_SEQUENCE = { last_sequence: 0, by_project: {}, updated: null };
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -53,6 +55,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate stable project hash from path
  */
 function generateProjectHash(projectPath) {
@@ -61,6 +64,7 @@ function generateProjectHash(projectPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate project name slug from path
  */
 function generateProjectSlug(projectPath) {
@@ -75,6 +79,7 @@ function generateProjectSlug(projectPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Load sequence file using shared utilities
  */
 function loadSequence() {
@@ -82,6 +87,7 @@ function loadSequence() {
 }
 
 /**
+ * @owner mais_tech_one
  * Save sequence file using shared utilities
  */
 function saveSequence(sequence) {
@@ -91,6 +97,7 @@ function saveSequence(sequence) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate analysis ID
  */
 function generateId(projectPath) {
@@ -131,6 +138,7 @@ function generateId(projectPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get status
  */
 function getStatus() {
@@ -146,6 +154,7 @@ function getStatus() {
 }
 
 /**
+ * @owner mais_tech_one
  * Main execution
  */
 function main() {

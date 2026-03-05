@@ -1,7 +1,7 @@
 ---
 name: mais_dev_team
 description: "End-to-end development pipeline: PRD -> Plan -> Executor -> Analyst -> Fixer. Never-interrupt execution with automatic retry and state persistence. Supports resume."
-agent: mais_master_orchestrator
+agent: mais_cto
 context: fork
 ---
 

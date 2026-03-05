@@ -3,6 +3,15 @@ name: mais-quality-tools
 description: "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring. Use for QA automation."
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | tool_name (detectFlaky / analyzeCoverage / detectBugPatterns / scoreQuality / etc.), project files, options (runs, threshold) |
+| **Outputs** | JSON report con findings, quality score, quarantined tests, coverage trends, bug patterns |
+| **Quality Gates** | LINT, BUILD, UNIT, E2E |
+| **Error Codes** | QT-NO-TESTS: no test files found / QT-FLAKY-QUARANTINE: flaky tests quarantined / QT-COVERAGE-LOW: coverage below threshold |
+
 # MAIS+ Quality Tools v1.0
 
 > 9 QA tools in one skill. IA-first, compact, executable.
@@ -191,12 +200,8 @@ function calculateQualityScore(metrics, opts = {}) {
 ```
 
 ## MAIS+ Integration
-```python
-# mais_quality_assurance agent
-if test_analysis:
-    tools = run_skill("mais-quality-tools", tool="detectFlaky", options={"runs": 5})
-    if tools.quarantined: flags.append("QT-FLAKY-QUARANTINE")
-```
+
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

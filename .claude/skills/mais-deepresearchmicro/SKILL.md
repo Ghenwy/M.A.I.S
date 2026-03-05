@@ -185,23 +185,7 @@ Output: {
 
 ## MAIS+ Integration
 
-```python
-# MAIS+planificador - Pre-planning research
-if needs_current_data:
-    result = run_skill("mais-deepresearchmicro",
-        query=f"current version and features of {framework}",
-        max_sources=3
-    )
-    if result.gaps:
-        plan.add_risk("DATA_GAP", result.gaps)
-
-# MAIS+Analist - Quick technology check
-if quick_assessment:
-    result = run_skill("mais-deepresearchmicro",
-        query=f"{tech} recent issues and changelog",
-        max_time=120
-    )
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

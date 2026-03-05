@@ -28,7 +28,7 @@ node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive
 **Parameters:**
 | Param | Description | Example |
 |-------|-------------|---------|
-| agent | Agent identifier | `mais_ui_ux_visual` |
+| agent | Agent identifier | `mais_styles_one` |
 | scope | Context path | `ui/audit` |
 | metrics | Key:value pairs | `status:ok,severity:info` |
 | refs | Artifact paths | `report.yaml,evidence.json` |
@@ -194,4 +194,4 @@ TaskCompleted
 
 ---
 
-*MAIS+ Framework v10.2.2 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*
+*MAIS+ Framework v10.3.2 - Memory Bank Writer v2.2.0 - Session Analyzer v1.0.0*

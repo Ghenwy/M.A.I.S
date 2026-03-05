@@ -40,4 +40,4 @@ Transiciones con `condition: "parallel with step-N"` indican pasos que pueden ej
 
 ---
 
-*MAIS+ Framework v10.2.2 | Prompt Chaining System*
+*MAIS+ Framework v10.3.2 | Prompt Chaining System*

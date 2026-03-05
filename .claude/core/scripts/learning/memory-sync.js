@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework - Memory Sync
  *
  * Syncs executor_memory patterns to maisMemory behavioral patterns.
@@ -28,6 +29,7 @@ const verbose = process.argv.includes('--verbose');
 const autoMode = process.argv.includes('--auto'); // NEW: Silent mode for hooks
 
 /**
+ * @owner mais_tech_one
  * Load JSON file safely
  */
 function loadJson(filePath, defaultContent = {}) {
@@ -39,6 +41,7 @@ function loadJson(filePath, defaultContent = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Sync patterns from executor_memory to maisMemory
  */
 function syncMemory() {

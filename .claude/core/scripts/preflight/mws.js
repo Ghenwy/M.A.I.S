@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Memory Warmup Service (MWS) - MAIS+ Framework
  * Validates and warms up Memory system before agent execution
  *
@@ -19,8 +20,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const ToonManager = require('../toon/toon-manager.js');
-const { readJson } = require('../shared/file-utils');
+const ToonManager = require(path.join(__dirname, '../toon/toon-manager.js'));
+const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -260,6 +261,7 @@ function formatOutput(results, format) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run compression on memory files
  * C1 from RESEARCH-04
  */
@@ -294,6 +296,7 @@ function runCompression() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run compaction on pending deltas
  * C2 from RESEARCH-04
  */
@@ -324,6 +327,7 @@ function runCompaction() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get compression stats
  */
 function getCompressionStats() {
@@ -368,6 +372,7 @@ function getCompressionStats() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get TF-IDF search index status
  * C3 from RESEARCH-04
  */
@@ -393,6 +398,7 @@ function getSearchIndexStatus() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run TF-IDF search
  */
 function runSearch(query, type = null) {
@@ -424,6 +430,7 @@ function runSearch(query, type = null) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Build TF-IDF search index
  */
 function buildSearchIndex() {

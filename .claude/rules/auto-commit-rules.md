@@ -1,5 +1,11 @@
-# Auto-Commit Rules
-
+---
+id: RULE-OPS-001
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
+# Auto-Commit Rules -- MAIS+ v10.3.2
 ## Principle
 Commit locally after every verified change set. Never accumulate untracked work.
 
@@ -37,4 +43,4 @@ A commit MUST be created when ANY of the following occur:
 - Secrets or credentials (`.env`, `settings.local.json`)
 
 ---
-*MAIS+ Framework v10.2.2 | Auto-Commit Rules*
+*MAIS+ Framework v10.3.2 | Auto-Commit Rules | Verified: 2026-03-05*

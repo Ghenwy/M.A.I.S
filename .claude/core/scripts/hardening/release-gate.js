@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Release Gate
  *
  * Consolidates hardening evidence and decides PASS/BLOCK.

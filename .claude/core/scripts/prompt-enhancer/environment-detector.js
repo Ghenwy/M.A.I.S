@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * Environment Detector - CI/CD vs Interactive detection
  * Missing Critical Info detection
  *
@@ -8,6 +9,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * Detect if running in CI/CD environment or interactive session
  * @returns {boolean} true if CI/CD, false if interactive
  */
@@ -20,6 +22,7 @@ function isCIEvironment() {
 }
 
 /**
+ * @owner mais_tech_one
  * Detect missing critical information in prompt
  * @param {string} prompt - User prompt
  * @param {Object} analysis - Prompt analysis (optional)
@@ -61,6 +64,7 @@ function detectMissingCriticalInfo(prompt, analysis = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get instruction for handling missing info based on environment
  * @param {string[]} missingInfo - Array of missing info types
  * @param {boolean} isCI - Whether in CI/CD environment

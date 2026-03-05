@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * Mode Detector for MAIS+ Prompt Enhancer
  *
  * Detects whether a prompt should use Linear or ToT (Tree-of-Thought) mode.
@@ -9,6 +10,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * Mode Detection Configuration
  * Based on RESEARCH-03 Section 4.2
  */
@@ -52,6 +54,7 @@ const MODE_DETECTION = {
 };
 
 /**
+ * @owner mais_tech_one
  * Task type indicators for better mode detection
  */
 const TASK_TYPE_INDICATORS = {
@@ -88,6 +91,7 @@ const TASK_TYPE_INDICATORS = {
 };
 
 /**
+ * @owner mais_tech_one
  * ModeDetector class
  */
 class ModeDetector {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Stack to CleanCode Mapper v1.0
  * Maps technology stack to CleanCode profile files
  *
@@ -19,6 +20,7 @@ const CLEANCODE_DIR = path.resolve(__dirname, '../../cleanCode');
 const INDEX_PATH = path.join(CLEANCODE_DIR, 'index.yaml');
 
 /**
+ * @owner mais_tech_one
  * Stack to CleanCode profile mapping
  * Based on index.yaml stacks and aliases
  */
@@ -72,6 +74,7 @@ const STACK_MAPPING = {
 };
 
 /**
+ * @owner mais_tech_one
  * Aliases for common stack name variations
  */
 const ALIASES = {
@@ -100,6 +103,7 @@ const ALIASES = {
 };
 
 /**
+ * @owner mais_tech_one
  * Normalize stack name
  */
 function normalizeStack(stack) {
@@ -120,6 +124,7 @@ function normalizeStack(stack) {
 }
 
 /**
+ * @owner mais_tech_one
  * Map stack array to CleanCode profiles
  */
 function mapStackToCleanCode(stacks) {
@@ -177,6 +182,7 @@ function mapStackToCleanCode(stacks) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r) {
@@ -206,6 +212,7 @@ function formatText(r) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

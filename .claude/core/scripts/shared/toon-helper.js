@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ TOON Helper
  * Standardized TOON operations for scripts
  *
@@ -26,6 +27,7 @@ function getToon() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Encode data to TOON format
  * Uses @toon-format/toon package for real compression (30-60% token savings).
  * Falls back to JSON.stringify if package unavailable.
@@ -42,6 +44,7 @@ function encode(data) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Decode TOON format to data
  * Uses @toon-format/toon package for real decoding.
  * Falls back to JSON.parse if package unavailable.
@@ -59,6 +62,7 @@ function decode(toonData) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Read JSON file with TOON fallback
  * Returns .toon content if fresh, otherwise .json
  *
@@ -95,6 +99,7 @@ function toonRead(jsonPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Write data to both JSON and TOON formats
  * TOON is only created if it provides significant savings
  *
@@ -145,6 +150,7 @@ function toonWrite(jsonPath, data, minSavings = 0.10) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Delete both JSON and TOON files
  *
  * @param {string} jsonPath - Path to JSON file
@@ -165,6 +171,7 @@ function toonDelete(jsonPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Check if TOON file exists and is fresh
  *
  * @param {string} jsonPath - Path to JSON file
@@ -188,6 +195,7 @@ function toonExists(jsonPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get file stats for JSON and TOON
  *
  * @param {string} jsonPath - Path to JSON file
@@ -222,6 +230,7 @@ function toonStats(jsonPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

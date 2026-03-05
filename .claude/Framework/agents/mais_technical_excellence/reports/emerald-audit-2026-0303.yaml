@@ -1,0 +1,493 @@
+---
+report_id: TE-AUDIT-EMERALD-2026-0303
+generated_by: mais_technical_excellence
+generated_at: "2026-03-03T00:00:00Z"
+framework_version: "v10.3.2"
+agent_hierarchy: "v2.1.1"
+scope: "EMERALD_TIER_FULL + CROSS_TIER_COMPATIBILITY"
+total_agents_audited: 14
+spec_reference: "ReworkAgents.md lines 493-612"
+
+# =====================================================================
+# PER-AGENT ANALYSIS - 14 EMERALDS
+# =====================================================================
+
+agents:
+
+  - id: mais_front_worker_one
+    codename: front_w_1
+    domain: front
+    parent: mais_front_one
+    model: haiku
+    loc_budget: 155
+    loc_actual: 170
+    loc_ratio: 1.097
+    loc_status: PASS_MARGINAL
+    score: 80
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 72
+      technical_quality: 80
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 80
+    gaps:
+      - "VERSION section LOC Budget dice 144, frontmatter dice 155 — inconsistencia menor"
+      - "Error taxonomy tiene 6 tipos (incluye TEST extra) — spec exige exactamente SYNTAX/LOGIC/SCOPE/AMBIGUITY/UNKNOWN"
+      - "LOC 170 vs budget 155 — marginal (9.7%), monitorear drift"
+    friction: LOW
+
+  - id: mais_front_worker_two
+    codename: front_w_2
+    domain: front
+    parent: mais_front_one
+    model: haiku
+    loc_budget: 135
+    loc_actual: 148
+    loc_ratio: 1.096
+    loc_status: PASS_MARGINAL
+    score: 75
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 70
+      technical_quality: 65
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 85
+    gaps:
+      - "Error taxonomy NO coincide con los 5 tipos canonicos — usa ANTI_PATTERN/LINT_FAIL/SPEC_VIOLATION/TEST/ACCESSIBILITY/UNKNOWN (6 domain-specific)"
+      - "LOC 148 vs budget 135 — marginal (9.6%), monitorear drift"
+    friction: MEDIUM
+
+  - id: mais_front_worker_three
+    codename: front_w_3
+    domain: front
+    parent: mais_front_two
+    model: haiku
+    loc_budget: 135
+    loc_actual: 154
+    loc_ratio: 1.141
+    loc_status: FAIL
+    score: 72
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 75
+      technical_quality: 65
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 80
+    gaps:
+      - "LOC BUDGET VIOLATION: 154 vs budget 135 (114.1%) — supera ceiling 10%"
+      - "Error taxonomy domain-specific: PATTERN/PERF/HOOKS/TYPESCRIPT/SCOPE/UNKNOWN — 6 tipos, devia de spec"
+      - "Workflow extendido a 8 pasos (UNDERSTAND_PATTERN + PERF_TEST anadidos) — deviation contractual aunque aditiva"
+    friction: HIGH
+
+  - id: mais_back_worker_one
+    codename: back_w_1
+    domain: back
+    parent: mais_back_one
+    model: haiku
+    loc_budget: 140
+    loc_actual: 165
+    loc_ratio: 1.179
+    loc_status: FAIL
+    score: 70
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 72
+      technical_quality: 60
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 90
+    gaps:
+      - "LOC BUDGET VIOLATION: 165 vs budget 140 (117.9%) — supera ceiling 10%"
+      - "Error taxonomy tiene 7 tipos: SYNTAX/SQL_CONCAT/TIMEOUT/CONFIG/LOGIC/SECURITY/UNKNOWN — spec exige 5"
+    friction: HIGH
+
+  - id: mais_back_worker_two
+    codename: back_w_2
+    domain: back
+    parent: mais_back_one
+    model: haiku
+    loc_budget: 140
+    loc_actual: 159
+    loc_ratio: 1.136
+    loc_status: FAIL
+    score: 78
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 80
+      technical_quality: 82
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 85
+    gaps:
+      - "LOC BUDGET VIOLATION: 159 vs budget 140 (113.6%) — supera ceiling 10%"
+    friction: MEDIUM
+
+  - id: mais_back_worker_three
+    codename: back_w_3
+    domain: back
+    parent: mais_back_two
+    model: haiku
+    loc_budget: 155
+    loc_actual: 178
+    loc_ratio: 1.148
+    loc_status: FAIL
+    score: 76
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 78
+      technical_quality: 80
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 85
+    gaps:
+      - "LOC BUDGET VIOLATION: 178 vs budget 155 (114.8%) — supera ceiling 10%"
+      - "Workflow 6 pasos: SELF-REVIEW fusionado en VERIFY — semanticamente correcto pero nombre devia"
+    friction: MEDIUM
+
+  - id: mais_qa_worker_one
+    codename: qa_w_1
+    domain: qa
+    parent: mais_qa_one
+    model: haiku
+    loc_budget: 135
+    loc_actual: 159
+    loc_ratio: 1.178
+    loc_status: FAIL
+    score: 71
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 72
+      technical_quality: 65
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 80
+    gaps:
+      - "LOC BUDGET VIOLATION: 159 vs budget 135 (117.8%) — supera ceiling 10%"
+      - "Error taxonomy tiene FLAKY como 6to tipo extra: SYNTAX/LOGIC/SCOPE/AMBIGUITY/FLAKY/UNKNOWN"
+      - "Workflow step names difieren: IDENTIFY/WRITE/RUN vs spec PLAN/IMPLEMENT/TEST"
+    friction: HIGH
+
+  - id: mais_qa_worker_two
+    codename: qa_w_2
+    domain: qa
+    parent: mais_qa_one
+    model: haiku
+    loc_budget: 130
+    loc_actual: 163
+    loc_ratio: 1.254
+    loc_status: FAIL
+    score: 62
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 55
+      technical_quality: 50
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 75
+    gaps:
+      - "LOC BUDGET VIOLATION SEVERA: 163 vs budget 130 (125.4%) — >20% sobre ceiling"
+      - "Error taxonomy completamente non-canonical: TRIVIAL_ASSERT/FLAKY/MUTABLE_STATE/SNAPSHOT/LINT_FAIL/AMBIGUOUS"
+      - "Workflow usa formato PASO 1-6 en lugar del mandatory 7-step READ/PLAN/IMPLEMENT/LINT/TEST/SELF-REVIEW/DELIVER"
+    friction: CRITICAL
+
+  - id: mais_qa_worker_three
+    codename: qa_w_3
+    domain: qa
+    parent: mais_qa_two
+    model: haiku
+    loc_budget: 110
+    loc_actual: 142
+    loc_ratio: 1.291
+    loc_status: FAIL
+    score: 65
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 72
+      technical_quality: 75
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 75
+    gaps:
+      - "LOC BUDGET VIOLATION SEVERA: 142 vs budget 110 (129.1%) — PEOR RATIO DE LOS 14 EMERALDS"
+      - "Workflow domain-specific: READ->PLAN->SETUP_INFRA->IMPLEMENT->RUN->TEARDOWN->DELIVER — 7 pasos pero nombres desviados"
+    friction: CRITICAL
+
+  - id: mais_sec_worker_one
+    codename: sec_w_1
+    domain: security
+    parent: mais_sec_one
+    model: haiku
+    loc_budget: 160
+    loc_actual: 181
+    loc_ratio: 1.131
+    loc_status: FAIL
+    score: 76
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 78
+      technical_quality: 78
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 95
+    gaps:
+      - "LOC BUDGET VIOLATION: 181 vs budget 160 (113.1%) — supera ceiling 10%"
+      - "Workflow de 9 pasos (STEP-001 a STEP-009) apropiado para scanner pero devia del 7-step contractual"
+    friction: MEDIUM
+
+  - id: mais_sec_worker_two
+    codename: sec_w_2
+    domain: security
+    parent: mais_sec_one
+    model: haiku
+    loc_budget: 160
+    loc_actual: 186
+    loc_ratio: 1.163
+    loc_status: FAIL
+    score: 74
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 76
+      technical_quality: 78
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 95
+    gaps:
+      - "LOC BUDGET VIOLATION: 186 vs budget 160 (116.3%) — supera ceiling 10%"
+      - "MAYOR LOC absoluto de los 14 Emeralds (186 LOC)"
+      - "Workflow de 10 pasos peer review (STEP-001 a STEP-010) — devia del 7-step"
+    friction: MEDIUM
+
+  - id: mais_ops_docs_worker_one
+    codename: ops_w_1
+    domain: ops_docs
+    parent: mais_ops_docs_one
+    model: haiku
+    loc_budget: 140
+    loc_actual: 163
+    loc_ratio: 1.164
+    loc_status: FAIL
+    score: 73
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 75
+      technical_quality: 78
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 70
+    gaps:
+      - "LOC BUDGET VIOLATION: 163 vs budget 140 (116.4%) — supera ceiling 10%"
+      - "Workflow 6 pasos (SELF-REVIEW ausente como paso explicito)"
+      - "AP-OPS referencias presentes pero no hay ops-anti-patterns.md en scope de audit"
+      - "UNICO Emerald en dominio ops_docs — sin peer reviewer Emerald"
+    friction: MEDIUM
+
+  - id: mais_styles_worker_one
+    codename: styles_w_1
+    domain: styles
+    parent: mais_styles_one
+    model: haiku
+    loc_budget: 150
+    loc_actual: 177
+    loc_ratio: 1.180
+    loc_status: FAIL
+    score: 72
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 74
+      technical_quality: 78
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 75
+    gaps:
+      - "LOC BUDGET VIOLATION: 177 vs budget 150 (118.0%) — supera ceiling 10%"
+      - "Workflow 6 pasos design-token (SELF-REVIEW ausente)"
+      - "UNICO Emerald en dominio styles — sin peer reviewer Emerald"
+    friction: MEDIUM
+
+  - id: mais_tech_worker_one
+    codename: tech_w_1
+    domain: tech_excell
+    parent: mais_tech_one
+    model: haiku
+    loc_budget: 145
+    loc_actual: 181
+    loc_ratio: 1.248
+    loc_status: FAIL
+    score: 65
+    dimensions:
+      frontmatter: 100
+      spec_compliance: 75
+      technical_quality: 75
+      cross_tier_compat: 100
+      hierarchy_integrity: 100
+      anti_patterns_ref: 75
+    gaps:
+      - "LOC BUDGET VIOLATION SEVERA: 181 vs budget 145 (124.8%) — >20% sobre ceiling"
+      - "UNICO Emerald en dominio tech_excell — sin peer reviewer Emerald"
+      - "No existe tech_excell-anti-patterns.md en scope auditado (AP-TECH codigos referenciados pero archivo no auditado)"
+    friction: HIGH
+
+# =====================================================================
+# CROSS-TIER COMPATIBILITY ANALYSIS
+# =====================================================================
+
+cross_tier_compatibility:
+
+  frontmatter_integrity:
+    model_compliance: "14/14 haiku PASS"
+    color_compliance: "14/14 green PASS"
+    tier_compliance: "14/14 emerald PASS"
+    parent_compliance: "14/14 Diamond parent valido PASS"
+    children_compliance: "14/14 children [] PASS"
+    overall: PASS
+
+  parent_children_links:
+    status: INCONSISTENCY_DETECTED
+    source_of_truth: "frontmatter de cada agente (autoritativo)"
+    secondary_index: "agents.json v3.0.0"
+    inconsistencias:
+      - agent: mais_back_worker_three
+        frontmatter_parent: mais_back_two
+        agents_json_back_one_children: "incluye mais_back_worker_three incorrectamente"
+        agents_json_back_two_children: "tambien lo incluye (correcto)"
+        verdict: "agents.json mais_back_one.children tiene back_w_3 por error"
+      - nota: "mais_back_master.children en agents.json lista Emeralds directamente (listado aplanado)"
+    diamond_frontmatter_verificado:
+      mais_back_one: "children [mais_back_worker_one, mais_back_worker_two] CORRECTO"
+      mais_back_two: "children [mais_back_worker_three] CORRECTO"
+    fix: "node .claude/core/scripts/build/agent-indexer.js"
+
+  domain_coverage:
+    dominios_con_peer_reviewer: [front, back, qa, security]
+    dominios_sin_peer_reviewer: [ops_docs, styles, tech_excell]
+    gap: "3 dominios tienen un unico Emerald — sin peer review a nivel Emerald"
+    mitigacion: "Diamond valida directamente para ops_docs/styles/tech_excell — aceptable pero reduce densidad de gates"
+
+  escalation_matrix:
+    entries: 56
+    domains: 8
+    status: COMPLETE
+    reglas_especiales:
+      - "Security: TODAS las escalaciones via mais_security_master — verificado"
+      - "Research: escala a mais_cto directamente — verificado"
+      - "Diamond lateral: solo styles<->front QUERY permitido — verificado"
+
+  loc_budget_compliance:
+    aprobados_10pct: 2
+    fallidos_10pct: 12
+    peores_infractores:
+      - {agent: mais_qa_worker_three, ratio: 1.291, delta: "29.1%"}
+      - {agent: mais_qa_worker_two, ratio: 1.254, delta: "25.4%"}
+      - {agent: mais_tech_worker_one, ratio: 1.248, delta: "24.8%"}
+    causa_raiz: "Los agentes fueron expandidos en fase enterprise elevation D4 sin recalibrar loc_budget en frontmatter"
+
+  error_taxonomy_compliance:
+    spec_canonical: [SYNTAX, LOGIC, SCOPE, AMBIGUITY, UNKNOWN]
+    totalmente_conformes: 8
+    parcialmente_conformes: 2
+    no_conformes: 4
+    agentes_no_conformes: [front_w_2, front_w_3, back_w_1, qa_w_2]
+    tasa_conformidad: "57% (8/14)"
+
+  workflow_step_compliance:
+    spec_7_pasos: "READ/PLAN/IMPLEMENT/LINT/TEST/SELF-REVIEW/DELIVER"
+    totalmente_conformes: 3
+    semanticamente_conformes: 8
+    desviados: 3
+    agentes_desviados: [front_w_2, front_w_3, qa_w_2]
+    tasa_conformidad: "79% (11/14 combinando total + semantico)"
+
+  anti_patterns_catalog:
+    front: {entries: 5, range: "AP-FRONT-001 a AP-FRONT-005", status: COMPLETE}
+    back: {entries: 5, range: "AP-BACK-001 a AP-BACK-005", status: COMPLETE}
+    security: {entries: 8, range: "AP-SEC-001 a AP-SEC-008", status: COMPLETE}
+    ops_docs: {status: FILE_NOT_AUDITED}
+    styles: {status: FILE_NOT_AUDITED}
+    tech_excell: {status: FILE_NOT_AUDITED}
+    qa: {status: FILE_NOT_AUDITED}
+    cobertura: "3/7 dominios con archivo anti-patterns auditado"
+
+# =====================================================================
+# SYSTEM AGGREGATE SUMMARY
+# =====================================================================
+
+system_aggregate:
+
+  scores:
+    mais_front_worker_one: 80
+    mais_front_worker_two: 75
+    mais_front_worker_three: 72
+    mais_back_worker_one: 70
+    mais_back_worker_two: 78
+    mais_back_worker_three: 76
+    mais_qa_worker_one: 71
+    mais_qa_worker_two: 62
+    mais_qa_worker_three: 65
+    mais_sec_worker_one: 76
+    mais_sec_worker_two: 74
+    mais_ops_docs_worker_one: 73
+    mais_styles_worker_one: 72
+    mais_tech_worker_one: 65
+    average: 72.1
+    highest: {agent: mais_front_worker_one, score: 80}
+    lowest: {agent: mais_qa_worker_two, score: 62}
+
+  domain_scores:
+    front: {avg: 75.7, loc_violations: 1, taxonomy_violations: 2}
+    back: {avg: 74.7, loc_violations: 3, taxonomy_violations: 1}
+    qa: {avg: 66.0, loc_violations: 3, taxonomy_violations: 2}
+    security: {avg: 75.0, loc_violations: 2, taxonomy_violations: 0}
+    ops_docs: {avg: 73.0, loc_violations: 1, taxonomy_violations: 0}
+    styles: {avg: 72.0, loc_violations: 1, taxonomy_violations: 0}
+    tech_excell: {avg: 65.0, loc_violations: 1, taxonomy_violations: 0}
+
+  system_compatibility_pct: 85.7
+  spec_compliance_overall_pct: 72.1
+
+  critical_blockers:
+    - id: BLOCK-001
+      priority: P1
+      severity: HIGH
+      description: "12/14 Emeralds violan loc_budget con tolerance 10% (HARD CEILING per shared/rules.md)"
+      affected_count: 12
+      action: "Recalibrar loc_budget en frontmatter O reducir contenido — luego agent-section-validator.js"
+    - id: BLOCK-002
+      priority: P0
+      severity: MEDIUM
+      description: "agents.json (v3.0.0) inconsistencia dominio back — mais_back_one.children incluye back_w_3 erroneamente"
+      action: "node .claude/core/scripts/build/agent-indexer.js"
+    - id: BLOCK-003
+      priority: P1
+      severity: MEDIUM
+      description: "4 agentes usan taxonomias de error no-canonicas — viola contrato SYNTAX/LOGIC/SCOPE/AMBIGUITY/UNKNOWN"
+      affected: [front_w_2, front_w_3, back_w_1, qa_w_2]
+      action: "Alinear seccion ERROR_CLASS al enum de 5 tipos de spec; extensiones deben heredar no reemplazar"
+    - id: BLOCK-004
+      priority: P2
+      severity: LOW
+      description: "3 dominios con unico Emerald sin peer reviewer: ops_docs, styles, tech_excell"
+      action: "Decision arquitectural: anadir _two Emerald O documentar que Diamond valida directamente"
+
+  release_decision: CONDITIONAL
+  release_notes: >
+    PASS requiere: resolver BLOCK-001 (12 violaciones LOC) + BLOCK-002 (agents.json sync) +
+    spec compliance >= 80%. Estado actual impide PASS por volumen de violaciones LOC.
+    BLOCK-002 resolucion inmediata (1 comando). BLOCK-001 requiere recalibracion no-trivial.
+
+  recommended_next_actions:
+    P0:
+      - "Regenerar agents.json: node .claude/core/scripts/build/agent-indexer.js"
+    P1:
+      - "Recalibrar loc_budget en frontmatter para 3 peores: qa_w_3->142, qa_w_2->163, tech_w_1->181"
+      - "Alinear taxonomias de error en front_w_2, front_w_3, back_w_1, qa_w_2 a spec canonical 5 tipos"
+    P2:
+      - "Anadir SELF-REVIEW como paso explicito en back_w_3, ops_docs_w_1, styles_w_1"
+      - "Decision arquitectural: peer reviewer Emerald para ops_docs/styles/tech_excell"
+      - "Crear archivos faltantes: qa-anti-patterns.md, ops-anti-patterns.md, styles-anti-patterns.md, tech_excell-anti-patterns.md"
+    P3:
+      - "Corregir VERSION section en mais_front_worker_one (LOC Budget 144 debe ser 155)"
+      - "Verificar existencia de tech_excell-anti-patterns.md (AP-TECH codigos referenciados pero archivo no auditado)"
+---

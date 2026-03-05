@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline Finalize v1.0
  * DoD check and summary generation for pipeline completion
  *
@@ -23,6 +24,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -69,6 +71,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -100,6 +103,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Resolve path
  */
 function resolvePath(inputPath) {
@@ -109,6 +113,7 @@ function resolvePath(inputPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load state from file
  */
 function loadState(statePath) {
@@ -126,6 +131,7 @@ function loadState(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Save state to file (atomic write)
  */
 function saveState(statePath, state) {
@@ -141,6 +147,7 @@ function saveState(statePath, state) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check Definition of Done
  */
 function checkDod(statePath) {
@@ -261,6 +268,7 @@ function checkDod(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate pipeline summary
  */
 function generateSummary(statePath) {
@@ -359,6 +367,7 @@ function generateSummary(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format duration in human-readable format
  */
 function formatDuration(seconds) {
@@ -376,6 +385,7 @@ function formatDuration(seconds) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Complete pipeline
  */
 function completePipeline(statePath) {
@@ -438,6 +448,7 @@ function completePipeline(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Abort pipeline
  */
 function abortPipeline(statePath, reason) {
@@ -494,6 +505,7 @@ function abortPipeline(statePath, reason) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

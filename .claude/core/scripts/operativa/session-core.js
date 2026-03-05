@@ -1,6 +1,7 @@
 'use strict';
 /**
- * Session Core - MAIS+ Framework v10.2.2
+ * @owner mais_ops_docs_one
+ * Session Core - MAIS+ Framework v10.3.2
  *
  * Core analysis functions for session processing.
  * Extracted from session-analyzer.js for modular architecture.
@@ -25,6 +26,7 @@ const {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Analyze a single JSON line and extract findings
  */
 function analyzeLine(line, lineNumber) {
@@ -85,6 +87,7 @@ function analyzeLine(line, lineNumber) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Extract relevant text content from parsed JSON object
  */
 function extractContent(parsed) {
@@ -122,6 +125,7 @@ function extractContent(parsed) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Truncate text to max length
  */
 function truncate(text, maxLength) {
@@ -130,6 +134,7 @@ function truncate(text, maxLength) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Deduplicate and rank findings
  */
 function processFindings(findings) {
@@ -162,6 +167,7 @@ function processFindings(findings) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate summary statistics
  */
 function generateStats(findings) {
@@ -202,6 +208,7 @@ function avgConfidence(findings) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate prompt for model categorization
  */
 function generateModelPrompt(findings, stats) {

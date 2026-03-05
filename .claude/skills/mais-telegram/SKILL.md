@@ -4,6 +4,15 @@ description: Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional 
 user-invokable: true
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | action (start / stop), optional session ID for handoff |
+| **Outputs** | Daemon status (running / stopped), session handoff confirmation, context recovery messages from audit log |
+| **Quality Gates** | SMOKE |
+| **Error Codes** | TG-DAEMON-FAIL: daemon failed to start / TG-SESSION-LOST: session handoff failed / TG-AUDIT-MISSING: audit log not found for context recovery |
+
 # Skill: mais-telegram
 
 ## Description

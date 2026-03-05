@@ -106,6 +106,22 @@ const CASCADE_CONFIG = {
       description: 'Agent execution logs - MB-XXXXXX entries',
       hint: 'Read agent execution history, past task results',
       read_when: ['session_start', 'session_resume', 'agent_start']
+    },
+    behaviourRules: {
+      node_id: 'RULES-BEHAVIOUR',
+      path: '.claude/rules/behaviour.md',
+      priority: 'HIGH',
+      description: 'AI-first mode, evidence requirements, response format',
+      hint: 'Read for behavioural constraints: evidence, response format, prohibitions',
+      read_when: ['challenger_spawn', 'master_spawn']
+    },
+    rulesProfile: {
+      node_id: 'RULES-PROFILE',
+      path: '.claude/core/index/rules-profiles.json',
+      priority: 'MEDIUM',
+      description: 'Dynamic rule profiles by agent domain (CORE/FRONTEND/BACKEND/QA/OPS/SECURITY/MASTER_PLUS)',
+      hint: 'Read to determine which rules apply to current agent domain and tier',
+      read_when: ['agent_execution', 'orchestration']
     }
   },
 
@@ -120,8 +136,8 @@ const CASCADE_CONFIG = {
     agent_execution: {
       trigger: 'tool_call:Task',
       description: 'Launching a subagent',
-      read: ['agents', 'memory', 'core'],
-      hint: 'You are launching a subagent. Read protocol + memory for logging.'
+      read: ['agents', 'memory', 'core', 'rulesProfile'],
+      hint: 'You are launching a subagent. Read protocol + memory + rules profile for domain.'
     },
     command_execution: {
       trigger: 'user_command:/mais_*',

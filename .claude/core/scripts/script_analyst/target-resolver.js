@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Target Resolver v1.0
  * P0: Resolve and validate analysis target path
  *
@@ -55,6 +56,7 @@ const EXCLUDED_DIRS = [
 ];
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -90,6 +92,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Find project root by looking for root indicators using shared utilities
  */
 function findProjectRoot(startPath) {
@@ -117,6 +120,7 @@ function findProjectRoot(startPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Detect target type using shared utilities
  */
 function detectTargetType(targetPath) {
@@ -151,6 +155,7 @@ function detectTargetType(targetPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Count analyzable files in directory
  */
 function countAnalyzableFiles(dirPath, maxDepth = 10, currentDepth = 0) {
@@ -189,6 +194,7 @@ function countAnalyzableFiles(dirPath, maxDepth = 10, currentDepth = 0) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate target path using shared utilities
  */
 function validateTarget(targetPath) {
@@ -234,6 +240,7 @@ function validateTarget(targetPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main execution
  */
 function main() {

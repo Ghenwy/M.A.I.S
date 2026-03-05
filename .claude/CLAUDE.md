@@ -1,4 +1,4 @@
-# CLAUDE.md - MAIS+ Framework v10.2.2 - Source Of Truth
+# CLAUDE.md - MAIS+ Framework v10.3.2 - Source Of Truth
 
 Enterprise autonomous software development framework by MAIS+. IA-first, deterministic, evidence-driven.
 
@@ -15,12 +15,12 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 | Component | Path | Content |
 |-----------|------|---------|
-| **Agents** | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 11 commands |
+| **Agents** | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
+| **Commands** | `.claude/commands/CLAUDE.md` | 12 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 37 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 38 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -66,15 +66,19 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (20)
+## Agents (34) — v2.1.1 Hierarchy
 
-**Breakdown**: 3 orchestrators | 10 legion | 7 specialists
+**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
-Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_platform`, `mais_frontend_ui_platform`, `mais_quality_assurance`, `mais_security_specialist`, `mais_z_legion[1-10]`
+**Escalation**: `.claude/agents/escalation-matrix.json` (56 entries)
+
+Key tiers: `mais_cto` (Challenger/Vicente) | `mais_*_master` (7 Masters, opus) | `mais_*_one/two` (12 Diamonds, sonnet) | `mais_*_worker_*` (14 Emeralds, haiku)
+
+See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Commands (11)
+## Commands (12)
 
 | Command | Purpose |
 |---------|---------|
@@ -88,13 +92,14 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
 | /mais_council | Multi-agent council (debate + consensus) |
+| /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
 
 **Workflow**: Start -> PRD -> Plan (or Plan Mode) -> Executor -> Analyst -> Fixer
 
 ---
 
-## Skills (37)
+## Skills (38)
 
 **Lista completa de skills y funciones**: [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
@@ -153,43 +158,13 @@ Key: `mais_master_orchestrator`, `mais_technical_excellence`, `mais_back_api_pla
 
 ---
 
-## Shared Utilities (v10.2.2+)
+## Shared Utilities (v10.3.2+)
 
-The framework includes shared utilities in `.claude/core/scripts/shared/` to eliminate code duplication:
+18 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
-| Utility | Purpose | Key Functions |
-|---------|---------|---------------|
-| `file-utils.js` | JSON I/O operations | `readJson()`, `writeJson()`, `fileExists()` |
-| `sequence-manager.js` | ID generation | `getNextSequence()`, `generateHash()` |
-| `resolver-base.js` | File resolution | `resolveInput()`, `autoDetectLatest()` |
-| `preflight-protocol.js` | Standardized F0 phase | `executePreflight()` |
-| `spec-validator.js` | PRD/Plan validation | `validateSpec()` |
-| `compatibility-bridge.js` | Pipeline compatibility | `validatePRDtoPlan()`, `validatePlanToExecutor()` |
-| `toon-helper.js` | TOON compression | `toonRead()`, `toonWrite()` |
-| `state-sync.js` | Cross-command state | `registerState()`, `getState()` |
-| `batch-runner.js` | Parallel execution | `batchRun()` |
-| `progress-indicator.js` | Visual feedback | `ProgressBar`, `Spinner` |
+**Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
 
-**Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`:
-
-| Utility | Purpose | Usage |
-|---------|---------|-------|
-| `exit-plan-mode.js` | Exit survey handler | `--plan-id <ID> --survey` |
-| `reentry-detector.js` | Re-entry detection | `--plan-id <ID>` |
-| `hash-validator.js` | Plan integrity | `--plan-path <path>` |
-| `executor-bridge.js` | Executor compatibility | `--plan-id <ID> --validate` |
-
-**Usage Example**:
-```javascript
-// Instead of:
-const data = JSON.parse(fs.readFileSync('./file.json', 'utf8'));
-
-// Use:
-const { readJson } = require('../../shared/file-utils');
-const data = readJson('./file.json');
-```
-
-**Benefits**: ~1,376 lines eliminated | consistent error handling | atomic writes | -40-44% friction | +6-17% compatibility. See [CHANGELOG.md](CHANGELOG.md).
+**Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](CHANGELOG.md).
 
 ---
-*MAIS+ Framework v10.2.2*
+*MAIS+ Framework v10.3.2*

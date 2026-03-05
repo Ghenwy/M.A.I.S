@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Stack Compatibility Checker v1.0
  * Valida compatibilidad de stack tecnologico usando matriz de reglas
  *
@@ -19,6 +20,7 @@ const path = require('path');
 const MATRIX_PATH = path.join(__dirname, '../../../templates/schemas/specs/stack-compatibility-matrix.json');
 
 /**
+ * @owner mais_tech_one
  * Load compatibility matrix
  */
 function loadMatrix() {
@@ -33,6 +35,7 @@ function loadMatrix() {
 }
 
 /**
+ * @owner mais_tech_one
  * Normalize stack name
  */
 function normalizeStack(stack) {
@@ -51,6 +54,7 @@ function normalizeStack(stack) {
 }
 
 /**
+ * @owner mais_tech_one
  * Categorize stack entries
  */
 function categorizeStacks(stacks, categories) {
@@ -66,6 +70,7 @@ function categorizeStacks(stacks, categories) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate stack combination
  */
 function validateStack(stackInput, matrix) {
@@ -159,6 +164,7 @@ function validateStack(stackInput, matrix) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r) {
@@ -193,6 +199,7 @@ function formatText(r) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

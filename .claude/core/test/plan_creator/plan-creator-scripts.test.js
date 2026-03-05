@@ -241,16 +241,16 @@ try {
     fail('frontend domain should be valid');
   }
 
-  if (data.primary_agent === 'mais_frontend_ui_platform') {
-    pass('frontend -> mais_frontend_ui_platform');
+  if (data.primary_agent === 'mais_front_one') {
+    pass('frontend -> mais_front_one');
   } else {
-    fail(`frontend should map to mais_frontend_ui_platform, got ${data.primary_agent}`);
+    fail(`frontend should map to mais_front_one, got ${data.primary_agent}`);
   }
 
-  if (data.secondary_agent === 'mais_ui_ux_visual') {
-    pass('secondary agent: mais_ui_ux_visual');
+  if (data.secondary_agent === 'mais_styles_one') {
+    pass('secondary agent: mais_styles_one');
   } else {
-    fail(`Secondary should be mais_ui_ux_visual, got ${data.secondary_agent}`);
+    fail(`Secondary should be mais_styles_one, got ${data.secondary_agent}`);
   }
 
 } catch (e) {
@@ -270,10 +270,10 @@ try {
   );
   const backend = JSON.parse(backendResult);
 
-  if (backend.primary_agent === 'mais_back_api_platform') {
-    pass('nodejs,postgresql -> mais_back_api_platform');
+  if (backend.primary_agent === 'mais_back_one') {
+    pass('nodejs,postgresql -> mais_back_one');
   } else {
-    fail(`Backend stack should map to mais_back_api_platform, got ${backend.primary_agent}`);
+    fail(`Backend stack should map to mais_back_one, got ${backend.primary_agent}`);
   }
 
   // Test mobile stack
@@ -283,10 +283,10 @@ try {
   );
   const mobile = JSON.parse(mobileResult);
 
-  if (mobile.primary_agent === 'mais_mobile_platform') {
-    pass('react-native -> mais_mobile_platform');
+  if (mobile.primary_agent === 'mais_front_one') {
+    pass('react-native -> mais_front_one');
   } else {
-    fail(`Mobile stack should map to mais_mobile_platform, got ${mobile.primary_agent}`);
+    fail(`Mobile stack should map to mais_front_one, got ${mobile.primary_agent}`);
   }
 
 } catch (e) {
@@ -311,8 +311,8 @@ try {
     fail('4 domains should trigger multi-domain mode');
   }
 
-  if (data.primary_agent === 'mais_master_orchestrator') {
-    pass('Multi-domain -> mais_master_orchestrator');
+  if (data.primary_agent === 'mais_cto') {
+    pass('Multi-domain -> mais_cto');
   } else {
     fail(`Multi-domain should use orchestrator, got ${data.primary_agent}`);
   }
@@ -340,10 +340,10 @@ try {
   );
   const qa = JSON.parse(qaResult);
 
-  if (qa.primary_agent === 'mais_quality_assurance') {
-    pass('task-type qa -> mais_quality_assurance');
+  if (qa.primary_agent === 'mais_qa_one') {
+    pass('task-type qa -> mais_qa_one');
   } else {
-    fail(`QA should map to mais_quality_assurance, got ${qa.primary_agent}`);
+    fail(`QA should map to mais_qa_one, got ${qa.primary_agent}`);
   }
 
   // Security task type
@@ -353,10 +353,10 @@ try {
   );
   const sec = JSON.parse(secResult);
 
-  if (sec.primary_agent === 'mais_security_specialist') {
-    pass('task-type security -> mais_security_specialist');
+  if (sec.primary_agent === 'mais_sec_one') {
+    pass('task-type security -> mais_sec_one');
   } else {
-    fail(`Security should map to mais_security_specialist, got ${sec.primary_agent}`);
+    fail(`Security should map to mais_sec_one, got ${sec.primary_agent}`);
   }
 
 } catch (e) {

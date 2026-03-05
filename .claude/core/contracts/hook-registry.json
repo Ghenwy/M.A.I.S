@@ -30,6 +30,14 @@
     "node .claude/core/scripts/context/tfidf-search.js --index",
     "node .claude/core/scripts/metrics/scheduled-metrics.js",
     "node .claude/core/scripts/metrics/scheduled-metrics.js --alert",
-    "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent"
+    "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent",
+    "node .claude/core/scripts/notifications/notification-hook.js session-start",
+    "node .claude/core/scripts/notifications/notification-hook.js idle",
+    "node .claude/core/scripts/notifications/notification-hook.js status-busy",
+    "node .claude/core/scripts/notifications/notification-hook.js subagent-start",
+    "node .claude/core/scripts/notifications/notification-hook.js task-completed",
+    "node .claude/core/scripts/notifications/notification-hook.js subagent-stop",
+    "node .claude/core/scripts/notifications/notification-hook.js session-end",
+    "node .claude/core/scripts/notifications/bot-bridge-hook.js"
   ]
 }

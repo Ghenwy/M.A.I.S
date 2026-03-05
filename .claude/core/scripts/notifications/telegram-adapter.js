@@ -1,4 +1,5 @@
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Telegram Adapter - Transport layer via grammY
  *
  * TelegramAdapter: real Telegram Bot API via grammY + auto-retry for 429
@@ -28,6 +29,7 @@ const MOCK_LOG_PATH = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'n
 const RATE_LIMIT = { max: 25, tokens: 25, last: Date.now() };
 
 /**
+ * @owner mais_ops_docs_one
  * Refill token bucket based on elapsed time.
  */
 function refillBucket() {
@@ -38,6 +40,7 @@ function refillBucket() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Consume one token. Returns true if allowed, false if rate limited.
  *
  * @returns {boolean}
@@ -52,6 +55,7 @@ function consumeToken() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * TelegramAdapter - Sends HTML messages to Telegram via grammY Bot API.
  * Uses auto-retry plugin to handle 429 rate limits automatically.
  */
@@ -104,6 +108,7 @@ class TelegramAdapter {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * ConsoleAdapter - Development adapter that logs messages to console.
  * Only meaningful in NODE_ENV=development.
  */
@@ -126,6 +131,7 @@ class ConsoleAdapter {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * FileAdapter - Writes messages to .claude/Framework/temp/notifications-mock.log
  * Used in CI environments and smoke tests.
  */

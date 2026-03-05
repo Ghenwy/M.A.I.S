@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 /**
+ * @owner mais_tech_one
  * MAIS+ Prompt Enhancer Hook
  *
  * Hook para UserPromptSubmit que integra el enhancer en el flujo automÃ¡tico.
@@ -48,6 +49,7 @@ const CONFIG = {
 };
 
 /**
+ * @owner mais_tech_one
  * Load project context
  */
 function loadContext() {
@@ -70,6 +72,7 @@ function loadContext() {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output for Claude Code hook system
  */
 function formatOutput(result) {
@@ -147,6 +150,7 @@ function formatOutput(result) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main hook function
  */
 async function main() {

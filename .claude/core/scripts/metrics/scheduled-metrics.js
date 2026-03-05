@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Framework - Scheduled Metrics System
  *
  * Sistema de métricas programadas para self-correction.
@@ -48,6 +49,7 @@ if (!fs.existsSync(METRICS_DIR)) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load all metrics from JSONL files
  */
 function loadMetrics(period = 'daily') {
@@ -83,6 +85,7 @@ function loadMetrics(period = 'daily') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Calculate aggregate metrics
  */
 function calculateAggregateMetrics(metrics) {
@@ -142,6 +145,7 @@ function calculateAggregateMetrics(metrics) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load targets from schema
  */
 function loadTargets() {
@@ -161,6 +165,7 @@ function loadTargets() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Check if metric passes target
  */
 function checkTarget(metricName, value, targets) {
@@ -181,6 +186,7 @@ function checkTarget(metricName, value, targets) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Generate ASCII dashboard
  */
 function generateDashboard(metrics, targets, period = 'daily') {
@@ -231,6 +237,7 @@ function generateDashboard(metrics, targets, period = 'daily') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Check alert thresholds
  */
 function checkAlerts(metrics, targets) {
@@ -262,6 +269,7 @@ function checkAlerts(metrics, targets) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Save aggregated metrics
  */
 function saveAggregatedMetrics(metrics, period) {
@@ -281,6 +289,7 @@ function saveAggregatedMetrics(metrics, period) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Start scheduler (if node-cron available)
  */
 function startScheduler() {
@@ -323,6 +332,7 @@ function startScheduler() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run once
  */
 function runOnce(period = 'daily') {
@@ -342,6 +352,7 @@ function runOnce(period = 'daily') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run alerts check
  */
 function runAlerts() {

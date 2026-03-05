@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * AUTO MEMORY SAVE - Automatic Memory Bank Writer for SubagentStop Hook
  * v1.0.0 - MAIS+ Framework
  *

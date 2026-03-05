@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="title desc">
-<title>MAIS+ calendar icon</title>
+<title id="title">MAIS+ calendar icon</title>
+<desc id="desc">Icono calendar del sistema MAIS+ con marca isotipo</desc>
 
 <style>
 :root {
-  --mais-black: #000000;
-  --mais-white: #FFFFFF;
-  --mais-blue: #0078C0;
-  --mais-green: #48B048;
-  --mais-greenLight: #90D060;
-  --mais-grey: #BFC3C7;
+  --mais-black:      #000000;
+  --mais-white:      #FFFFFF;
+  --mais-blue:       #1E90FF;
+  --mais-green:      #32CD32;
+  --mais-greenLight: #7FFF00;
+  --mais-grey:       #ADB5BD;
 }
 </style>
 

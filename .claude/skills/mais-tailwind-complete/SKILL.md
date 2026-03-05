@@ -2,6 +2,16 @@
 name: mais-tailwind-complete
 description: "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity. Use when upgrading from v3, enforcing utility conventions, or diagnosing style/performance regressions. Typical cases: migrate tailwind config to v4 @theme, find dark-mode and JIT bloat issues. Use by invoking the skill and following phases: detect, migrate/generate, analyze, optimize. Capabilities include AST-based checks, container-query suggestions, token mapping, class organization, and CI-quality gates."
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | project_root, domain (product_ui / marketing), Tailwind version, design tokens, config files |
+| **Outputs** | Migration report, @theme CSS, lint results, bundle analysis, dark-mode compliance report |
+| **Quality Gates** | LINT, BUILD, VISUAL |
+| **Error Codes** | TW-MIGRATION-FAIL: v3-to-v4 migration error / TW-THEME-OKLCH-DRIFT: color drift > 0.02 / TW-BUNDLE-OVERSIZE: bundle exceeds 200KB |
+
 # Tailwind CSS Toolkit v2.0
 
 Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, generation de @theme, linting AST-based, optimizacion de bundle y compliance de dark mode.
@@ -318,26 +328,9 @@ Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, genera
 
 ---
 
-## Integracion MAIS+
+## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if tailwind_mode == "deep":
-    result = run_skill("tailwind-patterns", target=codebase)
-    if result.critical_count > 0 or result.bundle_size > 200000:
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "TAILWIND-QUALITY",
-            "errors": result.lint_critical + result.bundle_oversize,
-            "severity": "CRITICAL"
-        })
-
-# maistyles - Theme generation
-if theme_generation:
-    result = run_skill("tailwind-patterns", mode="theme", tokens=design_tokens)
-    if result.oklch_drift > 0.02:
-        flags.append("TW-THEME-OKLCH-DRIFT")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

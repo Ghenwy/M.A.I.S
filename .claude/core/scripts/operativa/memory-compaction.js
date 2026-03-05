@@ -1,6 +1,7 @@
 'use strict';
 /**
- * Memory Compaction - MAIS+ Framework v10.2.2
+ * @owner mais_ops_docs_one
+ * Memory Compaction - MAIS+ Framework v10.3.2
  *
  * FIFO compaction system for agent and framework memory banks.
  * Extracted from memory-bank-writer.js to comply with 650 LOC module limit.
@@ -24,6 +25,7 @@ const {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Generate compacted summary from entries (basic version)
  */
 function generateCompactedSummary(entries) {
@@ -60,6 +62,7 @@ function generateCompactedSummary(entries) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate expanded summary for LT archive (more detailed, no original_entries)
  */
 function generateExpandedSummary(entries) {
@@ -114,6 +117,7 @@ function generateExpandedSummary(entries) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Compact oldest entries and move to long-term memory
  * - ST (agentMemory.json): ONLY MB-XXXXXX entries
  * - LT (agentMemoryLD.json): ONLY CMPCT-MB-XXXXXX batches (summary only, NO original_entries)
@@ -207,6 +211,7 @@ function compactMemory(root, memory, config) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate detailed summary for frameworkMemory LT archive
  * More detailed than agentMemory summary - includes triggers, decision_rules
  */
@@ -270,6 +275,7 @@ function generateFrameworkSummary(entries) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check if time-based compaction needed
  * Compacts entries older than maxAgeDays
  *
@@ -306,6 +312,7 @@ function checkTimeBasedCompaction(memory, config) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Compact oldest frameworkMemory entries and move to LT archive
  * - ST (frameworkMemory.json): ONLY K-XXXXXX entries (max 100)
  * - LT (frameworkMemoryLD.json): ONLY CMPCT-K-XXXXXX batches (detailed summary)

@@ -2,6 +2,16 @@
 name: senior-architect
 description: Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions.
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | project_root or codebase target, mode (oracle / debt / review-bot / adl / templates), optional PR diff |
+| **Outputs** | living-oracle.json, debt-tracker.json, ADR files, review-report.json, risk-heatmap.html |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | ARCH-NO-SCOPE: scope not provided / ARCH-NO-EVIDENCE: no files to analyze / ARCH-ADR-MISSING: decisions without ADRs / ARCH-DEBT-TOO-HIGH: score below 50 |
+
 # Senior Architect v2.0
 
 Production-ready architecture toolkit with living codebase analysis, debt tracking, decision logging, and automated review.
@@ -10,7 +20,7 @@ Production-ready architecture toolkit with living codebase analysis, debt tracki
 - **Keywords**: architecture, arquitectura, sistema, design, patterns, escalabilidad, tech stack
 - **Triggers**: diseño del sistema, arquitectura del proyecto, como estructuramos, que stack usamos, refactor arquitectonico, decision tecnica
 - **Files**: `package.json`, `tsconfig.json`, `**/*.ts`, `**/*.js`, `pom.xml`, `requirements.txt`, `go.mod`
-- **Commands**: `/MAIS+planificador`, `/MAIS+plan_FULL`, `/MAIS+Analist`
+- **Commands**: `/mais_plan_creator`, `/mais_plan_creator`, `/mais_analyst_debug`
 
 ## WORKFLOW
 **F1**: Analisis estructura (capas, modulos, dependencias) → mapa C4 vivo
@@ -38,20 +48,9 @@ Production-ready architecture toolkit with living codebase analysis, debt tracki
 - risk-heatmap.html (visualizacion)
 ```
 
-## INTEGRACION MAIS+
-```python
-# MAIS+planificador/maisAnalist - F2
-if architecture_mode == "deep":
-    result = run_skill("senior-architect", target=codebase)
-    if result.arch_debt_score < 50:
-        plan_flags.append("ARCH-DEBT-HIGH")
+## MAIS+ Integration
 
-# MAIS+Executor - F7
-if pr_review_required:
-    result = run_skill("senior-architect", mode="review-bot", target=pr_diff)
-    if result.critical_violations > 0:
-        qa_global.status = "FAILED"
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 
@@ -227,7 +226,7 @@ if pr_review_required:
 
 **FLUJO**: usuario invoca skill → Oracle mapa vivo → Debt Tracker deuda+score → Review Bot violaciones (si PR) → ADL decisiones → Templates/Estimators/Recommenders planificacion → Dashboard observable
 
-**INTEGRACION**: `maisAnalist` (Oracle→deep-analysis), `maisDebug` (Debt→findings), `MAIS+Executor` (Review→QA), `MAIS+planificador` (ADL/Templates), `DashMetrics` (widget)
+**INTEGRACION**: `mais_analyst_debug` (Oracle→deep-analysis), `mais_analyst_debug` (Debt→findings), `mais_executor` (Review→QA), `mais_plan_creator` (ADL/Templates), `mais_dashboard` (widget)
 
 **OUTPUT**: Living architecture map + debt financial model + ADR library + review automation + pattern library + risk visualization + compatibility matrix
 

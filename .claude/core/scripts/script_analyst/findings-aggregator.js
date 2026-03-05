@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Findings Aggregator v1.0
  * P9: Aggregate, deduplicate and categorize analysis findings
  *
@@ -35,6 +36,7 @@ const SEVERITY_LEVELS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -69,6 +71,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Parse findings input (JSON string or file path)
  */
 function parseFindings(input) {
@@ -97,6 +100,7 @@ function parseFindings(input) {
 }
 
 /**
+ * @owner mais_tech_one
  * Normalize finding for comparison
  */
 function normalizeFinding(finding) {
@@ -112,6 +116,7 @@ function normalizeFinding(finding) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate deduplication key
  */
 function dedupeKey(finding) {
@@ -120,6 +125,7 @@ function dedupeKey(finding) {
 }
 
 /**
+ * @owner mais_tech_one
  * Deduplicate findings
  */
 function deduplicate(findings) {
@@ -150,6 +156,7 @@ function deduplicate(findings) {
 }
 
 /**
+ * @owner mais_tech_one
  * Categorize findings
  */
 function categorize(findings) {
@@ -192,6 +199,7 @@ function categorize(findings) {
 }
 
 /**
+ * @owner mais_tech_one
  * Aggregate findings with counts and statistics
  */
 function aggregate(findings) {
@@ -255,6 +263,7 @@ function aggregate(findings) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main execution
  */
 function main() {

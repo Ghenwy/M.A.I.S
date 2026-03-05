@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "generated": "2026-02-26T00:00:00.000Z",
-  "project": "MAIS+ Framework v10.2.2",
+  "version": "1.1.0",
+  "generated": "2026-03-04T00:00:00.000Z",
+  "project": "MAIS+ Framework v10.3.2",
   "standards": {
     "sot_line_limit": 200,
     "secondary_line_limit": 150,
@@ -9,10 +9,10 @@
   },
   "root": {
     "node_id": "SOT",
-    "title": "MAIS+ Framework v10.2.2 - Source Of Truth",
+    "title": "MAIS+ Framework v10.3.2 - Source Of Truth",
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
-    "end_line": 204,
+    "end_line": 199,
     "summary": "Primary entry point. Framework overview, MCP, agents, commands, skills, memory, test framework, shared utilities. Navigate here first for any MAIS+ question.",
     "children": [
       {
@@ -20,7 +20,7 @@
         "title": "Base Rules",
         "file": ".claude/rules/rules.md",
         "start_line": 1,
-        "end_line": 145,
+        "end_line": 143,
         "summary": "Non-negotiable constraints: No Simulation, Contract Integrity, Root Garbage Prevention, ASCII 7-bit, MCP rules. Extended rules in github-rules.md and slash-rules.md.",
         "children": [
           {
@@ -45,11 +45,11 @@
       },
       {
         "node_id": "AGENTS",
-        "title": "Agents (20)",
+        "title": "Agents (34)",
         "file": ".claude/agents/CLAUDE.md",
         "start_line": 1,
-        "end_line": 62,
-        "summary": "20 specialist agents: 3 orchestrators, 10 legion, 7 specialists. F0-F8 protocol phases. Navigate here when dispatching agents or choosing agent type.",
+        "end_line": 82,
+        "summary": "34 specialist agents: 1 Challenger, 7 Masters, 12 Diamonds, 14 Emeralds. F0-F8 protocol phases. Navigate here when dispatching agents or choosing agent type.",
         "children": [
           {
             "node_id": "AGENTS-INDEX",
@@ -57,18 +57,18 @@
             "file": ".claude/core/index/agents.json",
             "start_line": 1,
             "end_line": null,
-            "summary": "JSON index with 20 agents: scope scores, domain keywords, invocation patterns. Navigate here for programmatic agent selection.",
+            "summary": "JSON index with 34 agents: scope scores, domain keywords, invocation patterns. Navigate here for programmatic agent selection.",
             "children": []
           }
         ]
       },
       {
         "node_id": "COMMANDS",
-        "title": "Commands (11)",
+        "title": "Commands (12)",
         "file": ".claude/commands/CLAUDE.md",
         "start_line": 1,
-        "end_line": 106,
-        "summary": "11 workflow commands: mais_start through mais_council. Shared template ownership and pipeline workflow. Navigate here for /mais_* command details.",
+        "end_line": 87,
+        "summary": "12 workflow commands: mais_start through /tui (includes /mais_webOS). Shared template ownership and pipeline workflow. Navigate here for /mais_* command details.",
         "children": []
       },
       {
@@ -76,7 +76,7 @@
         "title": "Core Infrastructure",
         "file": ".claude/core/CLAUDE.md",
         "start_line": 1,
-        "end_line": 132,
+        "end_line": 88,
         "summary": "CleanCode rules (26 profiles, 15 CCN, 125 LOC), scripts directory, scope matrix, test framework (22 suites), playbooks. Navigate here for code standards and scripts.",
         "children": [
           {
@@ -104,8 +104,8 @@
         "title": "Framework Runtime",
         "file": ".claude/Framework/CLAUDE.md",
         "start_line": 1,
-        "end_line": 97,
-        "summary": "Runtime outputs: agent reports, architecture analysis, research reports (RESEARCH-02 to 09), inventario (416 files, 33K lines), temp directory. Navigate here for output artifacts.",
+        "end_line": 89,
+        "summary": "Runtime outputs: agent reports, research reports (RESEARCH-02 to 09), inventario (416 files, 33K lines), temp directory. Navigate here for output artifacts.",
         "children": []
       },
       {
@@ -147,11 +147,11 @@
       },
       {
         "node_id": "SKILLS",
-        "title": "Skills (36)",
+        "title": "Skills (37)",
         "file": ".claude/skills/CLAUDE.md",
         "start_line": 1,
         "end_line": 46,
-        "summary": "36 domain skills: Frontend(4), Backend(2), Languages(4), Architecture(3), Ops(3), Research(5), Automation(11), Other(2). Navigate here for /skill-name invocation.",
+        "summary": "37 domain skills. Navigate here for /skill-name invocation.",
         "children": [
           {
             "node_id": "SKILLS-INDEX",
@@ -159,7 +159,7 @@
             "file": ".claude/core/index/skills.json",
             "start_line": 1,
             "end_line": null,
-            "summary": "JSON index with 36 skills: categories, keywords, capabilities, invocation patterns. Navigate here for programmatic skill selection.",
+            "summary": "JSON index with 37 skills: categories, keywords, capabilities, invocation patterns. Navigate here for programmatic skill selection.",
             "children": []
           }
         ]
@@ -170,7 +170,7 @@
         "file": ".claude/templates/CLAUDE.md",
         "start_line": 1,
         "end_line": 82,
-        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (95: 65 generation + 30 operational). Navigate here for templates, prompts, or error codes.",
+        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (93: 65 generation + 30 operational). Navigate here for templates, prompts, or error codes.",
         "children": []
       }
     ]
@@ -180,7 +180,7 @@
     "title": "Root Reference",
     "file": "CLAUDE.md",
     "start_line": 1,
-    "end_line": 207,
+    "end_line": 81,
     "summary": "Project-level guidance (auto-read by Claude Code). CleanCode metrics, BrandBook reference, Common Commands, File Locations, DevFamily trio, Output Style. Supplements SoT with operational quick-reference.",
     "children": []
   }

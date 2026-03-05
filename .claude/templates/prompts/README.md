@@ -345,4 +345,4 @@ Predefined prompt chains connecting multiple operational prompts in sequence. Se
 
 ---
 
-*MAIS+ Framework v10.2.2 / 184 prompts / 2 dominios / 5 chains / 2026-03-03*
+*MAIS+ Framework v10.3.2 / 184 prompts / 2 dominios / 5 chains / 2026-03-03*

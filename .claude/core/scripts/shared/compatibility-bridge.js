@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Compatibility Bridge
  * Validates and transforms data between PRD -> Plan -> Executor
  *
@@ -12,6 +13,7 @@ const { readJson, fileExists } = require('./file-utils');
 const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./minimum-subphases');
 
 /**
+ * @owner mais_tech_excell
  * Calculate compatibility score between source and target
  *
  * @param {string} source - Source type ('prd' | 'plan')
@@ -97,6 +99,7 @@ function calculateCompatibilityScore(source, target, data) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate PRD compatibility with Plan Creator
  *
  * @param {string} prdPath - Path to PRD spec file
@@ -160,6 +163,7 @@ function validatePRDtoPlan(prdPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate Plan compatibility with Executor
  *
  * @param {string} planPath - Path to Plan file
@@ -242,6 +246,7 @@ function validatePlanToExecutor(planPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Main validation function
  *
  * @param {string} source - 'prd' | 'plan'
@@ -268,6 +273,7 @@ async function validateCompatibility(source, target, dataPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

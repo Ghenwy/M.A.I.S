@@ -3,6 +3,15 @@ name: mais-shadcn-compact
 description: "shadcn/ui integration skill for React, Next.js, and Vite projects with MAIS+ brand enforcement. Use when initializing shadcn, adding components, or implementing accessible forms, dialogs, tables, and navigation patterns. Typical cases: install dialog + form with zod validation, theme shadcn components with MAIS+ tokens. Use by invoking the skill, running the listed CLI commands, and applying references for components and patterns. Capabilities include setup automation, component recipes, Tailwind customization, and Brandbook-aligned theming."
 ---
 
+## IA-First Contract
+
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | project (React/Next.js/Vite), domain (product_ui/marketing), components list |
+| **Outputs** | Configured shadcn/ui setup with MAIS+ brand tokens applied |
+| **Quality Gates** | Brand tokens validated against MAIS-brandbook.md, components.json present |
+| **Error Codes** | SHD-001 (init failed -- package.json not found), SHD-002 (component install failed -- dependency conflict), SHD-003 (brand token mismatch -- MAIS+ brandbook violation) |
+
 # shadcn/ui Compact - Production-Ready Component Library
 
 ## MAIS+ Brandbook Contract (Mandatory)

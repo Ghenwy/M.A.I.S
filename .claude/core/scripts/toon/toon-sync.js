@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * TOON Sync Script for MAIS+ Framework
  *
  * Usage:
@@ -46,6 +47,7 @@ const SCAN_PATTERNS = [
 ];
 
 /**
+ * @owner mais_tech_excell
  * Check if file should be excluded
  */
 function shouldExclude(filePath) {
@@ -53,6 +55,7 @@ function shouldExclude(filePath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Estimate token count (rough: 4 chars per token)
  */
 function estimateTokens(str) {
@@ -60,6 +63,7 @@ function estimateTokens(str) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Convert a single JSON file to TOON
  */
 function convertFile(jsonPath, options = {}) {
@@ -115,6 +119,7 @@ function convertFile(jsonPath, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Sync all eligible files
  */
 async function syncAll(options = {}) {
@@ -157,6 +162,7 @@ async function syncAll(options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Print results
  */
 function printResults(results, options = {}) {

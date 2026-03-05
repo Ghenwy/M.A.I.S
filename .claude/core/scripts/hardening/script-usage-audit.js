@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Script Usage Audit
  *
  * Classifies scripts into ACTIVE | LEGACY | ORPHAN | INTERNAL.

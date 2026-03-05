@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Preflight Completion Certificate - MAIS+ Framework
  * Generates and stores preflight completion certificate for audit trail
  *
@@ -7,7 +8,7 @@
  *
  * Usage:
  *   node preflight-cert.js <agent_name> [options]
- *   node preflight-cert.js mais_technical_excellence --scope "code-review"
+ *   node preflight-cert.js mais_tech_excell --scope "code-review"
  *   node preflight-cert.js --verify <cert_id>
  *   node preflight-cert.js --list
  */
@@ -189,7 +190,7 @@ Usage:
   node preflight-cert.js --clean [--days N]               Clean old (default: 3 days)
 
 Examples:
-  node preflight-cert.js mais_technical_excellence --scope "code-review"
+  node preflight-cert.js mais_tech_excell --scope "code-review"
   node preflight-cert.js --verify CERT-ABC123-XYZ
   node preflight-cert.js --list --limit 10
 `);

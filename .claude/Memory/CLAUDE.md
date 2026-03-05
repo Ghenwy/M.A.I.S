@@ -1,4 +1,4 @@
-# MEMORY - MAIS+ Framework v10.2.2
+# MEMORY - MAIS+ Framework v10.3.2
 
 Three-tier memory system for learning and context persistence.
 
@@ -52,4 +52,4 @@ node .claude/core/scripts/preflight/mws.js --status
 ```
 
 ---
-*MAIS+ Framework v10.2.2 | Memory Module*
+*MAIS+ Framework v10.3.2 | Memory Module*

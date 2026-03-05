@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Commit Quality Gate - MAIS+ Framework v3.0
  * Validates commit messages according to Conventional Commits
  *
