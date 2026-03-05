@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 13:41 UTC                                                                   Total Commits: 274  
+|  Generated: 2026-03-05 14:12 UTC                                                                   Total Commits: 278  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 274 commits | 95 features | 60 fixes | Last: 5 mar 2026
+[R] 278 commits | 95 features | 61 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   225 commits  (32.1/day)
-|     Last 30d:  274 commits  (9.1/day)
-|     Last 90d:  274 commits  (3.0/day)
+|     Last 7d:   229 commits  (32.7/day)
+|     Last 30d:  278 commits  (9.3/day)
+|     Last 90d:  278 commits  (3.1/day)
 |
 +======================================================================================================================
 
@@ -104,7 +104,7 @@
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |
-|   [!] FIX (58)
+|   [!] FIX (59)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -164,6 +164,7 @@
 |   [1dc87f16] 05/03 - fix(audit): MAIS+ Full Technical Audit — 17 findings resolved
 |   [f7af310f] 05/03 - fix(audit): MAIS+ Full Technical Audit — 9 findings resolved
 |   [6c244a37] 05/03 - fix(ci): restore required master-tier sections in mais_front_master + rename ext sidecar
+|   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
 |
 |   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
@@ -181,7 +182,7 @@
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |
-|   [#] DOCS (19)
+|   [#] DOCS (20)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -202,8 +203,9 @@
 |   [29578e57] 04/03 - docs(brandbook): add pre-built components reference — AI agents directed to template catalog
 |   [b804aca3] 04/03 - docs(brandbook): expand H) section with explicit snippets-utilizables catalog
 |   [dcbf4c8e] 05/03 - docs(output-styles): upgrade mais-marvis to v1.0 with 9 improvements
+|   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
 |
-|   [+] TEST (6)
+|   [+] TEST (7)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
@@ -211,8 +213,9 @@
 |   [6ff636dc] 02/03 - test(webos): Phase 8 validation — fix 5 TS errors, 28 Svelte warnings, add E2E suite
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
+|   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |
-|   [~] CHORE (39)
+|   [~] CHORE (40)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -253,6 +256,7 @@
 |   [c288835d] 05/03 - chore(framework): update indexes and metrics post-audit-2026-03-05
 |   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
 |   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
+|   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -304,7 +308,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 311/1000
+|                                   Auto-generated from git log | Lines: 315/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -325,15 +325,15 @@ class MaisInitializer {
         this.log('create', 'Created: settings.template.json');
       }
       if (!fs.existsSync(localPath)) {
-        this.log('warn', 'settings.local.json not found - copying from template');
+        this.log('warn', 'settings.local.json not found - creating from template');
         fs.writeFileSync(localPath, JSON.stringify(SETTINGS_TEMPLATE, null, 2));
-        this.warnings.push('settings.local.json needs API credentials');
+        this.log('info', 'Created settings.local.json (credentials are optional if using claude login)');
       } else {
         const local = readJson(localPath);
         if (local.env?.ANTHROPIC_BASE_URL?.includes('__'))
-          this.warnings.push('ANTHROPIC_BASE_URL needs configuration');
+          this.warnings.push('ANTHROPIC_BASE_URL has placeholder (optional -- only needed for enterprise/proxy setups)');
         if (local.env?.ANTHROPIC_AUTH_TOKEN?.includes('__'))
-          this.warnings.push('ANTHROPIC_AUTH_TOKEN needs configuration');
+          this.warnings.push('ANTHROPIC_AUTH_TOKEN has placeholder (optional -- only needed for enterprise/proxy setups)');
       }
     } catch (error) {
       this.results.files.failed.push({ file: 'settings', error: error.message });
@@ -511,7 +511,18 @@ class MaisInitializer {
       : (health.total < 50 ? 3 : 2);
     const statusLabel = ['READY', 'DEGRADED', 'BLOCKED', 'FAILED'][exitCode];
     const statusColor = [c.green, c.yellow, c.red, c.red][exitCode];
-    console.log(`\n ${statusColor}Status: ${statusLabel} (exit ${exitCode})${c.reset}\n`);
+    console.log(`\n ${statusColor}Status: ${statusLabel} (exit ${exitCode})${c.reset}`);
+
+    // Next steps guidance (especially for first-time users)
+    if (exitCode === 0 || exitCode === 1) {
+      console.log(`\n${c.dim} Next steps:${c.reset}`);
+      console.log(`${c.dim}  1. Open Claude Code CLI and start working${c.reset}`);
+      console.log(`${c.dim}  2. Try: /mais_prd_gen to create a project spec${c.reset}`);
+      console.log(`${c.dim}  3. Or:  /mais_plan_mode for interactive planning${c.reset}`);
+      if (exitCode === 1)
+        console.log(`${c.dim}  *  Warnings above are non-blocking, framework is operational${c.reset}`);
+      console.log('');
+    }
 
     return { exitCode, health };
   }
@@ -660,6 +671,21 @@ class MaisInitializer {
 }
 
 async function main() {
+  // Gate: Node.js >= 18 required (fail fast with human-friendly message)
+  const nodeMajor = parseInt(process.version.replace('v', '').split('.')[0], 10);
+  if (nodeMajor < 18) {
+    console.error(`\n  [ERROR] Node.js >= 18 required (found ${process.version}).`);
+    console.error('  Install from: https://nodejs.org/en/download\n');
+    process.exit(3);
+  }
+
+  // Gate: npm must be available
+  try { execSync('npm --version', { stdio: 'pipe' }); }
+  catch {
+    console.error('\n  [ERROR] npm not found. Install Node.js (includes npm): https://nodejs.org\n');
+    process.exit(3);
+  }
+
   const args = process.argv.slice(2);
 
   if (args.includes('--help')) {
