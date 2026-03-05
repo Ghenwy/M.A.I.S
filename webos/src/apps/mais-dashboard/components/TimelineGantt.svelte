@@ -1,0 +1,263 @@
+<script lang="ts">
+  // F-MR-04: Timeline Gantt — plan execution from DS-04 or fixture sprints
+  import type { EventBus } from '../../../ipc/types';
+  import { onMount } from 'svelte';
+
+  interface Props { bus: EventBus; }
+  const { bus }: Props = $props();
+
+  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
+  const TOON_PATH = `${MAIS_ROOT}/.claude/Framework/commands/mais_executor/progress_executor.toon`;
+
+  interface GanttRow {
+    id: string;
+    label: string;
+    type: 'phase' | 'task' | 'sprint';
+    start: number; // 0-100%
+    width: number; // 0-100%
+    status: 'done' | 'in_progress' | 'pending' | 'blocked';
+    color: string;
+  }
+
+  let rows = $state<GanttRow[]>([]);
+  let dataSource = $state<'live' | 'fixture'>('fixture');
+  let loading = $state(true);
+
+  // Fixture data from Metric Map / DS-14 (feature/dashboard context)
+  const FIXTURE_ROWS: GanttRow[] = [
+    { id: 'phase-a', label: 'Phase A — Strategic Layer',   type: 'phase',  start: 0,   width: 15,  status: 'done',        color: 'var(--mais-green)' },
+    { id: 'phase-b', label: 'Phase B — HTML Generation',   type: 'phase',  start: 15,  width: 35,  status: 'done',        color: 'var(--mais-green)' },
+    { id: 'phase-c', label: 'Phase C — WebOS Integration', type: 'phase',  start: 50,  width: 50,  status: 'in_progress', color: 'var(--mais-cyan)' },
+    { id: 'sp1',  label: 'Sprint 1 — Shell foundation',  type: 'sprint', start: 50,  width: 10,  status: 'done',        color: 'var(--mais-green)' },
+    { id: 'sp2',  label: 'Sprint 2 — GEMs',              type: 'sprint', start: 60,  width: 10,  status: 'done',        color: 'var(--mais-green)' },
+    { id: 'sp3',  label: 'Sprint 3 — Data pipeline',     type: 'sprint', start: 70,  width: 10,  status: 'in_progress', color: 'var(--mais-cyan)' },
+    { id: 'sp4',  label: 'Sprint 4 — Visualizations',    type: 'sprint', start: 80,  width: 8,   status: 'pending',     color: 'rgba(135,206,235,.4)' },
+    { id: 'sp5',  label: 'Sprint 5 — Intelligence',      type: 'sprint', start: 88,  width: 7,   status: 'pending',     color: 'rgba(135,206,235,.4)' },
+    { id: 'sp6',  label: 'Sprint 6 — AI (F-GC-01)',      type: 'sprint', start: 95,  width: 5,   status: 'pending',     color: 'rgba(255,255,255,.15)' },
+  ];
+
+  async function loadFromToon(): Promise<boolean> {
+    try {
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(TOON_PATH)}`);
+      const json = await res.json() as { ok: boolean; data?: string };
+      if (!json.ok || !json.data) return false;
+      // TOON is a compact JSON-like format — parse as JSON
+      const plan = JSON.parse(json.data) as { phases?: { id: string; name: string; progress?: number; status?: string; tasks?: { id: string; name: string; status?: string }[] }[] };
+      if (!plan.phases?.length) return false;
+      const total = plan.phases.reduce((s, p) => s + (p.tasks?.length ?? 1), 0);
+      let cursor = 0;
+      const ganttRows: GanttRow[] = [];
+      for (const phase of plan.phases) {
+        const phaseWidth = ((phase.tasks?.length ?? 1) / total) * 100;
+        ganttRows.push({
+          id: phase.id,
+          label: phase.name,
+          type: 'phase',
+          start: cursor,
+          width: phaseWidth,
+          status: (phase.status === 'completed' ? 'done' : phase.status === 'in_progress' ? 'in_progress' : 'pending') as GanttRow['status'],
+          color: phase.status === 'completed' ? 'var(--mais-green)' : phase.status === 'in_progress' ? 'var(--mais-cyan)' : 'rgba(255,255,255,.15)',
+        });
+        cursor += phaseWidth;
+      }
+      rows = ganttRows;
+      return true;
+    } catch { return false; }
+  }
+
+  onMount(async () => {
+    const loaded = await loadFromToon();
+    if (loaded) {
+      dataSource = 'live';
+    } else {
+      rows = FIXTURE_ROWS;
+      dataSource = 'fixture';
+    }
+    loading = false;
+  });
+
+  const STATUS_COLOR: Record<string, string> = {
+    done:        'var(--mais-green)',
+    in_progress: 'var(--mais-cyan)',
+    pending:     'rgba(255,255,255,.25)',
+    blocked:     '#FF6B6B',
+  };
+
+  const completedCount = $derived(rows.filter(r => r.status === 'done').length);
+  const totalCount = $derived(rows.length);
+  const overallPct = $derived(totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0);
+</script>
+
+<section class="card gantt-card" aria-labelledby="gantt-title">
+  <header class="card-header">
+    <h3 id="gantt-title" class="card-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
+        <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      Timeline Gantt
+      <span class="badge badge-green">F-MR-04</span>
+    </h3>
+    <div class="gantt-meta">
+      {#if dataSource === 'live'}
+        <span class="src-chip src-live">LIVE</span>
+      {:else}
+        <span class="src-chip src-fixture">FIXTURE</span>
+      {/if}
+      <span class="progress-pct" aria-label="{overallPct}% complete">{overallPct}%</span>
+    </div>
+  </header>
+
+  <div class="card-body">
+    {#if loading}
+      <p class="state-msg" aria-busy="true">Loading plan data&hellip;</p>
+    {:else}
+      <!-- Overall progress bar -->
+      <div class="overall-bar" role="progressbar" aria-valuenow={overallPct} aria-valuemin={0} aria-valuemax={100} aria-label="Overall plan progress">
+        <div class="overall-fill" style="width:{overallPct}%"></div>
+      </div>
+
+      <!-- Time axis -->
+      <div class="time-axis" aria-hidden="true">
+        {#each [0, 25, 50, 75, 100] as pct}
+          <span class="time-label" style="left:{pct}%">{pct}%</span>
+        {/each}
+      </div>
+
+      <!-- Gantt rows -->
+      <div class="gantt-rows" role="list" aria-label="Gantt timeline rows">
+        {#each rows as row}
+          <div
+            class="gantt-row"
+            class:is-phase={row.type === 'phase'}
+            class:is-sprint={row.type === 'sprint'}
+            role="listitem"
+          >
+            <span class="row-label" title={row.label}>{row.label}</span>
+            <div class="row-track">
+              <div
+                class="row-bar"
+                style="left:{row.start}%; width:{row.width}%; background:{row.color};"
+                aria-label="{row.label}: {row.status}, {row.start}% to {row.start + row.width}%"
+              >
+                <span class="bar-status-dot" style="background:{STATUS_COLOR[row.status]}" aria-hidden="true"></span>
+              </div>
+            </div>
+            <span class="row-status" style="color:{STATUS_COLOR[row.status]}">{row.status.replace('_', ' ')}</span>
+          </div>
+        {/each}
+      </div>
+    {/if}
+  </div>
+</section>
+
+<style>
+  .card {
+    background: var(--mais-bg-elevated-soft);
+    border: 1px solid rgba(30, 144, 255, 0.12);
+    border-radius: var(--mais-radius-md);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--mais-space-3) var(--mais-space-4);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .card-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: var(--mais-text-sm);
+    font-weight: 600;
+    color: var(--mais-white);
+    display: flex;
+    align-items: center;
+    gap: var(--mais-space-2);
+    margin: 0;
+  }
+  .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
+  .badge-green { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
+  .gantt-meta { display: flex; align-items: center; gap: var(--mais-space-2); }
+  .src-chip { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 100px; }
+  .src-live { background: rgba(50, 205, 50, .15); color: var(--mais-green); }
+  .src-fixture { background: rgba(135, 206, 235, .12); color: var(--mais-sky); }
+  .progress-pct { font-size: var(--mais-text-sm); font-weight: 700; color: var(--mais-green); }
+
+  .card-body { padding: var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-3); }
+  .state-msg { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+
+  .overall-bar {
+    height: 4px;
+    background: rgba(255,255,255,.08);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .overall-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mais-green), var(--mais-cyan));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+
+  .time-axis {
+    position: relative;
+    height: 14px;
+    font-size: 9px;
+    color: rgba(255,255,255,.25);
+  }
+  .time-label {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .gantt-rows { display: flex; flex-direction: column; gap: 6px; }
+  .gantt-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 80px;
+    align-items: center;
+    gap: var(--mais-space-2);
+    font-size: var(--mais-text-xs);
+  }
+  .gantt-row.is-phase .row-label { font-weight: 600; color: var(--mais-white); }
+  .gantt-row.is-sprint .row-label { color: rgba(255,255,255,.65); padding-left: var(--mais-space-4); }
+
+  .row-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(255,255,255,.75);
+  }
+
+  .row-track {
+    position: relative;
+    height: 16px;
+    background: rgba(255,255,255,.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .is-phase .row-track { height: 20px; }
+
+  .row-bar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 3px;
+    opacity: 0.80;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4px;
+    transition: opacity 0.2s;
+    min-width: 4px;
+  }
+  .row-bar:hover { opacity: 1; }
+  .bar-status-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+  .row-status { text-align: right; color: rgba(255,255,255,.40); font-size: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .overall-fill, .row-bar { transition: none; }
+  }
+</style>

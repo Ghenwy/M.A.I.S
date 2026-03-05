@@ -76,7 +76,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .gauge-title{font-family:'Clash Display',sans-serif;font-size:.8rem;font-weight:600;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-3)}
 .gauge-svg-wrap{display:inline-block;position:relative}
 .gauge-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-45%);text-align:center}
-.gauge-pct{font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;color:var(--mais-blue);line-height:1}
+.gauge-pct{font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;color:var(--mais-green);line-height:1}
 .gauge-sub{font-size:.7rem;color:var(--mais-sky);margin-top:2px}
 /* STATS SIDEBAR */
 .stat-block{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.1);border-radius:10px;padding:var(--mais-space-4);margin-bottom:var(--mais-space-4)}
@@ -238,9 +238,9 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
       <div class="gauge-svg-wrap">
         <svg width="160" height="160" viewBox="0 0 160 160" aria-label="Gauge radial: 0% completado" role="img">
           <!-- Background arc -->
-          <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(30,144,255,.1)" stroke-width="12"/>
+          <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(50,205,50,.1)" stroke-width="12"/>
           <!-- Progress arc (0% for INITIALIZING state) -->
-          <circle cx="80" cy="80" r="64" fill="none" stroke="var(--mais-blue)" stroke-width="12"
+          <circle cx="80" cy="80" r="64" fill="none" stroke="var(--mais-green)" stroke-width="12"
             stroke-dasharray="402.12" stroke-dashoffset="402.12"
             stroke-linecap="round" transform="rotate(-90 80 80)" id="gauge-arc"/>
           <!-- Tick marks -->
@@ -273,12 +273,12 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
     <div class="stat-block">
       <div class="stat-block-title">Sprint Velocity (simulado)</div>
       <div class="sprint-bars" aria-hidden="true">
-        <div class="sprint-bar" style="height:40%;background:rgba(30,144,255,.3)"></div>
-        <div class="sprint-bar" style="height:60%;background:rgba(30,144,255,.4)"></div>
-        <div class="sprint-bar" style="height:55%;background:rgba(30,144,255,.4)"></div>
-        <div class="sprint-bar" style="height:80%;background:rgba(30,144,255,.5)"></div>
-        <div class="sprint-bar" style="height:70%;background:rgba(30,144,255,.5)"></div>
-        <div class="sprint-bar" style="height:90%;background:var(--mais-blue)"></div>
+        <div class="sprint-bar" style="height:40%;background:rgba(50,205,50,.25)"></div>
+        <div class="sprint-bar" style="height:60%;background:rgba(50,205,50,.35)"></div>
+        <div class="sprint-bar" style="height:55%;background:rgba(50,205,50,.35)"></div>
+        <div class="sprint-bar" style="height:80%;background:rgba(50,205,50,.50)"></div>
+        <div class="sprint-bar" style="height:70%;background:rgba(50,205,50,.60)"></div>
+        <div class="sprint-bar" style="height:90%;background:var(--mais-green)"></div>
       </div>
       <div style="font-size:.72rem;color:rgba(255,255,255,.4);margin-top:var(--mais-space-2)">Ultimos 6 sprints &bull; subphases/sprint</div>
     </div>

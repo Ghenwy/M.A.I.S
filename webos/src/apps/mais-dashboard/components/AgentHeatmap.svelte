@@ -1,0 +1,245 @@
+<script lang="ts">
+  // F-MR-03: Agent Heatmap — GitHub calendar style, data from agentMemory.json
+  import type { EventBus } from '../../../ipc/types';
+  import { onMount } from 'svelte';
+
+  interface Props { bus: EventBus; }
+  const { bus }: Props = $props();
+
+  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
+  const DAYS = 35; // 5 weeks
+  const COLS = 7;
+  const ROWS = 5;
+
+  interface HeatCell {
+    date: string;
+    count: number;
+    agents: string[];
+  }
+
+  let heatData = $state<HeatCell[]>([]);
+  let loading = $state(true);
+  let tooltipCell = $state<HeatCell | null>(null);
+  let maxCount = $state(1);
+
+  function buildEmptyGrid(): HeatCell[] {
+    const cells: HeatCell[] = [];
+    const now = new Date();
+    for (let i = DAYS - 1; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      cells.push({ date: d.toISOString().slice(0, 10), count: 0, agents: [] });
+    }
+    return cells;
+  }
+
+  onMount(async () => {
+    const cells = buildEmptyGrid();
+    try {
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Memory/agentMemory.json`)}`);
+      const json = await res.json() as { ok: boolean; data?: string };
+      if (json.ok && json.data) {
+        const mem = JSON.parse(json.data) as { entries?: Record<string, { agent?: string; timestamp?: string }> };
+        const entries = mem.entries ?? {};
+        for (const v of Object.values(entries)) {
+          if (!v.timestamp) continue;
+          const dateStr = v.timestamp.slice(0, 10);
+          const cell = cells.find(c => c.date === dateStr);
+          if (cell) {
+            cell.count++;
+            if (v.agent && !cell.agents.includes(v.agent)) cell.agents.push(v.agent);
+          }
+        }
+        maxCount = Math.max(1, ...cells.map(c => c.count));
+      }
+    } catch { /* use empty grid */ }
+    heatData = cells;
+    loading = false;
+  });
+
+  // Map count to green intensity
+  function cellColor(count: number): string {
+    if (count === 0) return 'rgba(255,255,255,.05)';
+    const intensity = Math.min(count / maxCount, 1);
+    if (intensity < 0.25) return 'rgba(50,205,50,.20)';
+    if (intensity < 0.50) return 'rgba(50,205,50,.40)';
+    if (intensity < 0.75) return 'rgba(50,205,50,.65)';
+    return 'var(--mais-green)';
+  }
+
+  function weekDays(col: number): HeatCell[] {
+    return heatData.slice(col * ROWS, col * ROWS + ROWS);
+  }
+
+  const totalExecutions = $derived(heatData.reduce((s, c) => s + c.count, 0));
+  const activeDays = $derived(heatData.filter(c => c.count > 0).length);
+</script>
+
+<section class="card heatmap-card" aria-labelledby="hm-title">
+  <header class="card-header">
+    <h3 id="hm-title" class="card-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <rect x="7" y="7" width="3" height="9"/><rect x="14" y="7" width="3" height="5"/>
+      </svg>
+      Agent Heatmap
+      <span class="badge badge-green">F-MR-03</span>
+    </h3>
+    <div class="hm-stats" aria-label="Heatmap statistics">
+      <span class="stat-pill"><strong style="color:var(--mais-green)">{totalExecutions}</strong> executions</span>
+      <span class="stat-pill"><strong style="color:var(--mais-cyan)">{activeDays}</strong> active days</span>
+    </div>
+  </header>
+
+  <div class="card-body">
+    {#if loading}
+      <p class="state-msg" aria-busy="true">Building heatmap&hellip;</p>
+    {:else}
+      <div class="hm-wrap" role="img" aria-label="Agent execution heatmap — {totalExecutions} executions over 35 days">
+        <!-- Day labels -->
+        <div class="hm-day-labels" aria-hidden="true">
+          {#each ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as d}
+            <span class="day-lbl">{d}</span>
+          {/each}
+        </div>
+
+        <!-- Grid -->
+        <div class="hm-grid" role="list" aria-label="Activity cells">
+          {#each Array(COLS) as _, col}
+            <div class="hm-col" role="group" aria-label="Week {col + 1}">
+              {#each weekDays(col) as cell}
+                <button
+                  class="hm-cell"
+                  style="background:{cellColor(cell.count)}"
+                  onmouseenter={() => { tooltipCell = cell; }}
+                  onmouseleave={() => { tooltipCell = null; }}
+                  onfocus={() => { tooltipCell = cell; }}
+                  onblur={() => { tooltipCell = null; }}
+                  aria-label="{cell.date}: {cell.count} execution{cell.count !== 1 ? 's' : ''}"
+                  role="listitem"
+                ></button>
+              {/each}
+            </div>
+          {/each}
+        </div>
+
+        <!-- Tooltip -->
+        {#if tooltipCell}
+          <div class="hm-tooltip" role="tooltip" aria-live="polite">
+            <strong>{tooltipCell.date}</strong>
+            <span>{tooltipCell.count} execution{tooltipCell.count !== 1 ? 's' : ''}</span>
+            {#if tooltipCell.agents.length > 0}
+              <span class="tt-agents">{tooltipCell.agents.slice(0, 3).join(', ')}{tooltipCell.agents.length > 3 ? '…' : ''}</span>
+            {/if}
+          </div>
+        {/if}
+
+        <!-- Legend -->
+        <div class="hm-legend" aria-label="Heatmap legend: intensity scale">
+          <span class="legend-lbl">Less</span>
+          {#each [0, 0.25, 0.5, 0.75, 1] as intensity}
+            <span class="legend-cell" style="background:{intensity === 0 ? 'rgba(255,255,255,.05)' : `rgba(50,205,50,${intensity})`}" aria-hidden="true"></span>
+          {/each}
+          <span class="legend-lbl">More</span>
+        </div>
+      </div>
+    {/if}
+  </div>
+</section>
+
+<style>
+  .card {
+    background: var(--mais-bg-elevated-soft);
+    border: 1px solid rgba(30, 144, 255, 0.12);
+    border-radius: var(--mais-radius-md);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--mais-space-3) var(--mais-space-4);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .card-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: var(--mais-text-sm);
+    font-weight: 600;
+    color: var(--mais-white);
+    display: flex;
+    align-items: center;
+    gap: var(--mais-space-2);
+    margin: 0;
+  }
+  .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
+  .badge-green { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
+  .hm-stats { display: flex; gap: var(--mais-space-2); }
+  .stat-pill { font-size: var(--mais-text-xs); color: rgba(255,255,255,.50); }
+
+  .card-body { padding: var(--mais-space-4); }
+  .state-msg { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+
+  .hm-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); position: relative; }
+
+  .hm-day-labels {
+    display: grid;
+    grid-template-rows: repeat(7, 14px);
+    gap: 3px;
+    position: absolute;
+    left: -32px;
+    top: 0;
+  }
+  .day-lbl { font-size: 9px; color: rgba(255,255,255,.30); line-height: 14px; }
+
+  .hm-grid {
+    display: flex;
+    gap: 3px;
+    padding-left: 36px;
+  }
+  .hm-col { display: flex; flex-direction: column; gap: 3px; }
+  .hm-cell {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .hm-cell:hover { transform: scale(1.3); box-shadow: 0 0 6px rgba(50,205,50,.4); }
+  .hm-cell:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--mais-green); transform: scale(1.3); }
+
+  .hm-tooltip {
+    position: absolute;
+    top: -48px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--mais-bg-elevated);
+    border: 1px solid rgba(50,205,50,.25);
+    border-radius: var(--mais-radius-sm);
+    padding: var(--mais-space-2) var(--mais-space-3);
+    font-size: var(--mais-text-xs);
+    color: var(--mais-white);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .tt-agents { font-size: 10px; color: var(--mais-green); }
+
+  .hm-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    justify-content: flex-end;
+    padding-right: var(--mais-space-1);
+  }
+  .legend-lbl { font-size: 9px; color: rgba(255,255,255,.30); }
+  .legend-cell { width: 10px; height: 10px; border-radius: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hm-cell { transition: none; }
+    .hm-cell:hover { transform: none; }
+  }
+</style>

@@ -46,7 +46,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .timeline-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--mais-space-4)}
 .timeline-list{display:flex;flex-direction:column;gap:0}
 .tl-item{display:flex;gap:var(--mais-space-4);position:relative;padding-bottom:var(--mais-space-4)}
-.tl-item:not(:last-child)::after{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:linear-gradient(to bottom,rgba(30,144,255,.3),rgba(30,144,255,.05))}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:linear-gradient(to bottom,rgba(50,205,50,.4),rgba(50,205,50,.05))}
 .tl-marker{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.72rem;font-weight:700;z-index:1;position:relative}
 .tl-ok{background:rgba(50,205,50,.2);border:2px solid var(--mais-green);color:var(--mais-green)}
 .tl-warn{background:rgba(255,215,0,.2);border:2px solid #FFD700;color:#FFD700}
@@ -65,7 +65,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .domain-cell:hover{background:rgba(30,144,255,.1)}
 .domain-cell:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
 .domain-name{font-size:.78rem;font-weight:500;margin-bottom:4px}
-.domain-count{font-family:'Clash Display',sans-serif;font-size:1.3rem;font-weight:700;color:var(--mais-blue)}
+.domain-count{font-family:'Clash Display',sans-serif;font-size:1.3rem;font-weight:700;color:var(--mais-cyan)}
 
 /* TIER FILTER SIDEBAR */
 .filter-pills{display:flex;flex-wrap:wrap;gap:var(--mais-space-2);margin-bottom:var(--mais-space-4)}
@@ -117,7 +117,7 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
 
     <!-- KPI ROW -->
     <div class="kpi-row" role="list" aria-label="KPIs de operaciones">
-      <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-blue)">34</div><div class="kpi-lbl">Total Agents</div></article>
+      <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-cyan)">34</div><div class="kpi-lbl">Total Agents</div></article>
       <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-green)">43</div><div class="kpi-lbl">MB Entries</div></article>
       <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:#FFD700">0</div><div class="kpi-lbl">En ejecucion</div></article>
       <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-cyan)">9</div><div class="kpi-lbl">Dominios</div></article>

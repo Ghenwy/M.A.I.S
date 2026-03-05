@@ -33,6 +33,7 @@ const APP_LOADERS: Record<string, ComponentLoader> = {
   'image-viewer': () => import('../apps/image-viewer/ImageViewer.svelte'),
   'system-monitor': () => import('../apps/system-monitor/SystemMonitor.svelte'),
   'preferences': () => import('../apps/preferences/Preferences.svelte'),
+  'mais-dashboard': () => import('../apps/mais-dashboard/MaisDashboard.svelte'),
 };
 
 function buildAppProps(
@@ -56,6 +57,8 @@ function buildAppProps(
       return { wmState: StateStore.getState(), bus };
     case 'preferences':
       return { bus };
+    case 'mais-dashboard':
+      return { bus, windowId: args?._windowId };
     case 'calculator':
     default:
       return {};

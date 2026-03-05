@@ -65,7 +65,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .kpi-label{font-size:.72rem;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-2)}
 .kpi-value{font-family:'Clash Display',sans-serif;font-size:2.4rem;font-weight:700;line-height:1;margin-bottom:var(--mais-space-2)}
 .kpi-green{color:var(--mais-green)}
-.kpi-blue{color:var(--mais-blue)}
+.kpi-blue{color:var(--mais-cyan)}
 .kpi-cyan{color:var(--mais-cyan)}
 .kpi-white{color:var(--mais-white)}
 .kpi-delta{font-size:.72rem;color:rgba(255,255,255,.5)}
@@ -86,7 +86,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--mais-space-3);margin-bottom:var(--mais-space-6)}
 .memory-card{background:var(--mais-bg-elevated-soft);border:1px solid rgba(30,144,255,.1);border-radius:8px;padding:var(--mais-space-3);text-align:center}
 .memory-icon{width:32px;height:32px;margin:0 auto var(--mais-space-2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
-.memory-count{font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:700;color:var(--mais-blue)}
+.memory-count{font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:700;color:var(--mais-cyan)}
 .memory-label{font-size:.72rem;color:var(--mais-sky)}
 .health-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
 /* CHANGELOG LIST */
@@ -107,8 +107,8 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .velocity-chart{margin:var(--mais-space-3) 0}
 .vel-label{display:flex;justify-content:space-between;font-size:.72rem;color:rgba(255,255,255,.5);margin-bottom:var(--mais-space-1)}
 .vel-bars{display:flex;align-items:flex-end;height:48px;gap:2px}
-.vel-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(30,144,255,.3);transition:height .3s}
-.vel-bar.active{background:var(--mais-blue)}
+.vel-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(50,205,50,.25);transition:height .3s}
+.vel-bar.active{background:var(--mais-green)}
 /* ARIA LIVE */
 [aria-live]{outline:none}
 /* REDUCED MOTION */
@@ -193,8 +193,8 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
           <div class="kpi-delta">1 challenger / 7 masters / 12 diamonds / 14 emeralds</div>
           <div class="sparkline-wrap" aria-label="Distribucion agentes por tier (grafico sparkline)">
             <svg class="sparkline-svg" viewBox="0 0 120 32" aria-hidden="true">
-              <polyline class="spark-path" points="0,28 20,26 40,22 60,18 80,14 100,10 120,8" stroke="var(--mais-blue)"/>
-              <circle class="spark-dot" cx="120" cy="8" r="3" fill="var(--mais-blue)"/>
+              <polyline class="spark-path" points="0,28 20,26 40,22 60,18 80,14 100,10 120,8" stroke="var(--mais-green)"/>
+              <circle class="spark-dot" cx="120" cy="8" r="3" fill="var(--mais-green)"/>
             </svg>
           </div>
         </article>
