@@ -50,8 +50,7 @@
     <div class="gap-notice" role="alert">
       <span class="gap-icon" aria-hidden="true">!</span>
       <div>
-        <strong>DS-11 missing</strong> — <code>session_metrics.jsonl</code> not found.
-        Metrics will populate automatically once sessions are logged.
+        <strong>Funcion pendiente de activacion.</strong> Las metricas de sesion se generaran cuando se habilite el logger de sesiones (<code>DS-11</code>).
       </div>
     </div>
 

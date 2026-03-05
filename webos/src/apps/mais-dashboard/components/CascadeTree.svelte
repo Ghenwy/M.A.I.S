@@ -34,15 +34,26 @@
       );
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('unreadable');
-      const mem = JSON.parse(json.data) as { knowledge?: Record<string, { title?: string; content?: string; category?: string; tags?: string[] }> };
-      const knowledge = mem.knowledge ?? {};
+      interface FrameworkMemoryJSON {
+        knowledge_base?: { entries?: Array<{
+          id?: string; trigger?: string; details?: string; decision_rule?: string;
+        }> };
+      }
+      const mem = JSON.parse(json.data) as FrameworkMemoryJSON;
+      const rawEntries = mem.knowledge_base?.entries ?? [];
 
-      // Group by category
+      // Group by trigger field (becomes category)
       const groups: Record<string, KnowledgeEntry[]> = {};
-      for (const [id, v] of Object.entries(knowledge)) {
-        const cat = v.category ?? 'General';
+      for (const e of rawEntries) {
+        const cat = e.trigger ?? 'General';
         if (!groups[cat]) groups[cat] = [];
-        groups[cat].push({ id, ...v });
+        groups[cat].push({
+          id: e.id ?? '?',
+          title: e.id,
+          content: (e.details ?? '').slice(0, 200),
+          category: cat,
+          tags: e.decision_rule ? [e.decision_rule.slice(0, 30)] : [],
+        });
       }
 
       nodes = Object.entries(groups).map(([category, entries]) => ({

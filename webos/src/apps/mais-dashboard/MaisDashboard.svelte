@@ -133,8 +133,8 @@
     --mais-blue: #1E90FF;
     --mais-cyan: #00BFFF;
     --mais-sky: #87CEEB;
-    --mais-green: #32CD32;
-    --mais-lime: #7FFF00;
+    --mais-green: #22c55e;
+    --mais-lime: #86efac;
     --mais-ink: #333333;
     --mais-white: #FFFFFF;
     /* Surface tokens — match WebOS dark windows, not saturated blue */
@@ -243,7 +243,7 @@
   .nav-tab:hover { color: var(--db-text); background: var(--db-hover); }
   .nav-tab.active {
     color: var(--mais-green);
-    background: rgba(50, 205, 50, 0.10);
+    background: rgba(34, 197, 94, 0.10);
     font-weight: 600;
     border-bottom-color: var(--mais-green);
   }
@@ -269,7 +269,7 @@
     min-height: 0;
   }
   .panel-overview { grid-template-columns: 1fr 300px; }
-  .panel-intel    { grid-template-columns: 1fr 280px; }
+  .panel-intel    { grid-template-columns: 1fr 300px; }
   .panel-tools    { grid-template-columns: 1fr 260px; }
 
   .col-main, .col-side {

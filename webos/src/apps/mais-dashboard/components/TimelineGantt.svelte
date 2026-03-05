@@ -104,6 +104,7 @@
         <span class="src-chip src-live">LIVE</span>
       {:else}
         <span class="src-chip src-fixture">FIXTURE</span>
+        <span class="fixture-note">Milestone data — no sincroniza con tareas reales</span>
       {/if}
       <span class="progress-pct" aria-label="{overallPct}% complete">{overallPct}%</span>
     </div>
@@ -182,6 +183,7 @@
   .src-chip { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 100px; }
   .src-live { background: rgba(50, 205, 50, .15); color: var(--mais-green); }
   .src-fixture { background: rgba(135, 206, 235, .12); color: var(--mais-sky); }
+  .fixture-note { font-size: 10px; color: var(--db-text-faint); margin-left: var(--mais-space-2); }
   .progress-pct { font-size: var(--mais-text-sm); font-weight: 700; color: var(--mais-green); }
 
   .card-body { padding: var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-3); }

@@ -373,19 +373,23 @@ export function viteFilesystemPlugin(): Plugin {
               }
             } catch { /* session dir unavailable */ }
 
-            // Read memory file entry counts
-            async function countMemoryEntries(filePath: string, key: string): Promise<number> {
+            // Read memory file entry counts via dot-notation key path
+            async function countMemoryEntries(filePath: string, keyPath: string): Promise<number> {
               try {
                 const raw = await fsp.readFile(filePath, 'utf-8');
-                const obj = JSON.parse(raw);
-                const entries = obj[key];
-                return Array.isArray(entries) ? entries.length : 0;
+                let obj: unknown = JSON.parse(raw);
+                for (const k of keyPath.split('.')) {
+                  obj = (obj as Record<string, unknown>)?.[k];
+                }
+                if (Array.isArray(obj)) return obj.length;
+                if (obj && typeof obj === 'object') return Object.keys(obj as object).length;
+                return 0;
               } catch { return 0; }
             }
 
             const [agentEntries, frameworkEntries, maisPositive, maisNegative] = await Promise.all([
-              countMemoryEntries(path.join(memoryDir, 'agentMemory.json'), 'entries'),
-              countMemoryEntries(path.join(memoryDir, 'frameworkMemory.json'), 'entries'),
+              countMemoryEntries(path.join(memoryDir, 'agentMemory.json'), 'memory_bank.entries'),
+              countMemoryEntries(path.join(memoryDir, 'frameworkMemory.json'), 'knowledge_base.entries'),
               countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'positive'),
               countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'negative'),
             ]);
