@@ -45,12 +45,12 @@
         };
         const entries = mem.memory_bank?.entries ?? [];
         for (const v of entries) {
-          if (!v.timestamp) continue;
+          if (!v.timestamp || !v.agent?.startsWith('mais_')) continue;
           const dateStr = v.timestamp.slice(0, 10);
           const cell = cells.find(c => c.date === dateStr);
           if (cell) {
             cell.count++;
-            if (v.agent && !cell.agents.includes(v.agent)) cell.agents.push(v.agent);
+            if (!cell.agents.includes(v.agent)) cell.agents.push(v.agent);
           }
         }
         maxCount = Math.max(1, ...cells.map(c => c.count));

@@ -95,6 +95,40 @@ export async function initShell(
   bus.on('notification:show', () => AudioService.play('notification'));
   bus.on('os:boot', () => AudioService.play('boot'));
 
+  // Telegram auto-start on boot — if credentials present and bot not running
+  bus.on('os:boot', async () => {
+    const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
+    try {
+      const settingsRes = await fetch(
+        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/settings.local.json`)}`
+      );
+      const settingsJson = await settingsRes.json() as { ok: boolean; data?: string };
+      if (!settingsJson.ok || !settingsJson.data) return;
+      const settings = JSON.parse(settingsJson.data) as {
+        secrets?: { telegram_bot_token?: { value?: string } }
+      };
+      const token = settings.secrets?.telegram_bot_token?.value;
+      if (!token) return;
+
+      // If audit log exists, bot may already be running — skip auto-start
+      const auditPath = `${MAIS_ROOT}/.claude/Framework/logs/bot-audit.jsonl`;
+      const existsRes = await fetch(`/api/fs/exists?path=${encodeURIComponent(auditPath)}`);
+      const existsJson = await existsRes.json() as { ok: boolean; data?: boolean };
+      if (existsJson.data) return;
+
+      // Launch daemon
+      await fetch('/api/shell/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cmd: 'bash',
+          args: ['-c', `CLAUDECODE= nohup node ${MAIS_ROOT}/.claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &`].join('\x00'),
+          cwd: MAIS_ROOT,
+        }),
+      });
+    } catch { /* non-blocking — boot continues regardless */ }
+  });
+
   // --- App Mount Pipeline ---
   const manifests = new Map(BUILT_IN_APPS.map((m) => [m.id, m]));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

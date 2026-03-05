@@ -1,92 +1,76 @@
 <script lang="ts">
-  // G-09: Cost tracking for F-GC-01 IntelligenceEngine
-  // Max 20 calls/session, ~$0.001/call estimate
+  // G-09: Cost tracking — reads real cost from status-line-state.json
+  import { onMount, onDestroy } from 'svelte';
 
-  import { onMount } from 'svelte';
+  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
+  const STATE_PATH = `${MAIS_ROOT}/.claude/Framework/temp/status-line-state.json`;
 
-  const MAX_CALLS = 20;
-  const COST_PER_CALL = 0.001; // USD estimate
-  const STORAGE_KEY = 'mais-intelligence-calls';
+  let sessionCost = $state(0);
+  let todayCost = $state(0);
+  let weekly = $state<{ date: string; cost: number }[]>([]);
+  let loading = $state(true);
+  let lastRefresh = $state<Date | null>(null);
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-  let callCount = $state(0);
-  let lastReset = $state<string>('');
+  const weeklyTotal = $derived(weekly.reduce((s, w) => s + w.cost, 0));
 
-  const usedPct = $derived(Math.min((callCount / MAX_CALLS) * 100, 100));
-  const estimatedCost = $derived((callCount * COST_PER_CALL).toFixed(3));
-  const remaining = $derived(MAX_CALLS - callCount);
-
-  const barColor = $derived(
-    usedPct < 50 ? 'var(--mais-green)' :
-    usedPct < 80 ? 'var(--mais-lime)' : '#FF6B6B',
-  );
-
-  function loadState(): void {
+  async function loadCost(): Promise<void> {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const s = JSON.parse(raw) as { count: number; date: string };
-        // Reset if different day
-        const today = new Date().toISOString().slice(0, 10);
-        if (s.date === today) {
-          callCount = s.count;
-          lastReset = s.date;
-        } else {
-          resetCounter();
-        }
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(STATE_PATH)}`);
+      const json = await res.json() as { ok: boolean; data?: string };
+      if (json.ok && json.data) {
+        const state = JSON.parse(json.data) as {
+          last_seen_cost?: number;
+          today_accumulated_cost?: number;
+          weekly?: { date: string; cost: number }[];
+        };
+        sessionCost = state.last_seen_cost ?? 0;
+        todayCost = (state.today_accumulated_cost ?? 0) + sessionCost;
+        weekly = state.weekly ?? [];
+        lastRefresh = new Date();
       }
-    } catch { /* storage unavailable */ }
+    } catch { /* keep previous value */ }
+    loading = false;
   }
 
-  function resetCounter(): void {
-    callCount = 0;
-    const today = new Date().toISOString().slice(0, 10);
-    lastReset = today;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ count: 0, date: today }));
-    } catch { /* storage unavailable */ }
-  }
-
-  onMount(() => { loadState(); });
+  onMount(() => {
+    loadCost();
+    pollTimer = setInterval(loadCost, 30_000);
+  });
+  onDestroy(() => { if (pollTimer) clearInterval(pollTimer); });
 </script>
 
 <section class="card cost-card" aria-labelledby="cost-title">
   <header class="card-header">
     <h3 id="cost-title" class="card-title">AI Cost Tracker</h3>
-    <span class="badge badge-cyan">G-09</span>
+    <div class="header-right">
+      <button class="refresh-btn" onclick={loadCost} aria-label="Refresh cost data" title="Refresh">&#8635;</button>
+      <span class="badge badge-cyan">G-09</span>
+    </div>
   </header>
 
   <div class="card-body">
-    <div class="cost-row">
-      <span class="cost-label">Intelligence calls</span>
-      <span class="cost-value">
-        <strong style="color:{barColor}">{callCount}</strong>
-        <span class="cost-max">/ {MAX_CALLS}</span>
-      </span>
-    </div>
-
-    <div class="bar-track" role="progressbar" aria-valuenow={callCount} aria-valuemin={0} aria-valuemax={MAX_CALLS} aria-label="API calls used">
-      <div class="bar-fill" style="width:{usedPct}%; background:{barColor}"></div>
-    </div>
-
-    <div class="cost-row cost-meta">
-      <span class="cost-label">Est. cost (session)</span>
-      <span class="cost-value" style="color:var(--mais-lime)">${estimatedCost}</span>
-    </div>
-    <div class="cost-row">
-      <span class="cost-label">Remaining</span>
-      <span class="cost-value" style="color:{remaining > 5 ? 'var(--mais-green)' : '#FF6B6B'}">{remaining}</span>
-    </div>
-    {#if lastReset}
+    {#if loading}
+      <p class="state-msg" aria-busy="true">Loading&hellip;</p>
+    {:else}
       <div class="cost-row">
-        <span class="cost-label cost-dim">Reset date</span>
-        <span class="cost-value cost-dim">{lastReset}</span>
+        <span class="cost-label">Session cost</span>
+        <span class="cost-value" style="color:var(--mais-lime)">${sessionCost.toFixed(3)}</span>
       </div>
-    {/if}
-
-    {#if callCount >= MAX_CALLS}
-      <div class="cost-alert" role="alert">
-        Limit reached — Intelligence Engine locked until next session.
+      <div class="cost-row">
+        <span class="cost-label">Today total</span>
+        <span class="cost-value" style="color:var(--mais-cyan)">${todayCost.toFixed(2)}</span>
       </div>
+      <div class="cost-row">
+        <span class="cost-label">Weekly</span>
+        <span class="cost-value" style="color:var(--db-text)">${weeklyTotal.toFixed(2)}</span>
+      </div>
+      {#if lastRefresh}
+        <div class="cost-row">
+          <span class="cost-label cost-dim">Refreshed</span>
+          <span class="cost-value cost-dim">{lastRefresh.toLocaleTimeString()}</span>
+        </div>
+      {/if}
     {/if}
   </div>
 </section>
@@ -112,8 +96,19 @@
     color: var(--db-text);
     margin: 0;
   }
+  .header-right { display: flex; align-items: center; gap: var(--mais-space-2); }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
   .badge-cyan { background: rgba(0, 191, 255, 0.15); color: var(--mais-cyan); }
+  .refresh-btn {
+    background: none;
+    border: none;
+    color: var(--db-text-mute);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .refresh-btn:hover { color: var(--db-text); }
 
   .card-body {
     padding: var(--mais-space-3) var(--mais-space-4);
@@ -130,31 +125,6 @@
   }
   .cost-label { color: var(--db-text-mute); }
   .cost-value { font-weight: 600; color: var(--db-text); }
-  .cost-max { font-weight: 400; color: var(--db-text-faint); margin-left: 2px; }
-  .cost-meta { margin-top: var(--mais-space-1); }
   .cost-dim { color: var(--db-text-faint) !important; }
-
-  .bar-track {
-    height: 5px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 100px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 100px;
-    transition: width 0.3s ease;
-  }
-
-  .cost-alert {
-    font-size: var(--mais-text-xs);
-    color: #FF6B6B;
-    background: rgba(255, 107, 107, 0.10);
-    border: 1px solid rgba(255, 107, 107, 0.25);
-    border-radius: var(--mais-radius-sm);
-    padding: var(--mais-space-2) var(--mais-space-3);
-    margin-top: var(--mais-space-1);
-  }
-
-  @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 </style>

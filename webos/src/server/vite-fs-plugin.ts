@@ -390,8 +390,8 @@ export function viteFilesystemPlugin(): Plugin {
             const [agentEntries, frameworkEntries, maisPositive, maisNegative] = await Promise.all([
               countMemoryEntries(path.join(memoryDir, 'agentMemory.json'), 'memory_bank.entries'),
               countMemoryEntries(path.join(memoryDir, 'frameworkMemory.json'), 'knowledge_base.entries'),
-              countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'positive'),
-              countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'negative'),
+              countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'behaviors.positive'),
+              countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'behaviors.negative'),
             ]);
 
             return sendJSON(res, {
