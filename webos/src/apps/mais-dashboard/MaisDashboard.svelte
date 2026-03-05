@@ -159,7 +159,9 @@
     --mais-radius-md: 8px;
     --mais-radius-lg: 12px;
     font-family: 'DM Sans', sans-serif;
-    background: var(--mais-navy);
+    background: rgba(11, 11, 69, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     color: var(--mais-white);
     height: 100%;
     overflow: hidden;
@@ -188,7 +190,9 @@
     display: flex;
     gap: 2px;
     padding: var(--mais-space-2) var(--mais-space-4);
-    background: var(--mais-bg-elevated);
+    background: rgba(21, 21, 92, 0.80);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(30, 144, 255, 0.15);
     flex-shrink: 0;
   }

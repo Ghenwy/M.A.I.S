@@ -336,6 +336,79 @@ export function viteFilesystemPlugin(): Plugin {
             });
           }
 
+          // ========== SESSION INTELLIGENCE ENDPOINT ==========
+          // Resolves F-GC-01: reads current CLI session + memory files (no API calls)
+
+          if (url.pathname === '/api/session/intelligence') {
+            const homeDir = os.homedir();
+            const projectSlug = '-home-eco-user-projects-M-A-I-S';
+            const sessionDir = path.join(homeDir, '.claude', 'projects', projectSlug);
+            const memoryDir = path.join(homeDir, 'projects', 'M.A.I.S', '.claude', 'Memory');
+
+            // Find latest session JSONL
+            let sessionMessages = 0;
+            let userTurns = 0;
+            let assistantTurns = 0;
+            let sessionId = '';
+            let sessionAge = 0;
+            try {
+              const files = (await fsp.readdir(sessionDir))
+                .filter(f => f.endsWith('.jsonl'))
+                .map(f => ({ name: f, full: path.join(sessionDir, f) }));
+              const stats = await Promise.all(files.map(async f => ({ ...f, mtime: (await fsp.stat(f.full)).mtimeMs })));
+              const latest = stats.sort((a, b) => b.mtime - a.mtime)[0];
+              if (latest) {
+                sessionId = latest.name.replace('.jsonl', '');
+                sessionAge = Date.now() - latest.mtime;
+                const raw = await fsp.readFile(latest.full, 'utf-8');
+                const lines = raw.trim().split('\n').filter(Boolean);
+                sessionMessages = lines.length;
+                for (const line of lines) {
+                  try {
+                    const obj = JSON.parse(line);
+                    if (obj.type === 'user') userTurns++;
+                    else if (obj.type === 'assistant') assistantTurns++;
+                  } catch { /* skip malformed lines */ }
+                }
+              }
+            } catch { /* session dir unavailable */ }
+
+            // Read memory file entry counts
+            async function countMemoryEntries(filePath: string, key: string): Promise<number> {
+              try {
+                const raw = await fsp.readFile(filePath, 'utf-8');
+                const obj = JSON.parse(raw);
+                const entries = obj[key];
+                return Array.isArray(entries) ? entries.length : 0;
+              } catch { return 0; }
+            }
+
+            const [agentEntries, frameworkEntries, maisPositive, maisNegative] = await Promise.all([
+              countMemoryEntries(path.join(memoryDir, 'agentMemory.json'), 'entries'),
+              countMemoryEntries(path.join(memoryDir, 'frameworkMemory.json'), 'entries'),
+              countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'positive'),
+              countMemoryEntries(path.join(memoryDir, 'maisMemory.json'), 'negative'),
+            ]);
+
+            return sendJSON(res, {
+              ok: true,
+              data: {
+                sessionId,
+                sessionAgeMs: sessionAge,
+                sessionMessages,
+                userTurns,
+                assistantTurns,
+                memory: {
+                  agentEntries,
+                  frameworkEntries,
+                  maisPositive,
+                  maisNegative,
+                },
+                resolvedAt: new Date().toISOString(),
+              },
+            });
+          }
+
           // Unknown API route
           sendJSON(res, { error: 'Not found' }, 404);
         } catch (err) {
