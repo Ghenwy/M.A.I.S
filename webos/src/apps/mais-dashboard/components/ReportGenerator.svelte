@@ -152,6 +152,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--mais-space-3);
+    overflow-y: auto;
+    max-height: 340px;
   }
 
   .type-group { border: none; padding: 0; margin: 0; }
@@ -190,9 +192,8 @@
     font-family: 'Courier New', monospace;
     font-size: 10px;
     color: var(--mais-lime);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: pre-wrap;
+    word-break: break-all;
   }
   .output-hint { font-size: 10px; color: var(--db-text-faint); margin: 0; }
   .output-hint code { font-family: 'Courier New', monospace; }

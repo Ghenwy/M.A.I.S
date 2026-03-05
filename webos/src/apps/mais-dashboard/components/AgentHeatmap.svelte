@@ -1,5 +1,6 @@
 <script lang="ts">
   // F-MR-03: Agent Heatmap — GitHub calendar style, data from agentMemory.json
+  // Fix: COLS=5 weeks, ROWS=7 days; grid-based layout (no absolute labels); top-agents panel
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
 
@@ -8,8 +9,8 @@
 
   const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
   const DAYS = 35; // 5 weeks
-  const COLS = 7;
-  const ROWS = 5;
+  const COLS = 5;  // weeks (columns)
+  const ROWS = 7;  // days of week (rows)
 
   interface HeatCell {
     date: string;
@@ -69,12 +70,28 @@
     return 'var(--mais-green)';
   }
 
+  // col = week index (0-4), returns 7 cells for that week
   function weekDays(col: number): HeatCell[] {
     return heatData.slice(col * ROWS, col * ROWS + ROWS);
   }
 
   const totalExecutions = $derived(heatData.reduce((s, c) => s + c.count, 0));
   const activeDays = $derived(heatData.filter(c => c.count > 0).length);
+
+  // Top agents by number of active days
+  interface AgentStat { name: string; count: number; }
+  const topAgents = $derived((() => {
+    const agentDays = new Map<string, number>();
+    for (const cell of heatData) {
+      for (const agent of cell.agents) {
+        agentDays.set(agent, (agentDays.get(agent) ?? 0) + 1);
+      }
+    }
+    return [...agentDays.entries()]
+      .map(([name, count]): AgentStat => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  })());
 </script>
 
 <section class="card heatmap-card" aria-labelledby="hm-title">
@@ -97,32 +114,55 @@
     {#if loading}
       <p class="state-msg" aria-busy="true">Building heatmap&hellip;</p>
     {:else}
-      <div class="hm-wrap" role="img" aria-label="Agent execution heatmap — {totalExecutions} executions over 35 days">
-        <!-- Day labels -->
-        <div class="hm-day-labels" aria-hidden="true">
-          {#each ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as d}
-            <span class="day-lbl">{d}</span>
-          {/each}
-        </div>
+      <div class="hm-outer" role="img" aria-label="Agent execution heatmap — {totalExecutions} executions over 35 days">
+        <!-- Row: day labels + grid content -->
+        <div class="hm-row">
+          <!-- Day labels — in-flow, no absolute positioning -->
+          <div class="hm-day-labels" aria-hidden="true">
+            {#each ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as d}
+              <span class="day-lbl">{d}</span>
+            {/each}
+          </div>
 
-        <!-- Grid -->
-        <div class="hm-grid" role="list" aria-label="Activity cells">
-          {#each Array(COLS) as _, col}
-            <div class="hm-col" role="group" aria-label="Week {col + 1}">
-              {#each weekDays(col) as cell}
-                <button
-                  class="hm-cell"
-                  style="background:{cellColor(cell.count)}"
-                  onmouseenter={() => { tooltipCell = cell; }}
-                  onmouseleave={() => { tooltipCell = null; }}
-                  onfocus={() => { tooltipCell = cell; }}
-                  onblur={() => { tooltipCell = null; }}
-                  aria-label="{cell.date}: {cell.count} execution{cell.count !== 1 ? 's' : ''}"
-                  role="listitem"
-                ></button>
+          <!-- Heatmap grid + top agents panel -->
+          <div class="hm-content">
+            <div class="hm-grid" role="list" aria-label="Activity cells">
+              {#each Array(COLS) as _, col}
+                <div class="hm-col" role="group" aria-label="Week {col + 1}">
+                  {#each weekDays(col) as cell}
+                    <button
+                      class="hm-cell"
+                      style="background:{cellColor(cell.count)}"
+                      onmouseenter={() => { tooltipCell = cell; }}
+                      onmouseleave={() => { tooltipCell = null; }}
+                      onfocus={() => { tooltipCell = cell; }}
+                      onblur={() => { tooltipCell = null; }}
+                      aria-label="{cell.date}: {cell.count} execution{cell.count !== 1 ? 's' : ''}"
+                      role="listitem"
+                    ></button>
+                  {/each}
+                </div>
               {/each}
             </div>
-          {/each}
+
+            <!-- Top agents panel -->
+            {#if topAgents.length > 0}
+              <div class="hm-top-agents" aria-label="Top agents by activity">
+                <p class="top-agents-label">Top agents</p>
+                <ul class="top-agents-list">
+                  {#each topAgents as item, i}
+                    <li class="top-agent-row">
+                      <span class="agent-rank">#{i + 1}</span>
+                      <span class="agent-name">{item.name.replace('mais_', '')}</span>
+                      <span class="agent-days">{item.count}d</span>
+                    </li>
+                  {/each}
+                </ul>
+              </div>
+            {:else}
+              <p class="no-agents-hint">No activity yet</p>
+            {/if}
+          </div>
         </div>
 
         <!-- Tooltip -->
@@ -131,7 +171,7 @@
             <strong>{tooltipCell.date}</strong>
             <span>{tooltipCell.count} execution{tooltipCell.count !== 1 ? 's' : ''}</span>
             {#if tooltipCell.agents.length > 0}
-              <span class="tt-agents">{tooltipCell.agents.slice(0, 3).join(', ')}{tooltipCell.agents.length > 3 ? '…' : ''}</span>
+              <span class="tt-agents">{tooltipCell.agents.slice(0, 3).join(', ')}{tooltipCell.agents.length > 3 ? '...' : ''}</span>
             {/if}
           </div>
         {/if}
@@ -181,22 +221,35 @@
   .card-body { padding: var(--mais-space-4); }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
-  .hm-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); position: relative; }
+  .hm-outer { display: flex; flex-direction: column; gap: var(--mais-space-2); position: relative; }
 
-  .hm-day-labels {
+  /* Grid layout: day-label column (28px) + main content */
+  .hm-row {
     display: grid;
-    grid-template-rows: repeat(7, 14px);
-    gap: 3px;
-    position: absolute;
-    left: -32px;
-    top: 0;
+    grid-template-columns: 28px 1fr;
+    gap: 4px;
+    align-items: flex-start;
   }
-  .day-lbl { font-size: 9px; color: var(--db-text-faint); line-height: 14px; }
+
+  /* Day labels — in-flow, no absolute positioning */
+  .hm-day-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 0;
+  }
+  .day-lbl { font-size: 9px; color: var(--db-text-faint); line-height: 14px; height: 14px; }
+
+  /* Heatmap grid + top agents side by side */
+  .hm-content {
+    display: flex;
+    gap: var(--mais-space-4);
+    align-items: flex-start;
+  }
 
   .hm-grid {
     display: flex;
     gap: 3px;
-    padding-left: 36px;
   }
   .hm-col { display: flex; flex-direction: column; gap: 3px; }
   .hm-cell {
@@ -209,6 +262,40 @@
   }
   .hm-cell:hover { transform: scale(1.3); box-shadow: 0 0 6px rgba(50,205,50,.4); }
   .hm-cell:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--mais-green); transform: scale(1.3); }
+
+  /* Top agents panel */
+  .hm-top-agents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mais-space-1);
+    min-width: 120px;
+  }
+  .top-agents-label {
+    font-size: 10px;
+    color: var(--db-text-mute);
+    font-weight: 600;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .top-agents-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+  .top-agent-row {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .agent-rank { color: var(--db-text-faint); font-weight: 600; }
+  .agent-name {
+    color: var(--db-text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 80px;
+  }
+  .agent-days { color: var(--mais-green); font-weight: 600; font-size: 9px; }
+  .no-agents-hint { font-size: 10px; color: var(--db-text-faint); margin: 0; }
 
   .hm-tooltip {
     position: absolute;

@@ -54,6 +54,10 @@
       </div>
     </div>
 
+    <p class="activation-hint">
+      Para activar: ejecutar <code>/mais-learn</code> al final de cada sesion significativa.
+    </p>
+
     <!-- Empty sparkline -->
     <div class="sparkline-wrap" aria-label="Session activity sparkline — no data available">
       <svg
@@ -104,7 +108,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(255, 170, 0, 0.15);
+    border: 1px solid rgba(184, 134, 11, 0.15);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -128,14 +132,14 @@
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
-  .badge-warn { background: rgba(255, 170, 0, 0.15); color: #FFAA00; }
+  .badge-warn { background: rgba(184, 134, 11, 0.15); color: #B8860B; }
   .gap-chip {
     font-size: 9px;
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 100px;
-    background: rgba(255, 170, 0, 0.12);
-    color: #FFAA00;
+    background: rgba(184, 134, 11, 0.12);
+    color: #B8860B;
     letter-spacing: 0.04em;
   }
 
@@ -151,8 +155,8 @@
     gap: var(--mais-space-2);
     align-items: flex-start;
     font-size: var(--mais-text-xs);
-    color: rgba(255, 200, 0, 0.80);
-    background: rgba(255, 170, 0, 0.07);
+    color: rgba(168, 120, 8, 0.90);
+    background: rgba(184, 134, 11, 0.07);
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2) var(--mais-space-3);
     line-height: 1.4;
@@ -161,8 +165,8 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: rgba(255, 170, 0, 0.25);
-    color: #FFAA00;
+    background: rgba(184, 134, 11, 0.25);
+    color: #B8860B;
     font-weight: 700;
     font-size: 9px;
     display: flex;
@@ -170,8 +174,18 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .gap-notice strong { color: #FFAA00; }
+  .gap-notice strong { color: #B8860B; }
   .gap-notice code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
+
+  .activation-hint {
+    font-size: 10px;
+    color: var(--db-text-faint);
+    margin: 0;
+    padding: var(--mais-space-1) var(--mais-space-2);
+    background: rgba(184, 134, 11, 0.05);
+    border-radius: var(--mais-radius-sm);
+  }
+  .activation-hint code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
 
   .sparkline-wrap {
     background: var(--db-sunken);

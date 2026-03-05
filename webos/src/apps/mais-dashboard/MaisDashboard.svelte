@@ -5,6 +5,7 @@
   import VitalsBar from './components/VitalsBar.svelte';
   import ChangelogWidget from './widgets/ChangelogWidget.svelte';
   import TierDonut from './widgets/TierDonut.svelte';
+  import AgentUsageDonut from './widgets/AgentUsageDonut.svelte';
   import CostWidget from './widgets/CostWidget.svelte';
   import AgentObservatory from './components/AgentObservatory.svelte';
   import IntelligenceEngine from './components/IntelligenceEngine.svelte';
@@ -81,6 +82,7 @@
         </div>
         <div class="col-side">
           <TierDonut />
+          <AgentUsageDonut />
           <ChangelogWidget {bus} />
           <CostWidget />
         </div>
