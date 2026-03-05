@@ -122,7 +122,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -131,13 +131,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -145,10 +145,10 @@
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
   .badge-lime { background: rgba(127, 255, 0, 0.12); color: var(--mais-lime); }
-  .source-chip { font-size: 10px; color: rgba(255,255,255,.30); }
+  .source-chip { font-size: 10px; color: var(--db-text-faint); }
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-2); }
-  .state-msg { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
   .bar-chart { display: flex; flex-direction: column; gap: var(--mais-space-2); }
   .bar-row {
@@ -159,7 +159,7 @@
     font-size: var(--mais-text-xs);
   }
   .skill-name {
-    color: rgba(255,255,255,.65);
+    color: var(--db-text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -168,7 +168,7 @@
   }
   .bar-track {
     height: 10px;
-    background: rgba(255,255,255,.06);
+    background: var(--db-border-sub);
     border-radius: 100px;
     overflow: hidden;
   }
@@ -180,7 +180,7 @@
   }
   .bar-count { font-weight: 700; font-size: var(--mais-text-xs); text-align: right; }
 
-  .chart-note { font-size: 10px; color: rgba(255,255,255,.25); margin: var(--mais-space-1) 0 0; }
+  .chart-note { font-size: 10px; color: var(--db-text-faint); margin: var(--mais-space-1) 0 0; }
 
   @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
 </style>

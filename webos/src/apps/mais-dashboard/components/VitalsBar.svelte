@@ -208,7 +208,7 @@
     padding: 0 var(--mais-space-4);
     height: 38px;
     background: var(--mais-bg-elevated);
-    border-bottom: 1px solid rgba(30, 144, 255, 0.18);
+    border-bottom: 1px solid var(--db-card-border);
     flex-shrink: 0;
     gap: var(--mais-space-4);
     font-size: var(--mais-text-xs);
@@ -248,14 +248,14 @@
     align-items: center;
     gap: 3px;
     padding: 1px var(--mais-space-2);
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--db-border-sub);
     border-radius: 100px;
     white-space: nowrap;
     flex-shrink: 0;
   }
   .pill-warn { background: rgba(255, 170, 0, 0.12); }
-  .pill-lbl { color: rgba(255, 255, 255, 0.40); }
-  .pill-val { font-weight: 600; color: var(--mais-white); }
+  .pill-lbl { color: var(--db-text-mute); }
+  .pill-val { font-weight: 600; color: var(--db-text); }
 
   .vitals-right {
     display: flex;
@@ -268,7 +268,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--db-text-mute);
   }
   .branch-name {
     color: var(--mais-sky);
@@ -279,7 +279,7 @@
   }
   .commit-hash {
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.30);
+    color: var(--db-text-faint);
     font-family: 'Courier New', monospace;
   }
 
@@ -288,23 +288,23 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.20);
+    background: var(--db-text-faint);
     flex-shrink: 0;
   }
   .health-dot.healthy { background: var(--mais-green); box-shadow: 0 0 5px rgba(50, 205, 50, 0.55); }
   .health-dot.degraded { background: #FF4444; }
   .health-dot.checking { background: var(--mais-sky); animation: pulse 1.4s ease-in-out infinite; }
-  .health-lbl { color: rgba(255, 255, 255, 0.40); }
+  .health-lbl { color: var(--db-text-mute); }
 
   .sid-wrap { display: flex; align-items: center; gap: 4px; }
-  .sid-lbl { color: rgba(255, 255, 255, 0.30); }
-  .sid-value { font-family: 'Courier New', monospace; font-size: 10px; color: rgba(255, 255, 255, 0.50); }
+  .sid-lbl { color: var(--db-text-faint); }
+  .sid-value { font-family: 'Courier New', monospace; font-size: 10px; color: var(--db-text-mute); }
 
   .copy-btn {
     background: transparent;
     border: none;
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.40);
+    color: var(--db-text-mute);
     padding: 2px;
     border-radius: 3px;
     display: flex;
@@ -318,14 +318,14 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--db-text-mute);
     padding: 3px;
     border-radius: var(--mais-radius-sm);
     display: flex;
     align-items: center;
     transition: color 0.12s, background 0.12s;
   }
-  .theme-btn:hover { color: var(--mais-sky); background: rgba(255,255,255,0.06); }
+  .theme-btn:hover { color: var(--mais-sky); background: var(--db-border-sub); }
   .theme-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   @keyframes pulse {

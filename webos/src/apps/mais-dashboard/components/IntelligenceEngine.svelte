@@ -154,7 +154,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.15);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -163,13 +163,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -198,7 +198,7 @@
   .section-label {
     font-size: var(--mais-text-xs);
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.40);
+    color: var(--db-text-mute);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -209,7 +209,7 @@
     gap: var(--mais-space-2);
   }
   .stat-cell {
-    background: rgba(0, 0, 0, 0.18);
+    background: var(--db-sunken);
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2) var(--mais-space-3);
     display: flex;
@@ -221,17 +221,17 @@
   .stat-val {
     font-size: var(--mais-text-base);
     font-weight: 700;
-    color: var(--mais-white);
+    color: var(--db-text);
     font-variant-numeric: tabular-nums;
   }
   .stat-key {
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.40);
+    color: var(--db-text-mute);
   }
 
   .divider {
     height: 1px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--db-border-sub);
     margin: var(--mais-space-1) 0;
   }
 
@@ -239,7 +239,7 @@
     display: flex;
     justify-content: space-between;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.25);
+    color: var(--db-text-faint);
     padding-top: var(--mais-space-1);
   }
 
@@ -261,7 +261,7 @@
   .placeholder-bar {
     height: 12px;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--db-border-sub);
     animation: shimmer 1.6s infinite ease-in-out;
   }
   .w-full { width: 100%; }

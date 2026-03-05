@@ -94,7 +94,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -103,13 +103,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
@@ -128,11 +128,11 @@
     align-items: center;
     font-size: var(--mais-text-xs);
   }
-  .cost-label { color: rgba(255, 255, 255, 0.50); }
-  .cost-value { font-weight: 600; color: var(--mais-white); }
-  .cost-max { font-weight: 400; color: rgba(255, 255, 255, 0.35); margin-left: 2px; }
+  .cost-label { color: var(--db-text-mute); }
+  .cost-value { font-weight: 600; color: var(--db-text); }
+  .cost-max { font-weight: 400; color: var(--db-text-faint); margin-left: 2px; }
   .cost-meta { margin-top: var(--mais-space-1); }
-  .cost-dim { color: rgba(255, 255, 255, 0.25) !important; }
+  .cost-dim { color: var(--db-text-faint) !important; }
 
   .bar-track {
     height: 5px;

@@ -62,7 +62,7 @@
     <div class="donut-wrap" role="img" aria-label="Tier donut: Challenger 1, Master 7, Diamond 12, Emerald 14">
       <svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
         <!-- Track -->
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(255,255,255,.06)" stroke-width="14"/>
+        <circle cx={CX} cy={CY} r={R} fill="none" style="stroke: var(--db-border-sub)" stroke-width="14"/>
         <!-- Segments -->
         {#each segments as seg}
           <circle
@@ -77,8 +77,8 @@
           />
         {/each}
         <!-- Center text -->
-        <text x={CX} y={CY - 5} text-anchor="middle" font-size="18" font-weight="700" fill="white" font-family="'DM Sans', sans-serif">{TOTAL}</text>
-        <text x={CX} y={CY + 10} text-anchor="middle" font-size="9" fill="rgba(255,255,255,.45)" font-family="'DM Sans', sans-serif">agents</text>
+        <text x={CX} y={CY - 5} text-anchor="middle" font-size="18" font-weight="700" style="fill: var(--db-text)" font-family="'DM Sans', sans-serif">{TOTAL}</text>
+        <text x={CX} y={CY + 10} text-anchor="middle" font-size="9" style="fill: var(--db-text-mute)" font-family="'DM Sans', sans-serif">agents</text>
       </svg>
 
       <ul class="tier-legend" aria-label="Tier legend">
@@ -98,7 +98,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -107,13 +107,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
@@ -144,7 +144,7 @@
     font-size: var(--mais-text-xs);
   }
   .tier-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .tier-name { color: rgba(255, 255, 255, 0.75); }
-  .tier-count { font-weight: 700; color: var(--mais-white); text-align: right; }
-  .tier-model { font-size: 10px; color: rgba(255, 255, 255, 0.30); font-family: 'Courier New', monospace; }
+  .tier-name { color: var(--db-text-dim); }
+  .tier-count { font-weight: 700; color: var(--db-text); text-align: right; }
+  .tier-model { font-size: 10px; color: var(--db-text-faint); font-family: 'Courier New', monospace; }
 </style>

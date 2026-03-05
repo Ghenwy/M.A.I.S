@@ -98,7 +98,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -107,13 +107,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -124,7 +124,7 @@
   .count-chip { font-size: 11px; font-weight: 600; color: #FF8C00; background: rgba(255, 140, 0, 0.12); padding: 1px 8px; border-radius: 100px; }
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
-  .state-msg { font-size: var(--mais-text-xs); color: rgba(255, 255, 255, 0.40); margin: 0; }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
   .empty-state {
     display: flex;
@@ -134,8 +134,8 @@
     padding: var(--mais-space-6) var(--mais-space-4);
     text-align: center;
   }
-  .empty-msg { font-size: var(--mais-text-sm); color: rgba(255, 255, 255, 0.70); margin: 0; }
-  .empty-hint { font-size: var(--mais-text-xs); color: rgba(255, 255, 255, 0.35); margin: 0; line-height: 1.5; }
+  .empty-msg { font-size: var(--mais-text-sm); color: var(--db-text-dim); margin: 0; }
+  .empty-hint { font-size: var(--mais-text-xs); color: var(--db-text-faint); margin: 0; line-height: 1.5; }
   .empty-hint code { font-family: 'Courier New', monospace; color: var(--mais-cyan); }
   .btn-action {
     background: rgba(50, 205, 50, 0.10);
@@ -164,9 +164,9 @@
   .issue-item.resolved { opacity: 0.45; }
   .sev-badge { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
   .issue-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-  .issue-type { font-weight: 600; color: rgba(255, 255, 255, 0.75); }
-  .issue-desc { color: rgba(255, 255, 255, 0.50); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .issue-file { font-family: 'Courier New', monospace; color: rgba(255, 255, 255, 0.30); font-size: 10px; }
+  .issue-type { font-weight: 600; color: var(--db-text-dim); }
+  .issue-desc { color: var(--db-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .issue-file { font-family: 'Courier New', monospace; color: var(--db-text-faint); font-size: 10px; }
   .issue-status { font-size: 10px; white-space: nowrap; }
   .issue-status.open { color: #FF8C00; }
   .issue-status.resolved { color: var(--mais-green); }

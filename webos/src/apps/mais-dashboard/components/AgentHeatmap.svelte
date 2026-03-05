@@ -150,7 +150,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -159,13 +159,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -174,10 +174,10 @@
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
   .badge-green { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
   .hm-stats { display: flex; gap: var(--mais-space-2); }
-  .stat-pill { font-size: var(--mais-text-xs); color: rgba(255,255,255,.50); }
+  .stat-pill { font-size: var(--mais-text-xs); color: var(--db-text-mute); }
 
   .card-body { padding: var(--mais-space-4); }
-  .state-msg { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
   .hm-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); position: relative; }
 
@@ -189,7 +189,7 @@
     left: -32px;
     top: 0;
   }
-  .day-lbl { font-size: 9px; color: rgba(255,255,255,.30); line-height: 14px; }
+  .day-lbl { font-size: 9px; color: var(--db-text-faint); line-height: 14px; }
 
   .hm-grid {
     display: flex;
@@ -218,7 +218,7 @@
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2) var(--mais-space-3);
     font-size: var(--mais-text-xs);
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -235,7 +235,7 @@
     justify-content: flex-end;
     padding-right: var(--mais-space-1);
   }
-  .legend-lbl { font-size: 9px; color: rgba(255,255,255,.30); }
+  .legend-lbl { font-size: 9px; color: var(--db-text-faint); }
   .legend-cell { width: 10px; height: 10px; border-radius: 2px; }
 
   @media (prefers-reduced-motion: reduce) {

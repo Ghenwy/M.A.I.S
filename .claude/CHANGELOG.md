@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 14:12 UTC                                                                   Total Commits: 278  
+|  Generated: 2026-03-05 15:48 UTC                                                                   Total Commits: 283  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 278 commits | 95 features | 61 fixes | Last: 5 mar 2026
+[R] 283 commits | 96 features | 63 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   229 commits  (32.7/day)
-|     Last 30d:  278 commits  (9.3/day)
-|     Last 90d:  278 commits  (3.1/day)
+|     Last 7d:   234 commits  (33.4/day)
+|     Last 30d:  283 commits  (9.4/day)
+|     Last 90d:  283 commits  (3.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (75)
+|   [*] NEW (76)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -103,8 +103,9 @@
 |   [db9b7ca1] 05/03 - feat(agents): add DELEGATE clause to all 34 agent descriptions
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
+|   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
 |
-|   [!] FIX (59)
+|   [!] FIX (61)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -165,6 +166,8 @@
 |   [f7af310f] 05/03 - fix(audit): MAIS+ Full Technical Audit — 9 findings resolved
 |   [6c244a37] 05/03 - fix(ci): restore required master-tier sections in mais_front_master + rename ext sidecar
 |   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
+|   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
+|   [c9de33ce] 05/03 - fix(webos): rate limiter 429 + theme toggle + MetricsService singleton
 |
 |   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
@@ -182,7 +185,7 @@
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |
-|   [#] DOCS (20)
+|   [#] DOCS (21)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -204,6 +207,7 @@
 |   [b804aca3] 04/03 - docs(brandbook): expand H) section with explicit snippets-utilizables catalog
 |   [dcbf4c8e] 05/03 - docs(output-styles): upgrade mais-marvis to v1.0 with 9 improvements
 |   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
+|   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
@@ -215,7 +219,7 @@
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |
-|   [~] CHORE (40)
+|   [~] CHORE (41)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -257,6 +261,7 @@
 |   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
 |   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
+|   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -308,7 +313,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 315/1000
+|                                   Auto-generated from git log | Lines: 320/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

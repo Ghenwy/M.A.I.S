@@ -114,7 +114,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -123,13 +123,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -146,7 +146,7 @@
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
 
-  .state-msg { font-size: var(--mais-text-xs); color: rgba(255, 255, 255, 0.40); margin: 0; }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
   .state-err { color: #FF6B6B; }
 
   .cl-list {
@@ -171,7 +171,7 @@
     flex-shrink: 0;
   }
   .cl-msg {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--db-text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -179,7 +179,7 @@
   .cl-hash {
     font-family: 'Courier New', monospace;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.25);
+    color: var(--db-text-faint);
     flex-shrink: 0;
   }
 </style>

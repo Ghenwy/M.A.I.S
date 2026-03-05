@@ -112,7 +112,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -121,13 +121,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -147,10 +147,10 @@
   .threshold-item { display: flex; flex-direction: column; gap: 3px; }
 
   .threshold-header { display: flex; justify-content: space-between; align-items: center; }
-  .threshold-label { font-size: var(--mais-text-xs); color: rgba(255,255,255,.60); }
+  .threshold-label { font-size: var(--mais-text-xs); color: var(--db-text-mute); }
   .threshold-val-row { display: flex; align-items: baseline; gap: 2px; }
   .threshold-val { font-size: var(--mais-text-sm); font-weight: 700; }
-  .threshold-unit { font-size: 10px; color: rgba(255,255,255,.35); }
+  .threshold-unit { font-size: 10px; color: var(--db-text-faint); }
 
   .range-input {
     -webkit-appearance: none;
@@ -186,14 +186,14 @@
     display: flex;
     justify-content: space-between;
     font-size: 9px;
-    color: rgba(255,255,255,.25);
+    color: var(--db-text-faint);
   }
 
   .actions-row { display: flex; gap: var(--mais-space-2); justify-content: flex-end; }
   .btn-reset {
     background: transparent;
     border: 1px solid rgba(255,255,255,.15);
-    color: rgba(255,255,255,.55);
+    color: var(--db-text-mute);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
     font-weight: 500;
@@ -202,7 +202,7 @@
     cursor: pointer;
     transition: all 0.12s;
   }
-  .btn-reset:hover { border-color: rgba(255,255,255,.30); color: var(--mais-white); }
+  .btn-reset:hover { border-color: var(--db-text-faint); color: var(--db-text); }
   .btn-save {
     background: rgba(50,205,50,.12);
     border: 1px solid rgba(50,205,50,.30);

@@ -91,13 +91,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -133,7 +133,7 @@
   .gap-notice code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
 
   .cmd-block { display: flex; flex-direction: column; gap: var(--mais-space-1); }
-  .cmd-label { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+  .cmd-label { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
   .cmd-row {
     display: flex;
     align-items: center;
@@ -147,7 +147,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: rgba(255,255,255,.40);
+    color: var(--db-text-mute);
     padding: 2px;
     display: flex;
     align-items: center;
@@ -177,7 +177,7 @@
   .btn-terminal:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   .bot-commands { display: flex; flex-direction: column; gap: var(--mais-space-1); }
-  .commands-label { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+  .commands-label { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
   .commands-grid { display: flex; flex-wrap: wrap; gap: var(--mais-space-1); }
   .cmd-chip {
     font-family: 'Courier New', monospace;
@@ -189,7 +189,7 @@
     border: 1px solid rgba(0,191,255,.15);
   }
 
-  .skill-hint { font-size: 10px; color: rgba(255,255,255,.25); margin: 0; }
+  .skill-hint { font-size: 10px; color: var(--db-text-faint); margin: 0; }
   .skill-hint code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
 
   @media (prefers-reduced-motion: reduce) { .copy-btn, .btn-terminal { transition: none; } }
