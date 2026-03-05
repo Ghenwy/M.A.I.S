@@ -155,7 +155,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -164,13 +164,13 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -185,7 +185,7 @@
   .progress-pct { font-size: var(--mais-text-sm); font-weight: 700; color: var(--mais-green); }
 
   .card-body { padding: var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-3); }
-  .state-msg { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0; }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
   .overall-bar {
     height: 4px;
@@ -204,7 +204,7 @@
     position: relative;
     height: 14px;
     font-size: 9px;
-    color: rgba(255,255,255,.25);
+    color: var(--db-text-faint);
   }
   .time-label {
     position: absolute;
@@ -220,20 +220,20 @@
     gap: var(--mais-space-2);
     font-size: var(--mais-text-xs);
   }
-  .gantt-row.is-phase .row-label { font-weight: 600; color: var(--mais-white); }
-  .gantt-row.is-sprint .row-label { color: rgba(255,255,255,.65); padding-left: var(--mais-space-4); }
+  .gantt-row.is-phase .row-label { font-weight: 600; color: var(--db-text); }
+  .gantt-row.is-sprint .row-label { color: var(--db-text-dim); padding-left: var(--mais-space-4); }
 
   .row-label {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: rgba(255,255,255,.75);
+    color: var(--db-text-dim);
   }
 
   .row-track {
     position: relative;
     height: 16px;
-    background: rgba(255,255,255,.05);
+    background: var(--db-hover);
     border-radius: 3px;
     overflow: hidden;
   }
@@ -255,7 +255,7 @@
   .row-bar:hover { opacity: 1; }
   .bar-status-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
 
-  .row-status { text-align: right; color: rgba(255,255,255,.40); font-size: 10px; }
+  .row-status { text-align: right; color: var(--db-text-mute); font-size: 10px; }
 
   @media (prefers-reduced-motion: reduce) {
     .overall-fill, .row-bar { transition: none; }

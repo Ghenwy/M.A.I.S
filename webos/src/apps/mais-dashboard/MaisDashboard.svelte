@@ -137,11 +137,24 @@
     --mais-lime: #7FFF00;
     --mais-ink: #333333;
     --mais-white: #FFFFFF;
-    --mais-bg-elevated: #15155C;
-    --mais-bg-elevated-soft: #1B1B6B;
-    --mais-shadow-sm: 0 1px 2px rgba(11, 11, 69, 0.30);
-    --mais-shadow-md: 0 4px 12px rgba(11, 11, 69, 0.40);
-    --mais-shadow-lg: 0 10px 15px rgba(11, 11, 69, 0.40), 0 4px 6px rgba(11, 11, 69, 0.20);
+    /* Surface tokens — match WebOS dark windows, not saturated blue */
+    --mais-bg-elevated:      rgba(16, 16, 40, 0.95);
+    --mais-bg-elevated-soft: rgba(22, 22, 52, 0.92);
+    /* Semantic text tokens */
+    --db-text:       rgba(255, 255, 255, 0.92);
+    --db-text-dim:   rgba(255, 255, 255, 0.70);
+    --db-text-mute:  rgba(255, 255, 255, 0.45);
+    --db-text-faint: rgba(255, 255, 255, 0.28);
+    /* Semantic border tokens */
+    --db-border:      rgba(255, 255, 255, 0.12);
+    --db-border-sub:  rgba(255, 255, 255, 0.06);
+    --db-card-border: rgba(30, 144, 255, 0.14);
+    /* Semantic surface tokens */
+    --db-hover:  rgba(255, 255, 255, 0.05);
+    --db-sunken: rgba(0, 0, 0, 0.18);
+    --mais-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --mais-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --mais-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.35), 0 4px 6px rgba(0, 0, 0, 0.18);
     --mais-shadow-focus: 0 0 0 3px rgba(30, 144, 255, 0.40);
     --mais-space-1: 0.25rem;
     --mais-space-2: 0.5rem;
@@ -159,15 +172,31 @@
     --mais-radius-md: 8px;
     --mais-radius-lg: 12px;
     font-family: 'DM Sans', sans-serif;
-    background: rgba(11, 11, 69, 0.88);
+    background: rgba(10, 10, 26, 0.92);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    color: var(--mais-white);
+    color: var(--db-text);
     height: 100%;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     position: relative;
+  }
+
+  /* Light mode overrides: white/neutral surfaces, navy text */
+  .mais-dashboard[data-theme="light"] {
+    --mais-bg-elevated:      rgba(248, 250, 252, 0.97);
+    --mais-bg-elevated-soft: rgba(241, 245, 249, 0.96);
+    --db-text:       rgba(11, 11, 69, 0.92);
+    --db-text-dim:   rgba(11, 11, 69, 0.65);
+    --db-text-mute:  rgba(11, 11, 69, 0.42);
+    --db-text-faint: rgba(11, 11, 69, 0.28);
+    --db-border:      rgba(11, 11, 69, 0.12);
+    --db-border-sub:  rgba(11, 11, 69, 0.07);
+    --db-card-border: rgba(30, 144, 255, 0.20);
+    --db-hover:  rgba(11, 11, 69, 0.04);
+    --db-sunken: rgba(11, 11, 69, 0.05);
+    background: rgba(248, 250, 255, 0.96);
   }
 
   .skip-link {
@@ -190,17 +219,17 @@
     display: flex;
     gap: 2px;
     padding: var(--mais-space-2) var(--mais-space-4);
-    background: rgba(21, 21, 92, 0.80);
+    background: var(--mais-bg-elevated);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(30, 144, 255, 0.15);
+    border-bottom: 1px solid var(--db-card-border);
     flex-shrink: 0;
   }
 
   .nav-tab {
     background: transparent;
     border: none;
-    color: rgba(255, 255, 255, 0.50);
+    color: var(--db-text-mute);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 500;
@@ -211,7 +240,7 @@
     white-space: nowrap;
     border-bottom: 2px solid transparent;
   }
-  .nav-tab:hover { color: var(--mais-white); background: rgba(255, 255, 255, 0.06); }
+  .nav-tab:hover { color: var(--db-text); background: var(--db-hover); }
   .nav-tab.active {
     color: var(--mais-green);
     background: rgba(50, 205, 50, 0.10);
@@ -231,7 +260,7 @@
   }
   .dashboard-content::-webkit-scrollbar { width: 5px; }
   .dashboard-content::-webkit-scrollbar-track { background: transparent; }
-  .dashboard-content::-webkit-scrollbar-thumb { background: rgba(30, 144, 255, 0.20); border-radius: 3px; }
+  .dashboard-content::-webkit-scrollbar-thumb { background: var(--db-card-border); border-radius: 3px; }
 
   .panel-grid {
     display: grid;

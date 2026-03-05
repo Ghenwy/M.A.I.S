@@ -276,7 +276,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
     display: flex;
@@ -288,7 +288,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
     flex-shrink: 0;
     flex-wrap: wrap;
     gap: var(--mais-space-2);
@@ -297,7 +297,7 @@
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -308,11 +308,11 @@
   .badge-green { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
   .badge-cyan { background: rgba(0, 191, 255, 0.12); color: var(--mais-cyan); }
 
-  .view-toggle { display: flex; gap: 2px; background: rgba(0,0,0,.20); border-radius: var(--mais-radius-sm); padding: 2px; }
+  .view-toggle { display: flex; gap: 2px; background: var(--db-sunken); border-radius: var(--mais-radius-sm); padding: 2px; }
   .toggle-btn {
     background: transparent;
     border: none;
-    color: rgba(255,255,255,.45);
+    color: var(--db-text-mute);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
     font-weight: 500;
@@ -321,7 +321,7 @@
     cursor: pointer;
     transition: all 0.12s;
   }
-  .toggle-btn.active { background: var(--mais-bg-elevated); color: var(--mais-white); font-weight: 600; }
+  .toggle-btn.active { background: var(--mais-bg-elevated); color: var(--db-text); font-weight: 600; }
   .toggle-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   /* Memory layout */
@@ -335,7 +335,7 @@
   .tier-nav {
     display: flex;
     flex-direction: column;
-    border-right: 1px solid rgba(255,255,255,.06);
+    border-right: 1px solid var(--db-border-sub);
     overflow-y: auto;
   }
   .tier-btn {
@@ -355,9 +355,9 @@
   .tier-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--mais-blue); }
   .tier-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
   .tier-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-  .tier-lbl { font-size: var(--mais-text-xs); font-weight: 600; color: var(--mais-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tier-meta { font-size: 10px; color: rgba(255,255,255,.40); }
-  .tier-badge-code { font-family: 'Courier New', monospace; color: rgba(255,255,255,.30); }
+  .tier-lbl { font-size: var(--mais-text-xs); font-weight: 600; color: var(--db-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tier-meta { font-size: 10px; color: var(--db-text-mute); }
+  .tier-badge-code { font-family: 'Courier New', monospace; color: var(--db-text-faint); }
   .tier-spin {
     display: inline-block;
     width: 10px; height: 10px;
@@ -371,7 +371,7 @@
   .entry-list-wrap {
     display: flex;
     flex-direction: column;
-    border-right: 1px solid rgba(255,255,255,.06);
+    border-right: 1px solid var(--db-border-sub);
     overflow: hidden;
   }
   .search-row {
@@ -379,24 +379,24 @@
     align-items: center;
     gap: var(--mais-space-2);
     padding: var(--mais-space-2) var(--mais-space-3);
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid var(--db-border-sub);
     flex-shrink: 0;
   }
   .search-input {
     flex: 1;
-    background: rgba(0,0,0,.20);
-    border: 1px solid rgba(255,255,255,.10);
+    background: var(--db-sunken);
+    border: 1px solid var(--db-border);
     border-radius: var(--mais-radius-sm);
-    color: var(--mais-white);
+    color: var(--db-text);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
     padding: 4px 8px;
     outline: none;
   }
   .search-input:focus { border-color: rgba(30,144,255,.40); box-shadow: var(--mais-shadow-focus); }
-  .entry-count { font-size: 10px; color: rgba(255,255,255,.30); white-space: nowrap; flex-shrink: 0; }
+  .entry-count { font-size: 10px; color: var(--db-text-faint); white-space: nowrap; flex-shrink: 0; }
 
-  .state-msg { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); padding: var(--mais-space-4); margin: 0; }
+  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); padding: var(--mais-space-4); margin: 0; }
   .state-err { color: #FF6B6B; }
 
   .entry-list {
@@ -407,7 +407,7 @@
     flex: 1;
   }
   .entry-list::-webkit-scrollbar { width: 4px; }
-  .entry-list::-webkit-scrollbar-thumb { background: rgba(30,144,255,.15); border-radius: 2px; }
+  .entry-list::-webkit-scrollbar-thumb { background: var(--db-card-border); border-radius: 2px; }
   .entry-btn {
     display: flex;
     flex-direction: column;
@@ -424,7 +424,7 @@
   .entry-btn.selected { background: rgba(50,205,50,.08); }
   .entry-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--mais-green); }
   .entry-key { font-family: 'Courier New', monospace; font-size: 10px; font-weight: 600; }
-  .entry-preview { font-size: 10px; color: rgba(255,255,255,.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .entry-preview { font-size: 10px; color: var(--db-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 
   .entry-detail {
     padding: var(--mais-space-3);
@@ -434,16 +434,16 @@
     gap: var(--mais-space-2);
   }
   .entry-detail::-webkit-scrollbar { width: 4px; }
-  .entry-detail::-webkit-scrollbar-thumb { background: rgba(30,144,255,.15); border-radius: 2px; }
-  .detail-empty { font-size: var(--mais-text-xs); color: rgba(255,255,255,.25); align-self: center; margin: auto; }
+  .entry-detail::-webkit-scrollbar-thumb { background: var(--db-card-border); border-radius: 2px; }
+  .detail-empty { font-size: var(--mais-text-xs); color: var(--db-text-faint); align-self: center; margin: auto; }
   .detail-id { font-family: 'Courier New', monospace; font-size: var(--mais-text-xs); margin: 0; }
   .detail-json {
     font-family: 'Courier New', monospace;
     font-size: 10px;
-    color: rgba(255,255,255,.65);
+    color: var(--db-text-dim);
     white-space: pre-wrap;
     word-break: break-all;
-    background: rgba(0,0,0,.20);
+    background: var(--db-sunken);
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2);
     overflow-y: auto;
@@ -453,12 +453,12 @@
 
   /* Sources table */
   .sources-wrap { padding: var(--mais-space-3) var(--mais-space-4); overflow-y: auto; }
-  .sources-subtitle { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); margin: 0 0 var(--mais-space-3); }
+  .sources-subtitle { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0 0 var(--mais-space-3); }
   .sources-table { width: 100%; border-collapse: collapse; font-size: var(--mais-text-xs); }
   .sources-table th {
     text-align: left;
     font-weight: 600;
-    color: rgba(255,255,255,.45);
+    color: var(--db-text-mute);
     padding: var(--mais-space-1) var(--mais-space-2);
     border-bottom: 1px solid rgba(255,255,255,.08);
     position: sticky;
@@ -467,8 +467,8 @@
   }
   .sources-table td { padding: var(--mais-space-2); border-bottom: 1px solid rgba(255,255,255,.04); vertical-align: middle; }
   .src-id { font-family: 'Courier New', monospace; color: var(--mais-cyan); font-size: 10px; }
-  .src-path { color: rgba(255,255,255,.55); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .src-type { font-size: 9px; font-weight: 700; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 3px; color: rgba(255,255,255,.55); }
+  .src-path { color: var(--db-text-mute); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .src-type { font-size: 9px; font-weight: 700; background: var(--db-border-sub); padding: 1px 5px; border-radius: 3px; color: var(--db-text-mute); }
   .src-status { font-weight: 600; font-size: 10px; display: flex; align-items: center; gap: 4px; }
   .mini-spin {
     display: inline-block;

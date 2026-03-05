@@ -219,7 +219,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(30, 144, 255, 0.12);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
     display: flex;
@@ -232,14 +232,14 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-3) var(--mais-space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--db-border-sub);
     flex-shrink: 0;
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -252,7 +252,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.20);
+    background: var(--db-text-faint);
     flex-shrink: 0;
   }
   .live-dot.connected { background: var(--mais-green); box-shadow: 0 0 5px rgba(50, 205, 50, 0.6); animation: pulse 2s infinite; }
@@ -267,11 +267,11 @@
   }
   .status-live { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
   .status-poll { background: rgba(135, 206, 235, 0.12); color: var(--mais-sky); }
-  .refresh-ts { font-size: 10px; color: rgba(255, 255, 255, 0.30); }
+  .refresh-ts { font-size: 10px; color: var(--db-text-faint); }
   .icon-btn {
     background: transparent;
     border: none;
-    color: rgba(255, 255, 255, 0.40);
+    color: var(--db-text-mute);
     cursor: pointer;
     padding: 3px;
     border-radius: 3px;
@@ -293,12 +293,12 @@
     height: 100%;
     gap: var(--mais-space-3);
     font-size: var(--mais-text-sm);
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--db-text-mute);
     padding: var(--mais-space-6);
     text-align: center;
   }
   .state-err { color: #FF6B6B; }
-  .hint { font-size: var(--mais-text-xs); color: rgba(255, 255, 255, 0.30); }
+  .hint { font-size: var(--mais-text-xs); color: var(--db-text-faint); }
   .btn-retry {
     background: rgba(50, 205, 50, 0.12);
     border: 1px solid rgba(50, 205, 50, 0.30);
@@ -323,10 +323,10 @@
     margin: 0;
     padding: var(--mais-space-2) 0;
     overflow-y: auto;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid var(--db-border-sub);
   }
   .feed-list::-webkit-scrollbar { width: 4px; }
-  .feed-list::-webkit-scrollbar-thumb { background: rgba(30, 144, 255, 0.20); border-radius: 2px; }
+  .feed-list::-webkit-scrollbar-thumb { background: var(--db-card-border); border-radius: 2px; }
 
   .feed-item {
     display: grid;
@@ -342,13 +342,13 @@
     font-size: var(--mais-text-xs);
     transition: background 0.1s;
   }
-  .feed-item:hover { background: rgba(255, 255, 255, 0.04); }
+  .feed-item:hover { background: var(--db-hover); }
   .feed-item.selected { background: rgba(50, 205, 50, 0.08); }
   .feed-item:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--mais-green); }
 
   .feed-agent { font-weight: 600; white-space: nowrap; }
-  .feed-scope { color: rgba(255, 255, 255, 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .feed-ts { color: rgba(255, 255, 255, 0.25); font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+  .feed-scope { color: var(--db-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed-ts { color: var(--db-text-faint); font-size: 10px; white-space: nowrap; flex-shrink: 0; }
 
   .entry-detail {
     padding: var(--mais-space-4);
@@ -359,7 +359,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.25);
+    color: var(--db-text-faint);
     font-size: var(--mais-text-sm);
   }
   .detail-title {
@@ -373,8 +373,8 @@
     grid-template-columns: auto 1fr;
     gap: var(--mais-space-1) var(--mais-space-3);
   }
-  .detail-list dt { color: rgba(255, 255, 255, 0.40); align-self: start; white-space: nowrap; }
-  .detail-list dd { color: rgba(255, 255, 255, 0.80); margin: 0; word-break: break-word; }
+  .detail-list dt { color: var(--db-text-mute); align-self: start; white-space: nowrap; }
+  .detail-list dd { color: var(--db-text-dim); margin: 0; word-break: break-word; }
   .detail-metrics {
     font-family: 'Courier New', monospace;
     font-size: 10px;

@@ -193,8 +193,8 @@
 
 <style>
   .card {
-    background: #0A0A30;
-    border: 1px solid rgba(30, 144, 255, 0.15);
+    background: var(--mais-bg-elevated-soft);
+    border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
     display: flex;
@@ -207,14 +207,14 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--mais-space-2) var(--mais-space-4);
-    border-bottom: 1px solid rgba(30, 144, 255, 0.15);
+    border-bottom: 1px solid var(--db-card-border);
     flex-shrink: 0;
   }
   .card-title {
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-sm);
     font-weight: 600;
-    color: var(--mais-white);
+    color: var(--db-text);
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
@@ -229,7 +229,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: rgba(255,255,255,.40);
+    color: var(--db-text-mute);
     padding: 3px;
     border-radius: 3px;
     display: flex;
@@ -248,24 +248,24 @@
     font-family: 'Courier New', monospace;
     font-size: 12px;
     line-height: 1.5;
-    color: rgba(255,255,255,.80);
+    color: var(--db-text-dim);
     display: flex;
     flex-direction: column;
     gap: 1px;
   }
   .terminal-output::-webkit-scrollbar { width: 4px; }
-  .terminal-output::-webkit-scrollbar-thumb { background: rgba(30,144,255,.20); border-radius: 2px; }
+  .terminal-output::-webkit-scrollbar-thumb { background: var(--db-card-border); border-radius: 2px; }
 
   .output-line { white-space: pre-wrap; word-break: break-all; }
   .output-line.prompt-line { color: var(--mais-green); }
-  .term-placeholder { color: rgba(255,255,255,.20); font-style: italic; }
+  .term-placeholder { color: var(--db-text-faint); font-style: italic; }
 
   .terminal-input-row {
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
     padding: var(--mais-space-2) var(--mais-space-4);
-    border-top: 1px solid rgba(30,144,255,.12);
+    border-top: 1px solid var(--db-card-border);
     flex-shrink: 0;
   }
   .prompt-mark {
@@ -279,20 +279,20 @@
     flex: 1;
     background: transparent;
     border: none;
-    color: var(--mais-white);
+    color: var(--db-text);
     font-family: 'Courier New', monospace;
     font-size: 12px;
     outline: none;
     caret-color: var(--mais-green);
   }
-  .terminal-input::placeholder { color: rgba(255,255,255,.20); }
+  .terminal-input::placeholder { color: var(--db-text-faint); }
   .terminal-input:disabled { opacity: 0.40; }
 
   .send-btn {
     background: transparent;
     border: none;
     cursor: pointer;
-    color: rgba(255,255,255,.40);
+    color: var(--db-text-mute);
     padding: 3px;
     border-radius: 3px;
     display: flex;
