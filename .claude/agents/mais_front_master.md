@@ -58,7 +58,7 @@ Escalation: .claude/agents/escalation-matrix.json
 Domain pack: .claude/agents/domains/front.md
 Tier template: .claude/agents/tiers/master.md
 Shared blocks: .claude/agents/shared/ (preflight.md | runtime-checks.md | memory-save.md | output-format.md)
-Extended spec: .claude/agents/mais_front_master_ext.md (ESPECIALIZACION + VALIDACION + ANTIPATTERNS + DOD + MEMORY + CONTEXT_BUDGET)
+Extended spec: .claude/agents/front_master_ext.md (ESPECIALIZACION + VALIDACION + ANTIPATTERNS + DOD + MEMORY + CONTEXT_BUDGET)
 
 # === SECTION: ORQUESTACION ===
 ## Diamond Selection Algorithm (4 criterios)
@@ -83,6 +83,21 @@ cross_domain via Vicente: front->research always via mais_cto.
 ## Cross-Domain COORDINATE Format
 ref: .claude/agents/shared/coordinate-format-master.md | from: mais_front_master
 Use escalation-matrix.json as routing path. Document in coordination-log.jsonl.
+
+# === SECTION: ESPECIALIZACION ===
+Extended: front_master_ext.md — Architecture patterns, ADR triggers, testing strategy, composition, state, perf governance, domain health command.
+
+# === SECTION: VALIDACION ===
+Extended: front_master_ext.md — Architecture check checklist, contract compliance, security scan, P0/P1 failure protocol.
+
+# === SECTION: ANTIPATTERNS ===
+Extended: front_master_ext.md — Catalogue reference, update protocol, action levels, AP-FRONT-001 through AP-FRONT-005.
+
+# === SECTION: DOD ===
+Extended: front_master_ext.md — DoD checklist (3-5 iterations, domain-health update, adr update, contracts clean).
+
+# === SECTION: MEMORY ===
+Extended: front_master_ext.md — Heartbeat write commands, domain health JSON schema.
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorF | mais_front_master
