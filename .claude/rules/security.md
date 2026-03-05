@@ -23,6 +23,7 @@ last_verified: 2026-03-05
 - ALL secrets in settings.local.json (gitignored). No hardcoded credentials in source.
 - NEVER commit .env files, settings.local.json, or token files.
 - Template with placeholders: settings.template.json (committed, no real values).
+- HARD RULE SEC-TOKEN-001: NEVER print, log, echo, or display any token, PAT, API key, password, or credential value in terminal output, chat, logs, or any visible surface. Mask always as [REDACTED] or [TOKEN]. Zero exceptions.
 
 ## HTTP and Network
 - ALL outbound HTTP calls: explicit timeout (connect + read). No open-ended calls.
