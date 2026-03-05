@@ -8,7 +8,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { writeJson } = require('../shared/file-utils');
 
-const PROJECT_ROOT = path.resolve(__dirname, '../../../../..');
+const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 
 function printUsage() {
   console.log(`
