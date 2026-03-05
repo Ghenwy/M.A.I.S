@@ -1,7 +1,7 @@
 # GitHub Operations Playbook
 **MAIS+ Framework v10.3.2**
 
-> All content verified via GitHub API v3 with live token (2026-02-19)
+> All content verified via GitHub API v3 with live token (2026-03-05)
 
 ---
 
@@ -27,13 +27,7 @@ cancel                            merge       releases
                                                webhooks
 ```
 
----
-
-## CLI Entry Point
-
-```bash
-node .claude/core/scripts/github/github-actions.js <command>
-```
+**CLI**: `node .claude/core/scripts/github/github-actions.js <command>`
 
 ---
 
@@ -44,33 +38,50 @@ Owner:           Ghenwy
 Repo:            M.A.I.S
 Default Branch:  master
 Private:         Yes
-Language:        JavaScript (169K), Python (28K), PowerShell (1K)
 Open Issues:     13
 Open PRs:        0
 Workflows:       1 active (Tests)
-Contributors:    1 (Ghenwy: 289 commits)
 Stars/Forks:     0/0
 Projects v2:     3 (MAIS+ tables #3, MAIS+ #2, onimal-game #1)
 ```
 
+### Contributors
+
+```
+Contributors: 1 (Ghenwy) | Commits: 289
+First Commit: 2026-02-12  | Last: 2026-03-05
+```
+
+### Language Breakdown
+
+```
+JavaScript: 169,575 bytes (~85%) | Python: 28,299 bytes (~14%) | PowerShell: 1,240 bytes (~1%)
+```
+
+```
+┌─────────────┬──────────┬─────────────┐
+│ JavaScript  │████████  │ CLI scripts │
+│ Python      │██        │ Tests, tools│
+│ PowerShell  │█         │ Windows ops │
+└─────────────┴──────────┴─────────────┘
+```
+
+### Token
+
+```
+Storage: settings.local.json -> secrets.github_token.value
+Scopes:  repo (full control), workflow (CI/CD)
+Type:    Personal Access Token (PAT)
+Check:   node .claude/core/scripts/github/github-actions.js token
+```
+
 ### Available Labels (14)
 
-| Label | Color | Usage |
-|-------|-------|-------|
-| bug | d73a4a | Bug reports |
-| documentation | 0075ca | Documentation |
-| duplicate | cfd3d7 | Duplicate issues |
-| enhancement | a2eeef | Feature requests |
-| future | ededed | Future work |
-| good first issue | 7057ff | Beginner friendly |
-| help wanted | 008672 | Help needed |
-| invalid | e4e669 | Invalid issues |
-| P1 | ededed | Priority 1 (Critical) |
-| P2 | ededed | Priority 2 (High) |
-| P3 | ededed | Priority 3 (Medium) |
-| question | d876e3 | Questions |
-| research | ededed | Research tasks |
-| wontfix | ffffff | Won't fix |
+```
+bug(d73a4a)  documentation(0075ca)  duplicate(cfd3d7)  enhancement(a2eeef)  future(ededed)
+good-first-issue(7057ff)  help-wanted(008672)  invalid(e4e669)  question(d876e3)  wontfix(ffffff)
+P1(ededed)  P2(ededed)  P3(ededed)  research(ededed)
+```
 
 ---
 
@@ -94,15 +105,8 @@ Projects v2:     3 (MAIS+ tables #3, MAIS+ #2, onimal-game #1)
 node .claude/core/scripts/github/github-actions.js runs 5
 # Output: [OK] 22181402984 | Tests | feature/improvements | 2026-02-19T12:16:29Z
 
-# View specific run
-node .claude/core/scripts/github/github-actions.js view 22181402984
-# Output: Status: completed, Conclusion: success, Branch: feature/improvements
-
-# Get full logs
+# Get full logs for a run
 node .claude/core/scripts/github/github-actions.js logs 22181402984 --full
-
-# Re-run failed workflow
-node .claude/core/scripts/github/github-actions.js rerun 22180320035
 ```
 
 ### Current Workflow (VERIFIED)
@@ -122,7 +126,7 @@ Tests (ID: 235778903, State: active)
 
 **IMPORTANT**: CI is a 2-OS matrix. A run is only SUCCESS if BOTH ubuntu AND windows pass.
 
-> **NOTE**: Workflow triggers on both "master" and "main" (plus feature/* and develop). CI fires correctly on pushes to master.
+> **NOTE**: Workflow triggers on both "master" and "main" (plus feature/* and develop).
 
 ### Workflow Graph
 
@@ -154,23 +158,12 @@ Tests (ID: 235778903, State: active)
 | remotes/origin/feature/rag_graph | Remote only |
 | remotes/origin/feature/web-desktop_App | Remote only |
 
-### Branch Commands (via git)
+### Essential Commands
 
 ```bash
-# List all branches
-git branch -a
-
-# Create new branch
-git checkout -b feature/my-feature
-
-# Delete branch (local)
-git branch -d feature/my-feature
-
-# Delete branch (remote)
-git push origin --delete feature/my-feature
-
-# Rename branch
-git branch -m old-name new-name
+git branch -a                              # List all
+git checkout -b feature/my-feature         # Create new
+git push origin --delete feature/old       # Delete remote
 ```
 
 ### Branch Workflow
@@ -204,15 +197,9 @@ git branch -m old-name new-name
 ### Examples
 
 ```bash
-# List all open issues
-node .claude/core/scripts/github/github-actions.js issues
-
 # Create bug report with priority
 node .claude/core/scripts/github/github-actions.js issue create \
   "Fix login" "Users cannot authenticate after update" "bug,P1"
-
-# Close issue #42
-node .claude/core/scripts/github/github-actions.js issue close 42
 
 # Add comment to issue #5
 node .claude/core/scripts/github/github-actions.js issue comment \
@@ -240,7 +227,7 @@ node .claude/core/scripts/github/github-actions.js issue comment \
 
 ```
 ┌────────┐     ┌────────┐     ┌────────┐     ┌────────┐
-│  OPEN  │────▶│ASSIGNED │────▶│ IN PR  │────▶│ CLOSED │
+│  OPEN  │────▶│ASSIGNED│────▶│ IN PR  │────▶│ CLOSED │
 └────────┘     └────────┘     └────────┘     └────────┘
                     │                              ▲
                     │                              │
@@ -264,9 +251,6 @@ node .claude/core/scripts/github/github-actions.js issue comment \
 ### Examples
 
 ```bash
-# List open PRs
-node .claude/core/scripts/github/github-actions.js prs
-
 # Create PR from feature branch to master
 node .claude/core/scripts/github/github-actions.js pr create \
   "Add feature X" feature-my-feature master "Implements X, closes #42"
@@ -302,41 +286,23 @@ node .claude/core/scripts/github/github-actions.js pr merge 42
          └─────────┘            └─────────┘
 ```
 
-### Merge Methods Available
-
-```
-✓ squash   (default) - Single commit, PR title
-✓ merge               - Merge commit, all history
-✓ rebase              - Linear history, individual commits
-```
+Merge methods: squash (default) / merge (full history) / rebase (linear)
 
 ---
 
-## 6. RELEASES
+## 6. RELEASES & WEBHOOKS
 
-### Current Status
+### Releases
 
 ```
-Releases: 0
-Tags: 0
+Releases: 0 | Tags: 0
 ```
-
-### Release Workflow (Documented)
 
 ```bash
-# 1. Create tag
 git tag -a v1.0.0 -m "Release v1.0.0"
 git push origin v1.0.0
-
-# 2. Create release on GitHub
-# Visit: https://github.com/Ghenwy/M.A.I.S/releases/new
-# - Select tag: v1.0.0
-# - Title: Release v1.0.0
-# - Description: Changelog...
-# - Assets: Upload binaries if needed
+# Then: https://github.com/Ghenwy/M.A.I.S/releases/new -> select tag, title, changelog
 ```
-
-**Note**: This is the documented workflow. Creating releases via API is possible with the current token but not implemented in github-actions.js.
 
 ### Release Graph
 
@@ -351,35 +317,14 @@ git push origin v1.0.0
               └──────────────┘
 ```
 
----
-
-## 7. WEBHOOKS
-
-### Current Status
+### Webhooks
 
 ```
-Webhooks: 0 configured
+Configured: 0 | Management: https://github.com/Ghenwy/M.A.I.S/settings/hooks
 ```
 
-### Webhook Information
-
-```
-Management URL: https://github.com/Ghenwy/M.A.I.S/settings/hooks
-
-Available Events:
-├── Push              (triggered on commit)
-├── Pull Request      (opened, synchronized, closed)
-├── Issue             (opened, edited, deleted)
-├── Workflow Run      (completed, requested)
-├── Release           (published)
-├── Branch/Tag        (created, deleted)
-└── Repository        (any event)
-
-Webhook Payload Format: application/json
-Secret: Recommended for HMAC verification
-```
-
-**Note**: This section documents available event types. Webhook management via API is possible with the current token but not implemented in github-actions.js.
+**Available Events**: Push / Pull Request / Issue / Workflow Run / Release / Branch-Tag / Repository
+**Payload**: `application/json` | Secret recommended for HMAC verification
 
 ### Webhook Flow
 
@@ -397,9 +342,11 @@ Secret: Recommended for HMAC verification
                                 └──────────────┘
 ```
 
+> **Note**: Releases and Webhooks documented but not yet implemented in github-actions.js. API support exists with current token scopes.
+
 ---
 
-## 8. PROJECTS V2 (VERIFIED - 2026-02-26)
+## 7. PROJECTS V2 (VERIFIED - 2026-02-26)
 
 > Projects v1 REST returns 404. Use GraphQL API for Projects v2.
 
@@ -411,143 +358,71 @@ Secret: Recommended for HMAC verification
 | 2 | MAIS+ | Open (Private) | 2026-02-26 |
 | 1 | onimal-game | Open (Private) | 2025-06-14 |
 
-### MAIS+ tables Board (#3) — Field Schema
+### MAIS+ tables Board (#3) -- Field Schema
 
 ```
-Status:     ESTATIC REFERENCES | Backlog | Ready | In progress | In review | Done
-Priority:   P0 | P1 | P2
-Size:       XS | S | M | L | XL
-Estimate:   NUMBER
-Start date: DATE
-Target date: DATE
+Status:      ESTATIC REFERENCES | Backlog | Ready | In progress | In review | Done
+Priority:    P0 | P1 | P2
+Size:        XS | S | M | L | XL
+Estimate:    NUMBER
+Start/Target: DATE
 ```
 
 ### GraphQL Query (Projects v2)
 
 ```javascript
-// Requires: Authorization: bearer <token>
-// Endpoint: https://api.github.com/graphql
-
+// Auth: bearer <token> | Endpoint: https://api.github.com/graphql
 { user(login: "Ghenwy") {
     projectsV2(first: 20) { nodes { id number title url updatedAt } }
     projectV2(number: 3) {
-      items(first: 50) {
-        nodes {
-          fieldValues(first: 20) {
-            nodes {
-              ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2SingleSelectField { name } } }
-              ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2Field { name } } }
-            }
-          }
-          content { ... on Issue { number title state } }
-        }
-      }
+      items(first: 50) { nodes {
+        fieldValues(first: 20) { nodes {
+          ... on ProjectV2ItemFieldSingleSelectValue {
+            name field { ... on ProjectV2SingleSelectField { name } } }
+          ... on ProjectV2ItemFieldDateValue {
+            date field { ... on ProjectV2Field { name } } }
+        } }
+        content { ... on Issue { number title state } }
+      } }
     }
-  }
-}
+} }
 ```
 
 ---
 
-## 9. CONTRIBUTORS
-
-### Current Contributors (VERIFIED)
-
-| User | Contributions |
-|------|---------------|
-| Ghenwy | 47 commits |
-
-### Contributor Stats
-
-```
-Total Contributors: 1
-Total Commits: 289
-First Commit: 2026-02-12
-Last Commit: 2026-03-05
-```
-
----
-
-## 9. LANGUAGES
-
-### Language Breakdown (VERIFIED)
-
-```
-JavaScript: 169,575 bytes (~85%)
-Python:      28,299 bytes (~14%)
-PowerShell:   1,240 bytes (~1%)
-```
-
-### Language Usage
-
-```
-┌─────────────┬──────────┬─────────────┐
-│ JavaScript  │████████  │ CLI scripts │
-│ Python      │██        │ Tests, tools│
-│ PowerShell  │█         │ Windows ops │
-└─────────────┴──────────┴─────────────┘
-```
-
----
-
-## 10. TOKEN STATUS
-
-```bash
-# Check token configuration
-node .claude/core/scripts/github/github-actions.js token
-# Output: [OK] Token configured
-```
-
-### Token Details
-
-```
-Storage:    settings.local.json → secrets.github_token.value
-Scopes:     repo (full control), workflow (CI/CD)
-Type:       Personal Access Token (PAT)
-Location:   ~/.claude/projects/C--Proyectos-Mais-Framework/
-            settings.local.json
-```
-
----
-
-## 11. API REFERENCE (Internal Functions)
+## 8. API REFERENCE (Internal Functions)
 
 ### Workflows
 ```javascript
 listWorkflows(owner, repo)
 listRuns(owner, repo, { limit, status, branch })
-getRun(owner, repo, runId)
-getRunJobs(owner, repo, runId)
+getRun(owner, repo, runId) / getRunJobs(owner, repo, runId)
 getJobLogs(owner, repo, jobId)
-rerunWorkflow(owner, repo, runId)
-cancelRun(owner, repo, runId)
+rerunWorkflow(owner, repo, runId) / cancelRun(owner, repo, runId)
 ```
 
 ### Issues
 ```javascript
 listIssues(owner, repo, { state, limit, labels })
 createIssue(owner, repo, title, body, { labels, assignees })
-closeIssue(owner, repo, issueNumber)
-addComment(owner, repo, issueNumber, body)
+closeIssue(owner, repo, issueNumber) / addComment(owner, repo, issueNumber, body)
 ```
 
 ### PRs
 ```javascript
 listPRs(owner, repo, { state, limit, base, head })
 createPR(owner, repo, title, head, base, body)
-getPR(owner, repo, prNumber)
-mergePR(owner, repo, prNumber, { commitTitle, mergeMethod })
+getPR(owner, repo, prNumber) / mergePR(owner, repo, prNumber, { commitTitle, mergeMethod })
 ```
 
-### Base Request
+### Base
 ```javascript
-githubRequest(path, method, body)
-// Returns: { status, headers, data }
+githubRequest(path, method, body)  // Returns: { status, headers, data }
 ```
 
 ---
 
-## 12. COMMON WORKFLOWS
+## 9. OPERATIONAL WORKFLOWS
 
 ### Debug CI Failure
 
@@ -555,11 +430,11 @@ githubRequest(path, method, body)
 # 1. Check recent runs
 node .claude/core/scripts/github/github-actions.js runs
 
-# 2. View failed run details — identify which OS failed
+# 2. View failed run details -- identify which OS failed
 node .claude/core/scripts/github/github-actions.js logs <run-id>
 # Output: job IDs per OS + conclusion (success/failure)
 
-# 3. Get actual log content — use redirect pattern (logs endpoint returns 302)
+# 3. Get actual log content -- use redirect pattern (logs endpoint returns 302)
 TOKEN="ghp_..."
 JOB_ID=<from step 2>
 LOC=$(curl -s -I -H "Authorization: token $TOKEN" \
@@ -570,78 +445,23 @@ curl -s "$LOC" | grep -A5 "FAIL\|Error\|ENOENT"
 # 4. Fix and push. CI re-triggers automatically on push.
 ```
 
-### CI Known Issues (Windows-specific)
+### CI Known Issues
 
 | Issue | Pattern | Fix |
 |-------|---------|-----|
 | ENOENT on temp dir write | Script writes to dir that does not exist in fresh CI | Add `fs.mkdirSync(path.dirname(file), { recursive: true })` before write |
-| ENOENT on `/tmp/` in tests | Hardcoded `/tmp/mais-*.json` → `D:\tmp\` on Windows | Replace with `path.join(os.tmpdir(), 'filename')` |
+| ENOENT on `/tmp/` in tests | Hardcoded `/tmp/mais-*.json` -> Windows `D:\tmp\` | Replace with `path.join(os.tmpdir(), 'filename')` |
 | File watcher drops after rename | `fs.watch(file)` loses inode on Linux atomic rename | Watch the directory, filter by filename |
 | agent-v2-structure FAIL | Test required tier/parent/codename not in canonical frontmatter | Fix the test REQUIRED_FM_FIELDS -- never add fields to agent .md frontmatters; use agents.json as source of truth for hierarchy data |
 | cascade-cache ENOENT (Windows) | Integration test tries to load cache from non-existent dir | Non-fatal -- CascadeCache logs error and starts fresh. No test failures caused. |
 
-### Create Feature PR
-
-```bash
-# 1. Create feature branch from master
-git checkout master
-git pull
-git checkout -b feature/my-feature
-
-# 2. Make changes and commit
-git commit -m "feat: add my feature"
-
-# 3. Push to remote
-git push -u origin feature/my-feature
-
-# 4. Create PR to master
-node .claude/core/scripts/github/github-actions.js pr create \
-  "Add my feature" feature-my-feature master "Implements X"
-```
-
-### Issue → PR Flow
-
-```bash
-# 1. Create issue
-node .claude/core/scripts/github/github-actions.js issue create \
-  "Implement X" "Requirements..." "enhancement,P2"
-
-# 2. Implement on feature branch
-git checkout -b feature/X
-# ... implement ...
-git commit -m "feat: implement X"
-
-# 3. Create PR linking issue
-node .claude/core/scripts/github/github-actions.js pr create \
-  "Implement X" feature/X master "Closes #42"
-```
-
-### Hotfix to Production
-
-```bash
-# 1. Create hotfix branch from master
-git checkout master
-git pull
-git checkout -b hotfix/critical-bug
-
-# 2. Fix, commit, push
-git commit -m "fix: critical bug"
-
-# 3. Create expedited PR
-node .claude/core/scripts/github/github-actions.js pr create \
-  "Hotfix: critical bug" hotfix/critical-bug master "Urgent fix"
-
-# 4. Merge immediately after CI passes
-node .claude/core/scripts/github/github-actions.js pr merge <pr-number>
-```
-
 ---
 
-## 13. ERROR CODES
+## 10. ERROR CODES
 
 | Error | Meaning | Solution |
 |-------|---------|----------|
-| `No GitHub token found` | Missing PAT | Check `settings.local.json` → `secrets.github_token.value` |
+| `No GitHub token found` | Missing PAT | Check `settings.local.json` -> `secrets.github_token.value` |
 | `GitHub API error: 401` | Invalid/expired token | Regenerate PAT, update settings |
 | `GitHub API error: 403` | Insufficient permissions | Verify token scopes: `repo`, `workflow` |
 | `GitHub API error: 404` | Repo/resource not found | Check owner/repo: `Ghenwy/M.A.I.S` |
@@ -649,56 +469,16 @@ node .claude/core/scripts/github/github-actions.js pr merge <pr-number>
 
 ---
 
-## 14. QUICK COMMANDS CHEATSHEET
-
-```bash
-# WORKFLOWS
-node .claude/core/scripts/github/github-actions.js runs              # List runs
-node .claude/core/scripts/github/github-actions.js workflows         # List workflows
-node .claude/core/scripts/github/github-actions.js view <id>         # View run
-node .claude/core/scripts/github/github-actions.js logs <id>         # Get logs
-node .claude/core/scripts/github/github-actions.js rerun <id>        # Re-run
-node .claude/core/scripts/github/github-actions.js cancel <id>       # Cancel
-
-# ISSUES
-node .claude/core/scripts/github/github-actions.js issues            # List issues
-node .claude/core/scripts/github/github-actions.js issue create ...  # Create
-node .claude/core/scripts/github/github-actions.js issue close <#>   # Close
-node .claude/core/scripts/github/github-actions.js issue comment <#> # Comment
-
-# PRs
-node .claude/core/scripts/github/github-actions.js prs               # List PRs
-node .claude/core/scripts/github/github-actions.js pr create ...     # Create
-node .claude/core/scripts/github/github-actions.js pr merge <#>      # Merge
-
-# STATUS
-node .claude/core/scripts/github/github-actions.js token             # Check token
-```
-
----
-
-## 15. ENDPOINTS TESTED (VERIFIED)
-
-All endpoints below tested with live token on 2026-02-19:
+## 11. ENDPOINTS TESTED (VERIFIED - 2026-03-05)
 
 ```
-✓ GET /repos/Ghenwy/M.A.I.S                  (Repository info)
-✓ GET /repos/Ghenwy/M.A.I.S/branches         (Branch list)
-✓ GET /repos/Ghenwy/M.A.I.S/tags             (Tags)
-✓ GET /repos/Ghenwy/M.A.I.S/releases         (Releases)
-✓ GET /repos/Ghenwy/M.A.I.S/hooks            (Webhooks)
-✓ GET /repos/Ghenwy/M.A.I.S/contributors     (Contributors)
-✓ GET /repos/Ghenwy/M.A.I.S/commits          (Commit history)
-✓ GET /repos/Ghenwy/M.A.I.S/languages        (Language stats)
-✓ GET /repos/Ghenwy/M.A.I.S/stargazers       (Stars)
-✓ GET /repos/Ghenwy/M.A.I.S/forks            (Forks)
-✓ GET /repos/Ghenwy/M.A.I.S/milestones       (Milestones)
-✓ GET /repos/Ghenwy/M.A.I.S/labels           (Labels)
-✓ GET /repos/Ghenwy/M.A.I.S/issues           (Issues)
-✓ GET /repos/Ghenwy/M.A.I.S/pulls            (PRs)
-✓ GET /repos/Ghenwy/M.A.I.S/actions/workflows (Workflows)
-✓ GET /repos/Ghenwy/M.A.I.S/actions/runs     (Workflow runs)
+[Repo]     /repos/Ghenwy/M.A.I.S  |  /branches  |  /tags  |  /releases  |  /hooks
+[Social]   /contributors  |  /commits  |  /languages  |  /stargazers  |  /forks
+[Tracking] /milestones  |  /labels  |  /issues  |  /pulls
+[Actions]  /actions/workflows  |  /actions/runs
 ```
+
+All 16 endpoints verified via GET with live token.
 
 ---
 
