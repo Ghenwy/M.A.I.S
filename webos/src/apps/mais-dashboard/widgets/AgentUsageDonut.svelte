@@ -30,7 +30,9 @@
         const entries = mem.memory_bank?.entries ?? [];
         const counts = new Map<string, number>();
         for (const e of entries) {
-          if (e.agent) counts.set(e.agent, (counts.get(e.agent) ?? 0) + 1);
+          if (e.agent && e.agent.startsWith('mais_')) {
+            counts.set(e.agent, (counts.get(e.agent) ?? 0) + 1);
+          }
         }
         const sorted = [...counts.entries()]
           .sort((a, b) => b[1] - a[1])
