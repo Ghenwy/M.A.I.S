@@ -23,7 +23,7 @@ Usage:
   node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 
 Options:
-  --check <set>        all|hooks,scripts,drift,security,tests (default: all)
+  --check <set>        all|hooks,scripts,drift,security,tests,rules,cleancode,rules-drift (default: all)
   --output json|text   Output format (default: json)
   --strict             Exit non-zero on blocking findings
   --help, -h           Show this help
@@ -46,7 +46,7 @@ function parseArgs(argv) {
 }
 
 function resolveChecks(checkArg) {
-  const all = ['hooks', 'scripts', 'drift', 'security', 'tests'];
+  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift'];
   if (!checkArg || checkArg === 'all') return all;
   const selected = checkArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   return selected.filter(s => all.includes(s));
@@ -210,6 +210,69 @@ function runChecks(selectedChecks) {
     }
   }
 
+  if (selectedChecks.includes('rules')) {
+    const rulesRun = runNodeScript(
+      '.claude/core/scripts/rules/validators/frontmatter-validator.js',
+      ['--output', 'json']
+    );
+    const rulesJson = tryParseJson(rulesRun.stdout || rulesRun.stderr, { valid: true, summary: {}, files: [] });
+    results.rules = rulesJson;
+    if (!rulesJson.valid) {
+      const invalidFiles = (rulesJson.files || []).filter(f => !f.valid);
+      for (const f of invalidFiles) {
+        for (const err of (f.errors || [])) {
+          allFindings.push({
+            source: 'rules-frontmatter',
+            code: 'RULES-FRONTMATTER-INVALID',
+            severity: 'MEDIUM',
+            priority: 'P2',
+            message: `${f.file}: ${err}`,
+            details: { file: f.file, error: err }
+          });
+        }
+      }
+    }
+  }
+
+  if (selectedChecks.includes('cleancode')) {
+    const ccRun = runNodeScript(
+      '.claude/core/scripts/rules/cleancode-gate.js',
+      ['--all', '--output', 'json']
+    );
+    const ccJson = tryParseJson(ccRun.stdout || ccRun.stderr, { pass: true, violations: [], files_scanned: 0 });
+    results.cleancode = ccJson;
+    if (!ccJson.pass) {
+      allFindings.push({
+        source: 'cleancode',
+        code: 'CLEANCODE-VIOLATIONS',
+        severity: 'HIGH',
+        priority: 'P1',
+        message: `${(ccJson.violations || []).length} CleanCode violation(s) detected`,
+        details: { violations_count: (ccJson.violations || []).length, files_scanned: ccJson.files_scanned }
+      });
+    }
+  }
+
+  if (selectedChecks.includes('rules-drift')) {
+    const rdRun = runNodeScript(
+      '.claude/core/scripts/rules/rules-drift-detector.js',
+      ['--output', 'json']
+    );
+    const rdJson = tryParseJson(rdRun.stdout || rdRun.stderr, { pass: true, drifts: [] });
+    results['rules-drift'] = rdJson;
+    const actualDrifts = (rdJson.drifts || []).filter(d => d.drift);
+    for (const d of actualDrifts) {
+      allFindings.push({
+        source: 'rules-drift',
+        code: 'RULES-DRIFT-DETECTED',
+        severity: 'MEDIUM',
+        priority: 'P2',
+        message: `Rule drift in "${d.section_title}" at ${d.copy_file}`,
+        details: d
+      });
+    }
+  }
+
   return { results, findings: allFindings };
 }
 
@@ -259,6 +322,7 @@ function main() {
       project_root: PROJECT_ROOT.replace(/\\/g, '/'),
       checks: selectedChecks
     },
+    checks_ran: selectedChecks,
     taxonomy: {
       priorities: ['P0', 'P1', 'P2', 'P3'],
       severity: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
@@ -269,7 +333,19 @@ function main() {
     findings
   };
 
-  writeReport('.claude/Framework/reports/hardening/latest/framework_health_report.json', report);
+  const reportPath = writeReport(
+    '.claude/Framework/reports/hardening/latest/framework_health_report.json',
+    report
+  );
+
+  // Auto-call violation-logger when rules-drift or cleancode checks ran
+  const violationSources = ['rules-drift', 'cleancode'];
+  if (selectedChecks.some(c => violationSources.includes(c))) {
+    runNodeScript('.claude/core/scripts/rules/violation-logger.js', [
+      '--input', reportPath,
+      '--output', 'json'
+    ]);
+  }
 
   if (args.output === 'text') {
     console.log('MAIS+ Framework Health');

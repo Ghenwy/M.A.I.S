@@ -1,3 +1,10 @@
+---
+id: RULE-ALL-003
+domain: all
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
 # Behaviour Rules -- MAIS+ v10.3.2
 
 ## AI-First Mode
@@ -19,4 +26,4 @@
 - NEVER include real secrets, credentials, or personal IDs in specs or outputs.
 
 ---
-*MAIS+ Framework v10.3.2 | Behaviour Rules*
+*MAIS+ Framework v10.3.2 | Behaviour Rules | Verified: 2026-03-05*

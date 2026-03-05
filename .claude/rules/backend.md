@@ -1,3 +1,10 @@
+---
+id: RULE-BACK-001
+domain: backend
+tier: diamond
+enforcement: behavioral
+last_verified: 2026-03-05
+---
 # Backend Rules -- MAIS+ v10.3.2
 
 ## External Calls
@@ -36,4 +43,4 @@
 - Document all required env vars in README or settings.template.json.
 
 ---
-*MAIS+ Framework v10.3.2 | Backend Rules*
+*MAIS+ Framework v10.3.2 | Backend Rules | Verified: 2026-03-05*

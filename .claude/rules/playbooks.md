@@ -1,3 +1,10 @@
+---
+id: RULE-OPS-007
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
 # Playbooks Rules -- MAIS+ v10.3.2
 
 ## Canonical Location
@@ -34,4 +41,4 @@
 - Playbooks unverified >90 days: mark DRAFT until re-verified.
 
 ---
-*MAIS+ Framework v10.3.2 | Playbooks Rules*
+*MAIS+ Framework v10.3.2 | Playbooks Rules | Verified: 2026-03-05*

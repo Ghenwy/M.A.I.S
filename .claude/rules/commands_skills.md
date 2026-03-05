@@ -1,3 +1,10 @@
+---
+id: RULE-OPS-005
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
 # Commands and Skills Rules -- MAIS+ v10.3.2
 
 ## Contract Requirements
@@ -35,4 +42,4 @@
 - If skill fails: report exact error, suggest corrective action, halt.
 
 ---
-*MAIS+ Framework v10.3.2 | Commands and Skills Rules*
+*MAIS+ Framework v10.3.2 | Commands and Skills Rules | Verified: 2026-03-05*

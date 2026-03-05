@@ -1,5 +1,11 @@
-# GitHub Operations Rules
-
+---
+id: RULE-OPS-002
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
+# GitHub Operations Rules -- MAIS+ v10.3.2
 ## 1. Mandatory Skill Usage
 - **ALL GitHub operations** (commit, push, issue comments, PRs) MUST use `/mais-git-sync` skill.
 - **NEVER** use raw `gh` CLI or direct API calls for operations covered by the skill.
@@ -14,3 +20,6 @@
 
 ---
 *MAIS+ Framework v10.3.2 | GitHub Rules*
+
+---
+*MAIS+ Framework v10.3.2 | GitHub Operations Rules | Verified: 2026-03-05*
