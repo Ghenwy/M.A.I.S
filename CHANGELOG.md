@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 17:57 UTC                                                                   Total Commits: 286  
+|  Generated: 2026-03-05 18:09 UTC                                                                   Total Commits: 287  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 286 commits | 96 features | 65 fixes | Last: 5 mar 2026
+[R] 287 commits | 96 features | 66 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   237 commits  (33.9/day)
-|     Last 30d:  286 commits  (9.5/day)
-|     Last 90d:  286 commits  (3.2/day)
+|     Last 7d:   238 commits  (34.0/day)
+|     Last 30d:  287 commits  (9.6/day)
+|     Last 90d:  287 commits  (3.2/day)
 |
 +======================================================================================================================
 
@@ -105,7 +105,7 @@
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
 |
-|   [!] FIX (63)
+|   [!] FIX (64)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -170,6 +170,7 @@
 |   [c9de33ce] 05/03 - fix(webos): rate limiter 429 + theme toggle + MetricsService singleton
 |   [5db7417b] 05/03 - fix(mais-dashboard): 9 boss-feedback fixes -- greens, data keys, terminal, layout
 |   [4998a301] 05/03 - fix(mais-dashboard): round2 -- donut math, agent-usage widget, heatmap layout, telegram a...
+|   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
 |
 |   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
@@ -319,7 +320,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 326/1000
+|                                   Auto-generated from git log | Lines: 327/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
