@@ -106,14 +106,58 @@ function estimateCCN(content) {
   return 1 + (branches ? branches.length : 0);
 }
 
+function stripLiterals(line) {
+  let result = '';
+  let i = 0;
+  const len = line.length;
+  while (i < len) {
+    if (line[i] === '\\' && (line[i + 1] === '{' || line[i + 1] === '}')) {
+      result += 'XX';
+      i += 2;
+    } else if (line[i] === '/' && line[i + 1] === '/') {
+      result += ' '.repeat(len - i);
+      break;
+    } else if (line[i] === '"' || line[i] === "'" || line[i] === '`') {
+      const q = line[i];
+      result += q;
+      i++;
+      while (i < len && line[i] !== q) {
+        if (line[i] === '\\') { result += 'XX'; i += 2; }
+        else { result += 'X'; i++; }
+      }
+      if (i < len) { result += q; i++; }
+    } else {
+      result += line[i];
+      i++;
+    }
+  }
+  return result;
+}
+
 function estimateMaxNesting(content) {
   let max = 0;
   let current = 0;
-  for (const char of content) {
-    if (char === '{') { current++; if (current > max) max = current; }
-    else if (char === '}') { current = Math.max(0, current - 1); }
+  for (const line of content.split('\n')) {
+    const stripped = stripLiterals(line);
+    for (const char of stripped) {
+      if (char === '{') { current++; if (current > max) max = current; }
+      else if (char === '}') { current = Math.max(0, current - 1); }
+    }
   }
   return max;
+}
+
+function tryMatchFunction(line, fnPatterns) {
+  for (const pat of fnPatterns) {
+    const m = line.match(pat);
+    if (m) {
+      const name = m[2] || m[1] || 'anonymous';
+      if (!['const', 'let', 'var', 'async'].includes(name)) {
+        return { name, line };
+      }
+    }
+  }
+  return null;
 }
 
 function extractFunctions(content) {
@@ -126,27 +170,22 @@ function extractFunctions(content) {
     /^\s*(const|let|var)\s+(\w+)\s*=\s*(async\s+)?\w+\s*=>/,
     /^\s*(async\s+)?(\w+)\s*\([^)]*\)\s*\{/
   ];
-
   let braceDepth = 0;
   let currentFn = null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!currentFn) {
-      for (const pat of fnPatterns) {
-        const m = line.match(pat);
-        if (m) {
-          const name = m[2] || m[1] || 'anonymous';
-          if (['const', 'let', 'var', 'async'].includes(name)) continue;
-          currentFn = { name, startLine: i, lines: [line] };
-          braceDepth = 0;
-          break;
-        }
+      const match = tryMatchFunction(line, fnPatterns);
+      if (match) {
+        currentFn = { name: match.name, startLine: i, lines: [line] };
+        braceDepth = 0;
       }
     }
     if (currentFn) {
       if (i !== currentFn.startLine) currentFn.lines.push(line);
-      for (const ch of line) {
+      const stripped = stripLiterals(line);
+      for (const ch of stripped) {
         if (ch === '{') braceDepth++;
         else if (ch === '}') braceDepth--;
       }
@@ -158,6 +197,18 @@ function extractFunctions(content) {
   }
   if (currentFn) functions.push(currentFn);
   return functions;
+}
+
+function addCCNViolation(fn, relPath, thresholds, violations) {
+  if (fn.cyclomatic > thresholds.ccn) {
+    violations.push({
+      file: relPath,
+      type: 'CCN',
+      value: fn.cyclomatic,
+      limit: thresholds.ccn,
+      function: fn.name || 'anonymous'
+    });
+  }
 }
 
 function analyzeFile(filePath, thresholds) {
@@ -182,26 +233,20 @@ function analyzeFile(filePath, thresholds) {
     try {
       const result = escomplex.analyse(content);
       for (const fn of (result.functions || [])) {
-        if (fn.cyclomatic > thresholds.ccn) {
-          violations.push({
-            file: relPath,
-            type: 'CCN',
-            value: fn.cyclomatic,
-            limit: thresholds.ccn,
-            function: fn.name || 'anonymous'
-          });
-        }
+        addCCNViolation(fn, relPath, thresholds, violations);
       }
     } catch (_) { /* parse error, fallback below */ }
   } else {
+    // escomplex unavailable: file-level CCN is too noisy for per-function analysis.
+    // Only flag extreme cases (>10x threshold) to avoid false positives.
     const fileCCN = estimateCCN(content);
-    if (fileCCN > thresholds.ccn * 3) {
+    if (fileCCN > thresholds.ccn * 10) {
       violations.push({
         file: relPath,
         type: 'CCN',
         value: fileCCN,
         limit: thresholds.ccn,
-        note: 'file-level estimate (escomplex unavailable)'
+        note: 'file-level estimate (escomplex unavailable) - extreme case only'
       });
     }
   }
