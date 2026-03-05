@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-03-05T01:50:15.899Z",
+    "generated_at": "2026-03-05T02:57:56.051Z",
     "project_root": "/home/eco-user/projects/M.A.I.S",
     "source": "script-usage-audit"
   },
@@ -1524,6 +1524,7 @@
       "imported_by": [
         ".claude/core/scripts/github/github-actions.js",
         ".claude/core/scripts/gitlab/gitlab-actions.js",
+        ".claude/core/scripts/hardening/gate-runner.js",
         ".claude/core/scripts/hardening/hardening-utils.js",
         ".claude/core/scripts/plan-mode/executor-bridge.js",
         ".claude/core/scripts/plan-mode/exit-plan-mode.js",
