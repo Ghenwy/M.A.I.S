@@ -8,6 +8,19 @@ agent: general-purpose
 
 Zero-friction framework initialization. Run after cloning or updating MAIS+ Framework.
 
+## Prerequisites (auto-checked at startup)
+
+| Requirement | Minimum | Check | Auto-install? |
+|-------------|---------|-------|---------------|
+| Node.js | >= 18 | Fails fast with install link | No (user must install) |
+| npm | (bundled with Node.js) | Fails fast with install link | No (comes with Node) |
+| git | Any version | Warning only (recommended) | No |
+| build-essential | Linux only | Warning if missing (WebOS only) | No (needs sudo) |
+
+The script verifies Node.js and npm BEFORE any operation. If missing, it prints
+a human-friendly error with download link and exits. All other dependencies
+(npm packages, directories, memory files, settings) are auto-created.
+
 ## Usage
 
 ```

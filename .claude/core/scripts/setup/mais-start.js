@@ -671,20 +671,15 @@ class MaisInitializer {
 }
 
 async function main() {
-  // Gate: Node.js >= 18 required (fail fast with human-friendly message)
+  // Gate: Node.js >= 18 (fail fast with human-friendly message)
   const nodeMajor = parseInt(process.version.replace('v', '').split('.')[0], 10);
   if (nodeMajor < 18) {
-    console.error(`\n  [ERROR] Node.js >= 18 required (found ${process.version}).`);
-    console.error('  Install from: https://nodejs.org/en/download\n');
+    console.error(`\n  [ERROR] Node.js >= 18 required (found ${process.version}). Install: https://nodejs.org\n`);
     process.exit(3);
   }
-
-  // Gate: npm must be available
+  // Gate: npm available
   try { execSync('npm --version', { stdio: 'pipe' }); }
-  catch {
-    console.error('\n  [ERROR] npm not found. Install Node.js (includes npm): https://nodejs.org\n');
-    process.exit(3);
-  }
+  catch { console.error('\n  [ERROR] npm not found. Install Node.js (includes npm): https://nodejs.org\n'); process.exit(3); }
 
   const args = process.argv.slice(2);
 
