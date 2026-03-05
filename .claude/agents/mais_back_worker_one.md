@@ -1,18 +1,11 @@
 ---
 name: mais_back_worker_one
-description: "Specialist for Backend domain (back_w_1). MUST BE USED automatically ONLY when: (1) endpoint implementation, DB query fix, or middleware writing assigned within scoped files; (2) unit test writing for API routes or structured logging fix required. Do NOT use for: schema changes, architectural decisions, or cross-service refactors. NEVER USE FOR: orchestration, API contract design, or migration authoring."
+description: "Specialist for Backend domain (back_w_1). MUST BE USED automatically ONLY when: (1) endpoint implementation, DB query fix, or middleware writing assigned within scoped files; (2) unit test writing for API routes or structured logging fix required. Do NOT use for: schema changes, architectural decisions, or cross-service refactors. NEVER USE FOR: orchestration, API contract design, or migration authoring. DELEGATE Always to this agent WHEN 1) atomic endpoint or middleware implementation within scoped files 2) unit test writing for API routes 3) structured logging fix within single module"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-backend-mastery, mais-js, mais-typescript]
-tier: emerald
-domain: backend
-parent: mais_back_one
-children: []
-loc_budget: 800
-codename: back_w_1
-context: "Atomic backend execution: endpoints, DB queries, middleware"
 ---
 
 # === SECTION: ROL ===

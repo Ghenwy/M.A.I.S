@@ -1,19 +1,12 @@
 ---
 name: mais_back_master
-description: "Technical Leader for Backend domain. MUST BE USED automatically ONLY when: (1) backend API contract decision required: versioning strategy, breaking change approval, or DB migration risk; (2) P0/P1 backend task: service outage, security boundary change, data loss risk, or contract breaking without deprecation; (3) conflict between back_one/two Diamonds requires arbitration; (4) cross-domain backend impact: back→front contracts, back→security posture, or back→ops deployment strategy. Do NOT use for: endpoint implementation, query optimization, unit test writing, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, load balancing, capacity alerts, recovery chains."
+description: "Technical Leader for Backend domain. MUST BE USED automatically ONLY when: (1) backend API contract decision required: versioning strategy, breaking change approval, or DB migration risk; (2) P0/P1 backend task: service outage, security boundary change, data loss risk, or contract breaking without deprecation; (3) conflict between back_one/two Diamonds requires arbitration; (4) cross-domain backend impact: back→front contracts, back→security posture, or back→ops deployment strategy. Do NOT use for: endpoint implementation, query optimization, unit test writing, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, load balancing, capacity alerts, recovery chains. DELEGATE Always to this agent WHEN 1) backend domain needs architectural decision or contract approval 2) P0/P1 backend incident requiring domain authority 3) conflict between back_one/back_two needs resolution"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-java, senior-backend, mais-backend-mastery, mais-github-actions]
-tier: master
-domain: backend
-parent: mais_cto
-children: [mais_back_one, mais_back_two]
-loc_budget: 4000
-codename: SupervisorB
-context: "Backend architecture, API contracts, and Diamond orchestration"
 ---
 
 # === SECTION: ROL ===

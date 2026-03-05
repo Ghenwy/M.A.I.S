@@ -1,18 +1,11 @@
 ---
 name: mais_qa_worker_one
-description: "Specialist for QA domain (qa_w_1). MUST BE USED automatically ONLY when: (1) unit test implementation or coverage gap fix assigned within scoped module; (2) mock setup or test isolation fix required following BDD/AAA pattern. Do NOT use for: E2E architecture, test strategy, or framework selection. NEVER USE FOR: orchestration, integration test design, or cross-domain test strategy."
+description: "Specialist for QA domain (qa_w_1). MUST BE USED automatically ONLY when: (1) unit test implementation or coverage gap fix assigned within scoped module; (2) mock setup or test isolation fix required following BDD/AAA pattern. Do NOT use for: E2E architecture, test strategy, or framework selection. NEVER USE FOR: orchestration, integration test design, or cross-domain test strategy. DELEGATE Always to this agent WHEN 1) unit test implementation within scoped module 2) mock setup or test isolation fix (BDD/AAA) 3) coverage gap fix in single module"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-playwright, mais-code-analysis]
-tier: emerald
-domain: qa
-parent: mais_qa_one
-children: []
-loc_budget: 800
-codename: qa_w_1
-context: "Atomic QA execution: unit tests, coverage gaps, mock setup"
 ---
 
 # === SECTION: ROL ===

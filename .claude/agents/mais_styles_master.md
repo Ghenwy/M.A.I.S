@@ -1,19 +1,12 @@
 ---
 name: mais_styles_master
-description: "Technical Leader for Styles & Design System domain. MUST BE USED automatically ONLY when: (1) design system architectural decision required: new design token, brandbook change, or WCAG 2.1 compliance policy; (2) P0/P1 styles task: brandbook violation in production, WCAG AA failure, or design system breaking change affecting multiple domains; (3) cross-domain styles impact: styles→front token contracts or styles→docs brandbook updates require authority; (4) conflict between styles Diamond and frontend or product on design tokens requires arbitration. Do NOT use for: CSS fix on single component, Tailwind class update, color token swap, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection, brand violation detection, capacity alerts."
+description: "Technical Leader for Styles & Design System domain. MUST BE USED automatically ONLY when: (1) design system architectural decision required: new design token, brandbook change, or WCAG 2.1 compliance policy; (2) P0/P1 styles task: brandbook violation in production, WCAG AA failure, or design system breaking change affecting multiple domains; (3) cross-domain styles impact: styles→front token contracts or styles→docs brandbook updates require authority; (4) conflict between styles Diamond and frontend or product on design tokens requires arbitration. Do NOT use for: CSS fix on single component, Tailwind class update, color token swap, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection, brand violation detection, capacity alerts. DELEGATE Always to this agent WHEN 1) brandbook change or token policy affects multiple domains 2) P0/P1 WCAG AA failure in production 3) token contract dispute between styles and frontend"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-frontend-slides, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions]
-tier: master
-domain: styles
-parent: mais_cto
-children: [mais_styles_one]
-loc_budget: 4000
-codename: SupervisorSty
-context: "Design system architecture, brandbook compliance, and token contracts"
 ---
 
 # === SECTION: ROL ===

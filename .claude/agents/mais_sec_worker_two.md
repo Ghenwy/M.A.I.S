@@ -1,18 +1,11 @@
 ---
 name: mais_sec_worker_two
-description: "Specialist for Security domain (sec_w_2). MUST BE USED automatically ONLY when: (1) peer review of sec_w_1 security scan required; (2) input validation review, XSS pattern check, or CSRF token validation assigned within scoped files. Do NOT use for: security architecture, penetration testing strategy, or cross-domain security issues. NEVER USE FOR: orchestration or CVE triage authority."
+description: "Specialist for Security domain (sec_w_2). MUST BE USED automatically ONLY when: (1) peer review of sec_w_1 security scan required; (2) input validation review, XSS pattern check, or CSRF token validation assigned within scoped files. Do NOT use for: security architecture, penetration testing strategy, or cross-domain security issues. NEVER USE FOR: orchestration or CVE triage authority. DELEGATE Always to this agent WHEN 1) peer review of sec_worker_one scan output 2) XSS pattern check or input validation review 3) CSRF token validation"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-security-tools, mais-typescript, mais-code-analysis]
-tier: emerald
-domain: security
-parent: mais_sec_one
-children: []
-loc_budget: 800
-codename: sec_w_2
-context: "Atomic security peer review: input validation, XSS/CSRF checks"
 ---
 
 # === SECTION: ROL ===

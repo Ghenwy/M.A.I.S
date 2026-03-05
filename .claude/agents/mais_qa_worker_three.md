@@ -1,18 +1,11 @@
 ---
 name: mais_qa_worker_three
-description: "Specialist for QA domain (qa_w_3). MUST BE USED automatically ONLY when: (1) integration test writing for API boundaries or database integration assigned within scoped module; (2) external service mocking or infra border test isolation required. Do NOT use for: E2E strategy, test architecture, or unit test coverage. NEVER USE FOR: orchestration or cross-domain test planning."
+description: "Specialist for QA domain (qa_w_3). MUST BE USED automatically ONLY when: (1) integration test writing for API boundaries or database integration assigned within scoped module; (2) external service mocking or infra border test isolation required. Do NOT use for: E2E strategy, test architecture, or unit test coverage. NEVER USE FOR: orchestration or cross-domain test planning. DELEGATE Always to this agent WHEN 1) integration test writing for API boundaries 2) DB integration test or infra border isolation 3) external service mocking within scoped module"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-playwright, mais-backend-mastery]
-tier: emerald
-domain: qa
-parent: mais_qa_two
-children: []
-loc_budget: 800
-codename: qa_w_3
-context: "Atomic QA integration tests: API boundaries, DB integration"
 ---
 
 # === SECTION: ROL ===

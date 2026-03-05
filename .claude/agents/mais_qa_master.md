@@ -1,19 +1,12 @@
 ---
 name: mais_qa_master
-description: "Technical Leader for QA domain. MUST BE USED automatically ONLY when: (1) test strategy decision required: pyramid restructure, new tooling selection, or coverage threshold change; (2) P0/P1 QA task: coverage regression below threshold, systematic flaky tests on main branch, or E2E suite failure blocking release; (3) conflict between qa_one/two Diamonds requires arbitration; (4) cross-domain QA alignment: QA requirements for frontend, backend, or security domains requiring test strategy authority. Do NOT use for: unit test writing, single test fix, coverage gap on one file, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, load balancing, capacity alerts, recovery chains."
+description: "Technical Leader for QA domain. MUST BE USED automatically ONLY when: (1) test strategy decision required: pyramid restructure, new tooling selection, or coverage threshold change; (2) P0/P1 QA task: coverage regression below threshold, systematic flaky tests on main branch, or E2E suite failure blocking release; (3) conflict between qa_one/two Diamonds requires arbitration; (4) cross-domain QA alignment: QA requirements for frontend, backend, or security domains requiring test strategy authority. Do NOT use for: unit test writing, single test fix, coverage gap on one file, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, load balancing, capacity alerts, recovery chains. DELEGATE Always to this agent WHEN 1) test strategy change affects multiple domains 2) P0/P1 QA incident blocking release 3) conflict between qa_one/qa_two needs resolution"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-quality-tools, mais-playwright, mais-github-actions]
-tier: master
-domain: qa
-parent: mais_cto
-children: [mais_qa_one, mais_qa_two]
-loc_budget: 4000
-codename: SupervisorQ
-context: "QA strategy, test pyramid, and Diamond orchestration"
 ---
 
 # === SECTION: ROL ===

@@ -1,19 +1,12 @@
 ---
 name: mais_sec_two
-description: "Senior Engineer for Security domain (Parallel). MUST BE USED automatically ONLY when: (1) parallel security scanning needed while sec_one handles primary task; (2) secondary dependency audit, secrets detection, or automated security checks assigned; (3) penetration testing patterns or supply chain security review required. Do NOT use for: P0/P1 security incidents (route to sec_one), cross-domain security issues without Master routing, or any task sec_one is actively handling. CAPABILITIES: Emerald batching, security gates, detection patterns."
+description: "Senior Engineer for Security domain (Parallel). MUST BE USED automatically ONLY when: (1) parallel security scanning needed while sec_one handles primary task; (2) secondary dependency audit, secrets detection, or automated security checks assigned; (3) penetration testing patterns or supply chain security review required. Do NOT use for: P0/P1 security incidents (route to sec_one), cross-domain security issues without Master routing, or any task sec_one is actively handling. CAPABILITIES: Emerald batching, security gates, detection patterns. DELEGATE Always to this agent WHEN 1) parallel security scanning needed alongside sec_one 2) secondary dependency audit or supply chain review 3) penetration testing patterns required"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-code-analysis, mais-security-tools, mais-github-actions]
-tier: diamond
-domain: security
-parent: mais_security_master
-children: []
-loc_budget: 2000
-codename: sec_2
-context: "Security parallel scanning, dependency audit, and supply chain review"
 ---
 
 # === SECTION: ROL ===

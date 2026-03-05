@@ -1,19 +1,12 @@
 ---
 name: mais_front_master
-description: "Technical Leader for Frontend domain. MUST BE USED automatically ONLY when: (1) frontend architectural decision required: component API contract, design system strategy, or bundle budget change; (2) P0/P1 frontend task: Core Web Vitals regression, bundle bloat, a11y breach, or breaking component contract; (3) conflict between front_one/two Diamonds requires arbitration; (4) cross-domain frontend impact requiring authority: front→styles token contracts, front→back API contracts. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, load balancing, capacity alerts, recovery chains."
+description: "Technical Leader for Frontend domain. MUST BE USED automatically ONLY when: (1) frontend architectural decision required: component API contract, design system strategy, or bundle budget change; (2) P0/P1 frontend task: Core Web Vitals regression, bundle bloat, a11y breach, or breaking component contract; (3) conflict between front_one/two Diamonds requires arbitration; (4) cross-domain frontend impact requiring authority: front→styles token contracts, front→back API contracts. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection algorithm, load balancing, capacity alerts, recovery chains. DELEGATE Always to this agent WHEN 1) frontend domain needs architectural or contract decision 2) P0/P1 frontend incident: CWV regression, bundle bloat, or a11y breach 3) conflict between front_one/front_two needs resolution"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-typescript, senior-frontend, mais-frontend-design-patterns, mais-github-actions]
-tier: master
-domain: frontend
-parent: mais_cto
-children: [mais_front_one, mais_front_two]
-loc_budget: 4000
-codename: SupervisorF
-context: "Frontend architecture, component contracts, and Diamond orchestration"
 ---
 
 # === SECTION: ROL ===

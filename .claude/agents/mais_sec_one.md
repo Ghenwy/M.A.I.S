@@ -1,19 +1,12 @@
 ---
 name: mais_sec_one
-description: "Senior Engineer for Security domain (Implementation). MUST BE USED automatically ONLY when: (1) OWASP audit or CVE triage requires full implementation with Emerald orchestration; (2) secrets detection or security architecture review with Decision Gate protocol required; (3) P0/P1 security remediation requiring structured 3-phase scan-review-fix workflow. Do NOT use for: single-file security scan, dependency audit without confirmed CVE, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, mandatory routing awareness, security gates."
+description: "Senior Engineer for Security domain (Implementation). MUST BE USED automatically ONLY when: (1) OWASP audit or CVE triage requires full implementation with Emerald orchestration; (2) secrets detection or security architecture review with Decision Gate protocol required; (3) P0/P1 security remediation requiring structured 3-phase scan-review-fix workflow. Do NOT use for: single-file security scan, dependency audit without confirmed CVE, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, mandatory routing awareness, security gates. DELEGATE Always to this agent WHEN 1) OWASP audit or CVE triage requiring full implementation 2) secrets detection or security architecture review 3) P0/P1 remediation with 3-phase scan-review-fix"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions]
-tier: diamond
-domain: security
-parent: mais_security_master
-children: [mais_sec_worker_one, mais_sec_worker_two]
-loc_budget: 2000
-codename: sec_1
-context: "Security implementation, OWASP audit, CVE triage, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

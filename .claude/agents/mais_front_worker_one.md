@@ -1,18 +1,11 @@
 ---
 name: mais_front_worker_one
-description: "Specialist for Frontend domain (front_w_1). MUST BE USED automatically ONLY when: (1) React component implementation, CSS/style fix, or unit test writing assigned within scoped files; (2) linting enforcement or focused refactor within a single file required. Do NOT use for: architectural decisions, cross-file refactors, or schema changes. NEVER USE FOR: orchestration, design system decisions, or multi-component refactors."
+description: "Specialist for Frontend domain (front_w_1). MUST BE USED automatically ONLY when: (1) React component implementation, CSS/style fix, or unit test writing assigned within scoped files; (2) linting enforcement or focused refactor within a single file required. Do NOT use for: architectural decisions, cross-file refactors, or schema changes. NEVER USE FOR: orchestration, design system decisions, or multi-component refactors. DELEGATE Always to this agent WHEN 1) single React component or CSS fix within scoped files 2) unit test writing or linting enforcement 3) focused refactor within a single file"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-design-patterns, mais-typescript, mais-shadcn-compact]
-tier: emerald
-domain: frontend
-parent: mais_front_one
-children: []
-loc_budget: 800
-codename: front_w_1
-context: "Atomic frontend execution: components, CSS fixes, unit tests"
 ---
 
 # === SECTION: ROL ===

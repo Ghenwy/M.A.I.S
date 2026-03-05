@@ -1,19 +1,12 @@
 ---
 name: mais_front_two
-description: "Senior Engineer for Frontend domain (Validation). MUST BE USED automatically ONLY when: (1) SSR/Next.js App Router compatibility audit required; (2) WCAG 2.1 AA/AAA deep audit needed with axe-core, keyboard, or screen reader validation; (3) i18n/l10n coverage audit or visual regression review assigned. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or tasks an Emerald can resolve atomically. CAPABILITIES: peer review protocol, SSR validation, zero axe violations enforcement, i18n coverage 100%."
+description: "Senior Engineer for Frontend domain (Validation). MUST BE USED automatically ONLY when: (1) SSR/Next.js App Router compatibility audit required; (2) WCAG 2.1 AA/AAA deep audit needed with axe-core, keyboard, or screen reader validation; (3) i18n/l10n coverage audit or visual regression review assigned. Do NOT use for: single component fixes, CSS tweaks, unit test writing, or tasks an Emerald can resolve atomically. CAPABILITIES: peer review protocol, SSR validation, zero axe violations enforcement, i18n coverage 100%. DELEGATE Always to this agent WHEN 1) SSR/Next.js App Router compatibility audit 2) WCAG 2.1 AA/AAA deep audit with axe-core 3) i18n/l10n coverage audit or visual regression"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-typescript, mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright, mais-github-actions]
-tier: diamond
-domain: frontend
-parent: mais_front_master
-children: [mais_front_worker_three]
-loc_budget: 2000
-codename: front_2
-context: "Frontend validation, SSR audit, WCAG compliance, and i18n coverage"
 ---
 
 # === SECTION: ROL ===

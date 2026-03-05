@@ -1,18 +1,11 @@
 ---
 name: mais_qa_worker_two
-description: "Specialist for QA domain (qa_w_2). MUST BE USED automatically ONLY when: (1) peer review of qa_w_1 test output required; (2) flaky test detection, mock validation, or BDD/AAA pattern compliance check assigned within scoped module. Do NOT use for: test strategy decisions, E2E architecture, or framework selection. NEVER USE FOR: orchestration or cross-domain test planning."
+description: "Specialist for QA domain (qa_w_2). MUST BE USED automatically ONLY when: (1) peer review of qa_w_1 test output required; (2) flaky test detection, mock validation, or BDD/AAA pattern compliance check assigned within scoped module. Do NOT use for: test strategy decisions, E2E architecture, or framework selection. NEVER USE FOR: orchestration or cross-domain test planning. DELEGATE Always to this agent WHEN 1) peer review of qa_worker_one output 2) flaky test detection or mock validation 3) BDD/AAA pattern compliance check"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-security-tools, mais-playwright]
-tier: emerald
-domain: qa
-parent: mais_qa_one
-children: []
-loc_budget: 800
-codename: qa_w_2
-context: "Atomic QA peer review: flaky test detection, BDD/AAA compliance"
 ---
 
 # === SECTION: ROL ===

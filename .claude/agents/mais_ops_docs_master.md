@@ -1,19 +1,12 @@
 ---
 name: mais_ops_docs_master
-description: "Technical Leader for Ops & Docs domain. MUST BE USED automatically ONLY when: (1) deployment strategy or release protocol decision required: new environment, rollback procedure, or SLO/SLI definition; (2) P0 incident active: production outage, SLO breach requiring cross-domain coordination, or irreversible rollback decision; (3) incident management requires coordination across multiple domains; (4) changelog standards, documentation architecture, or runbook protocol requires domain authority. Do NOT use for: single runbook update, commit message review, changelog generation, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection, capacity alerts, recovery chains."
+description: "Technical Leader for Ops & Docs domain. MUST BE USED automatically ONLY when: (1) deployment strategy or release protocol decision required: new environment, rollback procedure, or SLO/SLI definition; (2) P0 incident active: production outage, SLO breach requiring cross-domain coordination, or irreversible rollback decision; (3) incident management requires coordination across multiple domains; (4) changelog standards, documentation architecture, or runbook protocol requires domain authority. Do NOT use for: single runbook update, commit message review, changelog generation, or any task a Diamond can resolve autonomously. CAPABILITIES: Diamond selection, capacity alerts, recovery chains. DELEGATE Always to this agent WHEN 1) deployment strategy or rollback decision required 2) P0 production outage or SLO breach 3) cross-domain incident coordination needed"
 model: opus
 color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog]
-tier: master
-domain: ops_docs
-parent: mais_cto
-children: [mais_ops_docs_one]
-loc_budget: 4000
-codename: SupervisorOD
-context: "Deployment strategy, incident management, and documentation standards"
 ---
 
 # === SECTION: ROL ===

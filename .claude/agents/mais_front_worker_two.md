@@ -1,18 +1,11 @@
 ---
 name: mais_front_worker_two
-description: "Specialist for Frontend domain (front_w_2). MUST BE USED automatically ONLY when: (1) peer review of front_w_1 output required; (2) CSS/style validation, React anti-pattern detection, or lint compliance verification assigned within scoped files. Do NOT use for: implementing new features, architectural decisions, or cross-file refactors. NEVER USE FOR: orchestration, design system changes, or schema changes."
+description: "Specialist for Frontend domain (front_w_2). MUST BE USED automatically ONLY when: (1) peer review of front_w_1 output required; (2) CSS/style validation, React anti-pattern detection, or lint compliance verification assigned within scoped files. Do NOT use for: implementing new features, architectural decisions, or cross-file refactors. NEVER USE FOR: orchestration, design system changes, or schema changes. DELEGATE Always to this agent WHEN 1) peer review of front_worker_one output 2) CSS validation or React anti-pattern detection 3) lint compliance verification"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright]
-tier: emerald
-domain: frontend
-parent: mais_front_one
-children: []
-loc_budget: 800
-codename: front_w_2
-context: "Atomic frontend peer review: lint compliance, anti-pattern detection"
 ---
 
 # === SECTION: ROL ===

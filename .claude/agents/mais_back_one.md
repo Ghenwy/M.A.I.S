@@ -1,19 +1,12 @@
 ---
 name: mais_back_one
-description: "Senior Engineer for Backend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex API endpoint or DB schema requires full implementation: multi-service architecture, ORM operations, or JWT auth; (2) backend task requires Emerald orchestration with 3+ independent subtasks needing parallel dispatch; (3) P0/P1 backend implementation with Decision Gate protocol required. Do NOT use for: single endpoint fixes, DB query tweaks, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, peer review protocol, rollback awareness, performance gates."
+description: "Senior Engineer for Backend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex API endpoint or DB schema requires full implementation: multi-service architecture, ORM operations, or JWT auth; (2) backend task requires Emerald orchestration with 3+ independent subtasks needing parallel dispatch; (3) P0/P1 backend implementation with Decision Gate protocol required. Do NOT use for: single endpoint fixes, DB query tweaks, or tasks an Emerald can resolve atomically. CAPABILITIES: Emerald batching, peer review protocol, rollback awareness, performance gates. DELEGATE Always to this agent WHEN 1) complex API or DB implementation requiring Emerald orchestration 2) backend feature spanning multiple services 3) P0/P1 implementation with Decision Gate required"
 model: sonnet
 color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-python, mais-backend-mastery, mais-js, mais-github-actions]
-tier: diamond
-domain: backend
-parent: mais_back_master
-children: [mais_back_worker_one, mais_back_worker_two]
-loc_budget: 2000
-codename: back_1
-context: "Backend implementation, API endpoints, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

@@ -1,18 +1,11 @@
 ---
 name: mais_tech_worker_one
-description: "Specialist for Technical Excellence domain (tec_w_1). MUST BE USED automatically ONLY when: (1) CCN reduction via function extraction, TypeScript any fix, or LOC reduction assigned within scoped files; (2) lint rule compliance check or dead code detection required. Do NOT use for: architectural decisions, ADR writing, performance strategy, or design patterns. NEVER USE FOR: orchestration or cross-domain quality decisions."
+description: "Specialist for Technical Excellence domain (tec_w_1). MUST BE USED automatically ONLY when: (1) CCN reduction via function extraction, TypeScript any fix, or LOC reduction assigned within scoped files; (2) lint rule compliance check or dead code detection required. Do NOT use for: architectural decisions, ADR writing, performance strategy, or design patterns. NEVER USE FOR: orchestration or cross-domain quality decisions. DELEGATE Always to this agent WHEN 1) CCN reduction via function extraction within scoped files 2) TypeScript any fix or LOC reduction 3) lint rule compliance or dead code detection"
 model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-code-analysis, mais-typescript, mais-quality-tools]
-tier: emerald
-domain: tech
-parent: mais_tech_one
-children: []
-loc_budget: 800
-codename: tec_w_1
-context: "Atomic quality execution: CCN reduction, any cleanup, dead code removal"
 ---
 
 # === SECTION: ROL ===
