@@ -52,8 +52,12 @@
           try {
             const msg = JSON.parse(ev.data) as { type: string; data?: string };
             if (msg.type === 'output' && msg.data) {
-              // Strip ANSI escape codes for safety, split by newline
-              const clean = msg.data.replace(/\x1B\[[0-9;]*[mGKHF]/g, '');
+              // Strip ANSI escape codes, OSC sequences, and carriage returns
+              const clean = msg.data
+                .replace(/\x1B\][^\x07]*\x07/g, '')      // OSC (set title etc.)
+                .replace(/\x1B\[[0-9;]*[mGKHFJK]/g, '')  // CSI sequences
+                .replace(/\x1B[=>]/g, '')                 // alternate screen
+                .replace(/\r/g, '');                      // carriage return
               for (const line of clean.split('\n')) {
                 if (line) appendLine(line);
               }
@@ -119,6 +123,7 @@
       <span class="conn-dot" style="background:{connColor}" aria-hidden="true"></span>
       Terminal
       <span class="badge badge-cyan">F-MR-06</span>
+      <span class="term-desc">Sesion CLI activa — acceso directo al sistema</span>
     </h3>
     <div class="term-actions">
       <span class="conn-status" style="color:{connColor}" role="status" aria-label="Connection: {connState}">{connState}</span>
@@ -222,6 +227,7 @@
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
   .badge-cyan { background: rgba(0, 191, 255, 0.12); color: var(--mais-cyan); }
+  .term-desc { font-size: 10px; color: var(--db-text-faint); margin-left: var(--mais-space-2); font-weight: 400; }
   .conn-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .term-actions { display: flex; align-items: center; gap: var(--mais-space-2); }
   .conn-status { font-size: var(--mais-text-xs); font-weight: 600; }

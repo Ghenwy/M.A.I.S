@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 15:48 UTC                                                                   Total Commits: 283  
+|  Generated: 2026-03-05 16:22 UTC                                                                   Total Commits: 284  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 283 commits | 96 features | 63 fixes | Last: 5 mar 2026
+[R] 284 commits | 96 features | 63 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   234 commits  (33.4/day)
-|     Last 30d:  283 commits  (9.4/day)
-|     Last 90d:  283 commits  (3.1/day)
+|     Last 7d:   235 commits  (33.6/day)
+|     Last 30d:  284 commits  (9.5/day)
+|     Last 90d:  284 commits  (3.2/day)
 |
 +======================================================================================================================
 
@@ -219,6 +219,10 @@
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |
+|   [$] STYLE (1)
+|   ------------------------------------------------------------------------
+|   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
+|
 |   [~] CHORE (41)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
@@ -313,7 +317,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 320/1000
+|                                   Auto-generated from git log | Lines: 324/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

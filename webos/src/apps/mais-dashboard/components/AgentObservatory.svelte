@@ -28,13 +28,14 @@
   const MEMORY_PATH = `${MAIS_ROOT}/.claude/Memory/agentMemory.json`;
 
   interface AgentMemoryJSON {
-    entries?: Record<string, {
+    memory_bank?: { entries?: Array<{
+      id?: string;
       agent?: string;
       scope?: string;
       metrics?: string | Record<string, unknown>;
       notes?: string;
       timestamp?: string;
-    }>;
+    }> };
   }
 
   async function loadAgentMemory(): Promise<void> {
@@ -43,10 +44,10 @@
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('File unreadable');
       const mem = JSON.parse(json.data) as AgentMemoryJSON;
-      const raw = mem.entries ?? {};
-      const parsed: AgentEntry[] = Object.entries(raw)
-        .map(([id, v]) => ({
-          id,
+      const rawArr = mem.memory_bank?.entries ?? [];
+      const parsed: AgentEntry[] = rawArr
+        .map(v => ({
+          id: v.id ?? String(Math.random()),
           agent: v.agent ?? 'unknown',
           scope: v.scope ?? '',
           metrics: typeof v.metrics === 'string' ? v.metrics : JSON.stringify(v.metrics ?? {}),

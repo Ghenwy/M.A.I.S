@@ -39,9 +39,11 @@
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Memory/agentMemory.json`)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
-        const mem = JSON.parse(json.data) as { entries?: Record<string, { agent?: string; timestamp?: string }> };
-        const entries = mem.entries ?? {};
-        for (const v of Object.values(entries)) {
+        const mem = JSON.parse(json.data) as {
+          memory_bank?: { entries?: Array<{ agent?: string; timestamp?: string }> }
+        };
+        const entries = mem.memory_bank?.entries ?? [];
+        for (const v of entries) {
           if (!v.timestamp) continue;
           const dateStr = v.timestamp.slice(0, 10);
           const cell = cells.find(c => c.date === dateStr);
