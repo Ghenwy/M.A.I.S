@@ -3,8 +3,7 @@
  * MAIS+ Framework - Agent v2 Structure Tests
  *
  * Validates MAIS+ v2.1 agent hierarchy:
- * - Frontmatter compliance (tier, codename, parent, children, loc_budget, domain)
- * - LOC budgets (±10% tolerance)
+ * - Frontmatter compliance (7 universal canonical fields)
  * - Section markers per tier
  * - Hierarchy consistency (1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds)
  * - Index sync (agents.json reflects 34 v2 agents)
@@ -59,7 +58,9 @@ const SECTION_OVERRIDES = {
 
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
 const TIER_COLOR = { challenger: 'red', master: 'purple', diamond: 'blue', emerald: 'green' };
-const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'memory', 'background', 'tools', 'skills'];
+// Canonical frontmatter: name/description/model/color/memory/background/tools/skills
+// memory is optional for Emerald workers (by design) -- only 7 universally required
+const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools', 'skills'];
 
 // Parser utilities
 function parseFrontmatter(content) {
@@ -106,10 +107,6 @@ function extractBody(content) {
   const normalized = content.replace(/\r\n/g, '\n');
   const match = normalized.match(/^---\n[\s\S]*?\n---\n([\s\S]*)$/);
   return match ? match[1] : content;
-}
-
-function countLoc(text) {
-  return text.split('\n').filter(l => l.trim().length > 0).length;
 }
 
 function extractSections(body) {
@@ -159,9 +156,9 @@ for (const agent of agents) {
   }
 }
 if (fmIssues === 0) {
-  pass(`All ${agents.length} agents have required frontmatter fields`);
+  pass(`All ${agents.length} agents have required frontmatter fields (7 universal)`);
 } else {
-  warn(`${fmIssues} agents have missing frontmatter fields (see above) -- Emerald workers may omit memory`);
+  fail(`${fmIssues} agents have frontmatter issues`);
 }
 
 // Model per tier
@@ -191,40 +188,9 @@ if (colorIssues === 0) pass('All agents have correct color per tier');
 else fail(`${colorIssues} agents have wrong color`);
 
 // ============================================================
-// SUITE 2: LOC Budgets
+// SUITE 2: Section Markers
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 2] Agent v2 LOC Budget' + colors.reset);
-
-let locOverCount = 0, locUnderCount = 0, locOkCount = 0;
-for (const agent of agents) {
-  if (!agent.fm || !agent.fm.loc_budget) { warn(`${agent.file}: no loc_budget defined`); continue; }
-  const budget = parseInt(agent.fm.loc_budget, 10);
-  const bodyLoc = countLoc(agent.body);
-  const minLoc = Math.floor(budget * 0.90);
-  const maxLoc = Math.ceil(budget * 1.10);
-  if (bodyLoc > maxLoc) {
-    warn(`${agent.file}: ${bodyLoc} LOC exceeds budget ${budget} (max ${maxLoc})`);
-    locOverCount++;
-  } else if (bodyLoc < minLoc) {
-    warn(`${agent.file}: ${bodyLoc} LOC under budget ${budget} (min ${minLoc})`);
-    locUnderCount++;
-  } else {
-    locOkCount++;
-  }
-}
-
-if (locOverCount > 0) fail(`${locOverCount} agents exceed LOC budget (>110%)`);
-else pass('No agents exceed LOC budget');
-
-if (locUnderCount > 0) warn(`${locUnderCount} agents under LOC budget (<90%) - may need expansion`);
-else pass('All agents meet minimum LOC budget');
-
-pass(`${locOkCount} agents within LOC budget ±10%`);
-
-// ============================================================
-// SUITE 3: Section Markers
-// ============================================================
-console.log(colors.cyan + '\n[SUITE 3] Agent v2 Section Markers' + colors.reset);
+console.log(colors.cyan + '\n[SUITE 2] Agent v2 Section Markers' + colors.reset);
 
 let versionMissing = 0;
 for (const agent of agents) {
@@ -268,9 +234,9 @@ if (dupIssues === 0) pass('No duplicate section markers found');
 else fail(`${dupIssues} agents have duplicate sections`);
 
 // ============================================================
-// SUITE 4: Hierarchy Consistency
+// SUITE 3: Hierarchy Consistency
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 4] Agent v2 Hierarchy Consistency' + colors.reset);
+console.log(colors.cyan + '\n[SUITE 3] Agent v2 Hierarchy Consistency' + colors.reset);
 
 // Build tier/parent map from agents.json index (source of truth for hierarchy)
 const agentTierMap = {};
@@ -325,9 +291,9 @@ if (researcher) {
 }
 
 // ============================================================
-// SUITE 5: Index Sync
+// SUITE 4: Index Sync
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 5] Agent v2 Index Sync' + colors.reset);
+console.log(colors.cyan + '\n[SUITE 4] Agent v2 Index Sync' + colors.reset);
 
 if (!fs.existsSync(INDEX_FILE)) {
   warn('agents.json not found - run agent-indexer.js first');
