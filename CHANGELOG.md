@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 18:38 UTC                                                                   Total Commits: 288  
+|  Generated: 2026-03-05 22:58 UTC                                                                   Total Commits: 296  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 288 commits | 96 features | 66 fixes | Last: 5 mar 2026
+[R] 296 commits | 98 features | 68 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   239 commits  (34.1/day)
-|     Last 30d:  288 commits  (9.6/day)
-|     Last 90d:  288 commits  (3.2/day)
+|     Last 7d:   247 commits  (35.3/day)
+|     Last 30d:  296 commits  (9.9/day)
+|     Last 90d:  296 commits  (3.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (76)
+|   [*] NEW (78)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -104,8 +104,10 @@
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
+|   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
+|   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
 |
-|   [!] FIX (64)
+|   [!] FIX (66)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -171,8 +173,10 @@
 |   [5db7417b] 05/03 - fix(mais-dashboard): 9 boss-feedback fixes -- greens, data keys, terminal, layout
 |   [4998a301] 05/03 - fix(mais-dashboard): round2 -- donut math, agent-usage widget, heatmap layout, telegram a...
 |   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
+|   [16d185b6] 05/03 - fix(tests): agent-v2-structure -- canonical frontmatter fields + tier from agents.json index
+|   [de48b14a] 05/03 - fix(tests): agent-v2-structure -- remove loc_budget suite + memory from required
 |
-|   [?] REFACTOR (13)
+|   [?] REFACTOR (14)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -187,8 +191,9 @@
 |   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
+|   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
 |
-|   [#] DOCS (21)
+|   [#] DOCS (22)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -211,6 +216,7 @@
 |   [dcbf4c8e] 05/03 - docs(output-styles): upgrade mais-marvis to v1.0 with 9 improvements
 |   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
 |   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
+|   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
@@ -226,7 +232,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (42)
+|   [~] CHORE (44)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -270,6 +276,8 @@
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
 |   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
+|   [6e8938be] 05/03 - chore(framework): sync 2026-03-05 session -- metrics, reports, sequences, cache
+|   [49dd004e] 05/03 - chore(gitignore): untrack 50 auto-generated runtime artifacts
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -321,7 +329,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 328/1000
+|                                   Auto-generated from git log | Lines: 336/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
