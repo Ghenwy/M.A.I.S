@@ -1,9 +1,15 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
-  import { onMount, onDestroy } from 'svelte';
+  import { onDestroy } from 'svelte';
+  import { MetricsService } from '../../../services/MetricsService';
 
   interface Props { bus: EventBus; windowId?: string; theme: 'light' | 'dark'; }
   const { bus, windowId, theme }: Props = $props();
+
+  function toggleTheme(): void {
+    const next: 'light' | 'dark' = theme === 'dark' ? 'light' : 'dark';
+    bus.emit('theme:change', { mode: next });
+  }
 
   // G-02: Session ID (generated once, persisted in sessionStorage)
   const sessionId: string = (() => {
@@ -45,24 +51,10 @@
     }
   }
 
-  // G-01: System metrics
+  // G-01: System metrics — subscribed to MetricsService (shared singleton, no duplicate poll)
   let cpuPercent = $state<number | null>(null);
   let memPercent = $state<number | null>(null);
   let metricsOffline = $state(false);
-  let metricsTimer: ReturnType<typeof setInterval> | null = null;
-
-  async function fetchMetrics(): Promise<void> {
-    try {
-      const res = await fetch('/api/system/metrics', { signal: AbortSignal.timeout(3000) });
-      if (!res.ok) throw new Error(`${res.status}`);
-      const d = await res.json() as { cpu: number; memoryTotal: number; memoryUsed: number };
-      cpuPercent = Math.round(d.cpu);
-      memPercent = Math.round((d.memoryUsed / d.memoryTotal) * 100);
-      metricsOffline = false;
-    } catch {
-      metricsOffline = true;
-    }
-  }
 
   const cpuColor = $derived(
     cpuPercent === null ? 'rgba(255,255,255,.4)' :
@@ -76,14 +68,18 @@
     memPercent < 85 ? 'var(--mais-lime)' : '#FF4444',
   );
 
-  onMount(() => {
-    fetchMetrics();
-    checkMemoryHealth();
-    metricsTimer = setInterval(fetchMetrics, 5000);
+  const unsubMetrics = MetricsService.subscribe((m) => {
+    cpuPercent = Math.round(m.cpu);
+    memPercent = Math.round((m.memoryUsed / m.memoryTotal) * 100);
+    metricsOffline = false;
   });
 
+  // Initial health check + offline detection when MetricsService has no data yet
+  if (!MetricsService.isOnline) metricsOffline = true;
+  checkMemoryHealth();
+
   onDestroy(() => {
-    if (metricsTimer !== null) clearInterval(metricsTimer);
+    unsubMetrics();
   });
 </script>
 
@@ -157,6 +153,27 @@
         {#if memoryHealthy === null}mem…{:else if memoryHealthy}mem ok{:else}mem err{/if}
       </span>
     </div>
+
+    <!-- Theme toggle -->
+    <button
+      class="theme-btn"
+      onclick={toggleTheme}
+      aria-label="Switch to {theme === 'dark' ? 'light' : 'dark'} mode"
+      title="{theme === 'dark' ? 'Light' : 'Dark'} mode"
+    >
+      {#if theme === 'dark'}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      {:else}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      {/if}
+    </button>
 
     <!-- G-02: Session ID -->
     <div class="sid-wrap" aria-label="Session ID">
@@ -296,6 +313,20 @@
   }
   .copy-btn:hover { color: var(--mais-green); }
   .copy-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
+
+  .theme-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.45);
+    padding: 3px;
+    border-radius: var(--mais-radius-sm);
+    display: flex;
+    align-items: center;
+    transition: color 0.12s, background 0.12s;
+  }
+  .theme-btn:hover { color: var(--mais-sky); background: rgba(255,255,255,0.06); }
+  .theme-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   @keyframes pulse {
     0%, 100% { opacity: 1; }

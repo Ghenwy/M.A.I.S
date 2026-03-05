@@ -13,6 +13,7 @@ import type { ToastEntry } from '../services/NotificationService';
 import { LauncherService } from '../services/LauncherService';
 import { StateStore } from '../wm/StateStore';
 import { AudioService } from '../services/AudioService';
+import { MetricsService } from '../services/MetricsService';
 
 export interface WindowManagerLike {
   unfocusAll?(): void;
@@ -83,6 +84,9 @@ export async function initShell(
   mountDesktopIcons(root, bus);
   mountTopPanel(root, bus);
   mountDock(root, bus);
+
+  // --- Metrics Service (shared poll — TopPanel + VitalsBar subscribe) ---
+  MetricsService.start();
 
   // --- Audio Service ---
   AudioService.init();
