@@ -99,6 +99,14 @@ function parseColor(colorStr) {
   return null;
 }
 
+function addFocusResult(file, interactiveCount, focusCount, results) {
+  if (focusCount > 0) {
+    results.passed.push({ file, interactiveElements: interactiveCount, focusStyles: focusCount });
+  } else {
+    results.failed.push({ file, issue: 'No focus styles for interactive elements', interactiveElements: interactiveCount });
+  }
+}
+
 /**
  * Check focus ring visibility
  */
@@ -139,11 +147,7 @@ function checkFocusRing(searchPath) {
       focusCount = (content.match(focusPattern) || []).length;
 
       if (interactiveCount > 0) {
-        if (focusCount > 0) {
-          results.passed.push({ file, interactiveElements: interactiveCount, focusStyles: focusCount });
-        } else {
-          results.failed.push({ file, issue: 'No focus styles for interactive elements', interactiveElements: interactiveCount });
-        }
+        addFocusResult(file, interactiveCount, focusCount, results);
       }
     }
 
@@ -155,6 +159,19 @@ function checkFocusRing(searchPath) {
   }
 
   console.log(JSON.stringify(results, null, 2));
+}
+
+function addAltResult(file, img, results) {
+  const hasAlt = /alt\s*=\s*["'][^"']+["']/.test(img);
+  const altEmpty = /alt\s*=\s*["']\s*["']/.test(img);
+  const isDecorative = /role\s*=\s*["']presentation["']/.test(img) || /role\s*=\s*["']none["']/.test(img);
+  if (hasAlt && !altEmpty) {
+    results.passed.push({ file, element: img.substring(0, 80) + '...' });
+  } else if (isDecorative && altEmpty) {
+    results.passed.push({ file, element: img.substring(0, 80) + '...', note: 'Decorative image' });
+  } else {
+    results.failed.push({ file, element: img.substring(0, 80) + '...', issue: altEmpty ? 'Empty alt attribute' : 'Missing alt attribute' });
+  }
 }
 
 /**
@@ -178,21 +195,7 @@ function checkAltText(searchPath) {
       const imgs = content.match(imgPattern) || [];
 
       for (const img of imgs) {
-        const hasAlt = /alt\s*=\s*["'][^"']+["']/.test(img);
-        const altEmpty = /alt\s*=\s*["']\s*["']/.test(img);
-        const isDecorative = /role\s*=\s*["']presentation["']/.test(img) || /role\s*=\s*["']none["']/.test(img);
-
-        if (hasAlt && !altEmpty) {
-          results.passed.push({ file, element: img.substring(0, 80) + '...' });
-        } else if (isDecorative && altEmpty) {
-          results.passed.push({ file, element: img.substring(0, 80) + '...', note: 'Decorative image' });
-        } else {
-          results.failed.push({
-            file,
-            element: img.substring(0, 80) + '...',
-            issue: altEmpty ? 'Empty alt attribute' : 'Missing alt attribute'
-          });
-        }
+        addAltResult(file, img, results);
       }
     }
 
@@ -204,6 +207,15 @@ function checkAltText(searchPath) {
   }
 
   console.log(JSON.stringify(results, null, 2));
+}
+
+function addContrastPair(file, colors, bgs, i, colorPairs) {
+  const fgColor = parseColor(colors[i]);
+  const bgColor = parseColor(bgs[i]);
+  if (fgColor && bgColor) {
+    const ratio = parseFloat(getContrastRatio(fgColor, bgColor));
+    colorPairs.push({ file, foreground: colors[i], background: bgs[i], ratio, passes: ratio >= 4.5 });
+  }
 }
 
 /**
@@ -232,19 +244,7 @@ function checkContrast(searchPath) {
       const bgs = bgMatch.map(b => b.replace(/background(?:-color)?:\s*/, '').replace(';', '').trim());
 
       for (let i = 0; i < Math.min(colors.length, bgs.length); i++) {
-        const fgColor = parseColor(colors[i]);
-        const bgColor = parseColor(bgs[i]);
-
-        if (fgColor && bgColor) {
-          const ratio = parseFloat(getContrastRatio(fgColor, bgColor));
-          colorPairs.push({
-            file,
-            foreground: colors[i],
-            background: bgs[i],
-            ratio,
-            passes: ratio >= 4.5
-          });
-        }
+        addContrastPair(file, colors, bgs, i, colorPairs);
       }
     }
 
@@ -322,6 +322,17 @@ function checkDeadCSS(cssPath, htmlPath) {
   console.log(JSON.stringify(results, null, 2));
 }
 
+function addRoleResult(file, role, results) {
+  if (VALID_ARIA_ROLES.has(role)) {
+    results.passed.push({ file, role });
+  } else {
+    const suggestions = [...VALID_ARIA_ROLES].filter(r =>
+      r.includes(role.substring(0, 3)) || role.includes(r.substring(0, 3))
+    ).slice(0, 3);
+    results.failed.push({ file, role, issue: 'Invalid ARIA role', suggestions });
+  }
+}
+
 /**
  * Check ARIA role validity
  */
@@ -343,23 +354,7 @@ function checkAriaRole(searchPath) {
       let match;
 
       while ((match = rolePattern.exec(content)) !== null) {
-        const role = match[1].toLowerCase();
-
-        if (VALID_ARIA_ROLES.has(role)) {
-          results.passed.push({ file, role });
-        } else {
-          // Suggest similar valid roles
-          const suggestions = [...VALID_ARIA_ROLES].filter(r =>
-            r.includes(role.substring(0, 3)) || role.includes(r.substring(0, 3))
-          ).slice(0, 3);
-
-          results.failed.push({
-            file,
-            role,
-            issue: 'Invalid ARIA role',
-            suggestions
-          });
-        }
+        addRoleResult(file, match[1].toLowerCase(), results);
       }
     }
 
