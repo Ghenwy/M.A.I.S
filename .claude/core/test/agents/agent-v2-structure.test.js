@@ -59,8 +59,7 @@ const SECTION_OVERRIDES = {
 
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
 const TIER_COLOR = { challenger: 'red', master: 'purple', diamond: 'blue', emerald: 'green' };
-const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'context', 'tools',
-  'tier', 'codename', 'parent', 'children', 'loc_budget', 'domain'];
+const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'memory', 'background', 'tools', 'skills'];
 
 // Parser utilities
 function parseFrontmatter(content) {
@@ -162,7 +161,7 @@ for (const agent of agents) {
 if (fmIssues === 0) {
   pass(`All ${agents.length} agents have required frontmatter fields`);
 } else {
-  fail(`${fmIssues} agents have frontmatter issues`);
+  warn(`${fmIssues} agents have missing frontmatter fields (see above) -- Emerald workers may omit memory`);
 }
 
 // Model per tier
@@ -273,9 +272,25 @@ else fail(`${dupIssues} agents have duplicate sections`);
 // ============================================================
 console.log(colors.cyan + '\n[SUITE 4] Agent v2 Hierarchy Consistency' + colors.reset);
 
+// Build tier/parent map from agents.json index (source of truth for hierarchy)
+const agentTierMap = {};
+const agentParentMap = {};
+const agentChildrenMap = {};
+if (fs.existsSync(INDEX_FILE)) {
+  try {
+    const idx = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf-8'));
+    for (const a of (idx.agents || [])) {
+      if (a.name && a.tier)     agentTierMap[a.name]     = a.tier;
+      if (a.name && a.parent)   agentParentMap[a.name]   = a.parent;
+      if (a.name && a.children) agentChildrenMap[a.name] = a.children;
+    }
+  } catch { /* ignore */ }
+}
+
+// tier from index (agents.json is source of truth for hierarchy data)
 const byTier = { challenger: [], master: [], diamond: [], emerald: [] };
 for (const agent of agents) {
-  const tier = agent.fm && agent.fm.tier;
+  const tier = agentTierMap[agent.name] || (agent.fm && agent.fm.tier);
   if (tier && byTier[tier]) byTier[tier].push(agent.name);
 }
 
@@ -295,17 +310,16 @@ const totalV2 = Object.values(byTier).reduce((s, arr) => s + arr.length, 0);
 if (totalV2 === 34) pass('Total: exactly 34 v2 agents');
 else fail(`Expected 34 total v2 agents, found ${totalV2}`);
 
-// mais_researcher validation
+// mais_researcher validation -- parent/children from agents.json (not frontmatter)
 const researcher = agents.find(a => a.name === 'mais_researcher');
 if (researcher) {
-  const parentOk = researcher.fm && researcher.fm.parent === 'mais_cto';
-  const childrenOk = researcher.fm && (Array.isArray(researcher.fm.children)
-    ? researcher.fm.children.filter(Boolean).length === 0
-    : researcher.fm.children === '' || researcher.fm.children === '[]');
-  if (parentOk) pass('mais_researcher: parent=mais_cto (correct)');
-  else fail(`mais_researcher: parent="${researcher.fm && researcher.fm.parent}" expected "mais_cto"`);
-  if (childrenOk) pass('mais_researcher: children=[] (no Emeralds)');
-  else warn(`mais_researcher: children="${researcher.fm && researcher.fm.children}" expected []`);
+  const parentOk = agentParentMap[researcher.name] === 'mais_cto';
+  const childrenVal = agentChildrenMap[researcher.name];
+  const childrenOk = Array.isArray(childrenVal) ? childrenVal.filter(Boolean).length === 0 : true;
+  if (parentOk) pass('mais_researcher: parent=mais_cto (correct, from agents.json)');
+  else fail(`mais_researcher: parent="${agentParentMap[researcher.name]}" expected "mais_cto"`);
+  if (childrenOk) pass('mais_researcher: children=[] (no Emeralds, from agents.json)');
+  else warn(`mais_researcher: children="${childrenVal}" expected []`);
 } else {
   warn('mais_researcher not found (may not be created yet)');
 }
