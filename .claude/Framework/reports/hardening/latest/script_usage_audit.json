@@ -1,20 +1,32 @@
 {
   "metadata": {
-    "generated_at": "2026-03-04T20:28:45.748Z",
+    "generated_at": "2026-03-05T00:15:30.281Z",
     "project_root": "/home/eco-user/projects/M.A.I.S",
     "source": "script-usage-audit"
   },
   "summary": {
-    "total_scripts": 149,
+    "total_scripts": 168,
     "by_status": {
       "ACTIVE": 63,
       "LEGACY": 1,
-      "ORPHAN": 45,
-      "INTERNAL": 40
+      "ORPHAN": 61,
+      "INTERNAL": 43
     },
-    "unknown_owner_count": 19
+    "unknown_owner_count": 35
   },
   "unknown_owner": [
+    ".claude/core/scripts/assets/audit-templates.js",
+    ".claude/core/scripts/assets/build-icons.js",
+    ".claude/core/scripts/assets/build-tokens.js",
+    ".claude/core/scripts/assets/build.js",
+    ".claude/core/scripts/assets/compile-tokens.js",
+    ".claude/core/scripts/assets/export-tokens.js",
+    ".claude/core/scripts/assets/fix-a11y.js",
+    ".claude/core/scripts/assets/fix-colors.js",
+    ".claude/core/scripts/assets/generators/css-generator.js",
+    ".claude/core/scripts/assets/generators/style-guide-generator.js",
+    ".claude/core/scripts/assets/generators/tailwind-generator.js",
+    ".claude/core/scripts/assets/sync-webos.js",
     ".claude/core/scripts/gitlab/gitlab-actions.js",
     ".claude/core/scripts/monitoring/monitor-collectors.js",
     ".claude/core/scripts/monitoring/monitor-reporters.js",
@@ -33,13 +45,112 @@
     ".claude/core/scripts/notifications/sdk-bridge.js",
     ".claude/core/scripts/notifications/telegram-adapter.js",
     ".claude/core/scripts/notifications/templates.js",
-    ".claude/core/scripts/remote-sync.js"
+    ".claude/core/scripts/remote-sync.js",
+    ".claude/core/scripts/rules/cleancode-gate.js",
+    ".claude/core/scripts/rules/rules-drift-detector.js",
+    ".claude/core/scripts/rules/validators/frontmatter-validator.js",
+    ".claude/core/scripts/rules/violation-logger.js"
   ],
   "scripts": [
     {
       "path": ".claude/core/scripts/a11y/a11y-quick-checks.js",
       "status": "ORPHAN",
       "owner": "mais_front_one",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/audit-templates.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/build-icons.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/build-tokens.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/build.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/compile-tokens.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/export-tokens.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/fix-a11y.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/fix-colors.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/assets/generators/css-generator.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/assets/compile-tokens.js",
+        ".claude/core/scripts/assets/export-tokens.js",
+        ".claude/core/scripts/assets/generators/css-generator.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/assets/generators/style-guide-generator.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/assets/compile-tokens.js",
+        ".claude/core/scripts/assets/generators/style-guide-generator.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/assets/generators/tailwind-generator.js",
+      "status": "INTERNAL",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": [
+        ".claude/core/scripts/assets/compile-tokens.js",
+        ".claude/core/scripts/assets/export-tokens.js",
+        ".claude/core/scripts/assets/generators/tailwind-generator.js"
+      ]
+    },
+    {
+      "path": ".claude/core/scripts/assets/sync-webos.js",
+      "status": "ORPHAN",
+      "owner": null,
       "direct_references": [],
       "imported_by": []
     },
@@ -52,6 +163,13 @@
     },
     {
       "path": ".claude/core/scripts/build/agent-section-validator.js",
+      "status": "ORPHAN",
+      "owner": "mais_ops_docs_one",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/build/error-codes-indexer.js",
       "status": "ORPHAN",
       "owner": "mais_ops_docs_one",
       "direct_references": [],
@@ -233,7 +351,21 @@
       "imported_by": []
     },
     {
+      "path": ".claude/core/scripts/hardening/evidence-collector.js",
+      "status": "ORPHAN",
+      "owner": "mais_tech_excell",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
       "path": ".claude/core/scripts/hardening/framework-health.js",
+      "status": "ORPHAN",
+      "owner": "mais_tech_excell",
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/hardening/gate-runner.js",
       "status": "ORPHAN",
       "owner": "mais_tech_excell",
       "direct_references": [],
@@ -907,6 +1039,34 @@
       "imported_by": []
     },
     {
+      "path": ".claude/core/scripts/rules/cleancode-gate.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/rules/rules-drift-detector.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/rules/validators/frontmatter-validator.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
+      "path": ".claude/core/scripts/rules/violation-logger.js",
+      "status": "ORPHAN",
+      "owner": null,
+      "direct_references": [],
+      "imported_by": []
+    },
+    {
       "path": ".claude/core/scripts/scope/scope-calculator.js",
       "status": "ACTIVE",
       "owner": "mais_cto",
@@ -1227,10 +1387,16 @@
       "owner": "mais_cto",
       "direct_references": [],
       "imported_by": [
+        ".claude/core/scripts/assets/audit-templates.js",
+        ".claude/core/scripts/assets/compile-tokens.js",
+        ".claude/core/scripts/assets/export-tokens.js",
+        ".claude/core/scripts/build/error-codes-indexer.js",
         ".claude/core/scripts/context/tfidf-search.js",
         ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
         ".claude/core/scripts/github/github-actions.js",
         ".claude/core/scripts/gitlab/gitlab-actions.js",
+        ".claude/core/scripts/hardening/evidence-collector.js",
+        ".claude/core/scripts/hardening/gate-runner.js",
         ".claude/core/scripts/hardening/hardening-utils.js",
         ".claude/core/scripts/learning/memory-sync.js",
         ".claude/core/scripts/learning/pattern-extractor.js",
@@ -1257,6 +1423,10 @@
         ".claude/core/scripts/prompt-enhancer/enhance-suggestion-hook.js",
         ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
         ".claude/core/scripts/research/parallel-aggregator.js",
+        ".claude/core/scripts/rules/cleancode-gate.js",
+        ".claude/core/scripts/rules/rules-drift-detector.js",
+        ".claude/core/scripts/rules/validators/frontmatter-validator.js",
+        ".claude/core/scripts/rules/violation-logger.js",
         ".claude/core/scripts/script_analyst/analysis-id-generator.js",
         ".claude/core/scripts/script_analyst/target-resolver.js",
         ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
@@ -1399,6 +1569,7 @@
         ".claude/commands/mais_council.md"
       ],
       "imported_by": [
+        ".claude/core/scripts/rules/rules-drift-detector.js",
         ".claude/core/scripts/script_fixer/fix-id-generator.js",
         ".claude/core/scripts/script_prd_gen/id-generator.js"
       ]
