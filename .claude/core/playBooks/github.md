@@ -48,7 +48,7 @@ Language:        JavaScript (169K), Python (28K), PowerShell (1K)
 Open Issues:     13
 Open PRs:        0
 Workflows:       1 active (Tests)
-Contributors:    1 (Ghenwy: 47 commits)
+Contributors:    1 (Ghenwy: 289 commits)
 Stars/Forks:     0/0
 Projects v2:     3 (MAIS+ tables #3, MAIS+ #2, onimal-game #1)
 ```
@@ -461,9 +461,9 @@ Target date: DATE
 
 ```
 Total Contributors: 1
-Total Commits: 47
+Total Commits: 289
 First Commit: 2026-02-12
-Last Commit: 2026-02-19
+Last Commit: 2026-03-05
 ```
 
 ---
@@ -577,6 +577,8 @@ curl -s "$LOC" | grep -A5 "FAIL\|Error\|ENOENT"
 | ENOENT on temp dir write | Script writes to dir that does not exist in fresh CI | Add `fs.mkdirSync(path.dirname(file), { recursive: true })` before write |
 | ENOENT on `/tmp/` in tests | Hardcoded `/tmp/mais-*.json` → `D:\tmp\` on Windows | Replace with `path.join(os.tmpdir(), 'filename')` |
 | File watcher drops after rename | `fs.watch(file)` loses inode on Linux atomic rename | Watch the directory, filter by filename |
+| agent-v2-structure FAIL | Test required tier/parent/codename not in canonical frontmatter | Fix the test REQUIRED_FM_FIELDS -- never add fields to agent .md frontmatters; use agents.json as source of truth for hierarchy data |
+| cascade-cache ENOENT (Windows) | Integration test tries to load cache from non-existent dir | Non-fatal -- CascadeCache logs error and starts fresh. No test failures caused. |
 
 ### Create Feature PR
 
@@ -700,4 +702,4 @@ All endpoints below tested with live token on 2026-02-19:
 
 ---
 
-*MAIS+ Framework v10.3.2 | GitHub Playbook | Last Verified: 2026-03-02*
+*MAIS+ Framework v10.3.2 | GitHub Playbook | Last Verified: 2026-03-05*
