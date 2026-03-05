@@ -14,8 +14,8 @@ function makeEventBus(): EventBus {
 }
 
 describe('BUILT_IN_APPS', () => {
-  it('should have exactly 7 entries', () => {
-    expect(BUILT_IN_APPS).toHaveLength(7);
+  it('should have exactly 8 entries', () => {
+    expect(BUILT_IN_APPS).toHaveLength(8);
   });
 
   it('should include terminal app', () => {
@@ -24,6 +24,10 @@ describe('BUILT_IN_APPS', () => {
 
   it('should include preferences app', () => {
     expect(BUILT_IN_APPS.some((a) => a.id === 'preferences')).toBe(true);
+  });
+
+  it('should include mais-dashboard app', () => {
+    expect(BUILT_IN_APPS.some((a) => a.id === 'mais-dashboard')).toBe(true);
   });
 
   it('should have all required fields on each manifest', () => {

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 13:27 UTC                                                                   Total Commits: 273  
+|  Generated: 2026-03-05 13:41 UTC                                                                   Total Commits: 274  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 273 commits | 94 features | 60 fixes | Last: 5 mar 2026
+[R] 274 commits | 95 features | 60 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   226 commits  (32.3/day)
-|     Last 30d:  273 commits  (9.1/day)
-|     Last 90d:  273 commits  (3.0/day)
+|     Last 7d:   225 commits  (32.1/day)
+|     Last 30d:  274 commits  (9.1/day)
+|     Last 90d:  274 commits  (3.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (74)
+|   [*] NEW (75)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -102,6 +102,7 @@
 |   [bb7ef8b1] 05/03 - feat(rules): MAIS+ Rules Engine — Issue #32 (14 features, 3 phases)
 |   [db9b7ca1] 05/03 - feat(agents): add DELEGATE clause to all 34 agent descriptions
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
+|   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |
 |   [!] FIX (58)
 |   ------------------------------------------------------------------------
@@ -253,10 +254,8 @@
 |   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
 |   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |
-|   [=] OTHER (17)
+|   [=] OTHER (15)
 |   ------------------------------------------------------------------------
-|   [f8bda5ec] 25/02 - Merge PR #7
-|   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
 |   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
 |   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
@@ -277,6 +276,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Wed, Feb 25 - 2 commit(s)
+|       [=] OTHER: 2
+|
 |   [CAL] Sun, Feb 15 - 7 commit(s)
 |       [*] NEW: 5
 |       [?] REFACTOR: 1
@@ -302,7 +304,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 309/1000
+|                                   Auto-generated from git log | Lines: 311/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 11:06 UTC                                                                   Total Commits: 270  
+|  Generated: 2026-03-05 13:41 UTC                                                                   Total Commits: 274  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 270 commits | 93 features | 60 fixes | Last: 5 mar 2026
+[R] 274 commits | 95 features | 60 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   223 commits  (31.9/day)
-|     Last 30d:  270 commits  (9.0/day)
-|     Last 90d:  270 commits  (3.0/day)
+|     Last 7d:   225 commits  (32.1/day)
+|     Last 30d:  274 commits  (9.1/day)
+|     Last 90d:  274 commits  (3.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (73)
+|   [*] NEW (75)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -101,6 +101,8 @@
 |   [c1f2c992] 04/03 - feat(design-system): brand token pipeline + living style guide (#31)
 |   [bb7ef8b1] 05/03 - feat(rules): MAIS+ Rules Engine — Issue #32 (14 features, 3 phases)
 |   [db9b7ca1] 05/03 - feat(agents): add DELEGATE clause to all 34 agent descriptions
+|   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
+|   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |
 |   [!] FIX (58)
 |   ------------------------------------------------------------------------
@@ -179,7 +181,7 @@
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |
-|   [#] DOCS (18)
+|   [#] DOCS (19)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -199,6 +201,7 @@
 |   [2b9f95b5] 04/03 - docs(inventario): surgical update v2026-03-04 -- 34 agents, 12 commands, skills 38
 |   [29578e57] 04/03 - docs(brandbook): add pre-built components reference — AI agents directed to template catalog
 |   [b804aca3] 04/03 - docs(brandbook): expand H) section with explicit snippets-utilizables catalog
+|   [dcbf4c8e] 05/03 - docs(output-styles): upgrade mais-marvis to v1.0 with 9 improvements
 |
 |   [+] TEST (6)
 |   ------------------------------------------------------------------------
@@ -251,10 +254,8 @@
 |   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
 |   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |
-|   [=] OTHER (16)
+|   [=] OTHER (15)
 |   ------------------------------------------------------------------------
-|   [f8bda5ec] 25/02 - Merge PR #7
-|   [d722ace4] 25/02 - Delete testremoto.md
 |   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
 |   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
 |   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
@@ -269,11 +270,15 @@
 |   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
 |   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
 |   [a667cee5] 05/03 - Merge PR #34
+|   [67173ec6] 05/03 - Add MAI+ Agent Analytics dashboard (m9) with tiered agent structure and visualizations
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Wed, Feb 25 - 2 commit(s)
+|       [=] OTHER: 2
+|
 |   [CAL] Sun, Feb 15 - 7 commit(s)
 |       [*] NEW: 5
 |       [?] REFACTOR: 1
@@ -299,7 +304,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 306/1000
+|                                   Auto-generated from git log | Lines: 311/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
