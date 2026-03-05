@@ -1,0 +1,44 @@
+# MAIS+ PR Auto-Label Configuration
+# Maps file paths to PR labels
+
+agents:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/agents/**'
+
+core:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/core/**'
+
+skills:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/skills/**'
+
+commands:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/commands/**'
+
+rules:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/rules/**'
+
+framework:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/Framework/**'
+
+templates:
+  - changed-files:
+    - any-glob-to-any-file: '.claude/templates/**'
+
+webos:
+  - changed-files:
+    - any-glob-to-any-file: 'webos/**'
+
+ci:
+  - changed-files:
+    - any-glob-to-any-file: '.github/**'
+
+docs:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '*.md'
+      - '.claude/docs/**'

@@ -1,0 +1,36 @@
+# MAIS+ Framework - Scheduled Health Check
+# Weekly drift detection and release gate validation
+
+name: Health
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'  # Every Monday at 08:00 UTC
+  workflow_dispatch:       # Manual trigger via GitHub UI
+
+concurrency:
+  group: health-check
+  cancel-in-progress: true
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Framework Health (strict)
+        run: node .claude/core/scripts/hardening/framework-health.js --check all --output text --strict
+
+      - name: Release Gate (production)
+        run: node .claude/core/scripts/hardening/release-gate.js --profile production --output text --strict
