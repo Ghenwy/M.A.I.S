@@ -1,6 +1,7 @@
 ---
 name: mais_start
-description: "MAIS+ Framework Initializer. Zero-friction setup: creates directories, memory files, validates state. Run after clone or update."
+description: "MAIS+ Framework Initializer. Zero-friction setup with self-healing, health scoring, diagnostics, and repair mode."
+agent: general-purpose
 ---
 
 # MAIS+ Framework Initializer
@@ -13,85 +14,234 @@ Zero-friction framework initialization. Run after cloning or updating MAIS+ Fram
 /mais_start
 ```
 
-## What It Does
+## Contract
 
-### 1. Directory Structure
-Creates required directories if missing:
-- `.claude/Memory/`
-- `.claude/Framework/temp/agents/`
-- `.claude/Framework/temp/scripts/`
-- `.claude/Framework/temp/logs/`
-- `.claude/Framework/temp/cache/`
-- `.claude/Framework/preflight/certificates/`
-- `.claude/Framework/preflight/escalations/`
+### Inputs
 
-### 2. Memory Files
-Initializes if missing:
-- `frameworkMemory.json` - Framework knowledge
-- `maisMemory.json` - Behavioral patterns
-- `agentMemory.json` - Agent execution logs
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| (none) | - | full | Full initialization with self-healing |
+| `--check` | flag | - | Status check only (no changes) |
+| `--fix` | flag | - | Fix missing items + validation tests |
+| `--repair <component>` | flag+arg | all | Repair: npm / dirs / memory / settings / webos / all |
+| `--wizard` | flag | - | Interactive first-run wizard |
 
-### 3. Settings Validation
-- Checks `settings.template.json` exists
-- Validates `settings.local.json`
-- Warns if API credentials missing
+### Outputs
 
-### 4. Preflight Checks
-- Node.js version
-- Git installation
-- SOT CLAUDE.md exists
-- Preflight scripts available
+| Artifact | Location | Format |
+|----------|----------|--------|
+| Health Card | stdout | ANSI colored terminal output |
+| Exit code | process | 0=READY / 1=DEGRADED / 2=BLOCKED / 3=FAILED |
+| Certificate | `.claude/Framework/preflight/certificates/` | JSON |
 
-### 5. WebOS Dependencies
+### Error Codes
+
+See `.claude/templates/errors/errors.md` section `START-*`:
+
+| Code | Severity | Trigger |
+|------|----------|---------|
+| START-PERM-001 | CRITICAL | Filesystem permission denied |
+| START-DISK-001 | CRITICAL | Disk space exhausted |
+| START-NPM-001 | HIGH | Missing package.json in deps dir |
+| START-NPM-002 | HIGH | npm dependency resolution failure |
+| START-JSON-001 | HIGH | Corrupt JSON in .claude/ |
+| START-NET-001 | MEDIUM | Network connectivity (npm registry) |
+| START-MOD-001 | MEDIUM | Missing Node.js module |
+
+## Steps
+
+### PASO 0: npm Dependencies
+
+Installs `@toon-format/toon` and `glob` in `.claude/core/` (NOT project root).
+Progress spinner shown during install. GH-020 safe: never touches host package-lock.json.
+
+### PASO 0b: WebOS Dependencies (conditional)
+
 Runs only if `webos/` directory exists:
 - Node.js >= 18 check (Vite 6 requirement)
 - `build-essential` check on Linux (make/gcc/g++ for node-pty)
 - Installs `webos/node_modules` via `npm install` if missing
-- Skipped silently if `webos/` not present
 
-### 6. Validation Tests
+### PASO 1: Directory Structure (11 directories)
+
+| # | Directory |
+|---|-----------|
+| 1 | `.claude/Memory/` |
+| 2 | `.claude/Framework/temp/agents/` |
+| 3 | `.claude/Framework/temp/scripts/` |
+| 4 | `.claude/Framework/temp/logs/` |
+| 5 | `.claude/Framework/temp/cache/` |
+| 6 | `.claude/Framework/preflight/certificates/` |
+| 7 | `.claude/Framework/preflight/escalations/` |
+| 8 | `.claude/Framework/agents/` |
+| 9 | `.claude/Framework/commands/` |
+| 10 | `.claude/Framework/docs/` |
+| 11 | `.claude/Framework/research/` |
+
+### PASO 2: Memory Files
+
+Initializes if missing (backs up corrupt files before recreating):
+- `frameworkMemory.json` -- Framework knowledge (K-XXXXXX)
+- `maisMemory.json` -- Behavioral patterns (P/N-XXXXXX)
+- `agentMemory.json` -- Agent execution logs (MB-XXXXXX)
+
+### PASO 3: Settings Validation
+
+- Creates `settings.template.json` if missing
+- Creates `settings.local.json` from template if missing
+- Warns if API credentials are still placeholders
+- Guards `.gitignore` to include `settings.local.json`
+
+### PASO 4: Preflight Checks
+
+- Memory health check (via `memory-check.js`)
+- Node.js version / Git installation
+- SOT CLAUDE.md existence
+- Version mismatch detection (SOT vs script VERSION constant)
+- Preflight scripts availability (ucp/mws/memory-check/preflight-cert)
+
+### PASO 5: Validation Tests (full/fix modes only)
+
 - UCP (Universal Context Provider) test
 - MWS (Memory Warmup Service) test
-- Memory health check
+- Memory health test
 
-### 7. Startup Certificate
-Generates certificate for audit trail.
+### PASO 6: Startup Certificate
+
+Generates audit trail certificate via `preflight-cert.js`.
 
 ## Modes
 
-| Flag | Description |
-|------|-------------|
-| (none) | Full initialization |
-| `--check` | Status check only (no changes) |
-| `--fix` | Fix missing + validation |
+| Mode | Flag | Behavior |
+|------|------|----------|
+| Full | (default) | Self-heal + all steps + validation + certificate |
+| Check | `--check` | All steps except validation tests and certificate |
+| Fix | `--fix` | Same as full (all steps + validation + certificate) |
+| Repair | `--repair <component>` | Target specific component for repair |
+| Wizard | `--wizard` | Interactive step-by-step with prompts |
 
-## Output
+## Health Score (0-100)
+
+Weighted formula across 6 components:
+
+| Component | Weight | 100% Condition |
+|-----------|--------|----------------|
+| NPM Deps | 15% | `.claude/core/node_modules` exists |
+| Directories | 15% | All 11 dirs exist |
+| Memory | 25% | 3 files exist + valid JSON |
+| Settings | 20% | `settings.local.json` exists + has secrets key |
+| Preflight | 15% | 0 errors (70 if warnings only) |
+| WebOS | 10% | `webos/node_modules` exists |
+
+### Exit Codes
+
+| Code | Status | Condition |
+|------|--------|-----------|
+| 0 | READY | 0 errors, 0 warnings |
+| 1 | DEGRADED | 0 errors, 1+ warnings |
+| 2 | BLOCKED | 1+ errors, health >= 50 |
+| 3 | FAILED | 1+ errors, health < 50 |
+
+### Health Card (terminal output)
 
 ```
-=== MAIS+ FRAMEWORK INITIALIZER v10.3.2 ===
-...
-Status: READY
-MAIS+ Framework is ready for operation.
+==================================================
+ MAIS+ Framework Health Card
+==================================================
+ Score: 85/100 (B)
+--------------------------------------------------
+ NPM Deps    [##########] 100%
+ Directories  [##########] 100%
+ Memory       [##########] 100%
+ Settings     [######....] 60%
+ Preflight    [#######...] 70%
+ WebOS        [##########] 100%
+==================================================
+ Status: DEGRADED (exit 1)
 ```
 
-## When to Run
+## Self-Healing (Autonomous)
 
-- **After clone**: Initialize fresh repository
-- **After pull**: Ensure new files exist
-- **Before work**: Validate framework state
-- **On error**: Fix missing items
+Runs automatically before standard checks. Three tiers:
+
+| Tier | Action | Risk |
+|------|--------|------|
+| SAFE-AUTO | Create missing dirs, restore memory files | None |
+| REQUIRES-BACKUP | Heal corrupt JSON (creates .bak first) | Low |
+| REQUIRES-HUMAN | Log warning only (manual intervention) | Medium |
+
+## DIAGNOSE Engine
+
+Pattern-matching diagnostic for 7 error types. Deterministic (no LLM).
+On any caught error, matches against `DIAGNOSE_PATTERNS` and outputs:
+- Error code (START-*) / Root cause / Fix command
+
+## Telegram Notification
+
+Fires on init complete if credentials configured (non-blocking, silent fail).
+Requires: `notification-config.js` `isConfigured()` returns true.
+Message: health score, grade, status, warning/error counts.
+
+## Wizard Mode
+
+Auto-detects first run (no `settings.local.json` + TTY) or `--wizard` flag:
+1. Create directory structure
+2. Initialize memory files
+3. Create settings.local.json
+4. Install framework npm deps
+5. Prompt: install WebOS deps? (y/N)
+6. Report health score
+
+## Troubleshooting
+
+### npm ERR! ERESOLVE
+```bash
+rm -rf .claude/core/node_modules .claude/core/package-lock.json
+node .claude/core/scripts/setup/mais-start.js
+```
+
+### EACCES permission denied
+```bash
+chmod -R u+rw .claude/
+```
+
+### SyntaxError: Unexpected token in JSON
+```bash
+node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"
+```
+
+### settings.local.json missing
+Wizard auto-creates it. Or: `node mais-start.js --repair settings`
+
+### WebOS deps timeout
+```bash
+node mais-start.js --repair webos
+```
+
+## Quality Gates
+
+```bash
+# Syntax check
+node -c .claude/core/scripts/setup/mais-start.js
+
+# Test suite (registered as maisStart in runner.js)
+node .claude/core/test/runner.js --suite=maisStart --verbose
+
+# Full init run
+node .claude/core/scripts/setup/mais-start.js
+
+# Repair mode
+node .claude/core/scripts/setup/mais-start.js --repair all
+```
 
 ## Execution
 
 ```bash
-# 1. Install TOON sync dependencies (first time only)
-npm install @toon-format/toon glob
-
-# 2. Run framework initialization
 node .claude/core/scripts/setup/mais-start.js
 ```
 
-> **Note**: The TOON sync script requires `@toon-format/toon` and `glob` packages. Install them once per project.
+> The script handles all dependency installation automatically.
+> No manual `npm install` required.
 
 ---
 *MAIS+ Framework v10.3.2*
