@@ -16,7 +16,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
-|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 10 utils, see SOT
+|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 18 utils, see below
 |   |-- a11y/            # a11y-quick-checks.js
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
@@ -81,8 +81,18 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |----------|---------|----------|
 | github.md | GitHub API operations (15 sections) | 2026-02-19 |
 | framework-context-sync.md | Context sync (CLAUDE.md + Cascade + TreeRAG + Indexes) | 2026-03-02 |
+| gitlab.md | GitLab API v4 operations (pipelines, issues, MRs, registry) | 2026-02-27 |
+| remote-workspace-setup.md | Remote workspace config for headless Ubuntu servers | DRAFT |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
+
+---
+
+## Shared Utilities (18)
+
+All 18 utilities in `.claude/core/scripts/shared/` — use these to eliminate code duplication:
+
+`file-utils.js` / `sequence-manager.js` / `resolver-base.js` / `preflight-protocol.js` / `spec-validator.js` / `compatibility-bridge.js` / `toon-helper.js` / `state-sync.js` / `batch-runner.js` / `progress-indicator.js` / `phase-checkpoint.js` / `state-bridge.js` / `output-chunker.js` / `constraint-validator.js` / `chunk-integration.js` / `project-root.js` / `minimum-subphases.js` / `settings-loader.js`
 
 ---
 *MAIS+ Framework v10.3.2 | Core Module*

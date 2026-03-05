@@ -37,6 +37,13 @@
   let inlineInput: { active: boolean; label: string; value: string; callback: (val: string) => void } = $state({
     active: false, label: '', value: '', callback: () => {},
   });
+  let inlineInputEl: HTMLInputElement | null = $state(null);
+
+  $effect(() => {
+    if (inlineInput.active && inlineInputEl) {
+      inlineInputEl.focus();
+    }
+  });
 
   function showInlineInput(label: string, defaultValue: string, callback: (val: string) => void) {
     inlineInput = { active: true, label, value: defaultValue, callback };
@@ -466,13 +473,14 @@
 
     {#if inlineInput.active}
       <div class="inline-input-bar">
-        <label class="inline-label">{inlineInput.label}</label>
+        <label class="inline-label" for="inline-input-field">{inlineInput.label}</label>
         <input
+          id="inline-input-field"
           class="inline-input"
           type="text"
           bind:value={inlineInput.value}
+          bind:this={inlineInputEl}
           onkeydown={(e) => { if (e.key === 'Enter') submitInlineInput(); if (e.key === 'Escape') cancelInlineInput(); }}
-          autofocus
         />
         <button class="toolbar-btn" onclick={submitInlineInput}>OK</button>
         <button class="toolbar-btn" onclick={cancelInlineInput}>Cancel</button>

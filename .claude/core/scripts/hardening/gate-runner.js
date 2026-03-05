@@ -7,8 +7,9 @@
 
 const path = require('path');
 const { writeJson } = require('../shared/file-utils');
+const { getProjectRoot } = require('../shared/project-root');
 
-const PROJECT_ROOT = path.resolve(__dirname, '../../../../..');
+const PROJECT_ROOT = getProjectRoot();
 
 const SCOPE_GATES = {
   PoC: ['LINT', 'BUILD', 'SMOKE', 'UNIT'],
