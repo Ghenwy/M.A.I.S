@@ -53,7 +53,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .cl-item:hover{border-left-color:var(--mais-blue)}
 .cl-hash{font-family:monospace;font-size:.72rem;color:var(--mais-blue)}
 .cl-type{display:inline-block;font-size:.65rem;padding:1px 6px;border-radius:3px;font-weight:600;margin-bottom:3px}
-.type-feat{background:rgba(30,144,255,.2);color:var(--mais-cyan)}
+.type-feat{background:rgba(50,205,50,.2);color:var(--mais-green)}
 .type-fix{background:rgba(50,205,50,.15);color:var(--mais-green)}
 .type-chore{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}
 .cl-msg{font-size:.82rem;color:rgba(255,255,255,.85);line-height:1.4}
@@ -63,7 +63,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .velocity-section{}
 .vel-chart{background:rgba(0,0,0,.15);border-radius:8px;padding:var(--mais-space-4)}
 .vel-bars{display:flex;align-items:flex-end;height:64px;gap:3px}
-.vel-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(30,144,255,.2);min-width:6px;transition:height .5s ease,background .15s}
+.vel-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(50,205,50,.25);min-width:6px;transition:height .5s ease,background .15s}
 .vel-bar:hover{background:var(--mais-blue)}
 .vel-bar:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
 .vel-labels{display:flex;justify-content:space-between;font-size:.68rem;color:rgba(255,255,255,.35);margin-top:var(--mais-space-1)}
@@ -81,7 +81,7 @@ body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',s
 .gantt-label{font-size:.78rem;color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gantt-track{height:20px;background:rgba(255,255,255,.04);border-radius:100px;position:relative;overflow:hidden}
 .gantt-bar{position:absolute;height:100%;border-radius:100px;display:flex;align-items:center;padding:0 var(--mais-space-2);font-size:.65rem;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden}
-.g-bar-webos{left:0;width:55%;background:linear-gradient(90deg,var(--mais-blue),rgba(30,144,255,.6))}
+.g-bar-webos{left:0;width:55%;background:linear-gradient(90deg,var(--mais-cyan),rgba(0,191,255,.5))}
 .g-bar-agents{left:20%;width:50%;background:linear-gradient(90deg,var(--mais-cyan),rgba(0,191,255,.6))}
 .g-bar-telegram{left:35%;width:30%;background:linear-gradient(90deg,var(--mais-green),rgba(50,205,50,.6))}
 .g-bar-dashboard{left:50%;width:50%;background:linear-gradient(90deg,var(--mais-lime),rgba(127,255,0,.6));color:var(--mais-navy)}
@@ -135,7 +135,7 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
       </div>
       <div class="branch-stats" role="list" aria-label="Estadisticas de la rama">
         <div role="listitem" style="text-align:center">
-          <div class="bstat-val" style="color:var(--mais-blue)">270</div>
+          <div class="bstat-val" style="color:var(--mais-green)">270</div>
           <div class="bstat-label">Total commits</div>
         </div>
         <div role="listitem" style="text-align:center">
@@ -211,7 +211,7 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
         <div class="vel-bar" style="height:48%" tabindex="0" aria-label="Dia 4: ~24 commits"></div>
         <div class="vel-bar" style="height:62%" tabindex="0" aria-label="Dia 5: ~31 commits"></div>
         <div class="vel-bar" style="height:75%" tabindex="0" aria-label="Dia 6: ~38 commits"></div>
-        <div class="vel-bar" style="height:100%;background:var(--mais-blue)" tabindex="0" aria-label="Dia 7 hoy: 50+ commits"></div>
+        <div class="vel-bar" style="height:100%;background:var(--mais-green)" tabindex="0" aria-label="Dia 7 hoy: 50+ commits"></div>
       </div>
       <div class="vel-labels" aria-hidden="true">
         <span>7d ago</span><span></span><span></span><span></span><span></span><span></span><span>today</span>
@@ -219,7 +219,7 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
     </div>
     <div class="vel-stats" role="list" aria-label="Estadisticas de velocidad">
       <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-green)">31.9</div><div class="vel-stat-label">commits/dia (7d)</div></div>
-      <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-blue)">9.0</div><div class="vel-stat-label">commits/dia (30d)</div></div>
+      <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-green)">9.0</div><div class="vel-stat-label">commits/dia (30d)</div></div>
       <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-cyan)">270</div><div class="vel-stat-label">total commits (30d)</div></div>
     </div>
   </section>
@@ -297,7 +297,7 @@ footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba
   // Velocity bar tooltips via keyboard
   document.querySelectorAll('.vel-bar').forEach(function(bar){
     bar.addEventListener('keydown',function(e){
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();this.style.background='var(--mais-blue)';}
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();this.style.background='var(--mais-green)';}
     });
   });
 })();

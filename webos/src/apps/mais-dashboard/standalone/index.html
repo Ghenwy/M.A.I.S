@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAIS+ Framework Dashboard — Standalone</title>
+  <style>
+    /* ====================================================
+       BRANDBOOK CONTRACT — MAIS+ product_ui dark
+       All values MUST come from these tokens. No exceptions.
+    ==================================================== */
+    :root {
+      --mais-navy: #0B0B45;
+      --mais-blue: #1E90FF;
+      --mais-cyan: #00BFFF;
+      --mais-sky: #87CEEB;
+      --mais-green: #32CD32;
+      --mais-lime: #7FFF00;
+      --mais-ink: #333333;
+      --mais-white: #FFFFFF;
+      --mais-bg-elevated: #15155C;
+      --mais-bg-elevated-soft: #1B1B6B;
+      --mais-shadow-sm: 0 1px 2px rgba(11,11,69,.30);
+      --mais-shadow-md: 0 4px 12px rgba(11,11,69,.40);
+      --mais-shadow-lg: 0 10px 15px rgba(11,11,69,.40), 0 4px 6px rgba(11,11,69,.20);
+      --mais-shadow-focus: 0 0 0 3px rgba(30,144,255,.40);
+      --mais-space-1: 0.25rem; --mais-space-2: 0.5rem; --mais-space-3: 0.75rem;
+      --mais-space-4: 1rem;   --mais-space-6: 1.5rem; --mais-space-8: 2rem;
+      --mais-radius-sm: 4px; --mais-radius-md: 8px; --mais-radius-lg: 12px;
+      --mais-text-xs: 0.75rem; --mais-text-sm: 0.875rem; --mais-text-base: 1rem;
+      --mais-text-lg: 1.125rem; --mais-text-xl: 1.25rem; --mais-text-2xl: 1.5rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--mais-navy);
+      color: var(--mais-white);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute; top: -48px; left: 0; z-index: 9999;
+      background: var(--mais-green); color: var(--mais-navy);
+      padding: var(--mais-space-2) var(--mais-space-4); font-weight: 700;
+      text-decoration: none; border-radius: 0 0 var(--mais-radius-sm) 0;
+      transition: top .15s;
+    }
+    .skip-link:focus { top: 0; outline: none; }
+
+    /* Header */
+    .app-header {
+      background: var(--mais-bg-elevated);
+      border-bottom: 1px solid rgba(30,144,255,.18);
+      padding: 0 var(--mais-space-6);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--mais-space-4);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-brand { display: flex; align-items: center; gap: var(--mais-space-3); }
+    .brand-icon { color: var(--mais-green); display: flex; align-items: center; }
+    .brand-name {
+      font-family: 'Clash Display', 'DM Sans', sans-serif;
+      font-size: var(--mais-text-xl);
+      font-weight: 700;
+      color: var(--mais-green);
+      letter-spacing: .04em;
+    }
+    .brand-sub { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); }
+
+    .header-vitals { display: flex; align-items: center; gap: var(--mais-space-3); }
+    .vitals-pill {
+      display: flex; align-items: center; gap: 4px;
+      padding: 2px var(--mais-space-3);
+      background: rgba(255,255,255,.06);
+      border-radius: 100px;
+      font-size: var(--mais-text-xs);
+    }
+    .vitals-pill-lbl { color: rgba(255,255,255,.40); }
+    .vitals-pill-val { font-weight: 700; }
+    .vitals-pill-val.green { color: var(--mais-green); }
+    .vitals-pill-val.cyan  { color: var(--mais-cyan);  }
+    .vitals-pill-val.sky   { color: var(--mais-sky);   }
+
+    .standalone-badge {
+      font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 100px;
+      background: rgba(135,206,235,.12); color: var(--mais-sky);
+      border: 1px solid rgba(135,206,235,.20);
+    }
+
+    /* Layout */
+    .app-body { display: grid; grid-template-columns: 220px 1fr; height: calc(100vh - 56px); overflow: hidden; }
+
+    /* Sidebar nav */
+    .sidebar {
+      background: var(--mais-bg-elevated);
+      border-right: 1px solid rgba(30,144,255,.12);
+      padding: var(--mais-space-4) 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(30,144,255,.15); border-radius: 2px; }
+    .nav-section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .08em;
+      color: rgba(255,255,255,.30); padding: var(--mais-space-2) var(--mais-space-4) var(--mais-space-1);
+      text-transform: uppercase;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: var(--mais-space-2);
+      padding: var(--mais-space-2) var(--mais-space-4);
+      color: rgba(255,255,255,.55);
+      text-decoration: none;
+      font-size: var(--mais-text-sm);
+      border-left: 2px solid transparent;
+      transition: all .12s;
+    }
+    .nav-link:hover { color: var(--mais-white); background: rgba(255,255,255,.04); }
+    .nav-link.active { color: var(--mais-green); border-left-color: var(--mais-green); background: rgba(50,205,50,.07); font-weight: 600; }
+    .nav-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--mais-blue); }
+
+    /* Main content */
+    .main-content {
+      overflow-y: auto;
+      padding: var(--mais-space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--mais-space-6);
+    }
+    .main-content::-webkit-scrollbar { width: 5px; }
+    .main-content::-webkit-scrollbar-thumb { background: rgba(30,144,255,.15); border-radius: 3px; }
+
+    /* Sections */
+    .section-title {
+      font-family: 'Clash Display', 'DM Sans', sans-serif;
+      font-size: var(--mais-text-xl);
+      font-weight: 700;
+      color: var(--mais-white);
+      margin-bottom: var(--mais-space-4);
+      display: flex; align-items: center; gap: var(--mais-space-3);
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(50,205,50,.3), transparent);
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--mais-space-4);
+    }
+    .card {
+      background: var(--mais-bg-elevated-soft);
+      border: 1px solid rgba(30,144,255,.12);
+      border-radius: var(--mais-radius-md);
+      overflow: hidden;
+      transition: box-shadow .15s;
+    }
+    .card:hover { box-shadow: var(--mais-shadow-md); }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--mais-space-3) var(--mais-space-4);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .card-title {
+      font-size: var(--mais-text-sm); font-weight: 600; color: var(--mais-white);
+      display: flex; align-items: center; gap: var(--mais-space-2);
+    }
+    .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
+
+    .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
+    .badge-green  { background: rgba(50,205,50,.15);   color: var(--mais-green); }
+    .badge-cyan   { background: rgba(0,191,255,.12);   color: var(--mais-cyan);  }
+    .badge-sky    { background: rgba(135,206,235,.12); color: var(--mais-sky);   }
+    .badge-lime   { background: rgba(127,255,0,.10);   color: var(--mais-lime);  }
+    .badge-warn   { background: rgba(255,170,0,.15);   color: #FFAA00;           }
+    .badge-webos  { background: rgba(30,144,255,.10);  color: var(--mais-blue);  }
+
+    /* KPI cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--mais-space-3); }
+    .kpi-card {
+      background: var(--mais-bg-elevated-soft);
+      border: 1px solid rgba(30,144,255,.10);
+      border-radius: var(--mais-radius-md);
+      padding: var(--mais-space-3) var(--mais-space-4);
+      display: flex; flex-direction: column; gap: var(--mais-space-1);
+    }
+    .kpi-val { font-size: var(--mais-text-2xl); font-weight: 700; line-height: 1; }
+    .kpi-label { font-size: var(--mais-text-xs); color: rgba(255,255,255,.45); }
+    .kpi-trend { font-size: 10px; color: rgba(255,255,255,.30); }
+
+    /* WebOS-only notice */
+    .webos-notice {
+      background: rgba(30,144,255,.06);
+      border: 1px dashed rgba(30,144,255,.25);
+      border-radius: var(--mais-radius-sm);
+      padding: var(--mais-space-3) var(--mais-space-4);
+      font-size: var(--mais-text-xs);
+      color: rgba(255,255,255,.45);
+      display: flex; align-items: center; gap: var(--mais-space-2);
+    }
+    .webos-notice svg { color: var(--mais-blue); flex-shrink: 0; }
+
+    /* RUNNABILITY_GAP */
+    .gap-notice {
+      font-size: var(--mais-text-xs);
+      background: rgba(255,170,0,.07);
+      border: 1px solid rgba(255,170,0,.20);
+      border-radius: var(--mais-radius-sm);
+      padding: var(--mais-space-2) var(--mais-space-3);
+      color: rgba(255,200,0,.80);
+    }
+    .gap-notice strong { color: #FFAA00; }
+    .gap-notice code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
+
+    /* Tier donut */
+    .donut-row { display: flex; align-items: center; gap: var(--mais-space-4); }
+    .tier-list { list-style: none; display: flex; flex-direction: column; gap: var(--mais-space-2); }
+    .tier-row { display: grid; grid-template-columns: 8px 1fr auto auto; gap: var(--mais-space-2); align-items: center; font-size: var(--mais-text-xs); }
+    .tier-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .tier-name { color: rgba(255,255,255,.70); }
+    .tier-count { font-weight: 700; }
+    .tier-model { font-family: 'Courier New', monospace; font-size: 10px; color: rgba(255,255,255,.30); }
+
+    /* Source table */
+    .src-table { width: 100%; border-collapse: collapse; font-size: var(--mais-text-xs); }
+    .src-table th { text-align: left; color: rgba(255,255,255,.40); padding: var(--mais-space-1) var(--mais-space-2); border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 600; }
+    .src-table td { padding: var(--mais-space-2); border-bottom: 1px solid rgba(255,255,255,.04); }
+    .src-id { font-family: 'Courier New', monospace; color: var(--mais-cyan); }
+    .src-path { color: rgba(255,255,255,.55); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-ok  { color: var(--mais-green); font-weight: 600; }
+    .status-gap { color: #FFAA00; font-weight: 600; }
+
+    /* Bar chart */
+    .bar-chart { display: flex; flex-direction: column; gap: var(--mais-space-2); }
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 30px; align-items: center; gap: var(--mais-space-2); font-size: var(--mais-text-xs); }
+    .bar-name { color: rgba(255,255,255,.60); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 10px; background: rgba(255,255,255,.06); border-radius: 100px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 100px; opacity: .85; }
+    .bar-val { font-weight: 700; font-size: var(--mais-text-xs); text-align: right; }
+
+    /* Heatmap */
+    .hm-grid { display: flex; gap: 3px; }
+    .hm-col { display: flex; flex-direction: column; gap: 3px; }
+    .hm-cell { width: 12px; height: 12px; border-radius: 2px; cursor: default; }
+
+    /* Changelog */
+    .cl-list { list-style: none; display: flex; flex-direction: column; gap: var(--mais-space-2); }
+    .cl-entry { display: grid; grid-template-columns: auto 1fr auto; gap: var(--mais-space-2); align-items: center; font-size: var(--mais-text-xs); }
+    .cl-type { font-weight: 600; font-size: 10px; white-space: nowrap; }
+    .cl-msg { color: rgba(255,255,255,.70); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cl-hash { font-family: 'Courier New', monospace; font-size: 10px; color: rgba(255,255,255,.25); }
+
+    /* Session ID */
+    .sid-row { display: flex; align-items: center; gap: var(--mais-space-2); }
+    .sid-label { font-size: var(--mais-text-xs); color: rgba(255,255,255,.40); }
+    .sid-val { font-family: 'Courier New', monospace; font-size: var(--mais-text-sm); color: var(--mais-cyan); }
+    .copy-btn {
+      background: transparent; border: 1px solid rgba(255,255,255,.15);
+      color: rgba(255,255,255,.50); padding: 3px 8px;
+      border-radius: var(--mais-radius-sm); cursor: pointer;
+      font-size: 10px; transition: all .12s;
+    }
+    .copy-btn:hover { border-color: var(--mais-green); color: var(--mais-green); }
+    .copy-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
+
+    /* Health dot */
+    .health-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      display: inline-block; flex-shrink: 0;
+    }
+    .health-dot.ok { background: var(--mais-green); box-shadow: 0 0 5px rgba(50,205,50,.5); }
+    .health-dot.gap { background: #FF6B6B; }
+
+    /* Branch widget */
+    .branch-row { display: flex; align-items: center; gap: var(--mais-space-2); font-size: var(--mais-text-xs); }
+    .branch-name { color: var(--mais-sky); font-weight: 600; }
+    .commit-hash { font-family: 'Courier New', monospace; color: rgba(255,255,255,.35); font-size: 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .copy-btn, .nav-link { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="app-header" role="banner">
+    <div class="header-brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+      </span>
+      <div>
+        <div class="brand-name">MAIS+</div>
+        <div class="brand-sub">Framework Dashboard v1.0.0</div>
+      </div>
+    </div>
+    <div class="header-vitals" aria-label="System vitals">
+      <div class="vitals-pill">
+        <span class="vitals-pill-lbl">Agents</span>
+        <span class="vitals-pill-val green">34</span>
+      </div>
+      <div class="vitals-pill">
+        <span class="vitals-pill-lbl">Branch</span>
+        <span class="vitals-pill-val sky">feature/dashboard</span>
+      </div>
+      <div class="vitals-pill">
+        <span class="vitals-pill-lbl">Commit</span>
+        <span class="vitals-pill-val cyan">f8fda19</span>
+      </div>
+      <span class="standalone-badge" role="status">STANDALONE</span>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="Dashboard navigation">
+      <span class="nav-section-label">Overview</span>
+      <a class="nav-link active" href="#overview" aria-current="page">Overview</a>
+      <a class="nav-link" href="#agents">Agents</a>
+
+      <span class="nav-section-label">Framework</span>
+      <a class="nav-link" href="#memory">Memory</a>
+      <a class="nav-link" href="#data-sources">Data Sources</a>
+      <a class="nav-link" href="#usage">Usage Economics</a>
+
+      <span class="nav-section-label">Intelligence</span>
+      <a class="nav-link" href="#intelligence">Intelligence</a>
+      <a class="nav-link" href="#session">Session</a>
+      <a class="nav-link" href="#tools">Tools</a>
+
+      <span class="nav-section-label">Delivery</span>
+      <a class="nav-link" href="#changelog">Changelog</a>
+      <a class="nav-link" href="#cost">Cost Tracker</a>
+    </nav>
+
+    <!-- Main -->
+    <main id="main" class="main-content" aria-label="Dashboard content">
+
+      <!-- OVERVIEW -->
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 class="section-title" id="overview-title">Overview</h2>
+
+        <!-- G-01: Vitals KPIs -->
+        <div class="kpi-grid" aria-label="Framework KPIs">
+          <div class="kpi-card">
+            <span class="kpi-val" style="color:var(--mais-green)">34</span>
+            <span class="kpi-label">Total Agents</span>
+            <span class="kpi-trend">1 Challenger / 7 Master / 12 Diamond / 14 Emerald</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val" style="color:var(--mais-cyan)">38</span>
+            <span class="kpi-label">Skills</span>
+            <span class="kpi-trend">DS-06 source</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val" style="color:var(--mais-lime)">12</span>
+            <span class="kpi-label">Commands</span>
+            <span class="kpi-trend">Registered</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val" style="color:var(--mais-sky)">3</span>
+            <span class="kpi-label">Memory Tiers</span>
+            <span class="kpi-trend">Agent / Framework / MAIS</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val" style="color:var(--mais-green)">10.3.2</span>
+            <span class="kpi-label">Framework Version</span>
+            <span class="kpi-trend">production</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val" style="color:var(--mais-cyan)">PR#34</span>
+            <span class="kpi-label">Last Merged</span>
+            <span class="kpi-trend">feature/agents-refactor</span>
+          </div>
+        </div>
+
+        <!-- G-02: Session ID -->
+        <div class="card" style="margin-top:var(--mais-space-4)">
+          <div class="card-header">
+            <span class="card-title">Session ID <span class="badge badge-green">G-02</span></span>
+          </div>
+          <div class="card-body">
+            <div class="sid-row">
+              <span class="sid-label">SID</span>
+              <code class="sid-val" id="sid-display">—</code>
+              <button class="copy-btn" onclick="copySID()" aria-label="Copy session ID">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AGENTS -->
+      <section id="agents" aria-labelledby="agents-title">
+        <h2 class="section-title" id="agents-title">Agents <span class="badge badge-green">F-GC-02</span></h2>
+
+        <div class="card-grid">
+          <!-- G-05: Tier Donut -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Tier Distribution <span class="badge badge-green">G-05</span></span>
+            </div>
+            <div class="card-body">
+              <div class="donut-row">
+                <svg width="96" height="96" viewBox="0 0 96 96" aria-label="Tier donut: Challenger 1, Master 7, Diamond 12, Emerald 14" role="img">
+                  <!-- Track -->
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="12"/>
+                  <!-- Challenger 1/34 -->
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#FFD700" stroke-width="12"
+                    stroke-dasharray="5.9 208.1" stroke-dashoffset="0" transform="rotate(-90 48 48)" opacity=".9"/>
+                  <!-- Master 7/34 -->
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#00BFFF" stroke-width="12"
+                    stroke-dasharray="41.5 172.5" stroke-dashoffset="-5.9" transform="rotate(-90 48 48)" opacity=".85"/>
+                  <!-- Diamond 12/34 -->
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#32CD32" stroke-width="12"
+                    stroke-dasharray="71.1 142.9" stroke-dashoffset="-47.4" transform="rotate(-90 48 48)" opacity=".85"/>
+                  <!-- Emerald 14/34 -->
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#87CEEB" stroke-width="12"
+                    stroke-dasharray="83.0 131.0" stroke-dashoffset="-118.5" transform="rotate(-90 48 48)" opacity=".80"/>
+                  <text x="48" y="44" text-anchor="middle" font-size="18" font-weight="700" fill="white" font-family="'DM Sans',sans-serif">34</text>
+                  <text x="48" y="57" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.40)" font-family="'DM Sans',sans-serif">agents</text>
+                </svg>
+                <ul class="tier-list" aria-label="Tier breakdown">
+                  <li class="tier-row">
+                    <span class="tier-dot" style="background:#FFD700"></span>
+                    <span class="tier-name">Challenger</span>
+                    <span class="tier-count" style="color:#FFD700">1</span>
+                    <span class="tier-model">opus</span>
+                  </li>
+                  <li class="tier-row">
+                    <span class="tier-dot" style="background:var(--mais-cyan)"></span>
+                    <span class="tier-name">Master</span>
+                    <span class="tier-count" style="color:var(--mais-cyan)">7</span>
+                    <span class="tier-model">opus</span>
+                  </li>
+                  <li class="tier-row">
+                    <span class="tier-dot" style="background:var(--mais-green)"></span>
+                    <span class="tier-name">Diamond</span>
+                    <span class="tier-count" style="color:var(--mais-green)">12</span>
+                    <span class="tier-model">sonnet</span>
+                  </li>
+                  <li class="tier-row">
+                    <span class="tier-dot" style="background:var(--mais-sky)"></span>
+                    <span class="tier-name">Emerald</span>
+                    <span class="tier-count" style="color:var(--mais-sky)">14</span>
+                    <span class="tier-model">haiku</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- F-MR-03: Agent Heatmap placeholder -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Activity Heatmap <span class="badge badge-green">F-MR-03</span></span>
+            </div>
+            <div class="card-body">
+              <div class="hm-grid" aria-label="Agent execution heatmap — fixture data" role="img">
+                <script>
+                  // Build simple heatmap fixture inline
+                  document.currentScript.outerHTML = (() => {
+                    const cols = 7, rows = 5;
+                    let html = '';
+                    for (let c = 0; c < cols; c++) {
+                      html += '<div class="hm-col">';
+                      for (let r = 0; r < rows; r++) {
+                        const v = Math.random();
+                        const bg = v < 0.5 ? 'rgba(255,255,255,.05)' : v < 0.7 ? 'rgba(50,205,50,.25)' : v < 0.85 ? 'rgba(50,205,50,.55)' : 'var(--mais-green)';
+                        html += `<div class="hm-cell" style="background:${bg}" title="${Math.floor(v*5)} executions"></div>`;
+                      }
+                      html += '</div>';
+                    }
+                    return html;
+                  })();
+                </script>
+              </div>
+              <p style="font-size:10px;color:rgba(255,255,255,.25);margin-top:var(--mais-space-2)">Fixture — connect to agentMemory.json for real data</p>
+            </div>
+          </div>
+
+          <!-- F-GC-02: Observatory note -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Agent Observatory <span class="badge badge-green">F-GC-02</span></span>
+            </div>
+            <div class="card-body">
+              <div class="webos-notice" role="status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Live feed requires WebOS — opens mais-dashboard app in the OS.
+              </div>
+              <div style="margin-top:var(--mais-space-3)">
+                <p style="font-size:var(--mais-text-xs);color:rgba(255,255,255,.50);margin-bottom:var(--mais-space-2)">Fixture — recent executions from DS-01:</p>
+                <div style="font-size:10px;font-family:'Courier New',monospace;color:rgba(255,255,255,.45);line-height:1.8">
+                  MB-001245 · mais_cto · feature/dashboard<br>
+                  MB-001244 · mais_front_master · webos integration<br>
+                  MB-001243 · mais_technical_excellence · qa review<br>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEMORY -->
+      <section id="memory" aria-labelledby="memory-title">
+        <h2 class="section-title" id="memory-title">Memory <span class="badge badge-cyan">F-MR-02</span></h2>
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Agent Memory <span class="badge badge-green">DS-01</span></span>
+              <span style="font-size:10px;color:rgba(255,255,255,.35)">MB-* entries</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size:var(--mais-text-xs);color:rgba(255,255,255,.50)">Path: <code style="font-family:'Courier New',monospace;color:var(--mais-cyan)">.claude/Memory/agentMemory.json</code></div>
+              <div style="margin-top:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                <span class="health-dot ok" aria-hidden="true"></span>
+                <span style="color:var(--mais-green);margin-left:6px">File present — connect WebOS for live counts</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Framework Memory <span class="badge badge-cyan">DS-02</span></span>
+              <span style="font-size:10px;color:rgba(255,255,255,.35)">K-* entries</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size:var(--mais-text-xs);color:rgba(255,255,255,.50)">Path: <code style="font-family:'Courier New',monospace;color:var(--mais-cyan)">.claude/Memory/frameworkMemory.json</code></div>
+              <div style="margin-top:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                <span class="health-dot ok" aria-hidden="true"></span>
+                <span style="color:var(--mais-green);margin-left:6px">Knowledge base — use F-MR-08 Cascade Tree in WebOS</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">MAIS Memory <span class="badge badge-sky">DS-03</span></span>
+              <span style="font-size:10px;color:rgba(255,255,255,.35)">P/N-* patterns</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size:var(--mais-text-xs);color:rgba(255,255,255,.50)">Path: <code style="font-family:'Courier New',monospace;color:var(--mais-cyan)">.claude/Memory/maisMemory.json</code></div>
+              <div style="margin-top:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                <span class="health-dot ok" aria-hidden="true"></span>
+                <span style="color:var(--mais-green);margin-left:6px">Behavioral patterns — P+/N- indexed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DATA SOURCES (F-MR-01) -->
+      <section id="data-sources" aria-labelledby="ds-title">
+        <h2 class="section-title" id="ds-title">Data Sources <span class="badge badge-cyan">F-MR-01</span></h2>
+        <div class="card">
+          <div class="card-body">
+            <table class="src-table" aria-label="14 data sources status">
+              <thead>
+                <tr><th>ID</th><th>Path / Endpoint</th><th>Type</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="src-id">DS-01</code></td><td class="src-path">.claude/Memory/agentMemory.json</td><td>JSON</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-02</code></td><td class="src-path">.claude/Memory/frameworkMemory.json</td><td>JSON</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-03</code></td><td class="src-path">.claude/Memory/maisMemory.json</td><td>JSON</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-04</code></td><td class="src-path">.claude/Framework/commands/mais_executor/progress_executor.toon</td><td>TOON</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-05</code></td><td class="src-path">.claude/core/index/agents.json</td><td>JSON</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-06</code></td><td class="src-path">.claude/core/index/skills.json</td><td>JSON</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-07</code></td><td class="src-path">.claude/CHANGELOG.md</td><td>MD</td><td class="status-ok">available</td></tr>
+                <tr><td><code class="src-id">DS-08</code></td><td class="src-path">.claude/Framework/reports/hardening/latest/release_gate_report.json</td><td>JSON</td><td style="color:rgba(255,255,255,.40)">unchecked</td></tr>
+                <tr><td><code class="src-id">DS-09</code></td><td class="src-path">.claude/Framework/reports/hardening/latest/framework_health_report.json</td><td>JSON</td><td style="color:rgba(255,255,255,.40)">unchecked</td></tr>
+                <tr><td><code class="src-id">DS-10</code></td><td class="src-path">.claude/Framework/logs/bot-audit.jsonl</td><td>JSONL</td><td class="status-gap">RUNNABILITY_GAP</td></tr>
+                <tr><td><code class="src-id">DS-11</code></td><td class="src-path">.claude/Framework/logs/session_metrics.jsonl</td><td>JSONL</td><td class="status-gap">RUNNABILITY_GAP</td></tr>
+                <tr><td><code class="src-id">DS-12</code></td><td class="src-path">http://localhost:5173/api/system/metrics</td><td>API</td><td style="color:rgba(255,255,255,.40)">requires WebOS server</td></tr>
+                <tr><td><code class="src-id">DS-13</code></td><td class="src-path">http://localhost:3333/events</td><td>SSE</td><td style="color:rgba(255,255,255,.40)">requires dashboard-server</td></tr>
+                <tr><td><code class="src-id">DS-14</code></td><td class="src-path">git log --oneline -5 / git branch --show-current</td><td>GIT</td><td class="status-ok">available</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- USAGE ECONOMICS (F-MR-09) -->
+      <section id="usage" aria-labelledby="usage-title">
+        <h2 class="section-title" id="usage-title">Usage Economics <span class="badge badge-lime">F-MR-09</span></h2>
+        <div class="card">
+          <div class="card-body">
+            <div class="bar-chart" aria-label="Skill usage bar chart — fixture from DS-06">
+              <div class="bar-row"><span class="bar-name">mais-git-sync</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--mais-green)"></div></div><span class="bar-val" style="color:var(--mais-green)">45</span></div>
+              <div class="bar-row"><span class="bar-name">mais-frontend-design</span><div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--mais-cyan)"></div></div><span class="bar-val" style="color:var(--mais-cyan)">32</span></div>
+              <div class="bar-row"><span class="bar-name">mais-learn</span><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--mais-sky)"></div></div><span class="bar-val" style="color:var(--mais-sky)">28</span></div>
+              <div class="bar-row"><span class="bar-name">mais-typescript</span><div class="bar-track"><div class="bar-fill" style="width:47%;background:var(--mais-lime)"></div></div><span class="bar-val" style="color:var(--mais-lime)">21</span></div>
+              <div class="bar-row"><span class="bar-name">mais-deepresearch</span><div class="bar-track"><div class="bar-fill" style="width:40%;background:rgba(50,205,50,.7)"></div></div><span class="bar-val" style="color:rgba(50,205,50,.9)">18</span></div>
+              <div class="bar-row"><span class="bar-name">mais-github-actions</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:rgba(0,191,255,.7)"></div></div><span class="bar-val" style="color:var(--mais-cyan)">14</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTELLIGENCE -->
+      <section id="intelligence" aria-labelledby="intel-title">
+        <h2 class="section-title" id="intel-title">Intelligence</h2>
+        <div class="card-grid">
+          <!-- F-GC-01 DEGRADED -->
+          <div class="card" style="border-color:rgba(255,170,0,.25)">
+            <div class="card-header">
+              <span class="card-title">Intelligence Engine <span class="badge badge-warn">F-GC-01</span></span>
+              <span style="font-size:10px;font-weight:700;color:#FF6B6B;background:rgba(255,107,107,.12);padding:1px 6px;border-radius:100px">DEGRADED</span>
+            </div>
+            <div class="card-body">
+              <div class="gap-notice"><strong>RUNNABILITY_GAP</strong> — No <code>/api/analyze</code> in gateway-http.js. Start bot-daemon to enable.</div>
+            </div>
+          </div>
+          <!-- F-GC-04 RUNNABILITY_GAP -->
+          <div class="card" style="border-color:rgba(255,170,0,.18)">
+            <div class="card-header">
+              <span class="card-title">Session Intelligence <span class="badge badge-warn">F-GC-04</span></span>
+              <span style="font-size:9px;font-weight:700;color:#FFAA00;background:rgba(255,170,0,.12);padding:1px 6px;border-radius:100px">RUNNABILITY_GAP</span>
+            </div>
+            <div class="card-body">
+              <div class="gap-notice"><strong>DS-11 missing</strong> — <code>session_metrics.jsonl</code> not found. Metrics populate on first session.</div>
+            </div>
+          </div>
+          <!-- F-GC-03, F-GC-05 WebOS only -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Remediation Co-Pilot + Report Gen <span class="badge badge-webos">F-GC-03 F-GC-05</span></span>
+            </div>
+            <div class="card-body">
+              <div class="webos-notice">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Requires WebOS — open mais-dashboard from the OS desktop.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- G-08 BRANCH + CHANGELOG (G-03) -->
+      <section id="changelog" aria-labelledby="cl-title">
+        <h2 class="section-title" id="cl-title">Branch &amp; Changelog</h2>
+        <div class="card-grid">
+          <!-- G-08 -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Branch Status <span class="badge badge-green">G-08</span></span></div>
+            <div class="card-body">
+              <div class="branch-row">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+                  <path d="M18 9a9 9 0 0 1-9 9"/>
+                </svg>
+                <span class="branch-name">feature/dashboard</span>
+                <span class="commit-hash">f8fda19</span>
+              </div>
+              <p style="margin-top:var(--mais-space-2);font-size:var(--mais-text-xs);color:rgba(255,255,255,.40)">Target: master / PR#34 merged</p>
+            </div>
+          </div>
+
+          <!-- G-03 -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Changelog Delta <span class="badge badge-green">G-03</span></span></div>
+            <div class="card-body">
+              <ol class="cl-list" aria-label="Last 5 commits">
+                <li class="cl-entry"><span class="cl-type" style="color:var(--mais-green)">feat(prompts)</span><span class="cl-msg">rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode</span><code class="cl-hash">f8fda19</code></li>
+                <li class="cl-entry"><span class="cl-type" style="color:var(--mais-green)">feat(agents)</span><span class="cl-msg">add DELEGATE clause to all 34 agent descriptions</span><code class="cl-hash">db9b7ca</code></li>
+                <li class="cl-entry"><span class="cl-type" style="color:var(--mais-sky)">chore(merge)</span><span class="cl-msg">integrate post-PR-34 runtime state</span><code class="cl-hash">1af8b9a</code></li>
+                <li class="cl-entry"><span class="cl-type" style="color:var(--mais-sky)">chore(framework)</span><span class="cl-msg">update runtime state + metrics post-PR-34</span><code class="cl-hash">2850318</code></li>
+                <li class="cl-entry"><span class="cl-type" style="color:var(--mais-sky)">chore</span><span class="cl-msg">Merge PR #34</span><code class="cl-hash">a667cee</code></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- G-09 COST TRACKER -->
+      <section id="cost" aria-labelledby="cost-title">
+        <h2 class="section-title" id="cost-title">Cost Tracker <span class="badge badge-cyan">G-09</span></h2>
+        <div class="card" style="max-width:360px">
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:var(--mais-space-2)">
+              <div style="display:flex;justify-content:space-between;font-size:var(--mais-text-xs)">
+                <span style="color:rgba(255,255,255,.50)">AI calls this session</span>
+                <span style="font-weight:700;color:var(--mais-green)">0 / 20</span>
+              </div>
+              <div style="height:5px;background:rgba(255,255,255,.08);border-radius:100px">
+                <div style="width:0%;height:100%;background:var(--mais-green);border-radius:100px"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:var(--mais-text-xs)">
+                <span style="color:rgba(255,255,255,.40)">Estimated cost</span>
+                <span style="color:var(--mais-lime);font-weight:700">$0.000</span>
+              </div>
+              <p style="font-size:10px;color:rgba(255,255,255,.25)">F-GC-01 rate cap: 20 calls / session at ~$0.001/call</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- G-07 MEMORY HEALTH -->
+      <section id="tools" aria-labelledby="tools-title">
+        <h2 class="section-title" id="tools-title">Tools <span class="badge badge-webos">F-MR-06 F-MR-07</span></h2>
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Memory Health <span class="badge badge-green">G-07</span></span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:var(--mais-space-2)">
+                <div style="display:flex;align-items:center;gap:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                  <span class="health-dot ok"></span><span style="color:var(--mais-green)">agentMemory.json</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                  <span class="health-dot ok"></span><span style="color:var(--mais-green)">frameworkMemory.json</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                  <span class="health-dot ok"></span><span style="color:var(--mais-green)">maisMemory.json</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                  <span class="health-dot gap"></span><span style="color:#FF6B6B">bot-audit.jsonl (DS-10)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--mais-space-2);font-size:var(--mais-text-xs)">
+                  <span class="health-dot gap"></span><span style="color:#FF6B6B">session_metrics.jsonl (DS-11)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Terminal + Telegram <span class="badge badge-webos">F-MR-06 F-MR-05</span></span></div>
+            <div class="card-body">
+              <div class="webos-notice">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                WebSocket Terminal and Telegram bidirectional control require WebOS runtime.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer style="border-top:1px solid rgba(255,255,255,.06);padding-top:var(--mais-space-4);font-size:var(--mais-text-xs);color:rgba(255,255,255,.25);display:flex;justify-content:space-between;align-items:center">
+        <span>MAIS+ Framework v10.3.2 — Dashboard v1.0.0</span>
+        <span>Standalone mode — open in WebOS for full functionality</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // G-02: Generate session ID
+    (function() {
+      var sid = sessionStorage.getItem('mais-sid') || crypto.randomUUID();
+      sessionStorage.setItem('mais-sid', sid);
+      var el = document.getElementById('sid-display');
+      if (el) el.textContent = sid.slice(0, 8) + '…';
+      window._maisFullSid = sid;
+    })();
+
+    // Copy session ID
+    function copySID() {
+      if (navigator.clipboard && window._maisFullSid) {
+        navigator.clipboard.writeText(window._maisFullSid).catch(function(){});
+      }
+    }
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('.nav-link').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        var href = this.getAttribute('href');
+        if (href && href.startsWith('#')) {
+          e.preventDefault();
+          document.querySelectorAll('.nav-link').forEach(function(l) { l.classList.remove('active'); l.removeAttribute('aria-current'); });
+          this.classList.add('active');
+          this.setAttribute('aria-current', 'page');
+          var target = document.querySelector(href);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
