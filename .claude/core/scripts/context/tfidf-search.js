@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * TF-IDF Search Layer - MAIS+ Framework
  * Zero-dependency text search for memory entries
  *
@@ -40,6 +41,7 @@ const CONFIG = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Tokenize text into terms
  */
 function tokenize(text) {
@@ -57,6 +59,7 @@ function tokenize(text) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Calculate term frequency
  */
 function calculateTF(terms) {
@@ -76,6 +79,7 @@ function calculateTF(terms) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Calculate inverse document frequency
  */
 function calculateIDF(documents) {
@@ -99,6 +103,7 @@ function calculateIDF(documents) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Calculate TF-IDF scores for a document
  */
 function calculateTFIDF(tf, idf) {
@@ -112,6 +117,7 @@ function calculateTFIDF(tf, idf) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Extract searchable text from memory entry
  */
 function extractSearchableText(entry, type) {
@@ -141,6 +147,7 @@ function extractSearchableText(entry, type) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load memory entries
  */
 function loadMemoryEntries(type = null) {
@@ -192,6 +199,7 @@ function loadMemoryEntries(type = null) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Build TF-IDF index
  */
 function buildIndex() {
@@ -261,6 +269,7 @@ function buildIndex() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load existing index
  */
 function loadIndex() {
@@ -276,6 +285,7 @@ function loadIndex() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Search using TF-IDF
  */
 function search(query, index, options = {}) {
@@ -341,6 +351,7 @@ function search(query, index, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get index status
  */
 function getStatus() {
@@ -379,6 +390,7 @@ function getStatus() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Format search results
  */
 function formatResults(results, query) {
@@ -405,6 +417,7 @@ function formatResults(results, query) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Format status output
  */
 function formatStatus(status) {
@@ -428,6 +441,7 @@ function formatStatus(status) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Main
  */
 function main() {

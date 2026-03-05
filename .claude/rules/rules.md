@@ -1,3 +1,10 @@
+---
+id: RULE-ALL-001
+domain: all
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
 # MAIS+ Framework - Base Rules (AI-first)
 
 ---
@@ -140,3 +147,6 @@ IF MCP tool NOT available:
 - **Documentation**: `.claude/rules/documentation.md` (language, comments, ADRs, changelog)
 - **Playbooks**: `.claude/rules/playbooks.md` (canonical location, structure, maintenance)
 - **Actualization**: `.claude/rules/actualization.md` (context sync, health check, release gate)
+
+---
+*MAIS+ Framework v10.3.2 | Base Rules | Verified: 2026-03-05*

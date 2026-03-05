@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ State Sync
  * Cross-command state synchronization
  *
@@ -18,6 +19,7 @@ const PROJECT_ROOT = getProjectRoot();
 const STATE_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'state-sync.json');
 
 /**
+ * @owner mais_tech_excell
  * Read all states from state file
  *
  * @returns {Object} All registered states
@@ -35,6 +37,7 @@ function readAllStates() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Write all states to state file
  *
  * @param {Object} states - All states to write
@@ -46,6 +49,7 @@ function writeAllStates(states) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Register a new command state
  *
  * @param {string} command - Command name
@@ -67,6 +71,7 @@ function registerState(command, state = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Update existing command state
  *
  * @param {string} command - Command name
@@ -92,6 +97,7 @@ function updateState(command, updates) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get command state
  *
  * @param {string} command - Command name
@@ -103,6 +109,7 @@ function getState(command) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Delete command state
  *
  * @param {string} command - Command name
@@ -122,6 +129,7 @@ function deleteState(command) {
 }
 
 /**
+ * @owner mais_tech_excell
  * List all registered commands
  *
  * @returns {string[]} Array of command names
@@ -132,6 +140,7 @@ function listCommands() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Sync state to checkpoint (F-012 fix)
  * Persists current state to checkpoint after phase completion
  * @param {string} pipelineId - Pipeline identifier
@@ -169,6 +178,7 @@ function syncToCheckpoint(pipelineId, phase, state) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Restore from checkpoint (F-012 fix)
  * Restores state from checkpoint file
  * @param {string} pipelineId - Pipeline identifier
@@ -209,6 +219,7 @@ function restoreFromCheckpoint(pipelineId) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Clear all states
  *
  * @returns {void}
@@ -218,6 +229,7 @@ function clearAllStates() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get stale states (older than specified minutes)
  *
  * @param {number} minutes - Age threshold in minutes
@@ -239,6 +251,7 @@ function getStaleStates(minutes = 60) {
 }
 
 /**
+ * @owner mais_tech_excell
  * State sync manager class
  * Provides object-oriented interface for state management
  */
@@ -292,6 +305,7 @@ class StateSyncManager {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

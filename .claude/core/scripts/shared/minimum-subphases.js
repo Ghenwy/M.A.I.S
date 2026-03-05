@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Shared Minimum Subphases Rule
  *
  * Canonical threshold used by executor/progress validation to avoid hardcoded limits.
@@ -11,6 +12,7 @@
  */
 
 /**
+ * @owner mais_tech_excell
  * Calculate minimum subphases threshold.
  * @param {number} totalSubphases
  * @param {Object} [options]
@@ -37,6 +39,7 @@ function calculateMinimumSubphases(totalSubphases, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Human-readable rule description.
  * @returns {string}
  */

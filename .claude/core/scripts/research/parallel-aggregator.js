@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Parallel Research Aggregator v1.0
  * Aggregates and analyzes multi-source research results
  *
@@ -31,6 +32,7 @@ const TIER_SCORES = {
 };
 
 /**
+ * @owner mais_tech_one
  * Aggregate multiple research result files
  */
 function aggregateResults(inputPath) {
@@ -72,54 +74,62 @@ function aggregateResults(inputPath) {
 }
 
 /**
+ * @owner mais_tech_one
+ * Find contradictions within a single topic group
+ */
+function findTopicContradictions(topic, items) {
+  const results = [];
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const a = items[i];
+      const b = items[j];
+      if (!a.claim || !b.claim || !areOpposite(a.claim, b.claim)) continue;
+
+      const resolution = resolveByTier(a, b);
+      results.push({
+        topic,
+        finding1: { claim: a.claim, source: a.source, tier: a.tier },
+        finding2: { claim: b.claim, source: b.source, tier: b.tier },
+        resolution: resolution.winner,
+        rationale: resolution.rationale
+      });
+    }
+  }
+  return results;
+}
+
+/**
+ * @owner mais_tech_one
  * Detect contradictions in findings
  */
 function detectContradictions(findingsPath) {
+  let findings;
   try {
-    const findings = readJson(findingsPath);
-    const contradictions = [];
-
-    // Group findings by topic
-    const byTopic = {};
-    findings.forEach(f => {
-      const topic = f.topic || 'general';
-      if (!byTopic[topic]) byTopic[topic] = [];
-      byTopic[topic].push(f);
-    });
-
-    // Check for contradictions within topics
-    for (const [topic, items] of Object.entries(byTopic)) {
-      if (items.length < 2) continue;
-
-      // Simple contradiction detection: opposing claims
-      for (let i = 0; i < items.length; i++) {
-        for (let j = i + 1; j < items.length; j++) {
-          const a = items[i];
-          const b = items[j];
-
-          // Check if claims are opposite (simplified)
-          if (a.claim && b.claim && areOpposite(a.claim, b.claim)) {
-            const resolution = resolveByTier(a, b);
-            contradictions.push({
-              topic,
-              finding1: { claim: a.claim, source: a.source, tier: a.tier },
-              finding2: { claim: b.claim, source: b.source, tier: b.tier },
-              resolution: resolution.winner,
-              rationale: resolution.rationale
-            });
-          }
-        }
-      }
-    }
-
-    console.log(JSON.stringify({ contradictions, count: contradictions.length }, null, 2));
+    findings = readJson(findingsPath);
   } catch (e) {
     console.error(JSON.stringify({ error: e.message }, null, 2));
     process.exit(1);
   }
+
+  // Group findings by topic
+  const byTopic = {};
+  findings.forEach(f => {
+    const topic = f.topic || 'general';
+    if (!byTopic[topic]) byTopic[topic] = [];
+    byTopic[topic].push(f);
+  });
+
+  const contradictions = [];
+  for (const [topic, items] of Object.entries(byTopic)) {
+    if (items.length < 2) continue;
+    contradictions.push(...findTopicContradictions(topic, items));
+  }
+
+  console.log(JSON.stringify({ contradictions, count: contradictions.length }, null, 2));
 }
 
 /**
+ * @owner mais_tech_one
  * Check if two claims are opposing (simplified heuristic)
  */
 function areOpposite(claim1, claim2) {
@@ -144,6 +154,7 @@ function areOpposite(claim1, claim2) {
 }
 
 /**
+ * @owner mais_tech_one
  * Resolve contradiction by source tier and recency
  */
 function resolveByTier(a, b) {
@@ -173,6 +184,7 @@ function resolveByTier(a, b) {
 }
 
 /**
+ * @owner mais_tech_one
  * Predict research gaps based on current coverage
  */
 function predictGaps(researchType, currentCount) {
@@ -210,6 +222,7 @@ function predictGaps(researchType, currentCount) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate progress indicator
  */
 function showProgress(current, researchType) {
@@ -231,9 +244,9 @@ function showProgress(current, researchType) {
 }
 
 // CLI
-const args = process.argv.slice(2);
+const cliArgs = process.argv.slice(2);
 
-if (args.length === 0 || args.includes('--help')) {
+if (cliArgs.length === 0 || cliArgs.includes('--help')) {
   console.log(`
 MAIS+ Parallel Research Aggregator
 
@@ -248,27 +261,27 @@ Research Types: feature, best-practices, technology, pattern
   process.exit(0);
 }
 
-if (args.includes('--aggregate')) {
-  const idx = args.indexOf('--input');
-  const inputPath = idx !== -1 ? args[idx + 1] : './results/';
+if (cliArgs.includes('--aggregate')) {
+  const idx = cliArgs.indexOf('--input');
+  const inputPath = idx !== -1 ? cliArgs[idx + 1] : './results/';
   aggregateResults(inputPath);
-} else if (args.includes('--contradictions')) {
-  const idx = args.indexOf('--input');
+} else if (cliArgs.includes('--contradictions')) {
+  const idx = cliArgs.indexOf('--input');
   if (idx === -1) {
     console.error('Error: --input required for --contradictions');
     process.exit(1);
   }
-  detectContradictions(args[idx + 1]);
-} else if (args.includes('--gaps')) {
-  const typeIdx = args.indexOf('--type');
-  const currIdx = args.indexOf('--current');
-  const type = typeIdx !== -1 ? args[typeIdx + 1] : 'feature';
-  const current = currIdx !== -1 ? parseInt(args[currIdx + 1]) : 0;
+  detectContradictions(cliArgs[idx + 1]);
+} else if (cliArgs.includes('--gaps')) {
+  const typeIdx = cliArgs.indexOf('--type');
+  const currIdx = cliArgs.indexOf('--current');
+  const type = typeIdx !== -1 ? cliArgs[typeIdx + 1] : 'feature';
+  const current = currIdx !== -1 ? parseInt(cliArgs[currIdx + 1]) : 0;
   predictGaps(type, current);
-} else if (args.includes('--progress')) {
-  const typeIdx = args.indexOf('--type');
-  const currIdx = args.indexOf('--current');
-  const type = typeIdx !== -1 ? args[typeIdx + 1] : 'feature';
-  const current = currIdx !== -1 ? parseInt(args[currIdx + 1]) : 0;
+} else if (cliArgs.includes('--progress')) {
+  const typeIdx = cliArgs.indexOf('--type');
+  const currIdx = cliArgs.indexOf('--current');
+  const type = typeIdx !== -1 ? cliArgs[typeIdx + 1] : 'feature';
+  const current = currIdx !== -1 ? parseInt(cliArgs[currIdx + 1]) : 0;
   showProgress(current, type);
 }

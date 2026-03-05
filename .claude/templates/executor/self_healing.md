@@ -45,7 +45,7 @@ IF pattern AND pattern.known_fixes:
 
 ### Step 3: Generate Patch (if no known fix)
 ```
-patch = CALL mais_technical_excellence with:
+patch = CALL mais_tech_excell with:
   "DIAGNOSE: {failure_reason}
    SUBPHASE: {subphase_id}
    CONTEXT: {tasks, dod, evidence}

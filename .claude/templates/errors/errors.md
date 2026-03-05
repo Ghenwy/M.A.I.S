@@ -45,7 +45,7 @@ block_release: true | false
 
 ## Agent-Specific Decision Triggers
 
-### Backend/API Platform (mais_back_api_platform)
+### Backend (mais_back_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Breaking change AND no deprecation path | CRITICAL | Yes |
@@ -54,7 +54,7 @@ block_release: true | false
 | Behavior-change with uncertain impact | AT_RISK | No |
 | High lock risk without mitigation | AT_RISK | No |
 
-### Technical Excellence (mais_technical_excellence)
+### Technical Excellence (mais_tech_excell)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | P0 correctness/security bug unresolved | CRITICAL | Yes |
@@ -64,7 +64,7 @@ block_release: true | false
 | SLA/SLO cannot be met | AT_RISK | No |
 | p95/error-rate violates hard budget | AT_RISK | No |
 
-### Quality Assurance (mais_quality_assurance)
+### Quality Assurance (mais_qa_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Critical SLO violation AND no mitigation | CRITICAL | Yes |
@@ -75,7 +75,7 @@ block_release: true | false
 | High-severity code issues unresolved | AT_RISK | No |
 | Regression risk identified | AT_RISK | No |
 
-### Frontend UI Platform (mais_frontend_ui_platform)
+### Frontend (mais_front_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Critical a11y violations AND no mitigation | CRITICAL | Yes |
@@ -85,7 +85,7 @@ block_release: true | false
 | Missing error boundaries for P0 flows | AT_RISK | No |
 | TypeScript errors in components | AT_RISK | No |
 
-### Ops Guardian (mais_ops_guardian)
+### Ops & Docs (mais_ops_docs_one)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Breaking change AND no deprecation path | CRITICAL | Yes |
@@ -202,6 +202,53 @@ REQUIRED: [What needs to be done]
 | User Abort | NO | 0 |
 | Agent Fail | YES | 3 |
 | Missing Output | YES | 2 |
+
+---
+
+## Code Analysis Error Codes (CA*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `CA-NO-FILES` | No source files found matching target extensions | Check project path and file extensions |
+| `CA-PARSE-FAIL` | Source file could not be parsed | Fix syntax errors in target file |
+| `CA-UNSUPPORTED-LANG` | Language not supported by analysis tool | Use supported language or add profile |
+
+---
+
+## Quality Tools Error Codes (QT*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `QT-NO-COVERAGE` | No coverage data found | Run tests with coverage enabled |
+| `QT-NO-TESTS` | No test files detected in project | Create test files |
+| `QT-PARSE-FAIL` | Test or coverage file could not be parsed | Fix file format or regenerate |
+
+---
+
+## Architecture Error Codes (ARCH*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `ARCH-NO-STRUCTURE-DETECTED` | Cannot detect project architecture | Provide structure hints or manual config |
+| `ARCH-DEBT-TOO-HIGH` | Technical debt exceeds acceptable threshold | Prioritize debt reduction sprint |
+| `ARCH-CIRCULAR-DEPENDENCY` | Circular dependency detected between modules | Break cycle with interface or mediator |
+| `ARCH-GOD-CLASS` | Class/module exceeds responsibility threshold | Split into focused modules |
+| `ARCH-VIOLATION-LAYER` | Layer boundary violation detected | Enforce dependency direction |
+| `ARCH-ADR-MISSING` | Significant decision lacks ADR | Create ADR for decision |
+| `ARCH-PATTERN-MISMATCH` | Implementation deviates from declared pattern | Align code with pattern or update ADR |
+| `ARCH-RISK-HIGH` | High architectural risk identified | Review and mitigate before proceeding |
+| `ARCH-NO-SCOPE` | Scope not provided for assessment | Specify scope parameter |
+| `ARCH-NO-EVIDENCE` | Claim lacks verifiable evidence | Attach command + output evidence |
+
+---
+
+## Dashboard Error Codes (DASH*)
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `DASH-NO-DATA` | No executor data available for display | Run executor first or check paths |
+| `DASH-PORT-IN-USE` | Dashboard port already occupied | Kill existing process or use different port |
+| `DASH-RENDER-FAIL` | Dashboard render error | Check terminal capabilities or use web mode |
 
 ---
 

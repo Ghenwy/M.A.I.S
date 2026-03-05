@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Changelog Generator - MAIS+ Framework v3.0
  * Simplified JavaScript version
  *
@@ -449,6 +450,13 @@ function main() {
 
   fs.mkdirSync(path.dirname(outputFile), { recursive: true });
   fs.writeFileSync(outputFile, content, 'utf-8');
+
+  // Also write root CHANGELOG.md for visibility (unless custom --output)
+  if (!options.output) {
+    const rootChangelog = path.join(frameworkRoot, 'CHANGELOG.md');
+    fs.writeFileSync(rootChangelog, content, 'utf-8');
+    console.log(`Root copy: ${rootChangelog}`);
+  }
 
   console.log(`Output: ${outputFile}`);
   console.log(`Lines: ${content.split('\n').length}`);

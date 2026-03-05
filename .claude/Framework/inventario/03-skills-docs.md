@@ -1,10 +1,10 @@
 # INVENTARIO MAIS+ FRAMEWORK - Skills y Documentacion
 
-**Fecha**: 2026-02-27
+**Fecha**: 2026-03-04
 
 ---
 
-## Skills (37)
+## Skills (38)
 
 ### Frontend (4)
 
@@ -58,13 +58,14 @@
 | mais-brainstorming | Ideation, creative sessions | README.md |
 | mais-planning-tools | Plan tracking, complexity analysis | - |
 
-### Automation & Tooling (12)
+### Automation & Tooling (13)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-dispatching-parallel-agents | Parallel execution, load balancing | - |
 | mais-git-sync | Git synchronization, safe commits | SKILL.md |
-| **mais-github-actions** | **GitHub Actions API helper** | **SKILL.md** |
+| mais-github-actions | GitHub Actions API helper | SKILL.md |
+| **mais-gitlab-actions** | **GitLab API v4 full operations** | **SKILL.md** |
 | changelog | Git changelog generation | - |
 | mais-code-analysis | Dead code, leak detection | - |
 | mais-quality-tools | Test generation, coverage | - |
@@ -73,7 +74,7 @@
 | mais-learn | Extract learnings to memory | - |
 | mais-context | Context management orchestrator | - |
 | mais-dashboard | Dashboard launcher (Web/TUI) | - |
-| **remote-sync** | **Remote sync operations** | **SKILL.md** |
+| remote-sync | Remote sync operations | SKILL.md |
 
 ### Other (3)
 
@@ -87,7 +88,7 @@
 
 ## Detalle de Skills Principales
 
-### mais-telegram (NUEVO v10.2.2)
+### mais-telegram (NUEVO v10.3.2)
 
 **Contrato**:
 - **Inputs**: Bot daemon commands (start/stop/status)
@@ -235,4 +236,4 @@
 ---
 
 *Generado por: mais_master_orchestrator*
-*Actualizado: 2026-02-27*
+*Actualizado: 2026-03-04*

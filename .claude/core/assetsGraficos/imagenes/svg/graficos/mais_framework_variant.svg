@@ -1,9 +1,11 @@
-<svg width="300" height="120" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect x="30" y="20" width="12" height="12" fill="#82D732"/>
-<rect x="30" y="34" width="12" height="12" fill="#28B446"/>
+<svg role="img" aria-labelledby="title desc" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<title id="title">MAIS+ Framework Variant</title>
+<desc id="desc">Variante del logo MAIS+ Framework</desc>
+<rect x="30" y="20" width="12" height="12" fill="#7FFF00"/>
+<rect x="30" y="34" width="12" height="12" fill="#32CD32"/>
 <rect x="16" y="34" width="12" height="12" fill="black"/>
 <rect x="2" y="48" width="12" height="12" fill="black"/>
-<rect x="16" y="48" width="12" height="12" fill="#00558C"/>
+<rect x="16" y="48" width="12" height="12" fill="#1E90FF"/>
 <rect x="16" y="62" width="12" height="12" fill="black"/>
 <rect x="30" y="62" width="12" height="12" fill="black"/>
 <text x="55" y="55" fill="black" style="font: bold 35px sans-serif;">MAIS+</text>

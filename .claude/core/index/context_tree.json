@@ -1,0 +1,415 @@
+{
+  "generated_utc": "2026-03-05T01:41:15.985Z",
+  "version": "1.0",
+  "description": "MAIS+ Framework context tree - entity index for playbook context sync",
+  "agents": [
+    {
+      "name": "mais_back_master",
+      "tier": "master",
+      "domain": "back",
+      "codename": "SupervisorB"
+    },
+    {
+      "name": "mais_cto",
+      "tier": "challenger",
+      "domain": "cross-domain",
+      "codename": "Vicente"
+    },
+    {
+      "name": "mais_front_master",
+      "tier": "master",
+      "domain": "front",
+      "codename": "SupervisorF"
+    },
+    {
+      "name": "mais_ops_docs_master",
+      "tier": "master",
+      "domain": "ops_docs",
+      "codename": "SupervisorOD"
+    },
+    {
+      "name": "mais_qa_master",
+      "tier": "master",
+      "domain": "qa",
+      "codename": "SupervisorQ"
+    },
+    {
+      "name": "mais_security_master",
+      "tier": "master",
+      "domain": "security",
+      "codename": "SupervisorSec"
+    },
+    {
+      "name": "mais_styles_master",
+      "tier": "master",
+      "domain": "styles",
+      "codename": "SupervisorSty"
+    },
+    {
+      "name": "mais_tech_excell",
+      "tier": "master",
+      "domain": "tech_excell",
+      "codename": "SupervisorTech"
+    },
+    {
+      "name": "mais_back_one",
+      "tier": "diamond",
+      "domain": "back",
+      "codename": "back_1"
+    },
+    {
+      "name": "mais_back_two",
+      "tier": "diamond",
+      "domain": "back",
+      "codename": "back_2"
+    },
+    {
+      "name": "mais_back_worker_one",
+      "tier": "emerald",
+      "domain": "back",
+      "codename": "back_w_1"
+    },
+    {
+      "name": "mais_back_worker_three",
+      "tier": "emerald",
+      "domain": "back",
+      "codename": "back_w_3"
+    },
+    {
+      "name": "mais_back_worker_two",
+      "tier": "emerald",
+      "domain": "back",
+      "codename": "back_w_2"
+    },
+    {
+      "name": "mais_front_one",
+      "tier": "diamond",
+      "domain": "front",
+      "codename": "front_1"
+    },
+    {
+      "name": "mais_front_two",
+      "tier": "diamond",
+      "domain": "front",
+      "codename": "front_2"
+    },
+    {
+      "name": "mais_front_worker_one",
+      "tier": "emerald",
+      "domain": "front",
+      "codename": "front_w_1"
+    },
+    {
+      "name": "mais_front_worker_three",
+      "tier": "emerald",
+      "domain": "front",
+      "codename": "front_w_3"
+    },
+    {
+      "name": "mais_front_worker_two",
+      "tier": "emerald",
+      "domain": "front",
+      "codename": "front_w_2"
+    },
+    {
+      "name": "mais_ops_docs_one",
+      "tier": "diamond",
+      "domain": "ops_docs",
+      "codename": "opd_1"
+    },
+    {
+      "name": "mais_ops_docs_worker_one",
+      "tier": "emerald",
+      "domain": "ops_docs",
+      "codename": "opd_w_1"
+    },
+    {
+      "name": "mais_qa_one",
+      "tier": "diamond",
+      "domain": "qa",
+      "codename": "qa_1"
+    },
+    {
+      "name": "mais_qa_two",
+      "tier": "diamond",
+      "domain": "qa",
+      "codename": "qa_2"
+    },
+    {
+      "name": "mais_qa_worker_one",
+      "tier": "emerald",
+      "domain": "qa",
+      "codename": "qa_w_1"
+    },
+    {
+      "name": "mais_qa_worker_three",
+      "tier": "emerald",
+      "domain": "qa",
+      "codename": "qa_w_3"
+    },
+    {
+      "name": "mais_qa_worker_two",
+      "tier": "emerald",
+      "domain": "qa",
+      "codename": "qa_w_2"
+    },
+    {
+      "name": "mais_researcher",
+      "tier": "diamond",
+      "domain": "research",
+      "codename": "researcher"
+    },
+    {
+      "name": "mais_sec_one",
+      "tier": "diamond",
+      "domain": "security",
+      "codename": "sec_1"
+    },
+    {
+      "name": "mais_sec_two",
+      "tier": "diamond",
+      "domain": "security",
+      "codename": "sec_2"
+    },
+    {
+      "name": "mais_sec_worker_one",
+      "tier": "emerald",
+      "domain": "security",
+      "codename": "sec_w_1"
+    },
+    {
+      "name": "mais_sec_worker_two",
+      "tier": "emerald",
+      "domain": "security",
+      "codename": "sec_w_2"
+    },
+    {
+      "name": "mais_styles_one",
+      "tier": "diamond",
+      "domain": "styles",
+      "codename": "sty_1"
+    },
+    {
+      "name": "mais_styles_worker_one",
+      "tier": "emerald",
+      "domain": "styles",
+      "codename": "sty_w_1"
+    },
+    {
+      "name": "mais_tech_one",
+      "tier": "diamond",
+      "domain": "tech_excell",
+      "codename": "tec_1"
+    },
+    {
+      "name": "mais_tech_worker_one",
+      "tier": "emerald",
+      "domain": "tech_excell",
+      "codename": "tec_w_1"
+    }
+  ],
+  "skills": [
+    {
+      "name": "mais-frontend-design-patterns",
+      "path": ".claude/skills/mais-frontend-design-patterns/SKILL.md"
+    },
+    {
+      "name": "mais-frontend-slides",
+      "path": ".claude/skills/mais-frontend-slides/SKILL.md"
+    },
+    {
+      "name": "mais-shadcn-compact",
+      "path": ".claude/skills/mais-shadcn-compact/SKILL.md"
+    },
+    {
+      "name": "mais-tailwind-complete",
+      "path": ".claude/skills/mais-tailwind-complete/SKILL.md"
+    },
+    {
+      "name": "mais-backend-mastery",
+      "path": ".claude/skills/mais-backend-mastery/SKILL.md"
+    },
+    {
+      "name": "senior-backend",
+      "path": ".claude/skills/senior-backend/SKILL.md"
+    },
+    {
+      "name": "mais-java",
+      "path": ".claude/skills/mais-java/SKILL.md"
+    },
+    {
+      "name": "mais-js",
+      "path": ".claude/skills/mais-js/SKILL.md"
+    },
+    {
+      "name": "mais-python",
+      "path": ".claude/skills/mais-python/SKILL.md"
+    },
+    {
+      "name": "mais-typescript",
+      "path": ".claude/skills/mais-typescript/SKILL.md"
+    },
+    {
+      "name": "mais-design-system-intelligence",
+      "path": ".claude/skills/mais-design-system-intelligence/SKILL.md"
+    },
+    {
+      "name": "mais-ui-a11y-tools",
+      "path": ".claude/skills/mais-ui-a11y-tools/SKILL.md"
+    },
+    {
+      "name": "senior-architect",
+      "path": ".claude/skills/senior-architect/SKILL.md"
+    },
+    {
+      "name": "mais-ops-reliability",
+      "path": ".claude/skills/mais-ops-reliability/SKILL.md"
+    },
+    {
+      "name": "mais-ops-tools",
+      "path": ".claude/skills/mais-ops-tools/SKILL.md"
+    },
+    {
+      "name": "mais-playwright",
+      "path": ".claude/skills/mais-playwright/SKILL.md"
+    },
+    {
+      "name": "mais-brainstorming",
+      "path": ".claude/skills/mais-brainstorming/SKILL.md"
+    },
+    {
+      "name": "mais-deepresearch",
+      "path": ".claude/skills/mais-deepresearch/SKILL.md"
+    },
+    {
+      "name": "mais-deepresearchmicro",
+      "path": ".claude/skills/mais-deepresearchmicro/SKILL.md"
+    },
+    {
+      "name": "mais-game-changing-features",
+      "path": ".claude/skills/mais-game-changing-features/SKILL.md"
+    },
+    {
+      "name": "mais-planning-tools",
+      "path": ".claude/skills/mais-planning-tools/SKILL.md"
+    },
+    {
+      "name": "changelog",
+      "path": ".claude/skills/changelog/SKILL.md"
+    },
+    {
+      "name": "mais-code-analysis",
+      "path": ".claude/skills/mais-code-analysis/SKILL.md"
+    },
+    {
+      "name": "mais-context",
+      "path": ".claude/skills/mais-context/SKILL.md"
+    },
+    {
+      "name": "mais-dashboard",
+      "path": ".claude/skills/mais-dashboard/SKILL.md"
+    },
+    {
+      "name": "mais-dispatching-parallel-agents",
+      "path": ".claude/skills/mais-dispatching-parallel-agents/SKILL.md"
+    },
+    {
+      "name": "mais-enhance",
+      "path": ".claude/skills/mais-enhance/SKILL.md"
+    },
+    {
+      "name": "mais-git-sync",
+      "path": ".claude/skills/mais-git-sync/SKILL.md"
+    },
+    {
+      "name": "mais-github-actions",
+      "path": ".claude/skills/mais-github-actions/SKILL.md"
+    },
+    {
+      "name": "mais-gitlab-actions",
+      "path": ".claude/skills/mais-gitlab-actions/SKILL.md"
+    },
+    {
+      "name": "mais-learn",
+      "path": ".claude/skills/mais-learn/SKILL.md"
+    },
+    {
+      "name": "mais-quality-tools",
+      "path": ".claude/skills/mais-quality-tools/SKILL.md"
+    },
+    {
+      "name": "mais-security-tools",
+      "path": ".claude/skills/mais-security-tools/SKILL.md"
+    },
+    {
+      "name": "mais-telegram",
+      "path": ".claude/skills/mais-telegram/SKILL.md"
+    },
+    {
+      "name": "remote-sync",
+      "path": ".claude/skills/remote-sync/SKILL.md"
+    },
+    {
+      "name": "mais-astro",
+      "path": ".claude/skills/mais-astro/SKILL.md"
+    },
+    {
+      "name": "remote-monitor",
+      "path": ".claude/skills/remote-monitor/SKILL.md"
+    },
+    {
+      "name": "senior-frontend",
+      "path": ".claude/skills/senior-frontend/SKILL.md"
+    }
+  ],
+  "commands": [
+    {
+      "name": "mais_start",
+      "path": ".claude/commands/mais_start.md"
+    },
+    {
+      "name": "mais_prd_gen",
+      "path": ".claude/commands/mais_prd_gen.md"
+    },
+    {
+      "name": "mais_plan_creator",
+      "path": ".claude/commands/mais_plan_creator.md"
+    },
+    {
+      "name": "mais_plan_creator_atdd",
+      "path": ".claude/commands/mais_plan_creator_atdd.md"
+    },
+    {
+      "name": "mais_plan_mode",
+      "path": ".claude/commands/mais_plan_mode.md"
+    },
+    {
+      "name": "mais_executor",
+      "path": ".claude/commands/mais_executor.md"
+    },
+    {
+      "name": "mais_analyst_debug",
+      "path": ".claude/commands/mais_analyst_debug.md"
+    },
+    {
+      "name": "mais_fixer",
+      "path": ".claude/commands/mais_fixer.md"
+    },
+    {
+      "name": "mais_dev_team",
+      "path": ".claude/commands/mais_dev_team.md"
+    },
+    {
+      "name": "mais_council",
+      "path": ".claude/commands/mais_council.md"
+    },
+    {
+      "name": "mais_webOS",
+      "path": ".claude/commands/mais_webOS.md"
+    },
+    {
+      "name": "tui",
+      "path": ".claude/commands/tui.md"
+    }
+  ]
+}

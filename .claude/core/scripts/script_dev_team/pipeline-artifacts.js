@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline Artifacts v1.0
  * Artifact path detection for pipeline phases
  *
@@ -34,6 +35,7 @@ const ARTIFACT_DIRS = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -113,6 +115,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -156,6 +159,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Resolve path
  */
 function resolvePath(inputPath) {
@@ -165,6 +169,7 @@ function resolvePath(inputPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Find file by pattern in directory
  */
 function findByPattern(dir, pattern) {
@@ -190,6 +195,7 @@ function findByPattern(dir, pattern) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect PRD artifact
  */
 function detectPrd(projectId) {
@@ -248,6 +254,7 @@ function detectPrd(projectId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect Plan artifact
  */
 function detectPlan(projectId) {
@@ -304,6 +311,7 @@ function detectPlan(projectId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect Analysis artifact
  */
 function detectAnalysis(analysisId) {
@@ -366,6 +374,7 @@ function detectAnalysis(analysisId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect Fix artifact
  */
 function detectFix(fixId) {
@@ -428,6 +437,7 @@ function detectFix(fixId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load state from file
  */
 function loadState(statePath) {
@@ -442,6 +452,7 @@ function loadState(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect all artifacts from state file
  */
 function detectAll(statePath) {
@@ -542,6 +553,7 @@ function detectAll(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Validate artifact
  */
 function validateArtifact(artifactPath, artifactType) {
@@ -591,6 +603,7 @@ function validateArtifact(artifactPath, artifactType) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Execute state-bridge manifest to persist forked file operations (F-012).
  * If --manifest is omitted, auto-detect latest manifest in default/custom directory.
  */
@@ -654,6 +667,7 @@ function applyStateBridge(manifestPath, manifestDir) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

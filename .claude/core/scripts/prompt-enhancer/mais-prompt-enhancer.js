@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Prompt Enhancer v1.0
  *
  * Automatic prompt enhancement system using MAIS-PROMPTS framework.
@@ -15,6 +16,7 @@ const ComponentTemplates = require('./component-templates');
 const EnhancementMatrix = require('./enhancement-matrix');
 
 /**
+ * @owner mais_tech_one
  * MAIS-PROMPTS Framework Components
  */
 const MAIS_PROMPTS_COMPONENTS = {
@@ -32,6 +34,7 @@ const MAIS_PROMPTS_COMPONENTS = {
 };
 
 /**
+ * @owner mais_tech_one
  * PromptEnhancerHook - Main class for automatic prompt enhancement
  */
 class PromptEnhancerHook {

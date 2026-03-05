@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ PRD Detector v1.0
  * Auto-detects the most recent PRD spec for plan creation
  *
@@ -24,6 +25,7 @@ const PRD_DIR = path.resolve(__dirname, '../../../Framework/commands/mais_prd_ge
 const PROJECT_ID_PATTERN = /^[a-z]+-[a-z0-9-]+-[0-9]{4}$/;
 
 /**
+ * @owner mais_tech_one
  * Get all PRD specs in the directory using shared utilities
  */
 function getPrdSpecs() {
@@ -44,6 +46,7 @@ function getPrdSpecs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate a PRD spec has required fields using shared utilities
  */
 function validateSpec(specPath) {
@@ -68,6 +71,7 @@ function validateSpec(specPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Detect most recent PRD spec
  */
 function detectPrd(options = {}) {
@@ -143,6 +147,7 @@ function detectPrd(options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r) {
@@ -165,6 +170,7 @@ function formatText(r) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

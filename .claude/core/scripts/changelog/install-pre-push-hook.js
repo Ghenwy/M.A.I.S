@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Install Changelog Auto-Commit Hook - MAIS+ Framework v3.1
  *
  * Automatically generates and commits changelog before push.

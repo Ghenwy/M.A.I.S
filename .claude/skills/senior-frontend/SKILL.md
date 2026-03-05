@@ -5,6 +5,16 @@ description: Use when/Usar cuando you need a production frontend review for a11y
 model: opus
 color: blue
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | codebase target, mode (a11y / performance / components / design-system), optional PR diff |
+| **Outputs** | a11y-report.json, performance-report.json, component-health.json, design-system-audit.json |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | FRONT-NO-SCOPE: scope not provided / FRONT-NO-EVIDENCE: no files to analyze / FRONT-A11Y-FAIL: accessibility threshold not met / FRONT-PERF-BUDGET: bundle size exceeded |
+
 # Senior Frontend v2.0
 
 Production-ready frontend toolkit with living architecture analysis, design system integration, performance profiling, and accessibility automation.
@@ -13,7 +23,7 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 - **Keywords**: frontend, react, nextjs, component, props, state, bundle, performance, accesibilidad, a11y, typescript
 - **Triggers**: componente lento, bundle grande, re-render, accesibilidad, dead code, test generator, import organizer, componente repetitivo
 - **Files**: `**/*.tsx`, `**/*.jsx`, `**/components/**`, `**/pages/**`, `package.json`, `tsconfig.json`
-- **Commands**: `/MAIS+Executor`, `/MAIS+Analist`, `/MAIS+Debug`
+- **Commands**: `/mais_executor`, `/mais_analyst_debug`, `/mais_analyst_debug`
 
 ## REGLAS CRITICAS
 - `FRNT-ARCH-NO-STRUCTURE`: No estructura detectable
@@ -260,10 +270,10 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 5. CI gate: bloquea READY si P0/P1 findings
 
 **INTEGRACION**:
-- `maisAnalist` → Oracle deep analysis
-- `maisDebug` → Performance + A11y findings
+- `mais_analyst_debug` → Oracle deep analysis
+- `mais_analyst_debug` → Performance + A11y findings
 - `maisFrontend` agent → Scaffolder + refactors
-- `MAIS+Executor` → CI gate en F3 (qa_global)
+- `mais_executor` → CI gate en F3 (qa_global)
 
 **OUTPUT COMPLETO**: Arquitectura viva + performance heatmap + a11y findings + dead code + tests + stories + imports organizados.
 
@@ -280,26 +290,9 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 
 ---
 
-## Integracion MAIS+
+## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if frontend_mode == "deep":
-    result = run_skill("senior-frontend", target=codebase)
-    if result.a11y_p0_count > 0 or result.performance_critical > 0:
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "FRONTEND-QUALITY",
-            "errors": result.a11y_p0 + result.performance_critical,
-            "severity": "CRITICAL"
-        })
-
-# MAIS+Analist - F2
-if architecture_analysis:
-    result = run_skill("senior-frontend", mode="oracle")
-    if result.debt_score < 50:
-        flags.append("FRNT-DEBT-HIGH")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

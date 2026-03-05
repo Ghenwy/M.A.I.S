@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Context Compressor - MAIS+ Framework
  * Compresses memory entries using sliding window + summarization
  *
@@ -49,6 +50,7 @@ const COMPRESSION_CONFIG = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Summarize text to max length, preserving key sentences
  */
 function summarizeText(text, maxLength) {
@@ -70,6 +72,7 @@ function summarizeText(text, maxLength) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Extract nested field value using path
  */
 function getNestedValue(obj, path) {
@@ -78,6 +81,7 @@ function getNestedValue(obj, path) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Set nested field value using path
  */
 function setNestedValue(obj, path, value) {
@@ -92,6 +96,7 @@ function setNestedValue(obj, path, value) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Compress a single entry based on schema
  */
 function compressEntry(entry, config) {
@@ -135,6 +140,7 @@ function compressEntry(entry, config) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Compress memory entries using sliding window
  */
 function compressEntries(entries, config) {
@@ -169,6 +175,7 @@ function compressEntries(entries, config) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Process agentMemory.json
  */
 function processAgentMemory(dryRun = false) {
@@ -214,6 +221,7 @@ function processAgentMemory(dryRun = false) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Process frameworkMemory.json
  */
 function processFrameworkMemory(dryRun = false) {
@@ -257,6 +265,7 @@ function processFrameworkMemory(dryRun = false) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get compression statistics without modifying
  */
 function getStats() {
@@ -305,6 +314,7 @@ function getStats() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Format output
  */
 function formatOutput(results, format) {
@@ -332,6 +342,7 @@ function formatOutput(results, format) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Main
  */
 function main() {

@@ -1,6 +1,6 @@
 # INVENTARIO MAIS+ FRAMEWORK - Estructura de Directorios
 
-**Fecha**: 2026-02-27
+**Fecha**: 2026-03-04
 
 ---
 
@@ -8,25 +8,49 @@
 
 ```
 .claude/                                 # Framework core
-|-- CLAUDE.md                            # Source of Truth (SOT) v10.2.2
+|-- CLAUDE.md                            # Source of Truth (SOT) v10.3.2
 |-- CHANGELOG.md                         # Historial cambios
 |
-|-- agents/                              # 20 agentes especialistas
+|-- agents/                              # 34 agentes v2.1.1
 |   |-- CLAUDE.md                        # Indice agentes
-|   |-- mais_master_orchestrator.md
-|   |-- mais_technical_excellence.md
-|   |-- mais_back_api_platform.md
-|   |-- mais_frontend_ui_platform.md
-|   |-- mais_mobile_platform.md
-|   |-- mais_deep_researcher.md
-|   |-- mais_quality_assurance.md
-|   |-- mais_security_specialist.md
-|   |-- mais_ops_guardian.md
-|   |-- mais_ui_ux_visual.md
-|   |-- mais_z_legion[1-10].md           # 10 agentes swarm
+|   |-- escalation-matrix.json           # 56 entries v2.1
+|   |-- mais_cto.md                      # Challenger
+|   |-- mais_front_master.md             # Masters (7)
+|   |-- mais_back_master.md
+|   |-- mais_qa_master.md
+|   |-- mais_security_master.md
+|   |-- mais_ops_docs_master.md
+|   |-- mais_styles_master.md
+|   |-- mais_tech_excell.md
+|   |-- mais_front_one.md                # Diamonds (12)
+|   |-- mais_front_two.md
+|   |-- mais_back_one.md
+|   |-- mais_back_two.md
+|   |-- mais_qa_one.md
+|   |-- mais_qa_two.md
+|   |-- mais_sec_one.md
+|   |-- mais_sec_two.md
+|   |-- mais_ops_docs_one.md
+|   |-- mais_styles_one.md
+|   |-- mais_tech_one.md
+|   |-- mais_researcher.md
+|   |-- mais_front_worker_one.md         # Emeralds (14)
+|   |-- mais_front_worker_two.md
+|   |-- mais_front_worker_three.md
+|   |-- mais_back_worker_one.md
+|   |-- mais_back_worker_two.md
+|   |-- mais_back_worker_three.md
+|   |-- mais_qa_worker_one.md
+|   |-- mais_qa_worker_two.md
+|   |-- mais_qa_worker_three.md
+|   |-- mais_sec_worker_one.md
+|   |-- mais_sec_worker_two.md
+|   |-- mais_ops_docs_worker_one.md
+|   |-- mais_styles_worker_one.md
+|   |-- mais_tech_worker_one.md
 |   +-- README.md
 |
-|-- commands/                            # 11 comandos workflow
+|-- commands/                            # 12 comandos workflow
 |   |-- CLAUDE.md                        # Indice comandos
 |   |-- mais_start.md
 |   |-- mais_prd_gen.md
@@ -38,6 +62,7 @@
 |   |-- mais_fixer.md
 |   |-- mais_dev_team.md
 |   |-- mais_council.md
+|   |-- mais_webOS.md
 |   +-- tui.md
 |
 |-- core/                                # Infraestructura core
@@ -106,7 +131,7 @@
 |   |   |-- script_plan_creator_atdd/    # 1 script
 |   |   |-- script_prd_gen/              # 3 scripts
 |   |   |-- setup/                       # 2 scripts
-|   |   |-- shared/                      # 17 scripts (NUEVO v10.2.2)
+|   |   |-- shared/                      # 17 scripts (NUEVO v10.3.2)
 |   |   |-- snippets/                    # 1 script
 |   |   |-- toon/                        # 2 scripts
 |   |   +-- validation/                  # 1 script
@@ -162,7 +187,7 @@
 |   |-- auto-commit-rules.md             # Reglas auto-commit
 |   +-- README.md
 |
-|-- skills/                              # 37 skills
+|-- skills/                              # 38 skills
 |   |-- CLAUDE.md                        # Indice skills
 |   |-- changelog/
 |   |-- mais-astro/
@@ -181,6 +206,7 @@
 |   |-- mais-game-changing-features/
 |   |-- mais-git-sync/
 |   |-- mais-github-actions/
+|   |-- mais-gitlab-actions/             # NUEVO
 |   |-- mais-java/
 |   |-- mais-js/
 |   |-- mais-learn/
@@ -223,9 +249,9 @@
 
 | Directorio | Archivos MD | Archivos JS | Archivos YAML | Archivos JSON |
 |------------|-------------|-------------|---------------|---------------|
-| .claude/agents/ | 22 | 0 | 0 | 0 |
-| .claude/commands/ | 13 | 0 | 0 | 0 |
-| .claude/skills/ | 40+ | 0 | 0 | 0 |
+| .claude/agents/ | 37 | 0 | 0 | 0 |
+| .claude/commands/ | 14 | 0 | 0 | 0 |
+| .claude/skills/ | 41+ | 0 | 0 | 0 |
 | .claude/core/scripts/ | 0 | 138 | 0 | 0 |
 | .claude/core/context/ | 0 | 14 | 0 | 0 |
 | .claude/core/cleanCode/ | 0 | 0 | 26 | 0 |
@@ -252,4 +278,4 @@
 ---
 
 *Generado por: mais_master_orchestrator*
-*Actualizado: 2026-02-27*
+*Actualizado: 2026-03-04*

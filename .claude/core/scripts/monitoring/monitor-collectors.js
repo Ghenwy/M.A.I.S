@@ -1,6 +1,7 @@
 'use strict';
 
 /**
+ * @owner mais_tech_excell
  * MAIS+ Remote Monitor - Collectors Module
  * SSH metric collectors: CPU, RAM, Disk, Swap, Load, Uptime
  *
@@ -52,6 +53,7 @@ const colors = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Logs colored message to console
  * @param {string} message - Message to log
  * @param {string} color - Color name (reset, green, yellow, red, blue, cyan, magenta)
@@ -61,6 +63,7 @@ function log(message, color = 'reset') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Executes SSH command with custom retry logic
  * @param {string} command - SSH command to execute
  * @param {number} retries - Number of retry attempts (default: 5)
@@ -92,6 +95,7 @@ function exec(command, retries = 5) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Formats bytes to human-readable string
  * @param {number} bytes - Number of bytes
  * @returns {string} Formatted string (e.g., "1.5 GB")
@@ -183,6 +187,7 @@ function getLoadAverage() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Unified SSH metric collector - executes all commands efficiently
  * Uses separate SSH calls but optimized with minimal overhead
  * @returns {Object} All metrics: cpu, memory, swap, disk, load, uptime
@@ -201,6 +206,7 @@ function getAllMetrics() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validates metrics object structure and values
  * @param {Object} metrics - Metrics object to validate
  * @throws {Error} If validation fails

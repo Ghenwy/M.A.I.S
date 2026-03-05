@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Complexity Analyzer v2.0
  * Deep analysis of PRD specs for plan generation
  *
@@ -19,6 +20,7 @@ const THRESHOLDS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Load and validate PRD spec
  */
 function loadSpec(specPath) {
@@ -45,6 +47,7 @@ function loadSpec(specPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Use Case Complexity Analysis (30% weight)
  *
  * Factors:
@@ -98,6 +101,7 @@ function analyzeUseCases(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Architecture Complexity Analysis (25% weight)
  *
  * Factors:
@@ -157,6 +161,7 @@ function analyzeArchitecture(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Stack Complexity Analysis (20% weight)
  *
  * Factors:
@@ -218,6 +223,7 @@ function analyzeStack(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Integration Complexity Analysis (15% weight)
  *
  * Factors:
@@ -266,6 +272,7 @@ function analyzeIntegration(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Data Complexity Analysis (10% weight)
  *
  * Factors:
@@ -310,6 +317,7 @@ function analyzeData(spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Determine plan structure based on complexity
  */
 function determinePlanStructure(totalScore, spec) {
@@ -405,6 +413,7 @@ function determinePlanStructure(totalScore, spec) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main analysis function
  */
 function analyze(specPath, output = 'json') {

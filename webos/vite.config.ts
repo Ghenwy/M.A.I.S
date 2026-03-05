@@ -30,15 +30,15 @@ export default defineConfig({
       output: {
         manualChunks: {
           'wm-core': [
-            'src/wm/WindowManager.ts',
-            'src/wm/DragController.ts',
-            'src/wm/ResizeController.ts',
-            'src/wm/ZIndexManager.ts',
-            'src/wm/StateStore.ts',
+            resolve(__dirname, 'src/wm/WindowManager.ts'),
+            resolve(__dirname, 'src/wm/DragController.ts'),
+            resolve(__dirname, 'src/wm/ResizeController.ts'),
+            resolve(__dirname, 'src/wm/ZIndexManager.ts'),
+            resolve(__dirname, 'src/wm/StateStore.ts'),
           ],
           'vfs-core': [
-            'src/vfs/VirtualFileSystem.ts',
-            'src/vfs/IDBAdapter.ts',
+            resolve(__dirname, 'src/vfs/VirtualFileSystem.ts'),
+            resolve(__dirname, 'src/vfs/IDBAdapter.ts'),
           ],
         },
       },

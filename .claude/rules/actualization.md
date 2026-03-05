@@ -1,4 +1,11 @@
-# Actualization Rules -- MAIS+ v10.2.2
+---
+id: RULE-OPS-008
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
+# Actualization Rules -- MAIS+ v10.3.2
 
 ## Context Sync
 - After adding/removing any entity (agent, skill, command, playbook):
@@ -34,4 +41,4 @@
 - Verify .claude/core/index/agents.json and skills.json reflect current state.
 
 ---
-*MAIS+ Framework v10.2.2 | Actualization Rules*
+*MAIS+ Framework v10.3.2 | Actualization Rules | Verified: 2026-03-05*

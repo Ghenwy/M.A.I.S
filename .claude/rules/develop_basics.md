@@ -1,4 +1,12 @@
-# Develop Basics Rules -- MAIS+ v10.2.2
+---
+id: RULE-TECH-001
+domain: tech
+tier: all
+enforcement: automated
+error_codes: [GEN-CONFIG-001, GEN-ERRORS-001]
+last_verified: 2026-03-05
+---
+# Develop Basics Rules -- MAIS+ v10.3.2
 
 ## CleanCode Gates (source: general.yaml)
 - CCN per function: <= 15 (cyclomatic complexity).
@@ -34,4 +42,4 @@
 - No BOM, no smart quotes, no invisible characters in frontmatter or metadata.
 
 ---
-*MAIS+ Framework v10.2.2 | Develop Basics Rules*
+*MAIS+ Framework v10.3.2 | Develop Basics Rules | Verified: 2026-03-05*

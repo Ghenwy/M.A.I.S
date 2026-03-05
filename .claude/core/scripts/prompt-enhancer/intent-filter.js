@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 /**
+ * @owner mais_tech_one
  * INTENT_FILTER - Sistema de dos filtros para prompt enhancement
  *
  * Filtro 1: Tiene intencion tecnica? (verbos tecnicos explicitos)
@@ -11,6 +12,7 @@
  */
 
 /**
+ * @owner mais_tech_one
  * Indicadores de intencion tecnica
  * Debe tener al menos 1 verbo tecnico para pasar el Filtro 1
  */
@@ -59,6 +61,7 @@ const TECHNICAL_INDICATORS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Indicadores de simplicidad
  * Si el prompt tiene estos indicadores, pasa el Filtro 1 pero se hace SKIP en Filtro 2
  */
@@ -82,6 +85,7 @@ const SIMPLICITY_INDICATORS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Filtro 1: Tiene intencion tecnica explicita?
  *
  * @param {string} prompt - Prompt del usuario
@@ -97,6 +101,7 @@ function hasTechnicalIntent(prompt) {
 }
 
 /**
+ * @owner mais_tech_one
  * Filtro 2: Es una tarea tecnica simple?
  *
  * @param {string} prompt - Prompt del usuario
@@ -133,6 +138,7 @@ function isSimpleTechnicalTask(prompt, analysis = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Evaluacion combinada de ambos filtros
  *
  * @param {string} prompt - Prompt del usuario
@@ -170,6 +176,7 @@ function shouldEvaluateForEnhancement(prompt, analysis = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Obtener indicadores detectados en un prompt (para debug)
  *
  * @param {string} prompt - Prompt del usuario

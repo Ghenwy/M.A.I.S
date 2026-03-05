@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Legion Sync Script v1.0
  * Synchronizes all 10 Legion agents with complete structure
  *

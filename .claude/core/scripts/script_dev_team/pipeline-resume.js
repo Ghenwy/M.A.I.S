@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline Resume v1.0
  * Resume point detection for interrupted pipelines
  *
@@ -56,6 +57,7 @@ const STATE_TO_STEP = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -98,6 +100,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -128,6 +131,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Resolve path
  */
 function resolvePath(inputPath) {
@@ -137,6 +141,7 @@ function resolvePath(inputPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load state from file
  */
 function loadState(statePath) {
@@ -154,6 +159,7 @@ function loadState(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect resume step from state
  */
 function detectStep(statePath) {
@@ -238,6 +244,7 @@ function detectStep(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Find latest resumable pipeline
  */
 function findLatest() {
@@ -300,6 +307,7 @@ function findLatest() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Validate if pipeline is resumable
  */
 function validateResumable(statePath) {
@@ -356,6 +364,7 @@ function validateResumable(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get full resume context
  */
 function getContext(statePath) {
@@ -416,6 +425,7 @@ function getContext(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

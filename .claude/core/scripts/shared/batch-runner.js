@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Batch Script Runner
  * Execute multiple scripts in parallel where safe
  *
@@ -12,6 +13,7 @@ const { execSync, execFile } = require('child_process');
 const path = require('path');
 
 /**
+ * @owner mais_tech_excell
  * Analyze dependencies between scripts
  * @param {string[]} scripts - Array of script paths
  * @returns {Object} Dependency analysis result
@@ -51,6 +53,7 @@ function analyzeIndependence(scripts) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run a single script
  * @param {string} script - Script path to run
  * @param {number} timeout - Timeout in milliseconds
@@ -86,6 +89,7 @@ function runScript(script, timeout = 30000) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run scripts sequentially
  * @param {string[]} scripts - Scripts to run
  * @param {number} timeout - Timeout per script
@@ -103,6 +107,7 @@ function sequentialRun(scripts, timeout = 30000) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run a single script asynchronously via child process
  * @param {string} script - Script path to run
  * @param {number} timeout - Timeout in milliseconds
@@ -140,6 +145,7 @@ function runScriptAsync(script, timeout = 30000) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Run scripts in parallel batches (genuinely concurrent via child processes)
  * @param {string[]} scripts - Scripts to run
  * @param {number} timeout - Timeout per script
@@ -151,6 +157,7 @@ async function parallelRun(scripts, timeout = 30000) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Batch run with automatic dependency analysis
  * @param {string[]} scripts - Scripts to run
  * @param {Object} options - Options
@@ -191,6 +198,7 @@ async function batchRun(scripts, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get summary of batch execution
  * @param {Object[]} results - Array of execution results
  * @returns {Object} Summary
@@ -213,6 +221,7 @@ function getSummary(results) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

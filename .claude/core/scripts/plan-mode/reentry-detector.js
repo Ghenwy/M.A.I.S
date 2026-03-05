@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_one
  * MAIS+ Plan Mode Re-Entry Detector
  * Detects if plan mode is being re-entered and determines resume point
  *
@@ -17,6 +18,7 @@ const PLAN_MODE_DIR = path.join(getProjectRoot(), '.claude', 'Framework', 'comma
 const PHASE_ORDER = ['understanding', 'design', 'review', 'final_plan', 'exit_plan_mode', 'implement', 'done'];
 
 /**
+ * @owner mais_tech_one
  * Detect re-entry state
  */
 function detectReentry(planId) {
@@ -69,6 +71,7 @@ function detectReentry(planId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Skip to specific phase
  */
 function skipToPhase(planId, targetPhase) {

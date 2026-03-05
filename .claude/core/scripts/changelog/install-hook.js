@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Install Commit Quality Gate Hook - MAIS+ Framework v3.0
  *
  * Usage:

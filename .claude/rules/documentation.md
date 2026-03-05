@@ -1,4 +1,11 @@
-# Documentation Rules -- MAIS+ v10.2.2
+---
+id: RULE-OPS-006
+domain: ops
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
+# Documentation Rules -- MAIS+ v10.3.2
 
 ## Language and Encoding
 - Technical Spanish for all project docs. ASCII 7-bit for rules and operational output.
@@ -38,4 +45,4 @@
 - No unverified statements. Declare ASSUMPTION[] with impact if unverifiable.
 
 ---
-*MAIS+ Framework v10.2.2 | Documentation Rules*
+*MAIS+ Framework v10.3.2 | Documentation Rules | Verified: 2026-03-05*

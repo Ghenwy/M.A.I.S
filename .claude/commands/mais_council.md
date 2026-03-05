@@ -2,6 +2,7 @@
 name: mais_council
 description: "Multi-agent council: debate(3-15 rounds) + consensus + parallel implementation + review loop. Autonomous execution."
 argument-hint: "<topic>"
+agent: mais_cto
 allowed-tools: Task, Read, Write, Edit, Bash
 ---
 
@@ -104,6 +105,22 @@ GLOB: .claude/templates/html/snippets-utilizables/*.md -> snippets_catalog
 REFERENCE: .claude/templates/html/analysis/master-index.md
 ```
 
+### C0.6: Master Notification (P0/P1 only)
+
+```
+DETECT council_priority from topic keywords:
+  P0: "critical"|"production down"|"security breach"|"data loss"|"P0"
+  P1: "breaking change"|"regression"|"P1"|"high severity"
+  DEFAULT: P2
+
+IF council_priority IN [P0, P1]:
+  DETECT domains from topic -> IDENTIFY relevant Masters
+  FOR each relevant Master (mais_front_master|mais_back_master|mais_security_master|mais_tech_excell):
+    IF domain present in topic:
+      Task(master, "HEADS UP: Council {council_id} P{level} initiated. Topic: {topic}. Monitor outputs/ for escalation requests.")
+  UPDATE council_state.json: council_priority
+```
+
 ---
 
 ## C1: Debate Loop (MIN 3 - MAX 15)
@@ -162,7 +179,7 @@ CLEANCODE_PATH = .claude/core/cleanCode/{stack}.yaml
 ```
 ATOMIC_UPDATE council_state.json: phase = "consensus"
 
-Task(mais_technical_excellence, "READ discussion.md + CleanCode({CLEANCODE_PATH}). GENERA plan.md with MANDATORY: ## Decisiones Tecnicas, ## Arquitectura (ASCII), ## Riesgos, ## Tareas (Agent|Files|Deps|DoD). WRITE plan.md.")
+Task(mais_tech_one, "READ discussion.md + CleanCode({CLEANCODE_PATH}). GENERA plan.md with MANDATORY: ## Decisiones Tecnicas, ## Arquitectura (ASCII), ## Riesgos, ## Tareas (Agent|Files|Deps|DoD). WRITE plan.md.")
 ```
 
 ### C2.3: Verification
@@ -196,10 +213,10 @@ IF conflicts.length > 0: ERROR COUNCIL-SCOPE-OVERLAP {conflicts}
 ```
 ATOMIC_UPDATE council_state.json: phase = "implementation"
 
-Task(mais_frontend_ui_platform, "READ plan.md. OUTPUT_DIR: outputs/frontend/. REFERENCIA snippets_catalog. REUTILIZA existing snippets. Time: 30min.")
-Task(mais_back_api_platform, "READ plan.md. OUTPUT_DIR: outputs/backend/. Time: 30min.")
-Task(mais_quality_assurance, "READ plan.md. OUTPUT_DIR: outputs/tests/. WRITE qa-report.md. Time: 30min.")
-Task(mais_security_specialist, "READ plan.md. OUTPUT_DIR: outputs/security/. WRITE security-report.md. Time: 30min.")
+Task(mais_front_one, "READ plan.md. OUTPUT_DIR: outputs/frontend/. REFERENCIA snippets_catalog. REUTILIZA existing snippets. Time: 30min.")
+Task(mais_back_one, "READ plan.md. OUTPUT_DIR: outputs/backend/. Time: 30min.")
+Task(mais_qa_one, "READ plan.md. OUTPUT_DIR: outputs/tests/. WRITE qa-report.md. Time: 30min.")
+Task(mais_sec_one, "READ plan.md. OUTPUT_DIR: outputs/security/. WRITE security-report.md. Time: 30min.")
 
 WAIT: All 4 complete (TIMEOUT: 15min)
 ```
@@ -226,9 +243,9 @@ Refer to: .claude/templates/shared/stack-commands.md for Build & Test verificati
 ```
 ATOMIC_UPDATE council_state.json: phase = "legion_review"
 
-Task(mais_z_legion1, "VERIFY types/contracts (outputs/frontend/ + backend/). WRITE reports/legion-contracts.md. Format: ## Findings, ## Severity, ## Files. Time: 10min.")
-Task(mais_z_legion2, "AUDIT vs discussion.md vectors + CleanCode({CLEANCODE_PATH}). READ all outputs/. WRITE reports/legion-security.md. Time: 10min.")
-Task(mais_z_legion3, "ANALYZE hot paths/memory leaks. READ outputs/. WRITE reports/legion-perf.md. Format: ## Hot Paths, ## Concerns, ## Files. Time: 10min.")
+Task(mais_qa_worker_two, "VERIFY types/contracts (outputs/frontend/ + backend/). WRITE reports/legion-contracts.md. Format: ## Findings, ## Severity, ## Files. Time: 10min.")
+Task(mais_sec_worker_one, "AUDIT vs discussion.md vectors + CleanCode({CLEANCODE_PATH}). READ all outputs/. WRITE reports/legion-security.md. Time: 10min.")
+Task(mais_tech_worker_one, "ANALYZE hot paths/memory leaks. READ outputs/. WRITE reports/legion-perf.md. Format: ## Hot Paths, ## Concerns, ## Files. Time: 10min.")
 
 WAIT: All 3 complete (TIMEOUT: 15min)
 ```
@@ -236,7 +253,7 @@ WAIT: All 3 complete (TIMEOUT: 15min)
 ### C4.2: Finding Aggregation
 
 ```
-Task(mais_technical_excellence, "READ reports/legion-*.md. WRITE review.md EXACT format:
+Task(mais_tech_one, "READ reports/legion-*.md. WRITE review.md EXACT format:
 
 ## [OK] Correcto
 - List of compliant elements
@@ -299,7 +316,7 @@ WHILE review.md contains blockers UNDER [BLOCK]:
       IF remaining == 0: BREAK
 
     WHEN ESCALATE:
-      Task(mais_technical_excellence, "DECIDE: MANUAL_INTERVENTION / ACCEPT_DEBT / ALTERNATIVE. WRITE reports/escalation-decision.md")
+      Task(mais_tech_excell, "DECIDE: MANUAL_INTERVENTION / ACCEPT_DEBT / ALTERNATIVE. WRITE reports/escalation-decision.md")
       READ decision
       IF "MANUAL_INTERVENTION": ERROR COUNCIL-ESCALATE-REQUIRED
       ELSE: APPLY decision

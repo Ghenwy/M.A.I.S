@@ -1,0 +1,91 @@
+/* MAIS+ Design Tokens -- Generated from tokens.json v1.0.0 */
+/* DO NOT EDIT: regenerate with: node .claude/core/scripts/assets/build-tokens.js */
+
+/* product_ui dark */
+.mais-dark, [data-theme="dark"] {
+  --mais-navy: #0B0B45;
+  --mais-blue: #1E90FF;
+  --mais-cyan: #00BFFF;
+  --mais-sky: #87CEEB;
+  --mais-green: #32CD32;
+  --mais-lime: #7FFF00;
+  --mais-ink: #333333;
+  --mais-white: #FFFFFF;
+  --bg-elevated: #15155C;
+  --bg-elevated-soft: #1B1B6B;
+  --shadow-sm: 0 1px 2px rgba(11,11,69,0.08);
+  --shadow-md: 0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06);
+  --shadow-lg: 0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05);
+  --shadow-xl: 0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04);
+  --shadow-focus: 0 0 0 3px rgba(30,144,255,0.40);
+  --shadow-success: 0 0 0 3px rgba(50,205,50,0.35);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+}
+
+/* product_ui light */
+.mais-light, [data-theme="light"] {
+  --mais-navy: #0B0B45;
+  --mais-blue: #1E90FF;
+  --mais-cyan: #00BFFF;
+  --mais-sky: #87CEEB;
+  --mais-green: #32CD32;
+  --mais-lime: #7FFF00;
+  --mais-ink: #333333;
+  --mais-white: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-elevated-soft: #E6F3FA;
+}
+
+/* marketing light */
+[data-domain="marketing"][data-theme="light"] {
+  --mkt-bg: #FFFFFF;
+  --mkt-bg-alt: #FAFAFA;
+  --mkt-surface: #FFFFFF;
+  --mkt-surface-soft: #F5F5F5;
+  --mkt-border: #E8E8E8;
+  --mkt-text-main: #212121;
+  --mkt-text-soft: #424242;
+  --mkt-text-mute: #757575;
+  --mkt-cta: #6DBE45;
+  --mkt-link: #0E76BC;
+}
+
+/* marketing dark */
+[data-domain="marketing"][data-theme="dark"] {
+  --mkt-bg: #121212;
+  --mkt-bg-alt: #1B1B1B;
+  --mkt-surface: #212121;
+  --mkt-surface-soft: #2A2A2A;
+  --mkt-border: #424242;
+  --mkt-text-main: #FAFAFA;
+  --mkt-text-soft: #E8E8E8;
+  --mkt-text-mute: #BDBDBD;
+  --mkt-cta: #8FD066;
+  --mkt-link: #3B95D9;
+}
+
+/* Semantic + typography (global) */
+:root {
+  --mkt-cta: #6DBE45;
+  --mkt-cta-hover: #5DA539;
+  --mkt-link: #0E76BC;
+  --mkt-link-hover: #085A8F;
+  --mkt-info-soft: #E6F3FA;
+  --mkt-success-soft: #E8F5E0;
+  --font-display: 'Clash Display';
+  --font-body: 'Satoshi';
+  --font-editorial: 'Cormorant Garamond';
+  --font-utility: 'DM Sans';
+}

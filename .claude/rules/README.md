@@ -1,4 +1,11 @@
-# RULES - MAIS+ Framework v10.2.2
+---
+id: RULE-ALL-002
+domain: all
+tier: all
+enforcement: behavioral
+last_verified: 2026-03-05
+---
+# RULES - MAIS+ Framework v10.3.2
 
 Base rules (AI-first) for all MAIS+ operations. Non-negotiable constraints.
 
@@ -59,6 +66,19 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 
 ---
 
+## Rule-to-Agent Matrix
+
+| Rule File | Tiers | Domains | Mechanism |
+|-----------|-------|---------|-----------|
+| rules.md | all | all | SubagentStart hook (ALWAYS) |
+| behaviour.md | challenger, master | all | Cascade DOMAIN profile |
+| security.md | diamond, emerald | security | Cascade SECURITY profile |
+| frontend.md | diamond, emerald | frontend | Cascade FRONTEND profile |
+| backend.md | diamond, emerald | backend | Cascade BACKEND profile |
+| QA_testing.md | diamond, emerald | qa | Cascade QA profile |
+
+---
+
 **Relationships**: `agents/` enforce rules on execution | `commands/` apply rules in protocols | `skills/` apply rules to domain | `Memory/` read at startup.
 
 ---
@@ -75,4 +95,4 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 
 ---
 
-*MAIS+ Framework v10.2.2 | Rules Module*
+*MAIS+ Framework v10.3.2 | Rules Module | Verified: 2026-03-05*

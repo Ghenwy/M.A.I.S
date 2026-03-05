@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Metricas Totales
 
-**Fecha**: 2026-02-27
-**Version**: v10.2.2
+**Fecha**: 2026-03-04
+**Version**: v10.3.2
 
 ---
 
@@ -26,8 +26,8 @@
 
 | Directorio | Archivos est. | Notas |
 |------------|---------------|-------|
-| .claude/agents/ | 22 | 20 agents + CLAUDE.md + README |
-| .claude/commands/ | 13 | 11 commands + CLAUDE.md + README |
+| .claude/agents/ | 37 | 34 agents + CLAUDE.md + README + escalation-matrix + index |
+| .claude/commands/ | 14 | 12 commands + CLAUDE.md + README |
 | .claude/skills/ | 120+ | 37 skills + subdirs con refs |
 | .claude/core/scripts/ | 138 | 34 categorias + 1 root |
 | .claude/core/context/ | 14 | cascade system v2 |
@@ -58,10 +58,11 @@
 
 | Categoria | Cantidad |
 |-----------|----------|
-| Orchestrators | 3 |
-| Specialists | 7 |
-| Legion swarm | 10 |
-| **Total** | **20** |
+| Challenger | 1 |
+| Masters | 7 |
+| Diamonds | 12 |
+| Emeralds | 14 |
+| **Total** | **34** |
 
 ### Skills
 
@@ -91,8 +92,9 @@
 | /mais_fixer | Fix |
 | /mais_dev_team | Full pipeline |
 | /mais_council | Multi-agent council |
+| /mais_webOS | WebOS dev environment |
 | /tui | Dashboard |
-| **Total** | **11** |
+| **Total** | **12** |
 
 ### Scripts
 
@@ -185,7 +187,7 @@
 
 ---
 
-## Metricas de Telegram Notification System (NUEVO v10.2.2)
+## Metricas de Telegram Notification System (NUEVO v10.3.2)
 
 | Metrica | Valor |
 |---------|-------|
@@ -257,21 +259,21 @@
 | **Archivos JSON** | 195 | OK |
 | **Scripts core/** | 138 | OPTIMO |
 | **Dependencias** | 7 | MINIMO (5 para Telegram) |
-| **Agents** | 20 | COMPLETO |
-| **Skills** | 37 | COMPLETO |
-| **Commands** | 11 | COMPLETO |
+| **Agents** | 34 | COMPLETO |
+| **Skills** | 38 | COMPLETO |
+| **Commands** | 12 | COMPLETO |
 | **CleanCode profiles** | 26 | COMPLETO |
 | **Memory entries** | 42 | OPERATIVO |
 | **Research completados** | 5/9 | EN PROGRESO |
 | **Test suites** | 22 | OPERATIVO |
-| **Notification scripts** | 14 | NUEVO v10.2.2 |
+| **Notification scripts** | 14 | NUEVO v10.3.2 |
 | **Quality score** | 9.3/10 | EXCELENTE |
 
 ---
 
 ## Comparativa con Benchmarks
 
-| Metrica | MAIS+ v10.2.2 | MAIS+ v10.0.0 | Tipico | Evaluacion |
+| Metrica | MAIS+ v10.3.2 | MAIS+ v10.0.0 | Tipico | Evaluacion |
 |---------|---------------|---------------|--------|------------|
 | Total archivos | 1,442 | 520+ | 200 | Mucho mejor |
 | Dependencias | 7 | 2 | 50+ | Mucho mejor |
@@ -285,10 +287,10 @@
 
 ## Proyeccion
 
-| Aspecto | v10.0.0 | v10.2.2 (actual) | Proyeccion v11 |
+| Aspecto | v10.0.0 | v10.3.2 (actual) | Proyeccion v11 |
 |---------|---------|-------------------|----------------|
-| Skills | 32 | 37 | 40+ |
-| Commands | 8 | 11 | 12+ |
+| Skills | 32 | 38 | 40+ |
+| Commands | 8 | 12 | 13+ |
 | Scripts | 72 | 138 | 150+ |
 | Research completados | 4/9 | 5/9 | 7/9 |
 | Quality score | 9.2/10 | 9.3/10 | 9.5/10 |
@@ -300,4 +302,4 @@
 *Generado por: mais_master_orchestrator*
 *Metodo: Analisis directo con evidencia*
 *Ubicacion: .claude/Framework/inventario/*
-*Actualizado: 2026-02-27*
+*Actualizado: 2026-03-04*

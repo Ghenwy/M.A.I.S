@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ ID Generator v1.0
  * Genera IDs unicos para proyectos PRD con formato PREFIX-SUBPREFIX-NNNN
  *
@@ -22,6 +23,7 @@ const { getNextSequence, generateHash } = require('../shared/sequence-manager');
 const LAST_ID_PATH = path.join(__dirname, '../../../Framework/commands/mais_prd_gen/.last_id');
 
 /**
+ * @owner mais_tech_one
  * PREFIX mapping from stack
  */
 const PREFIX_MAP = {
@@ -76,11 +78,13 @@ const PREFIX_MAP = {
 };
 
 /**
+ * @owner mais_tech_one
  * Stack priority for prefix selection (when multiple stacks)
  */
 const PRIORITY_ORDER = ['mobile', 'desktop', 'cli', 'api', 'web', 'lib', 'plugin'];
 
 /**
+ * @owner mais_tech_one
  * Detect prefix from stack array
  */
 function detectPrefix(stacks) {
@@ -113,6 +117,7 @@ function detectPrefix(stacks) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate subprefix from feature description
  */
 function generateSubprefix(feature) {
@@ -134,6 +139,7 @@ function generateSubprefix(feature) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get next ID number
  * @deprecated Use getNextSequence from sequence-manager.js
  */
@@ -143,6 +149,7 @@ function getNextId() {
 }
 
 /**
+ * @owner mais_tech_one
  * Save last ID
  * @deprecated Use sequence-manager.js directly
  */
@@ -157,6 +164,7 @@ function saveLastId(id) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate project ID
  */
 function generateId(stacks, feature, dryRun = false) {
@@ -183,6 +191,7 @@ function generateId(stacks, feature, dryRun = false) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r) {
@@ -199,6 +208,7 @@ function formatText(r) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

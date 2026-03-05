@@ -457,18 +457,7 @@ function discoverEndpoints(projectRoot) {
 
 ## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if backend_review:
-    result = run_skill("mais-backend-mastery", target=codebase)
-    if result.security_violations:
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "BACKEND-SECURITY",
-            "errors": result.owasp_violations,
-            "severity": "CRITICAL"
-        })
-```
+Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
 
 ---
 

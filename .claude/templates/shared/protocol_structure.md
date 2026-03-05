@@ -248,15 +248,15 @@ node .claude/core/scripts/operativa/memory-bank-writer.js \
 
 | Task Domain | Primary Agent | Secondary |
 |-------------|---------------|-----------|
-| frontend | mais_frontend_ui_platform | mais_ui_ux_visual |
-| backend | mais_back_api_platform | mais_ops_guardian |
-| mobile | mais_mobile_platform | mais_frontend_ui_platform |
-| qa | mais_quality_assurance | mais_technical_excellence |
-| security | mais_security_specialist | mais_quality_assurance |
-| sre/docs | mais_ops_guardian | - |
-| architecture | mais_technical_excellence | - |
-| research | mais_deep_researcher | - |
-| multi-domain (3+) | mais_master_orchestrator | - |
+| frontend | mais_front_one | mais_styles_one |
+| backend | mais_back_one | mais_ops_docs_one |
+| mobile | mais_front_one | mais_front_one |
+| qa | mais_qa_one | mais_tech_one |
+| security | mais_sec_one | mais_qa_one |
+| sre/docs | mais_ops_docs_one | - |
+| architecture | mais_tech_one | - |
+| research | mais_researcher | - |
+| multi-domain (3+) | mais_cto | - |
 
 **Dispatch Pattern**:
 ```markdown

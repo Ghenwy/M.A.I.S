@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ GitLab Helper v1.0
  * Uses stored PAT to interact with GitLab API v4 (gitlab.example.com)
  *
@@ -20,6 +21,7 @@ const API_BASE = '/api/v4';
 const SETTINGS_PATH = path.join(getProjectRoot(), '.claude', 'settings.local.json');
 
 /**
+ * @owner mais_ops_docs_one
  * Get stored token from settings.local.json
  */
 function getToken() {
@@ -40,6 +42,7 @@ function getToken() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Auto-detect project path from .git/config remote URL
  */
 function detectProjectFromGit() {
@@ -47,11 +50,12 @@ function detectProjectFromGit() {
     const gitConfig = fs.readFileSync('.git/config', 'utf-8');
     const match = gitConfig.match(/gitlab\.examplecorp\.com[\/:](.+?)(?:\.git)?(?:\s|$)/);
     if (match) return match[1].trim();
-  } catch (e) { /* no git repo */ }
+  } catch (e) { console.warn('[WARN][gitlab-actions]', e.message || String(e)); }
   return null;
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Make authenticated GitLab API request
  */
 function gitlabRequest(apiPath, method = 'GET', body = null) {
@@ -200,180 +204,125 @@ async function listGroups(options = {}) {
 }
 
 // ============================================
-// CLI INTERFACE
+// CLI FORMATTERS (reduce nesting in switch cases)
 // ============================================
 
-async function cli() {
-  const args = process.argv.slice(2);
-  const command = args[0];
+function statusSymbol(status) {
+  const map = { success: '[OK]', running: '[RUN]', failed: '[FAIL]', manual: '[MAN]' };
+  return map[status] || `[${status.toUpperCase()}]`;
+}
 
-  // Auto-detect or use default project
-  let defaultProject = detectProjectFromGit() || 'exampleapp/cmgateway';
+function printHeader(title) {
+  console.log(`\n[GL] ${title}:`);
+  console.log('='.repeat(60));
+}
 
-  switch (command) {
+function printList(items, formatter) {
+  for (const item of items || []) {
+    console.log(formatter(item));
+  }
+}
 
-    // PIPELINE COMMANDS
-    case 'pipelines':
-    case 'runs': {
-      const project = args[1] || defaultProject;
-      const limit = args[2] || 10;
-      const pipelines = await listPipelines(project, { limit });
-      console.log(`\n[GL] Pipelines for ${project}:`);
-      console.log('='.repeat(60));
-      for (const p of pipelines || []) {
-        const sym = p.status === 'success' ? '[OK]' : p.status === 'running' ? '[RUN]' : p.status === 'failed' ? '[FAIL]' : `[${p.status.toUpperCase()}]`;
-        console.log(`${sym} ${p.id} | ${p.ref} | ${p.created_at.slice(0, 19)}`);
-      }
-      break;
-    }
+function requireArg(value, usage) {
+  if (!value) { console.error(`Usage: ${usage}`); process.exit(1); }
+}
 
-    case 'view': {
-      const project = args[1] || defaultProject;
-      const pipelineId = args[2];
-      if (!pipelineId) { console.error('Usage: gitlab-actions.js view <project> <pipeline-id>'); process.exit(1); }
-      const p = await getPipeline(project, pipelineId);
-      console.log('\n[GL] Pipeline Details:');
-      console.log('='.repeat(60));
-      console.log(`ID:       ${p.id}`);
-      console.log(`Status:   ${p.status}`);
-      console.log(`Ref:      ${p.ref}`);
-      console.log(`SHA:      ${p.sha?.slice(0, 7)}`);
-      console.log(`Created:  ${p.created_at}`);
-      console.log(`Duration: ${p.duration || 'N/A'}s`);
-      console.log(`URL:      ${p.web_url}`);
-      break;
-    }
+// ============================================
+// CLI COMMAND HANDLERS
+// ============================================
 
-    case 'jobs': {
-      const project = args[1] || defaultProject;
-      const pipelineId = args[2];
-      if (!pipelineId) { console.error('Usage: gitlab-actions.js jobs <project> <pipeline-id>'); process.exit(1); }
-      const jobs = await getPipelineJobs(project, pipelineId);
-      console.log(`\n[GL] Jobs for pipeline ${pipelineId}:`);
-      console.log('='.repeat(60));
-      for (const j of jobs || []) {
-        const dur = j.duration ? `${j.duration.toFixed(1)}s` : 'N/A';
-        const sym = j.status === 'success' ? '[OK]' : j.status === 'failed' ? '[FAIL]' : j.status === 'manual' ? '[MAN]' : `[${j.status.toUpperCase()}]`;
-        console.log(`${sym} ${j.id} | ${j.name} | stage:${j.stage} | ${dur}`);
-      }
-      break;
-    }
+async function cmdPipelines(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  const pipelines = await listPipelines(project, { limit: args[2] || 10 });
+  printHeader(`Pipelines for ${project}`);
+  printList(pipelines, p => `${statusSymbol(p.status)} ${p.id} | ${p.ref} | ${p.created_at.slice(0, 19)}`);
+}
 
-    // BRANCH COMMANDS
-    case 'branches': {
-      const project = args[1] || defaultProject;
-      const branches = await listBranches(project);
-      console.log(`\n[GL] Branches for ${project}:`);
-      console.log('='.repeat(60));
-      for (const b of branches || []) {
-        const prot = b.protected ? '[P]' : '   ';
-        console.log(`${prot} ${b.name} | ${b.commit?.short_id} | ${b.commit?.committed_date?.slice(0, 10)}`);
-      }
-      break;
-    }
+async function cmdView(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  requireArg(args[2], 'gitlab-actions.js view <project> <pipeline-id>');
+  const p = await getPipeline(project, args[2]);
+  printHeader('Pipeline Details');
+  console.log(`ID:       ${p.id}\nStatus:   ${p.status}\nRef:      ${p.ref}\nSHA:      ${p.sha?.slice(0, 7)}\nCreated:  ${p.created_at}\nDuration: ${p.duration || 'N/A'}s\nURL:      ${p.web_url}`);
+}
 
-    // MR COMMANDS
-    case 'mrs': {
-      const project = args[1] || defaultProject;
-      const state = args[2] || 'opened';
-      const mrs = await listMRs(project, { state });
-      console.log(`\n[GL] Merge Requests (${state}) for ${project}:`);
-      console.log('='.repeat(60));
-      if (!mrs || mrs.length === 0) { console.log('No merge requests found.'); break; }
-      for (const m of mrs) {
-        console.log(`!${m.iid} | ${m.title} | ${m.source_branch} -> ${m.target_branch} | ${m.state}`);
-      }
-      break;
-    }
+async function cmdJobs(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  requireArg(args[2], 'gitlab-actions.js jobs <project> <pipeline-id>');
+  const jobs = await getPipelineJobs(project, args[2]);
+  printHeader(`Jobs for pipeline ${args[2]}`);
+  printList(jobs, j => {
+    const dur = j.duration ? `${j.duration.toFixed(1)}s` : 'N/A';
+    return `${statusSymbol(j.status)} ${j.id} | ${j.name} | stage:${j.stage} | ${dur}`;
+  });
+}
 
-    case 'mr': {
-      const project = args[1] || defaultProject;
-      const mrIid = args[2];
-      if (!mrIid) { console.error('Usage: gitlab-actions.js mr <project> <iid>'); process.exit(1); }
-      const m = await getMR(project, mrIid);
-      console.log(`\n[GL] MR !${m.iid}:`);
-      console.log('='.repeat(60));
-      console.log(`Title:  ${m.title}`);
-      console.log(`State:  ${m.state}`);
-      console.log(`Branch: ${m.source_branch} -> ${m.target_branch}`);
-      console.log(`Author: ${m.author?.username}`);
-      console.log(`URL:    ${m.web_url}`);
-      break;
-    }
+async function cmdBranches(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  const branches = await listBranches(project);
+  printHeader(`Branches for ${project}`);
+  printList(branches, b => {
+    const prot = b.protected ? '[P]' : '   ';
+    return `${prot} ${b.name} | ${b.commit?.short_id} | ${b.commit?.committed_date?.slice(0, 10)}`;
+  });
+}
 
-    // ISSUE COMMANDS
-    case 'issues': {
-      const project = args[1] || defaultProject;
-      const state = args[2] || 'opened';
-      const issues = await listIssues(project, { state });
-      console.log(`\n[GL] Issues (${state}) for ${project}:`);
-      console.log('='.repeat(60));
-      if (!issues || issues.length === 0) { console.log('No issues found.'); break; }
-      for (const i of issues) {
-        const labels = i.labels?.join(', ') || '';
-        console.log(`#${i.iid} | ${i.title} | ${labels}`);
-      }
-      break;
-    }
+async function cmdMRs(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  const state = args[2] || 'opened';
+  const mrs = await listMRs(project, { state });
+  printHeader(`Merge Requests (${state}) for ${project}`);
+  if (!mrs || mrs.length === 0) { console.log('No merge requests found.'); return; }
+  printList(mrs, m => `!${m.iid} | ${m.title} | ${m.source_branch} -> ${m.target_branch} | ${m.state}`);
+}
 
-    // PROJECT COMMANDS
-    case 'projects': {
-      const search = args[1] || '';
-      const projects = await listProjects({ search, limit: 20 });
-      console.log('\n[GL] Projects:');
-      console.log('='.repeat(60));
-      for (const p of projects || []) {
-        console.log(`ID:${p.id} | ${p.path_with_namespace} | ${p.default_branch}`);
-      }
-      break;
-    }
+async function cmdMR(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  requireArg(args[2], 'gitlab-actions.js mr <project> <iid>');
+  const m = await getMR(project, args[2]);
+  printHeader(`MR !${m.iid}`);
+  console.log(`Title:  ${m.title}\nState:  ${m.state}\nBranch: ${m.source_branch} -> ${m.target_branch}\nAuthor: ${m.author?.username}\nURL:    ${m.web_url}`);
+}
 
-    // REGISTRY COMMANDS
-    case 'registry': {
-      const project = args[1] || defaultProject;
-      const repos = await listRegistryRepos(project);
-      console.log(`\n[GL] Registry for ${project}:`);
-      console.log('='.repeat(60));
-      if (!repos || repos.length === 0) { console.log('No registry repositories.'); break; }
-      for (const r of repos) {
-        console.log(`ID:${r.id} | ${r.path} | tags:${r.tags_count ?? '?'}`);
-      }
-      break;
-    }
+async function cmdIssues(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  const state = args[2] || 'opened';
+  const issues = await listIssues(project, { state });
+  printHeader(`Issues (${state}) for ${project}`);
+  if (!issues || issues.length === 0) { console.log('No issues found.'); return; }
+  printList(issues, i => `#${i.iid} | ${i.title} | ${i.labels?.join(', ') || ''}`);
+}
 
-    case 'tags': {
-      const project = args[1] || defaultProject;
-      const repoId = args[2];
-      if (!repoId) { console.error('Usage: gitlab-actions.js tags <project> <registry-repo-id>'); process.exit(1); }
-      const tags = await listRegistryTags(project, repoId);
-      console.log(`\n[GL] Registry tags (repo ${repoId}):`);
-      console.log('='.repeat(60));
-      for (const t of tags || []) {
-        console.log(`${t.name} | ${t.created_at?.slice(0, 19) || 'N/A'}`);
-      }
-      break;
-    }
+async function cmdProjects(args) {
+  const projects = await listProjects({ search: args[1] || '', limit: 20 });
+  printHeader('Projects');
+  printList(projects, p => `ID:${p.id} | ${p.path_with_namespace} | ${p.default_branch}`);
+}
 
-    // GROUPS
-    case 'groups': {
-      const groups = await listGroups();
-      console.log('\n[GL] Groups:');
-      console.log('='.repeat(60));
-      for (const g of groups || []) {
-        console.log(`ID:${g.id} | ${g.full_path} | ${g.name}`);
-      }
-      break;
-    }
+async function cmdRegistry(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  const repos = await listRegistryRepos(project);
+  printHeader(`Registry for ${project}`);
+  if (!repos || repos.length === 0) { console.log('No registry repositories.'); return; }
+  printList(repos, r => `ID:${r.id} | ${r.path} | tags:${r.tags_count ?? '?'}`);
+}
 
-    // TOKEN CHECK
-    case 'token': {
-      const token = getToken();
-      console.log(token ? '[OK] Token configured (api, read_api, write_repository, write_registry, create_runner, read_observability, write_observability)' : '[FAIL] No token found');
-      break;
-    }
+async function cmdTags(args, defaultProject) {
+  const project = args[1] || defaultProject;
+  requireArg(args[2], 'gitlab-actions.js tags <project> <registry-repo-id>');
+  const tags = await listRegistryTags(project, args[2]);
+  printHeader(`Registry tags (repo ${args[2]})`);
+  printList(tags, t => `${t.name} | ${t.created_at?.slice(0, 19) || 'N/A'}`);
+}
 
-    default:
-      console.log(`
+async function cmdGroups() {
+  const groups = await listGroups();
+  printHeader('Groups');
+  printList(groups, g => `ID:${g.id} | ${g.full_path} | ${g.name}`);
+}
+
+function printUsage() {
+  console.log(`
 MAIS+ GitLab Helper v1.0
 ========================
 Host: gitlab.example.com | API v4 | Token: montse (api + write scopes) | Expires: 2027-02-26
@@ -415,6 +364,37 @@ Examples:
   node gitlab-actions.js registry exampleapp/cmgateway
   node gitlab-actions.js projects ia-stuff
 `);
+}
+
+// ============================================
+// CLI INTERFACE
+// ============================================
+
+async function cli() {
+  const args = process.argv.slice(2);
+  const command = args[0];
+  const defaultProject = detectProjectFromGit() || 'exampleapp/cmgateway';
+
+  const handlers = {
+    pipelines: cmdPipelines, runs: cmdPipelines,
+    view: cmdView, jobs: cmdJobs,
+    branches: cmdBranches,
+    mrs: cmdMRs, mr: cmdMR,
+    issues: cmdIssues,
+    projects: cmdProjects,
+    registry: cmdRegistry, tags: cmdTags,
+    groups: cmdGroups,
+    token: () => {
+      const t = getToken();
+      console.log(t ? '[OK] Token configured (api, read_api, write_repository, write_registry, create_runner, read_observability, write_observability)' : '[FAIL] No token found');
+    }
+  };
+
+  const handler = handlers[command];
+  if (handler) {
+    await handler(args, defaultProject);
+  } else {
+    printUsage();
   }
 }
 

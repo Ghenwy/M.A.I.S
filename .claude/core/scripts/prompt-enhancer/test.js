@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Prompt Enhancer - Test Suite
  *
  * Tests for the MAIS-PROMPTS enhancement system.
@@ -105,6 +106,7 @@ const TEST_CASES = {
 };
 
 /**
+ * @owner mais_tech_one
  * Run all tests
  */
 async function runTests() {

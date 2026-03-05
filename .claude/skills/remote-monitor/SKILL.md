@@ -3,6 +3,15 @@ name: remote-monitor
 description: Monitoriza el servidor develop2 en tiempo real. Triggers: "/remote-monitor", "remote monitor", "monitor remoto"
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | target server (develop2), mode (watch / snapshot), interval (default: 30s) |
+| **Outputs** | Real-time metrics (CPU, RAM, Disk, Swap, Load Average), HTML dashboard with auto-refresh |
+| **Quality Gates** | SMOKE |
+| **Error Codes** | RM-SSH-FAIL: SSH connection failed / RM-METRICS-TIMEOUT: metrics collection timed out / RM-SERVER-UNREACHABLE: target server not reachable |
+
 # remote-monitor - Monitorización de Servidor Remoto
 
 Monitoriza el servidor develop2 con métricas en tiempo real: CPU, RAM, Disk, Swap, Load Average.
@@ -52,10 +61,10 @@ node .claude/core/scripts/monitoring/remote-monitor.js --watch
 
 ## Configuración
 
-El script lee desde el código:
-- Host: <SERVER_HOST_IP>:<SSH_PORT>
-- Usuario: eco-user
-- SSH Key: ~/.ssh/id_ed25519
+El script lee desde `settings.local.json` (gitignored):
+- Host: {{secrets.remote_server.host}} (configurado en settings.local.json)
+- Usuario: {{secrets.remote_server.user}} (configurado en settings.local.json)
+- SSH Key: {{secrets.remote_server.ssh_key}} (configurado en settings.local.json)
 - Umbrales: CPU > 80%, Memory > 85%, Disk > 90%
 
 ## Dashboard HTML
@@ -70,4 +79,4 @@ El dashboard incluye:
 
 ---
 
-*MAIS+ Framework v10.2.2*
+*MAIS+ Framework v10.3.2*

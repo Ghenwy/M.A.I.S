@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "profiles": {
+    "CORE": {
+      "files": ["rules-core-compressed.md"],
+      "tiers": ["all"],
+      "description": "Universal rules for all agents"
+    },
+    "FRONTEND": {
+      "files": ["rules-core-compressed.md", "frontend.md", "security.md"],
+      "tiers": ["diamond", "emerald"],
+      "domains": ["front", "styles"]
+    },
+    "BACKEND": {
+      "files": ["rules-core-compressed.md", "backend.md", "security.md"],
+      "tiers": ["diamond", "emerald"],
+      "domains": ["back"]
+    },
+    "SECURITY": {
+      "files": ["rules-core-compressed.md", "security.md"],
+      "tiers": ["diamond", "emerald"],
+      "domains": ["security"]
+    },
+    "QA": {
+      "files": ["rules-core-compressed.md", "QA_testing.md"],
+      "tiers": ["diamond", "emerald"],
+      "domains": ["qa"]
+    },
+    "OPS": {
+      "files": ["rules-core-compressed.md", "actualization.md", "documentation.md"],
+      "tiers": ["diamond", "emerald"],
+      "domains": ["ops_docs"]
+    },
+    "MASTER_PLUS": {
+      "files": ["rules.md", "behaviour.md"],
+      "tiers": ["challenger", "master"]
+    }
+  }
+}

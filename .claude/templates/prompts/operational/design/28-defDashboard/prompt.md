@@ -124,7 +124,7 @@ Identificar y clasificar con evidencia:
 
 **B1. Orchestration**
 
-1. Orquestador: `mais_master_orchestrator` — coordina y valida coherencia cross-legion
+1. Orquestador: `mais_cto` — coordina y valida coherencia cross-legion
 2. Aplicar skills disponibles según necesidad
 3. Lanzar 4 Legiones EN PARALELO, totalmente simultáneas:
 
@@ -343,4 +343,4 @@ Antes de cerrar (Fase B):
 | design_system_tokens | object | Metric map, visualization design, performance strategy, generated templates index |
 | metadata | object | Execution metadata: duration, files_analyzed, coverage |
 
-*MAIS+ Framework v10.2.2 | 28-defDashboard | Fusion: advanced + ultra + operational/06*
+*MAIS+ Framework v10.3.2 | 28-defDashboard | Fusion: advanced + ultra + operational/06*

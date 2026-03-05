@@ -1,6 +1,7 @@
 /**
+ * @owner mais_tech_excell
  * project-root.js - Canonical Project Root Resolver
- * MAIS+ Framework v10.2.2
+ * MAIS+ Framework v10.3.2
  *
  * Purpose: Provides a single source of truth for project root resolution.
  * Prevents writes outside repository boundaries.
@@ -22,12 +23,14 @@ let cachedRoot = null;
 let cachedFramework = null;
 
 /**
+ * @owner mais_tech_excell
  * Marker files/directories that identify the repository root.
  * Order matters: first match wins.
  */
 const ROOT_MARKERS = ['.claude/CLAUDE.md', '.git', '.gitignore'];
 
 /**
+ * @owner mais_tech_excell
  * Search upward from startDir to find repository root.
  * @param {string} startDir - Directory to start search from (default: process.cwd())
  * @returns {string} Absolute path to repository root
@@ -54,6 +57,7 @@ function findRoot(startDir) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get the cached project root, or find it if not cached.
  * Uses __dirname as starting point for reliable resolution.
  * @returns {string} Absolute path to repository root
@@ -67,6 +71,7 @@ function getProjectRoot() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get the Framework root directory (.claude/Framework).
  * @returns {string} Absolute path to .claude/Framework
  */
@@ -78,6 +83,7 @@ function getFrameworkRoot() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get the .claude root directory.
  * @returns {string} Absolute path to .claude
  */
@@ -86,6 +92,7 @@ function getClaudeRoot() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Clear the cache (useful for testing).
  */
 function clearCache() {
@@ -94,6 +101,7 @@ function clearCache() {
 }
 
 /**
+ * @owner mais_tech_excell
  * Verify a path is inside the repository.
  * @param {string} targetPath - Path to verify
  * @returns {boolean} True if path is inside repo
@@ -105,6 +113,7 @@ function isInsideRepo(targetPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Safely join a path to project root.
  * Throws if resulting path would be outside repo.
  * @param {string} relativePath - Path relative to project root

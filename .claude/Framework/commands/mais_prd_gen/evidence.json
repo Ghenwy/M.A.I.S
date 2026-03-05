@@ -3,7 +3,7 @@
     "project_slug": "pokedex-javier",
     "assessment_date": "2026-02-21T05:20:00Z",
     "agent": "mais_ops_guardian",
-    "framework_version": "10.2.2"
+    "framework_version": "10.3.2"
   },
   "files": {
     "ops_reliability_assessment": {

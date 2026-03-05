@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline Verify v1.0
  * D5.5: Build and test verification for "Until It Works" loop
  *
@@ -155,6 +156,7 @@ const LINT_COMMANDS = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -218,6 +220,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -249,6 +252,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Check if any of the files exist
  */
 function hasFile(patterns, basePath = '.') {
@@ -270,6 +274,7 @@ function hasFile(patterns, basePath = '.') {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * V0: Detect stack from project files
  */
 function detectStack(targetPath) {
@@ -289,6 +294,7 @@ function detectStack(targetPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Execute command and capture output
  */
 function executeCommand(command, cwd, timeout = 120000) {
@@ -316,6 +322,7 @@ function executeCommand(command, cwd, timeout = 120000) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse Jest test output
  */
 function parseJestOutput(output) {
@@ -339,6 +346,7 @@ function parseJestOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse Cargo test output
  */
 function parseCargoOutput(output) {
@@ -356,6 +364,7 @@ function parseCargoOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse pytest output
  */
 function parsePytestOutput(output) {
@@ -373,6 +382,7 @@ function parsePytestOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse go test output
  */
 function parseGoTestOutput(output) {
@@ -391,6 +401,7 @@ function parseGoTestOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse Maven test output
  */
 function parseMavenOutput(output) {
@@ -409,6 +420,7 @@ function parseMavenOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse Gradle test output
  */
 function parseGradleOutput(output) {
@@ -416,6 +428,7 @@ function parseGradleOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse dotnet test output
  */
 function parseDotnetOutput(output) {
@@ -433,6 +446,7 @@ function parseDotnetOutput(output) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * V1: Run build check
  */
 function checkBuild(stack, targetPath) {
@@ -448,7 +462,7 @@ function checkBuild(stack, targetPath) {
     if (fs.existsSync(pkgPath)) {
       try {
         pkg = readJson(pkgPath);
-      } catch (e) {}
+      } catch (e) { console.warn('[WARN][pipeline-verify]', e.message || String(e)); }
     }
   }
 
@@ -485,6 +499,7 @@ function checkBuild(stack, targetPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * V2: Run test check
  */
 function checkTests(stack, targetPath) {
@@ -500,7 +515,7 @@ function checkTests(stack, targetPath) {
     if (fs.existsSync(pkgPath)) {
       try {
         pkg = readJson(pkgPath);
-      } catch (e) {}
+      } catch (e) { console.warn('[WARN][pipeline-verify]', e.message || String(e)); }
     }
   }
 
@@ -545,6 +560,7 @@ function checkTests(stack, targetPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * V3: Run lint check (non-blocking)
  */
 function checkLint(stack, targetPath) {
@@ -560,7 +576,7 @@ function checkLint(stack, targetPath) {
     if (fs.existsSync(pkgPath)) {
       try {
         pkg = readJson(pkgPath);
-      } catch (e) {}
+      } catch (e) { console.warn('[WARN][pipeline-verify]', e.message || String(e)); }
     }
   }
 
@@ -596,6 +612,7 @@ function checkLint(stack, targetPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Compute error signature for stagnation detection
  */
 function computeSignature(buildPassed, testsPassed, errorOutput) {
@@ -604,6 +621,7 @@ function computeSignature(buildPassed, testsPassed, errorOutput) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Full verification (V0-V5)
  */
 function runVerify(targetPath, stackOverride, timeout) {
@@ -690,6 +708,7 @@ function runVerify(targetPath, stackOverride, timeout) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

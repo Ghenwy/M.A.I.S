@@ -1,6 +1,7 @@
 'use strict';
 /**
- * Memory Writers - MAIS+ Framework v10.2.2
+ * @owner mais_ops_docs_one
+ * Memory Writers - MAIS+ Framework v10.3.2
  *
  * Write operations for all three memory tiers: agentMemory, frameworkMemory, maisMemory.
  * Extracted from memory-bank-writer.js to comply with 650 LOC module limit.
@@ -38,6 +39,7 @@ const {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Write entry to agentMemory
  */
 function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
@@ -142,6 +144,7 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Write entry to frameworkMemory (knowledge base)
  * Stores architectural decisions, discovered patterns, solutions
  *
@@ -231,6 +234,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Categorize an entry into a section based on content
  * Sections: identity, framework, technical, language, legacy
  */
@@ -274,6 +278,7 @@ function categorizeMaisEntry(entry) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Write pattern to maisMemory (behavior patterns)
  * Stores positive and negative behavioral patterns for learning
  * Now supports section-based organization (v2.0)
@@ -391,6 +396,7 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Batch write multiple findings from session analysis
  * Processes categorized findings and writes to appropriate memory types
  *

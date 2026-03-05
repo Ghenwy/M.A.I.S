@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ ATDD Cycle Tracker v1.0
  * Tracks RED -> GREEN -> REFACTOR cycle states for acceptance tests
  *
@@ -35,6 +36,7 @@ const VALID_TRANSITIONS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Get progress file path for project
  */
 function getProgressPath(projectId) {
@@ -42,6 +44,7 @@ function getProgressPath(projectId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Initialize ATDD tracking for a project
  */
 function initTracking(projectId, testCount, options = {}) {
@@ -98,6 +101,7 @@ function initTracking(projectId, testCount, options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Update test state
  */
 function updateTestState(projectId, testId, newState, reason = '') {
@@ -168,6 +172,7 @@ function updateTestState(projectId, testId, newState, reason = '') {
 }
 
 /**
+ * @owner mais_tech_one
  * Get current status
  */
 function getStatus(projectId) {
@@ -203,6 +208,7 @@ function getStatus(projectId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate ATDD completion
  */
 function validateCompletion(projectId) {
@@ -250,6 +256,7 @@ function validateCompletion(projectId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Add test to tracking
  */
 function addTest(projectId, testId, options = {}) {
@@ -291,6 +298,7 @@ function addTest(projectId, testId, options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * CLI Interface
  */
 function cli() {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 /**
+ * @owner mais_tech_one
  * MAIS+ Prompt Enhancer CLI
  *
  * Command-line interface for the MAIS-PROMPTS enhancer.
@@ -15,6 +16,7 @@
 const PromptEnhancer = require('./index');
 
 /**
+ * @owner mais_tech_one
  * Parse command line arguments
  */
 function parseArgs(args) {
@@ -63,6 +65,7 @@ function parseArgs(args) {
 }
 
 /**
+ * @owner mais_tech_one
  * Display help message
  */
 function showHelp() {
@@ -110,6 +113,7 @@ Framework: MAIS-PROMPTS
 }
 
 /**
+ * @owner mais_tech_one
  * Display version
  */
 function showVersion() {
@@ -118,6 +122,7 @@ function showVersion() {
 }
 
 /**
+ * @owner mais_tech_one
  * Format analysis output
  */
 function formatAnalysis(analysis) {
@@ -142,6 +147,7 @@ function formatAnalysis(analysis) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format mode output
  */
 function formatMode(analysis) {
@@ -160,6 +166,7 @@ ${analysis.mode.suggestedPaths?.map((p, i) => `  ${String.fromCharCode(65 + i)}.
 }
 
 /**
+ * @owner mais_tech_one
  * Format enhancement result
  */
 function formatResult(result, json = false) {
@@ -191,6 +198,7 @@ function formatResult(result, json = false) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI function
  */
 async function main() {

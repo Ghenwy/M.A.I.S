@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Prompt Enhancer - Entry Point
  *
  * Main entry point for the MAIS+ Prompt Enhancement system.
@@ -21,6 +22,7 @@ const EnhancementMatrix = require('./enhancement-matrix');
 const IntentFilter = require('./intent-filter');
 
 /**
+ * @owner mais_tech_one
  * Factory function to create a configured enhancer
  * @param {Object} config - Configuration options
  * @returns {PromptEnhancerHook} Configured enhancer instance
@@ -30,6 +32,7 @@ function createEnhancer(config = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Quick enhance function for one-off enhancements
  * @param {string} prompt - User prompt to enhance
  * @param {Object} options - Enhancement options
@@ -41,6 +44,7 @@ async function enhance(prompt, options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Enhance and return only the enhanced prompt text
  * @param {string} prompt - User prompt
  * @param {Object} options - Options
@@ -52,6 +56,7 @@ async function enhanceText(prompt, options = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Analyze a prompt without enhancing
  * @param {string} prompt - User prompt
  * @returns {Object} Analysis result

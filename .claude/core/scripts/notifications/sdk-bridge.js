@@ -1,3 +1,4 @@
+/** @owner mais_ops_docs_one */
 /**
  * MAIS+ SDK Bridge v2.0 - Gateway Mode
  *

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Memory Health Check Command - MAIS+ Framework
  * Validates all 3 Memory files: schema, size, corruption, duplicates
  *

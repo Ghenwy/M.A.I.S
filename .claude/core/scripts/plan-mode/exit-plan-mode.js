@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_one
  * MAIS+ Exit Plan Mode
  * Formal exit handler for plan mode with approval workflow
  *
@@ -14,6 +15,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PLAN_MODE_DIR = path.join(getProjectRoot(), '.claude', 'Framework', 'commands', 'mais_plan_mode');
 
 /**
+ * @owner mais_tech_one
  * Load plan mode state
  */
 function loadState(planId) {
@@ -22,6 +24,7 @@ function loadState(planId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Save plan mode state
  */
 function saveState(planId, state) {
@@ -30,6 +33,7 @@ function saveState(planId, state) {
 }
 
 /**
+ * @owner mais_tech_one
  * Display approval survey
  */
 function displaySurvey(planId) {
@@ -59,6 +63,7 @@ function displaySurvey(planId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Record user approval choice
  */
 function recordApproval(planId, option) {

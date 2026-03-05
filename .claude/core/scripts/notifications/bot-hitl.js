@@ -1,4 +1,5 @@
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Bot HITL - Human-In-The-Loop approval/rejection handlers
  *
  * Watches IPC state for pending approval requests and sends inline
@@ -31,6 +32,7 @@ const {
 } = require('./bot-templates');
 
 /**
+ * @owner mais_ops_docs_one
  * Register HITL approval/rejection callback handlers.
  * Watches state file for pending approvals and sends inline buttons.
  *

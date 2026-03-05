@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-03T10:54:33.841Z",
+  "generated": "2026-03-05T02:57:44.609Z",
   "version": "1.0.0",
   "totalSkills": 38,
   "summary": {
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 3,
       "research": 5,
-      "automation": 13,
+      "automation": 14,
       "other": 3
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 13
+      "count": 14
     },
     {
       "id": "other",
@@ -780,6 +780,29 @@
       }
     },
     {
+      "name": "mais-gitlab-actions",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "GitLab Helper for full API operations via GitLab API v4 (gitlab.example.com). Full write access: trigger pipelines, create/close issues, create MRs, manage branches, push to registry, manage runners. Read access: list pipelines/jobs, branches, MRs, issues, registry, projects, groups. Issue template generation included. Typical cases: trigger CI/CD pipeline, create a GitLab issue, inspect registry i...",
+      "purpose": "GitLab Helper for full API operations via GitLab API v4 (gitlab",
+      "useCases": [
+        "trigger CI/CD pipeline",
+        "create a GitLab issue",
+        "inspect registry images",
+        "browse projects",
+        "audit branch protection",
+        "create MR",
+        "monitor job status",
+        "prepare tickets with standard template"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-gitlab-actions",
+        "tool": "Skill",
+        "args": "skill: \"mais-gitlab-actions\""
+      }
+    },
+    {
       "name": "mais-learn",
       "category": "automation",
       "secondaryCategory": null,
@@ -914,37 +937,6 @@
         "cli": "/senior-frontend",
         "tool": "Skill",
         "args": "skill: \"senior-frontend\""
-      }
-    },
-    {
-      "name": "mais-gitlab-actions",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "GitLab Helper for full API operations via GitLab API v4 (gitlab.example.com). Full write access: trigger pipelines, create/close issues, create MRs, manage branches, push to registry, manage runners. Read access: list pipelines/jobs, branches, MRs, issues, registry, projects, groups. Issue template generation included. Typical cases: trigger CI/CD pipeline, create a GitLab issue, inspect registry images, browse projects, audit branch protection, create MR, monitor job status, prepare tickets with standard template.",
-      "purpose": "GitLab Helper for full API operations via GitLab API v4 (gitlab.example.com)",
-      "useCases": [
-        "trigger CI/CD pipeline",
-        "create a GitLab issue",
-        "inspect registry images",
-        "browse projects",
-        "audit branch protection",
-        "create MR",
-        "monitor job status",
-        "prepare tickets with standard template"
-      ],
-      "capabilities": [
-        "full write access to pipelines",
-        "issue CRUD",
-        "MR creation",
-        "branch management",
-        "registry push",
-        "runner management",
-        "issue template generation"
-      ],
-      "invocation": {
-        "cli": "/mais-gitlab-actions",
-        "tool": "Skill",
-        "args": "skill: \"mais-gitlab-actions\""
       }
     }
   ]

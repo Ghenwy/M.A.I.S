@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Health Scorer v1.0
  * P9: Calculate project health score from analysis findings
  *
@@ -40,6 +41,7 @@ const CATEGORY_MULTIPLIERS = {
 };
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -78,6 +80,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Parse JSON input
  */
 function parseJson(input) {
@@ -91,6 +94,7 @@ function parseJson(input) {
 }
 
 /**
+ * @owner mais_tech_one
  * Determine health status from score
  */
 function getHealthStatus(score) {
@@ -102,6 +106,7 @@ function getHealthStatus(score) {
 }
 
 /**
+ * @owner mais_tech_one
  * Get health emoji (for display)
  */
 function getHealthEmoji(health) {
@@ -116,6 +121,7 @@ function getHealthEmoji(health) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calculate health score from severity counts
  */
 function calculateFromSeverity(severityCounts, totalFiles = 100) {
@@ -168,6 +174,7 @@ function calculateFromSeverity(severityCounts, totalFiles = 100) {
 }
 
 /**
+ * @owner mais_tech_one
  * Full assessment including recommendations
  */
 function assess(severityCounts, categoryCounts = null) {
@@ -246,6 +253,7 @@ function assess(severityCounts, categoryCounts = null) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main execution
  */
 function main() {

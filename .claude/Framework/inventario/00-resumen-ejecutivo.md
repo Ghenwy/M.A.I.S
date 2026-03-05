@@ -1,7 +1,7 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
 **Fecha**: 2026-03-03
-**Version Framework**: v10.2.2
+**Version Framework**: v10.3.2
 **Agente**: mais_master_orchestrator (context sync)
 
 ---
@@ -25,24 +25,25 @@
 
 ## Componentes Principales
 
-### Agents (20)
-- 3 orchestrators (master, technical_excellence, quality_assurance)
-- 10 legion swarm (mais_z_legion1-10)
-- 7 specialists (backend, frontend, mobile, research, security, ops, ui_ux)
-- Protocolo F0-F8 implementado
-- DoD con evidencia obligatoria
+### Agents (34) — Jerarquia v2.1.1
+- 1 Challenger (mais_cto — CTO / Vicente, autoridad suprema)
+- 7 Masters (front, back, qa, security, ops_docs, styles, tech_excell)
+- 12 Diamonds (field agents + validation agents por dominio)
+- 14 Emeralds (atomic workers especializados)
+- 8 dominios: frontend, backend, qa, security, ops_docs, styles, tech_excell, research
+- Escalation matrix: 56 entries (.claude/agents/escalation-matrix.json v2.1)
 
-### Skills (37)
+### Skills (38)
 - 4 Frontend (design-patterns, shadcn, tailwind, slides)
 - 2 Backend (mastery, senior-backend)
-- 5 Languages (typescript, python, java, js, **mais-telegram**)
+- 5 Languages (typescript, python, java, js, mais-telegram)
 - 3 Architecture (senior-architect, design-system, ui-a11y)
 - 3 Ops (reliability, ops-tools, playwright)
 - 5 Research (deepresearch, deepresearchmicro, game-changing, brainstorming, planning-tools)
-- 12 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, enhance, learn, context, dashboard, **remote-sync**)
+- 13 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, enhance, learn, context, dashboard, remote-sync)
 - 3 Other (astro, remote-monitor, senior-frontend)
 
-### Commands (11)
+### Commands (12)
 - /mais_start - Init framework
 - /mais_prd_gen - PRD/Specs
 - /mais_plan_creator - Implementation plan
@@ -53,6 +54,7 @@
 - /mais_fixer - Fixes
 - /mais_dev_team - Full pipeline
 - /mais_council - Multi-agent council (debate + consensus)
+- /mais_webOS - Launch WebOS dev environment
 - /tui - Dashboard monitoring
 
 ### Core Scripts (138 en scripts/ + 14 en context/)
@@ -81,7 +83,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ---
 
-## Telegram Notification System (NUEVO v10.2.2)
+## Telegram Notification System (NUEVO v10.3.2)
 
 | Componente | Descripcion |
 |------------|-------------|
@@ -103,12 +105,12 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ---
 
-## Novedades v10.2.2 (2026-02-27 -> 2026-03-03)
+## Novedades v10.3.2 (2026-02-27 -> 2026-03-03)
 
 | Feature | Descripcion |
 |---------|-------------|
 | **MAIS WebOS** | Desktop environment completo: 368 archivos, 110 source, 56 test files, 405 tests. 7 apps (terminal, file-manager, text-editor, system-monitor, preferences, browser, calculator). Shell: TopPanel + Dock + WindowManager + SearchOverlay. Production hardened (XSS, a11y, keyboard nav). Merged 2026-03-03. |
-| **Rules Audit** | MAIS+ v10.2.2 rules audit + redundancy elimination (PR #15, merged 2026-03-02) |
+| **Rules Audit** | MAIS+ v10.3.2 rules audit + redundancy elimination (PR #15, merged 2026-03-02) |
 | **Telegram Notifications** | Sistema completo one-way con 6 lifecycle hooks |
 | **SDK Bridge** | Bidirectional control via Claude Agent SDK |
 | **Bot Daemon** | Telegram bot daemon con session portability |

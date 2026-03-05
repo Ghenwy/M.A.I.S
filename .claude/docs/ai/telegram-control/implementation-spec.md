@@ -582,5 +582,5 @@ Append-only audit log:
 
 ---
 
-*MAIS+ Framework v10.2.2 | Telegram Bidirectional Control Spec*
+*MAIS+ Framework v10.3.2 | Telegram Bidirectional Control Spec*
 *Research: 118 sources | 10x Analysis: 4GC + 6MR + 10 Gems | Selected: 8 features*

@@ -1,6 +1,7 @@
 'use strict';
 /**
- * Session Heuristics - MAIS+ Framework v10.2.2
+ * @owner mais_ops_docs_one
+ * Session Heuristics - MAIS+ Framework v10.3.2
  *
  * Configuration and heuristic arrays for session analysis.
  * Extracted from session-analyzer.js for modular architecture.
@@ -29,6 +30,7 @@ const CONFIG = {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Knowledge Pattern Heuristics (frameworkMemory - K-XXXXXX)
  * Detects architectural decisions, discovered patterns, solutions
  * Prioriza patrones en castellano con equivalentes en ingles
@@ -151,6 +153,7 @@ const KNOWLEDGE_HEURISTICS = [
 ];
 
 /**
+ * @owner mais_ops_docs_one
  * Positive Behavior Heuristics (maisMemory - P-XXXXXX)
  * Detects successful approaches, user approval, elegant solutions
  * Prioriza patrones en castellano con equivalentes en ingles
@@ -271,6 +274,7 @@ const POSITIVE_HEURISTICS = [
 ];
 
 /**
+ * @owner mais_ops_docs_one
  * Negative Behavior Heuristics (maisMemory - N-XXXXXX)
  * Detects errors, corrections, failed approaches, retries
  * Prioriza patrones en castellano con equivalentes en ingles
@@ -421,6 +425,7 @@ const NEGATIVE_HEURISTICS = [
 ];
 
 /**
+ * @owner mais_ops_docs_one
  * Memory Trigger Heuristics (frameworkMemory - explicit memory requests)
  * Detects when user explicitly asks to remember/memorize something
  */

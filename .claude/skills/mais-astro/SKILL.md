@@ -470,21 +470,7 @@ export default defineConfig({
 
 ## MAIS+ Integration
 
-```python
-# MAIS+planificador - Content site planning
-if content_site:
-    result = run_skill("mais-astro",
-        project_type="content-site",
-        rendering_mode="static",
-        integrations=["react"]
-    )
-
-# MAIS+Executor - Build optimization
-if astro_project:
-    result = run_skill("mais-astro", mode="optimize")
-    if result.lighthouse_score < 90:
-        flags.append("AST-PERF-LOW")
-```
+Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
 
 ---
 

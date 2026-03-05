@@ -380,7 +380,7 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 | Module | CLAUDE.md | Content |
 |--------|-----------|---------|
 | SOT | `.claude/CLAUDE.md` | Index, routing, critical rules |
-| Agents | `.claude/agents/CLAUDE.md` | 20 agents, F0-F8 protocol |
+| Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 protocol |
 | Commands | `.claude/commands/CLAUDE.md` | 11 commands, workflow |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
 | Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |
@@ -519,6 +519,6 @@ Yes! Contributions are welcome but subject to license terms. Follow Conventional
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-10.2.2-0E76BC?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-10.3.2-0E76BC?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/license-PROPRIETARY-red?style=flat-square" alt="License">
 </p>

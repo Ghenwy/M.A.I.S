@@ -202,6 +202,11 @@ const TEST_SUITES = {
     path: 'build/skills-indexer.test.js',
     critical: true
   },
+  agentV2Structure: {
+    name: 'Agent v2 Structure',
+    path: 'agents/agent-v2-structure.test.js',
+    critical: true
+  },
   prdGen: {
     name: 'PRD Gen Scripts',
     path: 'prd_gen/prd-gen-scripts.test.js',
@@ -265,6 +270,11 @@ const TEST_SUITES = {
   notificationsContracts: {
     name: 'Notifications Contracts',
     path: 'notifications/notifications-contracts.test.js',
+    critical: true
+  },
+  maisStart: {
+    name: 'MAIS Start (GH-020)',
+    path: 'setup/mais-start.test.js',
     critical: true
   }
 };

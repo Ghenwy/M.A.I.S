@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Notification Hook - Lifecycle event bridge for Claude Code hooks
  *
  * Lightweight standalone script: read stdin -> config check -> render -> send -> exit.
@@ -56,6 +57,7 @@ const notifType = EVENT_MAP[event];
 if (!notifType) process.exit(0);
 
 /**
+ * @owner mais_ops_docs_one
  * Read JSON from stdin (Claude Code passes hook context as JSON).
  * Returns null if stdin is a TTY or parsing fails.
  */
@@ -85,6 +87,7 @@ function readStdinJson() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Map well-known agent_type values to human-friendly labels.
  */
 function friendlyAgentType(agentType) {
@@ -93,26 +96,51 @@ function friendlyAgentType(agentType) {
     'Explore': 'Explorer',
     'Plan': 'Planner',
     'general-purpose': 'General',
-    'mais_master_orchestrator': 'Orchestrator',
-    'mais_technical_excellence': 'Tech Excellence',
-    'mais_quality_assurance': 'QA',
-    'mais_security_specialist': 'Security',
-    'mais_deep_researcher': 'Deep Research',
-    'mais_back_api_platform': 'Backend API',
-    'mais_frontend_ui_platform': 'Frontend UI',
-    'mais_ui_ux_visual': 'UI/UX Visual',
-    'mais_ops_guardian': 'Ops Guardian',
-    'mais_mobile_platform': 'Mobile'
+    // v2.1.1 Challenger
+    'mais_cto': 'CTO',
+    // v2.1.1 Masters
+    'mais_tech_excell': 'Tech Excellence',
+    'mais_front_master': 'Frontend Master',
+    'mais_back_master': 'Backend Master',
+    'mais_qa_master': 'QA Master',
+    'mais_security_master': 'Security Master',
+    'mais_ops_docs_master': 'Ops/Docs Master',
+    'mais_styles_master': 'Styles Master',
+    // v2.1.1 Diamonds
+    'mais_tech_one': 'Tech Diamond',
+    'mais_front_one': 'Frontend Diamond',
+    'mais_front_two': 'Frontend Diamond 2',
+    'mais_back_one': 'Backend Diamond',
+    'mais_back_two': 'Backend Diamond 2',
+    'mais_qa_one': 'QA Diamond',
+    'mais_qa_two': 'QA Diamond 2',
+    'mais_sec_one': 'Security Diamond',
+    'mais_sec_two': 'Security Diamond 2',
+    'mais_ops_docs_one': 'Ops/Docs Diamond',
+    'mais_styles_one': 'Styles Diamond',
+    'mais_researcher': 'Researcher',
+    // v2.1.1 Emeralds
+    'mais_front_worker_one': 'Front Worker 1',
+    'mais_front_worker_two': 'Front Worker 2',
+    'mais_front_worker_three': 'Front Worker 3',
+    'mais_back_worker_one': 'Back Worker 1',
+    'mais_back_worker_two': 'Back Worker 2',
+    'mais_back_worker_three': 'Back Worker 3',
+    'mais_qa_worker_one': 'QA Worker 1',
+    'mais_qa_worker_two': 'QA Worker 2',
+    'mais_qa_worker_three': 'QA Worker 3',
+    'mais_sec_worker_one': 'Sec Worker 1',
+    'mais_sec_worker_two': 'Sec Worker 2',
+    'mais_tech_worker_one': 'Tech Worker 1',
+    'mais_styles_worker_one': 'Styles Worker 1',
+    'mais_ops_docs_worker_one': 'Ops Worker 1'
   };
   if (MAP[agentType]) return MAP[agentType];
-  if (agentType.startsWith('mais_z_legion')) {
-    const num = agentType.replace('mais_z_legion', '');
-    return 'Legion #' + num;
-  }
   return agentType;
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Truncate a string to maxLen, adding ellipsis if needed.
  */
 function truncate(str, maxLen) {
@@ -121,6 +149,7 @@ function truncate(str, maxLen) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Write a single heartbeat tick and PID to state-sync.json on session-start.
  * This function only performs the one-time PID registration and initial heartbeat write.
  * Periodic heartbeat ticks run in bot-daemon.js (long-lived process).
@@ -140,6 +169,7 @@ function writeInitialHeartbeat() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Cleanup IPC PID file on session-end.
  */
 function cleanupHeartbeat() {
@@ -152,6 +182,7 @@ function cleanupHeartbeat() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Extract last assistant text response from Claude Code transcript JSONL.
  * Reads last 200 lines efficiently via tail for large transcripts.
  *
@@ -198,7 +229,7 @@ function extractLastResponse(transcriptPath) {
 
     switch (event) {
       case 'session-start':
-        payload.version = 'MAIS+ v10.2.2';
+        payload.version = 'MAIS+ v10.3.2';
         payload.env = process.env.NODE_ENV || 'production';
         if (hookData) {
           payload.env = hookData.source || payload.env;

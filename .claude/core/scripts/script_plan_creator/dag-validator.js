@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ DAG Validator v1.0
  * Validates dependency graph for plans (no cycles, topological order)
  * Also includes progress initializer functionality
@@ -21,6 +22,7 @@ const { readJson } = require('../shared/file-utils');
 const FRAMEWORK_DIR = path.resolve(__dirname, '../../../Framework/commands/mais_plan_creator');
 
 /**
+ * @owner mais_tech_one
  * Validate DAG and detect cycles using DFS
  */
 function validateDag(dependencies) {
@@ -124,6 +126,7 @@ function validateDag(dependencies) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate plan structure (phases with subphases)
  */
 function validatePlanStructure(phases) {
@@ -159,6 +162,7 @@ function validatePlanStructure(phases) {
 }
 
 /**
+ * @owner mais_tech_one
  * Initialize progress tracking file
  */
 function initProgress(options) {
@@ -202,6 +206,7 @@ function initProgress(options) {
 }
 
 /**
+ * @owner mais_tech_one
  * Format output as text
  */
 function formatText(r, mode = 'validate') {
@@ -247,6 +252,7 @@ function formatText(r, mode = 'validate') {
 }
 
 /**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {

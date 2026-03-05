@@ -391,16 +391,7 @@ Before implementing:
 
 ## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if e2e_testing:
-    result = run_skill("mais-playwright", 
-        target=url,
-        viewports=["desktop", "mobile"]
-    )
-    if result.broken_links:
-        flags.append("PW-BROKEN-LINKS")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

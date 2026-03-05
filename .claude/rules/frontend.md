@@ -1,7 +1,15 @@
-# Frontend Rules -- MAIS+ v10.2.2
+---
+id: RULE-FRONT-001
+domain: frontend
+tier: diamond
+enforcement: automated
+error_codes: [JS-DOMXSS-001, RCT-BUNDLE-001]
+last_verified: 2026-03-05
+---
+# Frontend Rules -- MAIS+ v10.3.2
 
 ## DOM Security
-- NEVER use innerHTML= directly. Use textContent or sanitize with DOMPurify (RCT-DOMXSS-001).
+- NEVER use innerHTML= directly. Use textContent or sanitize with DOMPurify (JS-DOMXSS-001).
 - NEVER use dangerouslySetInnerHTML without an explicit sanitizer import.
 - Escape all user-provided content before any DOM insertion.
 
@@ -39,4 +47,4 @@
 - Bundle per route target: <= 700 KB JS, <= 200 KB CSS-in-JS (RCT-BUNDLE-001).
 
 ---
-*MAIS+ Framework v10.2.2 | Frontend Rules*
+*MAIS+ Framework v10.3.2 | Frontend Rules | Verified: 2026-03-05*

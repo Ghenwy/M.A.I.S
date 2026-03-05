@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Test Suite for Changelog Auto-Commit Hook - MAIS+ Framework v3.0
  *
  * Validates all components of the pre-push hook functionality.

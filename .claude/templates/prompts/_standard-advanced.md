@@ -1,4 +1,4 @@
-# EXTRA_ACCEPTANCE - Advanced Tier - MAIS+ Framework v10.2.2
+# EXTRA_ACCEPTANCE - Advanced Tier - MAIS+ Framework v10.3.2
 
 Acceptance criteria for advanced tier templates (10 patterns per vertical).
 
@@ -64,4 +64,4 @@ EXTRA_ACCEPTANCE=Ver estandar en .claude/templates/prompts/_standard-advanced.md
 
 ---
 
-*MAIS+ Framework v10.2.2 | Templates Prompts Advanced Standard*
+*MAIS+ Framework v10.3.2 | Templates Prompts Advanced Standard*

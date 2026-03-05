@@ -1,0 +1,19 @@
+{
+  "rasterTargets": [
+    "svg/graficos/isotipo.svg",
+    "logos/logo-framework.svg",
+    "logos/maisplus_framework_light.svg"
+  ],
+  "rasterSizes": [32, 64, 128, 256, 512],
+  "rasterFormats": ["png", "webp"],
+  "syncTargets": [
+    {
+      "source": "imagenes/Fondos/maiswp.jpeg",
+      "dest": "webos/public/wallpapers/maiswp.jpeg"
+    },
+    {
+      "source": "imagenes/Fondos/yurt6.jpg",
+      "dest": "webos/public/wallpapers/yurt6.jpg"
+    }
+  ]
+}

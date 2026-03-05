@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Hook Health
  *
  * Validates configured hooks, command targets, and registry drift.

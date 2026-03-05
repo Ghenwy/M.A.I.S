@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ State Bridge - Forked Execution File Persistence
  *
  * Solves F-012: Forked execution via Skill tool doesn't persist Write/Edit calls.
@@ -36,6 +37,7 @@ const PROJECT_ROOT = getProjectRoot();
 const DEFAULT_MANIFEST_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'state-bridge');
 
 /**
+ * @owner mais_tech_excell
  * Validate manifest structure
  */
 function validateManifest(manifest) {
@@ -93,6 +95,7 @@ function validateManifest(manifest) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Execute a single operation
  */
 function executeOperation(op, dryRun = false) {
@@ -166,6 +169,7 @@ function executeOperation(op, dryRun = false) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Execute all operations from manifest
  */
 function executeManifest(manifestPath, options = {}) {
@@ -228,6 +232,7 @@ function executeManifest(manifestPath, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Recursively collect manifest files from directory.
  */
 function collectManifestFiles(dir, results = []) {
@@ -251,6 +256,7 @@ function collectManifestFiles(dir, results = []) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Find latest manifest from known directory.
  */
 function findLatestManifest(manifestDir = DEFAULT_MANIFEST_DIR) {
@@ -288,6 +294,7 @@ function findLatestManifest(manifestDir = DEFAULT_MANIFEST_DIR) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Execute latest available manifest.
  */
 function executeLatestManifest(options = {}) {
@@ -314,6 +321,7 @@ function executeLatestManifest(options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Generate a manifest template for subagents
  */
 function generateTemplate() {
@@ -345,6 +353,7 @@ function generateTemplate() {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 function main() {

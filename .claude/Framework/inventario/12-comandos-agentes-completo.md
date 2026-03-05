@@ -1,7 +1,7 @@
-# INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.2.2
+# INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.3.2
 
-Generado: 2026-02-27
-Total: 11 Comandos | 20 Agentes
+Actualizado: 2026-03-04
+Total: 12 Comandos | 34 Agentes
 
 =====================================================================
 
@@ -218,6 +218,18 @@ Total: 11 Comandos | 20 Agentes
 
 ---
 
+## /mais_webOS
+**Proposito**: Lanzar entorno de desarrollo MAIS WebOS. Instala dependencias, inicia servidor Vite, abre navegador.
+**Input**: Ninguno
+**Output**: Dev server activo en localhost
+**Agentes**: Ninguno (script autonomo)
+**Uso**:
+```
+/mais_webOS
+```
+
+---
+
 ## /tui
 **Proposito**: Abre TUI Dashboard para monitoreo en tiempo real del progreso del executor.
 **Input**: Ninguno
@@ -237,205 +249,206 @@ MAIS_TUI_INLINE=1 /tui
 
 =====================================================================
 
-# SECCION 2: AGENTES
+# SECCION 2: AGENTES (34) — Jerarquia v2.1.1
 
 =====================================================================
 
-## mais_master_orchestrator
-**Dominio**: Orchestration (CTO-level)
+## CHALLENGER
+
+## mais_cto
+**Tier**: Challenger
+**Dominio**: Cross-domain (autoridad suprema)
 **Modelo**: opus
-**Protocolo**: F0-F8 + Orchestration Engine
-**Skills**:
-  - mais-planning-tools (PRIORITARIO)
-  - mais-dispatching-parallel-agents
-  - senior-architect
-  - mais-backend-mastery
-  - mais-frontend-design-patterns
-  - mais-deepresearch
-  - mais-ops-reliability
-  - changelog
-**Output**: master-orchestrator-report.yaml, evidence.json
-**Invocacion**: Multi-domain initiatives (3+ dominios), decisiones arquitectonicas, oversight CTO
-**Invocacion**:
-```
-Task(mais_master_orchestrator, """
-CONTEXT: <goal/state/constraints>
-SCOPE: <target/exclusions>
-DELIVERABLE: <output/evidence>
-""")
-```
+**Rol**: CTO / Vicente. Orquestacion cross-domain, P0 incidents, ADR approval, arbitracion Master/Diamond.
+**Capacidades**: parallel dispatch max 7, CDIS scoring, audit trail, self-healing chain, session handoff.
+**Usar cuando**: tarea abarca 3+ dominios, operacion irreversible en produccion, conflicto entre Masters, P0 activo.
 
 ---
 
-## mais_technical_excellence
-**Dominio**: Architecture + Code Quality + Performance + Orchestration
+## MASTERS (7)
+
+## mais_front_master
+**Tier**: Master (SupervisorF)
+**Dominio**: Frontend
 **Modelo**: opus
-**Protocolo**: F0-F8 + Orchestration Sub-Protocol
-**Skills**:
-  - mais-code-analysis (PRIORITARIO - 3 herramientas)
-  - mais-quality-tools
-  - mais-planning-tools
-  - senior-architect
-  - senior-backend
-  - senior-frontend
-  - mais-backend-mastery
-  - mais-ops-reliability
-  - mais-dispatching-parallel-agents
-**Output**: technical-excellence-report.yaml, evidence.json
-**Invocacion**: Code quality audits, complexity reduction, pipeline design, performance optimization
+**Rol**: Autoridad suprema Frontend. Contratos, ADRs, anti-patterns catalog. Valida P0/P1, despacha front_one/two y Emeralds.
+**Usar cuando**: decisiones arquitectura frontend, React/Vue/Angular complexity, design system strategy, performance budgets.
+
+## mais_back_master
+**Tier**: Master (SupervisorB)
+**Dominio**: Backend
+**Modelo**: opus
+**Rol**: Autoridad suprema Backend. API versioning, DB migration strategy. Valida P0/P1, despacha back_one/two y Emeralds.
+**Usar cuando**: API design decisions, database architecture, microservices patterns, security boundaries.
+
+## mais_qa_master
+**Tier**: Master (SupervisorQ)
+**Dominio**: QA
+**Modelo**: opus
+**Rol**: Autoridad suprema QA. Test strategy, coverage thresholds, anti-patterns. Valida P0/P1, despacha qa_one/two y Emeralds.
+**Usar cuando**: test strategy decisions, coverage enforcement, flaky test triage, test pyramid compliance.
+
+## mais_security_master
+**Tier**: Master (SupervisorSec)
+**Dominio**: Security
+**Modelo**: opus
+**Rol**: Autoridad suprema Security. CVE triage, secrets management, OWASP compliance. TODOS los issues cross-domain de seguridad pasan por aqui.
+**Usar cuando**: OWASP compliance, CVE assessment, secrets management, penetration testing review.
+
+## mais_ops_docs_master
+**Tier**: Master (SupervisorOD)
+**Dominio**: Ops & Docs
+**Modelo**: opus
+**Rol**: Autoridad suprema Ops/Docs. Runbooks, SLO/SLI, deployment protocols, incident management.
+**Usar cuando**: deployment strategy, incident management, SRE decisions, documentation standards.
+
+## mais_styles_master
+**Tier**: Master (SupervisorSty)
+**Dominio**: Styles/Design System
+**Modelo**: opus
+**Rol**: Autoridad suprema Styles. MAIS+ brandbook compliance, design token system, WCAG 2.1 AA.
+**Usar cuando**: design system decisions, brand compliance, CSS architecture strategy, token system management.
+
+## mais_tech_excell
+**Tier**: Master (SupervisorTech)
+**Dominio**: Technical Excellence
+**Modelo**: opus
+**Rol**: Autoridad suprema code quality. CCN thresholds, LOC budgets, TypeScript strict, ADR management.
+**Usar cuando**: code quality audits, ADR management, performance optimization, technical debt prioritization.
 
 ---
 
-## mais_quality_assurance
-**Dominio**: QA + SRE/Observability + Security + DevSecOps + Code Review
-**Modelo**: opus
-**Protocolo**: F0-F8 + Test Protocols + Legion Orchestration
-**Skills**:
-  - mais-quality-tools (PRIORITARIO - 9 herramientas)
-  - mais-planning-tools
-  - mais-ops-reliability
-  - senior-backend
-  - senior-frontend
-  - senior-architect
-  - mais-backend-mastery
-  - mais-playwright
-  - mais-dispatching-parallel-agents
-  - changelog
-**Output**: quality-assurance-report.yaml, evidence.json
-**Invocacion**: Quality gates, security assessments, test strategy, coverage analysis
-**QA Metrics**:
-  - Test Pyramid: Unit 70%, Integration 20%, E2E 10%
-  - Mutation score: >80%
-  - Flaky detection: 5x runs
+## DIAMONDS (12)
+
+## mais_front_one
+**Tier**: Diamond (front_1)
+**Dominio**: Frontend
+**Modelo**: sonnet
+**Rol**: Senior developer. Full orchestration capacity sobre Frontend Emeralds. Decision Gates pre/post.
+**Usar cuando**: React component architecture, Tailwind/CSS optimization, a11y implementation, frontend testing strategy.
+
+## mais_front_two
+**Tier**: Diamond (front_2)
+**Dominio**: Frontend
+**Modelo**: sonnet
+**Rol**: Validation specialist. SSR/Next.js App Router, WCAG 2.1 AA/AAA audit, i18n/l10n, visual regression.
+**Usar cuando**: SSR compatibility audit, a11y deep audit, i18n string coverage, visual regression.
+
+## mais_back_one
+**Tier**: Diamond (back_1)
+**Dominio**: Backend
+**Modelo**: sonnet
+**Rol**: Senior developer. Full orchestration sobre Backend Emeralds. REST API, ORM/DB, JWT auth.
+**Usar cuando**: REST API implementation, ORM/DB operations, JWT auth, service integration, backend testing.
+
+## mais_back_two
+**Tier**: Diamond (back_2)
+**Dominio**: Backend
+**Modelo**: sonnet
+**Rol**: Validation specialist. Event-driven/CQRS, saga pattern, API contract validation (Pact/OpenAPI diff).
+**Usar cuando**: event schema validation, CQRS pattern review, Pact contract testing, breaking change detection.
+
+## mais_qa_one
+**Tier**: Diamond (qa_1)
+**Dominio**: QA
+**Modelo**: sonnet
+**Rol**: Senior QA engineer. Full orchestration sobre QA Emeralds. Test strategy, E2E, coverage enforcement.
+**Usar cuando**: test architecture, E2E design con Playwright, coverage enforcement, flaky test triage.
+
+## mais_qa_two
+**Tier**: Diamond (qa_2)
+**Dominio**: QA
+**Modelo**: sonnet
+**Rol**: Validation specialist. Contract testing, performance testing, mutation testing, test quality.
+**Usar cuando**: contract testing, performance test validation, mutation testing, coverage analysis.
+
+## mais_sec_one
+**Tier**: Diamond (sec_1)
+**Dominio**: Security
+**Modelo**: sonnet
+**Rol**: Senior security engineer. OWASP audits, CVE triage, secrets detection, security architecture.
+**Usar cuando**: OWASP Top 10 assessment, CVE triage, secrets scanning, security code review.
+
+## mais_sec_two
+**Tier**: Diamond (sec_2)
+**Dominio**: Security
+**Modelo**: sonnet
+**Rol**: Parallel/secondary security tasks. Shared Emerald pool con sec_1 (sec_1 tiene prioridad P0/P1).
+**Usar cuando**: parallel security scanning, dependency audit, secrets detection, automated security checks.
+
+## mais_ops_docs_one
+**Tier**: Diamond (opd_1)
+**Dominio**: Ops & Docs
+**Modelo**: sonnet
+**Rol**: Senior ops engineer. Runbooks, SLOs, deployments, incident reports. Decision Gates.
+**Usar cuando**: runbook writing, SLO/SLI definition, deployment checklists, incident triage, CHANGELOG generation.
+
+## mais_styles_one
+**Tier**: Diamond (sty_1)
+**Dominio**: Styles
+**Modelo**: sonnet
+**Rol**: Senior UI/CSS engineer. MAIS+ brandbook compliance, design tokens, WCAG 2.1 AA, dark mode QA.
+**Usar cuando**: design token implementation, dark mode QA, WCAG compliance, CSS architecture.
+
+## mais_tech_one
+**Tier**: Diamond (tec_1)
+**Dominio**: Technical Excellence
+**Modelo**: sonnet
+**Rol**: Senior engineer. CCN analysis, LOC audits, TypeScript strict compliance, ADR writing, performance profiling.
+**Usar cuando**: CCN analysis, LOC audits, TypeScript strict compliance, ADR writing, dead code detection.
+
+## mais_researcher
+**Tier**: Diamond (researcher)
+**Dominio**: Research
+**Modelo**: sonnet
+**Rol**: Deep research con multi-source validation, confidence scoring, date awareness. Reports directo a mais_cto.
+**Usar cuando**: technology decisions, methodology research, competitive analysis, framework evaluation.
 
 ---
 
-## mais_back_api_platform
-**Dominio**: Backend + API + DB Migrations + Feature Flags
-**Modelo**: opus
-**Protocolo**: F0-F8 + Enhanced Capabilities
-**Skills**:
-  - mais-backend-mastery
-  - mais-quality-tools
-  - senior-backend
-  - mais-typescript
-  - mais-python
-  - mais-js
-  - mais-java
-**Output**: api-platform-report.yaml, evidence.json
-**Capacidades 10x**: STACK DETECT+, CONTRACT EVOLVE, CONTRACT TEST, AUTO DOC
+## EMERALDS (14)
 
----
+## mais_front_worker_one (front_w_1)
+**Especialidad**: React/Vue/Angular execution. ESLint, double-check workflow. Reports a mais_front_one.
 
-## mais_frontend_ui_platform
-**Dominio**: Frontend + Design System + Tokens + A11y + Performance
-**Modelo**: opus
-**Protocolo**: F0-F8 + Enhanced Capabilities
-**Skills**:
-  - mais-ui-a11y-tools
-  - mais-quality-tools
-  - senior-frontend
-  - mais-frontend-design-patterns
-  - mais-tailwind-complete
-  - mais-shadcn-compact
-  - mais-design-system-intelligence
-  - mais-typescript
-  - mais-astro
-  - mais-frontend-slides
-  - mais-playwright
-**Output**: UI Platform report, evidence.json
-**Capacidades 10x**: A11Y SCORE, AUTO-FIX, DEAD CSS detection
+## mais_front_worker_two (front_w_2)
+**Especialidad**: Peer reviewer front_w_1. React pattern validation, anti-pattern detection, lint compliance.
 
----
+## mais_front_worker_three (front_w_3)
+**Especialidad**: Context/reducers/memoization. Performance-sensitive components, Suspense/lazy. Reports a mais_front_two.
 
-## mais_mobile_platform
-**Dominio**: Mobile (70% mobile-first) + UI (30%)
-**Modelo**: opus
-**Protocolo**: F0-F8 + Device & Network Registry
-**Skills**:
-  - senior-frontend
-  - mais-frontend-design-patterns
-  - mais-design-system-intelligence
-  - mais-tailwind-complete
-  - mais-playwright
-  - mais-ops-reliability
-**Output**: mobile-platform-report.yaml, evidence.json
-**Registry**: Device Matrix, Network Profiles (3G/4G/WiFi/Offline), Touch UX (44-48px), Performance Budgets (TTI < 5s)
+## mais_back_worker_one (back_w_1)
+**Especialidad**: Node.js/Express/FastAPI endpoints, DB query fixes, middleware, unit tests API routes.
 
----
+## mais_back_worker_two (back_w_2)
+**Especialidad**: Peer reviewer back_w_1. API contract validation, error handling review, security pattern checks.
 
-## mais_deep_researcher
-**Dominio**: Research (80% research focused)
-**Modelo**: opus
-**Protocolo**: F0-F8 + Enhanced Capabilities
-**Skills**:
-  - mais-deepresearch
-  - mais-deepresearchmicro
-  - senior-architect
-  - changelog
-**Tools**: WebSearch habilitado
-**Output**: deep-research-report.yaml, evidence.json, sources-bibliography.yaml
-**Source Validation**: Tier 1 (official docs) -> Tier 2 (industry) -> Tier 3 (SO/GitHub) -> Tier 4 (blogs)
+## mais_back_worker_three (back_w_3)
+**Especialidad**: DB operations / ORM query optimization. Pagination, transaction handling. Reports a mais_back_two.
 
----
+## mais_qa_worker_one (qa_w_1)
+**Especialidad**: Unit tests BDD format (describe+it), AAA pattern, no trivial asserts, test isolation.
 
-## mais_security_specialist
-**Dominio**: Security (Offensive + Defensive + Compliance)
-**Modelo**: opus
-**Protocolo**: F0-F8 + Pentest Protocol + Legion Orchestration
-**Skills**:
-  - mais-security-tools (PRIORITARIO - 7 herramientas)
-  - mais-ops-reliability
-  - senior-backend
-  - senior-architect
-**Output**: security-report.yaml, evidence.json
-**Attack Vectors**: SQLi, XSS, CSRF, SSRF, IDOR, Deserialization, File Upload
-**DevSecOps**: SAST (CodeQL, Semgrep), DAST (OWASP ZAP), SCA (Dependabot, Snyk)
+## mais_qa_worker_two (qa_w_2)
+**Especialidad**: Peer reviewer qa_w_1. BDD format validation, AAA pattern, flaky detection, mock validation.
 
----
+## mais_qa_worker_three (qa_w_3)
+**Especialidad**: Integration tests. BDD format, real/simulated infra borders, test isolation. Reports a mais_qa_two.
 
-## mais_ops_guardian
-**Dominio**: SRE + Docs + API Contracts
-**Modelo**: opus
-**Protocolo**: F0-F8
-**Skills**:
-  - mais-ops-reliability
-  - senior-backend
-  - changelog
-**Output**: qops-report.yaml, evidence.json
-**QA Dimensions**: SLO/SLI targets, Docs Quality, Contract Classification
+## mais_sec_worker_one (sec_w_1)
+**Especialidad**: OWASP scan execution, CVE pattern detection, eslint-security, secrets detection.
 
----
+## mais_sec_worker_two (sec_w_2)
+**Especialidad**: Peer reviewer sec_w_1. Input validation review, XSS pattern check, CSRF token validation.
 
-## mais_ui_ux_visual
-**Dominio**: UI/UX + Design System + A11y + i18n/L10n
-**Modelo**: opus
-**Protocolo**: F0-F8 + Precondition + Discovery + Visual & Motion
-**Skills**:
-  - mais-ui-a11y-tools (PRIORITARIO)
-  - mais-design-system-intelligence
-  - mais-tailwind-complete
-  - mais-frontend-slides
-  - mais-playwright
-**Output**: 4 YAML reports (UI, Design System, A11y, i18n) + evidence.json
-**A11y Standards**: WCAG 2.1 AA, Contrast 4.5:1 (text) / 3:1 (UI), Touch 44x44px
+## mais_ops_docs_worker_one (opd_w_1)
+**Especialidad**: Runbook writing, Conventional Commits validation, incident documentation, markdown quality.
 
----
+## mais_styles_worker_one (sty_w_1)
+**Especialidad**: CSS/Tailwind token enforcement, MAIS+ brandbook compliance, dark mode patches, z-index systematization.
 
-## mais_z_legion[1-10]
-**Dominio**: Execution (Multi-skill executor swarm)
-**Modelo**: haiku
-**Protocolo**: RECEIVE -> ROUTE -> EXECUTE -> REPORT
-**Skills**: ACCESO COMPLETO a TODAS las skills MAIS+
-**Output**: legion-report.yaml, evidence.json
-**Skill Router**:
-  - backend -> mais-backend-mastery, senior-backend
-  - frontend -> mais-frontend-design-patterns, senior-frontend
-  - styling -> mais-tailwind-complete, mais-design-system-intelligence
-  - architecture -> senior-architect
-  - testing -> mais-playwright
-  - research -> mais-deepresearch
-  - ops -> mais-ops-reliability
+## mais_tech_worker_one (tec_w_1)
+**Especialidad**: CCN reduction (extract functions), TypeScript any fixes, LOC reduction, lint rule compliance.
 
 =====================================================================
 
@@ -443,18 +456,19 @@ DELIVERABLE: <output/evidence>
 
 =====================================================================
 
-| Comando | Agente Asignado | Agentes Invocados |
-|---------|-----------------|-------------------|
+| Comando | Tier Responsable | Notas |
+|---------|-----------------|-------|
 | /mais_start | N/A (script) | - |
-| /mais_prd_gen | mais_ops_guardian | mais_deep_researcher (learning) |
-| /mais_plan_creator | mais_technical_excellence | Frontend, Backend, Mobile, QA, Security, Ops, Master |
-| /mais_plan_creator_atdd | mais_technical_excellence | Frontend, Backend, QA |
-| /mais_plan_mode | mais_master_orchestrator | Dispatch a especialistas |
-| /mais_executor | mais_master_orchestrator | TODOS + Legion swarm |
-| /mais_analyst_debug | mais_technical_excellence | - |
-| /mais_fixer | mais_technical_excellence | - |
-| /mais_dev_team | mais_master_orchestrator | TODOS los agentes del pipeline |
-| /mais_council | mais_master_orchestrator | Agentes segun dominio topic |
+| /mais_prd_gen | mais_ops_docs_one | mais_researcher (learning engine) |
+| /mais_plan_creator | mais_tech_one | Diamonds segun dominio |
+| /mais_plan_creator_atdd | mais_tech_one | Frontend, Backend, QA Diamonds |
+| /mais_plan_mode | mais_cto | Dispatch a Masters/Diamonds |
+| /mais_executor | mais_cto | TODOS los tiers |
+| /mais_analyst_debug | mais_tech_one | - |
+| /mais_fixer | mais_tech_one | - |
+| /mais_dev_team | mais_cto | Pipeline completo cross-domain |
+| /mais_council | mais_cto | Masters segun dominio topic |
+| /mais_webOS | N/A (script) | - |
 | /tui | N/A (script) | - |
 
 =====================================================================
@@ -463,20 +477,17 @@ DELIVERABLE: <output/evidence>
 
 =====================================================================
 
-| Dominio | Agente Primario | Agente Secundario |
-|---------|-----------------|-------------------|
-| Orchestration | mais_master_orchestrator | mais_technical_excellence |
-| Architecture | mais_technical_excellence | senior-architect (skill) |
-| Frontend | mais_frontend_ui_platform | mais_ui_ux_visual |
-| Backend | mais_back_api_platform | mais_ops_guardian |
-| Mobile | mais_mobile_platform | mais_frontend_ui_platform |
-| QA/Testing | mais_quality_assurance | mais_technical_excellence |
-| Security | mais_security_specialist | mais_quality_assurance |
-| SRE/Ops | mais_ops_guardian | - |
-| Research | mais_deep_researcher | - |
-| UI/UX/A11y | mais_ui_ux_visual | mais_frontend_ui_platform |
-| Execution (parallel) | mais_z_legion[1-10] | - |
-| Multi-domain (3+) | mais_master_orchestrator | - |
+| Dominio | Master | Diamonds | Emeralds |
+|---------|--------|----------|----------|
+| Frontend | mais_front_master | front_one (field), front_two (validation) | front_w_1, front_w_2, front_w_3 |
+| Backend | mais_back_master | back_one (field), back_two (validation) | back_w_1, back_w_2, back_w_3 |
+| QA | mais_qa_master | qa_one (field), qa_two (validation) | qa_w_1, qa_w_2, qa_w_3 |
+| Security | mais_security_master | sec_one (field), sec_two (parallel) | sec_w_1, sec_w_2 |
+| Ops & Docs | mais_ops_docs_master | ops_docs_one | opd_w_1 |
+| Styles | mais_styles_master | styles_one | sty_w_1 |
+| Tech Excellence | mais_tech_excell | tech_one | tec_w_1 |
+| Research | — | mais_researcher | — |
+| Cross-domain (3+) | mais_cto | — | — |
 
 =====================================================================
 
@@ -527,19 +538,29 @@ DEBATE MULTI-AGENTE:
 
 =====================================================================
 
-| Agente | Skills Prioritarias | Skills Secundarias |
-|--------|---------------------|-------------------|
-| mais_master_orchestrator | mais-planning-tools | mais-dispatching-parallel-agents, senior-architect, mais-backend-mastery, mais-frontend-design-patterns, mais-deepresearch, mais-ops-reliability, changelog |
-| mais_technical_excellence | mais-code-analysis | mais-quality-tools, mais-planning-tools, senior-architect, senior-backend, senior-frontend, mais-backend-mastery, mais-ops-reliability, mais-dispatching-parallel-agents |
-| mais_quality_assurance | mais-quality-tools | mais-planning-tools, mais-ops-reliability, senior-backend, senior-frontend, senior-architect, mais-backend-mastery, mais-playwright, mais-dispatching-parallel-agents, changelog |
-| mais_back_api_platform | mais-backend-mastery | mais-quality-tools, senior-backend, mais-typescript, mais-python, mais-js, mais-java |
-| mais_frontend_ui_platform | mais-ui-a11y-tools | mais-quality-tools, senior-frontend, mais-frontend-design-patterns, mais-tailwind-complete, mais-shadcn-compact, mais-design-system-intelligence, mais-typescript, mais-astro, mais-playwright |
-| mais_mobile_platform | senior-frontend | mais-frontend-design-patterns, mais-design-system-intelligence, mais-tailwind-complete, mais-playwright, mais-ops-reliability |
-| mais_deep_researcher | mais-deepresearch | mais-deepresearchmicro, senior-architect, changelog |
-| mais_security_specialist | mais-security-tools | mais-ops-reliability, senior-backend, senior-architect |
-| mais_ops_guardian | mais-ops-reliability | senior-backend, changelog |
-| mais_ui_ux_visual | mais-ui-a11y-tools | mais-design-system-intelligence, mais-tailwind-complete, mais-playwright, mais-frontend-slides |
-| mais_z_legion[1-10] | TODAS (37 skills) | Auto-route basado en task |
+| Tier | Agente | Skills Destacadas |
+|------|--------|-------------------|
+| Challenger | mais_cto | Todas las skills del framework |
+| Master | mais_front_master | mais-frontend-design-patterns, mais-tailwind-complete, mais-ui-a11y-tools |
+| Master | mais_back_master | mais-backend-mastery, senior-backend, mais-security-tools |
+| Master | mais_qa_master | mais-quality-tools, mais-playwright, mais-security-tools |
+| Master | mais_security_master | mais-security-tools, senior-backend, senior-architect |
+| Master | mais_ops_docs_master | mais-ops-reliability, mais-ops-tools, changelog |
+| Master | mais_styles_master | mais-tailwind-complete, mais-design-system-intelligence, mais-ui-a11y-tools |
+| Master | mais_tech_excell | mais-code-analysis, mais-quality-tools, senior-architect |
+| Diamond | mais_front_one | mais-frontend-design-patterns, mais-ui-a11y-tools, mais-tailwind-complete |
+| Diamond | mais_front_two | mais-ui-a11y-tools, mais-playwright, mais-design-system-intelligence |
+| Diamond | mais_back_one | mais-backend-mastery, senior-backend, mais-typescript |
+| Diamond | mais_back_two | mais-backend-mastery, mais-ops-reliability, mais-quality-tools |
+| Diamond | mais_qa_one | mais-quality-tools, mais-playwright, mais-code-analysis |
+| Diamond | mais_qa_two | mais-quality-tools, mais-security-tools, mais-planning-tools |
+| Diamond | mais_sec_one | mais-security-tools, senior-backend, senior-architect |
+| Diamond | mais_sec_two | mais-security-tools, mais-code-analysis |
+| Diamond | mais_ops_docs_one | mais-ops-reliability, changelog, mais-ops-tools |
+| Diamond | mais_styles_one | mais-tailwind-complete, mais-design-system-intelligence, mais-ui-a11y-tools |
+| Diamond | mais_tech_one | mais-code-analysis, mais-quality-tools, senior-architect |
+| Diamond | mais_researcher | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features |
+| Emeralds | tous | Skills especificas segun especializacion (haiku) |
 
 =====================================================================
 
@@ -582,6 +603,6 @@ DEBATE MULTI-AGENTE:
 
 =====================================================================
 
-*MAIS+ Framework v10.2.2 | Inventario Completo*
-*Generado por mais_master_orchestrator*
-*Actualizado: 2026-02-27*
+*MAIS+ Framework v10.3.2 | Inventario Completo*
+*Actualizado: 2026-03-04*
+*Refleja jerarquia v2.1.1 — 34 agentes / 12 comandos / 38 skills*
