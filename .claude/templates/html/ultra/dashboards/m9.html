@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Agent Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+
+/* 40/60 SPLIT -- m9 unique layout */
+.page-header{background:var(--mais-bg-elevated);padding:var(--mais-space-3) var(--mais-space-6);border-bottom:1px solid rgba(30,144,255,.15);display:flex;align-items:center;gap:var(--mais-space-4)}
+.split-40-60{display:grid;grid-template-columns:2fr 3fr;flex:1;min-height:0}
+.panel-40{background:var(--mais-bg-elevated);border-right:1px solid rgba(30,144,255,.1);padding:var(--mais-space-6);overflow-y:auto}
+.panel-60{padding:var(--mais-space-6);overflow-y:auto}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:500}
+.badge-pass{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.sec-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.95rem;color:var(--mais-white);margin-bottom:var(--mais-space-4)}
+.sec-sub{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mais-sky);margin-bottom:var(--mais-space-3)}
+
+/* AGENT TREE LIST (left 40%) */
+.agent-tree{display:flex;flex-direction:column;gap:var(--mais-space-1)}
+.tier-section{margin-bottom:var(--mais-space-3)}
+.tier-header{display:flex;align-items:center;gap:var(--mais-space-2);padding:var(--mais-space-2) var(--mais-space-3);border-radius:6px;cursor:pointer;background:none;border:none;color:var(--mais-white);width:100%;text-align:left;font-size:.82rem;font-weight:500;transition:background .15s}
+.tier-header:hover{background:rgba(30,144,255,.08)}
+.tier-header:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.tier-indicator{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.t-challenger{background:#FF4444}
+.t-master{background:var(--mais-blue)}
+.t-diamond{background:var(--mais-cyan)}
+.t-emerald{background:var(--mais-green)}
+.tier-count{font-family:'Clash Display',sans-serif;font-size:.9rem;font-weight:700;margin-left:auto}
+.tier-chevron{font-size:.7rem;color:rgba(255,255,255,.3);transition:transform .2s}
+.tier-chevron.open{transform:rotate(90deg)}
+.tier-agents{padding-left:var(--mais-space-5,1.25rem);display:flex;flex-direction:column;gap:2px;overflow:hidden;transition:max-height .3s ease}
+.agent-pill{padding:4px var(--mais-space-3);border-radius:4px;font-size:.75rem;color:rgba(255,255,255,.7);cursor:pointer;display:flex;align-items:center;gap:var(--mais-space-2);background:none;border:none;width:100%;text-align:left;transition:background .15s}
+.agent-pill:hover{background:rgba(30,144,255,.1);color:var(--mais-white)}
+.agent-pill:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus);border-radius:4px}
+.agent-domain-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* DONUT TIER G-05 */
+.donut-section{margin-bottom:var(--mais-space-6)}
+.donut-center{display:flex;justify-content:center;align-items:center;gap:var(--mais-space-6)}
+.donut-legend{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.donut-legend-item{display:flex;align-items:center;gap:var(--mais-space-2);font-size:.78rem}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* BUBBLE CHART CSS SIGNATURE (m9 unique) */
+.bubble-wrap{position:relative;height:260px;background:rgba(0,0,0,.15);border-radius:12px;overflow:hidden;margin-bottom:var(--mais-space-6)}
+.bubble{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;color:rgba(255,255,255,.9);text-align:center;cursor:pointer;transition:transform .2s;border:2px solid transparent}
+.bubble:hover{transform:scale(1.1);z-index:10}
+.bubble:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+/* Domain sizes correlate to agent count */
+.b-back{width:80px;height:80px;background:rgba(30,144,255,.35);border-color:rgba(30,144,255,.5);top:30px;left:20px}
+.b-front{width:80px;height:80px;background:rgba(0,191,255,.3);border-color:rgba(0,191,255,.5);top:50px;left:120px}
+.b-qa{width:80px;height:80px;background:rgba(50,205,50,.25);border-color:rgba(50,205,50,.4);top:20px;left:220px}
+.b-security{width:70px;height:70px;background:rgba(255,68,68,.2);border-color:rgba(255,68,68,.35);top:60px;left:310px}
+.b-tech{width:55px;height:55px;background:rgba(255,215,0,.2);border-color:rgba(255,215,0,.3);top:130px;left:50px}
+.b-styles{width:55px;height:55px;background:rgba(127,255,0,.15);border-color:rgba(127,255,0,.3);top:140px;left:160px}
+.b-ops{width:55px;height:55px;background:rgba(135,206,235,.2);border-color:rgba(135,206,235,.3);top:130px;left:260px}
+.b-research{width:40px;height:40px;background:rgba(255,140,0,.15);border-color:rgba(255,140,0,.25);top:150px;left:360px}
+.b-cross{width:44px;height:44px;background:rgba(255,68,68,.25);border-color:rgba(255,68,68,.4);top:90px;left:410px}
+
+/* LOC BUDGET TABLE */
+.loc-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:var(--mais-space-6)}
+.loc-table th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mais-sky);padding:var(--mais-space-2) var(--mais-space-3);border-bottom:1px solid rgba(30,144,255,.2);text-align:left}
+.loc-table td{padding:var(--mais-space-2) var(--mais-space-3);border-bottom:1px solid rgba(255,255,255,.04)}
+.loc-table tbody tr:hover{background:rgba(30,144,255,.04)}
+.loc-bar{height:4px;border-radius:100px;overflow:hidden;background:rgba(255,255,255,.06)}
+.loc-fill{height:100%;border-radius:100px}
+
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.bubble:hover{transform:none}}
+@media(max-width:900px){.split-40-60{grid-template-columns:1fr}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<header class="page-header" role="banner">
+  <span style="font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.2rem">Agent Analytics</span>
+  <span style="font-size:.8rem;color:var(--mais-sky)">34 agents &bull; 4 tiers &bull; 9 domains &bull; DS-05</span>
+  <div style="flex:1"></div>
+  <span class="badge badge-pass">v3.0.0 index</span>
+</header>
+
+<div class="split-40-60">
+
+  <!-- LEFT 40%: Agent tree -->
+  <aside class="panel-40" aria-label="Arbol de agentes por tier">
+    <div class="sec-sub">34 Agents &mdash; Tier Hierarchy</div>
+    <nav class="agent-tree" aria-label="Navegacion de agentes por tier">
+
+      <!-- CHALLENGER -->
+      <div class="tier-section">
+        <button class="tier-header" aria-expanded="true" aria-controls="tier-challenger-list" id="tier-challenger">
+          <span class="tier-indicator t-challenger" aria-hidden="true"></span>
+          Challenger
+          <span class="tier-count" style="color:#FF8080">1</span>
+          <span class="tier-chevron open" aria-hidden="true">&#9654;</span>
+        </button>
+        <div id="tier-challenger-list" role="list" class="tier-agents" style="max-height:200px">
+          <button class="agent-pill" role="listitem" aria-label="mais cto, cross-domain, Vicente">
+            <span class="agent-domain-dot" style="background:#FF4444" aria-hidden="true"></span>
+            mais_cto <span style="font-size:.68rem;color:rgba(255,255,255,.4)">cross-domain &bull; Vicente</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MASTER -->
+      <div class="tier-section">
+        <button class="tier-header" aria-expanded="true" aria-controls="tier-master-list">
+          <span class="tier-indicator t-master" aria-hidden="true"></span>
+          Masters
+          <span class="tier-count" style="color:var(--mais-blue)">7</span>
+          <span class="tier-chevron open" aria-hidden="true">&#9654;</span>
+        </button>
+        <div id="tier-master-list" role="list" class="tier-agents" style="max-height:300px">
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-blue)"></span>mais_back_master <span style="font-size:.68rem;color:rgba(255,255,255,.4)">back</span></button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-cyan)"></span>mais_front_master <span style="font-size:.68rem;color:rgba(255,255,255,.4)">front</span></button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-green)"></span>mais_qa_master <span style="font-size:.68rem;color:rgba(255,255,255,.4)">qa</span></button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FF4444"></span>mais_security_master <span style="font-size:.68rem;color:rgba(255,255,255,.4)">security</span></button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FFD700"></span>mais_technical_excellence <span style="font-size:.68rem;color:rgba(255,255,255,.4)">tech_excell</span></button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#7FFF00"></span>mais_styles_master <span style="font-size:.68rem;color:rgba(255,255,255,.4)">styles</span></button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-sky)"></span>mais_ops_master <span style="font-size:.68rem;color:rgba(255,255,255,.4)">ops_docs</span></button>
+        </div>
+      </div>
+
+      <!-- DIAMOND -->
+      <div class="tier-section">
+        <button class="tier-header" aria-expanded="false" aria-controls="tier-diamond-list">
+          <span class="tier-indicator t-diamond" aria-hidden="true"></span>
+          Diamonds
+          <span class="tier-count" style="color:var(--mais-cyan)">12</span>
+          <span class="tier-chevron" aria-hidden="true">&#9654;</span>
+        </button>
+        <div id="tier-diamond-list" role="list" class="tier-agents" style="max-height:0">
+          <button class="agent-pill" role="listitem" aria-label="mais back one, back domain"><span class="agent-domain-dot" style="background:var(--mais-blue)"></span>mais_back_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-blue)"></span>mais_back_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-cyan)"></span>mais_front_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-cyan)"></span>mais_front_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-green)"></span>mais_qa_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-green)"></span>mais_qa_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FF4444"></span>mais_security_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FF4444"></span>mais_security_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FFD700"></span>mais_arch_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FFD700"></span>mais_arch_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-sky)"></span>mais_styles_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-sky)"></span>mais_styles_two</button>
+        </div>
+      </div>
+
+      <!-- EMERALD -->
+      <div class="tier-section">
+        <button class="tier-header" aria-expanded="false" aria-controls="tier-emerald-list">
+          <span class="tier-indicator t-emerald" aria-hidden="true"></span>
+          Emeralds
+          <span class="tier-count" style="color:var(--mais-green)">14</span>
+          <span class="tier-chevron" aria-hidden="true">&#9654;</span>
+        </button>
+        <div id="tier-emerald-list" role="list" class="tier-agents" style="max-height:0">
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-green)"></span>mais_back_worker_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-green)"></span>mais_back_worker_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-green)"></span>mais_back_worker_three</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-lime)"></span>mais_front_worker_one</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-lime)"></span>mais_front_worker_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-lime)"></span>mais_front_worker_three</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#99FF99"></span>mais_qa_worker_one .. mais_qa_worker_three</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:#FF8080"></span>mais_security_worker_one .. mais_security_worker_two</button>
+          <button class="agent-pill" role="listitem"><span class="agent-domain-dot" style="background:var(--mais-sky)"></span>mais_ops_worker_one .. mais_ops_worker_two</button>
+        </div>
+      </div>
+
+    </nav>
+  </aside>
+
+  <!-- RIGHT 60%: Analytics -->
+  <main id="main" class="panel-60">
+
+    <!-- TIER DONUT G-05 -->
+    <section class="donut-section" aria-labelledby="donut-title">
+      <h2 id="donut-title" class="sec-title">Tier Distribution &mdash; G-05</h2>
+      <div class="donut-center">
+        <svg width="120" height="120" viewBox="0 0 120 120"
+          aria-label="Donut chart: 1 challenger (3%), 7 master (21%), 12 diamond (35%), 14 emerald (41%)"
+          role="img">
+          <!-- Total circumference for r=52: 326.73 -->
+          <!-- challenger: 3% = 9.8, offset 0 -->
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#FF4444" stroke-width="16"
+            stroke-dasharray="9.8 316.93" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <!-- master: 21% = 68.6, offset -9.8 -->
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--mais-blue)" stroke-width="16"
+            stroke-dasharray="68.6 258.13" stroke-dashoffset="-9.8" transform="rotate(-90 60 60)"/>
+          <!-- diamond: 35% = 114.4, offset -78.4 -->
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--mais-cyan)" stroke-width="16"
+            stroke-dasharray="114.4 212.33" stroke-dashoffset="-78.4" transform="rotate(-90 60 60)"/>
+          <!-- emerald: 41% = 133.96, offset -192.8 -->
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--mais-green)" stroke-width="16"
+            stroke-dasharray="133.96 192.77" stroke-dashoffset="-192.8" transform="rotate(-90 60 60)"/>
+          <text x="60" y="56" text-anchor="middle" font-family="Clash Display,sans-serif" font-size="16" font-weight="700" fill="white">34</text>
+          <text x="60" y="70" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="rgba(255,255,255,.5)">agents</text>
+        </svg>
+        <div class="donut-legend" role="list" aria-label="Leyenda del donut de distribucion de tiers">
+          <div class="donut-legend-item" role="listitem"><span class="legend-dot" style="background:#FF4444"></span>Challenger (1) &bull; 3%</div>
+          <div class="donut-legend-item" role="listitem"><span class="legend-dot" style="background:var(--mais-blue)"></span>Master (7) &bull; 21%</div>
+          <div class="donut-legend-item" role="listitem"><span class="legend-dot" style="background:var(--mais-cyan)"></span>Diamond (12) &bull; 35%</div>
+          <div class="donut-legend-item" role="listitem"><span class="legend-dot" style="background:var(--mais-green)"></span>Emerald (14) &bull; 41%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUBBLE CHART CSS (m9 signature) -->
+    <section aria-labelledby="bubble-title">
+      <h2 id="bubble-title" class="sec-title">Domain Coverage Bubbles</h2>
+      <div class="bubble-wrap" role="img" aria-label="Bubble chart CSS de cobertura por dominio: back 6, front 6, qa 6, security 5, tech excell 3, styles 3, ops docs 3, research 1, cross domain 1">
+        <button class="bubble b-back" aria-label="Dominio back, 6 agentes" tabindex="0">back<br>6</button>
+        <button class="bubble b-front" aria-label="Dominio front, 6 agentes" tabindex="0">front<br>6</button>
+        <button class="bubble b-qa" aria-label="Dominio qa, 6 agentes" tabindex="0">qa<br>6</button>
+        <button class="bubble b-security" aria-label="Dominio security, 5 agentes" tabindex="0">sec<br>5</button>
+        <button class="bubble b-tech" aria-label="Dominio tech excell, 3 agentes" tabindex="0">tech<br>3</button>
+        <button class="bubble b-styles" aria-label="Dominio styles, 3 agentes" tabindex="0">sty<br>3</button>
+        <button class="bubble b-ops" aria-label="Dominio ops docs, 3 agentes" tabindex="0">ops<br>3</button>
+        <button class="bubble b-research" aria-label="Dominio research, 1 agente" tabindex="0">res<br>1</button>
+        <button class="bubble b-cross" aria-label="Cross domain, 1 agente" tabindex="0">CTO<br>1</button>
+      </div>
+    </section>
+
+    <!-- LOC BUDGET TABLE -->
+    <section aria-labelledby="loc-title">
+      <h2 id="loc-title" class="sec-title">Agent LOC Budgets (Masters)</h2>
+      <table class="loc-table" aria-label="Tabla de presupuesto LOC por agente master">
+        <thead>
+          <tr>
+            <th scope="col">Agent</th>
+            <th scope="col">LOC Budget</th>
+            <th scope="col">Uso estimado</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:500">mais_cto</td>
+            <td>198</td>
+            <td><div class="loc-bar"><div class="loc-fill" style="width:99%;background:var(--mais-blue)"></div></div></td>
+            <td style="font-size:.72rem;color:var(--mais-green)">OK (v2.1.1)</td>
+          </tr>
+          <tr>
+            <td>mais_back_master</td>
+            <td>180</td>
+            <td><div class="loc-bar"><div class="loc-fill" style="width:85%;background:var(--mais-cyan)"></div></div></td>
+            <td style="font-size:.72rem;color:#FFD700">+49% avg</td>
+          </tr>
+          <tr>
+            <td>mais_front_master</td>
+            <td>180</td>
+            <td><div class="loc-bar"><div class="loc-fill" style="width:80%;background:var(--mais-cyan)"></div></div></td>
+            <td style="font-size:.72rem;color:#FFD700">+49% avg</td>
+          </tr>
+          <tr>
+            <td>mais_technical_excellence</td>
+            <td>180</td>
+            <td><div class="loc-bar"><div class="loc-fill" style="width:90%;background:#FFD700"></div></div></td>
+            <td style="font-size:.72rem;color:#FFD700">audit: warn</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Agent Analytics &bull; m9 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m9_layout',JSON.stringify({ts:Date.now()}));}catch(e){}
+  // Tier accordion
+  document.querySelectorAll('.tier-header').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var expanded=this.getAttribute('aria-expanded')==='true';
+      var target=document.getElementById(this.getAttribute('aria-controls'));
+      var chevron=this.querySelector('.tier-chevron');
+      if(target){
+        if(expanded){
+          target.style.maxHeight='0';
+          this.setAttribute('aria-expanded','false');
+          if(chevron)chevron.classList.remove('open');
+        } else {
+          target.style.maxHeight='400px';
+          this.setAttribute('aria-expanded','true');
+          if(chevron)chevron.classList.add('open');
+        }
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

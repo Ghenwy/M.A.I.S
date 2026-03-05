@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Product Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+/* STICKY LEFT NAV layout -- m2 unique */
+.app-shell{display:flex;flex:1;min-height:0}
+.sticky-nav{width:60px;background:var(--mais-bg-elevated);border-right:1px solid rgba(30,144,255,.1);display:flex;flex-direction:column;align-items:center;padding:var(--mais-space-4) 0;gap:var(--mais-space-3);position:sticky;top:0;height:100vh;overflow-y:auto}
+.sticky-nav-expanded{width:200px;padding:var(--mais-space-4) var(--mais-space-3)}
+.nav-icon-btn{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:none;color:rgba(255,255,255,.5);transition:all .15s;font-size:.8rem}
+.nav-icon-btn:hover,.nav-icon-btn.active{background:rgba(30,144,255,.2);color:var(--mais-blue)}
+.nav-icon-btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.page-content{flex:1;overflow-y:auto}
+/* TOPBAR */
+.topbar{background:var(--mais-bg-elevated);border-bottom:1px solid rgba(30,144,255,.15);padding:var(--mais-space-3) var(--mais-space-6);display:flex;align-items:center;gap:var(--mais-space-4);position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.2rem;color:var(--mais-white)}
+.topbar-subtitle{font-size:.78rem;color:var(--mais-sky)}
+.topbar-spacer{flex:1}
+.filter-group{display:flex;gap:var(--mais-space-2)}
+.filter-btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:100px;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:transparent;color:var(--mais-sky);transition:all .15s}
+.filter-btn.active,.filter-btn:hover{background:var(--mais-blue);color:var(--mais-white);border-color:var(--mais-blue)}
+.filter-btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+/* CONTENT */
+.content-inner{padding:var(--mais-space-6)}
+.section{margin-bottom:var(--mais-space-8)}
+.section-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:1rem;color:var(--mais-white);margin-bottom:var(--mais-space-4)}
+.sub-title{font-family:'Clash Display',sans-serif;font-size:.8rem;font-weight:600;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-3)}
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--mais-space-4);margin-bottom:var(--mais-space-6)}
+.stat-card{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:10px;padding:var(--mais-space-4)}
+.stat-num{font-family:'Clash Display',sans-serif;font-size:2rem;font-weight:700}
+.stat-label{font-size:.75rem;color:var(--mais-sky);margin-top:var(--mais-space-1)}
+.stat-change{font-size:.7rem;color:var(--mais-green)}
+
+/* HEATMAP SIGNATURE (m2 unique: GitHub calendar style) */
+.heatmap-section{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;padding:var(--mais-space-6)}
+.heatmap-grid{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:var(--mais-space-3)}
+.heatmap-week{display:flex;flex-direction:column;gap:2px}
+.heatmap-cell{width:12px;height:12px;border-radius:2px;cursor:pointer;transition:transform .1s}
+.heatmap-cell:hover{transform:scale(1.3)}
+.heatmap-cell:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.hm-0{background:rgba(30,144,255,.08)}
+.hm-1{background:rgba(30,144,255,.25)}
+.hm-2{background:rgba(30,144,255,.45)}
+.hm-3{background:rgba(30,144,255,.70)}
+.hm-4{background:var(--mais-blue)}
+.heatmap-legend{display:flex;align-items:center;gap:var(--mais-space-2);font-size:.72rem;color:rgba(255,255,255,.5)}
+.hm-legend-cells{display:flex;gap:2px}
+
+/* SKILL BAR CHART */
+.skill-bars{display:flex;flex-direction:column;gap:var(--mais-space-3)}
+.skill-row{display:grid;grid-template-columns:120px 1fr 40px;gap:var(--mais-space-3);align-items:center}
+.skill-name{font-size:.8rem;color:rgba(255,255,255,.8);text-align:right}
+.skill-track{height:8px;background:rgba(255,255,255,.06);border-radius:100px;overflow:hidden}
+.skill-fill{height:100%;border-radius:100px;transition:width .5s ease}
+.skill-count{font-size:.78rem;font-weight:500;color:var(--mais-white);text-align:right}
+
+/* COMMAND TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mais-sky);padding:var(--mais-space-2) var(--mais-space-3);border-bottom:1px solid rgba(30,144,255,.2);text-align:left}
+.data-table td{font-size:.8rem;padding:var(--mais-space-3);border-bottom:1px solid rgba(255,255,255,.05);color:rgba(255,255,255,.85)}
+.data-table tbody tr:hover{background:rgba(30,144,255,.05)}
+.data-table th:first-child,.data-table td:first-child{padding-left:0}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:500}
+.badge-cat{background:rgba(30,144,255,.15);color:var(--mais-cyan);border:1px solid rgba(30,144,255,.2)}
+
+/* AGENT TOP LIST */
+.agent-list{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.agent-item{display:flex;align-items:center;gap:var(--mais-space-3);padding:var(--mais-space-2) var(--mais-space-3);background:var(--mais-bg-elevated-soft);border-radius:8px;border:1px solid rgba(30,144,255,.08)}
+.agent-rank{font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;color:rgba(255,255,255,.2);width:24px;text-align:center}
+.agent-name{font-size:.82rem;flex:1;font-weight:500}
+.agent-tier{font-size:.68rem;color:var(--mais-sky)}
+.agent-bar-wrap{width:80px;height:4px;background:rgba(255,255,255,.06);border-radius:100px}
+.agent-bar{height:100%;border-radius:100px}
+
+/* EMPTY STATE */
+.empty-state{padding:var(--mais-space-8);text-align:center;color:rgba(255,255,255,.3)}
+.empty-icon{font-size:2rem;margin-bottom:var(--mais-space-2);opacity:.4}
+.empty-text{font-size:.85rem}
+
+/* ARIA-LIVE */
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}.sticky-nav{display:none}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<div class="app-shell">
+  <!-- STICKY ICON NAV - m2 unique layout -->
+  <nav class="sticky-nav" aria-label="Navegacion rapida">
+    <button class="nav-icon-btn active" aria-label="Heatmap" aria-current="true" title="Agent Heatmap">&#9632;</button>
+    <button class="nav-icon-btn" aria-label="Skills" title="Skill Usage">&#9650;</button>
+    <button class="nav-icon-btn" aria-label="Commands" title="Command Table">&#9654;</button>
+    <button class="nav-icon-btn" aria-label="Top Agents" title="Top Agents">&#9733;</button>
+    <div style="flex:1"></div>
+    <button class="nav-icon-btn" aria-label="Configuracion" title="Configuracion">&#9881;</button>
+  </nav>
+
+  <div class="page-content">
+    <!-- TOPBAR -->
+    <header class="topbar" role="banner">
+      <div>
+        <div class="topbar-title">Product Analytics</div>
+        <div class="topbar-subtitle">MAIS+ Framework &bull; Uso y actividad del sistema</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="filter-group" role="group" aria-label="Filtro temporal">
+        <button class="filter-btn" aria-label="Filtrar por 7 dias">7d</button>
+        <button class="filter-btn active" aria-label="Filtrar por 30 dias" aria-pressed="true">30d</button>
+        <button class="filter-btn" aria-label="Filtrar por 90 dias">90d</button>
+      </div>
+    </header>
+
+    <main id="main" class="content-inner">
+
+      <!-- STATS ROW -->
+      <div class="stats-row" role="list" aria-label="Metricas de uso principales">
+        <article class="stat-card" role="listitem">
+          <div class="stat-num" style="color:var(--mais-blue)">34</div>
+          <div class="stat-label">Agentes registrados</div>
+          <div class="stat-change">v3.0.0 index</div>
+        </article>
+        <article class="stat-card" role="listitem">
+          <div class="stat-num" style="color:var(--mais-cyan)">38</div>
+          <div class="stat-label">Skills disponibles</div>
+          <div class="stat-change">14 automation</div>
+        </article>
+        <article class="stat-card" role="listitem">
+          <div class="stat-num" style="color:var(--mais-green)">270</div>
+          <div class="stat-label">Total commits (30d)</div>
+          <div class="stat-change">+31.9/dia (7d)</div>
+        </article>
+        <article class="stat-card" role="listitem">
+          <div class="stat-num" style="color:#FFD700">43</div>
+          <div class="stat-label">Agent Memory Entries</div>
+          <div class="stat-change">MB-000001..MB-000043</div>
+        </article>
+      </div>
+
+      <!-- HEATMAP SIGNATURE (m2) F-MR-03 placeholder -->
+      <section class="section" aria-labelledby="heatmap-title">
+        <div class="heatmap-section">
+          <h2 id="heatmap-title" class="sub-title">Agent Execution Heatmap &mdash; F-MR-03 (DS-01 fixture)</h2>
+          <div class="heatmap-grid" role="img" aria-label="Heatmap de ejecuciones de agentes estilo GitHub calendar -- ultimas 12 semanas" id="heatmap-container"></div>
+          <div class="heatmap-legend" aria-hidden="true">
+            <span>Menos</span>
+            <div class="hm-legend-cells">
+              <div class="heatmap-cell hm-0" style="width:12px;height:12px"></div>
+              <div class="heatmap-cell hm-1" style="width:12px;height:12px"></div>
+              <div class="heatmap-cell hm-2" style="width:12px;height:12px"></div>
+              <div class="heatmap-cell hm-3" style="width:12px;height:12px"></div>
+              <div class="heatmap-cell hm-4" style="width:12px;height:12px"></div>
+            </div>
+            <span>Mas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILL USAGE F-MR-09 placeholder -->
+      <section class="section" aria-labelledby="skills-title">
+        <h2 id="skills-title" class="section-title">Skill Category Distribution &mdash; F-MR-09</h2>
+        <div style="background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;padding:var(--mais-space-6)">
+          <div class="skill-bars" role="list" aria-label="Distribucion de skills por categoria">
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Automation</span>
+              <div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--mais-blue)"></div></div>
+              <span class="skill-count">14</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Research</span>
+              <div class="skill-track"><div class="skill-fill" style="width:36%;background:var(--mais-cyan)"></div></div>
+              <span class="skill-count">5</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Frontend</span>
+              <div class="skill-track"><div class="skill-fill" style="width:29%;background:var(--mais-sky)"></div></div>
+              <span class="skill-count">4</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Languages</span>
+              <div class="skill-track"><div class="skill-fill" style="width:29%;background:#87CEEB"></div></div>
+              <span class="skill-count">4</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Architecture</span>
+              <div class="skill-track"><div class="skill-fill" style="width:21%;background:var(--mais-green)"></div></div>
+              <span class="skill-count">3</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Ops</span>
+              <div class="skill-track"><div class="skill-fill" style="width:21%;background:#7FFF00"></div></div>
+              <span class="skill-count">3</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Backend</span>
+              <div class="skill-track"><div class="skill-fill" style="width:14%;background:#FFD700"></div></div>
+              <span class="skill-count">2</span>
+            </div>
+            <div class="skill-row" role="listitem">
+              <span class="skill-name">Other</span>
+              <div class="skill-track"><div class="skill-fill" style="width:21%;background:rgba(255,255,255,.3)"></div></div>
+              <span class="skill-count">3</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMMAND TABLE -->
+      <section class="section" aria-labelledby="commands-title">
+        <h2 id="commands-title" class="section-title">Command Usage &mdash; 12 Comandos Registrados</h2>
+        <div style="background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;overflow:hidden">
+          <div style="overflow-x:auto">
+            <table class="data-table" aria-label="Tabla de comandos MAIS+ con uso y categoria">
+              <thead>
+                <tr>
+                  <th scope="col">Comando</th>
+                  <th scope="col">Proposito</th>
+                  <th scope="col">Categoria</th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>/mais_start</td><td>Framework init</td><td><span class="badge badge-cat">setup</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_prd_gen</td><td>PRD / Specs generator</td><td><span class="badge badge-cat">planning</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_plan_creator</td><td>Implementation plans</td><td><span class="badge badge-cat">planning</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_executor</td><td>Execute plans deterministic</td><td><span class="badge badge-cat">execution</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_analyst_debug</td><td>Deep analysis + debug</td><td><span class="badge badge-cat">analysis</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_fixer</td><td>Automated bug fixer</td><td><span class="badge badge-cat">fix</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_dev_team</td><td>Full pipeline PRD-Plan-Exec</td><td><span class="badge badge-cat">pipeline</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_council</td><td>Multi-agent council</td><td><span class="badge badge-cat">multi-agent</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_webOS</td><td>Launch WebOS dev env</td><td><span class="badge badge-cat">webos</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/tui</td><td>TUI Dashboard</td><td><span class="badge badge-cat">monitoring</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_plan_mode</td><td>Interactive plan mode</td><td><span class="badge badge-cat">planning</span></td><td style="color:var(--mais-green)">OK</td></tr>
+                <tr><td>/mais_plan_creator_atdd</td><td>ATDD plan creator</td><td><span class="badge badge-cat">planning</span></td><td style="color:var(--mais-green)">OK</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOP AGENTS -->
+      <section class="section" aria-labelledby="agents-title">
+        <h2 id="agents-title" class="section-title">Top Agents por Tier &mdash; F-GC-02 (DS-01 fixture)</h2>
+        <div class="agent-list" role="list" aria-label="Lista de agentes top por actividad">
+          <article class="agent-item" role="listitem" aria-label="mais cto, challenger, cross-domain">
+            <span class="agent-rank">1</span>
+            <div><div class="agent-name">mais_cto</div><div class="agent-tier">Challenger &bull; cross-domain &bull; Vicente</div></div>
+            <div class="agent-bar-wrap"><div class="agent-bar" style="width:100%;background:#FF4444"></div></div>
+          </article>
+          <article class="agent-item" role="listitem" aria-label="mais back master, master, backend">
+            <span class="agent-rank">2</span>
+            <div><div class="agent-name">mais_back_master</div><div class="agent-tier">Master &bull; back &bull; SupervisorB</div></div>
+            <div class="agent-bar-wrap"><div class="agent-bar" style="width:80%;background:var(--mais-blue)"></div></div>
+          </article>
+          <article class="agent-item" role="listitem" aria-label="mais front master, master, frontend">
+            <span class="agent-rank">3</span>
+            <div><div class="agent-name">mais_front_master</div><div class="agent-tier">Master &bull; front &bull; SupervisorF</div></div>
+            <div class="agent-bar-wrap"><div class="agent-bar" style="width:75%;background:var(--mais-blue)"></div></div>
+          </article>
+          <article class="agent-item" role="listitem" aria-label="mais technical excellence, master, architecture">
+            <span class="agent-rank">4</span>
+            <div><div class="agent-name">mais_technical_excellence</div><div class="agent-tier">Master &bull; tech_excell &bull; ArchitectV</div></div>
+            <div class="agent-bar-wrap"><div class="agent-bar" style="width:68%;background:var(--mais-blue)"></div></div>
+          </article>
+          <article class="agent-item" role="listitem" aria-label="mais qa master, master, quality">
+            <span class="agent-rank">5</span>
+            <div><div class="agent-name">mais_qa_master</div><div class="agent-tier">Master &bull; qa &bull; QualityV</div></div>
+            <div class="agent-bar-wrap"><div class="agent-bar" style="width:60%;background:var(--mais-blue)"></div></div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>MAIS+ Framework v10.3.2 &bull; Product Analytics &bull; m2 &bull; 2026-03-05</footer>
+  </div>
+</div>
+
+<script>
+// HEATMAP GENERATOR
+(function(){
+  var c=document.getElementById('heatmap-container');
+  if(!c)return;
+  var weeks=16,days=7;
+  var seed=42;
+  function rng(){seed=(seed*1664525+1013904223)&0xFFFFFFFF;return(seed>>>0)/0xFFFFFFFF;}
+  for(var w=0;w<weeks;w++){
+    var col=document.createElement('div');
+    col.className='heatmap-week';
+    for(var d=0;d<days;d++){
+      var cell=document.createElement('div');
+      var v=Math.floor(rng()*5);
+      cell.className='heatmap-cell hm-'+v;
+      cell.setAttribute('tabindex','0');
+      var date=new Date(2026,0,1);date.setDate(date.getDate()+w*7+d);
+      var label='Semana '+(w+1)+' dia '+(d+1)+' -- '+v+' ejecuciones';
+      cell.setAttribute('aria-label',label);
+      cell.setAttribute('title',label);
+      col.appendChild(cell);
+    }
+    c.appendChild(col);
+  }
+  // G-06 Auto-save
+  try{localStorage.setItem('mais_m2_layout',JSON.stringify({ts:Date.now(),filter:'30d'}));}catch(e){}
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');b.removeAttribute('aria-pressed');});
+      this.classList.add('active');this.setAttribute('aria-pressed','true');
+    });
+  });
+})();
+</script>
+</body>
+</html>

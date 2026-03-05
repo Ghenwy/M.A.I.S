@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Memory Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+/* HEADER */
+.page-header{background:var(--mais-bg-elevated);padding:var(--mais-space-4) var(--mais-space-6);border-bottom:1px solid rgba(30,144,255,.15);display:flex;align-items:center;justify-content:space-between}
+.page-title{font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.3rem}
+.page-subtitle{font-size:.8rem;color:var(--mais-sky)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:.72rem;font-weight:500}
+.badge-health{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.badge-warn{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+
+/* MASONRY GRID -- m4 unique layout */
+.masonry-layout{padding:var(--mais-space-6);columns:3 320px;column-gap:var(--mais-space-4);flex:1}
+.masonry-card{break-inside:avoid;background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;padding:var(--mais-space-5,1.25rem);margin-bottom:var(--mais-space-4);display:flex;flex-direction:column;gap:var(--mais-space-3)}
+.masonry-card:focus-within{box-shadow:var(--mais-shadow-focus)}
+.card-header{display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.88rem;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em}
+.card-icon{font-size:1.2rem;opacity:.6}
+
+/* 3-TIER TREE F-MR-02 placeholder */
+.tree-node{padding:var(--mais-space-2) 0;display:flex;align-items:center;gap:var(--mais-space-2)}
+.tree-node.level-1{padding-left:var(--mais-space-4)}
+.tree-node.level-2{padding-left:var(--mais-space-8)}
+.tree-connector{color:rgba(30,144,255,.3);font-family:monospace;font-size:.8rem;user-select:none}
+.tree-label{font-size:.82rem;flex:1}
+.tree-count{font-size:.72rem;color:var(--mais-sky);background:rgba(30,144,255,.1);padding:1px 6px;border-radius:100px}
+.tree-id{font-family:monospace;font-size:.68rem;color:rgba(255,255,255,.35)}
+.tier-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* FUNNEL SIGNATURE (m4 unique: CSS-only) */
+.funnel-wrap{display:flex;flex-direction:column;align-items:center;gap:var(--mais-space-2)}
+.funnel-step{display:flex;flex-direction:column;align-items:center;gap:4px}
+.funnel-bar{border-radius:4px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:500;color:var(--mais-white);transition:width .5s ease;position:relative}
+.funnel-bar::after{content:'';position:absolute;bottom:-4px;left:10%;right:10%;height:4px;background:var(--mais-navy);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
+.funnel-step:last-child .funnel-bar::after{display:none}
+.funnel-label{font-size:.7rem;color:rgba(255,255,255,.5)}
+.funnel-spacer{width:2px;height:4px;background:rgba(30,144,255,.2)}
+
+/* PATTERN CARDS */
+.pattern-card{border-radius:8px;padding:var(--mais-space-3);border-left:3px solid;margin-bottom:var(--mais-space-2)}
+.pattern-positive{border-color:var(--mais-green);background:rgba(50,205,50,.05)}
+.pattern-negative{border-color:#FF4444;background:rgba(255,68,68,.05)}
+.pattern-negative.medium{border-color:#FFD700;background:rgba(255,215,0,.05)}
+.pattern-id{font-family:monospace;font-size:.68rem;color:rgba(255,255,255,.4);margin-bottom:2px}
+.pattern-text{font-size:.8rem;color:rgba(255,255,255,.85)}
+.pattern-confidence{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:4px}
+.severity-badge{display:inline-block;font-size:.65rem;padding:1px 6px;border-radius:3px;font-weight:600;margin-left:4px}
+.sev-high{background:rgba(255,68,68,.2);color:#FF8080}
+.sev-medium{background:rgba(255,215,0,.2);color:#FFD700}
+
+/* KNOWLEDGE ENTRIES */
+.k-entry{display:flex;gap:var(--mais-space-3);padding:var(--mais-space-2) 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.k-entry:last-child{border-bottom:none}
+.k-id{font-family:monospace;font-size:.68rem;color:var(--mais-blue);flex-shrink:0;width:72px}
+.k-text{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.4}
+/* BIG NUMBERS */
+.big-num{font-family:'Clash Display',sans-serif;font-size:3rem;font-weight:700;line-height:1}
+/* PROGRESS RING MINI */
+.ring-mini{display:inline-block;position:relative}
+.ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Clash Display',sans-serif;font-size:.85rem;font-weight:700}
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:var(--mais-space-6);color:rgba(255,255,255,.3)}
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:700px){.masonry-layout{columns:1}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+.btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<header class="page-header" role="banner">
+  <div>
+    <div class="page-title">Memory Explorer</div>
+    <div class="page-subtitle">MAIS+ 3-Tier Memory &bull; F-MR-02 &bull; DS-01, DS-02, DS-03</div>
+  </div>
+  <div style="display:flex;gap:var(--mais-space-2);align-items:center">
+    <span class="badge badge-health" role="status">&#9679; MEM OK</span>
+    <span class="badge badge-warn">3 N-patterns</span>
+    <button class="btn">Refresh</button>
+  </div>
+</header>
+
+<main id="main" class="masonry-layout" aria-label="Memory Explorer -- vista masonry de tiers">
+
+  <!-- MEMORY HEALTH BANNER -->
+  <article class="masonry-card" aria-labelledby="mh-title">
+    <div class="card-header">
+      <div id="mh-title" class="card-title">Memory Health</div>
+      <div class="card-icon" aria-hidden="true">&#10003;</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--mais-space-3);text-align:center">
+      <div>
+        <div class="big-num" style="font-size:2rem;color:var(--mais-blue)">43</div>
+        <div style="font-size:.7rem;color:var(--mais-sky)">Agent MB</div>
+      </div>
+      <div>
+        <div class="big-num" style="font-size:2rem;color:var(--mais-cyan)">41</div>
+        <div style="font-size:.7rem;color:var(--mais-sky)">Framework K</div>
+      </div>
+      <div>
+        <div class="big-num" style="font-size:2rem;color:var(--mais-green)">4</div>
+        <div style="font-size:.7rem;color:var(--mais-sky)">Patterns P/N</div>
+      </div>
+    </div>
+    <div style="font-size:.72rem;color:rgba(255,255,255,.4);text-align:center">Ultima verificacion: 2026-03-05 &bull; polling 60s</div>
+  </article>
+
+  <!-- 3-TIER TREE F-MR-02 -->
+  <article class="masonry-card" aria-labelledby="tree-title">
+    <div class="card-header">
+      <div id="tree-title" class="card-title">3-Tier Memory Tree</div>
+    </div>
+    <div role="tree" aria-label="Arbol de 3 tiers de memoria MAIS+">
+      <div class="tree-node" role="treeitem" aria-expanded="true" aria-label="Agent Memory, 43 entradas">
+        <span class="tier-dot" style="background:var(--mais-blue)" aria-hidden="true"></span>
+        <span class="tree-label">agentMemory.json</span>
+        <span class="tree-count">43</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">MB-000040</span>
+        <span class="tree-id">technical_excellence / emerald-audit</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">MB-000041</span>
+        <span class="tree-id">technical_excellence / masters-cto-v214</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">MB-000042</span>
+        <span class="tree-id">technical_excellence / diamonds-audit</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">MB-000043</span>
+        <span class="tree-id">technical_excellence / emeralds-crosstier</span>
+      </div>
+
+      <div class="tree-node" style="margin-top:var(--mais-space-2)" role="treeitem" aria-expanded="true" aria-label="Framework Knowledge, 41 entradas">
+        <span class="tier-dot" style="background:var(--mais-cyan)" aria-hidden="true"></span>
+        <span class="tree-label">frameworkMemory.json</span>
+        <span class="tree-count">41</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">K-000038</span>
+        <span class="tree-id">architectural_decision</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">K-000039 .. K-000041</span>
+        <span class="tree-id">architectural_decision x3</span>
+      </div>
+
+      <div class="tree-node" style="margin-top:var(--mais-space-2)" role="treeitem" aria-expanded="true" aria-label="MAIS Patterns, 4 entradas">
+        <span class="tier-dot" style="background:var(--mais-green)" aria-hidden="true"></span>
+        <span class="tree-label">maisMemory.json</span>
+        <span class="tree-count">4</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">P-INIT-001 &bull; positive</span>
+        <span class="tree-id">confidence 0.95</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">N-INIT-001 &bull; negative</span>
+        <span class="tree-id">confidence 0.95</span>
+      </div>
+      <div class="tree-node level-1" role="treeitem">
+        <span class="tree-connector">&#9492;&#9472;</span>
+        <span class="tree-label">N-RULE-0001..0003 &bull; negative</span>
+        <span class="tree-id">HIGH / MEDIUM</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- FUNNEL SIGNATURE (m4 unique) -- knowledge entries funnel -->
+  <article class="masonry-card" aria-labelledby="funnel-title">
+    <div class="card-header">
+      <div id="funnel-title" class="card-title">Knowledge Funnel</div>
+    </div>
+    <div class="funnel-wrap" role="img" aria-label="Embudo de entradas de memoria: 43 agent, 41 framework, 4 mais, 1 active positive">
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:220px;background:linear-gradient(90deg,rgba(30,144,255,.6),rgba(30,144,255,.4))">
+          43 Agent Entries
+        </div>
+      </div>
+      <div class="funnel-spacer" aria-hidden="true"></div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:190px;background:linear-gradient(90deg,rgba(0,191,255,.6),rgba(0,191,255,.4))">
+          41 Knowledge Entries
+        </div>
+      </div>
+      <div class="funnel-spacer" aria-hidden="true"></div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:150px;background:linear-gradient(90deg,rgba(50,205,50,.5),rgba(50,205,50,.3))">
+          4 MAIS Patterns
+        </div>
+      </div>
+      <div class="funnel-spacer" aria-hidden="true"></div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:100px;background:linear-gradient(90deg,rgba(50,205,50,.8),rgba(50,205,50,.6))">
+          1 Positive
+        </div>
+      </div>
+      <div style="font-size:.72rem;color:rgba(255,255,255,.4);margin-top:var(--mais-space-2)">Total: 88+ entradas activas</div>
+    </div>
+  </article>
+
+  <!-- POSITIVE PATTERNS -->
+  <article class="masonry-card" aria-labelledby="pos-title">
+    <div class="card-header">
+      <div id="pos-title" class="card-title">Positive Patterns</div>
+      <span class="badge badge-health" style="font-size:.65rem">1 activo</span>
+    </div>
+    <div class="pattern-card pattern-positive" role="article" aria-label="Patron positivo P-INIT-001">
+      <div class="pattern-id">P-INIT-001</div>
+      <div class="pattern-text">Run /mais_start after cloning repository &mdash; Framework fully initialized and operational</div>
+      <div class="pattern-confidence">confidence: 0.95 &bull; 2026-02-26</div>
+    </div>
+  </article>
+
+  <!-- NEGATIVE PATTERNS ALERT -->
+  <article class="masonry-card" aria-labelledby="neg-title" aria-live="polite">
+    <div class="card-header">
+      <div id="neg-title" class="card-title">Negative Patterns</div>
+      <span class="badge badge-warn" style="font-size:.65rem">3 activos</span>
+    </div>
+    <div class="pattern-card pattern-negative" role="alert" aria-label="Patron negativo N-RULE-0001 alta severidad">
+      <div class="pattern-id">N-RULE-0001 <span class="severity-badge sev-high">HIGH</span></div>
+      <div class="pattern-text">106 CleanCode violations detectadas &mdash; corregir antes de marcar task complete</div>
+      <div class="pattern-confidence">confidence: 0.9 &bull; 2026-03-04</div>
+    </div>
+    <div class="pattern-card pattern-negative medium" role="article">
+      <div class="pattern-id">N-RULE-0002 <span class="severity-badge sev-medium">MEDIUM</span></div>
+      <div class="pattern-text">RULES-DRIFT-DETECTED en agents/shared/rules.md</div>
+      <div class="pattern-confidence">confidence: 0.9 &bull; 2026-03-05</div>
+    </div>
+    <div class="pattern-card pattern-negative medium" role="article">
+      <div class="pattern-id">N-RULE-0003 <span class="severity-badge sev-medium">MEDIUM</span></div>
+      <div class="pattern-text">RULES-FRONTMATTER-INVALID &mdash; QA_testing.md sin YAML frontmatter</div>
+      <div class="pattern-confidence">confidence: 0.9 &bull; 2026-03-05</div>
+    </div>
+  </article>
+
+  <!-- KNOWLEDGE ENTRIES SAMPLE -->
+  <article class="masonry-card" aria-labelledby="k-title">
+    <div class="card-header">
+      <div id="k-title" class="card-title">Ultimas Knowledge Entries</div>
+    </div>
+    <div role="list" aria-label="Ultimas entradas de knowledge base">
+      <div class="k-entry" role="listitem">
+        <span class="k-id">K-000041</span>
+        <span class="k-text">CLAUDE.md &amp; README Surgical Update Plan -- architecture decision post-rework v2.1.1</span>
+      </div>
+      <div class="k-entry" role="listitem">
+        <span class="k-id">K-000040</span>
+        <span class="k-text">mais_cto FLAG-2: body 198 LOC, special sections CONTEXT_BUDGET and AUDIT_TRAIL unique</span>
+      </div>
+      <div class="k-entry" role="listitem">
+        <span class="k-id">K-000039</span>
+        <span class="k-text">ZT Analysis: 34 agents -- heartbeat/ERROR_CLASS/escalate/VERSION cross-audit complete</span>
+      </div>
+      <div class="k-entry" role="listitem">
+        <span class="k-id">K-000038</span>
+        <span class="k-text">Agents v2.1.6 audit: emeralds LOC +49% avg vs spec, cross-tier chains 14/14 correct</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- MEMORY HEALTH DOT G-07 -->
+  <article class="masonry-card" aria-labelledby="memstat-title">
+    <div class="card-header">
+      <div id="memstat-title" class="card-title">Memory Health Status</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--mais-space-2)">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:.82rem">
+        <span>agentMemory.json</span>
+        <span style="display:flex;align-items:center;gap:4px;color:var(--mais-green)">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--mais-green);display:inline-block" aria-hidden="true"></span>OK
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:.82rem">
+        <span>frameworkMemory.json</span>
+        <span style="display:flex;align-items:center;gap:4px;color:var(--mais-green)">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--mais-green);display:inline-block" aria-hidden="true"></span>OK
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:.82rem">
+        <span>maisMemory.json</span>
+        <span style="display:flex;align-items:center;gap:4px;color:#FFD700">
+          <span style="width:8px;height:8px;border-radius:50%;background:#FFD700;display:inline-block" aria-hidden="true"></span>WARN
+        </span>
+      </div>
+    </div>
+    <div style="font-size:.7rem;color:rgba(255,255,255,.4);margin-top:var(--mais-space-2)">Polling cada 60s &bull; G-07</div>
+  </article>
+
+</main>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Memory Explorer &bull; m4 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m4_layout',JSON.stringify({ts:Date.now(),view:'masonry'}));}catch(e){}
+})();
+</script>
+</body>
+</html>

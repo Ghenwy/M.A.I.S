@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Agent Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+
+/* CONTENT + SIDEBAR-RIGHT layout -- m6 unique */
+.page-header{background:var(--mais-bg-elevated);padding:var(--mais-space-4) var(--mais-space-6);border-bottom:1px solid rgba(30,144,255,.15);display:flex;align-items:center;gap:var(--mais-space-4)}
+.split-main{display:grid;grid-template-columns:1fr 300px;flex:1}
+.left-content{padding:var(--mais-space-6);overflow-y:auto}
+.right-sidebar{background:var(--mais-bg-elevated-soft);border-left:1px solid rgba(30,144,255,.1);padding:var(--mais-space-6);overflow-y:auto}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:500}
+.badge-tier{padding:2px 8px}
+.sec-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.95rem;color:var(--mais-white);margin-bottom:var(--mais-space-4)}
+.sub-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mais-sky);margin-bottom:var(--mais-space-3)}
+.btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--mais-space-3);margin-bottom:var(--mais-space-6)}
+.kpi-mini{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.1);border-radius:10px;padding:var(--mais-space-3);text-align:center}
+.kpi-val{font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;line-height:1}
+.kpi-lbl{font-size:.7rem;color:var(--mais-sky);margin-top:4px}
+
+/* TIMELINE VERTICAL SIGNATURE (m6 unique) */
+.timeline-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--mais-space-4)}
+.timeline-list{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:var(--mais-space-4);position:relative;padding-bottom:var(--mais-space-4)}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:linear-gradient(to bottom,rgba(30,144,255,.3),rgba(30,144,255,.05))}
+.tl-marker{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.72rem;font-weight:700;z-index:1;position:relative}
+.tl-ok{background:rgba(50,205,50,.2);border:2px solid var(--mais-green);color:var(--mais-green)}
+.tl-warn{background:rgba(255,215,0,.2);border:2px solid #FFD700;color:#FFD700}
+.tl-info{background:rgba(30,144,255,.2);border:2px solid var(--mais-blue);color:var(--mais-blue)}
+.tl-body{flex:1;padding-top:var(--mais-space-1)}
+.tl-agent{font-size:.85rem;font-weight:500;margin-bottom:2px}
+.tl-scope{font-size:.75rem;color:rgba(255,255,255,.6)}
+.tl-time{font-size:.68rem;color:rgba(255,255,255,.4)}
+.tl-status{display:inline-block;font-size:.65rem;padding:1px 6px;border-radius:3px;margin-left:4px}
+.status-ok{background:rgba(50,205,50,.15);color:var(--mais-green)}
+.status-warn{background:rgba(255,215,0,.15);color:#FFD700}
+
+/* DOMAIN GRID */
+.domain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--mais-space-2);margin-bottom:var(--mais-space-6)}
+.domain-cell{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.1);border-radius:8px;padding:var(--mais-space-3);text-align:center;cursor:pointer;transition:background .15s}
+.domain-cell:hover{background:rgba(30,144,255,.1)}
+.domain-cell:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.domain-name{font-size:.78rem;font-weight:500;margin-bottom:4px}
+.domain-count{font-family:'Clash Display',sans-serif;font-size:1.3rem;font-weight:700;color:var(--mais-blue)}
+
+/* TIER FILTER SIDEBAR */
+.filter-pills{display:flex;flex-wrap:wrap;gap:var(--mais-space-2);margin-bottom:var(--mais-space-4)}
+.filter-pill{padding:4px 12px;border-radius:100px;font-size:.72rem;cursor:pointer;border:1px solid transparent;transition:all .15s;background:none}
+.filter-pill:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.pill-all{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.7)}
+.pill-challenger{border-color:rgba(255,68,68,.3);color:#FF8080}
+.pill-master{border-color:rgba(30,144,255,.3);color:var(--mais-blue)}
+.pill-diamond{border-color:rgba(0,191,255,.3);color:var(--mais-cyan)}
+.pill-emerald{border-color:rgba(50,205,50,.3);color:var(--mais-green)}
+.pill-all.active,.filter-pill.active{color:var(--mais-white)}
+.pill-all.active{background:rgba(255,255,255,.15)}
+.pill-challenger.active{background:rgba(255,68,68,.2)}
+.pill-master.active{background:rgba(30,144,255,.2)}
+.pill-diamond.active{background:rgba(0,191,255,.2)}
+.pill-emerald.active{background:rgba(50,205,50,.2)}
+
+/* MB ENTRIES */
+.mb-list{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.mb-item{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.08);border-radius:8px;padding:var(--mais-space-3)}
+.mb-id{font-family:monospace;font-size:.68rem;color:var(--mais-blue);margin-bottom:2px}
+.mb-notes{font-size:.78rem;color:rgba(255,255,255,.75);line-height:1.4}
+.mb-meta{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:4px}
+
+/* STATS SIDEBAR */
+.stat-item{display:flex;justify-content:space-between;padding:var(--mais-space-2) 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.8rem}
+.stat-item:last-child{border-bottom:none}
+
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:900px){.split-main{grid-template-columns:1fr}.right-sidebar{display:none}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<header class="page-header" role="banner">
+  <span style="font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.2rem">Agent Operations</span>
+  <span style="font-size:.8rem;color:var(--mais-sky)">Actividad en tiempo real &bull; F-GC-02 &bull; DS-01 / DS-05</span>
+  <div style="flex:1"></div>
+  <span style="font-size:.75rem;color:rgba(255,255,255,.4)">SSE:</span>
+  <span style="font-size:.75rem;color:#FF6B6B">offline</span>
+</header>
+
+<div class="split-main">
+  <!-- LEFT CONTENT -->
+  <main id="main" class="left-content">
+
+    <!-- KPI ROW -->
+    <div class="kpi-row" role="list" aria-label="KPIs de operaciones">
+      <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-blue)">34</div><div class="kpi-lbl">Total Agents</div></article>
+      <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-green)">43</div><div class="kpi-lbl">MB Entries</div></article>
+      <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:#FFD700">0</div><div class="kpi-lbl">En ejecucion</div></article>
+      <article class="kpi-mini" role="listitem"><div class="kpi-val" style="color:var(--mais-cyan)">9</div><div class="kpi-lbl">Dominios</div></article>
+    </div>
+
+    <!-- VERTICAL TIMELINE SIGNATURE (m6) -->
+    <section aria-labelledby="tl-title">
+      <div class="timeline-title">
+        <h2 id="tl-title" class="sec-title">Agent Execution Log &mdash; F-GC-02</h2>
+        <button class="btn" aria-label="Actualizar timeline">Actualizar</button>
+      </div>
+      <ol class="timeline-list" aria-label="Log de ejecucion de agentes por timestamp">
+        <li class="tl-item">
+          <div class="tl-marker tl-ok" aria-hidden="true">OK</div>
+          <div class="tl-body">
+            <div class="tl-agent">mais_technical_excellence <span class="tl-status status-ok">ok</span></div>
+            <div class="tl-scope">emeralds-crosstier-audit-v214 &bull; scope: audit</div>
+            <div class="tl-time">MB-000043 &bull; 2026-03-04T02:21:05Z</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-marker tl-warn" aria-hidden="true">WRN</div>
+          <div class="tl-body">
+            <div class="tl-agent">mais_technical_excellence <span class="tl-status status-warn">warn</span></div>
+            <div class="tl-scope">architecture/diamonds-audit-v214 &bull; scope: audit</div>
+            <div class="tl-time">MB-000042 &bull; 2026-03-04T02:20:41Z</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-marker tl-warn" aria-hidden="true">WRN</div>
+          <div class="tl-body">
+            <div class="tl-agent">mais_technical_excellence <span class="tl-status status-warn">warn</span></div>
+            <div class="tl-scope">audit/masters-cto-v214 &bull; scope: audit</div>
+            <div class="tl-time">MB-000041 &bull; 2026-03-04T02:18:21Z</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-marker tl-warn" aria-hidden="true">WRN</div>
+          <div class="tl-body">
+            <div class="tl-agent">mais_technical_excellence <span class="tl-status status-warn">warn</span></div>
+            <div class="tl-scope">emerald-agents/crosstier-audit-v214 &bull; scope: audit</div>
+            <div class="tl-time">MB-000040 &bull; 2026-03-04T02:14:45Z</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-marker tl-info" aria-hidden="true">TST</div>
+          <div class="tl-body">
+            <div class="tl-agent">context.test</div>
+            <div class="tl-scope">test scope &bull; TEST-COMPRESS-*</div>
+            <div class="tl-time">2026-03-04T19:02:14Z &mdash; 2026-03-04T20:28:27Z (x3)</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- DOMAIN FILTER GRID -->
+    <section style="margin-top:var(--mais-space-6)" aria-labelledby="domain-title">
+      <h2 id="domain-title" class="sec-title">Agent Domain Distribution &mdash; DS-05</h2>
+      <div class="domain-grid" role="list" aria-label="Agentes por dominio">
+        <button class="domain-cell" role="listitem" aria-label="Dominio back, 6 agentes" aria-pressed="false">
+          <div class="domain-name">back</div>
+          <div class="domain-count">6</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio front, 6 agentes" aria-pressed="false">
+          <div class="domain-name">front</div>
+          <div class="domain-count">6</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio qa, 6 agentes" aria-pressed="false">
+          <div class="domain-name">qa</div>
+          <div class="domain-count">6</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio security, 5 agentes" aria-pressed="false">
+          <div class="domain-name">security</div>
+          <div class="domain-count">5</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio tech excell, 3 agentes" aria-pressed="false">
+          <div class="domain-name">tech_excell</div>
+          <div class="domain-count">3</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio styles, 3 agentes" aria-pressed="false">
+          <div class="domain-name">styles</div>
+          <div class="domain-count">3</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio ops docs, 3 agentes" aria-pressed="false">
+          <div class="domain-name">ops_docs</div>
+          <div class="domain-count">3</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio research, 1 agente" aria-pressed="false">
+          <div class="domain-name">research</div>
+          <div class="domain-count">1</div>
+        </button>
+        <button class="domain-cell" role="listitem" aria-label="Dominio cross domain, 1 agente" aria-pressed="false">
+          <div class="domain-name">cross-domain</div>
+          <div class="domain-count" style="color:#FF8080">1</div>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="right-sidebar" aria-label="Filtros y estadisticas de agentes">
+
+    <div class="sub-label">Filtrar por tier</div>
+    <div class="filter-pills" role="group" aria-label="Filtros de tier de agentes">
+      <button class="filter-pill pill-all active" aria-pressed="true">Todos (34)</button>
+      <button class="filter-pill pill-challenger" aria-pressed="false">Challenger (1)</button>
+      <button class="filter-pill pill-master" aria-pressed="false">Master (7)</button>
+      <button class="filter-pill pill-diamond" aria-pressed="false">Diamond (12)</button>
+      <button class="filter-pill pill-emerald" aria-pressed="false">Emerald (14)</button>
+    </div>
+
+    <div class="sub-label" style="margin-top:var(--mais-space-4)">Stats</div>
+    <div role="list" aria-label="Estadisticas de agentes">
+      <div class="stat-item" role="listitem"><span style="color:rgba(255,255,255,.6)">Orchestrators</span><span>8</span></div>
+      <div class="stat-item" role="listitem"><span style="color:rgba(255,255,255,.6)">Specialists</span><span>26</span></div>
+      <div class="stat-item" role="listitem"><span style="color:rgba(255,255,255,.6)">is_legion</span><span>0</span></div>
+      <div class="stat-item" role="listitem"><span style="color:rgba(255,255,255,.6)">Index version</span><span style="font-family:monospace;font-size:.75rem">3.0.0</span></div>
+      <div class="stat-item" role="listitem"><span style="color:rgba(255,255,255,.6)">Generated</span><span style="font-size:.72rem">2026-03-04</span></div>
+    </div>
+
+    <div class="sub-label" style="margin-top:var(--mais-space-6)">Ultimas MB Entries</div>
+    <div class="mb-list">
+      <article class="mb-item">
+        <div class="mb-id">MB-000043</div>
+        <div class="mb-notes">Post-v2.1.4: 14 Emeralds COMPLETE &bull; LOGIC fix confirmed 14/14</div>
+        <div class="mb-meta">status: ok &bull; 2026-03-04</div>
+      </article>
+      <article class="mb-item">
+        <div class="mb-id">MB-000042</div>
+        <div class="mb-notes">12 Diamond audit: 10 ENTERPRISE 2 PROFESSIONAL avg=79.6</div>
+        <div class="mb-meta">status: warn &bull; 2026-03-04</div>
+      </article>
+      <article class="mb-item">
+        <div class="mb-id">MB-000041</div>
+        <div class="mb-notes">8 agents audit: avg 79.25/100 PROFESSIONAL. Critical gap: CONTEXT_BUDGET missing</div>
+        <div class="mb-meta">status: warn &bull; 2026-03-04</div>
+      </article>
+    </div>
+
+  </aside>
+</div>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Agent Operations &bull; m6 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m6_layout',JSON.stringify({ts:Date.now(),tierFilter:'all'}));}catch(e){}
+  // Domain cell interaction
+  document.querySelectorAll('.domain-cell').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.domain-cell').forEach(function(b){b.setAttribute('aria-pressed','false');b.style.background='';});
+      this.setAttribute('aria-pressed','true');
+      this.style.background='rgba(30,144,255,.15)';
+    });
+  });
+  // Tier filter pills
+  document.querySelectorAll('.filter-pill').forEach(function(pill){
+    pill.addEventListener('click',function(){
+      document.querySelectorAll('.filter-pill').forEach(function(p){p.classList.remove('active');p.setAttribute('aria-pressed','false');});
+      this.classList.add('active');
+      this.setAttribute('aria-pressed','true');
+    });
+  });
+})();
+</script>
+</body>
+</html>
