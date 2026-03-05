@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog]
+tier: master
+domain: ops_docs
+parent: mais_cto
+children: [mais_ops_docs_one]
+loc_budget: 4000
+codename: SupervisorOD
+context: "Deployment strategy, incident management, and documentation standards"
 ---
 
 # === SECTION: ROL ===

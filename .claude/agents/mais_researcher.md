@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
 skills: [mais-deepresearch, mais-enhance, mais-deepresearchmicro]
+tier: diamond
+domain: cross
+parent: mais_cto
+children: []
+loc_budget: 2000
+codename: researcher
+context: "Deep multi-source research, technology evaluation, and citation analysis"
 ---
 
 # === SECTION: ROL ===

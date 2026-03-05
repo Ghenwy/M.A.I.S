@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Phase Checkpoint Loop - F-010 Fix
  *
  * Solves: Pipeline D0-D6 never executes because forked execution
@@ -57,6 +58,7 @@ const PHASE_DESCRIPTIONS = {
 };
 
 /**
+ * @owner mais_tech_excell
  * Initialize a new pipeline checkpoint
  */
 function initCheckpoint(pipelineId, scope = 'MVP') {
@@ -93,6 +95,7 @@ function initCheckpoint(pipelineId, scope = 'MVP') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get checkpoint file path
  */
 function getCheckpointPath(pipelineId) {
@@ -108,6 +111,7 @@ function getCheckpointPath(pipelineId) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load checkpoint from file
  */
 function loadCheckpoint(contextPath) {
@@ -128,6 +132,7 @@ function loadCheckpoint(contextPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Save checkpoint to file
  */
 function saveCheckpoint(checkpoint) {
@@ -141,6 +146,7 @@ function saveCheckpoint(checkpoint) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Determine next phase to execute
  */
 function getNextPhase(checkpoint) {
@@ -184,6 +190,7 @@ function getNextPhase(checkpoint) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Mark phase as started
  */
 function startPhase(checkpoint, phase) {
@@ -199,6 +206,7 @@ function startPhase(checkpoint, phase) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Mark phase as complete
  */
 function completePhase(checkpoint, phase, outputPath = null) {
@@ -229,6 +237,7 @@ function completePhase(checkpoint, phase, outputPath = null) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Mark phase as failed
  */
 function failPhase(checkpoint, phase, error) {
@@ -244,6 +253,7 @@ function failPhase(checkpoint, phase, error) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Generate re-entry command
  */
 function generateReentryCommand(checkpoint) {
@@ -287,6 +297,7 @@ function generateReentryCommand(checkpoint) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get checkpoint status summary
  */
 function getStatus(checkpoint) {
@@ -315,6 +326,7 @@ function getStatus(checkpoint) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 function main() {
@@ -522,6 +534,7 @@ if (require.main === module) {
 // ============================================================
 
 /**
+ * @owner mais_tech_excell
  * Sync phase completion to pipeline_context.json (F-010 fix)
  * Updates both checkpoint.json and pipeline_context.json atomically
  * @param {string} pipelineId - Pipeline identifier
@@ -662,6 +675,7 @@ function syncPhaseToPipelineContext(pipelineId, phase, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get pipeline context path
  */
 function getPipelineContextPath(pipelineId) {
@@ -677,6 +691,7 @@ function getPipelineContextPath(pipelineId) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Load pipeline context from file
  */
 function loadPipelineContext(contextPath) {
@@ -696,6 +711,7 @@ function loadPipelineContext(contextPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Save pipeline context to file (atomic write)
  */
 function savePipelineContext(contextPath, context) {
@@ -714,6 +730,7 @@ function savePipelineContext(contextPath, context) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Get current phase from pipeline context (F-010 fix)
  * Determines current phase based on pipeline state
  */
@@ -762,6 +779,7 @@ function getCurrentPhaseFromContext(pipelineId) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI command for sync (F-010 fix)
  */
 function handleSyncCommand(args) {
@@ -796,6 +814,7 @@ function handleSyncCommand(args) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI command for get-current-phase (F-010 fix)
  */
 function handleGetCurrentPhase(args) {

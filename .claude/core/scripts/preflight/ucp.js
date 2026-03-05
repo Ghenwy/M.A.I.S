@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * Universal Context Provider (UCP) - MAIS+ Framework
  * Auto-discovers project type, extracts project_name, provides PROJECT_CONTEXT
  *

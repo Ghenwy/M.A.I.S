@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Evidence Collector v1.0
  * Colecta datos de proyectos y ajusta baselines de scope
  *
@@ -35,6 +36,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Carga memoria de agentes
  * Soporta formatos: array o {memory_bank: {entries: [...]}}
  */
@@ -59,6 +61,7 @@ function loadMemory() {
 }
 
 /**
+ * @owner mais_tech_one
  * Carga datos bootstrap
  */
 function loadBootstrapData() {
@@ -86,6 +89,7 @@ function loadBootstrapData() {
 }
 
 /**
+ * @owner mais_tech_one
  * Extrae proyectos con datos de tiempo de la memoria
  */
 function extractProjects(memory) {
@@ -106,6 +110,7 @@ function extractProjects(memory) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calcula ajustes por scope
  */
 function calculateAdjustments(projects) {
@@ -141,6 +146,7 @@ function calculateAdjustments(projects) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calcula nivel de confianza basado en muestra
  */
 function calculateConfidence(count) {
@@ -152,6 +158,7 @@ function calculateConfidence(count) {
 }
 
 /**
+ * @owner mais_tech_one
  * Guarda datos de aprendizaje
  */
 function saveLearning(projects, adjustments) {
@@ -184,6 +191,7 @@ function saveLearning(projects, adjustments) {
 }
 
 /**
+ * @owner mais_tech_one
  * Genera reporte legible
  */
 function generateReport(adjustments, meta) {

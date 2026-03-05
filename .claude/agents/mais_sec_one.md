@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions]
+tier: diamond
+domain: security
+parent: mais_security_master
+children: [mais_sec_worker_one, mais_sec_worker_two]
+loc_budget: 2000
+codename: sec_1
+context: "Security implementation, OWASP audit, CVE triage, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

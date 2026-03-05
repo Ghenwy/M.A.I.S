@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Status Line v3.2.0 - Claude Code native status bar
  *
  * Fields: model | ctx-bar | tokens | cache-eff | t/s | $session | $weekly | git-status | branch

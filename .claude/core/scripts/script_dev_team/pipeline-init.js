@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline Init v1.0
  * D0: Pipeline ID generation + sequence management + template init
  *
@@ -40,6 +41,7 @@ const RESUMABLE_STATES = [
 ];
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -90,6 +92,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -123,6 +126,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load sequence file
  */
 function loadSequence() {
@@ -138,6 +142,7 @@ function loadSequence() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Save sequence file
  */
 function saveSequence(sequence) {
@@ -150,6 +155,7 @@ function saveSequence(sequence) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate project 4-char code from name
  */
 function generateProjectCode(name) {
@@ -166,6 +172,7 @@ function generateProjectCode(name) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate pipeline ID
  */
 function generatePipelineId(projectName) {
@@ -188,6 +195,7 @@ function generatePipelineId(projectName) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get sequence info
  */
 function getSequenceInfo() {
@@ -201,6 +209,7 @@ function getSequenceInfo() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load template and populate
  */
 function loadTemplate(pipelineId, scope, userPrompt) {
@@ -233,6 +242,7 @@ function loadTemplate(pipelineId, scope, userPrompt) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create default template structure
  */
 function createDefaultTemplate() {
@@ -309,6 +319,7 @@ function createDefaultTemplate() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Initialize new pipeline
  */
 function initPipeline(projectName, scope, userPrompt) {
@@ -340,6 +351,7 @@ function initPipeline(projectName, scope, userPrompt) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * List resumable pipelines
  */
 function listPipelines() {
@@ -386,6 +398,7 @@ function listPipelines() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Detect orphaned pipelines
  */
 function detectOrphans() {
@@ -408,6 +421,7 @@ function detectOrphans() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

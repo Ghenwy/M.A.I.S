@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Shared Pre-Flight Protocol
  * Standardized F0 phase for all commands
  *
@@ -13,6 +14,7 @@ const path = require('path');
 const { fileExists, readJson } = require('./file-utils');
 
 /**
+ * @owner mais_tech_excell
  * Load file with context error handling
  *
  * @param {string} filePath - Relative path from project root
@@ -39,6 +41,7 @@ function loadWithContext(filePath, basePath = '.claude') {
 }
 
 /**
+ * @owner mais_tech_excell
  * Verify MCP tool availability
  *
  * @param {string[]} mcpNames - Array of MCP tool names to check
@@ -64,6 +67,7 @@ function verifyMCP(mcpNames) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Execute pre-flight protocol for command
  *
  * @param {string} commandType - Command type (mais_prd_gen, mais_plan_creator, mais_executor)
@@ -147,6 +151,7 @@ async function executePreflight(commandType, options = {}) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-typescript, senior-frontend, mais-frontend-design-patterns, mais-github-actions]
+tier: master
+domain: frontend
+parent: mais_cto
+children: [mais_front_one, mais_front_two]
+loc_budget: 4000
+codename: SupervisorF
+context: "Frontend architecture, component contracts, and Diamond orchestration"
 ---
 
 # === SECTION: ROL ===

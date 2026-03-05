@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ TUI Dashboard v1.0
  * Real-time terminal dashboard for executor progress monitoring
  *
@@ -72,6 +73,7 @@ let state = {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Detect color support based on environment
  */
 function detectColorSupport() {
@@ -102,6 +104,7 @@ function detectColorSupport() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Safe color wrapper
  */
 function color(text, colorName) {
@@ -111,6 +114,7 @@ function color(text, colorName) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format seconds to HH:MM:SS
  */
 function formatTime(seconds) {
@@ -125,6 +129,7 @@ function formatTime(seconds) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format duration in human readable
  */
 function formatDuration(seconds) {
@@ -136,6 +141,7 @@ function formatDuration(seconds) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create ASCII progress bar
  */
 function makeProgressBar(current, total, width = CONFIG.progressBarWidth) {
@@ -158,6 +164,7 @@ function makeProgressBar(current, total, width = CONFIG.progressBarWidth) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get status icon (ASCII-only)
  */
 function getStatusIcon(status) {
@@ -176,6 +183,7 @@ function getStatusIcon(status) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Clear screen (cross-platform)
  */
 function clearScreen() {
@@ -186,6 +194,7 @@ function clearScreen() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create horizontal rule
  */
 function hr(width = 60) {
@@ -193,6 +202,7 @@ function hr(width = 60) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Pad string to width
  */
 function pad(str, width, align = 'left') {
@@ -213,6 +223,7 @@ function pad(str, width, align = 'left') {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Find latest progress file
  */
 function findProgressFile(projectId) {
@@ -249,6 +260,7 @@ function findProgressFile(projectId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load progress data
  */
 function loadProgress(progressFile) {
@@ -269,6 +281,7 @@ function loadProgress(progressFile) {
 // ============================================================================
 
 /**
+ * @owner mais_ops_docs_one
  * Render header section
  */
 function renderHeader(progress) {
@@ -285,6 +298,7 @@ function renderHeader(progress) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render status section
  */
 function renderStatus(progress) {
@@ -319,6 +333,7 @@ function renderStatus(progress) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render current subphase section
  */
 function renderCurrent(progress) {
@@ -343,6 +358,7 @@ function renderCurrent(progress) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render recent log
  */
 function renderRecentLog(progress) {
@@ -363,6 +379,7 @@ function renderRecentLog(progress) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render stats section
  */
 function renderStats(progress) {
@@ -381,6 +398,7 @@ function renderStats(progress) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render footer with keybindings
  */
 function renderFooter() {
@@ -407,6 +425,7 @@ function renderFooter() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render help overlay
  */
 function renderHelp() {
@@ -440,6 +459,7 @@ function renderHelp() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load rules compliance data from health report + maisMemory
  */
 function loadRulesData() {
@@ -474,6 +494,7 @@ function loadRulesData() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Render rules compliance panel (5 metrics)
  */
 function renderRulesPanel(rulesData) {
@@ -551,6 +572,7 @@ function renderRulesPanel(rulesData) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main render function
  */
 function render(progress, showHelp = false, rulesData = null) {
@@ -578,6 +600,7 @@ let intervalId = null;
 let progressFile = null;
 
 /**
+ * @owner mais_ops_docs_one
  * Update dashboard
  */
 function update() {
@@ -601,6 +624,7 @@ function update() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Start dashboard
  */
 function start() {
@@ -675,6 +699,7 @@ function start() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Cleanup on exit
  */
 function cleanup() {
@@ -691,6 +716,7 @@ function cleanup() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Parse arguments
  */
 function parseArgs() {

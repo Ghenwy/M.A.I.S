@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Violation Logger (GC3)
  * Reads framework-health.js output and writes rule/cleancode violations
  * to maisMemory.json as N-XXXXXX behavioral entries.

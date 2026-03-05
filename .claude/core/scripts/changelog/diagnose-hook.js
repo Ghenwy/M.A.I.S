@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Hook Diagnostics - Troubleshoot why pre-push hook isn't running
  *
  * CROSS-PLATFORM: Works on Windows, Linux, macOS, WSL

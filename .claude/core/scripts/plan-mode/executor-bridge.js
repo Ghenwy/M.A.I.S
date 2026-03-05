@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_one
  * MAIS+ Plan Mode to Executor Bridge
  * Bidirectional compatibility between plan mode and executor
  *
@@ -13,6 +14,7 @@ const path = require('path');
 const fs = require('fs');
 
 /**
+ * @owner mais_tech_one
  * Convert plan mode output to executor format
  */
 function convertPlanToExecutorFormat(planModeDir, planId) {
@@ -76,6 +78,7 @@ function convertPlanToExecutorFormat(planModeDir, planId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate compatibility before handoff
  */
 function validateExecutorHandoff(planModeDir, planId) {

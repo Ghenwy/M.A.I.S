@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Framework Health
  *
  * Consolidated reality report for hardening baseline and release readiness.

@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Output Chunker v1.0
  * 
  * Handles chunked output for forked commands to prevent 16k token limit failures.
@@ -304,6 +305,7 @@ ${chunk.isLast
 }
 
 /**
+ * @owner mais_tech_excell
  * Resume from existing chunk session
  */
 class ChunkResumer {

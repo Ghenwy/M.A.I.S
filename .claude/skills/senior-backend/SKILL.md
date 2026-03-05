@@ -5,6 +5,16 @@ description: Use when/Usar cuando you need a backend deep dive with performance,
 model: opus
 color: blue
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | codebase target, mode (performance / security / contracts / architecture), optional PR diff |
+| **Outputs** | performance-report.json, security-findings.json, contract-validation.json, architecture-map.json |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | BACK-NO-SCOPE: scope not provided / BACK-NO-EVIDENCE: no files to analyze / BACK-PERF-CRITICAL: performance threshold exceeded / BACK-SEC-VULN: security vulnerability detected |
+
 # Senior Backend v2.0
 
 Production-ready backend toolkit with living architecture analysis, performance profiling, security scanning, and contract validation.
@@ -255,26 +265,9 @@ Production-ready backend toolkit with living architecture analysis, performance 
 
 ---
 
-## Integracion MAIS+
+## MAIS+ Integration
 
-```python
-# mais_executor - F3 (qa_global)
-if backend_mode == "deep":
-    result = run_skill("senior-backend", target=codebase)
-    if result.security_p0_count > 0:
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "BACKEND-SECURITY",
-            "errors": result.security_p0,
-            "severity": "CRITICAL"
-        })
-
-# mais_analyst_debug - F2
-if architecture_analysis:
-    result = run_skill("senior-backend", mode="oracle")
-    if result.debt_score < 50:
-        flags.append("BACK-DEBT-HIGH")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

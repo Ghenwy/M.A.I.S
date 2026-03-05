@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Rules Drift Detector
  * Detects divergence between canonical rules and their copies across the framework.
  *

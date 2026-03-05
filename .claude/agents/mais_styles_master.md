@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-frontend-slides, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions]
+tier: master
+domain: styles
+parent: mais_cto
+children: [mais_styles_one]
+loc_budget: 4000
+codename: SupervisorSty
+context: "Design system architecture, brandbook compliance, and token contracts"
 ---
 
 # === SECTION: ROL ===

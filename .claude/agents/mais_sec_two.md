@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-code-analysis, mais-security-tools, mais-github-actions]
+tier: diamond
+domain: security
+parent: mais_security_master
+children: []
+loc_budget: 2000
+codename: sec_2
+context: "Security parallel scanning, dependency audit, and supply chain review"
 ---
 
 # === SECTION: ROL ===

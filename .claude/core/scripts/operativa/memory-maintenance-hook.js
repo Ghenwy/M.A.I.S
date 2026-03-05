@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MEMORY MAINTENANCE HOOK - Automatic execution
  *
  * This script is called by hooks (SessionEnd, SubagentStop)
@@ -25,6 +26,7 @@ if (!fs.existsSync(logDir)) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Silent log to file
  */
 function log(message) {
@@ -34,6 +36,7 @@ function log(message) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Run maintenance in silent mode
  */
 function runSilentMaintenance(trigger) {

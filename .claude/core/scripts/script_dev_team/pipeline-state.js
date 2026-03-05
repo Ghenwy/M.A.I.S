@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Pipeline State v1.0
  * Atomic state persistence for mais_dev_team pipeline
  *
@@ -25,6 +26,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
@@ -94,6 +96,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Print usage information
  */
 function printUsage() {
@@ -132,6 +135,7 @@ Exit Codes:
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Resolve path (absolute or relative to project root)
  */
 function resolvePath(inputPath) {
@@ -141,6 +145,7 @@ function resolvePath(inputPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Compute checksum of state
  */
 function computeChecksum(state) {
@@ -149,6 +154,7 @@ function computeChecksum(state) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Load state from file
  */
 function loadState(statePath) {
@@ -183,6 +189,7 @@ function loadState(statePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Save state to file (atomic write)
  */
 function saveState(statePath, data) {
@@ -247,6 +254,7 @@ function saveState(statePath, data) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Update step status
  */
 function updateStep(statePath, step, status) {
@@ -324,6 +332,7 @@ function updateStep(statePath, step, status) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Add history entry
  */
 function addHistory(statePath, event, step, message) {
@@ -379,6 +388,7 @@ function addHistory(statePath, event, step, message) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Update loop control
  */
 function updateLoop(statePath, increment) {
@@ -432,6 +442,7 @@ function updateLoop(statePath, increment) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {

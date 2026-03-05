@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_one
  * MAIS+ Plan Mode Hash Validator
  * Validates plan integrity before execution
  *
@@ -12,6 +13,7 @@ const path = require('path');
 const { readJson, writeJson } = require('../shared/file-utils');
 
 /**
+ * @owner mais_tech_one
  * Calculate SHA256 hash of file
  */
 function calculateHash(filePath) {
@@ -20,6 +22,7 @@ function calculateHash(filePath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calculate hash of plan content WITHOUT hash-related fields
  */
 function calculatePlanHash(plan) {
@@ -34,6 +37,7 @@ function calculatePlanHash(plan) {
 }
 
 /**
+ * @owner mais_tech_one
  * Validate plan integrity
  */
 function validatePlan(planPath) {

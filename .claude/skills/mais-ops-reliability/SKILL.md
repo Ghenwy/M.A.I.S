@@ -518,24 +518,7 @@ Budget Burn Rate = Errors_Consumed / Time_Elapsed
 
 ## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if ops_mode == "release":
-    result = run_skill("mais-ops-reliability", mode="release", target=release_context)
-    if result.decision == "CRITICAL":
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "OPS-RELIABILITY",
-            "errors": result.p0_findings,
-            "severity": "CRITICAL"
-        })
-
-# MAIS+Analist - F2
-if reliability_assessment:
-    result = run_skill("mais-ops-reliability", mode="assess", target=services)
-    if result.overall_score < 70:
-        flags.append("OPS-AT-RISK")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

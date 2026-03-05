@@ -5,6 +5,16 @@ description: Use when/Usar cuando you need a production frontend review for a11y
 model: opus
 color: blue
 ---
+
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | codebase target, mode (a11y / performance / components / design-system), optional PR diff |
+| **Outputs** | a11y-report.json, performance-report.json, component-health.json, design-system-audit.json |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | FRONT-NO-SCOPE: scope not provided / FRONT-NO-EVIDENCE: no files to analyze / FRONT-A11Y-FAIL: accessibility threshold not met / FRONT-PERF-BUDGET: bundle size exceeded |
+
 # Senior Frontend v2.0
 
 Production-ready frontend toolkit with living architecture analysis, design system integration, performance profiling, and accessibility automation.
@@ -280,26 +290,9 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 
 ---
 
-## Integracion MAIS+
+## MAIS+ Integration
 
-```python
-# mais_executor - F3 (qa_global)
-if frontend_mode == "deep":
-    result = run_skill("senior-frontend", target=codebase)
-    if result.a11y_p0_count > 0 or result.performance_critical > 0:
-        qa_global.status = "FAILED"
-        qa_global.failed_steps.append({
-            "gate": "FRONTEND-QUALITY",
-            "errors": result.a11y_p0 + result.performance_critical,
-            "severity": "CRITICAL"
-        })
-
-# mais_analyst_debug - F2
-if architecture_analysis:
-    result = run_skill("senior-frontend", mode="oracle")
-    if result.debt_score < 50:
-        flags.append("FRNT-DEBT-HIGH")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

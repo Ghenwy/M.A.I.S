@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * COMPACT FRAMEWORK MEMORY - Manual compaction trigger
  *
  * Compacts oldest entries from frameworkMemory.json and moves them to frameworkMemoryLD.json
@@ -28,6 +29,7 @@ const CONFIG = {
 };
 
 /**
+ * @owner mais_ops_docs_one
  * Load memory JSON file
  */
 function loadMemory(filePath) {
@@ -43,6 +45,7 @@ function loadMemory(filePath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Generate summary for compacted entries
  */
 function generateSummary(entries) {
@@ -86,6 +89,7 @@ function generateSummary(entries) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Save backup before compaction
  */
 function saveBackup(stPath) {
@@ -101,6 +105,7 @@ function saveBackup(stPath) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Main compaction function
  */
 function compact(dryRun = true, force = false) {

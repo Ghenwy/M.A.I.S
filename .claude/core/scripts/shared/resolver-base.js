@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Resolver Base
  * Shared resolver pattern for file/path resolution
  *
@@ -13,6 +14,7 @@ const path = require('path');
 const { fileExists, readJson } = require('./file-utils');
 
 /**
+ * @owner mais_tech_excell
  * Search for file in multiple possible locations
  *
  * @param {string[]} searchPaths - Array of paths to search
@@ -30,6 +32,7 @@ function resolveFile(searchPaths, filename) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Auto-detect latest file matching pattern
  *
  * @param {string} searchDir - Directory to search
@@ -54,6 +57,7 @@ function autoDetectLatest(searchDir, pattern) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate JSON file against required fields
  *
  * @param {string} filePath - Path to JSON file
@@ -103,6 +107,7 @@ function validateJson(filePath, requiredFields = []) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Resolve command input (explicit path or auto-detect)
  *
  * @param {string} inputPath - Explicit path or null for auto-detect

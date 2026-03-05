@@ -423,15 +423,7 @@ type UserId = Brand<string, 'UserId'>;
 
 ## MAIS+ Integration
 
-```python
-# MAIS+Executor - F3 (qa_global)
-if typescript_project:
-    result = run_skill("mais-typescript", target=codebase)
-    if result.any_count > 0:
-        flags.append("TS-ANY-USED")
-    if result.strict_errors:
-        flags.append("TS-STRICT-FAIL")
-```
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

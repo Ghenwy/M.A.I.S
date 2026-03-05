@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
  * Uses stored PAT to interact with GitHub API
  *
@@ -19,6 +20,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const SETTINGS_PATH = path.join(getProjectRoot(), '.claude', 'settings.local.json');
 
 /**
+ * @owner mais_ops_docs_one
  * Get stored token from settings.local.json
  */
 function getToken() {
@@ -43,6 +45,7 @@ function getToken() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Make authenticated GitHub API request
  */
 function githubRequest(path, method = 'GET', body = null) {
@@ -98,6 +101,7 @@ function githubRequest(path, method = 'GET', body = null) {
 // ============================================
 
 /**
+ * @owner mais_ops_docs_one
  * List workflows in a repository
  */
 async function listWorkflows(owner, repo) {
@@ -106,6 +110,7 @@ async function listWorkflows(owner, repo) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * List workflow runs
  */
 async function listRuns(owner, repo, options = {}) {
@@ -118,6 +123,7 @@ async function listRuns(owner, repo, options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get run details
  */
 async function getRun(owner, repo, runId) {
@@ -126,6 +132,7 @@ async function getRun(owner, repo, runId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get run jobs
  */
 async function getRunJobs(owner, repo, runId) {
@@ -134,6 +141,7 @@ async function getRunJobs(owner, repo, runId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get job logs
  */
 async function getJobLogs(owner, repo, jobId) {
@@ -158,6 +166,7 @@ async function getJobLogs(owner, repo, jobId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Re-run a workflow
  */
 async function rerunWorkflow(owner, repo, runId) {
@@ -166,6 +175,7 @@ async function rerunWorkflow(owner, repo, runId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Cancel a workflow run
  */
 async function cancelRun(owner, repo, runId) {
@@ -178,6 +188,7 @@ async function cancelRun(owner, repo, runId) {
 // ============================================
 
 /**
+ * @owner mais_ops_docs_one
  * List issues
  */
 async function listIssues(owner, repo, options = {}) {
@@ -189,6 +200,7 @@ async function listIssues(owner, repo, options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create an issue
  */
 async function createIssue(owner, repo, title, body, options = {}) {
@@ -209,6 +221,7 @@ async function createIssue(owner, repo, title, body, options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Close an issue
  */
 async function closeIssue(owner, repo, issueNumber) {
@@ -219,6 +232,7 @@ async function closeIssue(owner, repo, issueNumber) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Add comment to issue
  */
 async function addComment(owner, repo, issueNumber, body) {
@@ -233,6 +247,7 @@ async function addComment(owner, repo, issueNumber, body) {
 // ============================================
 
 /**
+ * @owner mais_ops_docs_one
  * List pull requests
  */
 async function listPRs(owner, repo, options = {}) {
@@ -245,6 +260,7 @@ async function listPRs(owner, repo, options = {}) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create a pull request
  */
 async function createPR(owner, repo, title, head, base, body) {
@@ -258,6 +274,7 @@ async function createPR(owner, repo, title, head, base, body) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Get PR details
  */
 async function getPR(owner, repo, prNumber) {
@@ -266,6 +283,7 @@ async function getPR(owner, repo, prNumber) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Merge a pull request
  */
 async function mergePR(owner, repo, prNumber, options = {}) {
@@ -277,17 +295,21 @@ async function mergePR(owner, repo, prNumber, options = {}) {
 }
 
 // ============================================
-// CLI INTERFACE
+// CLI HELPERS
 // ============================================
 
-async function cli() {
-  const args = process.argv.slice(2);
-  const command = args[0];
+function ghHeader(title) {
+  console.log(`\n[GH] ${title}:`);
+  console.log('='.repeat(60));
+}
 
-  // Get owner/repo from git remote or use default
+function requireGHArg(value, usage) {
+  if (!value) { console.error(`Usage: node github-actions.js ${usage}`); process.exit(1); }
+}
+
+function detectOwnerRepo() {
   let owner = 'Ghenwy';
   let repo = 'M.A.I.S';
-
   try {
     const gitConfig = fs.readFileSync('.git/config', 'utf-8');
     const match = gitConfig.match(/github\.com[\/:]([^\/]+)\/([^\s]+)/);
@@ -298,178 +320,121 @@ async function cli() {
   } catch (e) {
     console.error('[github-actions] Failed to parse .git/config:', e.message);
   }
+  return { owner, repo };
+}
 
-  switch (command) {
-    // WORKFLOW COMMANDS
-    case 'runs':
-    case 'list':
-      const runs = await listRuns(owner, repo, { limit: args[1] || 10 });
-      console.log('\n[GH] Recent Workflow Runs:');
-      console.log('='.repeat(60));
-      for (const run of runs.workflow_runs || []) {
-        const status = run.status === 'completed'
-          ? (run.conclusion === 'success' ? '[OK]' : '[FAIL]')
-          : '[RUNNING]';
-        console.log(`${status} ${run.id} | ${run.name} | ${run.head_branch} | ${run.created_at}`);
-      }
-      break;
+// ============================================
+// CLI COMMAND HANDLERS
+// ============================================
 
-    case 'workflows':
-      const workflows = await listWorkflows(owner, repo);
-      console.log('\n[GH] Workflows:');
-      console.log('='.repeat(60));
-      for (const wf of workflows.workflows || []) {
-        console.log(`- ${wf.name} (${wf.id}) - ${wf.state}`);
-      }
-      break;
+async function ghCmdRuns(args, owner, repo) {
+  const runs = await listRuns(owner, repo, { limit: args[1] || 10 });
+  ghHeader('Recent Workflow Runs');
+  for (const run of runs.workflow_runs || []) {
+    const status = run.status === 'completed'
+      ? (run.conclusion === 'success' ? '[OK]' : '[FAIL]')
+      : '[RUNNING]';
+    console.log(`${status} ${run.id} | ${run.name} | ${run.head_branch} | ${run.created_at}`);
+  }
+}
 
-    case 'view':
-      const runId = args[1];
-      if (!runId) {
-        console.error('Usage: node github-actions.js view <run-id>');
-        process.exit(1);
-      }
-      const run = await getRun(owner, repo, runId);
-      console.log('\n[GH] Run Details:');
-      console.log('='.repeat(60));
-      console.log(`Name: ${run.name}`);
-      console.log(`Status: ${run.status}`);
-      console.log(`Conclusion: ${run.conclusion || 'N/A'}`);
-      console.log(`Branch: ${run.head_branch}`);
-      console.log(`Commit: ${run.head_sha?.slice(0, 7)}`);
-      console.log(`Triggered: ${run.created_at}`);
-      console.log(`URL: ${run.html_url}`);
-      break;
+async function ghCmdWorkflows(args, owner, repo) {
+  const workflows = await listWorkflows(owner, repo);
+  ghHeader('Workflows');
+  for (const wf of workflows.workflows || []) {
+    console.log(`- ${wf.name} (${wf.id}) - ${wf.state}`);
+  }
+}
 
-    case 'logs':
-      const logRunId = args[1];
-      if (!logRunId) {
-        console.error('Usage: node github-actions.js logs <run-id>');
-        process.exit(1);
-      }
-      const jobs = await getRunJobs(owner, repo, logRunId);
-      if (jobs.jobs && jobs.jobs.length > 0) {
-        console.log('\n[GH] Jobs in run:');
-        for (const job of jobs.jobs) {
-          console.log(`- ${job.name} (${job.status}/${job.conclusion || 'running'})`);
-        }
-        if (args[2] === '--full' && jobs.jobs[0]) {
-          console.log('\n[GH] Logs for first job:');
-          const logs = await getJobLogs(owner, repo, jobs.jobs[0].id);
-          console.log(logs.slice(0, 2000));
-        }
-      }
-      break;
+async function ghCmdView(args, owner, repo) {
+  requireGHArg(args[1], 'view <run-id>');
+  const run = await getRun(owner, repo, args[1]);
+  ghHeader('Run Details');
+  console.log(`Name: ${run.name}\nStatus: ${run.status}\nConclusion: ${run.conclusion || 'N/A'}\nBranch: ${run.head_branch}\nCommit: ${run.head_sha?.slice(0, 7)}\nTriggered: ${run.created_at}\nURL: ${run.html_url}`);
+}
 
-    case 'rerun':
-      const rerunId = args[1];
-      if (!rerunId) {
-        console.error('Usage: node github-actions.js rerun <run-id>');
-        process.exit(1);
-      }
-      const rerunResult = await rerunWorkflow(owner, repo, rerunId);
-      console.log(rerunResult ? '[OK] Workflow re-run triggered' : '[FAIL] Could not re-run');
-      break;
+async function ghCmdLogs(args, owner, repo) {
+  requireGHArg(args[1], 'logs <run-id>');
+  const jobs = await getRunJobs(owner, repo, args[1]);
+  if (!jobs.jobs || jobs.jobs.length === 0) return;
+  console.log('\n[GH] Jobs in run:');
+  for (const job of jobs.jobs) {
+    console.log(`- ${job.name} (${job.status}/${job.conclusion || 'running'})`);
+  }
+  if (args[2] === '--full' && jobs.jobs[0]) {
+    console.log('\n[GH] Logs for first job:');
+    const logs = await getJobLogs(owner, repo, jobs.jobs[0].id);
+    console.log(logs.slice(0, 2000));
+  }
+}
 
-    case 'cancel':
-      const cancelId = args[1];
-      if (!cancelId) {
-        console.error('Usage: node github-actions.js cancel <run-id>');
-        process.exit(1);
-      }
-      const cancelResult = await cancelRun(owner, repo, cancelId);
-      console.log(cancelResult ? '[OK] Workflow cancelled' : '[FAIL] Could not cancel');
-      break;
+async function ghCmdRerun(args, owner, repo) {
+  requireGHArg(args[1], 'rerun <run-id>');
+  const result = await rerunWorkflow(owner, repo, args[1]);
+  console.log(result ? '[OK] Workflow re-run triggered' : '[FAIL] Could not re-run');
+}
 
-    // ISSUE COMMANDS
-    case 'issues':
-      const issues = await listIssues(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
-      console.log('\n[GH] Issues:');
-      console.log('='.repeat(60));
-      for (const issue of issues || []) {
-        const labels = issue.labels?.map(l => l.name).join(', ') || '';
-        console.log(`#${issue.number} | ${issue.title} | ${labels}`);
-      }
-      break;
+async function ghCmdCancel(args, owner, repo) {
+  requireGHArg(args[1], 'cancel <run-id>');
+  const result = await cancelRun(owner, repo, args[1]);
+  console.log(result ? '[OK] Workflow cancelled' : '[FAIL] Could not cancel');
+}
 
-    case 'issue':
-      const subCmd = args[1];
-      if (subCmd === 'create') {
-        const title = args[2];
-        if (!title) {
-          console.error('Usage: node github-actions.js issue create "Title" "Body" [labels]');
-          process.exit(1);
-        }
-        const body = args[3] || '';
-        const labels = args[4] ? args[4].split(',') : [];
-        const issue = await createIssue(owner, repo, title, body, { labels });
-        console.log(`[OK] Issue created: ${issue.html_url}`);
-      } else if (subCmd === 'close') {
-        const issueNum = args[2];
-        if (!issueNum) {
-          console.error('Usage: node github-actions.js issue close <number>');
-          process.exit(1);
-        }
-        await closeIssue(owner, repo, issueNum);
-        console.log(`[OK] Issue #${issueNum} closed`);
-      } else if (subCmd === 'comment') {
-        const issueNum = args[2];
-        const commentBody = args[3];
-        if (!issueNum || !commentBody) {
-          console.error('Usage: node github-actions.js issue comment <number> "Comment"');
-          process.exit(1);
-        }
-        await addComment(owner, repo, issueNum, commentBody);
-        console.log(`[OK] Comment added to #${issueNum}`);
-      } else {
-        console.error('Usage: node github-actions.js issue <create|close|comment> ...');
-      }
-      break;
+async function ghCmdIssues(args, owner, repo) {
+  const issues = await listIssues(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
+  ghHeader('Issues');
+  for (const issue of issues || []) {
+    const labels = issue.labels?.map(l => l.name).join(', ') || '';
+    console.log(`#${issue.number} | ${issue.title} | ${labels}`);
+  }
+}
 
-    // PR COMMANDS
-    case 'prs':
-      const prs = await listPRs(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
-      console.log('\n[GH] Pull Requests:');
-      console.log('='.repeat(60));
-      for (const pr of prs || []) {
-        const status = pr.draft ? '[DRAFT]' : (pr.merged ? '[MERGED]' : '');
-        console.log(`#${pr.number} | ${pr.title} | ${pr.head.ref} -> ${pr.base.ref} ${status}`);
-      }
-      break;
+async function ghCmdIssue(args, owner, repo) {
+  const subCmd = args[1];
+  if (subCmd === 'create') {
+    requireGHArg(args[2], 'issue create "Title" "Body" [labels]');
+    const labels = args[4] ? args[4].split(',') : [];
+    const issue = await createIssue(owner, repo, args[2], args[3] || '', { labels });
+    console.log(`[OK] Issue created: ${issue.html_url}`);
+  } else if (subCmd === 'close') {
+    requireGHArg(args[2], 'issue close <number>');
+    await closeIssue(owner, repo, args[2]);
+    console.log(`[OK] Issue #${args[2]} closed`);
+  } else if (subCmd === 'comment') {
+    requireGHArg(args[2] && args[3] ? args[2] : null, 'issue comment <number> "Comment"');
+    await addComment(owner, repo, args[2], args[3]);
+    console.log(`[OK] Comment added to #${args[2]}`);
+  } else {
+    console.error('Usage: node github-actions.js issue <create|close|comment> ...');
+  }
+}
 
-    case 'pr':
-      const prCmd = args[1];
-      if (prCmd === 'create') {
-        const prTitle = args[2];
-        const head = args[3];
-        const base = args[4] || 'main';
-        const prBody = args[5] || '';
-        if (!prTitle || !head) {
-          console.error('Usage: node github-actions.js pr create "Title" head-branch [base-branch] ["Body"]');
-          process.exit(1);
-        }
-        const pr = await createPR(owner, repo, prTitle, head, base, prBody);
-        console.log(`[OK] PR created: ${pr.html_url}`);
-      } else if (prCmd === 'merge') {
-        const prNum = args[2];
-        if (!prNum) {
-          console.error('Usage: node github-actions.js pr merge <number>');
-          process.exit(1);
-        }
-        await mergePR(owner, repo, prNum);
-        console.log(`[OK] PR #${prNum} merged`);
-      } else {
-        console.error('Usage: node github-actions.js pr <create|merge> ...');
-      }
-      break;
+async function ghCmdPRs(args, owner, repo) {
+  const prs = await listPRs(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
+  ghHeader('Pull Requests');
+  for (const pr of prs || []) {
+    const status = pr.draft ? '[DRAFT]' : (pr.merged ? '[MERGED]' : '');
+    console.log(`#${pr.number} | ${pr.title} | ${pr.head.ref} -> ${pr.base.ref} ${status}`);
+  }
+}
 
-    case 'token':
-      const token = getToken();
-      console.log(token ? '[OK] Token configured' : '[FAIL] No token found');
-      break;
+async function ghCmdPR(args, owner, repo) {
+  const subCmd = args[1];
+  if (subCmd === 'create') {
+    requireGHArg(args[2] && args[3] ? args[2] : null, 'pr create "Title" head-branch [base-branch] ["Body"]');
+    const pr = await createPR(owner, repo, args[2], args[3], args[4] || 'main', args[5] || '');
+    console.log(`[OK] PR created: ${pr.html_url}`);
+  } else if (subCmd === 'merge') {
+    requireGHArg(args[2], 'pr merge <number>');
+    await mergePR(owner, repo, args[2]);
+    console.log(`[OK] PR #${args[2]} merged`);
+  } else {
+    console.error('Usage: node github-actions.js pr <create|merge> ...');
+  }
+}
 
-    default:
-      console.log(`
+function ghPrintUsage() {
+  console.log(`
 MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
 ==================================================
 
@@ -502,6 +467,35 @@ Examples:
   node github-actions.js issue create "Bug fix" "Description" "bug,urgent"
   node github-actions.js pr create "Feature X" feature-x main "Description"
 `);
+}
+
+// ============================================
+// CLI INTERFACE
+// ============================================
+
+async function cli() {
+  const args = process.argv.slice(2);
+  const command = args[0];
+  const { owner, repo } = detectOwnerRepo();
+
+  const handlers = {
+    runs: ghCmdRuns, list: ghCmdRuns,
+    workflows: ghCmdWorkflows,
+    view: ghCmdView, logs: ghCmdLogs,
+    rerun: ghCmdRerun, cancel: ghCmdCancel,
+    issues: ghCmdIssues, issue: ghCmdIssue,
+    prs: ghCmdPRs, pr: ghCmdPR,
+    token: () => {
+      const t = getToken();
+      console.log(t ? '[OK] Token configured' : '[FAIL] No token found');
+    }
+  };
+
+  const handler = handlers[command];
+  if (handler) {
+    await handler(args, owner, repo);
+  } else {
+    ghPrintUsage();
   }
 }
 

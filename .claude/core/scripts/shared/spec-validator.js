@@ -1,4 +1,5 @@
 /**
+ * @owner mais_tech_excell
  * MAIS+ Spec Validator
  * Unified validation for PRD and Plan specs
  *
@@ -12,6 +13,7 @@ const { readJson, fileExists } = require('./file-utils');
 const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./minimum-subphases');
 
 /**
+ * @owner mais_tech_excell
  * Calculate quality score for spec
  *
  * @param {Object} spec - Parsed spec object
@@ -94,6 +96,7 @@ function calculateScore(spec, specType) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate PRD spec
  *
  * @param {Object} spec - Parsed PRD spec
@@ -131,6 +134,7 @@ function validatePRD(spec) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Validate Plan spec
  *
  * @param {Object} spec - Parsed Plan spec
@@ -186,6 +190,7 @@ function validatePlan(spec) {
 }
 
 /**
+ * @owner mais_tech_excell
  * Main validation function
  *
  * @param {string} specType - 'prd' | 'plan'
@@ -230,6 +235,7 @@ async function validateSpec(specType, specPath) {
 }
 
 /**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {

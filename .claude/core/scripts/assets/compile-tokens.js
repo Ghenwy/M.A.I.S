@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * compile-tokens - MAIS+ Framework Design System Orchestrator
  * Compiles all token formats from tokens.json SOT
  * @usage node compile-tokens.js [--format all|css|tailwind|js|ts|styleguide] [--watch]
@@ -16,6 +17,7 @@ const TOKENS_PATH = path.join(ROOT, '.claude/core/brandBook/tokens.json');
 const EXPORTS_DIR = path.join(ROOT, '.claude/core/brandBook/exports');
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  * @returns {{format: string, watch: boolean}}
  */
@@ -30,6 +32,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Load and validate tokens from tokens.json
  * @returns {Object} Tokens object
  */
@@ -43,6 +46,7 @@ function loadTokens() {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate JS/ESM export from tokens
  * @param {Object} tokens - Tokens object
  * @returns {string} JS module string
@@ -65,6 +69,7 @@ function generateJsExport(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate TypeScript declarations from tokens
  * @param {Object} tokens - Tokens object
  * @returns {string} TypeScript declaration string
@@ -115,6 +120,7 @@ function generateTsExport(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Write all output files based on format
  * @param {Object} tokens - Tokens object
  * @param {string} format - Output format
@@ -180,6 +186,7 @@ function generateAll(tokens, format, outputDir) {
 }
 
 /**
+ * @owner mais_tech_one
  * Print final report
  * @param {string[]} generated - List of generated files
  */
@@ -191,6 +198,7 @@ function report(generated) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main orchestrator
  */
 function main() {

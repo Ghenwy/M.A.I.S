@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-python, mais-backend-mastery, mais-js, mais-github-actions]
+tier: diamond
+domain: backend
+parent: mais_back_master
+children: [mais_back_worker_one, mais_back_worker_two]
+loc_budget: 2000
+codename: back_1
+context: "Backend implementation, API endpoints, and Emerald orchestration"
 ---
 
 # === SECTION: ROL ===

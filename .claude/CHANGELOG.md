@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 00:31 UTC                                                                   Total Commits: 264  
+|  Generated: 2026-03-05 01:50 UTC                                                                   Total Commits: 267  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 264 commits | 93 features | 56 fixes | Last: 5 mar 2026
+[R] 267 commits | 93 features | 57 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   217 commits  (31.0/day)
-|     Last 30d:  264 commits  (8.8/day)
-|     Last 90d:  264 commits  (2.9/day)
+|     Last 7d:   220 commits  (31.4/day)
+|     Last 30d:  267 commits  (8.9/day)
+|     Last 90d:  267 commits  (3.0/day)
 |
 +======================================================================================================================
 
@@ -102,7 +102,7 @@
 |   [c1f2c992] 04/03 - feat(design-system): brand token pipeline + living style guide (#31)
 |   [bb7ef8b1] 05/03 - feat(rules): MAIS+ Rules Engine — Issue #32 (14 features, 3 phases)
 |
-|   [!] FIX (54)
+|   [!] FIX (55)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -158,6 +158,7 @@
 |   [32e948eb] 04/03 - fix(assets): add WCAG a11y to all SVGs, remove hardcoded dimensions (MR3+Gem4)
 |   [382a68c2] 04/03 - fix(assets): add wallpaper sync script, verify webos/public in sync (GC3-partial)
 |   [2c2af327] 05/03 - fix(rules-engine): cascade-config.js Gem7+GC2 modules + evidence-collector PROJECT_ROOT
+|   [9da380b4] 05/03 - fix(cleancode-gate): eliminate false positives in extractFunctions + nesting
 |
 |   [?] REFACTOR (13)
 |   ------------------------------------------------------------------------
@@ -205,7 +206,7 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |
-|   [~] CHORE (38)
+|   [~] CHORE (39)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -245,8 +246,9 @@
 |   [a016fed5] 04/03 - chore(release): version bump 10.2.2 -> 10.3.2 across 196 files
 |   [83f29c84] 04/03 - chore(framework): sync state, cleanup legacy software specs, add 10x research docs
 |   [705e9892] 04/03 - chore(assets): unify brand color palette across 69 SVGs (Gem7+MR1)
+|   [535e05ab] 05/03 - chore(framework): update indexes, reports, metrics post-issues-30-31-32
 |
-|   [=] OTHER (15)
+|   [=] OTHER (16)
 |   ------------------------------------------------------------------------
 |   [f8bda5ec] 25/02 - Merge PR #7
 |   [d722ace4] 25/02 - Delete testremoto.md
@@ -263,6 +265,7 @@
 |   [e54c3d0e] 03/03 - Revise exclusions and config file types in prompt.md
 |   [d7d86bae] 03/03 - Merge branch 'feature/issue-18-prompts-library-enhancement'
 |   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
+|   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -293,7 +296,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 300/1000
+|                                   Auto-generated from git log | Lines: 303/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

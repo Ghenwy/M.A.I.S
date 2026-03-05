@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-backend-mastery, mais-security-tools, mais-code-analysis]
+tier: emerald
+domain: backend
+parent: mais_back_one
+children: []
+loc_budget: 800
+codename: back_w_2
+context: "Atomic backend peer review: query validation, logging compliance"
 ---
 
 # === SECTION: ROL ===

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * dod-verify.js - DoD Verification for mais_council
  *
  * Verifies Definition of Done criteria for council completion.

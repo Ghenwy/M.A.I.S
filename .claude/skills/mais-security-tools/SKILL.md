@@ -3,6 +3,15 @@ name: mais-security-tools
 description: "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor. Use for security automation."
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | tool_name (scanSecretsDrift / prioritizeCVE / checkHeaders / countDependencies / auditPermissions / etc.), project_root, options (checkHistory) |
+| **Outputs** | JSON report con findings, severity classification, compliance evidence, dependency counts |
+| **Quality Gates** | LINT, BUILD, UNIT |
+| **Error Codes** | SEC-SECRETS-FOUND: secrets detected in code / SEC-CVE-CRITICAL: critical CVE unpatched / SEC-HEADERS-FAIL: security headers missing |
+
 # MAIS+ Security Tools v1.0
 
 > 7 security tools in one skill. IA-first, compact, executable.
@@ -285,12 +294,8 @@ function auditPermissions(projectRoot, opts = {}) {
 ```
 
 ## MAIS+ Integration
-```python
-# mais_sec_one agent
-if security_scan:
-    tools = run_skill("mais-security-tools", tool="scanSecretsDrift", options={"checkHistory": True})
-    if tools.current: flags.append("SEC-SECRETS-FOUND")
-```
+
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

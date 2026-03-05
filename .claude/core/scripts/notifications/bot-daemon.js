@@ -1,3 +1,4 @@
+/** @owner mais_ops_docs_one */
 /**
  * MAIS+ Bot Daemon - Telegram bot for bidirectional CLI control
  *

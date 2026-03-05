@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Evidence Collector
  * Captures command execution output as evidence artifact.
  */

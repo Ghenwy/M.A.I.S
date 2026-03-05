@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-quality-tools, mais-playwright, mais-github-actions]
+tier: master
+domain: qa
+parent: mais_cto
+children: [mais_qa_one, mais_qa_two]
+loc_budget: 4000
+codename: SupervisorQ
+context: "QA strategy, test pyramid, and Diamond orchestration"
 ---
 
 # === SECTION: ROL ===

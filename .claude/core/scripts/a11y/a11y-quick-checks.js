@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ A11y Quick Checks v1.0
  * Accessibility validation tools for mais_front_one
  *
@@ -66,6 +67,7 @@ const AUTO_FIX_TEMPLATES = {
 };
 
 /**
+ * @owner mais_tech_one
  * Calculate WCAG contrast ratio
  */
 function getLuminance(r, g, b) {
@@ -108,6 +110,7 @@ function addFocusResult(file, interactiveCount, focusCount, results) {
 }
 
 /**
+ * @owner mais_tech_one
  * Check focus ring visibility
  */
 function checkFocusRing(searchPath) {
@@ -175,6 +178,7 @@ function addAltResult(file, img, results) {
 }
 
 /**
+ * @owner mais_tech_one
  * Check alt text presence
  */
 function checkAltText(searchPath) {
@@ -219,6 +223,7 @@ function addContrastPair(file, colors, bgs, i, colorPairs) {
 }
 
 /**
+ * @owner mais_tech_one
  * Check color contrast (top 10 combinations)
  */
 function checkContrast(searchPath) {
@@ -270,6 +275,7 @@ function checkContrast(searchPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Check for dead CSS
  */
 function checkDeadCSS(cssPath, htmlPath) {
@@ -334,6 +340,7 @@ function addRoleResult(file, role, results) {
 }
 
 /**
+ * @owner mais_tech_one
  * Check ARIA role validity
  */
 function checkAriaRole(searchPath) {
@@ -369,6 +376,7 @@ function checkAriaRole(searchPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Calculate component accessibility score
  */
 function calculateScore(componentPath) {
@@ -446,6 +454,7 @@ function calculateScore(componentPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate auto-fix suggestion
  */
 function generateAutoFix(violationType, context = {}) {
@@ -476,6 +485,7 @@ function generateAutoFix(violationType, context = {}) {
 }
 
 /**
+ * @owner mais_tech_one
  * Helper: Find files recursively
  */
 function findFiles(dir, pattern) {

@@ -1,4 +1,5 @@
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Bot Templates - Pure message formatters for Telegram bot
  *
  * All functions are pure (no side effects, no I/O).
@@ -10,6 +11,7 @@
 'use strict';
 
 /**
+ * @owner mais_ops_docs_one
  * Build a notification message with inline action buttons.
  *
  * @param {string} text - Notification message text
@@ -28,6 +30,7 @@ function buildNotificationWithActions(text, actions) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format a status message from bot/CLI state.
  *
  * @param {Object} state - State object from state-sync.json
@@ -55,6 +58,7 @@ function buildStatusMessage(state, liveness, elapsedSecs) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format a HITL (human-in-the-loop) approval request message.
  *
  * @param {string} action - Action being requested (e.g. 'deploy', 'delete')
@@ -81,6 +85,7 @@ function buildHitlRequestMessage(action, description, approveToken, rejectToken)
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format a stop confirmation message with inline keyboard.
  *
  * @param {string} token - Confirmation token for the callback
@@ -105,6 +110,7 @@ function buildConfirmStopMessage(token) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format an error message for the user (no stack traces, SC-011).
  *
  * @param {string} context - Context where error occurred
@@ -115,6 +121,7 @@ function buildErrorMessage(context) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Format a Gateway session status message.
  *
  * @param {Object|null} session - Gateway session info {session_id, created, last_used, query_count, channel_last, cli_parent}

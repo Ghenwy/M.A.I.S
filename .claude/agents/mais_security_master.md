@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions]
+tier: master
+domain: security
+parent: mais_cto
+children: [mais_sec_one, mais_sec_two]
+loc_budget: 4000
+codename: SupervisorSec
+context: "Security architecture, OWASP posture, and mandatory cross-domain routing"
 ---
 
 # === SECTION: ROL ===

@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-design-patterns, mais-shadcn-compact, mais-typescript]
+tier: emerald
+domain: frontend
+parent: mais_front_two
+children: []
+loc_budget: 800
+codename: front_w_3
+context: "Atomic frontend patterns: context, reducers, memoization, Suspense"
 ---
 
 # === SECTION: ROL ===

@@ -286,6 +286,14 @@
       "value": "__TELEGRAM_CHAT_ID__",
       "description": "Telegram Chat ID (your user) - MAIS+ notification recipient"
     },
+    "remote_server": {
+      "local": "/path/to/local/project",
+      "host": "YOUR_SERVER_IP",
+      "port": "22",
+      "user": "YOUR_USERNAME",
+      "path": "~/projects/MAIS+",
+      "description": "Remote sync server configuration"
+    },
     "claudeAiOauth": {
       "accessToken": "__CLAUDE_OAUTH_ACCESS_TOKEN__",
       "refreshToken": "__CLAUDE_OAUTH_REFRESH_TOKEN__",

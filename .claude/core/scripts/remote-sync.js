@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 /**
+ * @owner mais_tech_excell
  * MAIS+ Remote Sync Script
  * Sincroniza el framework local con el servidor remoto develop2
  *
@@ -13,15 +14,21 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('./shared/file-utils');
+const { getProjectRoot } = require('./shared/project-root');
 
-// Configuración
+// Dynamic configuration from settings.local.json or environment
+const PROJECT_ROOT = getProjectRoot();
+const settings = (() => { try { return readJson(path.join(PROJECT_ROOT, 'settings.local.json')); } catch (e) { return {}; } })();
+const remoteConf = (settings.secrets || {}).remote_server || {};
+
 const CONFIG = {
-  local: '/c/Proyectos/Mais+Framework',
+  local: remoteConf.local || process.env.MAIS_LOCAL_PATH || PROJECT_ROOT,
   remote: {
-    host: '217.13.126.156',
-    port: '8122',
-    user: 'eco-user',
-    path: '~/projects/MAIS+'
+    host: remoteConf.host || process.env.MAIS_REMOTE_HOST || '',
+    port: remoteConf.port || process.env.MAIS_REMOTE_PORT || '22',
+    user: remoteConf.user || process.env.MAIS_REMOTE_USER || '',
+    path: remoteConf.path || process.env.MAIS_REMOTE_PATH || '~/projects/MAIS+'
   },
   excludes: [
     'node_modules',

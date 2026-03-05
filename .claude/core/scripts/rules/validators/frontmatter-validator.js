@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Frontmatter Validator
  * Validates YAML frontmatter presence and schema in all .claude/rules/*.md files.
  *

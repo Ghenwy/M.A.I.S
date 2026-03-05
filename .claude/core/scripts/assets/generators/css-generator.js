@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * css-generator - MAIS+ Framework Design System
  * Generates CSS custom properties from tokens object
  * Pure function: f(tokens) -> CSS string
@@ -8,6 +9,7 @@
 'use strict';
 
 /**
+ * @owner mais_tech_one
  * Generate product_ui CSS variables block
  * @param {Object} tokens - Tokens object from tokens.json
  * @returns {string} CSS variables string
@@ -40,6 +42,7 @@ function generateProductUiVars(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate light theme override block
  * @param {Object} tokens - Tokens object
  * @returns {string} CSS block for light theme
@@ -55,6 +58,7 @@ function generateLightThemeVars(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate marketing CSS variables block
  * @param {Object} tokens - Tokens object
  * @returns {string} CSS variables for marketing domain
@@ -95,6 +99,7 @@ function generateMarketingVars(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate typography CSS
  * @param {Object} tokens - Tokens object
  * @returns {string} CSS typography declarations
@@ -111,6 +116,7 @@ function generateTypographyVars(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate complete CSS file from tokens
  * @param {Object} tokens - Full tokens object
  * @returns {string} Complete CSS string

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Bot Bridge Hook - Drains Telegram messages into Claude Code context
  *
  * Runs on UserPromptSubmit: reads bot-commands.jsonl via drainBotCommands(),

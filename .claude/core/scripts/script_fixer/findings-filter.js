@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework - Findings Filter Script
  *
  * Deterministic findings filtering and sorting for mais_fixer F0.
@@ -36,6 +37,7 @@ const SEVERITY_WEIGHT = {
 };
 
 /**
+ * @owner mais_tech_one
  * Load findings from analysis report
  * @param {string} reportPath - Path to analysis_report.json
  * @returns {Object} Load result with findings array
@@ -81,6 +83,7 @@ function loadFindings(reportPath) {
 }
 
 /**
+ * @owner mais_tech_one
  * Filter findings by priority
  * @param {Array} findings - Array of findings
  * @param {string} priority - Minimum priority (P0, P1, P2, P3)
@@ -96,6 +99,7 @@ function filterByPriority(findings, priority) {
 }
 
 /**
+ * @owner mais_tech_one
  * Filter findings by severity
  * @param {Array} findings - Array of findings
  * @param {string} severity - Severity level (critical, high, medium, low)
@@ -110,6 +114,7 @@ function filterBySeverity(findings, severity) {
 }
 
 /**
+ * @owner mais_tech_one
  * Filter findings by category
  * @param {Array} findings - Array of findings
  * @param {string} category - Category to filter (security, bug, smell, performance)
@@ -124,6 +129,7 @@ function filterByCategory(findings, category) {
 }
 
 /**
+ * @owner mais_tech_one
  * Sort findings by severity (DESC) then confidence (DESC)
  * @param {Array} findings - Array of findings
  * @returns {Array} Sorted findings
@@ -146,6 +152,7 @@ function sortFindings(findings) {
 }
 
 /**
+ * @owner mais_tech_one
  * Count findings by severity
  * @param {Array} findings - Array of findings
  * @returns {Object} Counts by severity
@@ -170,6 +177,7 @@ function countBySeverity(findings) {
 }
 
 /**
+ * @owner mais_tech_one
  * Process findings: load, filter, sort
  * @param {Object} options - Processing options
  * @param {string} options.reportPath - Path to analysis report

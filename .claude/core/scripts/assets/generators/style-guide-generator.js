@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * style-guide-generator - MAIS+ Framework Design System
  * Generates complete standalone HTML style guide from tokens
  * Pure function: f(tokens, logoDataUri) -> HTML string
@@ -10,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 /**
+ * @owner mais_tech_one
  * Determine if a hex color is light (for text contrast)
  * @param {string} hex
  * @returns {boolean}
@@ -22,6 +24,7 @@ function isLightColor(hex) {
 }
 
 /**
+ * @owner mais_tech_one
  * Render color swatches section
  * @param {Object} tokens
  * @returns {string} HTML string
@@ -61,6 +64,7 @@ function renderColors(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Render typography specimen section
  * @param {Object} tokens
  * @returns {string} HTML string
@@ -96,6 +100,7 @@ function renderTypography(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Render shadows section
  * @param {Object} tokens
  * @returns {string} HTML string
@@ -121,6 +126,7 @@ function renderShadows(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Render spacing ruler section
  * @param {Object} tokens
  * @returns {string} HTML string
@@ -147,6 +153,7 @@ function renderSpacing(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Render component examples section
  * @param {Object} tokens
  * @returns {string} HTML string
@@ -181,6 +188,7 @@ function renderComponents(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Build the complete HTML document
  * @param {string} body - Inner HTML body content
  * @param {string} logoDataUri - Base64 logo data URI
@@ -247,6 +255,7 @@ function buildHtmlDocument(body, logoDataUri, tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Generate complete standalone HTML style guide
  * @param {Object} tokens - Full tokens object from tokens.json
  * @param {string} logoDataUri - Base64 encoded logo data URI (optional)

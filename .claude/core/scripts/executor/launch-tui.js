@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ TUI Launcher - Cross-platform
  * Opens TUI Dashboard in new terminal window (default) or inline mode
  *
@@ -24,6 +25,7 @@ const isMac = platform === 'darwin';
 const isLinux = platform === 'linux';
 
 /**
+ * @owner mais_ops_docs_one
  * Launch TUI in new window (detached)
  */
 function launchDetached() {
@@ -121,6 +123,7 @@ function launchDetached() {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Launch TUI inline (blocks current terminal)
  */
 function launchInline() {

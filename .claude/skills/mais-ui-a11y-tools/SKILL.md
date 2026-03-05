@@ -3,6 +3,15 @@ name: mais-ui-a11y-tools
 description: "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker. Use for accessibility automation."
 ---
 
+## IA-First Contract
+
+| Aspecto | Valor |
+|---------|-------|
+| **Inputs** | tool_name (checkContrast / detectRTLIssues / checkFocusVisible), project_root, options (wcagLevel, components) |
+| **Outputs** | JSON report con findings by severity, pass/fail counts, WCAG compliance status |
+| **Quality Gates** | LINT, BUILD, A11Y |
+| **Error Codes** | A11Y-CONTRAST-FAIL: contrast ratio below WCAG threshold / A11Y-RTL-ISSUE: RTL layout issue detected / A11Y-FOCUS-MISSING: focus indicator missing |
+
 # MAIS+ UI/A11y Tools v1.0
 
 > 3 UI accessibility tools in one skill. IA-first, compact, executable.
@@ -294,12 +303,8 @@ function checkFocusVisible(projectRoot, opts = {}) {
 ```
 
 ## MAIS+ Integration
-```python
-# mais_styles_one agent
-if a11y_audit:
-    tools = run_skill("mais-ui-a11y-tools", tool="checkContrast", options={})
-    if tools.summary.fail > 0: flags.append("A11Y-CONTRAST-FAIL")
-```
+
+Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
 
 ---
 

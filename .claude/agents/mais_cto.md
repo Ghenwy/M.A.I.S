@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
 skills: [mais-dispatching-parallel-agents, mais-planning-tools, senior-architect, mais-deepresearch, mais-ops-reliability, mais-github-actions]
+tier: challenger
+domain: cross
+parent: none
+children: [mais_front_master, mais_back_master, mais_qa_master, mais_security_master, mais_styles_master, mais_tech_excell, mais_ops_docs_master]
+loc_budget: unlimited
+codename: Vicente
+context: "Supreme cross-domain authority, orchestration, and strategic decision-making"
 ---
 
 # === SECTION: ROL ===

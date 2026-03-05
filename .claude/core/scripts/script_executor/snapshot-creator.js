@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Framework - Snapshot Creator Script
  *
  * Deterministic snapshot creation for mais_executor E4.
@@ -20,6 +21,7 @@ const { getProjectRoot } = require('../shared/project-root');
 const PROJECT_ROOT = getProjectRoot();
 
 /**
+ * @owner mais_ops_docs_one
  * Extract phase from subphase ID
  * @param {string} subphaseId - Subphase ID (e.g., SP-CORE-01)
  * @returns {string} Phase name
@@ -30,6 +32,7 @@ function extractPhase(subphaseId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Create snapshot for completed subphase
  * @param {Object} options - Snapshot options
  * @param {string} options.projectId - Project identifier
@@ -169,6 +172,7 @@ function createSnapshot(options) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Read existing snapshot
  * @param {string} projectId - Project identifier
  * @param {string} subphaseId - Subphase ID
@@ -207,6 +211,7 @@ function readSnapshot(projectId, subphaseId) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * List all snapshots for a project
  * @param {string} projectId - Project identifier
  * @returns {Object} List of snapshots

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_excell
  * MAIS+ Gate Runner
  * Validates QA gates for a given scope level.
  */

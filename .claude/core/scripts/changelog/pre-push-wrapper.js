@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_ops_docs_one
  * Changelog Pre-Push Wrapper - Windows Compatible
  *
  * Run this manually before push, or integrate with Git GUI clients.
@@ -86,7 +87,7 @@ async function runPrePush() {
         encoding: 'utf8'
       });
       console.log(diff);
-    } catch (e) {}
+    } catch (e) { console.warn('[WARN][pre-push-wrapper]', e.message || String(e)); }
 
     // Step 4: Prompt for commit
     console.log('');

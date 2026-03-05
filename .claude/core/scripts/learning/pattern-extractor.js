@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Framework - Pattern Extractor
  *
  * Extracts error patterns from self-correction sessions for learning.
@@ -33,6 +34,7 @@ const dryRun = args.includes('--dry-run');
 const verbose = args.includes('--verbose');
 
 /**
+ * @owner mais_tech_one
  * Generate a pattern ID from error signature
  */
 function generatePatternId(errorType, signature) {
@@ -41,6 +43,7 @@ function generatePatternId(errorType, signature) {
 }
 
 /**
+ * @owner mais_tech_one
  * Normalize error message for pattern matching
  */
 function normalizeSignature(errorType, message) {
@@ -54,6 +57,7 @@ function normalizeSignature(errorType, message) {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract subphase type from subphase_id
  */
 function extractSubphaseType(subphaseId) {
@@ -63,6 +67,7 @@ function extractSubphaseType(subphaseId) {
 }
 
 /**
+ * @owner mais_tech_one
  * Detect error type from content
  */
 function detectErrorType(content) {
@@ -79,6 +84,7 @@ function detectErrorType(content) {
 }
 
 /**
+ * @owner mais_tech_one
  * Extract patterns from a single session
  */
 function extractPatternsFromSession(session) {
@@ -118,6 +124,7 @@ function extractPatternsFromSession(session) {
 }
 
 /**
+ * @owner mais_tech_one
  * Find resolution for an error in session
  */
 function findResolution(session, error) {
@@ -142,6 +149,7 @@ function findResolution(session, error) {
 }
 
 /**
+ * @owner mais_tech_one
  * Merge pattern into memory
  */
 function mergePattern(memory, pattern) {
@@ -177,6 +185,75 @@ function mergePattern(memory, pattern) {
 }
 
 /**
+ * @owner mais_tech_one
+ * Parse a single JSONL entry for errors and corrections
+ */
+function parseSessionEntry(line, errors, corrections) {
+  let entry;
+  try { entry = JSON.parse(line); } catch (e) { return; }
+
+  if (entry.type !== 'tool_result' || !entry.content) return;
+
+  const text = typeof entry.content === 'string' ? entry.content : JSON.stringify(entry.content);
+
+  if (text.includes('error') || text.includes('Error') || text.includes('FAIL')) {
+    errors.push({
+      type: detectErrorType(text),
+      message: text.substring(0, 100),
+      severity: text.includes('CRITICAL') ? 'CRITICAL' : 'HIGH'
+    });
+  }
+  if (text.includes('fix') || text.includes('correct') || text.includes('PASS')) {
+    corrections.push({ type: 'AUTO_FIX', description: 'Automatic correction applied' });
+  }
+}
+
+/**
+ * @owner mais_tech_one
+ * Extract patterns from current Claude Code session file (JSONL)
+ * Returns a pseudo-session object or null
+ */
+function extractFromSessionFile() {
+  const sessionFilePath = process.env.CLAUDE_SESSION_FILE;
+  if (!sessionFilePath || !fs.existsSync(sessionFilePath)) {
+    console.log('No CLAUDE_SESSION_FILE found or file does not exist');
+    return null;
+  }
+
+  let content;
+  try { content = fs.readFileSync(sessionFilePath, 'utf8'); } catch (e) {
+    if (verbose) console.log(`[ERROR] Could not parse session: ${e.message}`);
+    return null;
+  }
+
+  const lines = content.trim().split('\n');
+  const errors = [];
+  const corrections = [];
+
+  for (const line of lines) {
+    parseSessionEntry(line, errors, corrections);
+  }
+
+  if (errors.length === 0) return null;
+
+  return {
+    session_id: path.basename(sessionFilePath, '.jsonl'),
+    started_at: new Date(Date.now() - 60000).toISOString(),
+    completed_at: new Date().toISOString(),
+    errors_encountered: errors,
+    corrections_applied: corrections.map((c, i) => ({
+      error_type: errors[i % errors.length]?.type || 'UNKNOWN',
+      iteration: 1,
+      success: true,
+      patch_description: c.description
+    })),
+    task: { subphase_id: 'SP-AUTO-01', type: 'auto' },
+    context: { stack: 'unknown' }
+  };
+}
+
+/**
+ * @owner mais_tech_one
  * Main extraction function
  */
 function runExtraction() {
@@ -223,70 +300,14 @@ function runExtraction() {
     }
 
   } else if (fromSession) {
-    // Extract from current Claude Code session (JSONL)
-    const sessionFile = process.env.CLAUDE_SESSION_FILE;
-    if (sessionFile && fs.existsSync(sessionFile)) {
-      try {
-        const content = fs.readFileSync(sessionFile, 'utf8');
-        const lines = content.trim().split('\n');
-        const errors = [];
-        const corrections = [];
-
-        // Parse JSONL for error/correction patterns
-        for (const line of lines) {
-          try {
-            const entry = JSON.parse(line);
-            // Look for error patterns in tool results
-            if (entry.type === 'tool_result' && entry.content) {
-              const content = typeof entry.content === 'string' ? entry.content : JSON.stringify(entry.content);
-              if (content.includes('error') || content.includes('Error') || content.includes('FAIL')) {
-                errors.push({
-                  type: detectErrorType(content),
-                  message: content.substring(0, 100),
-                  severity: content.includes('CRITICAL') ? 'CRITICAL' : 'HIGH'
-                });
-              }
-              if (content.includes('fix') || content.includes('correct') || content.includes('PASS')) {
-                corrections.push({
-                  type: 'AUTO_FIX',
-                  description: 'Automatic correction applied'
-                });
-              }
-            }
-          } catch (e) {
-            // Skip invalid lines
-          }
-        }
-
-        // Create pseudo-session from extracted data
-        if (errors.length > 0) {
-          const pseudoSession = {
-            session_id: path.basename(sessionFile, '.jsonl'),
-            started_at: new Date(Date.now() - 60000).toISOString(),
-            completed_at: new Date().toISOString(),
-            errors_encountered: errors,
-            corrections_applied: corrections.map((c, i) => ({
-              error_type: errors[i % errors.length]?.type || 'UNKNOWN',
-              iteration: 1,
-              success: true,
-              patch_description: c.description
-            })),
-            task: { subphase_id: 'SP-AUTO-01', type: 'auto' },
-            context: { stack: 'unknown' }
-          };
-
-          const patterns = extractPatternsFromSession(pseudoSession);
-          for (const pattern of patterns) {
-            mergePattern(memory, pattern);
-            patternsExtracted++;
-          }
-          sessionsProcessed = 1;
-        }
-      } catch (e) {
-        if (verbose) console.log(`[ERROR] Could not parse session: ${e.message}`);
+    const result = extractFromSessionFile();
+    if (result) {
+      const patterns = extractPatternsFromSession(result);
+      for (const pattern of patterns) {
+        mergePattern(memory, pattern);
+        patternsExtracted++;
       }
-    } else {
-      console.log('No CLAUDE_SESSION_FILE found or file does not exist');
+      sessionsProcessed = 1;
     }
 
   } else if (extractAll) {

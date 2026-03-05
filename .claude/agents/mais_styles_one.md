@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-frontend-slides, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions]
+tier: diamond
+domain: styles
+parent: mais_styles_master
+children: [mais_styles_worker_one]
+loc_budget: 2000
+codename: sty_1
+context: "Styles implementation, brandbook audit, WCAG validation, and Emerald dispatch"
 ---
 
 # === SECTION: ROL ===

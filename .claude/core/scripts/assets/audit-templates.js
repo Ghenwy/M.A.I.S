@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * audit-templates - MAIS+ Framework Brand Compliance Auditor
  * Scans template files for brand violations
  * @usage node audit-templates.js [--targets path] [--output path]
@@ -14,6 +15,7 @@ const TOKENS_PATH = path.join(ROOT, '.claude/core/brandBook/tokens.json');
 const DEFAULT_REPORTS_DIR = path.join(ROOT, '.claude/Framework/reports/brand-compliance');
 
 /**
+ * @owner mais_tech_one
  * Parse CLI arguments
  * @returns {{targets: string, output: string}}
  */
@@ -31,6 +33,7 @@ function parseArgs() {
 }
 
 /**
+ * @owner mais_tech_one
  * Get all approved color hex values from tokens
  * @param {Object} tokens
  * @returns {Set<string>} Set of lowercase hex values
@@ -51,6 +54,7 @@ function getApprovedColors(tokens) {
 }
 
 /**
+ * @owner mais_tech_one
  * Recursively find files matching extensions
  * @param {string} dir - Directory to scan
  * @param {string[]} exts - File extensions to include
@@ -73,6 +77,7 @@ function findFiles(dir, exts) {
 }
 
 /**
+ * @owner mais_tech_one
  * Audit a single file for brand violations
  * @param {string} filePath - Path to file
  * @param {Set<string>} approvedColors - Set of approved hex values
@@ -139,6 +144,7 @@ function auditFile(filePath, approvedColors) {
 }
 
 /**
+ * @owner mais_tech_one
  * Build severity summary from violations
  * @param {string[]} allFiles
  * @param {Object[]} violations
@@ -155,6 +161,7 @@ function buildSummary(allFiles, violations) {
 }
 
 /**
+ * @owner mais_tech_one
  * Main audit pipeline
  */
 function main() {

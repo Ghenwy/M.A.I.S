@@ -1,4 +1,5 @@
 /**
+ * @owner mais_ops_docs_one
  * MAIS+ Bot Commands - Telegram command handlers for bot-daemon
  *
  * Contains all /command registrations extracted from bot-daemon.js:
@@ -46,6 +47,7 @@ const LOG_FILE = path.join(PROJECT_ROOT, '.claude', 'Framework', 'logs', 'bot-da
 const AUDIT_LOG = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-ipc', 'bot-audit.jsonl');
 
 /**
+ * @owner mais_ops_docs_one
  * Read heartbeat from state and classify liveness.
  * Duplicated here to avoid circular dependency with bot-daemon.js.
  * Source of truth remains in bot-daemon.js; keep in sync if thresholds change.
@@ -56,6 +58,7 @@ const AUDIT_LOG = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'bot-i
  */
 
 /**
+ * @owner mais_ops_docs_one
  * Register /status command handler.
  * Checks cooldown, reads IPC state, replies with formatted status.
  *
@@ -85,6 +88,7 @@ function registerStatusCommand(bot, ctrlCfg, readHeartbeatStatus) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Register /help command handler.
  *
  * @param {Bot} bot
@@ -123,6 +127,7 @@ function registerHelpCommand(bot, ctrlCfg) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Register /stop command handler (2-step confirmation with InlineKeyboard).
  * Accepts shutdownFn as parameter (dependency injection) to avoid
  * circular reference back to bot-daemon.js.
@@ -195,6 +200,7 @@ function registerStopCommand(bot, ctrlCfg, shutdownFn) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Register /log command handler. Uses sendDocument for large logs.
  *
  * @param {Bot} bot
@@ -244,6 +250,7 @@ function registerLogCommand(bot, ctrlCfg) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Register /session command - show current SDK session info.
  *
  * @param {Bot} bot
@@ -274,6 +281,7 @@ function registerSessionCommand(bot, ctrlCfg) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Register /newsession command - clear session and start fresh.
  *
  * @param {Bot} bot
@@ -299,6 +307,7 @@ function registerNewSessionCommand(bot, ctrlCfg) {
 }
 
 /**
+ * @owner mais_ops_docs_one
  * Register /sync command - re-sync gateway session from CLI session (SH-001).
  * Clears current session so next query inherits the active CLI session.
  *

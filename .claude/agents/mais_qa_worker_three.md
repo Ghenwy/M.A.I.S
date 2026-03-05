@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-playwright, mais-backend-mastery]
+tier: emerald
+domain: qa
+parent: mais_qa_two
+children: []
+loc_budget: 800
+codename: qa_w_3
+context: "Atomic QA integration tests: API boundaries, DB integration"
 ---
 
 # === SECTION: ROL ===

@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-backend-mastery, mais-js, mais-python]
+tier: emerald
+domain: backend
+parent: mais_back_two
+children: []
+loc_budget: 800
+codename: back_w_3
+context: "Atomic backend DB operations: queries, ORM, pagination, transactions"
 ---
 
 # === SECTION: ROL ===

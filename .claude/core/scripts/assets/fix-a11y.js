@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * fix-a11y.js -- F2: MAIS+ Asset Accessibility + Dimension Remediation
  * MR3+Gem4: Add WCAG a11y to all SVGs, remove hardcoded dimensions from logos/graficos
  */

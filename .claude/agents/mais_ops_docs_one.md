@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog, mais-git-sync]
+tier: diamond
+domain: ops_docs
+parent: mais_ops_docs_master
+children: [mais_ops_docs_worker_one]
+loc_budget: 2000
+codename: opd_1
+context: "Ops implementation, runbook design, SLO definition, and Emerald dispatch"
 ---
 
 # === SECTION: ROL ===

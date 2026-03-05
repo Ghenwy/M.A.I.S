@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * @owner mais_tech_one
  * MAIS+ Scope Calculator v1.0
  * Calcula duration_hours y QA gates basado en scope y estimacion
  *

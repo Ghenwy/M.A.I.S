@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-security-tools, mais-typescript, mais-code-analysis]
+tier: emerald
+domain: security
+parent: mais_sec_one
+children: []
+loc_budget: 800
+codename: sec_w_2
+context: "Atomic security peer review: input validation, XSS/CSRF checks"
 ---
 
 # === SECTION: ROL ===

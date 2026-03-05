@@ -7,6 +7,13 @@ memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-planning-tools, mais-code-analysis, mais-typescript, senior-architect, mais-github-actions]
+tier: diamond
+domain: tech
+parent: mais_tech_excell
+children: [mais_tech_worker_one]
+loc_budget: 2000
+codename: tec_1
+context: "Technical quality implementation, CCN analysis, ADR creation, and Emerald dispatch"
 ---
 
 # === SECTION: ROL ===

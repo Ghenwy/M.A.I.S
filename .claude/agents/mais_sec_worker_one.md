@@ -6,6 +6,13 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-security-tools, mais-python, mais-code-analysis]
+tier: emerald
+domain: security
+parent: mais_sec_one
+children: []
+loc_budget: 800
+codename: sec_w_1
+context: "Atomic security scanning: OWASP grep, secrets detection, CVE patterns"
 ---
 
 # === SECTION: ROL ===
