@@ -23,6 +23,10 @@ Universal rules for all agents. ~30 LOC.
 8. No hardcoded secrets: ALL credentials in settings.local.json (gitignored).
 9. RUNNABILITY_GAP: Declare when execution cannot be verified. Never mark OK/READY without evidence.
 10. DevFamily trio: priority P0-P3 / severity CRITICAL-LOW / horizon NOW-LATER.
+11. Subagent Dispatch: Tasks non-trivial (+3 steps) MUST use Agent tool with specialist subagent.
+12. Chain-of-Thought: Tasks +4 steps/architectural MUST think step-by-step before acting.
+13. Error Memory: Save syntax errors, failures, user corrections to frameworkMemory.json immediately.
+14. Architecture Patterns: Use hexagonal, ATDD, or clean architecture. Decide via CoT. Not for trivial tasks.
 
 ---
-*MAIS+ Framework v10.3.2 | Core Rules (Compressed) | Verified: 2026-03-04*
+*MAIS+ Framework v10.3.2 | Core Rules (Compressed) | Verified: 2026-03-05*

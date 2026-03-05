@@ -25,6 +25,12 @@ last_verified: 2026-03-05
 - Ports and adapters: domain logic isolated from infrastructure.
 - Dependency injection via function params or constructors. No singleton abuse.
 - Fail fast: validate config at startup; raise clear errors early (GEN-CONFIG-001).
+- MANDATORY patterns for developments and implementations (choose one via chain-of-thought):
+  - Hexagonal Architecture: ports + adapters, domain isolation, testable boundaries.
+  - ATDD (Acceptance Test-Driven): acceptance criteria first, tests before code, red-green-refactor.
+  - Clean Architecture: layers, dependency inversion, use-case driven.
+- If user does not specify: evaluate project context via chain-of-thought and select the best fit.
+- Trivial tasks (scripts, configs, single-file edits): architecture pattern not required.
 
 ## Error Handling
 - Use typed/custom error classes per domain.
