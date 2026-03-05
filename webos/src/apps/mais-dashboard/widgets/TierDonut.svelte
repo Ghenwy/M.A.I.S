@@ -1,6 +1,7 @@
 <script lang="ts">
   // G-05: Tier donut — 34 agents por tier (DS-05)
   // Challenger=1, Master=7, Diamond=12, Emerald=14
+  // Fix: GAP_PX fixed pixels (not fraction) + cumulative dashoffset + rotate(-90) fixed
 
   interface Tier {
     label: string;
@@ -20,35 +21,29 @@
   const CX = 54;
   const CY = 54;
   const R = 38;
-  const R_INNER = 24;
   const CIRCUMFERENCE = 2 * Math.PI * R;
-  const GAP = 0.03; // gap fraction between segments
+  const GAP_PX = 3; // fixed pixel gap — avoids fraction overflow on small segments
 
   interface Segment {
     tier: Tier;
     dasharray: string;
     dashoffset: number;
-    rotation: number;
   }
 
   const segments: Segment[] = (() => {
-    const result: Segment[] = [];
-    let offset = -Math.PI / 2; // start at top
-    for (const tier of TIERS) {
-      const fraction = tier.count / TOTAL;
-      const arcFraction = fraction - GAP;
-      const arcLength = arcFraction * CIRCUMFERENCE;
-      const gapLength = GAP * CIRCUMFERENCE;
-      const rotation = (offset / (2 * Math.PI)) * 360 + 90;
-      result.push({
+    const arcs = TIERS.map(t => (t.count / TOTAL) * CIRCUMFERENCE);
+    let cum = 0;
+    return TIERS.map((tier, i) => {
+      const arc = arcs[i];
+      const dash = Math.max(0, arc - GAP_PX);
+      const seg: Segment = {
         tier,
-        dasharray: `${arcLength} ${CIRCUMFERENCE - arcLength}`,
-        dashoffset: -(offset * R) + (gapLength / 2),
-        rotation,
-      });
-      offset += fraction * 2 * Math.PI;
-    }
-    return result;
+        dasharray: `${dash} ${CIRCUMFERENCE - dash}`,
+        dashoffset: -cum,
+      };
+      cum += arc;
+      return seg;
+    });
   })();
 </script>
 
@@ -71,8 +66,8 @@
             stroke={seg.tier.color}
             stroke-width="14"
             stroke-dasharray={seg.dasharray}
-            stroke-dashoffset="0"
-            transform="rotate({seg.rotation} {CX} {CY})"
+            stroke-dashoffset={seg.dashoffset}
+            transform="rotate(-90 {CX} {CY})"
             opacity="0.88"
           />
         {/each}

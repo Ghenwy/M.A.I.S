@@ -34,6 +34,15 @@
     }
   }
 
+  // Full ANSI strip: covers OSC, CSI (incl. DEC private ?2004h), 2-char ESC, CR+BS
+  function stripAnsi(raw: string): string {
+    return raw
+      .replace(/\x1B\][^\x07\x1B]*(\x07|\x1B\\)/g, '')           // OSC sequences
+      .replace(/\x1B\[[\x30-\x3F]*[\x20-\x2F]*[\x40-\x7E]/g, '') // CSI (all modes, incl. ?2004h)
+      .replace(/\x1B[@-Z\\^_]/g, '')                              // 2-char ESC sequences
+      .replace(/[\r\x08]/g, '');                                   // CR + backspace
+  }
+
   function connect(): void {
     if (ws) { ws.close(); ws = null; }
     connState = 'connecting';
@@ -52,19 +61,14 @@
           try {
             const msg = JSON.parse(ev.data) as { type: string; data?: string };
             if (msg.type === 'output' && msg.data) {
-              // Strip ANSI escape codes, OSC sequences, and carriage returns
-              const clean = msg.data
-                .replace(/\x1B\][^\x07]*\x07/g, '')      // OSC (set title etc.)
-                .replace(/\x1B\[[0-9;]*[mGKHFJK]/g, '')  // CSI sequences
-                .replace(/\x1B[=>]/g, '')                 // alternate screen
-                .replace(/\r/g, '');                      // carriage return
+              const clean = stripAnsi(msg.data);
               for (const line of clean.split('\n')) {
                 if (line) appendLine(line);
               }
             }
           } catch {
-            // Raw string output
-            for (const line of ev.data.split('\n')) {
+            // Raw string output — strip ANSI here too
+            for (const line of stripAnsi(ev.data).split('\n')) {
               if (line) appendLine(line);
             }
           }

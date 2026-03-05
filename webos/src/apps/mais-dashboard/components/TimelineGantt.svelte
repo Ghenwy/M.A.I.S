@@ -1,7 +1,7 @@
 <script lang="ts">
   // F-MR-04: Timeline Gantt — plan execution from DS-04 or fixture sprints
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
@@ -22,6 +22,8 @@
   let rows = $state<GanttRow[]>([]);
   let dataSource = $state<'live' | 'fixture'>('fixture');
   let loading = $state(true);
+  let lastUpdated = $state<Date | null>(null);
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
 
   // Fixture data from Metric Map / DS-14 (feature/dashboard context)
   const FIXTURE_ROWS: GanttRow[] = [
@@ -43,7 +45,7 @@
       if (!json.ok || !json.data) return false;
       // TOON is a compact JSON-like format — parse as JSON
       const plan = JSON.parse(json.data) as { phases?: { id: string; name: string; progress?: number; status?: string; tasks?: { id: string; name: string; status?: string }[] }[] };
-      if (!plan.phases?.length) return false;
+      if (!plan.phases?.length) return handleExecutorFormat(plan as Record<string, unknown>);
       const total = plan.phases.reduce((s, p) => s + (p.tasks?.length ?? 1), 0);
       let cursor = 0;
       const ganttRows: GanttRow[] = [];
@@ -61,8 +63,39 @@
         cursor += phaseWidth;
       }
       rows = ganttRows;
+      lastUpdated = new Date();
       return true;
     } catch { return false; }
+  }
+
+  async function handleExecutorFormat(plan: Record<string, unknown>): Promise<boolean> {
+    const ep = plan as { executor_id?: string; status?: string; steps?: Array<{ id: string; name: string; status?: string }> };
+    if (!ep.executor_id && !ep.status) return false;
+    const steps = ep.steps ?? [];
+    if (steps.length > 0) {
+      const total = steps.length;
+      rows = steps.map((step, i) => ({
+        id: step.id,
+        label: step.name,
+        type: 'task' as const,
+        start: (i / total) * 100,
+        width: (1 / total) * 100,
+        status: (step.status === 'completed' ? 'done' : step.status === 'in_progress' ? 'in_progress' : 'pending') as GanttRow['status'],
+        color: step.status === 'completed' ? 'var(--mais-green)' : step.status === 'in_progress' ? 'var(--mais-cyan)' : 'rgba(255,255,255,.15)',
+      }));
+    } else {
+      rows = [{
+        id: ep.executor_id ?? 'exec-1',
+        label: `Executor ${ep.executor_id ?? ''}`.trim(),
+        type: 'phase' as const,
+        start: 0,
+        width: ep.status === 'completed' ? 100 : ep.status === 'in_progress' ? 50 : 10,
+        status: (ep.status === 'completed' ? 'done' : ep.status === 'in_progress' ? 'in_progress' : 'pending') as GanttRow['status'],
+        color: ep.status === 'completed' ? 'var(--mais-green)' : ep.status === 'in_progress' ? 'var(--mais-cyan)' : 'rgba(255,255,255,.15)',
+      }];
+    }
+    lastUpdated = new Date();
+    return true;
   }
 
   onMount(async () => {
@@ -74,6 +107,15 @@
       dataSource = 'fixture';
     }
     loading = false;
+    // Poll every 60s to pick up executor updates
+    pollTimer = setInterval(async () => {
+      const refreshed = await loadFromToon();
+      if (refreshed) dataSource = 'live';
+    }, 60_000);
+  });
+
+  onDestroy(() => {
+    if (pollTimer) clearInterval(pollTimer);
   });
 
   const STATUS_COLOR: Record<string, string> = {
@@ -106,6 +148,19 @@
         <span class="src-chip src-fixture">FIXTURE</span>
         <span class="fixture-note">Milestone data — no sincroniza con tareas reales</span>
       {/if}
+      {#if lastUpdated}
+        <span class="last-updated" title="Last refreshed">{lastUpdated.toLocaleTimeString()}</span>
+      {/if}
+      <button
+        class="refresh-btn"
+        onclick={async () => { const ok = await loadFromToon(); if (ok) dataSource = 'live'; }}
+        aria-label="Refresh Gantt data"
+        title="Refresh"
+      >
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+      </button>
       <span class="progress-pct" aria-label="{overallPct}% complete">{overallPct}%</span>
     </div>
   </header>
@@ -184,6 +239,20 @@
   .src-live { background: rgba(50, 205, 50, .15); color: var(--mais-green); }
   .src-fixture { background: rgba(135, 206, 235, .12); color: var(--mais-sky); }
   .fixture-note { font-size: 10px; color: var(--db-text-faint); margin-left: var(--mais-space-2); }
+  .last-updated { font-size: 10px; color: var(--db-text-faint); }
+  .refresh-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--db-text-mute);
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    border-radius: 3px;
+    transition: color 0.12s;
+  }
+  .refresh-btn:hover { color: var(--mais-green); }
+  .refresh-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
   .progress-pct { font-size: var(--mais-text-sm); font-weight: 700; color: var(--mais-green); }
 
   .card-body { padding: var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-3); }
