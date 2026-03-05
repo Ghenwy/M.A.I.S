@@ -1,5 +1,6 @@
 import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
+import { MetricsService } from '../services/MetricsService';
 import { buildWifiPopover, buildVolumePopover, buildNotificationsPopover, buildUserPopover, wireVolumePopover } from './TopPanelPopovers';
 
 type ThemeMode = 'light' | 'dark';
@@ -27,6 +28,7 @@ export class TopPanel {
   private cpuProgressCircle: SVGCircleElement | null = null;
   private cpuTextEl: HTMLElement | null = null;
   private cpuPollTimer: ReturnType<typeof setInterval> | null = null;
+  private unsubMetrics: (() => void) | null = null;
   private lastFocusedElement: Element | null = null;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
@@ -493,18 +495,9 @@ export class TopPanel {
   }
 
   private startCpuPolling(): void {
-    const poll = async (): Promise<void> => {
-      try {
-        const res = await fetch('/api/system/metrics', { signal: AbortSignal.timeout(3000) });
-        const json = await res.json() as { ok: boolean; data?: { cpu: number } };
-        if (json.ok && json.data) {
-          this.updateCpuMini(Math.round(json.data.cpu));
-        }
-      } catch { /* server unavailable — keep last value */ }
-    };
-
-    void poll(); // immediate first poll
-    this.cpuPollTimer = setInterval(() => { void poll(); }, 3000);
+    this.unsubMetrics = MetricsService.subscribe((m) => {
+      this.updateCpuMini(Math.round(m.cpu));
+    });
   }
 
   destroy(): void {
@@ -516,6 +509,10 @@ export class TopPanel {
     if (this.cpuPollTimer !== null) {
       clearInterval(this.cpuPollTimer);
       this.cpuPollTimer = null;
+    }
+    if (this.unsubMetrics !== null) {
+      this.unsubMetrics();
+      this.unsubMetrics = null;
     }
     this.el.remove();
   }

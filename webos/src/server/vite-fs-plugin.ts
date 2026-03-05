@@ -24,7 +24,7 @@ import * as os from 'node:os';
 const ALLOWED_ROOTS = ['/home', '/etc', '/var', '/tmp', '/usr', '/opt', '/root'];
 
 const rateLimitMap = new Map<string, { count: number; reset: number }>();
-const RATE_LIMIT = 100;
+const RATE_LIMIT = 500;
 const RATE_WINDOW = 60_000;
 
 function isPathAllowed(targetPath: string): boolean {
