@@ -1,6 +1,6 @@
 # MAIS+ Framework - Test Workflow
-# Runs on every push and pull request to main
-# Ensures 90% test coverage threshold is met
+# Runs on every push and pull request
+# Test suite + framework health check
 
 name: Tests
 
@@ -9,6 +9,10 @@ on:
     branches: [master, main, feature/*, develop]
   pull_request:
     branches: [master, main, develop]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -34,6 +38,11 @@ jobs:
 
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
+
+      - name: Framework Health Check
+        if: always()
+        continue-on-error: true
+        run: node .claude/core/scripts/hardening/framework-health.js --check scripts,drift,rules --output text
 
       - name: Upload test report (on failure)
         if: failure()
