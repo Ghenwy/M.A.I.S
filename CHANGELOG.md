@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 18:09 UTC                                                                   Total Commits: 287  
+|  Generated: 2026-03-05 18:38 UTC                                                                   Total Commits: 288  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 287 commits | 96 features | 66 fixes | Last: 5 mar 2026
+[R] 288 commits | 96 features | 66 fixes | Last: 5 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   238 commits  (34.0/day)
-|     Last 30d:  287 commits  (9.6/day)
-|     Last 90d:  287 commits  (3.2/day)
+|     Last 7d:   239 commits  (34.1/day)
+|     Last 30d:  288 commits  (9.6/day)
+|     Last 90d:  288 commits  (3.2/day)
 |
 +======================================================================================================================
 
@@ -226,7 +226,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (41)
+|   [~] CHORE (42)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -269,6 +269,7 @@
 |   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
+|   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -320,7 +321,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 327/1000
+|                                   Auto-generated from git log | Lines: 328/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
