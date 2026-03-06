@@ -1,8 +1,8 @@
 # Styles Anti-Patterns — MAIS+ v2.1
 
-## AP-STY-001: Color hardcodeado fuera de design tokens
+## AP-STY-001: Hardcoded color outside design tokens
 **Severity**: critical
-**Description**: Valores de color hardcodeados fuera del sistema de tokens rompen la consistencia visual, dificultan el dark mode, y hacen imposible mantener el brandbook actualizado.
+**Description**: Hardcoded color values outside the token system break visual consistency, make dark mode difficult, and make it impossible to keep the brandbook updated.
 **Bad example**:
 ```css
 .card { background: #ffffff; border: 1px solid #e2e8f0; }
@@ -17,11 +17,11 @@
 .button { background: var(--mais-blue); }
 ```
 **Detection**: `grep -rn "color:\s*#\|background:\s*#\|border.*#[0-9a-f]" src/` excl. tokens file
-**Action**: critical — bloquea merge. Mover a token primero.
+**Action**: critical — blocks merge. Move to token first.
 
-## AP-STY-002: Font-family no del brandbook
+## AP-STY-002: Font-family not from brandbook
 **Severity**: critical
-**Description**: Usar tipografias no autorizadas (Inter, Roboto, Arial, system-ui) en lugar de las del brandbook MAIS+ (Clash Display, Satoshi, Cormorant Garamond, DM Sans) viola la identidad de marca.
+**Description**: Using unauthorized typefaces (Inter, Roboto, Arial, system-ui) instead of MAIS+ brandbook typefaces (Clash Display, Satoshi, Cormorant Garamond, DM Sans) violates brand identity.
 **Bad example**:
 ```css
 body { font-family: 'Inter', sans-serif; }
@@ -33,11 +33,11 @@ body { font-family: var(--font-satoshi), sans-serif; }
 h1 { font-family: var(--font-clash-display), sans-serif; }
 ```
 **Detection**: `grep -rn "font-family" src/ | grep -iE "inter|roboto|arial|helvetica|system-ui"`
-**Action**: critical — bloquea merge en production builds
+**Action**: critical — blocks merge in production builds
 
-## AP-STY-003: !important en CSS de componentes
+## AP-STY-003: !important in component CSS
 **Severity**: major
-**Description**: !important en estilos de componentes crea especificidad impossible de override, hace el debug de cascada CSS extremadamente dificil, y es señal de arquitectura CSS rota.
+**Description**: !important in component styles creates specificity impossible to override, makes CSS cascade debugging extremely difficult, and signals broken CSS architecture.
 **Bad example**:
 ```css
 .component-button {
@@ -54,12 +54,12 @@ h1 { font-family: var(--font-clash-display), sans-serif; }
 }
 /* O usar CSS layers (@layer) para control de cascada */
 ```
-**Detection**: `grep -rn "!important" src/styles/` excl. reset CSS y tokens globales
-**Action**: major — warning + documentar justificacion si inevitablemente necesario
+**Detection**: `grep -rn "!important" src/styles/` excl. reset CSS and global tokens
+**Action**: major — warning + document justification if unavoidably necessary
 
-## AP-STY-004: Dark mode sin validacion de contraste WCAG
+## AP-STY-004: Dark mode without WCAG contrast validation
 **Severity**: major
-**Description**: Implementar dark mode sin verificar ratios de contraste WCAG 2.1 AA puede resultar en texto ilegible y violaciones de accesibilidad. Los colores que funcionan en light mode frecuentemente fallan en dark.
+**Description**: Implementing dark mode without verifying WCAG 2.1 AA contrast ratios can result in unreadable text and accessibility violations. Colors that work in light mode frequently fail in dark.
 **Bad example**:
 ```css
 [data-theme="dark"] {
@@ -76,12 +76,12 @@ h1 { font-family: var(--font-clash-display), sans-serif; }
 }
 /* verificado con axe-core o lighthouse en modo dark */
 ```
-**Detection**: revision manual con lighthouse en dark mode / axe-core automated scan
-**Action**: major — dark mode requiere lighthouse a11y score >=90 en ambos modes
+**Detection**: manual review with lighthouse in dark mode / axe-core automated scan
+**Action**: major — dark mode requires lighthouse a11y score >=90 in both modes
 
-## AP-STY-005: Z-index hardcodeado sin sistema
+## AP-STY-005: Hardcoded z-index without a system
 **Severity**: minor
-**Description**: Z-index valores numericos arbitrarios (z-index: 9999) crean conflictos entre componentes y hacen imposible predecir el stacking order sin inspeccionar el DOM.
+**Description**: Arbitrary numeric z-index values (z-index: 9999) create conflicts between components and make it impossible to predict the stacking order without inspecting the DOM.
 **Bad example**:
 ```css
 .modal { z-index: 9999; }
@@ -99,7 +99,7 @@ h1 { font-family: var(--font-clash-display), sans-serif; }
 .tooltip { z-index: var(--z-tooltip); }
 ```
 **Detection**: `grep -rn "z-index:\s*[0-9]" src/styles/` excl. tokens file
-**Action**: minor — advisory, refactor al implementar feature de stacking nueva
+**Action**: minor — advisory, refactor when implementing new stacking feature
 
 ---
 *MAIS+ Framework v2.1 | Styles Anti-Patterns*

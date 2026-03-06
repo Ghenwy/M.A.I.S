@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-06T18:14:27.169Z",
+  "generated": "2026-03-06T18:26:13.082Z",
   "version": "1.0.0",
   "totalSkills": 40,
   "summary": {
@@ -940,8 +940,8 @@
       "name": "remote-monitor",
       "category": "other",
       "secondaryCategory": null,
-      "description": "Monitoriza el servidor develop2 en tiempo real. Triggers: \"/remote-monitor\", \"remote monitor\", \"monitor remoto\"",
-      "purpose": "Monitoriza el servidor develop2 en tiempo real",
+      "description": "Monitors the develop2 server in real time. Triggers: \"/remote-monitor\", \"remote monitor\", \"monitor remoto\"",
+      "purpose": "Monitors the develop2 server in real time",
       "useCases": [],
       "capabilities": [],
       "invocation": {

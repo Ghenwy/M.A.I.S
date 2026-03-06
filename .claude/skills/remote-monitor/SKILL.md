@@ -1,6 +1,6 @@
 ---
 name: remote-monitor
-description: Monitoriza el servidor develop2 en tiempo real. Triggers: "/remote-monitor", "remote monitor", "monitor remoto"
+description: Monitors the develop2 server in real time. Triggers: "/remote-monitor", "remote monitor", "monitor remoto"
 ---
 
 ## IA-First Contract
