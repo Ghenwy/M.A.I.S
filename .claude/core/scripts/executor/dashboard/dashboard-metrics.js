@@ -155,6 +155,21 @@ class MetricsCollector {
     return 0;
   }
 
+  countAgentStatuses(entries) {
+    const counts = { ok: 0, error: 0, pending: 0 };
+    for (const entry of entries) {
+      const status = entry.metrics?.status || entry.status || 'unknown';
+      if (status === 'ok' || status === 'completed') {
+        counts.ok++;
+      } else if (status === 'error' || status === 'failed') {
+        counts.error++;
+      } else {
+        counts.pending++;
+      }
+    }
+    return counts;
+  }
+
   /**
    * Get agent activity metrics
    * @returns {Object} - Agent metrics
@@ -180,23 +195,12 @@ class MetricsCollector {
 
         metrics.totalExecutions = entries.length;
 
-        // Count by agent
         for (const entry of entries) {
           const agentName = entry.agent || 'unknown';
           metrics.byAgent[agentName] = (metrics.byAgent[agentName] || 0) + 1;
-
-          // Status count
-          const status = entry.metrics?.status || entry.status || 'unknown';
-          if (status === 'ok' || status === 'completed') {
-            metrics.statusCounts.ok++;
-          } else if (status === 'error' || status === 'failed') {
-            metrics.statusCounts.error++;
-          } else {
-            metrics.statusCounts.pending++;
-          }
         }
 
-        // Recent activity (last 5)
+        metrics.statusCounts = this.countAgentStatuses(entries);
         metrics.recentActivity = entries.slice(-5).map(e => ({
           id: e.id,
           agent: e.agent,
