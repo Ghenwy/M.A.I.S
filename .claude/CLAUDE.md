@@ -101,9 +101,9 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Skills (38)
 
-**Lista completa de skills y funciones** (39): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills and functions** (39): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
-**Regenerar indice**: `node .claude/core/scripts/build/skills-indexer.js`
+**Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
 ---
 
@@ -112,10 +112,10 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | Scope | Time (IA) | QA |
 |-------|-----------|-----|
 | PoC | <2.5h | LINT+BUILD+SMOKE+UNIT |
-| MVP | <5h | +UNIT en criticos |
+| MVP | <5h | +UNIT on critical modules |
 | MVP+ | <8.3h | +E2E+VISUAL |
 | Production | <20h | +MANUAL+LOG+A11Y |
-| Enterprise | <50h | Igual Production |
+| Enterprise | <50h | Same as Production |
 
 **CLI**: `scope-calculator.js`, `gate-runner.js`, `evidence-collector.js`
 
@@ -129,8 +129,8 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Telegram Control (`/mais-telegram`)
 
-**Skill**: `/mais-telegram` (toggle start/stop). Session Handoff (SH-001): daemon hereda sesion CLI -- misma conversacion en terminal y Telegram. Context Recovery: al apagar, CLI lee mensajes de Telegram desde `bot-audit.jsonl` automaticamente. Cero perdida de contexto.
-**Comandos**: /status /help /session /newsession /sync (re-heredar CLI) /stop /log
+**Skill**: `/mais-telegram` (toggle start/stop). Session Handoff (SH-001): daemon inherits CLI session -- same conversation in terminal and Telegram. Context Recovery: on shutdown, CLI reads Telegram messages from `bot-audit.jsonl` automatically. Zero context loss.
+**Commands**: /status /help /session /newsession /sync (re-inherit CLI) /stop /log
 
 ---
 

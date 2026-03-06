@@ -1,0 +1,82 @@
+[
+  {
+    "query": "estoy construyendo un sistema de monitorización para MAIS+ y quiero encapsular la lógica en una skill reutilizable. Qué pasos sigo para crear la skill mais-monitoring?",
+    "should_trigger": true
+  },
+  {
+    "query": "la skill mais-github-actions no me dispara nunca cuando escribo 'revisar mis PRs abiertas' o 'dame el estado del CI'. El trigger está roto, arréglalo",
+    "should_trigger": true
+  },
+  {
+    "query": "scaffold a new MAIS+ skill called mais-stripe-webhooks for handling Stripe payment events with retry logic and idempotency checks",
+    "should_trigger": true
+  },
+  {
+    "query": "the mais-learn skill is way too long (~500 lines), can we refactor it to be more concise while keeping all the functionality?",
+    "should_trigger": true
+  },
+  {
+    "query": "quiero añadir una nueva habilidad al inventario MAIS+ para gestionar conexiones a Redis y cacheo de sesiones, cómo la creo?",
+    "should_trigger": true
+  },
+  {
+    "query": "mais-playwright isn't triggering when i ask to take screenshots or fill forms. description must be wrong. fix the description",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito auditar la skill mais-js para verificar que cumple los estándares MAIS+ de calidad: IA-First Contract, LOC targets, sin stubs",
+    "should_trigger": true
+  },
+  {
+    "query": "update the description of mais-backend-mastery to also trigger for DDD and hexagonal architecture queries",
+    "should_trigger": true
+  },
+  {
+    "query": "crea una skill mais-go para desarrollo con Go/Golang: patterns de concurrencia, errores con errors.As, testing con testify. Categoría languages",
+    "should_trigger": true
+  },
+  {
+    "query": "the senior-architect skill feels generic and doesn't produce actionable outputs. rewrite the workflow phases and add concrete decision gates and examples",
+    "should_trigger": true
+  },
+  {
+    "query": "use the mais-github-actions skill to list all open PRs on the M.A.I.S repo and show me the CI status",
+    "should_trigger": false
+  },
+  {
+    "query": "qué skills están disponibles en el framework MAIS+? muéstrame el inventario completo por categoría",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I invoke a skill from inside an agent's background context in MAIS+?",
+    "should_trigger": false
+  },
+  {
+    "query": "run mais-code-analysis on the webos/src directory and generate a dead code report",
+    "should_trigger": false
+  },
+  {
+    "query": "configure a GitHub Actions workflow to run Playwright E2E tests on every PR to master",
+    "should_trigger": false
+  },
+  {
+    "query": "qué diferencia hay entre un agent y una skill en MAIS+? cuándo uso cada uno?",
+    "should_trigger": false
+  },
+  {
+    "query": "my React component has a bug where useState updates aren't propagating to child components. here's the code, can you fix it?",
+    "should_trigger": false
+  },
+  {
+    "query": "generate a changelog from the last 10 commits and format it with conventional commits. include breaking changes section",
+    "should_trigger": false
+  },
+  {
+    "query": "I'm learning TypeScript generics, can you explain how conditional types work with the infer keyword? show me examples",
+    "should_trigger": false
+  },
+  {
+    "query": "deploy the latest WebOS build to the development server and check that the health endpoint responds",
+    "should_trigger": false
+  }
+]

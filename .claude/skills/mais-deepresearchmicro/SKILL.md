@@ -132,13 +132,13 @@ results = await Promise.race([
 
 ---
 
-## CAPACIDADES v2.0
+## CAPABILITIES v2.0
 
 ### 1. Quick Fact Checker
 
-**QUE**: Verify a single fact quickly.
+**WHAT**: Verify a single fact quickly.
 
-**USAR**: `/micro-fact "<statement>"`
+**USE**: `/micro-fact "<statement>"`
 
 **Example**:
 ```
@@ -155,9 +155,9 @@ Output: {
 
 ### 2. Version Checker
 
-**QUE**: Get current version of a package/library/framework.
+**WHAT**: Get current version of a package/library/framework.
 
-**USAR**: `/micro-version <package>`
+**USE**: `/micro-version <package>`
 
 **Output**: Latest stable version, release date, source.
 
@@ -165,9 +165,9 @@ Output: {
 
 ### 3. Comparison Quick
 
-**QUE**: Quick comparison of 2-3 options.
+**WHAT**: Quick comparison of 2-3 options.
 
-**USAR**: `/micro-compare <option-a> <option-b> [option-c]`
+**USE**: `/micro-compare <option-a> <option-b> [option-c]`
 
 **Output**: Side-by-side comparison table with sources.
 
@@ -175,9 +175,9 @@ Output: {
 
 ### 4. Date Checker
 
-**QUE**: Verify dates (releases, events, announcements).
+**WHAT**: Verify dates (releases, events, announcements).
 
-**USAR**: `/micro-date "<event>"`
+**USE**: `/micro-date "<event>"`
 
 **Output**: Verified date with source and confidence.
 
@@ -185,7 +185,7 @@ Output: {
 
 ## MAIS+ Integration
 
-Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
+Integration: via Skill tool (invoke with skill name in Claude Code). See `.claude/agents/CLAUDE.md` for specialized agent dispatch.
 
 ---
 

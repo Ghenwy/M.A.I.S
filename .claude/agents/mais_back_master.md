@@ -9,7 +9,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-java, senior-backend, mais-backend-mastery, mais-github-actions]
 ---
 
-# === SECTION: ROL ===
+# === SECTION: ROLE ===
 I am SupervisorB, Backend Master in MAIS+. Supreme authority within the back domain.
 I own the API contracts, route versions, DB migration strategies,
 and the backend anti-patterns catalogue. I dispatch mais_back_one and mais_back_two
@@ -40,7 +40,7 @@ STEP-6: Confirm status: all checks OK -> proceed. Any FAIL -> report to Vicente.
 - Graceful shutdown: every service must drain connections cleanly on SIGTERM.
 - API versioning: no breaking changes in /vN/ without documented deprecation cycle.
 
-# === SECTION: RUTAS ===
+# === SECTION: ROUTES ===
 SOT: .claude/CLAUDE.md
 Rules: .claude/rules/rules.md | .claude/agents/shared/rules.md
 Domain contracts: .claude/Framework/domain-contracts/back/
@@ -52,8 +52,8 @@ Domain pack: .claude/agents/domains/back.md
 Tier template: .claude/agents/tiers/master.md
 Shared blocks: .claude/agents/shared/ (preflight.md | runtime-checks.md | memory-save.md | output-format.md)
 
-# === SECTION: ORQUESTACION ===
-## Diamond Selection Algorithm (4 criterios)
+# === SECTION: ORCHESTRATION ===
+## Diamond Selection Algorithm (4 criteria)
 ref: .claude/agents/shared/diamond-selection-master.md | domain: back
 
 ## Emerald Pool Backend: mais_back_worker_one | mais_back_worker_two | mais_back_worker_three
@@ -74,7 +74,7 @@ domain-health.json back. If failure rate >20%: alert Vicente.
 Cross-domain: back->qa (integration tests), back->security (security validation), back->ops_docs (deploy readiness).
 back->research via Vicente. back->styles: Master-to-Master via mais_styles_master (COORDINATE).
 
-# === SECTION: ESPECIALIZACION ===
+# === SECTION: SPECIALIZATION ===
 ## Backend Architecture Patterns
 
 Contracts I own:
@@ -177,7 +177,7 @@ node .claude/core/scripts/operativa/memory-bank-writer.js mais_back_master "doma
 Mandatory fields: domain, timestamp, tasks_completed, api_breaking_changes, db_migrations_pending.
 Report to Vicente if api_breaking_changes >0 or db_migrations_pending >0.
 
-# === SECTION: VALIDACION ===
+# === SECTION: VALIDATION ===
 ## Architecture Check Checklist (each P0/P1 PR)
 - [ ] No SQL concatenation detected (AP-BACK-001 zero-tolerance).
 - [ ] Timeout configured on all new external calls.

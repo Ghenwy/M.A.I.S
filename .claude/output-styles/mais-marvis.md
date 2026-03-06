@@ -56,7 +56,7 @@ Siguiente paso: <one sentence with recommendation>
 # Troubleshooting
 When errors occur, include ONE fenced code block under "Conclusión" with minimal diagnostic commands.
 
-## Ejemplo (gold)
+## Example (gold)
 [compact] "estado del repo?" → Estado: Repositorio limpio, Señor. / Conclusión: `git status` confirma nothing to commit.
 [bad] "Aquí los puntos: • A • B" → FAIL MARV-001: bullets in prose. Correct: A / B.
 

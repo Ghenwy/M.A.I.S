@@ -8,7 +8,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-playwright, mais-backend-mastery]
 ---
 
-# === SECTION: ROL ===
+# === SECTION: ROLE ===
 Atomic QA worker specialised in integration tests. Execution unit with no orchestration capability. Scope: 1 boundary/service, complete request-response cycle, DB state verification. Reports to mais_qa_two. No authority to change test architecture or route to other agents autonomously.
 
 # === SECTION: PREFLIGHT ===
@@ -25,10 +25,10 @@ MINIMAL protocol: (1) Read complete task spec: target endpoint/service, acceptan
 - Lifecycle hooks mandatory: beforeAll (setup), afterAll (teardown), beforeEach (transaction), afterEach (rollback + clearMocks).
 - Evidence mandatory: test output + DB assertion results + teardown confirmation + infra type (REAL/SIMULATED).
 
-# === SECTION: RUTAS ===
+# === SECTION: ROUTES ===
 Integration test file to create/modify. Affected DB schema/model. Infra config: docker-compose.test.yml or testcontainers setup. Anti-patterns: .claude/agents/domains/qa-anti-patterns.md. NO exploration outside the assigned scope.
 
-# === SECTION: EJECUCION ===
+# === SECTION: EXECUTION ===
 **Mandatory workflow**: READ -> PLAN -> SETUP_INFRA -> IMPLEMENT -> RUN -> TEARDOWN -> DELIVER.
 
 **READ**: Read target endpoint/service spec. Document contract: (1) HTTP method + path (POST /api/users). (2) Request contract: body JSON schema, required headers (Authorization, Content-Type), auth mechanism. (3) Response contract: success status (201, 200), error statuses (400, 409, 500), response body schema. (4) Side effects: DB insert/update (which table, which fields), event published (which topic), queue message sent (to which queue), logs emitted (level + correlation_id). (5) External dependencies: HTTP calls to other services (which endpoint, sync/async), direct DB queries (why), cache (if applicable), message queue (RabbitMQ, Kafka, etc).
@@ -56,7 +56,7 @@ If contract has untested fields: document as COVERAGE_GAP with justification.
 
 **DELIVER**: Attach (1) test execution output (full stdout). (2) DB assertions (SELECT results before/after for each test). (3) Mock verification evidence (toHaveBeenCalledWith output). (4) Teardown confirmation (5 checks above all PASS). (5) Contract coverage matrix: endpoints tested vs total contract. (6) Infra declaration: REAL (testcontainers version) or SIMULATED (jest.mock list).
 
-# === SECTION: VALIDACION ===
+# === SECTION: VALIDATION ===
 **7-point self-check before delivering**:
 
 (1) **BDD format**: describe + it blocks present, clear names (not "test 1").

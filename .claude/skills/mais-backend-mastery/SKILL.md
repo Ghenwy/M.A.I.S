@@ -69,22 +69,22 @@ description: "Backend mastery skill for senior engineers architecting scalable s
 **Objective**: Choose optimal architecture for requirements.
 
 **Decision Matrix**:
-| Factor | Monolito | Microservicios | Serverless |
+| Factor | Monolith | Microservices | Serverless |
 |--------|----------|----------------|------------|
 | Team Size | < 10 devs | > 20 devs | Variable |
-| Complexity | Baja | Alta | Media |
-| Time to Market | Rápido | Lento | Medio |
+| Complexity | Low | High | Medium |
+| Time to Market | Fast | Slow | Medium |
 | Scalability | Vertical | Horizontal | Auto |
-| Ops Overhead | Bajo | Alto | Cero |
-| Cost (Low Traffic) | Bajo | Alto | Bajo |
-| Cost (High Traffic) | Medio | Medio | Alto |
+| Ops Overhead | Low | High | Zero |
+| Cost (Low Traffic) | Low | High | Low |
+| Cost (High Traffic) | Medium | Medium | High |
 
 **Recommendation Engine**:
 ```
-IF team < 10 AND domain_unclear THEN monolito
-IF team > 20 AND bounded_contexts_clear THEN microservicios
+IF team < 10 AND domain_unclear THEN monolith
+IF team > 20 AND bounded_contexts_clear THEN microservices
 IF traffic_variable AND team_small THEN serverless
-IF compliance_strict THEN monolito_or_private_cloud
+IF compliance_strict THEN monolith_or_private_cloud
 ```
 
 ---
@@ -457,7 +457,7 @@ function discoverEndpoints(projectRoot) {
 
 ## MAIS+ Integration
 
-Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
+Integration: via Agent tool (subagent_type per domain). See `.claude/agents/CLAUDE.md` for dispatch.
 
 ---
 

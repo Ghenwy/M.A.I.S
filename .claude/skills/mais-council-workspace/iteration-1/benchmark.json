@@ -1,0 +1,183 @@
+{
+  "metadata": {
+    "skill_name": "mais-council",
+    "skill_path": ".claude/skills/mais-council",
+    "executor_model": "claude-sonnet-4-6",
+    "analyzer_model": "claude-sonnet-4-6",
+    "timestamp": "2026-03-06T16:00:00Z",
+    "evals_run": ["ws-sse-debate", "error-handling-debate", "caching-strategy"],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "eval_name": "ws-sse-debate",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 324.0,
+        "tokens": 54443,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "discussion.md exists with content", "passed": true, "evidence": "328-line file with full council protocol"},
+        {"text": "discussion.md has all 3 position sections", "passed": true, "evidence": "Frontend, Backend, Tech Excellence positions all present"},
+        {"text": "discussion.md has synthesis sections", "passed": true, "evidence": "[CONSENSO] 7 points, [DIVERGENCIA] 3 conflicts, [DECISION] with 6 rationale points"},
+        {"text": "plan.md exists with mandatory sections", "passed": true, "evidence": "Decisiones, Arquitectura, Asignacion, Riesgo all confirmed"},
+        {"text": "DECISION includes rationale not just conclusion", "passed": true, "evidence": "6 numbered rationale points + 2 rejected alternatives with reasons"},
+        {"text": "chain-of-thought evidence in positions", "passed": true, "evidence": "All 3 positions use Step-by-step reasoning with **1.**...**5.** numbered structure"}
+      ],
+      "notes": ["Produced INotificationTransport hexagonal abstraction — architectural depth above baseline"]
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "ws-sse-debate",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.167,
+        "passed": 1,
+        "failed": 5,
+        "total": 6,
+        "time_seconds": 176.7,
+        "tokens": 61620,
+        "tool_calls": 15,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "discussion.md exists with content", "passed": true, "evidence": "File present — high-quality single-agent analysis, codebase-grounded"},
+        {"text": "discussion.md has all 3 position sections", "passed": false, "evidence": "No role-separation headers. Uses Context/Trade-off/Recommendation format instead"},
+        {"text": "discussion.md has synthesis sections", "passed": false, "evidence": "No [CONSENSO]/[DIVERGENCIA]/[DECISION] markers. Single agent narrative."},
+        {"text": "plan.md exists with mandatory sections", "passed": false, "evidence": "No Asignacion (0), no Riesgo (0). Different format."},
+        {"text": "DECISION includes rationale not just conclusion", "passed": false, "evidence": "No formal [DECISION] section with numbered rationale"},
+        {"text": "chain-of-thought evidence in positions", "passed": false, "evidence": "No position papers — no domain-separated reasoning steps"}
+      ],
+      "notes": ["Strong codebase grounding: found SSE already in AgentObservatory.svelte. Correct decision, wrong format."]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "error-handling-debate",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 285.0,
+        "tokens": 49200,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "discussion.md produced", "passed": true, "evidence": "422-line file with 3 position papers and full synthesis"},
+        {"text": "positions show domain-specific reasoning", "passed": true, "evidence": "Frontend: Svelte lifecycle; Backend: error contracts, correlation_id; Tech: CCN analysis, testability matrix"},
+        {"text": "[DIVERGENCIA] documents real conflict", "passed": true, "evidence": "D-01 (granularity), D-02 (retry location), D-03 (circuit breaker) each with trade-off tables"},
+        {"text": "[DECISION] rejects alternatives explicitly", "passed": true, "evidence": "Alternativas Rechazadas table: React ErrorBoundary, ErrorService centralizado, local puro, retry in reporter"},
+        {"text": "plan.md has observable DoD", "passed": true, "evidence": "ErrorReporterImpl <= 125 LOC, CCN <= 15, interface with max 3 public methods as DoD criteria"}
+      ],
+      "notes": ["Timing estimated — session reset. 4-layer architecture with interface injection is the key value-add over baseline."]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "error-handling-debate",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.2,
+        "passed": 1,
+        "failed": 4,
+        "total": 5,
+        "time_seconds": 196.5,
+        "tokens": 57558,
+        "tool_calls": 15,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "discussion.md produced", "passed": true, "evidence": "File present. Correctly identified React ErrorBoundary inapplicable, found OSEvents has no error:* type"},
+        {"text": "positions show domain-specific reasoning", "passed": false, "evidence": "Only 2 position papers (Frontend, Backend). No Tech Excellence position. Assertion requires all 3."},
+        {"text": "[DIVERGENCIA] documents real conflict", "passed": false, "evidence": "No [DIVERGENCIA] section. Trade-offs present inline but not as formal conflict analysis."},
+        {"text": "[DECISION] rejects alternatives explicitly", "passed": false, "evidence": "No [DECISION] section with rejection table. Decision inline as Strategy C recommendation."},
+        {"text": "plan.md has observable DoD", "passed": false, "evidence": "No Asignacion section in plan. No per-agent DoD criteria."}
+      ],
+      "notes": ["Very strong baseline: found boot().catch() blank screen risk, identified no error:* events in OSEvents. Correct decision (ErrorService singleton). Format lacks council structure."]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "caching-strategy",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 262.8,
+        "tokens": 41628,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "all 3 options evaluated", "passed": true, "evidence": "Redis, in-memory Map, localStorage all evaluated with specific pros/cons per option"},
+        {"text": "[DECISION] is specific not vague", "passed": true, "evidence": "InMemoryCache + CachePort — exact class name, interface, TTL value (2500ms)"},
+        {"text": "architecture diagram present", "passed": true, "evidence": "55-line ASCII diagram in plan.md with box-and-line architecture + data flow timing"},
+        {"text": "risks section addresses the decision", "passed": true, "evidence": "CLUSTER-01 assumption, TTL formula, cold start impact — all specific to InMemoryCache"},
+        {"text": "council_id directory created", "passed": false, "evidence": "council-caching-20260306-eval3 NOT found in .claude/Framework/commands/mais_council/"}
+      ],
+      "notes": ["CachePort hexagonal abstraction is the key council value-add vs baseline raw Map. council_id dir missing — Pre-Flight gap."]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "caching-strategy",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.4,
+        "passed": 2,
+        "failed": 3,
+        "total": 5,
+        "time_seconds": 160.4,
+        "tokens": 47449,
+        "tool_calls": 16,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "all 3 options evaluated", "passed": true, "evidence": "Opcion A (in-memory), Opcion B (Redis), Opcion C (localStorage) each with pros/cons"},
+        {"text": "[DECISION] is specific not vague", "passed": true, "evidence": "In-Memory Map con TTL 2500ms — specific, not vague. Grounded in MetricsService.ts existing pattern."},
+        {"text": "architecture diagram present", "passed": false, "evidence": "No ASCII diagram. Prose architecture description only. Missing visual."},
+        {"text": "risks section addresses the decision", "passed": true, "evidence": "Riesgo de datos obsoletos — specific to chosen approach"},
+        {"text": "council_id directory created", "passed": false, "evidence": "N/A — baseline has no council protocol, cannot produce council_id dir"}
+      ],
+      "notes": ["Excellent baseline: found MetricsService.ts already provides client deduplication. Strongest single-agent caching analysis. Missing diagram is only structural gap."]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {"mean": 0.933, "stddev": 0.094, "min": 0.80, "max": 1.0},
+      "time_seconds": {"mean": 290.6, "stddev": 26.0, "min": 262.8, "max": 324.0},
+      "tokens": {"mean": 48424, "stddev": 5285, "min": 41628, "max": 54443}
+    },
+    "without_skill": {
+      "pass_rate": {"mean": 0.256, "stddev": 0.100, "min": 0.167, "max": 0.40},
+      "time_seconds": {"mean": 177.9, "stddev": 15.3, "min": 160.4, "max": 196.5},
+      "tokens": {"mean": 55542, "stddev": 5881, "min": 47449, "max": 61620}
+    },
+    "delta": {
+      "pass_rate": "+0.677",
+      "time_seconds": "+112.7",
+      "tokens": "-7118"
+    }
+  },
+  "notes": [
+    "Assertion 'council_id directory created' fails consistently for with_skill — Pre-Flight phase does not reliably create the output directory before agent dispatch. Fix target for v2.1.",
+    "Assertion 'discussion.md exists' passes 100% in both configurations — non-discriminating. Every agent produces a discussion document regardless of skill.",
+    "Baselines score high on decision quality (correct answers) but low on format compliance (MAIS+ council structure). Skill adds format + architectural depth, not correctness.",
+    "with_skill runs average 112s slower than baseline — orchestration overhead of 3-master parallel dispatch. Tradeoff: +67.7% pass rate for +112s.",
+    "Baselines use MORE tokens than councils (55542 vs 48424) — single agents doing more searching. Council orchestrator is more focused."
+  ]
+}

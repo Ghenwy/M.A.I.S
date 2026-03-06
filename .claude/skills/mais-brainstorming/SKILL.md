@@ -1,155 +1,155 @@
 ---
 name: mais-brainstorming
-description: Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico. Output compacto con bullets accionables.
+description: Use when you need structured ideas with multiple contrasted options, deep thinking, and technical reasoning. Compact output with actionable bullets.
 ---
 
 # Brainstorming v3.0 - MAIS+ Edition
 
-Ideacion estructurada con pensamiento profundo, multiples opciones contrastadas y output accionable.
+Structured ideation with deep thinking, multiple contrasted options, and actionable output.
 
-**v3.0 NOVEDADES**:
-- **Deep Thinking Phase**: Nueva fase de analisis profundo antes de idear
-- **Guaranteed Output**: 5-7 ideas (no 1-2), todas contrastadas
-- **Actionable Bullets**: Implementacion, mejora, ventajas, riesgos por idea
-- **Technical Focus**: Output simple pero tecnico, eficaz, facil de entender
-- **MAIS+ Quality**: Ideas de maxima calidad y efectividad
+**v3.0 NEW**:
+- **Deep Thinking Phase**: New deep analysis phase before ideation
+- **Guaranteed Output**: 5-7 ideas (not 1-2), all contrasted
+- **Actionable Bullets**: Implementation, improvement, advantages, risks per idea
+- **Technical Focus**: Simple but technical, effective, easy-to-understand output
+- **MAIS+ Quality**: Highest quality and effectiveness ideas
 
 ---
 
 ## IA-First Contract
 
 ### Inputs
-- **Tema**: Problema, feature, decision o estrategia
-- **Objetivo**: Que se quiere lograr
-- **Restricciones**: Tiempo, equipo, stack, budget
+- **Topic**: Problem, feature, decision, or strategy
+- **Objective**: What needs to be achieved
+- **Constraints**: Time, team, stack, budget
 
 ### Constraints
-- Max 10 archivos leidos (context-aware)
-- Pregunta de clarificacion antes de idear
-- Output estructurado (no free-form)
+- Max 10 files read (context-aware)
+- Clarification question before ideation
+- Structured output (no free-form)
 
 ### Outputs
-- `idea-map.md` - Mapa mental con todas las ideas
-- `ideas-ranked.json` - Ideas scored con metadata
-- `next-steps.md` - Siguientes pasos recomendados
+- `idea-map.md` - Mind map with all ideas
+- `ideas-ranked.json` - Scored ideas with metadata
+- `next-steps.md` - Recommended next steps
 
 ### Quality Gates
-- 5-7 ideas minimo (no 1-2 solas)
-- Cada idea con feasibility (1-10) y accionabilidad
-- Todas con: como implementar, mejora, ventajas, riesgos
-- Al menos 3 enfoques contrastados por idea
-- MAIS+ quality: ideas efectivas, aplicables
+- 5-7 ideas minimum (not 1-2 alone)
+- Each idea with feasibility (1-10) and actionability
+- All with: how to implement, improvement, advantages, risks
+- At least 3 contrasted approaches per idea
+- MAIS+ quality: effective, applicable ideas
 
 ### Error Codes
-- `BRAIN-MISSING-GOAL`: Objetivo no definido
-- `BRAIN-SCOPE-AMBIGUOUS`: Alcance insuficiente
-- `BRAIN-NO-ALTERNATIVES`: Menos de 3 opciones
-- `BRAIN-NO-ACTION`: Ideas sin accionabilidad
+- `BRAIN-MISSING-GOAL`: Objective not defined
+- `BRAIN-SCOPE-AMBIGUOUS`: Insufficient scope
+- `BRAIN-NO-ALTERNATIVES`: Fewer than 3 options
+- `BRAIN-NO-ACTION`: Ideas without actionability
 
 ---
 
 ## Workflow v3.0
 
-### FASE 0: Deep Context Analysis (NUEVA)
+### PHASE 0: Deep Context Analysis (NEW)
 
-Antes de idear, analizar profundo:
+Before ideating, analyze deeply:
 
 **0.1 Project State**
-- Ultimos 10-20 commits relevantes
-- Issues abiertas relacionadas
-- Docs recientes en `.claude/Framework/Documentacion/`
-- Stack detectado (si existe)
+- Last 10-20 relevant commits
+- Related open issues
+- Recent docs in `.claude/Framework/Documentacion/`
+- Detected stack (if any)
 
 **0.2 Problem Understanding**
-- Cual es el PROBLEMA REAL?
-- Quien lo sufre?
-- Que impacto tiene?
-- Que soluciones se intentaron?
+- What is the REAL PROBLEM?
+- Who suffers from it?
+- What impact does it have?
+- What solutions were attempted?
 
 **0.3 Constraint Analysis**
-- Limites tecnicos
-- Limites de tiempo/equipo
-- Dependencias externas
+- Technical limits
+- Time/team limits
+- External dependencies
 
 **0.4 MAIS+ Strategic Lens**
-- Encaja en roadmap actual?
-- Es incremental o transformacional?
-- Alinea con vision MAIS+?
+- Fits current roadmap?
+- Incremental or transformational?
+- Aligned with MAIS+ vision?
 
-Output: Context Matrix con insights profundos.
-
----
-
-### FASE 1: Structured Ideation (Metodos)
-
-Segun el tipo de problema, elegir metodo:
-
-**SCAMPER** (para features/mejoras):
-- S: Substitute - Que podemos reemplazar?
-- C: Combine - Que podemos mezclar?
-- A: Adapt - Que podemos adaptar de otros contextos?
-- M: Modify - Que podemos cambiar/reespacializar?
-- P: Put to other use - A que otro use aplicamos esto?
-- E: Eliminate - Que podemos quitar?
-- R: Reverse - Que podemos invertir?
-
-**Six Thinking Hats** (para decisiones/estrategia):
-- White: Datos/hechos objetivos
-- Red: Sentimientos/intuicion del usuario
-- Black: Precauciones/riesgos
-- Yellow: Beneficios/ventajas
-- Green: Creatividad/alternativas
-- Blue: Proceso/plan accion
-
-**5 Whys** (para problemas/bugs):
-- Preguntar "por que?" 5 veces hasta raiz
-- Generar 2-3 soluciones atacando raiz
-
-**Reverse Brainstorming** (para obstaculos):
-- "Como causariamos [problema]?"
-- Invertir cada respuesta en solucion
+Output: Context Matrix with deep insights.
 
 ---
 
-### FASE 2: Idea Generation (5-7 minimo)
+### PHASE 1: Structured Ideation (Methods)
 
-Generar multiples opciones con formato estructurado:
+Choose method based on problem type:
+
+**SCAMPER** (for features/improvements):
+- S: Substitute - What can we replace?
+- C: Combine - What can we merge?
+- A: Adapt - What can we adapt from other contexts?
+- M: Modify - What can we change/reshape?
+- P: Put to other use - What other use can we apply this to?
+- E: Eliminate - What can we remove?
+- R: Reverse - What can we invert?
+
+**Six Thinking Hats** (for decisions/strategy):
+- White: Objective data/facts
+- Red: User feelings/intuition
+- Black: Cautions/risks
+- Yellow: Benefits/advantages
+- Green: Creativity/alternatives
+- Blue: Process/action plan
+
+**5 Whys** (for problems/bugs):
+- Ask "why?" 5 times until root cause
+- Generate 2-3 solutions attacking root cause
+
+**Reverse Brainstorming** (for obstacles):
+- "How would we cause [problem]?"
+- Invert each answer into a solution
+
+---
+
+### PHASE 2: Idea Generation (5-7 minimum)
+
+Generate multiple options with structured format:
 
 ```markdown
-## Idea 1. [Nombre]
+## Idea 1. [Name]
 
-**Concepto**: Una linea (que es)
+**Concept**: One line (what it is)
 
-**Por que funciona**: Razonamiento tecnico (2-3 lineas)
+**Why it works**: Technical reasoning (2-3 lines)
 
-**Como implementarla**:
-- [Paso 1]: Accion concreta
-- [Paso 2]: Accion concreta
-- [Paso 3]: Accion concreta
+**How to implement**:
+- [Step 1]: Concrete action
+- [Step 2]: Concrete action
+- [Step 3]: Concrete action
 
-**En que mejora**:
-- [Aspecto 1]: Mejora especifica
-- [Aspecto 2]: Mejora especifica
+**What it improves**:
+- [Aspect 1]: Specific improvement
+- [Aspect 2]: Specific improvement
 
-**Ventajas**:
-- [Ventaja 1]: Beneficio claro
-- [Ventaja 2]: Beneficio claro
+**Advantages**:
+- [Advantage 1]: Clear benefit
+- [Advantage 2]: Clear benefit
 
-**Riesgos**:
-- [Riesgo 1] -> [Mitigacion]
-- [Riesgo 2] -> [Mitigacion]
+**Risks**:
+- [Risk 1] -> [Mitigation]
+- [Risk 2] -> [Mitigation]
 
-**Feasibility**: X/10 (tecnica, tiempo, complejidad)
-**Enfoques alternativos**:
-- [Alternativa A]: Enfoque diferente
-- [Alternativa B]: Enfoque diferente
+**Feasibility**: X/10 (technical, time, complexity)
+**Alternative approaches**:
+- [Alternative A]: Different approach
+- [Alternative B]: Different approach
 ```
 
 ---
 
-### FASE 3: Contrastacion y Ranking
+### PHASE 3: Comparison and Ranking
 
-Comparar ideas entre si:
+Compare ideas against each other:
 
 | Idea | Feasibility | Impacto | Unico | MAIS+ Fit | Score (0-100) |
 |-------|-------------|----------|--------|------------|----------------|
@@ -157,16 +157,16 @@ Comparar ideas entre si:
 | Idea 2 | 5/10 | Medio | No | Medio | 52 |
 
 **Scoring Formula**:
-- Feasibility (30%): Tecnica + tiempo + complejidad
-- Impacto (40%): Cuanto mejora el problema
-- Unico (15%): Diferenciacion / copiable
-- MAIS+ Fit (15%): Alineacion con calidad MAIS+
+- Feasibility (30%): Technical + time + complexity
+- Impact (40%): How much it improves the problem
+- Unique (15%): Differentiation / copiability
+- MAIS+ Fit (15%): Alignment with MAIS+ quality
 
 ---
 
-### FASE 4: Visualizacion (Mind Map)
+### PHASE 4: Visualization (Mind Map)
 
-Generar mapa mental con clusters:
+Generate mind map with clusters:
 
 ```mermaid
 mindmap
@@ -189,37 +189,37 @@ mindmap
 
 ---
 
-### FASE 5: Output Estructurado
+### PHASE 5: Structured Output
 
-Guardar en `.claude/Framework/Documentacion/planificadores/YYYY-MM-DD-<topic>-design.md`:
+Save to `.claude/Framework/Documentacion/planificadores/YYYY-MM-DD-<topic>-design.md`:
 
-**Seccion 1: Contexto Analizado**
-- Commits revisados: [count]
-- Docs consultadas: [list]
-- Problema identificado: [descripcion]
-- Restricciones: [list]
+**Section 1: Analyzed Context**
+- Commits reviewed: [count]
+- Docs consulted: [list]
+- Problem identified: [description]
+- Constraints: [list]
 
-**Seccion 2: Ideas Generadas (5-7)**
-- Cada idea con bullets accionables
-- Implementacion, mejora, ventajas, riesgos
-- Enfoques alternativos contrastados
+**Section 2: Generated Ideas (5-7)**
+- Each idea with actionable bullets
+- Implementation, improvement, advantages, risks
+- Contrasted alternative approaches
 
-**Seccion 3: Ranking y Recomendacion**
-- Tabla de scoring
-- Ganadora con justificacion
-- Next steps con prioridad
+**Section 3: Ranking and Recommendation**
+- Scoring table
+- Winner with justification
+- Next steps with priority
 
-**Seccion 4: Mind Map**
-- Mermaid code para visualizacion
+**Section 4: Mind Map**
+- Mermaid code for visualization
 
-**Seccion 5: Next Steps**
-- Acciones inmediatas (Do Now)
-- Investigacion necesaria (Do Next)
-- Decisiones pendientes (Ask)
+**Section 5: Next Steps**
+- Immediate actions (Do Now)
+- Required research (Do Next)
+- Pending decisions (Ask)
 
 ---
 
-## Metodos Configuracion
+## Methods Configuration
 
 ```yaml
 IDEATION_METHODS:
@@ -261,45 +261,45 @@ CONTEXT_KEYWORDS:
 
 ---
 
-## Principios v3.0
+## Principles v3.0
 
-**Pensamiento Profundo**:
-- Analizar contexto antes de idear
-- Entender problema real (no superficie)
-- Considerar multiples enfoques
-- Contrastar opciones entre si
+**Deep Thinking**:
+- Analyze context before ideating
+- Understand real problem (not surface)
+- Consider multiple approaches
+- Contrast options against each other
 
-**Calidad MAIS+**:
-- Ideas accionables (no teoricas)
-- Implementacion concreta (steps claros)
-- Riesgos mitiganados (no solo listar)
-- Ventajas cuantificadas (no genericas)
+**MAIS+ Quality**:
+- Actionable ideas (not theoretical)
+- Concrete implementation (clear steps)
+- Mitigated risks (not just listed)
+- Quantified advantages (not generic)
 
-**Eficacia**:
-- 5-7 ideas minimo (no 1-2 solas)
-- Output simple pero tecnico
-- Sin verbosidad innecesaria
-- Facil de entender y ejecutar
+**Effectiveness**:
+- 5-7 ideas minimum (not 1-2 alone)
+- Simple but technical output
+- No unnecessary verbosity
+- Easy to understand and execute
 
-**Deterministico**:
-- Mismo formato siempre
-- Bullets, no parrafos largos
-- Scoring objetivo (no subjetivo)
+**Deterministic**:
+- Same format always
+- Bullets, not long paragraphs
+- Objective scoring (not subjective)
 
 ---
 
-## Ejemplos de Uso
+## Usage Examples
 
-### Ejemplo 1: Feature Onboarding
+### Example 1: Feature Onboarding
 
 **Input**: "Necesitamos mejorar el onboarding de usuarios nuevos"
 
-**FASE 0 - Deep Context**:
+**PHASE 0 - Deep Context**:
 - Commits: onboarding-v2 add, welcome-email fix
 - Docs: onboarding-specs.md
 - Problema: 40% drop-off en step 2
 
-**FASE 1-2 - SCAMPER Ideation**:
+**PHASE 1-2 - SCAMPER Ideation**:
 - S: Welcome video -> Interactive tour
 - C: Tour + checklist combined
 - A: Adapt from product X (guides)
@@ -308,13 +308,13 @@ CONTEXT_KEYWORDS:
 - E: Eliminate PDF manual download
 - R: Reverse -> Start with use case, not features
 
-**Output**: 7 ideas contrastadas con bullets accionables
+**Output**: 7 contrasted ideas with actionable bullets
 
-### Ejemplo 2: Decision Arquitectura
+### Example 2: Architecture Decision
 
 **Input**: "Monolito o microservicios para proyecto X?"
 
-**FASE 1-2 - Six Hats Ideation**:
+**PHASE 1-2 - Six Hats Ideation**:
 - White: Data actual 2TB, growing 20%/mes
 - Red: Equipo teme monolito lento
 - Black: Microservicios anaden complejidad ops
@@ -322,48 +322,48 @@ CONTEXT_KEYWORDS:
 - Green: Micros permiten escalar independiente
 - Blue: Migration faseada en 12 meses
 
-**Output**: 6 enfoques con ventajas/riesgos comparados
+**Output**: 6 approaches with compared advantages/risks
 
 ---
 
 ## Output Templates
 
-### Template Por Idea (Compacto)
+### Template Per Idea (Compact)
 
 ```markdown
-## [N]. [Nombre Idea]
+## [N]. [Idea Name]
 
-**Concepto**: [Una linea clara]
+**Concept**: [One clear line]
 
-**Por que**: [Razonamiento tecnico 2-3 lineas]
+**Why**: [Technical reasoning 2-3 lines]
 
-**Implementacion**:
-- bullet1: [Accion concreta]
-- bullet2: [Accion concreta]
-- bullet3: [Accion concreta]
+**Implementation**:
+- bullet1: [Concrete action]
+- bullet2: [Concrete action]
+- bullet3: [Concrete action]
 
-**Mejora**:
-- bullet1: [Aspecto + mejora]
-- bullet2: [Aspecto + mejora]
+**Improvement**:
+- bullet1: [Aspect + improvement]
+- bullet2: [Aspect + improvement]
 
-**Ventajas**:
-- bullet1: [Beneficio claro]
-- bullet2: [Beneficio claro]
+**Advantages**:
+- bullet1: [Clear benefit]
+- bullet2: [Clear benefit]
 
-**Riesgos | Mitigacion**:
-- [Riesgo] -> [Plan para mitigar]
+**Risks | Mitigation**:
+- [Risk] -> [Mitigation plan]
 
-**Alternativas**:
-- [Enfoque A]: [Diferencia clave]
-- [Enfoque B]: [Diferencia clave]
+**Alternatives**:
+- [Approach A]: [Key difference]
+- [Approach B]: [Key difference]
 
 **Feasibility**: X/10 | **MAIS+ Score**: Y/100
 ```
 
-### Template Ranking
+### Ranking Template
 
 ```markdown
-## Ranking de Opciones
+## Options Ranking
 
 | Idea | Feasibility | Impacto | Unico | MAIS+ Fit | Score | Priority |
 |-------|-------------|----------|--------|------------|-------|----------|
@@ -373,9 +373,9 @@ CONTEXT_KEYWORDS:
 ---
 
 ## Version History
-- v3.0: Deep thinking, 5-7 ideas garantizadas, bullets accionables, MAIS+ quality
-- v2.0: AI-powered ideation + visualization + context-aware (deprecado)
-- v1.0: Dialogue-only brainstorming (deprecado)
+- v3.0: Deep thinking, 5-7 guaranteed ideas, actionable bullets, MAIS+ quality
+- v2.0: AI-powered ideation + visualization + context-aware (deprecated)
+- v1.0: Dialogue-only brainstorming (deprecated)
 
 ---
 

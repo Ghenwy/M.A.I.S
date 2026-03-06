@@ -1,0 +1,8 @@
+{
+  "total_tokens": 57558,
+  "duration_ms": 196512,
+  "total_duration_seconds": 196.5,
+  "tool_uses": 15,
+  "decision": "ErrorService singleton (Strategy C) as primary + svelte:boundary at window-content level as safety net",
+  "notes": "Read codebase: 31 Svelte components, EventBus.ts, OSEvents types. Found: no error:* event in OSEvents, boot().catch() produces blank screen. Correctly identified React ErrorBoundary is not applicable (Svelte project). Very grounded analysis."
+}

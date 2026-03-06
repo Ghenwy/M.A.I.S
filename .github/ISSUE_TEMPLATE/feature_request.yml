@@ -1,5 +1,5 @@
 name: "Feature Request"
-description: "Proponer una nueva funcionalidad o mejora para MAIS+ Framework"
+description: "Propose a new feature or improvement for MAIS+ Framework"
 title: "feat(<scope>): "
 labels: ["enhancement"]
 body:
@@ -7,22 +7,22 @@ body:
     attributes:
       value: |
         ## MAIS+ Feature Request
-        Completa todos los campos obligatorios. Cuanto mas contexto, mejor la implementacion.
+        Complete all mandatory fields. The more context, the better the implementation.
 
   - type: input
     id: scope
     attributes:
-      label: Scope / Modulo afectado
-      description: "Componente principal: agents, core, skills, commands, rules, webos, framework, dashboard, telegram"
-      placeholder: "ej: agents, core/scripts, webos/shell"
+      label: Scope / Affected module
+      description: "Main component: agents, core, skills, commands, rules, webos, framework, dashboard, telegram"
+      placeholder: "e.g.: agents, core/scripts, webos/shell"
     validations:
       required: true
 
   - type: textarea
     id: problem
     attributes:
-      label: Problema o necesidad
-      description: "Que problema resuelve esto? Que dolor existe hoy? Se especifico y cuantifica si es posible."
+      label: Problem or need
+      description: "What problem does this solve? What pain exists today? Be specific and quantify if possible."
       placeholder: |
         Hoy, cuando ejecuto /mais_executor con 5+ fases, no hay forma de saber
         el progreso sin leer el terminal completo. Esto obliga a revisar ~200 lineas
@@ -33,8 +33,8 @@ body:
   - type: textarea
     id: solution
     attributes:
-      label: Solucion propuesta
-      description: "Como deberia funcionar? Describe el comportamiento esperado."
+      label: Proposed solution
+      description: "How should it work? Describe the expected behavior."
       placeholder: |
         Un progress bar inline que muestre: fase actual / total, % completado,
         y tiempo estimado restante. Visible en TUI y terminal.
@@ -44,24 +44,24 @@ body:
   - type: dropdown
     id: priority
     attributes:
-      label: Prioridad (DevFamily)
-      description: "P0=critico P1=alto P2=medio P3=bajo"
+      label: Priority (DevFamily)
+      description: "P0=critical P1=high P2=medium P3=low"
       options:
-        - P0 - Critico (bloquea trabajo)
-        - P1 - Alto (impacta productividad)
-        - P2 - Medio (mejora notable)
-        - P3 - Bajo (nice to have)
+        - P0 - Critical (blocks work)
+        - P1 - High (impacts productivity)
+        - P2 - Medium (notable improvement)
+        - P3 - Low (nice to have)
     validations:
       required: true
 
   - type: dropdown
     id: horizon
     attributes:
-      label: Horizonte
-      description: "Cuando deberia implementarse?"
+      label: Horizon
+      description: "When should this be implemented?"
       options:
-        - NOW (esta semana)
-        - SOON (este mes)
+        - NOW (this week)
+        - SOON (this month)
         - LATER (backlog)
     validations:
       required: true
@@ -69,23 +69,23 @@ body:
   - type: dropdown
     id: scope_matrix
     attributes:
-      label: Scope Matrix estimado
-      description: "Complejidad estimada segun MAIS+ Scope Matrix"
+      label: Estimated Scope Matrix
+      description: "Estimated complexity per MAIS+ Scope Matrix"
       options:
         - PoC (<2.5h IA)
         - MVP (<5h IA)
         - "MVP+ (<8.3h IA)"
         - Production (<20h IA)
         - Enterprise (<50h IA)
-        - No estoy seguro
+        - Not sure
     validations:
       required: true
 
   - type: textarea
     id: acceptance
     attributes:
-      label: Criterios de aceptacion
-      description: "Condiciones verificables que definen DONE. Usa checklist."
+      label: Acceptance criteria
+      description: "Verifiable conditions that define DONE. Use checklist."
       placeholder: |
         - [ ] Progress bar visible en TUI con fase actual/total
         - [ ] Porcentaje de completado actualizado en tiempo real
@@ -101,17 +101,17 @@ body:
   - type: textarea
     id: context
     attributes:
-      label: Contexto adicional
-      description: "Referencias, mockups, issues relacionados, links a ficheros relevantes. Opcional."
-      placeholder: "Relacionado con #9. Ver .claude/core/scripts/executor/ para contexto."
+      label: Additional context
+      description: "References, mockups, related issues, links to relevant files. Optional."
+      placeholder: "Related to #9. See .claude/core/scripts/executor/ for context."
     validations:
       required: false
 
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternativas consideradas
-      description: "Otras opciones evaluadas y por que se descartaron. Opcional."
-      placeholder: "Alternativa A: polling via API — descartada por complejidad de endpoint adicional."
+      label: Alternatives considered
+      description: "Other options evaluated and why they were discarded. Optional."
+      placeholder: "Alternative A: polling via API -- discarded due to additional endpoint complexity."
     validations:
       required: false

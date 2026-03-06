@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-04T22:42:33.906Z",
+  "generated": "2026-03-06T16:41:26.546Z",
   "version": "3.0.0",
   "totalAgents": 34,
   "summary": {
@@ -24,14 +24,15 @@
       "research": 1
     },
     "byPrimaryScope": {
-      "backend": 6,
+      "backend": 5,
       "orchestration": 1,
       "frontend": 8,
       "sre": 3,
-      "qa": 7,
+      "qa": 8,
       "security": 5,
-      "architecture": 3,
-      "research": 1
+      "architecture": 2,
+      "research": 1,
+      "performance": 1
     }
   },
   "agents": [
@@ -59,11 +60,11 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 7
+          "score": 9
         },
         "secondary": {
           "domain": "architecture",
-          "score": 3
+          "score": 4
         }
       },
       "useCases": [],
@@ -129,11 +130,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 10
+          "score": 12
         },
         "secondary": {
           "domain": "architecture",
-          "score": 4
+          "score": 5
         }
       },
       "useCases": [],
@@ -196,7 +197,7 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 10
+          "score": 11
         },
         "secondary": {
           "domain": "backend",
@@ -262,11 +263,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 11
+          "score": 14
         },
         "secondary": {
           "domain": "backend",
-          "score": 3
+          "score": 4
         }
       },
       "useCases": [],
@@ -325,11 +326,11 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 7
+          "score": 9
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 2
+          "score": 3
         }
       },
       "useCases": [],
@@ -354,12 +355,12 @@
       },
       "scope": {
         "primary": {
-          "domain": "backend",
-          "score": 4
+          "domain": "qa",
+          "score": 6
         },
         "secondary": {
-          "domain": "qa",
-          "score": 4
+          "domain": "backend",
+          "score": 5
         }
       },
       "useCases": [],
@@ -383,11 +384,11 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 4
+          "score": 5
         },
         "secondary": {
           "domain": "qa",
-          "score": 2
+          "score": 4
         }
       },
       "useCases": [],
@@ -411,11 +412,11 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 3
+          "score": 5
         },
         "secondary": {
-          "domain": "orchestration",
-          "score": 1
+          "domain": "performance",
+          "score": 1.8
         }
       },
       "useCases": [],
@@ -470,7 +471,7 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 6
+          "score": 8
         },
         "secondary": {
           "domain": "performance",
@@ -500,11 +501,11 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 4
+          "score": 5
         },
         "secondary": {
-          "domain": "frontend",
-          "score": 3
+          "domain": "i18n",
+          "score": 4.5
         }
       },
       "useCases": [],
@@ -528,11 +529,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 6
+          "score": 9
         },
         "secondary": {
           "domain": "qa",
-          "score": 2
+          "score": 4
         }
       },
       "useCases": [],
@@ -556,11 +557,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 5
+          "score": 7
         },
         "secondary": {
           "domain": "performance",
-          "score": 1.8
+          "score": 3.6
         }
       },
       "useCases": [],
@@ -584,7 +585,7 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 4
+          "score": 6
         },
         "secondary": {
           "domain": "orchestration",
@@ -614,7 +615,7 @@
       "scope": {
         "primary": {
           "domain": "sre",
-          "score": 4
+          "score": 7
         },
         "secondary": {
           "domain": "orchestration",
@@ -642,7 +643,7 @@
       "scope": {
         "primary": {
           "domain": "sre",
-          "score": 5
+          "score": 8
         },
         "secondary": {
           "domain": "architecture",
@@ -673,7 +674,7 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 7
+          "score": 10
         },
         "secondary": {
           "domain": "orchestration",
@@ -703,11 +704,11 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 14
+          "score": 22
         },
         "secondary": {
           "domain": "architecture",
-          "score": 1
+          "score": 2
         }
       },
       "useCases": [],
@@ -731,7 +732,7 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 9
+          "score": 13
         },
         "secondary": {
           "domain": "architecture",
@@ -759,11 +760,11 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 9
+          "score": 13
         },
         "secondary": {
           "domain": "backend",
-          "score": 1
+          "score": 2
         }
       },
       "useCases": [],
@@ -787,7 +788,7 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 5
+          "score": 6
         },
         "secondary": {
           "domain": "architecture",
@@ -842,11 +843,11 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 5
+          "score": 6
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 2
+          "score": 3
         }
       },
       "useCases": [],
@@ -872,11 +873,11 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 7
+          "score": 8
         },
         "secondary": {
           "domain": "qa",
-          "score": 2
+          "score": 4
         }
       },
       "useCases": [],
@@ -900,7 +901,7 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 4
+          "score": 5
         },
         "secondary": {
           "domain": "qa",
@@ -931,7 +932,7 @@
           "score": 4
         },
         "secondary": {
-          "domain": "qa",
+          "domain": "frontend",
           "score": 2
         }
       },
@@ -1015,12 +1016,12 @@
       },
       "scope": {
         "primary": {
-          "domain": "architecture",
-          "score": 2
+          "domain": "performance",
+          "score": 3.6
         },
         "secondary": {
-          "domain": "performance",
-          "score": 1.8
+          "domain": "architecture",
+          "score": 3
         }
       },
       "useCases": [],

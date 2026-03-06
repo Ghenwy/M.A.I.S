@@ -1,12 +1,12 @@
 # Scope Matrix - Quick Reference
 
-**MAIS+ Framework v10.3.2** | Tabla rapida para planificadores
+**MAIS+ Framework v10.3.2** | Quick table for planners
 
 ---
 
-## Tiempos Maximos (IA)
+## Maximum Times (AI)
 
-| Scope | Horas IA | Minutos |
+| Scope | AI Hours | Minutes |
 |-------|----------|---------|
 | PoC | <2.5h | <150 min |
 | MVP | <5h | <300 min |
@@ -16,7 +16,7 @@
 
 ---
 
-## Formula de Duracion
+## Duration Formula
 
 ```
 duration_hours = BASE_HOURS_IA[scope] x FACTOR[est_h]
@@ -40,21 +40,21 @@ duration_hours = BASE_HOURS_IA[scope] x FACTOR[est_h]
 
 ---
 
-## QA Minima por Scope
+## Minimum QA per Scope
 
-| Scope | Gates Obligatorios |
+| Scope | Mandatory Gates |
 |-------|-------------------|
 | PoC | LINT + BUILD + SMOKE + (UNIT o FUNC) |
-| MVP | Todo PoC + UNIT en criticos |
+| MVP | All PoC + UNIT on critical modules |
 | MVP+ | Todo MVP + E2E + VISUAL |
 | Production | Todo MVP+ + MANUAL + LOG + A11Y |
-| Enterprise | Igual Production |
+| Enterprise | Same as Production |
 
 ---
 
-## Cobertura Esperada
+## Expected Coverage
 
-| Scope | Minima | Foco |
+| Scope | Minimum | Focus |
 |-------|--------|------|
 | PoC | 40% | core tocado |
 | MVP | 40% | modulos afectados |
@@ -64,7 +64,7 @@ duration_hours = BASE_HOURS_IA[scope] x FACTOR[est_h]
 
 ---
 
-## Arbol de Decision
+## Decision Tree
 
 ```
 Proyecto Nuevo?
@@ -82,7 +82,7 @@ Proyecto Nuevo?
 
 ---
 
-## Inline Function (copiar/pegar)
+## Inline Function (copy/paste)
 
 ```javascript
 function calculateScopeHours(scope, est_h = 'medio') {
@@ -91,9 +91,9 @@ function calculateScopeHours(scope, est_h = 'medio') {
   return BASE[scope] * FACTOR[est_h];
 }
 
-// Ejemplo:
-// calculateScopeHours('mvp', 'alto') → 10 horas
-// calculateScopeHours('poc', 'bajo') → 1.25 horas
+// Example:
+// calculateScopeHours('mvp', 'alto') → 10 hours
+// calculateScopeHours('poc', 'bajo') → 1.25 hours
 ```
 
 ---
@@ -101,37 +101,37 @@ function calculateScopeHours(scope, est_h = 'medio') {
 ## CLI Calculator
 
 ```bash
-# Uso basico
+# Basic usage
 node .claude/core/scripts/scope/scope-calculator.js --scope mvp
 
-# Con estimacion
+# With estimation
 node .claude/core/scripts/scope/scope-calculator.js --scope mvp --est_h alto --output json
 
-# Formatos
+# Formats
 --output text|json|markdown
 ```
 
 ---
 
-## Gates Canonicos
+## Canonical Gates
 
-| Gate | Descripcion | Ejemplo |
+| Gate | Description | Example |
 |------|-------------|---------|
-| INIT | Inicializacion | npm install |
-| BUILD | Compilacion | npm run build |
-| LINT | Calidad codigo | eslint, ruff |
-| TEST | Tests auto | UNIT, FUNC, INTEGRATION |
-| TYPES | Verificacion tipos | tsc --noEmit, mypy |
+| INIT | Initialization | npm install |
+| BUILD | Compilation | npm run build |
+| LINT | Code quality | eslint, ruff |
+| TEST | Auto tests | UNIT, FUNC, INTEGRATION |
+| TYPES | Type verification | tsc --noEmit, mypy |
 | E2E | End-to-end | playwright, cypress |
-| MANUAL | Validacion humana | code review |
-| DOCS | Documentacion | generated/present |
-| CI | Integracion continua | workflows |
-| SEC | Seguridad | npm audit, snyk |
-| QA | Calidad general | CHECKPHASE |
+| MANUAL | Human validation | code review |
+| DOCS | Documentation | generated/present |
+| CI | Continuous integration | workflows |
+| SEC | Security | npm audit, snyk |
+| QA | General quality | CHECKPHASE |
 | VISUAL | UI visual | screenshots |
-| A11Y | Accesibilidad | axe, lighthouse |
+| A11Y | Accessibility | axe, lighthouse |
 | PERF | Performance | lighthouse, benchmarks |
-| OBS | Observabilidad | logs, metrics |
+| OBS | Observability | logs, metrics |
 | LOG | Logging | structured logs |
 
 ---

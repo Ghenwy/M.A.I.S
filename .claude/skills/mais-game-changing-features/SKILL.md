@@ -7,43 +7,43 @@ description: Use when/Usar cuando you need to identify 10x product opportunities
 
 Strategic product thinking by MAIS+ Framework. Find moves that 10x product value with **guaranteed output structure** and **deep MAIS+ identity**.
 
-**v3.0 NOVEDADES**:
-- **SALIDA GARANTIZADA**: Siempre 4 game-changers + 6 mid-range + 10 gems
-- **Deep Context Phase**: Nueva fase de analisis profundo del contexto antes de idear
-- **MAIS+ Identity**: Identidad de marca en toda la salida
+**v3.0 HIGHLIGHTS**:
+- **GUARANTEED OUTPUT**: Always 4 game-changers + 6 mid-range + 10 gems
+- **Deep Context Phase**: New deep context analysis phase before ideation
+- **MAIS+ Identity**: Brand identity throughout all output
 - **Enhanced Frameworks**: Jobs To Be Done, Blue Ocean, Mental Models
-- **Think Deeper**: 7 preguntas de incubacion (antes 5), mas rigor
+- **Think Deeper**: 7 incubation questions (previously 5), more rigor
 
-**v2.1 PRESERVADO**: Incubation (5→7 deep questions), Stress Test, 3-Round Refinement, First Principles Drill, Calculated Scoring, Confidence Tracking.
+**v2.1 PRESERVED**: Incubation (5->7 deep questions), Stress Test, 3-Round Refinement, First Principles Drill, Calculated Scoring, Confidence Tracking.
 
 ## IA-First Contract
 Inputs
-- Producto/area objetivo
-- Objetivo principal (crecimiento, retencion, revenue, eficiencia)
-- Restricciones (tiempo, equipo, budget, riesgos)
+- Target product/area
+- Primary objective (growth, retention, revenue, efficiency)
+- Constraints (time, team, budget, risks)
 
 Constraints
-- NO incrementalismo sin justificacion 10x
-- Hipotesis medibles y falsables
-- Evidencia real desde codebase/docs cuando disponible
+- NO incrementalism without 10x justification
+- Measurable and falsifiable hypotheses
+- Real evidence from codebase/docs when available
 
 Outputs
-- **4 Game-Changers** (Massive, transformadores)
+- **4 Game-Changers** (Massive, transformative)
 - **6 Mid-Range Improvements** (Medium, force multipliers)
-- **10 Gems** (Small, alto impacto/baja dificultad)
+- **10 Gems** (Small, high impact/low effort)
 
 Quality Gates
-- Todas las oportunidades incubadas (7 preguntas)
-- Stress test completo para [Fire]/[OK]
-- 3 rondas de refinement documentadas
-- Scoring calculado (no subjetivo)
-- Identidad MAIS+ en salida
+- All opportunities incubated (7 questions)
+- Full stress test for [Fire]/[OK]
+- 3 rounds of refinement documented
+- Calculated scoring (not subjective)
+- MAIS+ identity in output
 
 Error Codes
-- `10X-NO-GOAL`: Objetivo no definido
-- `10X-NO-METRICS`: Falta metricas de impacto
-- `10X-NO-DEEP`: Analisis profundo insuficiente
-- `10X-NO-MAIS`: Falta identidad MAIS+ en salida
+- `10X-NO-GOAL`: Objective not defined
+- `10X-NO-METRICS`: Missing impact metrics
+- `10X-NO-DEEP`: Insufficient deep analysis
+- `10X-NO-MAIS`: Missing MAIS+ identity in output
 
 > ALL responses go to `.claude/docs/ai/<product-or-area>/10x/session-N.md`
 > MAIS+ Framework - Strategic Product Thinking
@@ -53,42 +53,42 @@ Error Codes
 ## Session Setup
 
 User provides:
-- **Product/Area**: Target del analisis
-- **Current state**: Descripcion de lo que existe
-- **Constraints**: Limites tecnicos, timeline, tamaño equipo
-- **Objective**: Que queremos lograr (retencion, crecimiento, etc.)
+- **Product/Area**: Analysis target
+- **Current state**: Description of what exists
+- **Constraints**: Technical limits, timeline, team size
+- **Objective**: What we want to achieve (retention, growth, etc.)
 
 ---
 
-## Workflow Completo MAIS+ v3.0
+## Full Workflow MAIS+ v3.0
 
-### FASE 0: Deep Context Analysis (NUEVO)
+### PHASE 0: Deep Context Analysis (NEW)
 
-Antes de idear, analizar profundamente el contexto:
+Before ideating, analyze context deeply:
 
 **0.1 Codebase Deep Dive**:
-- Que recursos existen? (endpoints, componentes, features)
-- Que datos tenemos? (telemetry, analytics, logs)
-- Que patrones se repiten? (code patterns, user flows)
-- Que deuda tecnica? (gaps, bugs,TODOs)
+- What resources exist? (endpoints, components, features)
+- What data do we have? (telemetry, analytics, logs)
+- What patterns repeat? (code patterns, user flows)
+- What tech debt? (gaps, bugs, TODOs)
 
 **0.2 User Understanding**:
-- Quienes son los usuarios reales? (personas concretas)
-- Que hacen realmente? (jobs-to-be-done)
-- Que les duele? (pain points cuantificados)
-- Que desean pero no piden? (latent needs)
+- Who are the real users? (concrete personas)
+- What do they actually do? (jobs-to-be-done)
+- What hurts them? (quantified pain points)
+- What do they want but don't ask for? (latent needs)
 
 **0.3 Market Position**:
-- Quien compite? (directos, alternativas)
-- Que nos hace unico? (differentiators)
-- Que tendencia emerge? (tech, market, behavior)
+- Who competes? (direct, alternatives)
+- What makes us unique? (differentiators)
+- What trends are emerging? (tech, market, behavior)
 
 **0.4 MAIS+ Strategic Lens**:
-- MAIS+ Value Prop: Que valor entregamos?
-- MAIS+ Moat: Que es defendible?
-- MAIS+ Next Level: A que siguiente capa podemos subir?
+- MAIS+ Value Prop: What value do we deliver?
+- MAIS+ Moat: What is defensible?
+- MAIS+ Next Level: What next layer can we reach?
 
-Output: Context Matrix con insights profundos antes de idear.
+Output: Context Matrix with deep insights before ideation.
 
 ---
 
@@ -98,12 +98,12 @@ Output: Context Matrix con insights profundos antes de idear.
 
 | Dimension | Question | Answer |
 |-----------|-----------|---------|
-| Value Proposition | Que problema resuelve? | |
-| Target Users | Quien lo usa y por que? | |
-| Core Action | Que accion principal facilita? | |
-| Usage Patterns | Como se usa actualmente? | |
-| Pain Points | Que duele hoy? Cuantificado | |
-| Delighters | Que encanta hoy? | |
+| Value Proposition | What problem does it solve? | |
+| Target Users | Who uses it and why? | |
+| Core Action | What core action does it facilitate? | |
+| Usage Patterns | How is it currently used? | |
+| Pain Points | What hurts today? Quantified | |
+| Delighters | What delights today? | |
 
 ---
 
@@ -114,27 +114,27 @@ Output: Context Matrix con insights profundos antes de idear.
 - New market/category? (expands addressable, creates blue ocean)
 - Viral loop? (users bring teams/family/colleagues)
 - Makes competitors nervous? (defensible moat, hard to copy)
-- MAIS+ Question: "Que haria esto 10x mas valioso, no 10% mejor?"
+- MAIS+ Question: "What would make this 10x more valuable, not 10% better?"
 
 **Medium** (force multipliers):
 - 10x faster/easier core action?
 - What data unused? (analytics, telemetry, behavior)
 - What workflow automate? (repetitive, multi-step, friction)
 - Casual → power users? (advanced features, pro tools)
-- MAIS+ Question: "Que capacidad nueva desbloquearia uso avanzado?"
+- MAIS+ Question: "What new capability would unlock advanced usage?"
 
 **Small** (tiny, disproportionate value):
 - Single button saves minutes daily?
 - What info users hunt for? (visibility, searchability)
 - What anxiety eliminate? (confidence, peace of mind)
 - What manual remember? (cognitive load reduction)
-- MAIS+ Question: "Que cambio pequeno se siente como magia?"
+- MAIS+ Question: "What small change feels like magic?"
 
 ---
 
 ### S2.5: Incubation Phase ENHANCED (Massive/Medium only)
 
-**7 DEEP QUESTIONS** (antes 5):
+**7 DEEP QUESTIONS** (previously 5):
 
 1. **SPECIFIC PROBLEM?** Quantified. Not "better UX" → "Users lose 5.3min finding X, 4x/day"
 2. **FOR WHOM exactly?** Persona. Not "users" → "Junior devs using dashboard <3x/week, frustrated with navigation"
@@ -184,32 +184,32 @@ Output: Context Matrix con insights profundos antes de idear.
 
 | Dimension | Question | Answer |
 |-----------|-----------|---------|
-| Failure Modes | Como puede fallar? Especifico: "Users resisten porque requiere cambio de workflow" |
-| Killer Threats | Quien mataria esto? Competitor, alternative, "Google/Apple built it"? |
-| Worst Case | Peor caso plausible? "20% users odian, tickets +300%, rollback" |
-| Validation Path | Que aprender? Como validar barato? Prototype/interview/AB? |
+| Failure Modes | How can it fail? Specific: "Users resist because it requires workflow change" |
+| Killer Threats | What kills this? Competitor, alternative, "Google/Apple built it"? |
+| Worst Case | Plausible worst case? "20% users hate it, tickets +300%, rollback" |
+| Validation Path | What to learn? How to validate cheaply? Prototype/interview/AB? |
 
-**MAIS+ Questions Extra**:
-- Es esto incremental disfrazado de 10x?
-- Tiene network effects o es one-off value?
-- Se defiende con tiempo o es facil copiar?
-- Queja un usuario fanatico? (si no entusiasma, no es game-changer)
+**MAIS+ Extra Questions**:
+- Is this incrementalism disguised as 10x?
+- Does it have network effects or is it one-off value?
+- Is it defensible over time or easy to copy?
+- Does a fanatic user rave about it? (if it doesn't excite, it's not a game-changer)
 
 ---
 
 ### S3.75: 3-Round Refinement STRUCTURED
 
-**R1: Raw** → Concepto inicial, sin filtro, describir tal cual
-**R2: Refined** → Mitigar failures del stress test, prevenir threats, evitar worst case
-**R3: Mature** → Stress-testeado, refinado, de-risked. Path claro, riesgos conocidos con mitigation
+**R1: Raw** -> Initial concept, unfiltered, describe as-is
+**R2: Refined** -> Mitigate stress test failures, prevent threats, avoid worst case
+**R3: Mature** -> Stress-tested, refined, de-risked. Clear path, known risks with mitigation
 
 **Refinement Table**:
 
 | Round | Description | Changes | Rationale |
 |-------|-------------|------------|------------|
-| R1 Raw | Concepto inicial | - |
-| R2 Refined | Que cambios tras Stress Test #1 | Address findings |
-| R3 Mature | Version final de-risked | Clear implementation path |
+| R1 Raw | Initial concept | - |
+| R2 Refined | Changes after Stress Test #1 | Address findings |
+| R3 Mature | Final de-risked version | Clear implementation path |
 
 ---
 
@@ -223,14 +223,14 @@ Ejemplo: Changelog API Server → real-time data → dashboard commits → devel
 
 | Level | Question | Answer |
 |--------|-----------|---------|
-| Idea | Que es? | |
-| Why 1 | Por que importante? | |
-| Why 2 | Por que eso importa? | |
-| Why 3 | Porque ocurre? | |
-| Why 4 | Cual root cause? | |
-| **ROOT PROBLEM** | **Problema real debajo de superficie** | |
-| Best Solution? | Es esta la mejor forma de resolver ROOT? | |
-| Alternative? | Hay forma mas simple? | |
+| Idea | What is it? | |
+| Why 1 | Why is it important? | |
+| Why 2 | Why does that matter? | |
+| Why 3 | Why does it happen? | |
+| Why 4 | What is the root cause? | |
+| **ROOT PROBLEM** | **Real problem beneath the surface** | |
+| Best Solution? | Is this the best way to solve ROOT? | |
+| Alternative? | Is there a simpler way? | |
 
 ---
 
@@ -258,7 +258,7 @@ Ejemplo: Changelog API Server → real-time data → dashboard commits → devel
 
 **Explore** (Month 3-6):
 - High-risk high-reward, [EMOJI]
-- Needs validation pero potencial enorme
+- Needs validation but enormous potential
 
 **Backlog**:
 - *, low priority, someday/maybe
@@ -271,16 +271,16 @@ Force through ALL categories to ensure comprehensive coverage:
 
 | Category | MAIS+ Question | Examples |
 |-----------|-----------------|------------|
-| Speed | Que toma demasiado tiempo? Bottlenecks, delays, waits | |
-| Automation | Que es repetitivo? Copy-paste, multi-step, manual | |
-| Intelligence | Que podria ser mas smart? Prediction, recommendations | |
-| Integration | Que mas usan los usuarios? Connect workflows | |
-| Collaboration | Como trabajan juntos? Sharing, multiplayer | |
-| Personalization | Como difieren todos? Preferences, customization | |
-| Visibility | Que esta oculto? Search, discoverability | |
-| Confidence | Que crea ansiedad? Uncertainty, errors, unknowns | |
-| Delight | Que encanta? Wow moments, polish, joy | |
-| Access | Quien NO puede usar? Platforms, abilities, i18n | |
+| Speed | What takes too long? Bottlenecks, delays, waits | |
+| Automation | What is repetitive? Copy-paste, multi-step, manual | |
+| Intelligence | What could be smarter? Prediction, recommendations | |
+| Integration | What else do users use? Connect workflows | |
+| Collaboration | How do they work together? Sharing, multiplayer | |
+| Personalization | How does everyone differ? Preferences, customization | |
+| Visibility | What is hidden? Search, discoverability | |
+| Confidence | What creates anxiety? Uncertainty, errors, unknowns | |
+| Delight | What delights? Wow moments, polish, joy | |
+| Access | Who CANNOT use it? Platforms, abilities, i18n | |
 
 ---
 
@@ -546,7 +546,7 @@ Session N | Date: YYYY-MM-DD | Analyst: MAIS+ Agent
 **v3.0 MAIS+ Deep Thinking**:
 - INCUBATE DEEPER - 7 questions (not 5) including MAIS+ alignment + fallback
 - STRESS TEST RUTHLESS - 4 dimensions + MAIS+ specific questions
-- ITERATE TO MATURITY - 3 rounds mandatory: Raw→Refined→Mature
+- ITERATE TO MATURITY - 3 rounds mandatory: Raw->Refined->Mature
 - FIRST PRINCIPLES DRILL - 5 Whys for Massive, find ROOT problem
 - CALCULATED SCORING - 5 dimensions with weights (not subjective)
 - CONFIDENCE TRACKING - Every prioritized idea has High/Med/Low + rationale

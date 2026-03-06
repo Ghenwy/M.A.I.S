@@ -1,5 +1,5 @@
 name: "Bug Report"
-description: "Reportar un bug o comportamiento inesperado en MAIS+ Framework"
+description: "Report a bug or unexpected behavior in MAIS+ Framework"
 title: "bug(<scope>): "
 labels: ["bug"]
 body:
@@ -7,22 +7,22 @@ body:
     attributes:
       value: |
         ## MAIS+ Bug Report
-        Incluye pasos de reproduccion exactos. Sin evidencia verificable = no es un bug.
+        Include exact reproduction steps. Without verifiable evidence = not a bug.
 
   - type: input
     id: scope
     attributes:
-      label: Scope / Modulo afectado
-      description: "Componente donde ocurre el bug"
-      placeholder: "ej: mais_start, agents/mais_cto, core/scripts/hardening"
+      label: Scope / Affected module
+      description: "Component where the bug occurs"
+      placeholder: "e.g.: mais_start, agents/mais_cto, core/scripts/hardening"
     validations:
       required: true
 
   - type: textarea
     id: description
     attributes:
-      label: Descripcion del bug
-      description: "Que ocurre? Se preciso."
+      label: Bug description
+      description: "What happens? Be precise."
       placeholder: |
         Al ejecutar /mais_executor con un plan de 8 fases, el checkpoint
         de la fase 5 no se escribe y el executor repite las fases 5-8
@@ -33,8 +33,8 @@ body:
   - type: textarea
     id: reproduction
     attributes:
-      label: Pasos para reproducir
-      description: "Secuencia exacta de acciones. Comandos en code fences."
+      label: Steps to reproduce
+      description: "Exact sequence of actions. Commands in code fences."
       placeholder: |
         1. Crear plan con 8 fases via /mais_plan_creator
         2. Ejecutar /mais_executor
@@ -47,17 +47,17 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Comportamiento esperado
-      description: "Que deberia ocurrir?"
-      placeholder: "El checkpoint de fase 5 deberia escribirse en .claude/Framework/commands/mais_executor/ y el reentry deberia continuar desde fase 6."
+      label: Expected behavior
+      description: "What should happen?"
+      placeholder: "The phase 5 checkpoint should be written to .claude/Framework/commands/mais_executor/ and reentry should continue from phase 6."
     validations:
       required: true
 
   - type: textarea
     id: actual
     attributes:
-      label: Comportamiento actual
-      description: "Que ocurre realmente? Incluye output o logs."
+      label: Actual behavior
+      description: "What actually happens? Include output or logs."
       placeholder: |
         ```
         [EXEC] Phase 5/8: implementing auth middleware
@@ -69,36 +69,36 @@ body:
   - type: dropdown
     id: severity
     attributes:
-      label: Severidad
-      description: "Impacto del bug"
+      label: Severity
+      description: "Bug impact"
       options:
-        - CRITICAL (perdida de datos, crash, bloqueo total)
-        - HIGH (funcionalidad rota, workaround dificil)
-        - MEDIUM (funcionalidad degradada, workaround existe)
-        - LOW (cosmetico, edge case raro)
+        - CRITICAL (data loss, crash, total block)
+        - HIGH (broken functionality, difficult workaround)
+        - MEDIUM (degraded functionality, workaround exists)
+        - LOW (cosmetic, rare edge case)
     validations:
       required: true
 
   - type: dropdown
     id: priority
     attributes:
-      label: Prioridad (DevFamily)
+      label: Priority (DevFamily)
       options:
-        - P0 - Critico (fix inmediato)
-        - P1 - Alto (fix esta semana)
-        - P2 - Medio (proximo sprint)
-        - P3 - Bajo (backlog)
+        - P0 - Critical (immediate fix)
+        - P1 - High (fix this week)
+        - P2 - Medium (next sprint)
+        - P3 - Low (backlog)
     validations:
       required: true
 
   - type: dropdown
     id: horizon
     attributes:
-      label: Horizonte
-      description: "Cuando deberia resolverse?"
+      label: Horizon
+      description: "When should this be resolved?"
       options:
-        - NOW (esta semana)
-        - SOON (este mes)
+        - NOW (this week)
+        - SOON (this month)
         - LATER (backlog)
     validations:
       required: true
@@ -106,7 +106,7 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Entorno
+      label: Environment
       description: "OS, Node version, MAIS+ version"
       placeholder: "Ubuntu 24.04, Node 22, MAIS+ v10.3.2"
     validations:
@@ -116,7 +116,7 @@ body:
     id: branch
     attributes:
       label: Branch / Commit
-      description: "Branch y commit donde se reproduce"
+      description: "Branch and commit where it reproduces"
       placeholder: "feature/dashboard @ fe33fec"
     validations:
       required: true
@@ -124,8 +124,8 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs / evidencia
-      description: "Output relevante, paths a ficheros, screenshots. Obligatorio."
+      label: Logs / evidence
+      description: "Relevant output, file paths, screenshots. Mandatory."
       placeholder: |
         ```
         $ node .claude/core/test/runner.js --suite=agents
@@ -137,7 +137,7 @@ body:
   - type: textarea
     id: workaround
     attributes:
-      label: Workaround conocido
-      description: "Si existe una forma temporal de evitar el bug. Opcional."
+      label: Known workaround
+      description: "If a temporary way to avoid the bug exists. Optional."
     validations:
       required: false

@@ -5,16 +5,16 @@ description: Monitoriza el servidor develop2 en tiempo real. Triggers: "/remote-
 
 ## IA-First Contract
 
-| Aspecto | Valor |
+| Aspect | Value |
 |---------|-------|
 | **Inputs** | target server (develop2), mode (watch / snapshot), interval (default: 30s) |
 | **Outputs** | Real-time metrics (CPU, RAM, Disk, Swap, Load Average), HTML dashboard with auto-refresh |
 | **Quality Gates** | SMOKE |
 | **Error Codes** | RM-SSH-FAIL: SSH connection failed / RM-METRICS-TIMEOUT: metrics collection timed out / RM-SERVER-UNREACHABLE: target server not reachable |
 
-# remote-monitor - Monitorización de Servidor Remoto
+# remote-monitor - Remote Server Monitoring
 
-Monitoriza el servidor develop2 con métricas en tiempo real: CPU, RAM, Disk, Swap, Load Average.
+Monitors the develop2 server with real-time metrics: CPU, RAM, Disk, Swap, Load Average.
 
 ## Triggers
 - `/remote-monitor`
@@ -22,60 +22,60 @@ Monitoriza el servidor develop2 con métricas en tiempo real: CPU, RAM, Disk, Sw
 - "monitor remoto"
 - "monitorización remota"
 
-## Qué hace
+## What it does
 
-Inicia el monitor en modo watch (comportamiento por defecto):
-- Métricas cada 30 segundos
-- HTML dashboard con auto-refresh
-- Historial de max/min values
-- Alertas visuales para umbrales críticos
+Starts the monitor in watch mode (default behavior):
+- Metrics every 30 seconds
+- HTML dashboard with auto-refresh
+- Max/min value history
+- Visual alerts for critical thresholds
 
-## Métricas Monitorizadas
+## Monitored Metrics
 
-- **CPU**: Uso de procesador (%)
-- **Memory**: RAM usada/total/available
-- **Swap**: Memoria swap usada/total
-- **Disk**: Espacio en disco (/)
-- **Load Average**: Carga a 1, 5, 15 min
-- **Uptime**: Tiempo de actividad del servidor
+- **CPU**: Processor usage (%)
+- **Memory**: RAM used/total/available
+- **Swap**: Swap memory used/total
+- **Disk**: Disk space (/)
+- **Load Average**: Load at 1, 5, 15 min
+- **Uptime**: Server uptime
 
-## Ejecución
+## Execution
 
 ```bash
 node .claude/core/scripts/monitoring/remote-monitor.js --watch
 ```
 
-## Opciones
+## Options
 
-- `--watch [segundos]`: Modo watch con auto-refresh (default: 30s)
-- `--html`: Genera HTML estático (una sola vez)
-- `--json`: Output en JSON format
-- `--once`: Reporte único en terminal
-- `--help`: Muestra ayuda
+- `--watch [seconds]`: Watch mode with auto-refresh (default: 30s)
+- `--html`: Generates static HTML (single run)
+- `--json`: Output in JSON format
+- `--once`: Single report in terminal
+- `--help`: Show help
 
-## Ubicaciones
+## Locations
 
 - **Script**: `.claude/core/scripts/monitoring/remote-monitor.js`
 - **HTML output**: `.claude/Framework/monitoring/remote-monitor.html`
-- **Historial**: `.claude/core/scripts/monitoring/dataBase/remote-monitor-history.json`
+- **History**: `.claude/core/scripts/monitoring/dataBase/remote-monitor-history.json`
 
-## Configuración
+## Configuration
 
-El script lee desde `settings.local.json` (gitignored):
-- Host: {{secrets.remote_server.host}} (configurado en settings.local.json)
-- Usuario: {{secrets.remote_server.user}} (configurado en settings.local.json)
-- SSH Key: {{secrets.remote_server.ssh_key}} (configurado en settings.local.json)
-- Umbrales: CPU > 80%, Memory > 85%, Disk > 90%
+The script reads from `settings.local.json` (gitignored):
+- Host: {{secrets.remote_server.host}} (configured in settings.local.json)
+- User: {{secrets.remote_server.user}} (configured in settings.local.json)
+- SSH Key: {{secrets.remote_server.ssh_key}} (configured in settings.local.json)
+- Thresholds: CPU > 80%, Memory > 85%, Disk > 90%
 
-## Dashboard HTML
+## HTML Dashboard
 
-El dashboard incluye:
-- Fondo MAIS+ (maiswp.jpeg)
-- 4 cards en grid: CPU, RAM, Disk, Swap
-- Card de System: Load Average + Uptime
-- Historial session max/min para cada métrica
-- Auto-refresh cada 30s
-- Colores MAIS+ Brandbook (navy, blue, green, sky, lime)
+The dashboard includes:
+- MAIS+ background (maiswp.jpeg)
+- 4 cards in grid: CPU, RAM, Disk, Swap
+- System card: Load Average + Uptime
+- Session max/min history for each metric
+- Auto-refresh every 30s
+- MAIS+ Brandbook colors (navy, blue, green, sky, lime)
 
 ---
 
