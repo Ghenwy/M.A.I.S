@@ -15,6 +15,7 @@
  * v2.14: Added analyst scripts test suite (target-resolver, analysis-id-generator, findings-aggregator, health-scorer)
  * v2.15: Added dev_team scripts test suite (pipeline-init, state, verify, convergence, resume, artifacts, finalize)
  * v2.16: Added hardening scripts test suite (framework-health, drift-detector, usage-audit, hook-health, release-gate)
+ * v2.17: Added githubActions test suite -- Phase 1 foundation hardening (34 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
@@ -276,6 +277,11 @@ const TEST_SUITES = {
     name: 'MAIS Start (GH-020)',
     path: 'setup/mais-start.test.js',
     critical: true
+  },
+  githubActions: {
+    name: 'GitHub Actions (Phase 1)',
+    path: 'github/github-actions.test.js',
+    critical: true
   }
 };
 
@@ -360,7 +366,7 @@ function runAllTests(options = {}) {
 
   console.log(colors.cyan + '\n' + '='.repeat(60));
   console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 2.16.0 | ' + new Date().toISOString().split('T')[0]);
+  console.log('  Version: 2.17.0 | ' + new Date().toISOString().split('T')[0]);
   console.log('='.repeat(60) + colors.reset);
 
   const results = {
