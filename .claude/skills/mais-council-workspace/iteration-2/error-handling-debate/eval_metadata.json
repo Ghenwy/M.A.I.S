@@ -1,0 +1,15 @@
+{
+  "eval_id": 2,
+  "eval_name": "error-handling-debate",
+  "iteration": 2,
+  "skill_version": "v2.1",
+  "prompt": "council de agentes — debatamos la estrategia de manejo de errores en WebOS: React ErrorBoundary global vs manejo local por componente vs un ErrorService centralizado con event bus. El proyecto usa Svelte + TypeScript. Que los agentes opinen con sus perspectivas de dominio y lleguen a consenso tecnico.",
+  "assertions": [
+    {"text": "discussion.md produced", "check": "file discussion.md exists"},
+    {"text": "positions show domain-specific reasoning", "check": "each position references domain-specific concerns"},
+    {"text": "[DIVERGENCIA] documents real conflict", "check": "[DIVERGENCIA] section lists at least 2 conflicting approaches with trade-offs"},
+    {"text": "[DECISION] rejects alternatives explicitly", "check": "[DECISION] mentions what was NOT chosen and why"},
+    {"text": "plan.md has observable DoD", "check": "plan.md Asignacion section has DoD criteria per agent"},
+    {"text": "council_id directory created", "check": "output directory .claude/Framework/commands/mais_council/council-* was created before agent dispatch"}
+  ]
+}

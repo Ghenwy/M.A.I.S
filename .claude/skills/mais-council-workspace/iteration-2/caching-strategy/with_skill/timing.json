@@ -1,0 +1,15 @@
+{
+  "total_tokens": 60762,
+  "duration_ms": 235782,
+  "total_duration_seconds": 235.8,
+  "tool_uses": 15,
+  "council_id": "council-caching-20260306-iter2",
+  "council_id_dir_created": true,
+  "discussion_lines": 273,
+  "plan_lines": 232,
+  "codebase_files_scanned": ["MetricsService.ts", "VitalsBar.svelte", "TopPanel.ts", "MaisDashboard.svelte"],
+  "key_codebase_findings": "MetricsService is a singleton with lastMetrics implicit cache + subscribe() pattern. VitalsBar/TopPanel already subscribe. localStorage used only for panel persistence (not metrics). POLL_INTERVAL=3000ms confirmed.",
+  "decision": "CachePort<T> interface + InMemoryCache<T> class, TTL=2500ms (POLL_INTERVAL*0.833). Redis and localStorage explicitly rejected.",
+  "ascii_diagram": true,
+  "notes": "v2.1 eval. CRITICAL: council_id dir created before dispatch (v2.0 bug fixed). MetricsService.ts found via codebase scan — key insight: lastMetrics already acts as implicit cache, so InMemoryCache formalizes existing pattern via hexagonal port. 5/5 assertions expected PASS."
+}
