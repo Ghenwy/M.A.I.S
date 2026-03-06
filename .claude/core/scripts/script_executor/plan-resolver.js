@@ -49,31 +49,16 @@ function detectLatestPlan(options = {}) {
       .filter(d => d.isDirectory());
 
     for (const subdir of subdirs) {
-      // Check for traditional plan
       const planPath = path.join(fullPath, subdir.name, 'implementation_plan.json');
       const planAtddPath = path.join(fullPath, subdir.name, 'implementation_plan_atdd.json');
-
-      const targetPath = fs.existsSync(planAtddPath) ? planAtddPath :
-                         fs.existsSync(planPath) ? planPath : null;
-
-      if (targetPath) {
-        // Filter by projectId if specified
-        if (projectId && !subdir.name.includes(projectId)) {
-          continue;
-        }
-
-        try {
-          const stat = fs.statSync(targetPath);
-          candidates.push({
-            plan_path: path.relative(PROJECT_ROOT, targetPath).replace(/\\/g, '/'),
-            directory: subdir.name,
-            mtime: stat.mtime.getTime(),
-            mtime_iso: stat.mtime.toISOString()
-          });
-        } catch (e) {
-          // Skip unreadable files
-        }
-      }
+      const targetPath = fs.existsSync(planAtddPath) ? planAtddPath : fs.existsSync(planPath) ? planPath : null;
+      if (!targetPath) continue;
+      if (projectId && !subdir.name.includes(projectId)) continue;
+      try {
+        const stat = fs.statSync(targetPath);
+        const entry = { plan_path: path.relative(PROJECT_ROOT, targetPath).replace(/\\/g, '/'), directory: subdir.name, mtime: stat.mtime.getTime(), mtime_iso: stat.mtime.toISOString() };
+        candidates.push(entry);
+      } catch (e) { /* skip unreadable */ }
     }
   }
 

@@ -332,13 +332,8 @@ function getCompletionStats(planPath) {
           stats.by_phase[phaseName].total++;
 
           const status = (subphase.status || 'PENDING').toLowerCase();
-          if (stats[status] !== undefined) {
-            stats[status]++;
-          }
-
-          if (status === 'completed') {
-            stats.by_phase[phaseName].completed++;
-          }
+          if (stats[status] !== undefined) stats[status]++;
+          if (status === 'completed') stats.by_phase[phaseName].completed++;
         }
       }
     }

@@ -705,11 +705,9 @@ function main() {
       if (output.success) {
         console.log('[OK] Artifact detection completed');
         if (output.artifact_path) console.log(`  Path: ${output.artifact_path}`);
-        if (output.artifacts) {
-          Object.entries(output.artifacts).forEach(([k, v]) => {
+        if (output.artifacts)
+          for (const [k, v] of Object.entries(output.artifacts))
             console.log(`  ${k}: ${v.path} (${v.exists ? 'exists' : 'missing'})`);
-          });
-        }
       } else {
         console.log('[ERROR]', output.error);
         console.log('  Message:', output.message);

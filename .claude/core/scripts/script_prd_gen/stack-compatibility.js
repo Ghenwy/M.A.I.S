@@ -110,16 +110,11 @@ function validateStack(stackInput, matrix) {
   // Check pairwise conflicts
   for (const stack of normalized) {
     const compat = matrix.compatibility_matrix[stack];
-    if (compat) {
-      for (const other of normalized) {
-        if (other !== stack && compat.conflicts?.includes(other)) {
-          result.errors.push({
-            type: 'pairwise_conflict',
-            message: `${stack} conflicts with ${other}`,
-            stacks: [stack, other]
-          });
-          result.valid = false;
-        }
+    if (!compat) continue;
+    for (const other of normalized) {
+      if (other !== stack && compat.conflicts?.includes(other)) {
+        result.errors.push({ type: 'pairwise_conflict', message: `${stack} conflicts with ${other}`, stacks: [stack, other] });
+        result.valid = false;
       }
     }
   }
@@ -148,14 +143,8 @@ function validateStack(stackInput, matrix) {
       const hasAll = rule.with.every(w => normalized.includes(normalizeStack(w)));
       if (hasAll) {
         const missing = rule.suggest.filter(s => !normalized.includes(normalizeStack(s)));
-        if (missing.length > 0) {
-          result.suggestions.push({
-            type: enhancement.type,
-            message: `Consider adding: ${missing.join(', ')}`,
-            suggestions: missing,
-            confidence: rule.confidence
-          });
-        }
+        if (missing.length > 0)
+          result.suggestions.push({ type: enhancement.type, message: `Consider adding: ${missing.join(', ')}`, suggestions: missing, confidence: rule.confidence });
       }
     }
   }

@@ -75,15 +75,8 @@ function githubRequest(path, method = 'GET', body = null) {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
-        if (res.statusCode >= 400) {
-          reject(new Error(`GitHub API error: ${res.statusCode} - ${data}`));
-        } else {
-          resolve({
-            status: res.statusCode,
-            headers: res.headers,
-            data: data ? JSON.parse(data) : null
-          });
-        }
+        if (res.statusCode >= 400) { reject(new Error(`GitHub API error: ${res.statusCode} - ${data}`)); return; }
+        resolve({ status: res.statusCode, headers: res.headers, data: data ? JSON.parse(data) : null });
       });
     });
 

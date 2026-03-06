@@ -19,6 +19,7 @@ const { execSync } = require('child_process');
 const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
 
 const VERSION = '10.3.2';
+const EXEC_STDIO_PIPE = { stdio: 'pipe' };
 const PROJECT_ROOT = process.cwd();
 const REQUIRED_PACKAGES = ['@toon-format/toon', 'glob'];
 const CLAUDE_DIR = path.join(PROJECT_ROOT, '.claude');
@@ -62,26 +63,14 @@ const DIAGNOSE_PATTERNS = [
 
 function buildMemoryTemplates() {
   const ts = new Date().toISOString();
+  const fwEntry = { id: 'K-INIT-001', timestamp: ts, details: 'MAIS+ Framework initialized', trigger: 'mais_start_initialization', decision_rule: 'framework_initialized', evidence: { source: 'mais-start.js', version: VERSION } };
+  const posEntry = { id: 'P-INIT-001', timestamp: ts, confidence: 0.95, pattern: 'Run /mais_start after cloning repository', result: 'Framework fully initialized and operational' };
+  const negEntry = { id: 'N-INIT-001', timestamp: ts, confidence: 0.95, pattern: 'Skipping framework initialization', result: 'Degraded functionality, missing files', avoid: 'Always run /mais_start after clone or update' };
+  const mbEntry = { id: 'MB-INIT-001', timestamp: ts, agent: 'mais_start', scope: 'initialization', metrics: { status: 'initialized', source: 'mais-start.js' }, refs: [], refs_missing: false, notes: 'Framework initialized via /mais_start command' };
   return {
-    'frameworkMemory.json': { knowledge_base: { version: '1.0', entries: [{
-      id: 'K-INIT-001', timestamp: ts, details: 'MAIS+ Framework initialized',
-      trigger: 'mais_start_initialization', decision_rule: 'framework_initialized',
-      evidence: { source: 'mais-start.js', version: VERSION }
-    }] } },
-    'maisMemory.json': { behaviors: { version: '1.0',
-      positive: [{ id: 'P-INIT-001', timestamp: ts, confidence: 0.95,
-        pattern: 'Run /mais_start after cloning repository',
-        result: 'Framework fully initialized and operational' }],
-      negative: [{ id: 'N-INIT-001', timestamp: ts, confidence: 0.95,
-        pattern: 'Skipping framework initialization',
-        result: 'Degraded functionality, missing files',
-        avoid: 'Always run /mais_start after clone or update' }]
-    } },
-    'agentMemory.json': { memory_bank: { version: '1.0', entries: [{
-      id: 'MB-INIT-001', timestamp: ts, agent: 'mais_start', scope: 'initialization',
-      metrics: { status: 'initialized', source: 'mais-start.js' },
-      refs: [], refs_missing: false, notes: 'Framework initialized via /mais_start command'
-    }] } }
+    'frameworkMemory.json': { knowledge_base: { version: '1.0', entries: [fwEntry] } },
+    'maisMemory.json': { behaviors: { version: '1.0', positive: [posEntry], negative: [negEntry] } },
+    'agentMemory.json': { memory_bank: { version: '1.0', entries: [mbEntry] } }
   };
 }
 const MEMORY_TEMPLATES = buildMemoryTemplates();
@@ -233,7 +222,7 @@ class MaisInitializer {
     if (process.platform === 'linux') {
       const tools = ['make', 'gcc', 'g++'];
       const missing = tools.filter(t => {
-        try { execSync(`which ${t}`, { stdio: 'pipe' }); return false; }
+        try { execSync(`which ${t}`, EXEC_STDIO_PIPE); return false; }
         catch { return true; }
       });
       if (missing.length > 0) {
@@ -283,28 +272,32 @@ class MaisInitializer {
     this.log('ok', `Directories: ${this.results.dirs.created.length} created, ${this.results.dirs.existing.length} existing`);
   }
 
+  _ensureMemoryFile(filePath, filename, template) {
+    if (!fs.existsSync(filePath)) {
+      fs.writeFileSync(filePath, JSON.stringify(template, null, 2));
+      this.results.files.created.push(filename);
+      this.log('create', `Created: ${filename}`);
+      return;
+    }
+    const content = readJson(filePath);
+    if (content.knowledge_base || content.behaviors || content.memory_bank) {
+      this.results.files.existing.push(filename);
+      return;
+    }
+    const backupPath = `${filePath}.backup.${Date.now()}`;
+    fs.copyFileSync(filePath, backupPath);
+    fs.writeFileSync(filePath, JSON.stringify(template, null, 2));
+    this.results.files.created.push(filename);
+    this.log('create', `Recreated (backed up): ${filename}`);
+  }
+
   ensureMemoryFiles() {
     this.log('step', 'Checking memory files...');
     const memoryDir = path.join(CLAUDE_DIR, 'Memory');
     for (const [filename, template] of Object.entries(MEMORY_TEMPLATES)) {
       const filePath = path.join(memoryDir, filename);
       try {
-        if (fs.existsSync(filePath)) {
-          const content = readJson(filePath);
-          if (content.knowledge_base || content.behaviors || content.memory_bank) {
-            this.results.files.existing.push(filename);
-          } else {
-            const backupPath = `${filePath}.backup.${Date.now()}`;
-            fs.copyFileSync(filePath, backupPath);
-            fs.writeFileSync(filePath, JSON.stringify(template, null, 2));
-            this.results.files.created.push(filename);
-            this.log('create', `Recreated (backed up): ${filename}`);
-          }
-        } else {
-          fs.writeFileSync(filePath, JSON.stringify(template, null, 2));
-          this.results.files.created.push(filename);
-          this.log('create', `Created: ${filename}`);
-        }
+        this._ensureMemoryFile(filePath, filename, template);
       } catch (error) {
         this.results.files.failed.push({ file: filename, error: error.message });
         this.log('error', `Failed: ${filename} - ${error.message}`);

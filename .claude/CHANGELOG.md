@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 00:57 UTC                                                                   Total Commits: 307  
+|  Generated: 2026-03-06 08:38 UTC                                                                   Total Commits: 310  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 307 commits | 98 features | 74 fixes | Last: 6 mar 2026
+[R] 310 commits | 98 features | 74 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   258 commits  (36.9/day)
-|     Last 30d:  307 commits  (10.2/day)
-|     Last 90d:  307 commits  (3.4/day)
+|     Last 7d:   261 commits  (37.3/day)
+|     Last 30d:  310 commits  (10.3/day)
+|     Last 90d:  310 commits  (3.4/day)
 |
 +======================================================================================================================
 
@@ -182,7 +182,7 @@
 |   [c5bd51b7] 06/03 - fix(cleanCode): correct broken paths + stale CCN comment in profiles
 |   [a5829864] 06/03 - fix(cleancode-gate): enable per-function CCN + silent catch detection
 |
-|   [?] REFACTOR (15)
+|   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -199,6 +199,8 @@
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
 |   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
+|   [1a29c54c] 06/03 - refactor(cleancode): extract helpers in dashboard-state.js, complete executor suite
+|   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
 |
 |   [#] DOCS (23)
 |   ------------------------------------------------------------------------
@@ -240,7 +242,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (47)
+|   [~] CHORE (48)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -289,6 +291,7 @@
 |   [36192186] 05/03 - chore(rules): add subagent dispatch, CoT, error memory, architecture patterns
 |   [d7689e7d] 06/03 - chore(framework): changelog refresh + skills index + audit cleanup
 |   [865dd092] 06/03 - chore(changelog): refresh after cleanCode path fixes
+|   [26138ed0] 06/03 - chore(changelog): refresh after cleancode-gate improvements
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -340,7 +343,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 347/1000
+|                                   Auto-generated from git log | Lines: 350/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

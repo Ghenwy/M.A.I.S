@@ -114,6 +114,9 @@ function fileExists(filePath) {
   }
 }
 
+// Extracted regex to avoid deep-nesting brace count
+const DIAGRAM_REGEX = /[+\-|]{3,}|\+\-\-+|\|.*\||`[\s\S]*?(flow|diagram|graph)/i;
+
 // DoD Check functions
 const dodChecks = {
   // === DEBATE CHECKS ===
@@ -130,9 +133,8 @@ const dodChecks = {
       agentParticipation: {
         name: 'All agents participated',
         fn: (state) => {
-          const convergence = state?.convergence_metrics || {};
-          const totalAgents = convergence.total_agents || 5;
-          const passCount = convergence.pass_count || 0;
+          const totalAgents = state?.convergence_metrics?.total_agents || 5;
+          const passCount = state?.convergence_metrics?.pass_count || 0;
           return passCount > 0 || (state?.rounds_completed || 0) >= 3;
         }
       }
@@ -178,9 +180,7 @@ const dodChecks = {
         name: 'Architecture has ASCII diagram',
         fn: (planContent) => {
           if (!planContent) return false;
-          // Check for common ASCII diagram characters
-          const diagramIndicators = /[+\-|]{3,}|\+\-\-+|\|.*\||```[\s\S]*?(flow|diagram|graph)/i;
-          return diagramIndicators.test(planContent);
+          return DIAGRAM_REGEX.test(planContent);
         }
       }
     }

@@ -164,27 +164,25 @@ function findConflicts(constraints) {
     if (!definition) continue;
 
     for (const conflictingConstraint of definition.conflicts) {
-      if (constraints.includes(conflictingConstraint)) {
-        const conflictDef = CONFLICT_MATRIX[conflictingConstraint];
+      if (!constraints.includes(conflictingConstraint)) continue;
 
-        // Avoid duplicate pairs
-        const existingConflict = conflicts.find(c =>
-          (c.constraint1 === constraint && c.constraint2 === conflictingConstraint) ||
-          (c.constraint1 === conflictingConstraint && c.constraint2 === constraint)
-        );
+      // Avoid duplicate pairs
+      const isDuplicate = conflicts.some(c =>
+        (c.constraint1 === constraint && c.constraint2 === conflictingConstraint) ||
+        (c.constraint1 === conflictingConstraint && c.constraint2 === constraint)
+      );
+      if (isDuplicate) continue;
 
-        if (!existingConflict) {
-          conflicts.push({
-            constraint1: constraint,
-            constraint1_name: definition.name,
-            constraint2: conflictingConstraint,
-            constraint2_name: conflictDef ? conflictDef.name : conflictingConstraint,
-            reason: definition.reason,
-            severity: 'high',
-            suggestion: `Choose either "${definition.name}" or "${conflictDef ? conflictDef.name : conflictingConstraint}"`
-          });
-        }
-      }
+      const conflictDef = CONFLICT_MATRIX[conflictingConstraint];
+      conflicts.push({
+        constraint1: constraint,
+        constraint1_name: definition.name,
+        constraint2: conflictingConstraint,
+        constraint2_name: conflictDef ? conflictDef.name : conflictingConstraint,
+        reason: definition.reason,
+        severity: 'high',
+        suggestion: `Choose either "${definition.name}" or "${conflictDef ? conflictDef.name : conflictingConstraint}"`
+      });
     }
   }
 

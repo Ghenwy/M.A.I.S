@@ -366,11 +366,11 @@ function extractLastResponse(transcriptPath) {
       try {
         const responseText = extractLastResponse(hookData.transcript_path);
         if (responseText) {
-          const { TELEGRAM_MAX_MSG_LEN } = require('./constants');
+          const TELEGRAM_MAX_MSG_LEN = require('./constants').TELEGRAM_MAX_MSG_LEN;
           const truncd = responseText.length > TELEGRAM_MAX_MSG_LEN
             ? responseText.substring(0, TELEGRAM_MAX_MSG_LEN) + '\n[...truncado]'
             : responseText;
-          const { escapeHtml } = require('./templates');
+          const escapeHtml = require('./templates').escapeHtml;
           const escaped = escapeHtml(truncd);
           await adapter.send('<b>[MARVIS]</b>\n<pre>' + escaped + '</pre>');
         }

@@ -50,9 +50,7 @@ function extractExecutionOrder(plan) {
     for (const phase of plan.phases) {
       if (phase.subphases && Array.isArray(phase.subphases)) {
         for (const subphase of phase.subphases) {
-          if (subphase.id) {
-            order.push(subphase.id);
-          }
+          if (subphase.id) order.push(subphase.id);
         }
       }
     }
