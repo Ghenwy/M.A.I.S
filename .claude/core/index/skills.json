@@ -1,7 +1,7 @@
 {
-  "generated": "2026-03-06T00:37:53.087Z",
+  "generated": "2026-03-06T12:49:15.420Z",
   "version": "1.0.0",
-  "totalSkills": 38,
+  "totalSkills": 39,
   "summary": {
     "byCategory": {
       "frontend": 4,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 3,
       "research": 5,
-      "automation": 14,
+      "automation": 15,
       "other": 3
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 14
+      "count": 15
     },
     {
       "id": "other",
@@ -848,6 +848,31 @@
         "cli": "/mais-security-tools",
         "tool": "Skill",
         "args": "skill: \"mais-security-tools\""
+      }
+    },
+    {
+      "name": "mais-skill-creator",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "MAIS+ skill scaffolding tool. Generates complete skill structure (SKILL.md + index registration) from name, description, and category. Use when creating a new MAIS+ skill. Typical cases: scaffold a new automation skill, add a language-specific skill, register a new tool skill. Capabilities include frontmatter generation, IA-First Contract template, workflow sections, skills-indexer MANUAL_OVERRIDE...",
+      "purpose": "MAIS+ skill scaffolding tool",
+      "useCases": [
+        "creating a new MAIS+ skill",
+        "scaffold a new automation skill",
+        "add a language-specific skill",
+        "register a new tool skill"
+      ],
+      "capabilities": [
+        "frontmatter generation",
+        "IA-First Contract template",
+        "workflow sections",
+        "skills-indexer MANUAL_OVERRIDES registration",
+        "index regeneration."
+      ],
+      "invocation": {
+        "cli": "/mais-skill-creator",
+        "tool": "Skill",
+        "args": "skill: \"mais-skill-creator\""
       }
     },
     {

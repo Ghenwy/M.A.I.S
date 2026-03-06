@@ -1,7 +1,7 @@
 # GitHub Operations Playbook
 **MAIS+ Framework v10.3.2**
 
-> All content verified via GitHub API v3 with live token (2026-03-05)
+> All content verified via GitHub API v3 with live token (2026-03-06)
 
 ---
 
@@ -508,4 +508,79 @@ All 16 endpoints verified via GET with live token.
 
 ---
 
-*MAIS+ Framework v10.3.2 | GitHub Playbook | Last Verified: 2026-03-05*
+## 14. GITHUB AUTOMATION (PHASES 2-4)
+
+### Phase 2 CLI Expansion (github-actions.js)
+
+| Command | Purpose |
+|---------|---------|
+| `health` | Repo vitality score (issues, PRs, CI, contributors) |
+| `vitality` | Alias for health |
+| `compare` | Branch diff summary |
+| `workflow-gen` | Generate CI YAML (nodejs/python/unknown + --reusable flag) |
+| `issue-graph` | Issue dependency map via labels |
+| `playbook` | Verify playbook file links |
+| `memory` | Memory health scan |
+| `labels` | Label CRUD management |
+| `release` | Create release tag + notes |
+| `commit-link` | Link commit SHA to related issue |
+| `test-report` | Test run summary from CI |
+
+### Phase 4 Autonomous Agents (github-agents.js)
+
+Kill switch: `MAIS_GITHUB_AGENTS_DISABLED=1` (disables ALL autonomous operations)
+
+| Command | Purpose | Safety |
+|---------|---------|--------|
+| `ci-triage` | Analyze CI failure patterns | read-only |
+| `ci-heal` | Auto-fix CI issues | --dry-run available |
+| `review-pr <n>` | AI-generated PR review comment | --dry-run available |
+| `issue-triage <n>` | AI priority + label assignment | --dry-run available |
+| `velocity` | Issue open/close velocity (4 weeks) | read-only |
+| `dora` | DORA metrics (freq, leadtime, CFR, MTTR) | read-only |
+| `commit-freq` | Commit frequency (4 weeks) | read-only |
+| `board` | Sync issues to Projects v2 board | --dry-run available |
+| `webhook-start` | Start local webhook server (HMAC verified) | --dry-run available |
+
+```bash
+# Example: dry-run all write operations before enabling
+MAIS_GITHUB_AGENTS_DISABLED=0 node .claude/core/scripts/github/github-agents.js review-pr 42 --dry-run
+MAIS_GITHUB_AGENTS_DISABLED=0 node .claude/core/scripts/github/github-agents.js board --dry-run
+```
+
+---
+
+## 15. WEBOS GITHUB ENDPOINTS
+
+Vite dev server exposes GitHub data via `vite-github-plugin.ts`.
+Path: `webos/src/server/vite-github-plugin.ts` | Cache: 5-min TTL in-memory.
+
+```
+GET  /api/github/ci              -> last 10 workflow runs
+GET  /api/github/workflows       -> list all workflows
+GET  /api/github/issues          -> last 20 open issues
+GET  /api/github/prs             -> last 20 open PRs
+GET  /api/github/branches        -> list branches
+GET  /api/github/milestones      -> list milestones
+GET  /api/github/health-score    -> vitality score
+GET  /api/github/dora            -> DORA metrics object
+GET  /api/github/velocity        -> alias for /dora
+GET  /api/github/issue-velocity  -> weekly issue open/close velocity
+GET  /api/github/analytics       -> DORA + issueVelocity + rows combined
+POST /api/github/issues          -> create issue {title, body, labels}
+POST /api/github/ci/:id/rerun    -> rerun workflow run
+```
+
+Dashboard component: `webos/src/apps/mais-dashboard/components/GithubPanel.svelte`
+Sub-tabs: CI | Issues | PRs | Branches | Milestones | DORA | Velocity | Analytics
+
+```bash
+# Verify all endpoints (requires WebOS running on :5173)
+for ep in ci issues prs branches milestones health-score dora velocity issue-velocity analytics; do
+  curl -s "http://localhost:5173/api/github/$ep" | head -c 100
+done
+```
+
+---
+
+*MAIS+ Framework v10.3.2 | GitHub Playbook | Last Verified: 2026-03-06*

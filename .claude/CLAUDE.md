@@ -52,7 +52,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 | `settings.template.json` | Template with placeholders (committed) |
 
 **GitHub Actions Helper**: `node .claude/core/scripts/github/github-actions.js runs`
-**GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide (VERIFIED 2026-02-19)
+**GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide (VERIFIED 2026-03-06)
 
 ---
 
@@ -101,7 +101,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Skills (38)
 
-**Lista completa de skills y funciones**: [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Lista completa de skills y funciones** (39): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerar indice**: `node .claude/core/scripts/build/skills-indexer.js`
 
@@ -142,7 +142,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 33 suites | Usage: `--suite=name --verbose`
+**Runner**: `node .claude/core/test/runner.js` | 37 suites | Usage: `--suite=name --verbose`
 
 ---
 

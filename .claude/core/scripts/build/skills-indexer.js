@@ -111,6 +111,7 @@ const MANUAL_OVERRIDES = {
   'mais-security-tools': { primary: 'automation', secondary: null },
   'mais-dashboard': { primary: 'automation', secondary: null },
   'mais-context': { primary: 'automation', secondary: null },
+  'mais-skill-creator': { primary: 'automation', secondary: null },
   'mais-astro': { primary: 'other', secondary: 'frontend' },
   'senior-frontend': { primary: 'other', secondary: 'frontend' }
 };

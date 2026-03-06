@@ -18,10 +18,11 @@
  * v2.17: Added githubActions test suite -- Phase 1 foundation hardening (34 suites)
  * v2.18: Added githubFeatures test suite -- Phase 2 CLI expansion (35 suites)
  * v2.19: Added githubIntelligence test suite -- Phase 4 agents + safety guards (36 suites)
+ * v2.20: Added githubAgentsCli test suite -- Phase 4 CLI wiring (37 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.18.0
+ * @version 2.20.0
  */
 
 const fs = require('fs');
@@ -111,7 +112,7 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.19: 36 suites
+// v2.20: 37 suites
 // - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
 // - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {
@@ -294,6 +295,11 @@ const TEST_SUITES = {
     name: 'GitHub Actions (Phase 1)',
     path: 'github/github-actions.test.js',
     critical: true
+  },
+  githubAgentsCli: {
+    name: 'GitHub Agents CLI (Phase 4)',
+    path: 'github/github-agents-cli.test.js',
+    critical: true
   }
 };
 
@@ -378,7 +384,7 @@ function runAllTests(options = {}) {
 
   console.log(colors.cyan + '\n' + '='.repeat(60));
   console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 2.17.0 | ' + new Date().toISOString().split('T')[0]);
+  console.log('  Version: 2.20.0 | ' + new Date().toISOString().split('T')[0]);
   console.log('='.repeat(60) + colors.reset);
 
   const results = {
