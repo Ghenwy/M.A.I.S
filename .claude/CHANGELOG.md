@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 00:45 UTC                                                                   Total Commits: 303  
+|  Generated: 2026-03-06 00:55 UTC                                                                   Total Commits: 305  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 303 commits | 98 features | 72 fixes | Last: 6 mar 2026
+[R] 305 commits | 98 features | 73 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   254 commits  (36.3/day)
-|     Last 30d:  303 commits  (10.1/day)
-|     Last 90d:  303 commits  (3.4/day)
+|     Last 7d:   256 commits  (36.6/day)
+|     Last 30d:  305 commits  (10.2/day)
+|     Last 90d:  305 commits  (3.4/day)
 |
 +======================================================================================================================
 
@@ -107,7 +107,7 @@
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
 |
-|   [!] FIX (70)
+|   [!] FIX (71)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -179,6 +179,7 @@
 |   [4cf6a5e7] 06/03 - fix(rules): structural health -- footer, numbering, ASCII, orphan, phantom cmd
 |   [26be3c59] 06/03 - fix(docs): update stale counts + remove phantom paths
 |   [b9460bd1] 06/03 - fix(rules): align retry policy, temp path, error memory timing
+|   [c5bd51b7] 06/03 - fix(cleanCode): correct broken paths + stale CCN comment in profiles
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -238,7 +239,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (45)
+|   [~] CHORE (46)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -285,6 +286,7 @@
 |   [6e8938be] 05/03 - chore(framework): sync 2026-03-05 session -- metrics, reports, sequences, cache
 |   [49dd004e] 05/03 - chore(gitignore): untrack 50 auto-generated runtime artifacts
 |   [36192186] 05/03 - chore(rules): add subagent dispatch, CoT, error memory, architecture patterns
+|   [d7689e7d] 06/03 - chore(framework): changelog refresh + skills index + audit cleanup
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -336,7 +338,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 343/1000
+|                                   Auto-generated from git log | Lines: 345/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
