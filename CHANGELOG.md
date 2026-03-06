@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 15:56 UTC                                                                   Total Commits: 333  
+|  Generated: 2026-03-06 18:00 UTC                                                                   Total Commits: 338  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 333 commits | 110 features | 79 fixes | Last: 6 mar 2026
+[R] 338 commits | 111 features | 80 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   274 commits  (39.1/day)
-|     Last 30d:  333 commits  (11.1/day)
-|     Last 90d:  333 commits  (3.7/day)
+|     Last 7d:   271 commits  (38.7/day)
+|     Last 30d:  338 commits  (11.3/day)
+|     Last 90d:  338 commits  (3.8/day)
 |
 +======================================================================================================================
 
@@ -26,11 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (85)
+|   [*] NEW (83)
 |   ------------------------------------------------------------------------
-|   [aeef83c4] 26/02 - feat(notifications): implement Telegram Notification Bot for MAIS+ Framework (#11)
-|   [d1f295df] 26/02 - feat(notifications): add lifecycle notification hooks for full Claude Code coverage
-|   [953535d8] 26/02 - feat(notifications): add SubagentStart hook for dispatch notifications
 |   [2c5f329a] 26/02 - feat(telegram-control): add research, PRD, and implementation plan for Issue #12
 |   [1c3b0f89] 26/02 - feat(notifications): implement Telegram Bidirectional Control (#12)
 |   [4a8c36e8] 26/02 - feat(telegram-control): implement bidirectional bridge with dual mode
@@ -113,12 +110,10 @@
 |   [01bcc115] 06/03 - feat(github): add explainCommit + horizon field + Rerun button (GC-06, G-02, MR-13)
 |   [40da595f] 06/03 - feat(github): implement pr-checklist command with dynamic MAIS+ checklist (MR-08)
 |   [4024a26a] 06/03 - feat(e2e): implement comprehensive GitHub panel testing suite (Phases 2-6)
+|   [73989384] 06/03 - feat(skills): optimize mais-skill-creator to v2.0
 |
-|   [!] FIX (74)
+|   [!] FIX (72)
 |   ------------------------------------------------------------------------
-|   [19c90672] 26/02 - fix(executor): add missing frontmatter and critical execution directive
-|   [89998a4f] 26/02 - fix(executor): add missing frontmatter and critical execution directive
-|   [65e0896a] 26/02 - fix(notifications): resolve 5 HIGH + 3 MEDIUM findings from post-implementation audit
 |   [b3cb0e1e] 26/02 - fix(notifications): read stdin data from Claude Code hooks, eliminate N/A fields
 |   [48ce0fda] 26/02 - fix(telegram-control): resolve 8 analyst findings including CRITICAL ratelimiter crash
 |   [a2b6a25f] 26/02 - fix(telegram-control): increase truncation to 320 chars, fix /log and add free text handler
@@ -190,6 +185,7 @@
 |   [60d8339d] 06/03 - fix(tests): align pipeline scripts with arg-parser hyphenated key convention (#21,#22,#23...
 |   [5291db10] 06/03 - fix(github): correct release update-readme and playbook verify/list handlers (G-10, G-14)
 |   [d5024a23] 06/03 - fix(e2e): update dashboard test to expect 6 tabs including GitHub
+|   [aaaf56da] 06/03 - fix(dashboard): audit remediation -- 35 findings across 4 sprints
 |
 |   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
@@ -211,9 +207,8 @@
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
 |   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
 |
-|   [#] DOCS (25)
+|   [#] DOCS (24)
 |   ------------------------------------------------------------------------
-|   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
 |   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
 |   [804c66bc] 27/02 - docs(telegram-gateway): complete technical documentation via op-doc-20
 |   [794fcd30] 27/02 - docs(audit): align all README and CLAUDE.md to v10.1.0
@@ -239,7 +234,7 @@
 |   [8ebbccb4] 06/03 - docs(github): update playbook, SKILL.md, README, inventario, runner v2.20, suite count 37
 |   [78e092bc] 06/03 - docs(e2e): update findings document with Phase 2 test results and implementation status
 |
-|   [+] TEST (8)
+|   [+] TEST (9)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
@@ -249,14 +244,14 @@
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
+|   [488d82e2] 06/03 - test(dashboard): harden N-02 WCAG assertions post-audit-remediation
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (49)
+|   [~] CHORE (50)
 |   ------------------------------------------------------------------------
-|   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
 |   [37d1a384] 27/02 - chore(audit): deprecation candidates report - Feb 27
 |   [01860e2e] 27/02 - chore(release): version bump 10.1.0 -> 10.2.1 across 96 files
@@ -305,6 +300,8 @@
 |   [865dd092] 06/03 - chore(changelog): refresh after cleanCode path fixes
 |   [26138ed0] 06/03 - chore(changelog): refresh after cleancode-gate improvements
 |   [06cf73e7] 06/03 - chore(meta): regenerate changelogs + skills index timestamp
+|   [ad2dcbbc] 06/03 - chore(audit): consolidate E2E suites + delete screenshots + cleanup specs
+|   [112eec3a] 06/03 - chore(i18n): translate MAIS+ framework documentation ES -> EN (#39)
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -328,11 +325,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Feb 26 - 10 commit(s)
+|   [CAL] Thu, Feb 26 - 18 commit(s)
 |       [?] REFACTOR: 1
-|       [#] DOCS: 1
-|       [!] FIX: 3
-|       [*] NEW: 5
+|       [#] DOCS: 2
+|       [!] FIX: 6
+|       [*] NEW: 8
+|       [~] CHORE: 1
 |
 |   [CAL] Wed, Feb 25 - 2 commit(s)
 |       [=] OTHER: 2
@@ -362,7 +360,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 369/1000
+|                                   Auto-generated from git log | Lines: 367/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
