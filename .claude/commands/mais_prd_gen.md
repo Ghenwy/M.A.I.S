@@ -10,7 +10,7 @@ context: fork
 > **CRITICAL EXECUTION DIRECTIVE (READ BEFORE ANYTHING ELSE)**
 >
 > YOU are executing this command as `mais_tech_excell`. This is NOT a delegation task.
-> DO NOT use the Task tool to dispatch to `mais_ops_docs_one`, `mais_qa_one`, or ANY other agent.
+> DO NOT use the Agent tool to dispatch to `mais_ops_docs_one`, `mais_qa_one`, or ANY other agent.
 > DO NOT produce YAML reports, ops assessments, or quality audits. Those are DIFFERENT commands.
 > YOU MUST directly generate a JSON PRD file at: `.claude/Framework/commands/mais_prd_gen/{project_id}.json`
 > Follow the F0-F8 protocol below. Write the JSON file yourself using the Write tool.
