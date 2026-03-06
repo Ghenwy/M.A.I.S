@@ -17,6 +17,7 @@
  * v2.16: Added hardening scripts test suite (framework-health, drift-detector, usage-audit, hook-health, release-gate)
  * v2.17: Added githubActions test suite -- Phase 1 foundation hardening (34 suites)
  * v2.18: Added githubFeatures test suite -- Phase 2 CLI expansion (35 suites)
+ * v2.19: Added githubIntelligence test suite -- Phase 4 agents + safety guards (36 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
@@ -110,7 +111,7 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.18: 35 suites
+// v2.19: 36 suites
 // - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
 // - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {
@@ -277,6 +278,11 @@ const TEST_SUITES = {
   maisStart: {
     name: 'MAIS Start (GH-020)',
     path: 'setup/mais-start.test.js',
+    critical: true
+  },
+  githubIntelligence: {
+    name: 'GitHub Intelligence (Phase 4)',
+    path: 'github/github-intelligence.test.js',
     critical: true
   },
   githubFeatures: {
