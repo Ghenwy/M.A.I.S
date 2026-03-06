@@ -37,6 +37,8 @@
   --mais-green:           #32CD32;
   --mais-lime:            #7FFF00;
   --mais-ink:             #333333;
+  --mais-purple:          #A78BFA;
+  --mais-amber:           #FFCC44;
 
   /* MAIS Neutral Scale */
   --mais-gray-50:         #F8F9FA;
@@ -61,6 +63,7 @@
   --os-surface-soft:        rgba(235, 238, 244, 0.85);  /* sidebars, panels */
   --os-surface-overlay:     rgba(255, 255, 255, 0.96);  /* modals, dialogs */
   --os-surface-sunken:      rgba(220, 224, 232, 0.70);  /* input backgrounds */
+  --os-backdrop:            rgba(0, 0, 0, 0.45);         /* modal backdrop scrim */
 
   /* --- Halos / Glows --- */
   --os-halo-focus:          rgba(30, 144, 255, 0.30);   /* focus ring glow */
@@ -166,6 +169,7 @@
   --os-surface-soft:        rgba(16, 16, 36, 0.90);     /* sidebars, panels */
   --os-surface-overlay:     rgba(26, 26, 54, 0.97);     /* modals, dialogs */
   --os-surface-sunken:      rgba(8, 8, 22, 0.80);       /* input backgrounds */
+  --os-backdrop:            rgba(0, 0, 0, 0.60);         /* modal backdrop scrim */
 
   /* --- Halos --- */
   --os-halo-focus:          rgba(30, 144, 255, 0.40);
@@ -345,7 +349,7 @@
    ============================================================ */
 :root {
   /* --- Font Families --- */
-  --os-font-ui:             'Inter', system-ui, -apple-system, sans-serif;
+  --os-font-ui:             'DM Sans', system-ui, -apple-system, sans-serif;
   --os-font-mono:           'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
 
   /* --- Type Scale (rem) --- */

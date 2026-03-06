@@ -1,6 +1,7 @@
 import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
 import { MetricsService } from '../services/MetricsService';
+import { applyGlobalTheme } from '../services/ThemeService';
 import { buildWifiPopover, buildVolumePopover, buildNotificationsPopover, buildUserPopover, wireVolumePopover } from './TopPanelPopovers';
 
 type ThemeMode = 'light' | 'dark';
@@ -229,10 +230,7 @@ export class TopPanel {
 
     themeBtn.addEventListener('click', () => {
       const newMode: ThemeMode = this.currentTheme === 'light' ? 'dark' : 'light';
-      this.applyTheme(newMode);
-      SettingsService.set('theme', newMode).catch((err) => {
-        console.warn('[TopPanel] Failed to persist theme:', err);
-      });
+      applyGlobalTheme(newMode);
     });
 
     right.appendChild(themeBtn);
@@ -305,6 +303,13 @@ export class TopPanel {
     this.bus.on('window:focus', ({ title }) => {
       if (this.titleSpan) {
         this.titleSpan.textContent = title || '';
+      }
+    });
+    this.bus.on('theme:change', ({ mode }) => {
+      this.currentTheme = mode;
+      const themeBtn = this.el.querySelector<HTMLButtonElement>('[aria-label="Toggle theme"]');
+      if (themeBtn) {
+        themeBtn.textContent = mode === 'dark' ? 'Light' : 'Dark';
       }
     });
   }

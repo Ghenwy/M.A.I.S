@@ -180,6 +180,7 @@
     border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
+    flex: 1;
   }
 
   .card-header {
@@ -211,8 +212,8 @@
   }
 
   .grade-badge-lg {
-    font-size: var(--mais-text-xs);
-    padding: 3px 10px;
+    font-size: 0.875rem;
+    padding: 4px 12px;
   }
 
   .card-body {
@@ -230,7 +231,7 @@
   }
 
   .metric-card {
-    background: rgba(0, 0, 0, 0.18);
+    background: var(--db-sunken, rgba(0, 0, 0, 0.18));
     border: 1px solid var(--db-border-sub);
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-3);

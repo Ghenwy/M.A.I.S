@@ -154,12 +154,12 @@
     /* Semantic text tokens */
     --db-text:       rgba(255, 255, 255, 0.92);
     --db-text-dim:   rgba(255, 255, 255, 0.70);
-    --db-text-mute:  rgba(255, 255, 255, 0.45);
-    --db-text-faint: rgba(255, 255, 255, 0.28);
+    --db-text-mute:  rgba(255, 255, 255, 0.62);
+    --db-text-faint: rgba(255, 255, 255, 0.45);
     /* Semantic border tokens */
     --db-border:      rgba(255, 255, 255, 0.12);
     --db-border-sub:  rgba(255, 255, 255, 0.06);
-    --db-card-border: rgba(30, 144, 255, 0.14);
+    --db-card-border: rgba(30, 144, 255, 0.22);
     /* Semantic surface tokens */
     --db-hover:  rgba(255, 255, 255, 0.05);
     --db-sunken: rgba(0, 0, 0, 0.18);
@@ -200,8 +200,8 @@
     --mais-bg-elevated-soft: rgba(241, 245, 249, 0.96);
     --db-text:       rgba(11, 11, 69, 0.92);
     --db-text-dim:   rgba(11, 11, 69, 0.65);
-    --db-text-mute:  rgba(11, 11, 69, 0.42);
-    --db-text-faint: rgba(11, 11, 69, 0.28);
+    --db-text-mute:  rgba(11, 11, 69, 0.62);
+    --db-text-faint: rgba(11, 11, 69, 0.45);
     --db-border:      rgba(11, 11, 69, 0.12);
     --db-border-sub:  rgba(11, 11, 69, 0.07);
     --db-card-border: rgba(30, 144, 255, 0.20);
