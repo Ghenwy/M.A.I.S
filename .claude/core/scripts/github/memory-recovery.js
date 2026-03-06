@@ -173,6 +173,46 @@ async function fetchMemoryReport(owner, repo, options) {
   };
 }
 
+/**
+ * Explain a commit: fetch full details, linked issues, and PR context.
+ * @param {string} owner
+ * @param {string} repo
+ * @param {string} sha - Commit SHA (full or short)
+ * @returns {Promise<object>} Commit explanation
+ */
+async function explainCommit(owner, repo, sha) {
+  const commit = await githubRequest(`/repos/${owner}/${repo}/commits/${sha}`);
+  const d = commit.data;
+  const message = d.commit.message;
+  const firstLine = message.split('\n')[0];
+  const typeMatch = firstLine.match(/^(\w+)(\(.+?\))?:/);
+  const type = typeMatch ? typeMatch[1] : 'unknown';
+
+  const issueRefs = [...message.matchAll(/#(\d+)/g)].map(m => parseInt(m[1], 10));
+
+  let linkedPR = null;
+  try {
+    const prs = await githubRequest(`/repos/${owner}/${repo}/commits/${sha}/pulls`);
+    if (prs.data && prs.data.length > 0) {
+      linkedPR = { number: prs.data[0].number, title: prs.data[0].title, url: prs.data[0].html_url };
+    }
+  } catch (_) { /* pulls endpoint may 404 */ }
+
+  return {
+    sha: d.sha,
+    shortSha: d.sha.slice(0, 7),
+    type,
+    message: firstLine,
+    fullMessage: message,
+    author: d.commit.author.name,
+    date: d.commit.author.date,
+    filesChanged: (d.files || []).map(f => ({ filename: f.filename, status: f.status, changes: f.changes })),
+    filesCount: (d.files || []).length,
+    linkedIssues: issueRefs,
+    linkedPR
+  };
+}
+
 // ============================================
 // EXPORTS
 // ============================================
@@ -181,5 +221,6 @@ module.exports = {
   parseCommitHistory,
   extractADRs,
   generatePulse,
-  fetchMemoryReport
+  fetchMemoryReport,
+  explainCommit
 };

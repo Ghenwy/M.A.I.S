@@ -21,6 +21,7 @@ const { reviewPR, detectDomains, selectAgent } = require('./pr-reviewer');
 const { computeDORA, computeIssueVelocity } = require('./velocity-calculator');
 const { syncIssueToBoard } = require('./board-sync');
 const { createWebhookServer } = require('./webhook-server');
+const { explainCommit } = require('./memory-recovery');
 
 const AUDIT_PATH = path.resolve(
   __dirname, '..', '..', '..', '..', '.claude', 'Framework', 'temp', 'github-audit.jsonl'
@@ -100,6 +101,9 @@ function printUsage() {
     '  commit-freq [--json]',
     '    Compute commit frequency grouped by week (last 4 weeks).',
     '',
+    '  explain <sha> [--json]',
+    '    Explain a commit: type, author, linked issues/PR.',
+    '',
     'Options:',
     '  --dry-run            Skip write operations, log [DRY-RUN] prefix.',
     '  --issue <number>     Issue number for ci-triage comment.',
@@ -116,6 +120,7 @@ function printUsage() {
     '  node github-agents.js dora --json',
     '  node github-agents.js commit-freq --json',
     '  node github-agents.js audit-log --tail 50',
+    '  node github-agents.js explain HEAD --json',
     '  MAIS_GITHUB_AGENTS_DISABLED=1 node github-agents.js ci-triage 123 --dry-run',
     ''
   ].join('\n'));
@@ -341,6 +346,24 @@ async function cmdCommitFreq(flags) {
   }
 }
 
+/**
+ * Handle: explain <sha> [--json]
+ *
+ * @param {string[]} positional
+ * @param {object} flags
+ */
+async function cmdExplain(positional, flags) {
+  const sha = positional[0];
+  if (!sha) { console.error('Usage: github-agents.js explain <sha>'); process.exit(1); }
+  const result = await explainCommit(DEFAULT_OWNER, DEFAULT_REPO, sha);
+  if (flags.json) { console.log(JSON.stringify(result, null, 2)); return; }
+  console.log(`[${result.shortSha}] ${result.type}: ${result.message}`);
+  console.log(`Author: ${result.author} | Date: ${result.date}`);
+  console.log(`Files: ${result.filesCount}`);
+  if (result.linkedIssues.length) console.log(`Issues: ${result.linkedIssues.map(i => '#' + i).join(', ')}`);
+  if (result.linkedPR) console.log(`PR: #${result.linkedPR.number} ${result.linkedPR.title}`);
+}
+
 // ============================================
 // MAIN ENTRY POINT
 // ============================================
@@ -410,6 +433,10 @@ async function main() {
 
     case 'commit-freq':
       await cmdCommitFreq(flags);
+      break;
+
+    case 'explain':
+      await cmdExplain(positional, flags);
       break;
 
     default:

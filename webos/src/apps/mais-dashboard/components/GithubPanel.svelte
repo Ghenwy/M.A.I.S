@@ -97,6 +97,21 @@
   let analyticsLoading = $state(false);
   let analyticsFetched = $state(false);
 
+  // --------------- CI Rerun (MR-13) ---------------
+  let ciRerunLoading = $state<number | null>(null);
+
+  function rerunWorkflow(runId: number): void {
+    ciRerunLoading = runId;
+    fetch(`/api/github/ci/${runId}/rerun`, { method: 'POST' })
+      .then(r => r.json())
+      .then((d: { ok?: boolean }) => {
+        if (d.ok) { ciLoading = true; fetchCi(); }
+        else { ciError = 'Rerun failed'; }
+      })
+      .catch((e: Error) => { ciError = e.message; })
+      .finally(() => { ciRerunLoading = null; });
+  }
+
   // --------------- Create Issue modal (MR-13) ---------------
   let issueModalOpen = $state(false);
   let issueFormTitle = $state('');
@@ -364,6 +379,7 @@
                   <th scope="col">Status</th>
                   <th scope="col">Date</th>
                   <th scope="col">Link</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -378,6 +394,18 @@
                     <td>
                       {#if run.html_url}
                         <a href={run.html_url} target="_blank" rel="noopener noreferrer" class="row-link" aria-label="View run on GitHub">view</a>
+                      {/if}
+                    </td>
+                    <td>
+                      {#if run.status === 'completed' && (run.conclusion === 'failure' || run.conclusion === 'cancelled')}
+                        <button
+                          class="btn-rerun"
+                          onclick={() => rerunWorkflow(run.id)}
+                          disabled={ciRerunLoading === run.id}
+                          aria-label="Rerun workflow {run.name}"
+                        >
+                          {ciRerunLoading === run.id ? 'Rerunning...' : 'Rerun'}
+                        </button>
                       {/if}
                     </td>
                   </tr>
@@ -962,4 +990,16 @@
   }
   .btn-submit:hover:not(:disabled) { opacity: 0.85; }
   .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-rerun {
+    background: var(--os-surface-variant, #2a2a5a);
+    color: var(--os-info, #1e90ff);
+    border: 1px solid var(--os-info, #1e90ff);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-rerun:hover:not(:disabled) { background: var(--os-info, #1e90ff); color: #fff; }
+  .btn-rerun:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
