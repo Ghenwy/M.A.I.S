@@ -66,7 +66,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (34) — v2.1.1 Hierarchy
+## Agents (34) -- v2.1.1 Hierarchy
 
 **Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
@@ -123,7 +123,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Dashboard & Notifications
 
-**Dashboard**: `/mais_dashboard` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Dashboard**: `/tui (command)` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
 **Notifications** (one-way): `.claude/core/scripts/notifications/` | Telegram via hooks: SubagentStart/Stop, TaskCompleted, SessionStart/End, idle_prompt
 **SDK Bridge** (bidirectional): `sdk-bridge.js` + `bot-daemon.js` | Telegram <-> Claude via `@anthropic-ai/claude-agent-sdk`
 
