@@ -178,6 +178,9 @@ Learning patterns, preferences
 
 ```bash
 # 1. Clone
+
+<!-- LATEST_RELEASE -->
+**Latest Release**: [v10.2.1](https://github.com/Ghenwy/M.A.I.S/releases/tag/v10.2.1) (2026-02-27)
 git clone https://github.com/Ghenwy/M.A.I.S.git && cd M.A.I.S
 
 # 2. Setup MCP (optional but recommended)
