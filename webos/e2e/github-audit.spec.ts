@@ -1660,8 +1660,8 @@ test.describe('BLOCK N — Typography + API Shapes', () => {
       const bg = blend(16, 16, 40, 0.95, 0, 0, 0);
       const bgLum = luminance(bg.r, bg.g, bg.b);
       const tokens = [
-        { name: '--db-text-faint', alpha: 0.28 },
-        { name: '--db-text-mute',  alpha: 0.45 },
+        { name: '--db-text-faint', alpha: 0.45 },
+        { name: '--db-text-mute',  alpha: 0.62 },
         { name: '--db-text-dim',   alpha: 0.70 },
         { name: '--db-text',       alpha: 0.92 },
       ];
@@ -1671,11 +1671,11 @@ test.describe('BLOCK N — Typography + API Shapes', () => {
         return { name: t.name, alpha: t.alpha, ratio: Math.round(ratio * 100) / 100 };
       });
     });
-    // Assert: known P0 — faint fails WCAG AA
+    // Assert: post-fix tokens must pass WCAG AA thresholds
     const faint = result.find(r => r.name === '--db-text-faint')!;
     const mute  = result.find(r => r.name === '--db-text-mute')!;
-    expect(faint.ratio).toBeLessThan(3.5);  // Known P0 failure documented
-    expect(mute.ratio).toBeGreaterThanOrEqual(4.0);  // Borderline P1 — in range
+    expect(faint.ratio).toBeGreaterThanOrEqual(3.0);  // Post-fix: meets large-text WCAG AA
+    expect(mute.ratio).toBeGreaterThanOrEqual(4.5);  // Post-fix: meets WCAG AA normal text
     test.info().annotations.push({
       type: 'contrast-table',
       description: result.map(r => `${r.name} (${r.alpha}a): ${r.ratio}:1 — ${r.ratio >= 4.5 ? 'PASS' : r.ratio >= 3.0 ? 'P1-FAIL' : 'P0-FAIL'}`).join(' | '),
