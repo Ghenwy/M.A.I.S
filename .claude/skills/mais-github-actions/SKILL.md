@@ -1,6 +1,6 @@
 ---
 name: mais-github-actions
-description: "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge. Typical cases: monitor CI/CD, manage issues, create PRs, automate GitHub operations."
+description: "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge, repo health/vitality, branch compare, workflow-gen (--reusable), issue-graph, label CRUD, release management, issue triage (MR-01), PR code review (MR-10). Typical cases: monitor CI/CD, manage issues, create PRs, automate GitHub operations."
 ---
 
 # MAIS+ GitHub Actions Helper v2.0 (Deep Cap)
@@ -226,6 +226,19 @@ node .claude/core/scripts/github/github-actions.js test-report [--json]
 ```
 
 ---
+
+### Phase 4 CLI Commands (github-actions.js)
+
+```bash
+# Triage all open issues (score + priority + suggested labels)
+node .claude/core/scripts/github/github-actions.js triage [--json]
+
+# Triage single issue
+node .claude/core/scripts/github/github-actions.js triage 42 [--json]
+
+# PR code review (domain detection + MAIS+ agent assignment)
+node .claude/core/scripts/github/github-actions.js pr-review 7 [--dry-run] [--json]
+```
 
 ### Phase 4 Autonomous Agents (github-agents.js)
 

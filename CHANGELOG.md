@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 12:49 UTC                                                                   Total Commits: 321  
+|  Generated: 2026-03-06 13:13 UTC                                                                   Total Commits: 323  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 321 commits | 105 features | 76 fixes | Last: 6 mar 2026
+[R] 323 commits | 105 features | 77 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   270 commits  (38.6/day)
-|     Last 30d:  321 commits  (10.7/day)
-|     Last 90d:  321 commits  (3.6/day)
+|     Last 7d:   271 commits  (38.7/day)
+|     Last 30d:  323 commits  (10.8/day)
+|     Last 90d:  323 commits  (3.6/day)
 |
 +======================================================================================================================
 
@@ -116,7 +116,6 @@
 |
 |   [!] FIX (74)
 |   ------------------------------------------------------------------------
-|   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
 |   [9170932f] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
 |   [19c90672] 26/02 - fix(executor): add missing frontmatter and critical execution directive
@@ -190,6 +189,7 @@
 |   [a5829864] 06/03 - fix(cleancode-gate): enable per-function CCN + silent catch detection
 |   [d368568a] 06/03 - fix(webos): vite-fs-plugin pass-through for /api/github/* routes
 |   [c35701a3] 06/03 - fix(github-panel): read d.data envelope in all 5 fetch handlers
+|   [60d8339d] 06/03 - fix(tests): align pipeline scripts with arg-parser hyphenated key convention (#21,#22,#23...
 |
 |   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
@@ -211,7 +211,7 @@
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
 |   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
 |
-|   [#] DOCS (23)
+|   [#] DOCS (24)
 |   ------------------------------------------------------------------------
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
 |   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
@@ -236,6 +236,7 @@
 |   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
 |   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
 |   [c4cf4d05] 06/03 - docs(github-playbook): add github_definitivo.md centralized feature catalog
+|   [8ebbccb4] 06/03 - docs(github): update playbook, SKILL.md, README, inventario, runner v2.20, suite count 37
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
@@ -324,9 +325,10 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Feb 26 - 2 commit(s)
+|   [CAL] Thu, Feb 26 - 3 commit(s)
 |       [?] REFACTOR: 1
 |       [#] DOCS: 1
+|       [!] FIX: 1
 |
 |   [CAL] Wed, Feb 25 - 2 commit(s)
 |       [=] OTHER: 2
@@ -356,7 +358,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 363/1000
+|                                   Auto-generated from git log | Lines: 365/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

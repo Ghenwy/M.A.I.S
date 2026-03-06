@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-06T12:49:15.420Z",
+  "generated": "2026-03-06T13:13:28.728Z",
   "version": "1.0.0",
   "totalSkills": 39,
   "summary": {
@@ -764,7 +764,7 @@
       "name": "mais-github-actions",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge. Typical cases: monitor CI/CD, manage issues, create PRs, automate GitHub operations.",
+      "description": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge, repo health/vitality, branch compare, workflow-gen (--reusable), issue-graph, label CRUD, release management, issue triage (MR-01), PR code review (MR-10). T...",
       "purpose": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API",
       "useCases": [
         "monitor CI/CD",

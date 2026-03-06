@@ -526,6 +526,22 @@ All 16 endpoints verified via GET with live token.
 | `commit-link` | Link commit SHA to related issue |
 | `test-report` | Test run summary from CI |
 
+### Phase 4 CLI Commands (github-actions.js)
+
+| Command | Purpose | Flags |
+|---------|---------|-------|
+| `triage [n]` | Score + prioritize issue(s). No arg: last 20 open issues. | `--json` |
+| `pr-review <n>` | AI domain detection + MAIS+ agent review comment on PR. | `--dry-run`, `--json` |
+
+```bash
+# Triage all open issues
+node .claude/core/scripts/github/github-actions.js triage
+# Triage single issue
+node .claude/core/scripts/github/github-actions.js triage 42
+# PR review dry-run (no comment posted)
+node .claude/core/scripts/github/github-actions.js pr-review 7 --dry-run
+```
+
 ### Phase 4 Autonomous Agents (github-agents.js)
 
 Kill switch: `MAIS_GITHUB_AGENTS_DISABLED=1` (disables ALL autonomous operations)
