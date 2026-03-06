@@ -1,11 +1,14 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
   import CiStatusBadge from './CiStatusBadge.svelte';
+  import DoraDashboard from './DoraDashboard.svelte';
+  import IssueVelocity from './IssueVelocity.svelte';
+  import AnalyticsExport from './AnalyticsExport.svelte';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
 
-  type SubTab = 'ci' | 'issues' | 'prs' | 'branches' | 'milestones';
+  type SubTab = 'ci' | 'issues' | 'prs' | 'branches' | 'milestones' | 'dora' | 'velocity' | 'analytics';
   let activeSubTab = $state<SubTab>('ci');
 
   // --------------- CI ---------------
@@ -76,6 +79,23 @@
   let milestonesError = $state<string | null>(null);
   let milestonesLoading = $state(false);
   let milestonesFetched = $state(false);
+
+  // --------------- DORA ---------------
+  interface DoraData { deploymentFrequency: number; leadTime: number; changeFailureRate: number; mttr: number; grade: string; }
+  let doraData = $state<DoraData | null>(null);
+  let doraLoading = $state(false);
+  let doraFetched = $state(false);
+
+  // --------------- Issue Velocity ---------------
+  interface WeekData { week: string; opened: number; closed: number; }
+  let velocityData = $state<WeekData[] | null>(null);
+  let velocityLoading = $state(false);
+  let velocityFetched = $state(false);
+
+  // --------------- Analytics ---------------
+  let analyticsData = $state<Record<string, unknown>[] | null>(null);
+  let analyticsLoading = $state(false);
+  let analyticsFetched = $state(false);
 
   // --------------- Helpers ---------------
   function formatDate(iso: string): string {
@@ -183,6 +203,48 @@
       .finally(() => { milestonesLoading = false; });
   }
 
+  function fetchDora(): void {
+    if (doraFetched) return;
+    doraFetched = true;
+    doraLoading = true;
+    fetch('/api/github/dora')
+      .then(r => r.json())
+      .then((d: { ok?: boolean; error?: string; data?: DoraData }) => {
+        if (d.ok === false) { doraData = null; }
+        else { doraData = (d.data ?? null) as DoraData | null; }
+      })
+      .catch(() => { doraData = null; })
+      .finally(() => { doraLoading = false; });
+  }
+
+  function fetchVelocity(): void {
+    if (velocityFetched) return;
+    velocityFetched = true;
+    velocityLoading = true;
+    fetch('/api/github/issue-velocity')
+      .then(r => r.json())
+      .then((d: { ok?: boolean; error?: string; data?: { weeks: WeekData[] } }) => {
+        if (d.ok === false) { velocityData = null; }
+        else { velocityData = d.data?.weeks ?? null; }
+      })
+      .catch(() => { velocityData = null; })
+      .finally(() => { velocityLoading = false; });
+  }
+
+  function fetchAnalytics(): void {
+    if (analyticsFetched) return;
+    analyticsFetched = true;
+    analyticsLoading = true;
+    fetch('/api/github/analytics')
+      .then(r => r.json())
+      .then((d: { ok?: boolean; error?: string; data?: { rows: Record<string, unknown>[] } }) => {
+        if (d.ok === false) { analyticsData = null; }
+        else { analyticsData = d.data?.rows ?? null; }
+      })
+      .catch(() => { analyticsData = null; })
+      .finally(() => { analyticsLoading = false; });
+  }
+
   // --------------- Tab activation & lazy fetch ---------------
   function activateTab(tab: SubTab): void {
     activeSubTab = tab;
@@ -190,6 +252,9 @@
     else if (tab === 'prs') fetchPRs();
     else if (tab === 'branches') fetchBranches();
     else if (tab === 'milestones') fetchMilestones();
+    else if (tab === 'dora') fetchDora();
+    else if (tab === 'velocity') fetchVelocity();
+    else if (tab === 'analytics') fetchAnalytics();
   }
 
   // CI fetches on mount
@@ -201,6 +266,9 @@
     { id: 'prs',        label: 'PRs' },
     { id: 'branches',   label: 'Branches' },
     { id: 'milestones', label: 'Milestones' },
+    { id: 'dora',       label: 'DORA' },
+    { id: 'velocity',   label: 'Velocity' },
+    { id: 'analytics',  label: 'Analytics' },
   ];
 
   const latestRun = $derived(ciData && ciData.length > 0 ? ciData[0] : null);
@@ -454,6 +522,36 @@
           </div>
         {:else if milestonesData}
           <div class="empty-state">No milestones found.</div>
+        {/if}
+      </div>
+
+    <!-- DORA Tab -->
+    {:else if activeSubTab === 'dora'}
+      <div id="gh-panel-dora" role="tabpanel" aria-label="DORA Metrics">
+        {#if doraLoading}
+          <div class="loading-state" role="status" aria-live="polite">Loading DORA metrics&hellip;</div>
+        {:else}
+          <DoraDashboard data={doraData} loading={doraLoading} />
+        {/if}
+      </div>
+
+    <!-- Velocity Tab -->
+    {:else if activeSubTab === 'velocity'}
+      <div id="gh-panel-velocity" role="tabpanel" aria-label="Issue Velocity">
+        {#if velocityLoading}
+          <div class="loading-state" role="status" aria-live="polite">Loading velocity data&hellip;</div>
+        {:else}
+          <IssueVelocity data={velocityData} loading={velocityLoading} />
+        {/if}
+      </div>
+
+    <!-- Analytics Tab -->
+    {:else if activeSubTab === 'analytics'}
+      <div id="gh-panel-analytics" role="tabpanel" aria-label="Analytics Export">
+        {#if analyticsLoading}
+          <div class="loading-state" role="status" aria-live="polite">Loading analytics&hellip;</div>
+        {:else}
+          <AnalyticsExport data={analyticsData} loading={analyticsLoading} title="GitHub Analytics" />
         {/if}
       </div>
     {/if}

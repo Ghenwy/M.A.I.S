@@ -203,6 +203,27 @@ async function handleGetIssueVelocity(owner: string, repo: string): Promise<unkn
   return velocity.computeIssueVelocity(owner, repo);
 }
 
+async function handleGetAnalytics(owner: string, repo: string): Promise<unknown> {
+  const [doraResult, velocityResult] = await Promise.allSettled([
+    velocity.computeDORA(owner, repo),
+    velocity.computeIssueVelocity(owner, repo)
+  ]);
+  const dora = doraResult.status === 'fulfilled' ? doraResult.value : null;
+  const issueVelocity = velocityResult.status === 'fulfilled' ? velocityResult.value : null;
+  const rows: Record<string, unknown>[] = [];
+  if (dora && typeof dora === 'object') {
+    rows.push({ metric: 'deploymentFrequency', value: (dora as Record<string, unknown>).deploymentFrequency });
+    rows.push({ metric: 'leadTime', value: (dora as Record<string, unknown>).leadTime });
+    rows.push({ metric: 'changeFailureRate', value: (dora as Record<string, unknown>).changeFailureRate });
+    rows.push({ metric: 'mttr', value: (dora as Record<string, unknown>).mttr });
+    rows.push({ metric: 'grade', value: (dora as Record<string, unknown>).grade });
+  }
+  if (issueVelocity && typeof issueVelocity === 'object') {
+    rows.push({ metric: 'avgResolutionDays', value: (issueVelocity as Record<string, unknown>).avgResolutionDays });
+  }
+  return { dora, issueVelocity, rows };
+}
+
 // POST handler map: pathname -> handler returning data
 const GET_HANDLERS: Record<string, (o: string, r: string) => Promise<unknown>> = {
   '/api/github/ci':             handleGetCI,
@@ -215,6 +236,7 @@ const GET_HANDLERS: Record<string, (o: string, r: string) => Promise<unknown>> =
   '/api/github/dora':           handleGetDORA,
   '/api/github/velocity':       handleGetDORA,
   '/api/github/issue-velocity': handleGetIssueVelocity,
+  '/api/github/analytics':      handleGetAnalytics,
 };
 
 // ============================================================
