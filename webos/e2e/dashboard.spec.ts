@@ -57,15 +57,15 @@ test.describe('MAIS Dashboard App', () => {
     await expect(container).toBeVisible();
   });
 
-  test('nav tablist renders with 5 tabs', async ({ page }) => {
+  test('nav tablist renders with 6 tabs', async ({ page }) => {
     await openApp(page, 'mais-dashboard');
     const tabs = page.locator('.nav-tab');
-    await expect(tabs).toHaveCount(5);
+    await expect(tabs).toHaveCount(6);
   });
 
   test('nav tab labels are correct', async ({ page }) => {
     await openApp(page, 'mais-dashboard');
-    const labels = ['Overview', 'Memory', 'Agents', 'Intelligence', 'Tools'];
+    const labels = ['Overview', 'Memory', 'Agents', 'Intelligence', 'Tools', 'GitHub'];
     for (const label of labels) {
       await expect(page.locator('.nav-tab', { hasText: label })).toBeVisible();
     }
