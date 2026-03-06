@@ -28,7 +28,7 @@ last_verified: 2026-03-05
 ## HTTP and Network
 - ALL outbound HTTP calls: explicit timeout (connect + read). No open-ended calls.
 - Use HTTPS. Validate certificates. No ssl_verify=False or equivalent.
-- Apply retry with exponential backoff. No unbounded retry loops.
+- Apply retry with exponential backoff and jitter. Max retries: 3.
 
 ## TypeScript
 - strict mode ON mandatory. No tsconfig override to disable strict.

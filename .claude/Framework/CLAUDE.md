@@ -63,7 +63,7 @@ Runtime outputs and generated artifacts. NOT for source files.
 
 ## Temp Directory Rules
 
-**CANONICAL**: `.claude/Framework/temp/agents/`
+**CANONICAL**: `.claude/Framework/temp/` (agents/ | scripts/ | logs/ | cache/)
 
 - ALL temp files go here
 - NEVER in project root
