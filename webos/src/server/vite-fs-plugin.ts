@@ -413,8 +413,8 @@ export function viteFilesystemPlugin(): Plugin {
             });
           }
 
-          // Unknown API route
-          sendJSON(res, { error: 'Not found' }, 404);
+          // Unknown API route -- pass to next plugin (e.g. viteGithubPlugin)
+          return next();
         } catch (err) {
           console.error('[FS-API]', err);
           sendJSON(res, { error: String(err) }, 500);
