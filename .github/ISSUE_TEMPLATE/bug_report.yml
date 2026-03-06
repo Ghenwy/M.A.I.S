@@ -91,6 +91,18 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizonte
+      description: "Cuando deberia resolverse?"
+      options:
+        - NOW (esta semana)
+        - SOON (este mes)
+        - LATER (backlog)
+    validations:
+      required: true
+
   - type: input
     id: environment
     attributes:
