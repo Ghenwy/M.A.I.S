@@ -76,7 +76,7 @@ const {
 // Phase 2 domain modules
 const { computeVitalityScore, scoreToGrade } = require('./health-score');
 const { compareBranches, computeConflictRisk } = require('./branch-awareness');
-const { detectStack, renderTemplate } = require('./workflow-generator');
+const { detectStack, renderTemplate, generateReusableWorkflow } = require('./workflow-generator');
 const { fetchIssueGraph } = require('./issue-graph');
 const { verifyPlaybook, listPlaybooks } = require('./playbook-verifier');
 const { fetchMemoryReport } = require('./memory-recovery');
@@ -466,10 +466,12 @@ async function ghCmdCompare(args, owner, repo) {
 async function ghCmdWorkflowGen(args) {
   const stack = args[1] ? args[1].toLowerCase() : detectStack(process.cwd());
   const type = (args[2] || 'ci').toLowerCase();
-  const asJson = args[3] === '--json';
-  const yaml = renderTemplate(stack, type);
-  if (asJson) { console.log(JSON.stringify({ stack, type, yaml })); return; }
-  ghHeader(`Workflow Template: ${stack}/${type}`);
+  const isReusable = args.includes('--reusable');
+  const asJson = args.includes('--json');
+  const yaml = isReusable ? generateReusableWorkflow(stack) : renderTemplate(stack, type);
+  const label = isReusable ? `${stack}/reusable` : `${stack}/${type}`;
+  if (asJson) { console.log(JSON.stringify({ stack, type: isReusable ? 'reusable' : type, yaml })); return; }
+  ghHeader(`Workflow Template: ${label}`);
   console.log(yaml);
 }
 
@@ -700,7 +702,7 @@ module.exports = {
   // Phase 2 — Analytics + MR-04 Test Reporter
   computeVitalityScore, scoreToGrade,
   compareBranches, computeConflictRisk,
-  detectStack, renderTemplate,
+  detectStack, renderTemplate, generateReusableWorkflow,
   fetchIssueGraph,
   verifyPlaybook, listPlaybooks,
   fetchMemoryReport,

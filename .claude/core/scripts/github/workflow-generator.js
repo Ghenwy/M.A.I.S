@@ -248,7 +248,90 @@ function renderTemplate(stack, type) {
 }
 
 // ============================================
+// MR-12: REUSABLE WORKFLOW TEMPLATES
+// ============================================
+
+/**
+ * Reusable workflow templates keyed by stack.
+ * Uses workflow_call trigger with inputs section.
+ */
+const REUSABLE_TEMPLATES = {
+  nodejs: `name: Reusable CI (Node.js)
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: '20'
+        description: Node.js version to use
+      run-lint:
+        type: boolean
+        default: true
+        description: Whether to run lint step
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: \${{ inputs.node-version }}
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+      - if: inputs.run-lint
+        run: npm run lint --if-present
+`,
+  python: `name: Reusable CI (Python)
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: '3.11'
+        description: Python version to use
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: \${{ inputs.python-version }}
+      - run: pip install -r requirements.txt
+      - run: pytest --tb=short
+`,
+  unknown: `name: Reusable CI
+on:
+  workflow_call:
+    inputs:
+      run-command:
+        type: string
+        default: 'echo "Add your build command"'
+        description: Build and test command to execute
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: \${{ inputs.run-command }}
+`
+};
+
+/**
+ * Generate a reusable workflow (workflow_call trigger) for a given stack.
+ * MR-12: --reusable flag support.
+ *
+ * @param {string} stack - 'nodejs' | 'python' | 'unknown'
+ * @returns {string} Reusable workflow YAML content
+ */
+function generateReusableWorkflow(stack) {
+  return REUSABLE_TEMPLATES[stack] || REUSABLE_TEMPLATES.unknown;
+}
+
+// ============================================
 // EXPORTS
 // ============================================
 
-module.exports = { detectStack, renderTemplate, TEMPLATES };
+module.exports = { detectStack, renderTemplate, generateReusableWorkflow, TEMPLATES, REUSABLE_TEMPLATES };
