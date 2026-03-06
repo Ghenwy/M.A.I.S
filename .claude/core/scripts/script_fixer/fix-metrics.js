@@ -403,25 +403,25 @@ function parseArgs(args) {
   // Determine command
   let command = null;
   if (parsed.calculate) command = 'calculate';
-  else if (parsed.checkGates) command = 'check-gates';
+  else if (parsed['check-gates']) command = 'check-gates';
   else if (parsed.report) command = 'report';
-  else if (parsed.autoReentry) command = 'auto-reentry';
+  else if (parsed['auto-reentry']) command = 'auto-reentry';
   else if (parsed.help) command = 'help';
 
   return {
     command,
-    severityCounts: parseJsonField(parsed.severityCounts),
-    fixesApplied: parseJsonField(parsed.fixesApplied),
-    fixesRemaining: parseJsonField(parsed.fixesRemaining),
-    filesModified: parsed.filesModified,
-    fixId: parsed.fixId,
-    outputPath: parsed.outputPath,
-    metricsJson: parseJsonField(parsed.metricsJson),
+    severityCounts: parseJsonField(parsed['severity-counts']),
+    fixesApplied: parseJsonField(parsed['fixes-applied']),
+    fixesRemaining: parseJsonField(parsed['fixes-remaining']),
+    filesModified: parsed['files-modified'],
+    fixId: parsed['fix-id'],
+    outputPath: parsed['output-path'],
+    metricsJson: parseJsonField(parsed['metrics-json']),
     ratesJson: parseJsonField(parsed.rates),
-    loopsCompleted: parsed.loopsCompleted,
-    maxLoops: parsed.maxLoops,
+    loopsCompleted: parsed['loops-completed'],
+    maxLoops: parsed['max-loops'],
     coverage: parsed.coverage,
-    targetCoverage: parsed.targetCoverage,
+    targetCoverage: parsed['target-coverage'],
     output: parsed.output
   };
 }

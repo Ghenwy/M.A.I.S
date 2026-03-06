@@ -43,15 +43,15 @@ function parseArgs() {
   const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
 
   let command = null;
-  if (parsed.checkDod) command = 'check-dod';
-  else if (parsed.generateSummary) command = 'generate-summary';
-  else if (parsed.completePipeline) command = 'complete-pipeline';
-  else if (parsed.abortPipeline) command = 'abort-pipeline';
+  if (parsed['check-dod']) command = 'check-dod';
+  else if (parsed['generate-summary']) command = 'generate-summary';
+  else if (parsed['complete-pipeline']) command = 'complete-pipeline';
+  else if (parsed['abort-pipeline']) command = 'abort-pipeline';
   else if (parsed.help) command = 'help';
 
   return {
     command,
-    statePath: parsed.statePath,
+    statePath: parsed['state-path'],
     reason: parsed.reason,
     output: parsed.output
   };

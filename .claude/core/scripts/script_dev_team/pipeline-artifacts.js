@@ -64,25 +64,25 @@ function parseArgs() {
 
   // Determine command
   let command = null;
-  if (parsed.detectPrd) command = 'detect-prd';
-  else if (parsed.detectPlan) command = 'detect-plan';
-  else if (parsed.detectAnalysis) command = 'detect-analysis';
-  else if (parsed.detectFix) command = 'detect-fix';
-  else if (parsed.detectAll) command = 'detect-all';
-  else if (parsed.validateArtifact) command = 'validate-artifact';
-  else if (parsed.applyStateBridge) command = 'apply-state-bridge';
+  if (parsed['detect-prd']) command = 'detect-prd';
+  else if (parsed['detect-plan']) command = 'detect-plan';
+  else if (parsed['detect-analysis']) command = 'detect-analysis';
+  else if (parsed['detect-fix']) command = 'detect-fix';
+  else if (parsed['detect-all']) command = 'detect-all';
+  else if (parsed['validate-artifact']) command = 'validate-artifact';
+  else if (parsed['apply-state-bridge']) command = 'apply-state-bridge';
   else if (parsed.help) command = 'help';
 
   return {
     command,
-    projectId: parsed.projectId,
-    analysisId: parsed.analysisId,
-    fixId: parsed.fixId,
-    statePath: parsed.statePath,
+    projectId: parsed['project-id'],
+    analysisId: parsed['analysis-id'],
+    fixId: parsed['fix-id'],
+    statePath: parsed['state-path'],
     artifactPath: parsed.path,
     artifactType: parsed.type,
     manifestPath: parsed.manifest,
-    manifestDir: parsed.manifestDir,
+    manifestDir: parsed['manifest-dir'],
     output: parsed.output
   };
 }

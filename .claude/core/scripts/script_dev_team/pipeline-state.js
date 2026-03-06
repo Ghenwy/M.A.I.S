@@ -53,9 +53,9 @@ function parseArgs() {
   let command = null;
   if (parsed.load) command = 'load';
   else if (parsed.save) command = 'save';
-  else if (parsed.updateStep) command = 'update-step';
-  else if (parsed.addHistory) command = 'add-history';
-  else if (parsed.updateLoop) command = 'update-loop';
+  else if (parsed['update-step']) command = 'update-step';
+  else if (parsed['add-history']) command = 'add-history';
+  else if (parsed['update-loop']) command = 'update-loop';
   else if (parsed.help) command = 'help';
 
   return {
