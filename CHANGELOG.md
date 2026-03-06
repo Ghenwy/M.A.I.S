@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 09:22 UTC                                                                   Total Commits: 311  
+|  Generated: 2026-03-06 12:49 UTC                                                                   Total Commits: 321  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 311 commits | 98 features | 74 fixes | Last: 6 mar 2026
+[R] 321 commits | 105 features | 76 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   262 commits  (37.4/day)
-|     Last 30d:  311 commits  (10.4/day)
-|     Last 90d:  311 commits  (3.5/day)
+|     Last 7d:   270 commits  (38.6/day)
+|     Last 30d:  321 commits  (10.7/day)
+|     Last 90d:  321 commits  (3.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (78)
+|   [*] NEW (85)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -106,8 +106,15 @@
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
+|   [4aaaf948] 06/03 - feat(github): Phase 1 foundation hardening — hexagonal modularization + 11 features
+|   [696f86d0] 06/03 - feat(github): Phase 2 CLI expansion -- 10 domain modules + 12 commands
+|   [e6fdbcfe] 06/03 - feat(webos): Phase 3 WebOS GitHub integration -- 7 features
+|   [a34d1a86] 06/03 - feat(github): Phase 4 intelligence agents -- safety-guard + CI/PR agents + webhook + boar...
+|   [ec618387] 06/03 - feat(github-agents): wire review-pr, issue-triage, velocity, dora, board, webhook-start, ...
+|   [4c682ff2] 06/03 - feat(workflow-gen): add --reusable flag for workflow_call templates (MR-12)
+|   [007b4a2d] 06/03 - feat(github-panel): wire DoraDashboard, IssueVelocity, AnalyticsExport + /api/github/anal...
 |
-|   [!] FIX (72)
+|   [!] FIX (74)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -181,10 +188,11 @@
 |   [b9460bd1] 06/03 - fix(rules): align retry policy, temp path, error memory timing
 |   [c5bd51b7] 06/03 - fix(cleanCode): correct broken paths + stale CCN comment in profiles
 |   [a5829864] 06/03 - fix(cleancode-gate): enable per-function CCN + silent catch detection
+|   [d368568a] 06/03 - fix(webos): vite-fs-plugin pass-through for /api/github/* routes
+|   [c35701a3] 06/03 - fix(github-panel): read d.data envelope in all 5 fetch handlers
 |
-|   [?] REFACTOR (18)
+|   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
-|   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
 |   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
 |   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
@@ -205,7 +213,6 @@
 |
 |   [#] DOCS (23)
 |   ------------------------------------------------------------------------
-|   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
 |   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
 |   [804c66bc] 27/02 - docs(telegram-gateway): complete technical documentation via op-doc-20
@@ -228,6 +235,7 @@
 |   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
 |   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
 |   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
+|   [c4cf4d05] 06/03 - docs(github-playbook): add github_definitivo.md centralized feature catalog
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
@@ -316,6 +324,10 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Thu, Feb 26 - 2 commit(s)
+|       [?] REFACTOR: 1
+|       [#] DOCS: 1
+|
 |   [CAL] Wed, Feb 25 - 2 commit(s)
 |       [=] OTHER: 2
 |
@@ -344,7 +356,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 351/1000
+|                                   Auto-generated from git log | Lines: 363/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
