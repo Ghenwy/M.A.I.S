@@ -47,19 +47,19 @@ This rule is NOT relaxed by level: PoC can reduce functional scope, but never sk
 | enterprise | < 720h                     | < 90 days (working days)                | < 50h                  | < 3000 minutes           | min 40%, focus 60% global. Many tests of all types. |
 
 ## Reference conversion (8h human day):
-- PoC: 24h = 3 dias humanos, IA: 2.5h
-- MVP: 80h = 10 dias humanos, IA: 5h
-- MVP+: 168h = 21 dias humanos, IA: 8.3h
-- produccion: 360h = 45 dias humanos, IA: 20h
-- enterprise: 720h = 90 dias humanos, IA: 50h
+- PoC: 24h = 3 human days, IA: 2.5h
+- MVP: 80h = 10 human days, IA: 5h
+- MVP+: 168h = 21 human days, IA: 8.3h
+- production: 360h = 45 human days, IA: 20h
+- enterprise: 720h = 90 human days, IA: 50h
 
 ## For duration_hours calculations in plans:
 - BASE_HOURS_HUMAN[PoC] = 24, BASE_HOURS_IA[PoC] = 2.5
 - BASE_HOURS_HUMAN[MVP] = 80, BASE_HOURS_IA[MVP] = 5
 - BASE_HOURS_HUMAN[MVP+] = 168, BASE_HOURS_IA[MVP+] = 8.3
-- BASE_HOURS_HUMAN[produccion] = 360, BASE_HOURS_IA[produccion] = 20
+- BASE_HOURS_HUMAN[production] = 360, BASE_HOURS_IA[production] = 20
 - BASE_HOURS_HUMAN[enterprise] = 720, BASE_HOURS_IA[enterprise] = 50
-- FACTOR[est_h]: bajo=x0.5, medio=x1.0, alto=x2.0
+- FACTOR[est_h]: low=x0.5, medium=x1.0, high=x2.0
 - Formula: duration_hours = BASE_HOURS_IA[product_level] x FACTOR[est_h]
 
 ---
@@ -120,16 +120,16 @@ This rule is NOT relaxed by level: PoC can reduce functional scope, but never sk
 ## Use to select the correct scope at the start of a project.
 
 ```
-Proyecto Nuevo?
-├── No → Fix/Refactor - usar scope existente del proyecto
-└── Si → Para produccion?
-    ├── No → Probar concepto?
-    │   ├── Si → PoC
+New Project?
+├── No → Fix/Refactor - use existing project scope
+└── Yes → For production?
+    ├── No → Proof of concept?
+    │   ├── Yes → PoC
     │   └── No → MVP
-    └── Si → Requiere enterprise?
-        ├── Si → Enterprise
-        └── No → Beta publica?
-            ├── Si → Production
+    └── Yes → Requires enterprise?
+        ├── Yes → Enterprise
+        └── No → Public beta?
+            ├── Yes → Production
             └── No → MVP+
 ```
 
@@ -235,7 +235,7 @@ node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json --continu
 
 ## Templates per scope located in `.claude/templates/scope/`
 
-| Template | Scope | Archivo |
+| Template | Scope | File |
 |----------|-------|---------|
 | PoC | PoC | `success-criteria-poc.md` |
 | MVP | MVP | `success-criteria-mvp.md` |

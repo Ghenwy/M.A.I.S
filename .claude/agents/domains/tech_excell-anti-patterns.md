@@ -1,8 +1,8 @@
 # Technical Excellence Anti-Patterns — MAIS+ v2.1
 
-## AP-TECH-001: Funcion con CCN > 15
+## AP-TECH-001: Function with CCN > 15
 **Severity**: critical
-**Description**: Cyclomatic Complexity Number >15 indica una funcion con demasiados paths de ejecucion posibles. Es extremadamente dificil de testear, mantener, y entender. Predictor de bugs.
+**Description**: Cyclomatic Complexity Number >15 indicates a function with too many possible execution paths. Extremely difficult to test, maintain, and understand. A bug predictor.
 **Bad example**:
 ```javascript
 function processOrder(order) {
@@ -14,7 +14,7 @@ function processOrder(order) {
   } else if (order.type === 'standard') {
     // 8 más ramas...
   }
-  // CCN: 22 — CRITICO
+  // CCN: 22 — CRITICAL
 }
 ```
 **Good example**:
@@ -29,11 +29,11 @@ function processOrder(order) {
 }
 ```
 **Detection**: `npx eslint --rule 'complexity: ["error", 15]' src/`
-**Action**: critical — bloquea merge, refactor obligatorio
+**Action**: critical — blocks merge, mandatory refactor
 
-## AP-TECH-002: Modulo con > 650 LOC
+## AP-TECH-002: Module with > 650 LOC
 **Severity**: major
-**Description**: Modulos con >650 lineas no-blank tienen multiples responsabilidades (SRP violation). Son dificiles de entender, testear, y tienen alta probabilidad de merge conflicts.
+**Description**: Modules with >650 non-blank lines have multiple responsibilities (SRP violation). They are difficult to understand, test, and have a high probability of merge conflicts.
 **Bad example**:
 ```
 UserService.ts: 1200 lines (handles auth, profile, permissions, notifications, billing)
@@ -44,12 +44,12 @@ UserAuthService.ts: ~200 lines (solo autenticacion)
 UserProfileService.ts: ~180 lines (solo perfil)
 UserPermissionsService.ts: ~150 lines (solo permisos)
 ```
-**Detection**: `wc -l src/**/*.ts | sort -rn | head -20` — identificar modulos >650 LOC
-**Action**: major — plan de extraccion en siguiente sprint
+**Detection**: `wc -l src/**/*.ts | sort -rn | head -20` — identify modules >650 LOC
+**Action**: major — extraction plan in next sprint
 
-## AP-TECH-003: Decision arquitectural sin ADR
+## AP-TECH-003: Architectural decision without ADR
 **Severity**: major
-**Description**: Decisiones arquitecturales importantes (elegir un framework, cambiar una base de datos, adoptar un patron) sin ADR se vuelven "folklore" del equipo. Cuando el autor se va, el contexto se pierde.
+**Description**: Important architectural decisions (choosing a framework, changing a database, adopting a pattern) without ADR become team 'folklore'. When the author leaves, the context is lost.
 **Bad example**:
 ```
 # Commit message: switch from REST to GraphQL
@@ -63,12 +63,12 @@ Decision: Adopt Apollo GraphQL
 Alternatives considered: REST + BFF, JSON:API, tRPC
 Consequences: Learning curve, tooling investment, improved client flexibility
 ```
-**Detection**: PRs con cambios arquitecturales sin referencia a ADR en descripcion
-**Action**: major — solicitar ADR en code review antes de merge
+**Detection**: PRs with architectural changes without ADR reference in description
+**Action**: major — request ADR in code review before merge
 
-## AP-TECH-004: `any` en TypeScript > 15% del modulo
+## AP-TECH-004: `any` in TypeScript > 15% of module
 **Severity**: major
-**Description**: Exceso de `any` anula las garantias del sistema de tipos TypeScript, permitiendo errores en tiempo de ejecucion que deberian detectarse en compilacion.
+**Description**: Excess `any` nullifies the TypeScript type system guarantees, allowing runtime errors that should be caught at compilation.
 **Bad example**:
 ```typescript
 function processData(data: any): any { // any pierde todas las garantias
@@ -85,11 +85,11 @@ function processData(data: InputData): OutputData {
 }
 ```
 **Detection**: `grep -c ": any\|as any\|<any>" src/module.ts` / total_lines * 0.15
-**Action**: major — CI check: tsc --strict sin more than N any occurrences
+**Action**: major — CI check: tsc --strict with no more than N any occurrences
 
-## AP-TECH-005: Stack propuesto sin benchmark previo
+## AP-TECH-005: Stack proposed without prior benchmark
 **Severity**: major
-**Description**: Adoptar una nueva tecnologia o patron de performance sin benchmarks es un riesgo. Los benchmarks de terceros no reflejan el workload especifico del proyecto.
+**Description**: Adopting a new technology or performance pattern without benchmarks is a risk. Third-party benchmarks do not reflect the project's specific workload.
 **Bad example**:
 ```
 Propuesta: migrar a Bun porque "es 3x mas rapido que Node"
@@ -105,8 +105,8 @@ Benchmark realizado: [fecha]
   - Hardware: mismo servidor de staging
 Decision: adoptar Bun (75% mejora en throughput verificada)
 ```
-**Detection**: revision en PRs de "cambio de stack": solicitar seccion de benchmarks en descripcion
-**Action**: major — propuesta de stack sin benchmark devuelta para completar medicion
+**Detection**: review in PRs of 'stack change': request benchmarks section in description
+**Action**: major — stack proposal without benchmark returned to complete measurement
 
 ---
 *MAIS+ Framework v2.1 | Technical Excellence Anti-Patterns*
