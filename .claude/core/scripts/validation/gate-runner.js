@@ -98,49 +98,36 @@ function parseYAMLFrontmatter(content) {
 
 /**
  * @owner mais_tech_excell
- * Load gates from JSON format
+ * Recursive gate search helper (extracted to reduce nesting)
  */
-function loadGatesFromJson(plan) {
-  const gates = [];
+function searchGates(obj, prefix, gates) {
+  if (!obj || typeof obj !== 'object') return;
 
-  function search(obj, prefix = '') {
-    if (!obj || typeof obj !== 'object') return;
+  if (obj.command && obj.expected) {
+    gates.push({ name: obj.name || prefix, command: obj.command, expected: obj.expected, timeout_sec: obj.timeout_sec || 60, retry: obj.retry || 0, artifacts: obj.artifacts || [] });
+    return;
+  }
 
-    if (obj.command && obj.expected) {
-      gates.push({
-        name: obj.name || prefix,
-        command: obj.command,
-        expected: obj.expected,
-        timeout_sec: obj.timeout_sec || 60,
-        retry: obj.retry || 0,
-        artifacts: obj.artifacts || []
-      });
-      return;
-    }
-
-    if (obj.success_criteria) {
-      for (const [gateName, gate] of Object.entries(obj.success_criteria)) {
-        if (gate.command) {
-          gates.push({
-            name: gateName.replace('GATE_', ''),
-            command: gate.command,
-            expected: gate.expected || 'exit_code=0',
-            timeout_sec: gate.timeout_sec || 60,
-            retry: gate.retry || 0,
-            artifacts: gate.artifacts || []
-          });
-        }
-      }
-    }
-
-    for (const [k, v] of Object.entries(obj)) {
-      if (k !== 'success_criteria') {
-        search(v, prefix ? `${prefix}.${k}` : k);
+  if (obj.success_criteria) {
+    for (const [gateName, gate] of Object.entries(obj.success_criteria)) {
+      if (gate.command) {
+        gates.push({ name: gateName.replace('GATE_', ''), command: gate.command, expected: gate.expected || 'exit_code=0', timeout_sec: gate.timeout_sec || 60, retry: gate.retry || 0, artifacts: gate.artifacts || [] });
       }
     }
   }
 
-  search(plan);
+  for (const [k, v] of Object.entries(obj)) {
+    if (k !== 'success_criteria') searchGates(v, prefix ? `${prefix}.${k}` : k, gates);
+  }
+}
+
+/**
+ * @owner mais_tech_excell
+ * Load gates from JSON format
+ */
+function loadGatesFromJson(plan) {
+  const gates = [];
+  searchGates(plan, '', gates);
   return gates;
 }
 

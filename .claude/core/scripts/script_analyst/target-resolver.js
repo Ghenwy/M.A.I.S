@@ -253,53 +253,24 @@ function main() {
       case 'detect': {
         const cwd = process.cwd();
         const projectRoot = findProjectRoot(cwd);
-
-        if (!projectRoot) {
-          output = {
-            success: false,
-            error: 'PROJECT-NOT-FOUND',
-            message: 'Could not detect project root (no package.json, pom.xml, go.mod, etc.)',
-            searched_from: cwd
-          };
-          break;
-        }
-
-        output = {
-          success: true,
-          target_path: projectRoot,
-          target_type: 'project_root',
-          project_root: projectRoot,
-          detected_at: new Date().toISOString()
-        };
+        output = !projectRoot
+          ? { success: false, error: 'PROJECT-NOT-FOUND', message: 'Could not detect project root (no package.json, pom.xml, go.mod, etc.)', searched_from: cwd }
+          : { success: true, target_path: projectRoot, target_type: 'project_root', project_root: projectRoot, detected_at: new Date().toISOString() };
         break;
       }
 
-      case 'resolve': {
+      case 'resolve':
         if (!args.targetPath) {
-          output = {
-            success: false,
-            error: 'MISSING-PATH',
-            message: '--path argument required for resolve mode'
-          };
+          output = { success: false, error: 'MISSING-PATH', message: '--path argument required for resolve mode' };
           break;
         }
-
-        const resolvedPath = path.resolve(args.targetPath);
-        const projectRoot = findProjectRoot(resolvedPath);
-        const targetType = detectTargetType(resolvedPath);
-
-        output = {
-          success: true,
-          input_path: args.targetPath,
-          target_path: resolvedPath,
-          target_type: targetType,
-          project_root: projectRoot,
-          relative_to_project: projectRoot
-            ? path.relative(projectRoot, resolvedPath) || '.'
-            : null
-        };
+        {
+          const resolvedPath = path.resolve(args.targetPath);
+          const projectRoot = findProjectRoot(resolvedPath);
+          const targetType = detectTargetType(resolvedPath);
+          output = { success: true, input_path: args.targetPath, target_path: resolvedPath, target_type: targetType, project_root: projectRoot, relative_to_project: projectRoot ? path.relative(projectRoot, resolvedPath) || '.' : null };
+        }
         break;
-      }
 
       case 'validate': {
         if (!args.targetPath) {

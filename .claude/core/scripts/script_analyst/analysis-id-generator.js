@@ -164,39 +164,21 @@ function main() {
     let output = { success: true };
 
     switch (args.mode) {
-      case 'generate': {
+      case 'generate':
         if (!args.projectPath) {
-          output = {
-            success: false,
-            error: 'MISSING-PATH',
-            message: '--project-path argument required for generate mode'
-          };
+          output = { success: false, error: 'MISSING-PATH', message: '--project-path argument required for generate mode' };
           break;
         }
-
         if (!fs.existsSync(args.projectPath)) {
-          output = {
-            success: false,
-            error: 'PATH-NOT-FOUND',
-            message: `Project path does not exist: ${args.projectPath}`
-          };
+          output = { success: false, error: 'PATH-NOT-FOUND', message: `Project path does not exist: ${args.projectPath}` };
           break;
         }
-
-        output = {
-          success: true,
-          ...generateId(args.projectPath)
-        };
+        output = { success: true, ...generateId(args.projectPath) };
         break;
-      }
 
-      case 'status': {
-        output = {
-          success: true,
-          ...getStatus()
-        };
+      case 'status':
+        output = { success: true, ...getStatus() };
         break;
-      }
 
       default:
         output = {

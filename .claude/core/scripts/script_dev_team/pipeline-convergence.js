@@ -704,15 +704,8 @@ function main() {
           };
         } else {
           const sig = computeSignature(args.buildPassed, args.testsPassed, args.errorOutput);
-          output = {
-            success: true,
-            signature: sig,
-            input: {
-              build_passed: args.buildPassed,
-              tests_passed: args.testsPassed,
-              error_normalized: (args.errorOutput || '').substring(0, 50) + '...'
-            }
-          };
+          const input = { build_passed: args.buildPassed, tests_passed: args.testsPassed, error_normalized: (args.errorOutput || '').substring(0, 50) + '...' };
+          output = { success: true, signature: sig, input };
         }
         break;
 

@@ -94,34 +94,12 @@ class MetricsCollector {
       const filePath = path.join(this.memoryDir, file);
 
       try {
-        if (fs.existsSync(filePath)) {
-          const stats = fs.statSync(filePath);
-          const content = readJson(filePath);
-
-          metrics[name] = {
-            exists: true,
-            sizeBytes: stats.size,
-            sizeKB: Math.round(stats.size / 1024 * 100) / 100,
-            entries: this.countEntries(content),
-            modified: stats.mtime
-          };
-        } else {
-          metrics[name] = {
-            exists: false,
-            sizeBytes: 0,
-            sizeKB: 0,
-            entries: 0,
-            modified: null
-          };
-        }
+        const exists = fs.existsSync(filePath);
+        const stats = exists ? fs.statSync(filePath) : null;
+        const content = exists ? readJson(filePath) : null;
+        metrics[name] = { exists, sizeBytes: stats?.size || 0, sizeKB: stats ? Math.round(stats.size / 1024 * 100) / 100 : 0, entries: exists ? this.countEntries(content) : 0, modified: stats?.mtime || null };
       } catch (e) {
-        metrics[name] = {
-          exists: true,
-          error: e.message,
-          sizeBytes: 0,
-          sizeKB: 0,
-          entries: 0
-        };
+        metrics[name] = { exists: true, error: e.message, sizeBytes: 0, sizeKB: 0, entries: 0 };
       }
     }
 

@@ -282,30 +282,17 @@ function main() {
       };
     } else {
       switch (args.mode) {
-        case 'aggregate': {
-          output = {
-            success: true,
-            ...aggregate(findings)
-          };
+        case 'aggregate':
+          output = { success: true, ...aggregate(findings) };
           break;
-        }
 
-        case 'dedupe': {
-          output = {
-            success: true,
-            ...deduplicate(findings)
-          };
+        case 'dedupe':
+          output = { success: true, ...deduplicate(findings) };
           break;
-        }
 
-        case 'categorize': {
-          output = {
-            success: true,
-            total: findings.length,
-            ...categorize(findings)
-          };
+        case 'categorize':
+          output = { success: true, total: findings.length, ...categorize(findings) };
           break;
-        }
 
         default:
           output = {

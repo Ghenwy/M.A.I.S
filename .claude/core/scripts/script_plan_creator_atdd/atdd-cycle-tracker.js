@@ -300,6 +300,17 @@ function addTest(projectId, testId, options = {}) {
 
 /**
  * @owner mais_tech_one
+ * Build default test array from count
+ */
+function buildDefaultTests(count) {
+  const tests = [];
+  for (let i = 1; i <= count; i++)
+    tests.push({ id: `AT-CORE-${String(i).padStart(3, '0')}`, type: 'UNIT' });
+  return tests;
+}
+
+/**
+ * @owner mais_tech_one
  * Execute command based on parsed arguments
  */
 function executeCommand(command, parsed) {
@@ -310,13 +321,9 @@ function executeCommand(command, parsed) {
       if (!parsed.projectId) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
-        let initTests = parsed.tests;
-        if (parsed.tests.length === 0 && parsed.testCount > 0) {
-          initTests = [];
-          for (let i = 1; i <= parsed.testCount; i++) {
-            initTests.push({ id: `AT-CORE-${String(i).padStart(3, '0')}`, type: 'UNIT' });
-          }
-        }
+        const initTests = (parsed.tests.length === 0 && parsed.testCount > 0)
+          ? buildDefaultTests(parsed.testCount)
+          : parsed.tests;
         result = initTracking(parsed.projectId, parsed.testCount, { tests: initTests });
       }
       break;

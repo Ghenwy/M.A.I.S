@@ -761,22 +761,12 @@ function main() {
 
       case 'verify':
         if (!args.targetPath) {
-          output = {
-            success: false,
-            error: 'VERIFY-NO-TARGET',
-            message: '--target-path is required'
-          };
+          output = { success: false, error: 'VERIFY-NO-TARGET', message: '--target-path is required' };
         } else {
           const fullPath = path.resolve(PROJECT_ROOT, args.targetPath);
-          if (!fs.existsSync(fullPath)) {
-            output = {
-              success: false,
-              error: 'VERIFY-TARGET-NOT-FOUND',
-              message: `Target path does not exist: ${args.targetPath}`
-            };
-          } else {
-            output = runVerify(fullPath, args.stack, args.timeout);
-          }
+          output = !fs.existsSync(fullPath)
+            ? { success: false, error: 'VERIFY-TARGET-NOT-FOUND', message: `Target path does not exist: ${args.targetPath}` }
+            : runVerify(fullPath, args.stack, args.timeout);
         }
         break;
 

@@ -84,34 +84,24 @@ function getTempUsage() {
       const filePath = path.join(dir, file);
       const stat = fs.statSync(filePath);
 
-      if (stat.isDirectory()) {
-        scanDir(filePath);
-      } else {
-        usage.totalSize += stat.size;
-        usage.fileCount++;
+      if (stat.isDirectory()) { scanDir(filePath); continue; }
 
-        if (!usage.oldestFile || stat.mtimeMs < usage.oldestFile.modified) {
-          usage.oldestFile = { path: filePath, modified: stat.mtimeMs };
-        }
+      usage.totalSize += stat.size;
+      usage.fileCount++;
 
-        const ext = path.extname(file) || 'no-ext';
-        usage.byExtension[ext] = (usage.byExtension[ext] || 0) + stat.size;
+      if (!usage.oldestFile || stat.mtimeMs < usage.oldestFile.modified) {
+        usage.oldestFile = { path: filePath, modified: stat.mtimeMs };
+      }
 
-        if (stat.size > LIMITS.maxFileSize) {
-          usage.violations.push({
-            path: filePath,
-            issue: 'oversized',
-            size: stat.size
-          });
-        }
+      const ext = path.extname(file) || 'no-ext';
+      usage.byExtension[ext] = (usage.byExtension[ext] || 0) + stat.size;
 
-        if (Date.now() - stat.mtimeMs > LIMITS.maxAge) {
-          usage.violations.push({
-            path: filePath,
-            issue: 'expired',
-            age: Date.now() - stat.mtimeMs
-          });
-        }
+      if (stat.size > LIMITS.maxFileSize) {
+        usage.violations.push({ path: filePath, issue: 'oversized', size: stat.size });
+      }
+
+      if (Date.now() - stat.mtimeMs > LIMITS.maxAge) {
+        usage.violations.push({ path: filePath, issue: 'expired', age: Date.now() - stat.mtimeMs });
       }
     }
   }

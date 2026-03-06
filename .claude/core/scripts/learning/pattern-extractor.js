@@ -254,6 +254,22 @@ function extractFromSessionFile() {
 
 /**
  * @owner mais_tech_one
+ * Process a single session file, merge patterns into memory
+ */
+function processSessionFile(file, memory, verbose) {
+  try {
+    const session = readJson(path.join(SESSIONS_DIR, file));
+    const patterns = extractPatternsFromSession(session);
+    for (const pattern of patterns) mergePattern(memory, pattern);
+    return patterns.length;
+  } catch (e) {
+    if (verbose) console.log(`[SKIP] ${file}: ${e.message}`);
+    return null;
+  }
+}
+
+/**
+ * @owner mais_tech_one
  * Main extraction function
  */
 function runExtraction() {
@@ -315,17 +331,8 @@ function runExtraction() {
     if (fs.existsSync(SESSIONS_DIR)) {
       const files = fs.readdirSync(SESSIONS_DIR).filter(f => f.endsWith('.json'));
       for (const file of files) {
-        try {
-          const session = readJson(path.join(SESSIONS_DIR, file));
-          const patterns = extractPatternsFromSession(session);
-          for (const pattern of patterns) {
-            mergePattern(memory, pattern);
-            patternsExtracted++;
-          }
-          sessionsProcessed++;
-        } catch (e) {
-          if (verbose) console.log(`[SKIP] ${file}: ${e.message}`);
-        }
+        const count = processSessionFile(file, memory, verbose);
+        if (count !== null) { patternsExtracted += count; sessionsProcessed++; }
       }
     }
   }
