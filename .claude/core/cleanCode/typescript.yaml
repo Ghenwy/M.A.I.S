@@ -10,7 +10,7 @@ policy:
     high: ["warn","require_review","show_metrics"]
     medium: ["warn","show_metrics","autofix"]
     low: ["info","show_metrics","autofix"]
-  gates: # complementa limites de General (CCN<=10, <=75 LOC/fn, <=450 LOC/file, depth<=4)
+  gates: # complementa limites de General (hereda: CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5)
     max_params_per_fn: 5
     max_statements_per_fn: 50
     max_exports_per_module: 15         # enterprise viable (vs 10 anterior)
