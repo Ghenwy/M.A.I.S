@@ -1,9 +1,9 @@
 {
-  "total_tokens": 49200,
-  "duration_ms": 285000,
-  "total_duration_seconds": 285.0,
-  "tool_uses": 10,
-  "quality_gates_passed": "5/5",
+  "total_tokens": 86751,
+  "duration_ms": 359447,
+  "total_duration_seconds": 359.4,
+  "tool_uses": 22,
+  "quality_gates_passed": "30/30",
   "decision": "Arquitectura hibrida en 4 capas: manejo local + ErrorReporter interfaz + bus IPC + server middleware",
-  "notes": "ESTIMATED — timing data lost due to session reset. Agent completed (outputs verified). Correctly identified React ErrorBoundary inapplicable (Svelte stack). Produced 4-layer architecture with interface injection pattern. ADR required."
+  "notes": "REAL DATA from task notification (agent af18899e03c8f42af). Previous entry was ESTIMATED (49200t/285s) due to session reset. Corrected 2026-03-06. ErrorReporter interface injection confirmed — enables mock-based testing. ADR canonical path: council-error-handling-20260306-eval2"
 }

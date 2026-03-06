@@ -69,9 +69,9 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 285.0,
-        "tokens": 49200,
-        "tool_calls": 10,
+        "time_seconds": 359.4,
+        "tokens": 86751,
+        "tool_calls": 22,
         "errors": 0
       },
       "expectations": [
@@ -81,7 +81,7 @@
         {"text": "[DECISION] rejects alternatives explicitly", "passed": true, "evidence": "Alternativas Rechazadas table: React ErrorBoundary, ErrorService centralizado, local puro, retry in reporter"},
         {"text": "plan.md has observable DoD", "passed": true, "evidence": "ErrorReporterImpl <= 125 LOC, CCN <= 15, interface with max 3 public methods as DoD criteria"}
       ],
-      "notes": ["Timing estimated — session reset. 4-layer architecture with interface injection is the key value-add over baseline."]
+      "notes": ["CORRECTED 2026-03-06: real data from task notification (86751t/359.4s/22 tools). Previous entry was ESTIMATED due to session reset. 4-layer architecture with interface injection is the key value-add over baseline."]
     },
     {
       "eval_id": 2,
@@ -159,8 +159,8 @@
   "run_summary": {
     "with_skill": {
       "pass_rate": {"mean": 0.933, "stddev": 0.094, "min": 0.80, "max": 1.0},
-      "time_seconds": {"mean": 290.6, "stddev": 26.0, "min": 262.8, "max": 324.0},
-      "tokens": {"mean": 48424, "stddev": 5285, "min": 41628, "max": 54443}
+      "time_seconds": {"mean": 315.4, "stddev": 39.9, "min": 262.8, "max": 359.4},
+      "tokens": {"mean": 60941, "stddev": 18985, "min": 41628, "max": 86751}
     },
     "without_skill": {
       "pass_rate": {"mean": 0.256, "stddev": 0.100, "min": 0.167, "max": 0.40},
@@ -169,15 +169,16 @@
     },
     "delta": {
       "pass_rate": "+0.677",
-      "time_seconds": "+112.7",
-      "tokens": "-7118"
+      "time_seconds": "+137.5",
+      "tokens": "+5399"
     }
   },
   "notes": [
     "Assertion 'council_id directory created' fails consistently for with_skill — Pre-Flight phase does not reliably create the output directory before agent dispatch. Fix target for v2.1.",
     "Assertion 'discussion.md exists' passes 100% in both configurations — non-discriminating. Every agent produces a discussion document regardless of skill.",
     "Baselines score high on decision quality (correct answers) but low on format compliance (MAIS+ council structure). Skill adds format + architectural depth, not correctness.",
-    "with_skill runs average 112s slower than baseline — orchestration overhead of 3-master parallel dispatch. Tradeoff: +67.7% pass rate for +112s.",
-    "Baselines use MORE tokens than councils (55542 vs 48424) — single agents doing more searching. Council orchestrator is more focused."
+    "with_skill runs average 137.5s slower than baseline — orchestration overhead of 3-master parallel dispatch + synthesis. Tradeoff: +67.7% pass rate for +137.5s.",
+    "CORRECTION: previous benchmark showed with_skill using fewer tokens (-7118) based on estimated data. Corrected real data: with_skill uses slightly MORE tokens (+5399) due to orchestration overhead. Token variance is high (stddev 18985) — council depth varies by topic.",
+    "error-handling eval timing CORRECTED 2026-03-06: 86751t/359.4s (was estimated 49200t/285s due to session reset during eval run)."
   ]
 }

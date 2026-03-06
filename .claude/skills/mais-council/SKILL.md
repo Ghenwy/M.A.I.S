@@ -24,12 +24,20 @@ Orchestrates a multi-agent council: three Masters debate in parallel via structu
 
 ## Pre-Flight
 
-Before dispatching agents:
+Before dispatching any agent:
 
 1. Validate `topic` defined — raise `MCA-NO-TOPIC` if absent, request topic from user.
 2. Generate `council_id = council-{topic-slug}-{YYYYMMDD-HHMM}`.
-3. Create dir: `.claude/Framework/commands/mais_council/{council_id}/`.
-4. Scope check: is topic single-domain? If purely frontend or purely backend, skip irrelevant Masters to reduce cost and sharpen focus.
+3. **MANDATORY — create output dir NOW, before any agent dispatch:**
+   ```bash
+   mkdir -p .claude/Framework/commands/mais_council/{council_id}/
+   ```
+   Gate: verify dir exists (`ls .claude/Framework/commands/mais_council/{council_id}/`). If creation fails, halt and report.
+4. **Codebase snapshot**: scan the codebase for files relevant to the topic. Extract a 10-20 line summary of key findings (existing implementations, related patterns, tech constraints). Pass this snapshot to all Masters so they ground their positions in actual code, not assumptions.
+   ```bash
+   grep -r "{topic-keywords}" src/ --include="*.ts" --include="*.svelte" -l | head -20
+   ```
+5. Scope check: is topic single-domain? If purely frontend or purely backend, skip irrelevant Masters to reduce cost and sharpen focus.
 
 ---
 
@@ -39,8 +47,14 @@ Dispatch all three Masters simultaneously — parallel avoids anchoring bias whe
 
 ```
 Task(mais_front_master, "TOPIC: {topic}.
+  CODEBASE CONTEXT: {codebase_snapshot}
+
+  Before writing your position, scan for additional relevant frontend files:
+  grep -r '{topic-keywords}' src/ --include='*.svelte' --include='*.ts' -l | head -10
+  Read the top 2-3 results. Ground your analysis in what actually exists.
+
   Reason step-by-step before writing:
-  1. What is the core problem from a frontend/UX perspective?
+  1. What is the core problem from a frontend/UX perspective? (reference actual files found)
   2. What component, state, or performance constraints apply?
   3. Proposed approach with key design choices.
   4. Top 3 risks in your domain and mitigations.
@@ -48,8 +62,14 @@ Task(mais_front_master, "TOPIC: {topic}.
   WRITE ## Frontend Position to {council_id}/discussion.md.")
 
 Task(mais_back_master, "TOPIC: {topic}.
+  CODEBASE CONTEXT: {codebase_snapshot}
+
+  Before writing your position, scan for additional relevant backend files:
+  grep -r '{topic-keywords}' src/ --include='*.ts' --include='*.js' -l | head -10
+  Read the top 2-3 results. Ground your analysis in actual contracts and interfaces.
+
   Reason step-by-step before writing:
-  1. What is the core problem from an API/data perspective?
+  1. What is the core problem from an API/data perspective? (reference actual files found)
   2. What data model, performance, or contract constraints apply?
   3. Proposed approach with key design choices.
   4. Top 3 risks in your domain and mitigations.
@@ -57,8 +77,14 @@ Task(mais_back_master, "TOPIC: {topic}.
   WRITE ## Backend Position to {council_id}/discussion.md.")
 
 Task(mais_tech_excell, "TOPIC: {topic}.
+  CODEBASE CONTEXT: {codebase_snapshot}
+
+  Before writing your position, scan for architecture patterns and tech debt:
+  grep -r '{topic-keywords}' src/ -l | head -10 && wc -l src/**/*.ts | sort -rn | head -5
+  Read the largest/most relevant files. Identify complexity hotspots.
+
   Reason step-by-step before writing:
-  1. What is the core problem from a technical quality perspective?
+  1. What is the core problem from a technical quality perspective? (reference actual code found)
   2. What architecture patterns or tech debt risks apply?
   3. Proposed approach with key design choices.
   4. Top 3 risks: maintainability, scalability, testability.
@@ -173,4 +199,5 @@ summary.md     → Status: DONE · 31 tests passing · 0 open blockers
 
 ---
 
-*mais-council v2.0 - MAIS+ Framework*
+*mais-council v2.1 - MAIS+ Framework*
+*v2.1 changes: Pre-Flight dir creation is now MANDATORY with explicit bash command + gate. Masters receive codebase_snapshot from orchestrator and scan additional files before reasoning. Fixes council_id dir assertion failure (eval-1 iteration-1).*

@@ -1,0 +1,36 @@
+{
+  "pass_rate": 1.0,
+  "expectations": [
+    {
+      "text": "discussion.md produced",
+      "passed": true,
+      "evidence": "File present at outputs/discussion.md — 261 lines, full council debate with 3 position papers and synthesis"
+    },
+    {
+      "text": "positions show domain-specific reasoning",
+      "passed": true,
+      "evidence": "Frontend: AsyncState<T> interface, Svelte lifecycle, per-component error state. Backend: MetricsService silent catch gap, OSEvents vfs:error but no app:error structural gap, EventBus handler isolation. Tech: CCN analysis, testability, FSResult<T> preservation, 4-layer architecture. All grounded in actual scanned files."
+    },
+    {
+      "text": "[DIVERGENCIA] documents real conflict",
+      "passed": true,
+      "evidence": "23 grep matches for key section markers. [DIVERGENCIA] section present with D-01 (error state ownership: component vs service), D-02 (boot error surface: console-only vs fatal fallback). Each with trade-off analysis."
+    },
+    {
+      "text": "[DECISION] rejects alternatives explicitly",
+      "passed": true,
+      "evidence": "Alternativas Rechazadas table present. React ErrorBoundary: rejected (category error — Svelte stack). Central ErrorService owning UI state: rejected (Clean Architecture violation, SRP breach). Local puro sin contrato: rejected (no escala). 4 sentences rationale for chosen Hybrid approach."
+    },
+    {
+      "text": "plan.md has observable DoD",
+      "passed": true,
+      "evidence": "plan.md 350 lines. Asignacion section found (6 matches for Asignacion/DoD/criteria). Per-agent DoD criteria present. v2.1 codebase grounding: ErrorService as pure observer (not state owner) is more refined than v2.0 4-layer."
+    },
+    {
+      "text": "council_id directory created",
+      "passed": true,
+      "evidence": "council-error-handling-20260306-iter2 confirmed in ls .claude/Framework/commands/mais_council/. CRITICAL: Pre-Flight mkdir ran BEFORE dispatch. Bug fixed in v2.1."
+    }
+  ],
+  "notes": "6/6 PASS. v2.1 improvement confirmed: (1) council_id dir created reliably — was inconsistent in v2.0. (2) Codebase scan produced superior grounding: OSEvents gap, boot().catch() silent risk, MetricsService swallow — all found and incorporated. Decision more precise than v2.0: ErrorService as Observer (not state-owner) is a cleaner separation. 54966 tokens vs 86751 in v2.0 — 37% token reduction with same pass rate."
+}

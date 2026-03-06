@@ -31,6 +31,10 @@
         {
           "name": "chain-of-thought evidence in positions",
           "check": "each position paper has numbered reasoning steps, not just a conclusion"
+        },
+        {
+          "name": "council_id directory created",
+          "check": "output directory .claude/Framework/commands/mais_council/council-* was created before agent dispatch"
         }
       ]
     },
@@ -60,6 +64,10 @@
         {
           "name": "plan.md has observable DoD",
           "check": "plan.md Asignacion section has DoD criteria per agent, not just task names"
+        },
+        {
+          "name": "council_id directory created",
+          "check": "output directory .claude/Framework/commands/mais_council/council-* was created before agent dispatch"
         }
       ]
     },

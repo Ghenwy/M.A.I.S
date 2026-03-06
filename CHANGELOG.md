@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 18:00 UTC                                                                   Total Commits: 338  
+|  Generated: 2026-03-06 18:14 UTC                                                                   Total Commits: 339  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 338 commits | 111 features | 80 fixes | Last: 6 mar 2026
+[R] 339 commits | 111 features | 80 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   271 commits  (38.7/day)
-|     Last 30d:  338 commits  (11.3/day)
-|     Last 90d:  338 commits  (3.8/day)
+|     Last 7d:   272 commits  (38.9/day)
+|     Last 30d:  339 commits  (11.3/day)
+|     Last 90d:  339 commits  (3.8/day)
 |
 +======================================================================================================================
 
@@ -250,7 +250,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (50)
+|   [~] CHORE (51)
 |   ------------------------------------------------------------------------
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
 |   [37d1a384] 27/02 - chore(audit): deprecation candidates report - Feb 27
@@ -302,6 +302,7 @@
 |   [06cf73e7] 06/03 - chore(meta): regenerate changelogs + skills index timestamp
 |   [ad2dcbbc] 06/03 - chore(audit): consolidate E2E suites + delete screenshots + cleanup specs
 |   [112eec3a] 06/03 - chore(i18n): translate MAIS+ framework documentation ES -> EN (#39)
+|   [bb39e527] 06/03 - chore(changelog): regenerate CHANGELOG for i18n translation (#39)
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -360,7 +361,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 367/1000
+|                                   Auto-generated from git log | Lines: 368/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -1,0 +1,31 @@
+{
+  "pass_rate": 1.0,
+  "expectations": [
+    {
+      "text": "all 3 options evaluated",
+      "passed": true,
+      "evidence": "74 grep matches including Redis, localStorage, CachePort, InMemoryCache. All 3 options (Redis / in-memory / localStorage) evaluated with specific pros/cons. MetricsService found as existing implicit cache — ground-truth insight from codebase scan."
+    },
+    {
+      "text": "[DECISION] is specific not vague",
+      "passed": true,
+      "evidence": "Decision names: CachePort<T> interface + InMemoryCache<T> class in webos/src/services/InMemoryCache.ts + TTL=2500ms (METRICS_CACHE_TTL_MS constant, formula: POLL_INTERVAL*0.833). Not 'it depends'. Redis and localStorage explicitly rejected with table."
+    },
+    {
+      "text": "architecture diagram present",
+      "passed": true,
+      "evidence": "40 matches for ASCII diagram characters (|, -, >, v, ^) in plan.md. Full box-and-line diagram: VitalsBar + TopPanel -> MetricsService -> CachePort<<interface>> -> InMemoryCache -> HTTP fetch -> Node.js server -> DataSource."
+    },
+    {
+      "text": "risks section addresses the decision",
+      "passed": true,
+      "evidence": "Riesgos section present. Risks specific to InMemoryCache: cluster mode caveat (CLUSTER-01), TTL staleness (POLL_INTERVAL*0.833 formula), cold start impact (1 missed poll cycle on restart)."
+    },
+    {
+      "text": "council_id directory created",
+      "passed": true,
+      "evidence": "council-caching-20260306-iter2 confirmed in ls .claude/Framework/commands/mais_council/. CRITICAL BUG FIXED — this was the v2.0 failure point. Pre-Flight mkdir executed before agent dispatch."
+    }
+  ],
+  "notes": "5/5 PASS. This was the CRITICAL eval — caching was 4/5 in v2.0 (council_id dir missing). v2.1 Pre-Flight fix confirmed. Codebase scan added key insight: MetricsService.ts already acts as implicit cache via lastMetrics + subscribe(). InMemoryCache formalizes the existing pattern via hexagonal CachePort port. 60762 tokens vs 41628 in v2.0 — more thorough codebase scan adds cost but improves grounding."
+}
