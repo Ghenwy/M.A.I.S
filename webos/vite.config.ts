@@ -3,9 +3,10 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
 import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
 import { vitePtyPlugin } from './src/server/vite-pty-plugin';
+import { viteGithubPlugin } from './src/server/vite-github-plugin';
 
 export default defineConfig({
-  plugins: [svelte(), viteFilesystemPlugin(), vitePtyPlugin()],
+  plugins: [svelte(), viteFilesystemPlugin(), vitePtyPlugin(), viteGithubPlugin()],
   optimizeDeps: {
     exclude: ['node-pty'],
   },

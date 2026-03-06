@@ -20,6 +20,7 @@
   import AlertThresholds from './components/AlertThresholds.svelte';
   import CascadeTree from './components/CascadeTree.svelte';
   import UsageEconomics from './components/UsageEconomics.svelte';
+  import GithubPanel from './components/GithubPanel.svelte';
 
   interface Props { bus: EventBus; windowId?: string; }
   const { bus, windowId }: Props = $props();
@@ -51,6 +52,7 @@
     { id: 'agents',        label: 'Agents' },
     { id: 'intelligence',  label: 'Intelligence' },
     { id: 'tools',         label: 'Tools' },
+    { id: 'github',        label: 'GitHub' },
   ] as const;
 </script>
 
@@ -123,6 +125,13 @@
         <div class="col-side">
           <TelegramPanel {bus} />
           <AlertThresholds />
+        </div>
+      </div>
+
+    {:else if activePanel === 'github'}
+      <div class="panel-grid panel-github">
+        <div class="col-full">
+          <GithubPanel {bus} />
         </div>
       </div>
     {/if}
@@ -273,6 +282,15 @@
   .panel-overview { grid-template-columns: 1fr 300px; }
   .panel-intel    { grid-template-columns: 1fr 300px; }
   .panel-tools    { grid-template-columns: 1fr 260px; }
+  .panel-github   { grid-template-columns: 1fr; }
+
+  .col-full {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mais-space-4);
+    overflow-y: auto;
+    min-height: 0;
+  }
 
   .col-main, .col-side {
     display: flex;
