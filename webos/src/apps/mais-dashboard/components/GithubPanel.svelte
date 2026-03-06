@@ -97,6 +97,43 @@
   let analyticsLoading = $state(false);
   let analyticsFetched = $state(false);
 
+  // --------------- Create Issue modal (MR-13) ---------------
+  let issueModalOpen = $state(false);
+  let issueFormTitle = $state('');
+  let issueFormBody = $state('');
+  let issueFormLabels = $state('');
+  let issueFormLoading = $state(false);
+  let issueFormError = $state<string | null>(null);
+
+  function createIssue(): void {
+    if (!issueFormTitle.trim()) { issueFormError = 'Title is required'; return; }
+    issueFormLoading = true;
+    issueFormError = null;
+    fetch('/api/github/issues', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: issueFormTitle.trim(),
+        body: issueFormBody.trim() || undefined,
+        labels: issueFormLabels.trim() || undefined
+      })
+    })
+      .then(r => r.json())
+      .then((d: { ok?: boolean; error?: string; data?: Issue }) => {
+        if (d.ok === false) { issueFormError = d.error ?? 'Failed to create issue'; }
+        else {
+          issueModalOpen = false;
+          issueFormTitle = '';
+          issueFormBody = '';
+          issueFormLabels = '';
+          issuesFetched = false;
+          fetchIssues();
+        }
+      })
+      .catch((e: Error) => { issueFormError = e.message; })
+      .finally(() => { issueFormLoading = false; });
+  }
+
   // --------------- Helpers ---------------
   function formatDate(iso: string): string {
     try {
@@ -257,8 +294,12 @@
     else if (tab === 'analytics') fetchAnalytics();
   }
 
-  // CI fetches on mount
-  $effect(() => { fetchCi(); });
+  // CI fetches on mount + auto-refresh every 30s (MR-03)
+  $effect(() => {
+    fetchCi();
+    const timer = setInterval(fetchCi, 30000);
+    return () => clearInterval(timer);
+  });
 
   const SUB_TABS: { id: SubTab; label: string }[] = [
     { id: 'ci',         label: 'CI' },
@@ -352,6 +393,9 @@
     <!-- Issues Tab -->
     {:else if activeSubTab === 'issues'}
       <div id="gh-panel-issues" role="tabpanel" aria-label="Issues">
+        <div class="tab-toolbar">
+          <button class="btn-new-issue" onclick={() => { issueModalOpen = true; issueFormError = null; }} aria-label="Create new issue">+ New Issue</button>
+        </div>
         {#if issuesLoading}
           <div class="loading-state" role="status" aria-live="polite">Loading&hellip;</div>
         {:else if issuesError}
@@ -557,6 +601,30 @@
     {/if}
 
   </div>
+
+  <!-- MR-13: Create Issue modal -->
+  {#if issueModalOpen}
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Create new issue">
+      <div class="modal-card">
+        <h3 class="modal-title">New Issue</h3>
+        {#if issueFormError}
+          <p class="modal-error" role="alert">{issueFormError}</p>
+        {/if}
+        <label class="form-label" for="issue-title">Title <span class="req">*</span></label>
+        <input id="issue-title" class="form-input" type="text" placeholder="Issue title" bind:value={issueFormTitle} disabled={issueFormLoading} />
+        <label class="form-label" for="issue-body">Description</label>
+        <textarea id="issue-body" class="form-textarea" placeholder="Describe the issue..." bind:value={issueFormBody} disabled={issueFormLoading} rows={4}></textarea>
+        <label class="form-label" for="issue-labels">Labels <span class="form-hint">(comma-separated)</span></label>
+        <input id="issue-labels" class="form-input" type="text" placeholder="bug, enhancement" bind:value={issueFormLabels} disabled={issueFormLoading} />
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick={() => { issueModalOpen = false; }} disabled={issueFormLoading}>Cancel</button>
+          <button class="btn-submit" onclick={createIssue} disabled={issueFormLoading || !issueFormTitle.trim()}>
+            {issueFormLoading ? 'Creating...' : 'Create Issue'}
+          </button>
+        </div>
+      </div>
+    </div>
+  {/if}
 </section>
 
 <style>
@@ -568,6 +636,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    position: relative;
   }
 
   .panel-header {

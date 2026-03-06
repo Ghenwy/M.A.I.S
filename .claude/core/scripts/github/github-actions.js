@@ -84,6 +84,10 @@ const { syncLabels, batchLabel } = require('./label-manager');
 const { getLatestRelease, updateReadmeRelease, linkCommitToIssue } = require('./release-utils');
 const { parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON } = require('./test-reporter');
 
+// Phase 4 domain modules — MR-01 + MR-10
+const { triageIssue, scoreIssue } = require('./issue-triager');
+const { reviewPR } = require('./pr-reviewer');
+
 // ============================================
 // CLI UTILITIES
 // ============================================
@@ -550,76 +554,74 @@ async function ghCmdTestReport(args) {
   console.log(format === 'junit' ? toJUnit(report) : reportToJSON(report, true));
 }
 
-// ============================================
-// USAGE
-// ============================================
+// CLI: MR-01 Issue Triage
+async function ghCmdTriage(args, owner, repo) {
+  const issueNumber = args[1] && /^\d+$/.test(args[1]) ? parseInt(args[1], 10) : null;
+  const asJson = args.includes('--json');
 
-function ghPrintUsage() {
-  console.log(`
-MAIS+ GitHub Helper v3.0 (Slim CLI Router)
-==========================================
-
-Usage: node github-actions.js <command> [options]
-
-WORKFLOW COMMANDS:
-  runs, list [n]          List last n workflow runs (default: 10)
-  workflows               List available workflows
-  view <run-id>           View run details
-  logs <run-id> [--full]  View jobs in a run
-  rerun <run-id>          Re-run a workflow
-  cancel <run-id>         Cancel a running workflow
-
-ISSUE COMMANDS:
-  issues [n] [state]      List issues (default: 20, open)
-  issue create "Title" "Body" [labels]   Create issue
-  issue close <number>                   Close issue
-  issue comment <number> "Comment"       Add comment
-
-PR COMMANDS:
-  prs [n] [state]         List PRs (default: 20, open)
-  pr create "Title" head [base] ["Body"] Create PR
-  pr merge <number>                      Merge PR
-
-MILESTONE COMMANDS:
-  milestones list [state]           List milestones (default: open)
-  milestones create "Title" [date]  Create milestone
-  milestones close <number>         Close milestone
-  milestones delete <number>        Delete milestone
-
-BRANCH COMMANDS:
-  hygiene [--delete]      List (or delete) stale merged branches (>10 days)
-  sync                    Show linked issue status from branch name
-  sync comment "msg"      Post comment to linked issue
-  sync close              Close linked issue
-
-SECRET SCANNING:
-  secrets                 List open secret scanning alerts
-
-HEALTH:
-  health [--json]         Check GitHub connectivity + rate limit status
-  token                   Check if token is configured
-
-PHASE 2 — ANALYTICS & INTELLIGENCE:
-  vitality [--json]                      Repository vitality score (0-100, A-F)
-  compare <base> [head] [--json]         Branch conflict risk analysis
-  workflow-gen [stack] [type] [--json]   Generate CI/release/security workflow YAML
-  issue-graph [--json]                   Issue relationship ASCII graph
-  playbook list                          List all MAIS+ playbooks
-  playbook verify <name>                 Verify playbook endpoints/dates
-  memory [--json]                        Institutional memory pulse + ADR digest
-  labels sync                            Sync labels from MAIS+ brandbook colors
-  labels batch <issues-csv> <label>      Batch-label issues
-  release latest [--json]                Show latest release info
-  release update-readme                  Update README with latest release badge
-  commit-link <sha> <issue-number>       Link commit to issue via comment
-  test-report [json|junit] [file]        Convert runner output to structured report
-`);
+  if (issueNumber) {
+    const issueResp = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}`);
+    const issue = issueResp.data;
+    const result = triageIssue(issue);
+    const score = scoreIssue(issue);
+    if (asJson) { console.log(JSON.stringify({ number: issueNumber, score, ...result })); return; }
+    ghHeader(`Issue Triage: #${issueNumber} — ${issue.title}`);
+    console.log(`Priority:   ${result.priority}`);
+    console.log(`Score:      ${score}/100`);
+    console.log(`Labels:     ${result.suggestedLabels.join(', ') || 'none'}`);
+    console.log(`Confidence: ${result.confidence}%`);
+    console.log(`Reason:     ${result.reason}`);
+  } else {
+    const issues = await listIssues(owner, repo, { limit: 20, state: 'open' });
+    if (asJson) {
+      const results = (issues || []).map(i => ({
+        number: i.number, title: i.title,
+        ...triageIssue(i), score: scoreIssue(i)
+      }));
+      console.log(JSON.stringify(results, null, 2));
+      return;
+    }
+    ghHeader('Issue Triage — last 20 open issues');
+    for (const issue of (issues || [])) {
+      const result = triageIssue(issue);
+      const score = scoreIssue(issue);
+      console.log(`#${issue.number} | ${result.priority} | score:${score} | ${String(issue.title).slice(0, 60)}`);
+    }
+  }
 }
 
-// ============================================
-// CLI INTERFACE
-// ============================================
+// CLI: MR-10 PR Code Review
+async function ghCmdPrReview(args, owner, repo) {
+  requireGHArg(args[1], 'pr-review <pr_number> [--dry-run] [--json]');
+  const prNumber = args[1];
+  const dryRun = args.includes('--dry-run');
+  const asJson = args.includes('--json');
 
+  const result = await reviewPR(owner, repo, prNumber, { dryRun });
+  if (asJson) { console.log(JSON.stringify(result, null, 2)); return; }
+  ghHeader(`PR Review: #${prNumber}`);
+  console.log(`Domains:    ${(result.domains || []).join(', ') || 'none detected'}`);
+  console.log(`Agent:      ${result.agent}`);
+  console.log(`Confidence: ${result.confidence}%`);
+  console.log(`Safety:     ${result.safetyCheck && result.safetyCheck.allowed ? 'allowed' : 'blocked'}`);
+  console.log(`Commented:  ${result.commented ? 'yes' : (dryRun ? 'dry-run (skipped)' : 'no')}`);
+}
+
+// CLI: Usage
+function ghPrintUsage() {
+  console.log('MAIS+ GitHub Helper v3.0 | node github-actions.js <cmd> [opts]');
+  console.log('Workflow:   runs [n] | workflows | view|logs|rerun|cancel <id>');
+  console.log('Issues:     issues [n] [state] | issue create|close|comment | triage [n]');
+  console.log('PRs:        prs [n] [state] | pr create|merge | pr-review <n> [--dry-run]');
+  console.log('Milestones: milestones list|create|close|delete');
+  console.log('Branches:   hygiene [--delete] | sync [comment|close]');
+  console.log('Health:     health [--json] | secrets | token');
+  console.log('Analytics:  vitality | compare <base> [head] | workflow-gen [stack] [type] [--reusable]');
+  console.log('            issue-graph | playbook list|verify | memory | labels sync|batch');
+  console.log('            release latest|update-readme | commit-link <sha> <n> | test-report');
+}
+
+// CLI Interface
 async function cli() {
   const args = process.argv.slice(2);
   const command = args[0];
@@ -647,7 +649,9 @@ async function cli() {
     labels: ghCmdLabels,
     release: ghCmdRelease,
     'commit-link': ghCmdCommitLink,
-    'test-report': ghCmdTestReport
+    'test-report': ghCmdTestReport,
+    triage: ghCmdTriage,
+    'pr-review': ghCmdPrReview
   };
 
   const handler = handlers[command];
@@ -708,7 +712,10 @@ module.exports = {
   fetchMemoryReport,
   syncLabels, batchLabel,
   getLatestRelease, updateReadmeRelease, linkCommitToIssue,
-  parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON
+  parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON,
+  // Phase 4 — MR-01 + MR-10
+  triageIssue, scoreIssue,
+  reviewPR
 };
 
 // Run CLI if called directly
