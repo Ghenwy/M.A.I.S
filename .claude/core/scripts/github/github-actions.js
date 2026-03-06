@@ -1,294 +1,80 @@
 #!/usr/bin/env node
 /**
  * @owner mais_ops_docs_one
- * MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
- * Uses stored PAT to interact with GitHub API
+ * MAIS+ GitHub Helper v3.0 (Slim CLI Router)
+ * Hexagonal architecture: domain logic in separate modules.
  *
- * Features:
- * - Workflow runs monitoring
- * - Issue management (create, list, close)
- * - PR management (create, list)
+ * Modules:
+ *  github-client.js      HTTP transport: timeout, redirect, pagination, rate-limit
+ *  github-workflows.js   Workflow/CI domain
+ *  github-issues.js      Issue domain
+ *  github-prs.js         PR domain
+ *  github-milestones.js  Milestone CRUD
+ *  github-branches.js    Branch management + hygiene
+ *
+ * SEC-TOKEN-001: token values NEVER logged, printed, or exposed.
  */
 
-const https = require('https');
+'use strict';
+
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
-const { getProjectRoot } = require('../shared/project-root');
-
-// Token from settings.local.json (gitignored)
-const SETTINGS_PATH = path.join(getProjectRoot(), '.claude', 'settings.local.json');
-
-/**
- * @owner mais_ops_docs_one
- * Get stored token from settings.local.json
- */
-function getToken() {
-  // 1. Try environment variable first
-  if (process.env.GITHUB_TOKEN) {
-    return process.env.GITHUB_TOKEN;
-  }
-
-  // 2. Try settings.local.json (secrets.github_token.value)
-  if (fs.existsSync(SETTINGS_PATH)) {
-    try {
-      const settings = readJson(SETTINGS_PATH);
-      if (settings.secrets && settings.secrets.github_token && settings.secrets.github_token.value) {
-        return settings.secrets.github_token.value;
-      }
-    } catch (e) {
-      console.error('[github-actions] Failed to read settings.local.json:', e.message);
-    }
-  }
-
-  return null;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Make authenticated GitHub API request
- */
-function githubRequest(path, method = 'GET', body = null) {
-  return new Promise((resolve, reject) => {
-    const token = getToken();
-    if (!token) {
-      reject(new Error('No GitHub token found. Check settings.local.json secrets.github_token'));
-      return;
-    }
-
-    const options = {
-      hostname: 'api.github.com',
-      path: path,
-      method: method,
-      headers: {
-        'Authorization': `token ${token}`,
-        'User-Agent': 'MAIS-GitHub-Helper',
-        'Accept': 'application/vnd.github.v3+json'
-      }
-    };
-
-    if (body) {
-      options.headers['Content-Type'] = 'application/json';
-    }
-
-    const req = https.request(options, res => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        if (res.statusCode >= 400) { reject(new Error(`GitHub API error: ${res.statusCode} - ${data}`)); return; }
-        resolve({ status: res.statusCode, headers: res.headers, data: data ? JSON.parse(data) : null });
-      });
-    });
-
-    req.on('error', reject);
-
-    if (body) {
-      req.write(JSON.stringify(body));
-    }
-    req.end();
-  });
-}
+const { execSync } = require('child_process');
 
 // ============================================
-// WORKFLOW ACTIONS
+// DOMAIN IMPORTS
 // ============================================
 
-/**
- * @owner mais_ops_docs_one
- * List workflows in a repository
- */
-async function listWorkflows(owner, repo) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/workflows`);
-  return result.data;
-}
+const {
+  getToken,
+  githubRequest,
+  fetchAllPaginated,
+  getDefaultBranch
+} = require('./github-client');
 
-/**
- * @owner mais_ops_docs_one
- * List workflow runs
- */
-async function listRuns(owner, repo, options = {}) {
-  let path = `/repos/${owner}/${repo}/actions/runs?per_page=${options.limit || 20}`;
-  if (options.status) path += `&status=${options.status}`;
-  if (options.branch) path += `&branch=${options.branch}`;
+const {
+  listWorkflows,
+  listRuns,
+  getRun,
+  getRunJobs,
+  getJobLogs,
+  rerunWorkflow,
+  cancelRun
+} = require('./github-workflows');
 
-  const result = await githubRequest(path);
-  return result.data;
-}
+const {
+  listIssues,
+  createIssue,
+  closeIssue,
+  addComment,
+  updateIssue,
+  labelIssue
+} = require('./github-issues');
 
-/**
- * @owner mais_ops_docs_one
- * Get run details
- */
-async function getRun(owner, repo, runId) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}`);
-  return result.data;
-}
+const {
+  listPRs,
+  createPR,
+  getPR,
+  mergePR
+} = require('./github-prs');
 
-/**
- * @owner mais_ops_docs_one
- * Get run jobs
- */
-async function getRunJobs(owner, repo, runId) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}/jobs`);
-  return result.data;
-}
+const {
+  listMilestones,
+  getMilestone,
+  createMilestone,
+  closeMilestone,
+  deleteMilestone
+} = require('./github-milestones');
 
-/**
- * @owner mais_ops_docs_one
- * Get job logs
- */
-async function getJobLogs(owner, repo, jobId) {
-  const token = getToken();
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: 'api.github.com',
-      path: `/repos/${owner}/${repo}/actions/jobs/${jobId}/logs`,
-      headers: {
-        'Authorization': `token ${token}`,
-        'User-Agent': 'MAIS-GitHub-Helper',
-        'Accept': 'application/vnd.github.v3+json'
-      }
-    };
-
-    https.get(options, res => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => resolve(data));
-    }).on('error', reject);
-  });
-}
-
-/**
- * @owner mais_ops_docs_one
- * Re-run a workflow
- */
-async function rerunWorkflow(owner, repo, runId) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}/rerun`, 'POST');
-  return result.status === 201;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Cancel a workflow run
- */
-async function cancelRun(owner, repo, runId) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}/cancel`, 'POST');
-  return result.status === 202;
-}
+const {
+  listBranches,
+  getBranch,
+  listStaleBranches,
+  deleteBranch
+} = require('./github-branches');
 
 // ============================================
-// ISSUE MANAGEMENT
-// ============================================
-
-/**
- * @owner mais_ops_docs_one
- * List issues
- */
-async function listIssues(owner, repo, options = {}) {
-  let path = `/repos/${owner}/${repo}/issues?state=${options.state || 'open'}&per_page=${options.limit || 20}`;
-  if (options.labels) path += `&labels=${options.labels}`;
-
-  const result = await githubRequest(path);
-  return result.data;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Create an issue
- */
-async function createIssue(owner, repo, title, body, options = {}) {
-  const issueData = {
-    title: title,
-    body: body || ''
-  };
-
-  if (options.labels) {
-    issueData.labels = Array.isArray(options.labels) ? options.labels : options.labels.split(',');
-  }
-  if (options.assignees) {
-    issueData.assignees = Array.isArray(options.assignees) ? options.assignees : options.assignees.split(',');
-  }
-
-  const result = await githubRequest(`/repos/${owner}/${repo}/issues`, 'POST', issueData);
-  return result.data;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Close an issue
- */
-async function closeIssue(owner, repo, issueNumber) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}`, 'PATCH', {
-    state: 'closed'
-  });
-  return result.data;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Add comment to issue
- */
-async function addComment(owner, repo, issueNumber, body) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}/comments`, 'POST', {
-    body: body
-  });
-  return result.data;
-}
-
-// ============================================
-// PR MANAGEMENT
-// ============================================
-
-/**
- * @owner mais_ops_docs_one
- * List pull requests
- */
-async function listPRs(owner, repo, options = {}) {
-  let path = `/repos/${owner}/${repo}/pulls?state=${options.state || 'open'}&per_page=${options.limit || 20}`;
-  if (options.base) path += `&base=${options.base}`;
-  if (options.head) path += `&head=${options.head}`;
-
-  const result = await githubRequest(path);
-  return result.data;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Create a pull request
- */
-async function createPR(owner, repo, title, head, base, body) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/pulls`, 'POST', {
-    title: title,
-    head: head,
-    base: base || 'main',
-    body: body || ''
-  });
-  return result.data;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Get PR details
- */
-async function getPR(owner, repo, prNumber) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}`);
-  return result.data;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Merge a pull request
- */
-async function mergePR(owner, repo, prNumber, options = {}) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}/merge`, 'PUT', {
-    commit_title: options.commitTitle || `Merge PR #${prNumber}`,
-    merge_method: options.mergeMethod || 'squash'
-  });
-  return result.data;
-}
-
-// ============================================
-// CLI HELPERS
+// CLI UTILITIES
 // ============================================
 
 function ghHeader(title) {
@@ -297,7 +83,10 @@ function ghHeader(title) {
 }
 
 function requireGHArg(value, usage) {
-  if (!value) { console.error(`Usage: node github-actions.js ${usage}`); process.exit(1); }
+  if (!value) {
+    console.error(`Usage: node github-actions.js ${usage}`);
+    process.exit(1);
+  }
 }
 
 function detectOwnerRepo() {
@@ -317,7 +106,7 @@ function detectOwnerRepo() {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS
+// CLI COMMAND HANDLERS — WORKFLOWS
 // ============================================
 
 async function ghCmdRuns(args, owner, repo) {
@@ -327,7 +116,7 @@ async function ghCmdRuns(args, owner, repo) {
     const status = run.status === 'completed'
       ? (run.conclusion === 'success' ? '[OK]' : '[FAIL]')
       : '[RUNNING]';
-    console.log(`${status} ${run.id} | ${run.name} | ${run.head_branch} | ${run.created_at}`);
+    console.log(`${status} ${run.id} | ${run.name} | ${run.head_branch} | ${run.created_at} | ${run.html_url}`);
   }
 }
 
@@ -343,7 +132,13 @@ async function ghCmdView(args, owner, repo) {
   requireGHArg(args[1], 'view <run-id>');
   const run = await getRun(owner, repo, args[1]);
   ghHeader('Run Details');
-  console.log(`Name: ${run.name}\nStatus: ${run.status}\nConclusion: ${run.conclusion || 'N/A'}\nBranch: ${run.head_branch}\nCommit: ${run.head_sha?.slice(0, 7)}\nTriggered: ${run.created_at}\nURL: ${run.html_url}`);
+  console.log(`Name:      ${run.name}`);
+  console.log(`Status:    ${run.status}`);
+  console.log(`Conclusion:${run.conclusion || 'N/A'}`);
+  console.log(`Branch:    ${run.head_branch}`);
+  console.log(`Commit:    ${run.head_sha ? run.head_sha.slice(0, 7) : 'N/A'}`);
+  console.log(`Triggered: ${run.created_at}`);
+  console.log(`URL:       ${run.html_url}`);
 }
 
 async function ghCmdLogs(args, owner, repo) {
@@ -357,7 +152,7 @@ async function ghCmdLogs(args, owner, repo) {
   if (args[2] === '--full' && jobs.jobs[0]) {
     console.log('\n[GH] Logs for first job:');
     const logs = await getJobLogs(owner, repo, jobs.jobs[0].id);
-    console.log(logs.slice(0, 2000));
+    console.log(typeof logs === 'string' ? logs.slice(0, 2000) : JSON.stringify(logs).slice(0, 2000));
   }
 }
 
@@ -373,11 +168,15 @@ async function ghCmdCancel(args, owner, repo) {
   console.log(result ? '[OK] Workflow cancelled' : '[FAIL] Could not cancel');
 }
 
+// ============================================
+// CLI COMMAND HANDLERS — ISSUES
+// ============================================
+
 async function ghCmdIssues(args, owner, repo) {
   const issues = await listIssues(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
   ghHeader('Issues');
   for (const issue of issues || []) {
-    const labels = issue.labels?.map(l => l.name).join(', ') || '';
+    const labels = issue.labels ? issue.labels.map(l => l.name).join(', ') : '';
     console.log(`#${issue.number} | ${issue.title} | ${labels}`);
   }
 }
@@ -402,6 +201,10 @@ async function ghCmdIssue(args, owner, repo) {
   }
 }
 
+// ============================================
+// CLI COMMAND HANDLERS — PULL REQUESTS
+// ============================================
+
 async function ghCmdPRs(args, owner, repo) {
   const prs = await listPRs(owner, repo, { limit: args[1] || 20, state: args[2] || 'open' });
   ghHeader('Pull Requests');
@@ -415,7 +218,7 @@ async function ghCmdPR(args, owner, repo) {
   const subCmd = args[1];
   if (subCmd === 'create') {
     requireGHArg(args[2] && args[3] ? args[2] : null, 'pr create "Title" head-branch [base-branch] ["Body"]');
-    const pr = await createPR(owner, repo, args[2], args[3], args[4] || 'main', args[5] || '');
+    const pr = await createPR(owner, repo, args[2], args[3], args[4], args[5] || '');
     console.log(`[OK] PR created: ${pr.html_url}`);
   } else if (subCmd === 'merge') {
     requireGHArg(args[2], 'pr merge <number>');
@@ -426,10 +229,210 @@ async function ghCmdPR(args, owner, repo) {
   }
 }
 
+// ============================================
+// CLI COMMAND HANDLERS — HEALTH (G-04)
+// ============================================
+
+async function ghCmdHealth(args, owner, repo) {
+  const asJson = args[1] === '--json';
+  const report = { token: false, rateLimit: null, repoAccess: false, actionsAccess: false, allOk: false };
+  let failures = 0;
+
+  const token = getToken();
+  if (token) {
+    report.token = true;
+    if (!asJson) console.log('[OK] Token: configured');
+  } else {
+    failures++;
+    if (!asJson) console.log('[FAIL] Token: missing — check settings.local.json secrets.github_token');
+  }
+
+  try {
+    const rl = await githubRequest('/rate_limit');
+    const core = rl.data && rl.data.rate;
+    if (core) {
+      report.rateLimit = { remaining: core.remaining, limit: core.limit };
+      const resetTime = new Date(core.reset * 1000).toISOString();
+      if (!asJson) console.log(`[OK] Rate limit: ${core.remaining}/${core.limit} remaining, resets ${resetTime}`);
+    }
+  } catch (e) {
+    failures++;
+    if (!asJson) console.log(`[FAIL] Rate limit check: ${e.message}`);
+  }
+
+  try {
+    const repoData = await githubRequest(`/repos/${owner}/${repo}`);
+    report.repoAccess = true;
+    const desc = repoData.data ? (repoData.data.description || '') : '';
+    if (!asJson) console.log(`[OK] Repo access: ${owner}/${repo}${desc ? ' - ' + desc : ''}`);
+  } catch (e) {
+    failures++;
+    if (!asJson) console.log(`[FAIL] Repo access: ${e.message}`);
+  }
+
+  try {
+    const wf = await githubRequest(`/repos/${owner}/${repo}/actions/workflows`);
+    const count = wf.data && wf.data.total_count !== undefined ? wf.data.total_count : '?';
+    report.actionsAccess = true;
+    if (!asJson) console.log(`[OK] Actions access: ${count} workflows found`);
+  } catch (e) {
+    failures++;
+    if (!asJson) console.log(`[FAIL] Actions access: ${e.message}`);
+  }
+
+  report.allOk = failures === 0;
+
+  if (asJson) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log('');
+    console.log(failures === 0 ? '[ALL OK] GitHub health check passed' : `[FAIL] ${failures} check(s) failed`);
+  }
+}
+
+// ============================================
+// CLI COMMAND HANDLERS — MILESTONES (G-13)
+// ============================================
+
+async function ghCmdMilestones(args, owner, repo) {
+  const subCmd = args[1] || 'list';
+
+  if (subCmd === 'list') {
+    const milestones = await listMilestones(owner, repo, { state: args[2] || 'open' });
+    ghHeader('Milestones');
+    for (const m of milestones || []) {
+      const due = m.due_on ? m.due_on.slice(0, 10) : 'no due date';
+      console.log(`#${m.number} | ${m.title} | ${m.state} | due: ${due} | open: ${m.open_issues}`);
+    }
+  } else if (subCmd === 'create') {
+    requireGHArg(args[2], 'milestones create "Title" [due_date]');
+    const opts = args[3] ? { due_on: args[3] } : {};
+    const m = await createMilestone(owner, repo, args[2], opts);
+    console.log(`[OK] Milestone created: ${m.html_url}`);
+  } else if (subCmd === 'close') {
+    requireGHArg(args[2], 'milestones close <number>');
+    await closeMilestone(owner, repo, args[2]);
+    console.log(`[OK] Milestone #${args[2]} closed`);
+  } else if (subCmd === 'delete') {
+    requireGHArg(args[2], 'milestones delete <number>');
+    await deleteMilestone(owner, repo, args[2]);
+    console.log(`[OK] Milestone #${args[2]} deleted`);
+  } else {
+    console.error('Usage: node github-actions.js milestones <list|create|close|delete> ...');
+  }
+}
+
+// ============================================
+// CLI COMMAND HANDLERS — BRANCH SYNC (G-09)
+// ============================================
+
+async function ghCmdSync(args, owner, repo) {
+  let branchName;
+  try {
+    branchName = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
+  } catch (e) {
+    console.error('[FAIL] Could not detect current branch:', e.message);
+    return;
+  }
+
+  const match = branchName.match(/(?:feature|fix|hotfix|chore)\/issue-(\d+)/i);
+  if (!match) {
+    console.log(`[WARN] No issue number found in branch name: ${branchName}`);
+    return;
+  }
+
+  const issueNumber = match[1];
+  const subCmd = args[1];
+
+  if (subCmd === 'comment') {
+    requireGHArg(args[2], 'sync comment "message"');
+    await addComment(owner, repo, issueNumber, args[2]);
+    console.log(`[OK] Comment posted to issue #${issueNumber}`);
+  } else if (subCmd === 'close') {
+    await closeIssue(owner, repo, issueNumber);
+    console.log(`[OK] Issue #${issueNumber} closed`);
+  } else {
+    const issue = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}`);
+    const d = issue.data;
+    console.log(`[OK] Synced with issue #${issueNumber}: ${d.title} [${d.state}]`);
+    console.log(`     URL: ${d.html_url}`);
+  }
+}
+
+// ============================================
+// CLI COMMAND HANDLERS — BRANCH HYGIENE (MR-07)
+// ============================================
+
+async function ghCmdHygiene(args, owner, repo) {
+  const shouldDelete = args[1] === '--delete';
+  const THRESHOLD_DAYS = 10;
+  const cutoffDate = new Date(Date.now() - THRESHOLD_DAYS * 86400000);
+
+  console.log(`[INFO] Checking branches merged before ${cutoffDate.toISOString().slice(0, 10)} (>${THRESHOLD_DAYS} days ago)`);
+
+  const stale = await listStaleBranches(owner, repo, THRESHOLD_DAYS);
+
+  if (stale.length === 0) {
+    console.log('[OK] No stale branches found');
+    return;
+  }
+
+  for (const branch of stale) {
+    if (shouldDelete) {
+      try {
+        await deleteBranch(owner, repo, branch.branchName);
+        console.log(`[DELETED] ${branch.branchName} (merged ${branch.daysAgo} days ago in PR #${branch.prNumber})`);
+      } catch (e) {
+        console.log(`[FAIL] Could not delete ${branch.branchName}: ${e.message}`);
+      }
+    } else {
+      console.log(`[STALE] ${branch.branchName} (merged ${branch.daysAgo} days ago in PR #${branch.prNumber}: ${branch.prTitle})`);
+    }
+  }
+
+  if (!shouldDelete) {
+    console.log(`\n[INFO] ${stale.length} stale branch(es) found. Use --delete to remove them.`);
+  }
+}
+
+// ============================================
+// CLI COMMAND HANDLERS — SECRET SCANNING (G-06)
+// ============================================
+
+async function ghCmdSecrets(args, owner, repo) {
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/secret-scanning/alerts?state=open&per_page=20`
+    );
+    const alerts = Array.isArray(result.data) ? result.data : [];
+
+    if (alerts.length === 0) {
+      console.log('[OK] No open secret scanning alerts');
+      return;
+    }
+
+    ghHeader(`Secret Scanning Alerts (${alerts.length} open)`);
+    for (const alert of alerts) {
+      // SEC-TOKEN-001: never print alert.secret_value
+      console.log(`#${alert.number} | ${alert.secret_type} | ${alert.state} | created: ${alert.created_at}`);
+    }
+  } catch (e) {
+    if (e.message && e.message.includes('404')) {
+      console.log('[WARN] Secret scanning not available for this repo (requires GitHub Advanced Security)');
+    } else {
+      console.error(`[FAIL] ${e.message}`);
+    }
+  }
+}
+
+// ============================================
+// USAGE
+// ============================================
+
 function ghPrintUsage() {
   console.log(`
-MAIS+ GitHub Helper v2.0 (Deep Cap Actions Helper)
-==================================================
+MAIS+ GitHub Helper v3.0 (Slim CLI Router)
+==========================================
 
 Usage: node github-actions.js <command> [options]
 
@@ -452,13 +455,24 @@ PR COMMANDS:
   pr create "Title" head [base] ["Body"] Create PR
   pr merge <number>                      Merge PR
 
-OTHER:
-  token                   Check if token is configured
+MILESTONE COMMANDS:
+  milestones list [state]           List milestones (default: open)
+  milestones create "Title" [date]  Create milestone
+  milestones close <number>         Close milestone
+  milestones delete <number>        Delete milestone
 
-Examples:
-  node github-actions.js runs 5
-  node github-actions.js issue create "Bug fix" "Description" "bug,urgent"
-  node github-actions.js pr create "Feature X" feature-x main "Description"
+BRANCH COMMANDS:
+  hygiene [--delete]      List (or delete) stale merged branches (>10 days)
+  sync                    Show linked issue status from branch name
+  sync comment "msg"      Post comment to linked issue
+  sync close              Close linked issue
+
+SECRET SCANNING:
+  secrets                 List open secret scanning alerts
+
+HEALTH:
+  health [--json]         Check GitHub connectivity + rate limit status
+  token                   Check if token is configured
 `);
 }
 
@@ -478,6 +492,11 @@ async function cli() {
     rerun: ghCmdRerun, cancel: ghCmdCancel,
     issues: ghCmdIssues, issue: ghCmdIssue,
     prs: ghCmdPRs, pr: ghCmdPR,
+    milestones: ghCmdMilestones,
+    hygiene: ghCmdHygiene,
+    sync: ghCmdSync,
+    secrets: ghCmdSecrets,
+    health: ghCmdHealth,
     token: () => {
       const t = getToken();
       console.log(t ? '[OK] Token configured' : '[FAIL] No token found');
@@ -492,10 +511,16 @@ async function cli() {
   }
 }
 
-// Export for module use
+// ============================================
+// EXPORTS (backward compatible — all 16 originals + new)
+// ============================================
+
 module.exports = {
+  // Client (shared transport)
   getToken,
   githubRequest,
+  fetchAllPaginated,
+  getDefaultBranch,
   // Workflows
   listWorkflows,
   listRuns,
@@ -509,11 +534,24 @@ module.exports = {
   createIssue,
   closeIssue,
   addComment,
+  updateIssue,
+  labelIssue,
   // PRs
   listPRs,
   createPR,
   getPR,
-  mergePR
+  mergePR,
+  // Milestones
+  listMilestones,
+  getMilestone,
+  createMilestone,
+  closeMilestone,
+  deleteMilestone,
+  // Branches
+  listBranches,
+  getBranch,
+  listStaleBranches,
+  deleteBranch
 };
 
 // Run CLI if called directly
