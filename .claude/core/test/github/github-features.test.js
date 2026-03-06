@@ -303,6 +303,43 @@ for (const mod of P2_CHECK) {
 }
 
 // ============================================
+// 10. MR-12: --reusable Workflow Template (3 tests)
+// ============================================
+
+console.log('\n--- 10. workflow-generator.js --reusable (MR-12) ---');
+
+const wfGen = require(path.join(GH_DIR, 'workflow-generator.js'));
+
+runTest('should export generateReusableWorkflow function', () => {
+  assert(typeof wfGen.generateReusableWorkflow === 'function',
+    'generateReusableWorkflow must be exported as a function');
+});
+
+runTest('should generate workflow with workflow_call trigger for nodejs', () => {
+  const yaml = wfGen.generateReusableWorkflow('nodejs');
+  assert(typeof yaml === 'string' && yaml.length > 0, 'Must return non-empty YAML string');
+  assert(yaml.includes('workflow_call'), 'Reusable workflow must contain workflow_call trigger');
+});
+
+runTest('should define inputs section in reusable workflow', () => {
+  const yaml = wfGen.generateReusableWorkflow('nodejs');
+  assert(yaml.includes('inputs:'), 'Reusable workflow must contain inputs: section');
+});
+
+// ============================================
+// 11. G-07: computeCommitFrequency (1 test)
+// ============================================
+
+console.log('\n--- 11. velocity-calculator.js computeCommitFrequency (G-07) ---');
+
+const velocityCalc = require(path.join(GH_DIR, 'velocity-calculator.js'));
+
+runTest('should export computeCommitFrequency from velocity-calculator', () => {
+  assert(typeof velocityCalc.computeCommitFrequency === 'function',
+    'computeCommitFrequency must be exported as a function');
+});
+
+// ============================================
 // SUMMARY
 // ============================================
 

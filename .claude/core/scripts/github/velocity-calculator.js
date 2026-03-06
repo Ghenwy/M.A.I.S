@@ -243,10 +243,45 @@ async function computeIssueVelocity(owner, repo) {
 }
 
 // ============================================================
+// G-07: COMMIT FREQUENCY
+// ============================================================
+
+/**
+ * Compute commit frequency grouped by ISO week (last 4 weeks).
+ *
+ * @param {string} owner
+ * @param {string} repo
+ * @returns {Promise<{weeks: Array<{week: string, commits: number}>, totalLast4Weeks: number, avgPerWeek: number}>}
+ */
+async function computeCommitFrequency(owner, repo) {
+  const weekLabels = lastNWeekLabels(4);
+  const buckets = Object.fromEntries(weekLabels.map(w => [w, 0]));
+
+  const result = await githubRequest(
+    `/repos/${owner}/${repo}/commits?per_page=100`
+  );
+  const commits = Array.isArray(result.data) ? result.data : [];
+
+  for (const commit of commits) {
+    const dateStr = commit.commit && commit.commit.author && commit.commit.author.date;
+    if (!dateStr) continue;
+    const wk = weekLabel(new Date(dateStr));
+    if (wk in buckets) buckets[wk]++;
+  }
+
+  const weeks = weekLabels.map(w => ({ week: w, commits: buckets[w] }));
+  const totalLast4Weeks = weeks.reduce((sum, w) => sum + w.commits, 0);
+  const avgPerWeek = parseFloat((totalLast4Weeks / 4).toFixed(2));
+
+  return { weeks, totalLast4Weeks, avgPerWeek };
+}
+
+// ============================================================
 // EXPORTS
 // ============================================================
 
 module.exports = {
   computeDORA,
-  computeIssueVelocity
+  computeIssueVelocity,
+  computeCommitFrequency
 };
