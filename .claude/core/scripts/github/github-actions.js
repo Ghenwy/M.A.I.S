@@ -487,25 +487,24 @@ async function ghCmdIssueGraph(args, owner, repo) {
   console.log(result.ascii || result.message || '[No relationships found]');
 }
 
-async function ghCmdPlaybook(args) {
+function ghCmdPlaybook(args) {
   const subCmd = args[1] || 'list';
+  const pbDir = path.join(__dirname, '../../playBooks');
   if (subCmd === 'list') {
-    const books = await listPlaybooks();
     ghHeader('Playbooks');
-    for (const b of books) console.log(`- ${b.name} | verified: ${b.verified || 'N/A'}`);
+    for (const b of listPlaybooks(pbDir)) console.log(`- ${path.basename(b, '.md')}`);
   } else if (subCmd === 'verify') {
     requireGHArg(args[2], 'playbook verify <name>');
-    const result = await verifyPlaybook(args[2]);
-    console.log(result.ok ? `[OK] ${args[2]} verified` : `[FAIL] ${result.reason}`);
+    const r = verifyPlaybook(path.join(pbDir, args[2].endsWith('.md') ? args[2] : args[2] + '.md'));
+    console.log(r.valid ? `[OK] ${args[2]} verified (${r.stepCount} steps)` : `[FAIL] ${r.issues.join('; ')}`);
   } else {
     console.error('Usage: node github-actions.js playbook <list|verify> [name]');
   }
 }
 
 async function ghCmdMemory(args, owner, repo) {
-  const asJson = args[1] === '--json';
   const result = await fetchMemoryReport(owner, repo);
-  if (asJson) { console.log(JSON.stringify(result, null, 2)); return; }
+  if (args[1] === '--json') { console.log(JSON.stringify(result, null, 2)); return; }
   ghHeader('Institutional Memory Pulse');
   console.log(result.pulse || result.summary || '[No pulse generated]');
 }
@@ -529,13 +528,14 @@ async function ghCmdRelease(args, owner, repo) {
   const subCmd = args[1] || 'latest';
   if (subCmd === 'latest') {
     const rel = await getLatestRelease(owner, repo);
-    const asJson = args[2] === '--json';
-    if (asJson) { console.log(JSON.stringify(rel, null, 2)); return; }
+    if (args[2] === '--json') { console.log(JSON.stringify(rel, null, 2)); return; }
     ghHeader(`Latest Release: ${rel.tag_name}`);
     console.log(`Name:      ${rel.name}\nPublished: ${rel.published_at}\nURL:       ${rel.html_url}`);
   } else if (subCmd === 'update-readme') {
-    const result = await updateReadmeRelease(owner, repo);
-    console.log(result.ok ? `[OK] README updated with ${result.tag}` : `[FAIL] ${result.reason}`);
+    const rel = await getLatestRelease(owner, repo);
+    if (!rel) { console.log('[FAIL] No release found'); return; }
+    const res = updateReadmeRelease(args[2] || path.join(process.cwd(), 'README.md'), rel);
+    console.log(res.updated ? `[OK] README updated: ${res.newVersion}` : '[FAIL] No marker or H1 found');
   } else {
     console.error('Usage: node github-actions.js release <latest|update-readme>');
   }
