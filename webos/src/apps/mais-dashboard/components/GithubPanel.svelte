@@ -848,4 +848,118 @@
   @media (prefers-reduced-motion: reduce) {
     .sub-tab, .row-link { transition: none; }
   }
+
+  /* MR-13: Create Issue toolbar + modal */
+  .tab-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+  .btn-new-issue {
+    background: var(--mais-blue, #1E90FF);
+    color: #fff;
+    border: none;
+    border-radius: var(--mais-radius-sm, 4px);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: opacity 0.12s;
+  }
+  .btn-new-issue:hover { opacity: 0.85; }
+  .btn-new-issue:focus-visible { outline: 2px solid var(--mais-blue, #1E90FF); outline-offset: 2px; }
+
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    border-radius: var(--mais-radius-md, 8px);
+  }
+  .modal-card {
+    background: var(--mais-bg-elevated, rgba(16, 16, 40, 0.98));
+    border: 1px solid var(--db-card-border, rgba(30, 144, 255, 0.22));
+    border-radius: var(--mais-radius-md, 8px);
+    padding: 20px 24px;
+    width: min(400px, 90%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--db-text, rgba(255, 255, 255, 0.92));
+    margin: 0 0 4px;
+  }
+  .modal-error {
+    font-size: 0.75rem;
+    color: #FF6B6B;
+    background: rgba(255, 107, 107, 0.08);
+    border: 1px solid rgba(255, 107, 107, 0.18);
+    border-radius: 4px;
+    padding: 6px 10px;
+    margin: 0;
+  }
+  .form-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--db-text-mute, rgba(255, 255, 255, 0.45));
+    font-family: 'DM Sans', sans-serif;
+  }
+  .req { color: #FF6B6B; }
+  .form-hint { font-weight: 400; color: var(--db-text-faint, rgba(255, 255, 255, 0.28)); }
+  .form-input, .form-textarea {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--db-border, rgba(255, 255, 255, 0.12));
+    border-radius: 4px;
+    color: var(--db-text, rgba(255, 255, 255, 0.92));
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 7px 10px;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.12s;
+  }
+  .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--mais-blue, #1E90FF); }
+  .form-input:disabled, .form-textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--db-border, rgba(255, 255, 255, 0.12));
+    color: var(--db-text-mute, rgba(255, 255, 255, 0.45));
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .btn-cancel:hover { color: var(--db-text, rgba(255, 255, 255, 0.92)); border-color: rgba(255, 255, 255, 0.25); }
+  .btn-submit {
+    background: var(--mais-blue, #1E90FF);
+    border: none;
+    color: #fff;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: opacity 0.12s;
+  }
+  .btn-submit:hover:not(:disabled) { opacity: 0.85; }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
