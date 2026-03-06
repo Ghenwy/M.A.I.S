@@ -9,10 +9,10 @@ description: "Planning tooling: plan-actual tracker, complexity trends, scope ma
 
 ## IA-First Contract
 
-| Aspecto | Valor |
+| Aspect | Value |
 |---------|-------|
 | **Inputs** | tool_name (trackPlanActual / analyzeComplexityTrends / mapComplexityToScope / cacheComplexityScore / validateSpecSchema), spec/plan files, options |
-| **Outputs** | JSON report con comparison, metrics, calibration, scope mapping, validation results |
+| **Outputs** | JSON report with comparison, metrics, calibration, scope mapping, validation results |
 | **Quality Gates** | LINT, BUILD, UNIT |
 | **Error Codes** | PLAN-NO-SPEC: spec file not found / PLAN-NO-HISTORY: insufficient history data / PLAN-SCHEMA-FAIL: schema validation failed |
 
@@ -329,7 +329,7 @@ function validateSpecSchema(spec, opts = {}) {
 
 ## MAIS+ Integration
 
-Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
+Integration: via Skill tool (invoke with skill name in Claude Code). See `.claude/agents/CLAUDE.md` for specialized agent dispatch.
 
 ---
 

@@ -3,7 +3,7 @@ name: remote-sync
 description: Sincroniza el framework MAIS+ local con el servidor develop2. Triggers: "/remote-sync" o "actualiza remoto"
 ---
 
-# remote-sync - Sincronización con Servidor Remoto
+# remote-sync - Remote Server Synchronization
 
 ## IA-First Contract
 
@@ -14,43 +14,43 @@ description: Sincroniza el framework MAIS+ local con el servidor develop2. Trigg
 | **Quality Gates** | SSH connection verified, rsync exit code 0 |
 | **Error Codes** | RSYNC-001 (connection failed), RSYNC-002 (permission denied), RSYNC-003 (partial transfer) |
 
-Sincroniza el framework MAIS+ local con el servidor develop2.
+Synchronizes the local MAIS+ framework with the develop2 server.
 
 ## Triggers
 - `/remote-sync`
 - "actualiza remoto"
 
-## Qué hace
+## What it does
 
-Copia todos los archivos del framework local al servidor remoto develop2, excluyendo:
+Copies all local framework files to the remote develop2 server, excluding:
 - node_modules
 - .git
-- Directorios temporales de .claude/Framework
+- Temporary directories from .claude/Framework
 
-## Configuración
+## Configuration
 
-El script lee automáticamente la configuración desde `.claude/settings.local.json`:
+The script automatically reads configuration from `.claude/settings.local.json`:
 - Host: develop_2_server
-- Ruta remota: ~/projects/MAIS+
+- Remote path: ~/projects/MAIS+
 
-## Ejecución
+## Execution
 
 ```bash
 node .claude/core/scripts/remote-sync.js
 ```
 
-## Opciones
+## Options
 
-- `--dry-run`: Vista previa sin copiar
-- `--verify`: Verificar estado remoto actual
-- `--help`: Mostrar ayuda
+- `--dry-run`: Preview without copying
+- `--verify`: Verify current remote state
+- `--help`: Show help
 
-## Flujo
+## Flow
 
-1. Verifica conexión SSH
-2. Copia archivos excluyendo temporales
-3. Confirma tamaño y número de archivos
-4. Valida Node.js en servidor
+1. Verifies SSH connection
+2. Copies files excluding temporary ones
+3. Confirms size and number of files
+4. Validates Node.js on server
 
 ---
 

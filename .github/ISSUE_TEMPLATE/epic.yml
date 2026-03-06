@@ -1,5 +1,5 @@
 name: "Epic / Research"
-description: "Iniciativa grande con multiples fases, o investigacion tecnica"
+description: "Large initiative with multiple phases, or technical research"
 title: "epic(<scope>): "
 labels: ["enhancement", "research"]
 body:
@@ -7,22 +7,22 @@ body:
     attributes:
       value: |
         ## MAIS+ Epic / Research
-        Para iniciativas que requieren multiples PRs, fases, o investigacion previa.
+        For initiatives requiring multiple PRs, phases, or prior research.
 
   - type: input
     id: scope
     attributes:
-      label: Scope / Dominio
-      description: "Area principal del epic"
-      placeholder: "ej: webos, agents, framework, infrastructure"
+      label: Scope / Domain
+      description: "Main area of the epic"
+      placeholder: "e.g.: webos, agents, framework, infrastructure"
     validations:
       required: true
 
   - type: textarea
     id: summary
     attributes:
-      label: Resumen ejecutivo
-      description: "Que es esto y por que importa? 3-5 lineas max."
+      label: Executive summary
+      description: "What is this and why does it matter? 3-5 lines max."
       placeholder: |
         Implementar sistema de Graph RAG para razonamiento multi-hop
         sobre dependencias de codigo e interacciones entre agentes.
@@ -33,8 +33,8 @@ body:
   - type: textarea
     id: motivation
     attributes:
-      label: Motivacion / Problema
-      description: "Por que es necesario? Cuantifica el dolor actual."
+      label: Motivation / Problem
+      description: "Why is this necessary? Quantify the current pain."
       placeholder: |
         El sistema actual de context (tfidf-search.js) tiene precision
         limitada para queries multi-hop. Ejemplo: "que agentes usan
@@ -46,8 +46,8 @@ body:
   - type: textarea
     id: roadmap
     attributes:
-      label: Roadmap / Fases
-      description: "Desglose en fases con entregables concretos por fase."
+      label: Roadmap / Phases
+      description: "Breakdown into phases with concrete deliverables per phase."
       placeholder: |
         ### Phase 1: Foundation (Scope: PoC)
         - [ ] Schema de entidades MAIS+ (agents, skills, commands)
@@ -65,22 +65,22 @@ body:
   - type: dropdown
     id: priority
     attributes:
-      label: Prioridad (DevFamily)
+      label: Priority (DevFamily)
       options:
-        - P0 - Critico
-        - P1 - Alto
-        - P2 - Medio
-        - P3 - Bajo
+        - P0 - Critical
+        - P1 - High
+        - P2 - Medium
+        - P3 - Low
     validations:
       required: true
 
   - type: dropdown
     id: horizon
     attributes:
-      label: Horizonte
+      label: Horizon
       options:
-        - NOW (esta semana)
-        - SOON (este mes)
+        - NOW (this week)
+        - SOON (this month)
         - LATER (backlog)
     validations:
       required: true
@@ -88,7 +88,7 @@ body:
   - type: dropdown
     id: scope_matrix
     attributes:
-      label: Scope Matrix total estimado
+      label: Estimated total Scope Matrix
       options:
         - PoC (<2.5h IA)
         - MVP (<5h IA)
@@ -101,8 +101,8 @@ body:
   - type: textarea
     id: success
     attributes:
-      label: Criterios de exito del epic
-      description: "Como sabemos que el epic esta DONE?"
+      label: Epic success criteria
+      description: "How do we know the epic is DONE?"
       placeholder: |
         - [ ] Todas las fases completadas con evidencia
         - [ ] Tests pasan en CI (ubuntu + windows)
@@ -118,8 +118,8 @@ body:
   - type: textarea
     id: risks
     attributes:
-      label: Riesgos y dependencias
-      description: "Que puede salir mal? Que dependencias externas existen?"
+      label: Risks and dependencies
+      description: "What can go wrong? What external dependencies exist?"
       placeholder: |
         - Riesgo: Memgraph no soporta Windows nativo -> Mitigacion: Docker
         - Dependencia: necesita agents.json indexado (ya existe)
@@ -129,8 +129,8 @@ body:
   - type: textarea
     id: references
     attributes:
-      label: Referencias
-      description: "Issues relacionados, documentos, links externos."
+      label: References
+      description: "Related issues, documents, external links."
       placeholder: |
         - Relacionado: #14 (Cascade v2.1)
         - Doc: .claude/Framework/docs/graph-rag-proposal.md

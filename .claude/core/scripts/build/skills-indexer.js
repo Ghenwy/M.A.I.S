@@ -95,6 +95,7 @@ const MANUAL_OVERRIDES = {
   'mais-ops-reliability': { primary: 'ops', secondary: null },
   'mais-ops-tools': { primary: 'ops', secondary: null },
   'mais-playwright': { primary: 'ops', secondary: null },
+  'mais-council': { primary: 'automation', secondary: null },
   'mais-deepresearch': { primary: 'research', secondary: null },
   'mais-deepresearchmicro': { primary: 'research', secondary: null },
   'mais-game-changing-features': { primary: 'research', secondary: null },

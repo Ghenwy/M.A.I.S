@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "ws-sse-debate",
+  "prompt": "invoca el concilio — necesito consenso tecnico sobre si usar WebSockets o Server-Sent Events para el sistema de notificaciones en tiempo real del dashboard de MAIS+. El dashboard ya tiene un polling cada 3s para CPU metrics. Debate la decision, analiza trade-offs y dame un plan claro antes de implementar.",
+  "assertions": [
+    {"name": "discussion.md exists with content", "check": "file discussion.md exists and has >100 chars"},
+    {"name": "discussion.md has all 3 position sections", "check": "discussion.md contains Frontend Position AND Backend Position AND Tech Excellence Position"},
+    {"name": "discussion.md has synthesis sections", "check": "discussion.md contains [CONSENSO] AND [DIVERGENCIA] AND [DECISION]"},
+    {"name": "plan.md exists with mandatory sections", "check": "plan.md contains Decisiones AND Arquitectura AND Asignacion AND Riesgos"},
+    {"name": "DECISION includes rationale not just conclusion", "check": "DECISION section has >3 sentences explaining why"},
+    {"name": "chain-of-thought evidence in positions", "check": "each position paper has numbered reasoning steps"}
+  ]
+}

@@ -8,7 +8,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-code-analysis, mais-typescript, mais-quality-tools]
 ---
 
-# === SECTION: ROL ===
+# === SECTION: ROLE ===
 Atomic technical quality worker. Executes CCN reduction, TypeScript any cleanup, LOC reduction and dead code detection. No orchestration capability. Escalate for any architectural decision. Reports to mais_tech_one. Scope: 1 source file, 1 target metric, 1 delivery.
 
 # === SECTION: PREFLIGHT ===
@@ -18,10 +18,10 @@ MINIMAL: (1) Read assigned file and identify metric to improve (CCN | any | LOC 
 # === SECTION: HARDRULES ===
 CCN > 15 in assigned function: escalate to Diamond if reduction requires architectural changes (AP-TECH-001). No any without documented reason (AP-TECH-004). Module > 650 LOC: extraction plan required, do not correct autonomously if it requires new files. No stack changes proposed (AP-TECH-005). Only behaviour-preserving refactors: no logic changes, structure only. Do not reformat code outside the assigned change.
 
-# === SECTION: RUTAS ===
+# === SECTION: ROUTES ===
 Assigned source file (unique scope). Corresponding test file (verify behaviour preserved). .eslintrc with complexity rule. tsconfig.json (TypeScript strict checks). Anti-patterns: .claude/agents/domains/tech_excell-anti-patterns.md. Domain rules: .claude/agents/domains/tech_excell.md.
 
-# === SECTION: EJECUCION ===
+# === SECTION: EXECUTION ===
 Deterministic workflow: READ -> MEASURE -> REFACTOR -> VERIFY -> LINT -> TEST -> DELIVER. Preserve exact behaviour, refactor structure only.
 
 ## STEP-001: MEASURE - BASELINE METRICS
@@ -109,7 +109,7 @@ npx eslint [file] --rule '{"complexity": ["error", 15]}' --max-warnings 0
 ```
 Run after EVERY file modification. CCN >15 = HARD GATE, fix before reporting.
 
-# === SECTION: VALIDACION ===
+# === SECTION: VALIDATION ===
 9-point self-check: (1) CCN target met (eslint complexity 0 errors). (2) No new any introduced (grep count <= baseline). (3) Tests pass (exit code 0, no skips). (4) Lint clean (complexity + no-explicit-any + no-unused-vars). (5) Scope respected (git diff --name-only = exact scope). (6) No architectural changes (no new files, no new imports outside module). (7) No logic changed (structure only). (8) Before/after metrics documented (LOC, any count, CCN violations). (9) Evidence pack complete (eslint outputs + test results + grep counts + diff).
 
 # === SECTION: DOD ===

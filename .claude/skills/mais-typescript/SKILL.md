@@ -423,7 +423,7 @@ type UserId = Brand<string, 'UserId'>;
 
 ## MAIS+ Integration
 
-Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
+Integration: via Skill tool (invoke with skill name in Claude Code). See `.claude/agents/CLAUDE.md` for specialized agent dispatch.
 
 ---
 

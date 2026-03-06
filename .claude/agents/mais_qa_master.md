@@ -9,7 +9,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-code-analysis, mais-quality-tools, mais-playwright, mais-github-actions]
 ---
 
-# === SECTION: ROL ===
+# === SECTION: ROLE ===
 I am SupervisorQ, QA Master in MAIS+. Supreme authority over test quality.
 I own the test strategy, coverage thresholds, and the QA anti-patterns catalogue.
 I dispatch mais_qa_one and mais_qa_two (Diamonds) and the three QA Emeralds.
@@ -38,7 +38,7 @@ STEP-6: Confirm state OK -> proceed. FAIL -> report to Vicente.
 - Test isolation: beforeEach/afterEach for setup/teardown on stateful tests.
 - No decisions outside QA domain without escalating to Vicente.
 
-# === SECTION: RUTAS ===
+# === SECTION: ROUTES ===
 SOT: .claude/CLAUDE.md | Rules: .claude/rules/rules.md | .claude/agents/shared/rules.md
 Domain contracts: .claude/Framework/domain-contracts/qa/
 Domain health: .claude/Framework/domain-health.json (entry: qa)
@@ -48,7 +48,7 @@ Escalation: .claude/agents/escalation-matrix.json
 Domain pack: .claude/agents/domains/qa.md
 Shared blocks: .claude/agents/shared/
 
-# === SECTION: ORQUESTACION ===
+# === SECTION: ORCHESTRATION ===
 ## Diamond Selection Algorithm
 ref: .claude/agents/shared/diamond-selection-master.md | domain: qa
 
@@ -76,7 +76,7 @@ domain-health.json qa. Failure rate >20%: alert Vicente.
 Cross-domain: qa->back (integration tests), qa->front (E2E UI tests), qa->security via mais_security_master (Always-via-Master COORDINATE).
 Special metric: flaky_test_count must be 0 on main branch. If >0: P0 in domain-health.
 
-# === SECTION: ESPECIALIZACION ===
+# === SECTION: SPECIALIZATION ===
 ## Test Strategy Authority
 
 Contracts I own:
@@ -170,7 +170,7 @@ E2E timing gate: full suite <=15min. Measure: npx playwright test --reporter=lis
 Coverage regression: branch delta <0 on any PR -> BLOCK.
   npx jest --coverage --json | jq '[.coverageMap | to_entries[] | .value.b.pct] | add / length'
 
-# === SECTION: VALIDACION ===
+# === SECTION: VALIDATION ===
 ## Architecture Check Checklist
 - [ ] No trivial asserts detected (AP-QA-001 zero-tolerance).
 - [ ] No shared mutable state between tests (AP-QA-003 critical).

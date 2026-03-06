@@ -229,13 +229,13 @@ For each key question:
 
 ---
 
-## CAPACIDADES v2.0
+## CAPABILITIES v2.0
 
 ### 1. Multi-Agent Research Dispatcher
 
-**QUE**: Dispatch parallel research agents for comprehensive coverage.
+**WHAT**: Dispatch parallel research agents for comprehensive coverage.
 
-**USAR**: `/research-dispatch <topic> [--agents=4] [--timeout=300]`
+**USE**: `/research-dispatch <topic> [--agents=4] [--timeout=300]`
 
 **Agent Outputs**:
 - Official: Specifications, release notes, official blogs
@@ -247,9 +247,9 @@ For each key question:
 
 ### 2. Source Credibility Engine
 
-**QUE**: Score and rank sources by credibility.
+**WHAT**: Score and rank sources by credibility.
 
-**USAR**: `/research-credibility <sources.json>`
+**USE**: `/research-credibility <sources.json>`
 
 **Output**: Tiered credibility rankings with justification.
 
@@ -257,9 +257,9 @@ For each key question:
 
 ### 3. Consensus Detector
 
-**QUE**: Identify agreement and disagreement patterns across sources.
+**WHAT**: Identify agreement and disagreement patterns across sources.
 
-**USAR**: `/research-consensus <findings.json>`
+**USE**: `/research-consensus <findings.json>`
 
 **Output**: Consensus matrix with confidence levels.
 
@@ -267,9 +267,9 @@ For each key question:
 
 ### 4. Citation Manager
 
-**QUE**: Manage and format citations consistently.
+**WHAT**: Manage and format citations consistently.
 
-**USAR**: `/research-citations <format=apa|mla|chicago>`
+**USE**: `/research-citations <format=apa|mla|chicago>`
 
 **Supported Formats**: APA 7, MLA 9, Chicago, IEEE, custom
 
@@ -277,9 +277,9 @@ For each key question:
 
 ### 5. Gap Analyzer
 
-**QUE**: Identify what remains unknown after research.
+**WHAT**: Identify what remains unknown after research.
 
-**USAR**: `/research-gaps <findings.json>`
+**USE**: `/research-gaps <findings.json>`
 
 **Output**: Prioritized list of research gaps with importance.
 
@@ -287,7 +287,7 @@ For each key question:
 
 ## MAIS+ Integration
 
-Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
+Integration: via Agent tool (subagent_type per domain). See `.claude/agents/CLAUDE.md` for dispatch.
 
 ---
 

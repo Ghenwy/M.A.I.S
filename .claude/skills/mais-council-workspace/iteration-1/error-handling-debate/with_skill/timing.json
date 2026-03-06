@@ -1,0 +1,9 @@
+{
+  "total_tokens": 49200,
+  "duration_ms": 285000,
+  "total_duration_seconds": 285.0,
+  "tool_uses": 10,
+  "quality_gates_passed": "5/5",
+  "decision": "Arquitectura hibrida en 4 capas: manejo local + ErrorReporter interfaz + bus IPC + server middleware",
+  "notes": "ESTIMATED — timing data lost due to session reset. Agent completed (outputs verified). Correctly identified React ErrorBoundary inapplicable (Svelte stack). Produced 4-layer architecture with interface injection pattern. ADR required."
+}

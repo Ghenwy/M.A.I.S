@@ -6,7 +6,7 @@ user-invokable: true
 
 ## IA-First Contract
 
-| Aspecto | Valor |
+| Aspect | Value |
 |---------|-------|
 | **Inputs** | action (start / stop), optional session ID for handoff |
 | **Outputs** | Daemon status (running / stopped), session handoff confirmation, context recovery messages from audit log |

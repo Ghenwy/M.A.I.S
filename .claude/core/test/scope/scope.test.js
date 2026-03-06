@@ -360,7 +360,7 @@ if (fs.existsSync(scopeMatrixPath)) {
 
   const requiredSections = [
     'version: 2.0.0',
-    'Arbol de Decision',
+    'Decision Tree',
     'Inline Function',
     'Scope Calculator CLI',
     'Gate Runner CLI',

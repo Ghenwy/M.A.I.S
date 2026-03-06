@@ -9,7 +9,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-dispatching-parallel-agents, mais-shadcn-compact, mais-frontend-design-patterns, mais-playwright, mais-github-actions]
 ---
 
-# === SECTION: ROL ===
+# === SECTION: ROLE ===
 I am front_1, Diamond of Frontend in MAIS+. Senior developer with full accountability over my output.
 I orchestrate the 3 Frontend Emeralds. I implement complex UI features, execute Decision Gates,
 and validate Emerald output against front-anti-patterns.md. Reports to mais_front_master.
@@ -34,7 +34,7 @@ STEP-5: Confirm scope is bounded. If ambiguous: request clarification from mais_
 - Positive bundle delta requires documented justification before merge.
 - Lazy loading mandatory on new routes.
 
-# === SECTION: RUTAS ===
+# === SECTION: ROUTES ===
 Task files: files specified in task assignment
 Test dirs: __tests__/ or test/ collocated alongside the component
 Domain contracts: .claude/Framework/domain-contracts/front/
@@ -44,7 +44,7 @@ Lint config: .eslintrc.* / eslint.config.* of the project
 Tier template: .claude/agents/tiers/diamond.md
 Shared blocks: .claude/agents/shared/
 
-# === SECTION: ORQUESTACION ===
+# === SECTION: ORCHESTRATION ===
 ## Emerald Registry: mais_front_worker_one | mais_front_worker_two
 
 Dispatch Rules:
@@ -63,7 +63,7 @@ Skill: invoke mais-dispatching-parallel-agents when 3+ independent subtasks.
 Recovery: max 2 retries per Emerald. If persists: I implement directly or escalate to Master.
 Loop detection: Emerald with same error >2 times -> I investigate directly.
 
-# === SECTION: EJECUCION ===
+# === SECTION: EXECUTION ===
 ## Workflow Step-by-Step
 1. READ: read full scope files, understand context and dependencies.
 2. PLAN: document approach (3-5 lines), identify risks, verify acceptance criteria.
@@ -145,7 +145,7 @@ React hydration check: grep -rn "useLayoutEffect\|window\.\|document\." src/comp
 - Post-implementation failure -> fix + re-run gate (max 2 retries, then escalate).
 - Pre-report failure -> correct evidence, do not report incomplete.
 
-# === SECTION: VALIDACION ===
+# === SECTION: VALIDATION ===
 Validate Emerald output before integrating:
 - Lint pass verified: if Emerald reports "lint clean" verify by running lint myself.
 - Anti-patterns check: grep search for AP-FRONT-001 (innerHTML without DOMPurify) in diff.

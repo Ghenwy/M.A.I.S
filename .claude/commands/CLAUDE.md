@@ -38,7 +38,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 ## Shared Templates Index
 
-Templates compartidos entre comandos. Cada comando referencia los que necesita.
+Templates shared between commands. Each command references the ones it needs.
 
 ### Executor Templates (`templates/executor/`)
 

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-03-06T16:04:00.715Z",
+  "generated": "2026-03-06T17:02:30.877Z",
   "version": "1.0.0",
-  "totalSkills": 39,
+  "totalSkills": 40,
   "summary": {
     "byCategory": {
       "frontend": 4,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 3,
       "research": 5,
-      "automation": 15,
+      "automation": 16,
       "other": 3
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 15
+      "count": 16
     },
     {
       "id": "other",
@@ -531,11 +531,12 @@
       "name": "mais-brainstorming",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico. Output compacto con bullets accionables.",
-      "purpose": "Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico",
+      "description": "Use when you need structured ideas with multiple contrasted options, deep thinking, and technical reasoning. Compact output with actionable bullets.",
+      "purpose": "Use when you need structured ideas with multiple contrasted options, deep thinking, and technical reasoning",
       "useCases": [
-        "necesitas ideas estructuradas con multiples opciones contrastadas",
-        "pensamiento profundo y razonamiento tecnico"
+        "you need structured ideas with multiple contrasted options",
+        "deep thinking",
+        "technical reasoning"
       ],
       "capabilities": [],
       "invocation": {
@@ -680,6 +681,20 @@
         "cli": "/mais-context",
         "tool": "Skill",
         "args": "skill: \"mais-context\""
+      }
+    },
+    {
+      "name": "mais-council",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Multi-agent council for MAIS+. Use this skill whenever a topic needs debate before implementation, or a complex feature benefits from multi-expert consensus before coding. Trigger on: invoca el concilio, council de agentes, debate antes de implementar, convoca el council, quiero que los agentes debatan, research colectivo, multi-agent debate, agent consensus, debatamos antes de codificar, necesita...",
+      "purpose": "Multi-agent council for MAIS+",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-council",
+        "tool": "Skill",
+        "args": "skill: \"mais-council\""
       }
     },
     {

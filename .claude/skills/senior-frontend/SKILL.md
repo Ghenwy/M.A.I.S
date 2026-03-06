@@ -8,7 +8,7 @@ color: blue
 
 ## IA-First Contract
 
-| Aspecto | Valor |
+| Aspect | Value |
 |---------|-------|
 | **Inputs** | codebase target, mode (a11y / performance / components / design-system), optional PR diff |
 | **Outputs** | a11y-report.json, performance-report.json, component-health.json, design-system-audit.json |
@@ -19,25 +19,25 @@ color: blue
 
 Production-ready frontend toolkit with living architecture analysis, design system integration, performance profiling, and accessibility automation.
 
-## ACTIVACION
+## ACTIVATION
 - **Keywords**: frontend, react, nextjs, component, props, state, bundle, performance, accesibilidad, a11y, typescript
 - **Triggers**: componente lento, bundle grande, re-render, accesibilidad, dead code, test generator, import organizer, componente repetitivo
 - **Files**: `**/*.tsx`, `**/*.jsx`, `**/components/**`, `**/pages/**`, `package.json`, `tsconfig.json`
 - **Commands**: `/mais_executor`, `/mais_analyst_debug`, `/mais_analyst_debug`
 
-## REGLAS CRITICAS
-- `FRNT-ARCH-NO-STRUCTURE`: No estructura detectable
-- `FRNT-DEBT-GIANT-COMP`: >500 LOC o >10 props
-- `FRNT-DEBT-PROP-DRILLING`: Prop drilling >3 niveles
-- `FRNT-PERF-UNNECESSARY-RENDER`: Re-render innecesario
+## CRITICAL RULES
+- `FRNT-ARCH-NO-STRUCTURE`: No detectable structure
+- `FRNT-DEBT-GIANT-COMP`: >500 LOC or >10 props
+- `FRNT-DEBT-PROP-DRILLING`: Prop drilling >3 levels
+- `FRNT-PERF-UNNECESSARY-RENDER`: Unnecessary re-render
 - `FRNT-PERF-BUNDLE-BLOAT`: Bundle >200KB (gzip)
-- `FRNT-A11Y-CONTRAST-FAIL`: Contraste insuficiente
-- `FRNT-A11Y-MISSING-ARIA`: ARIA label faltante
-- `FRNT-DEAD-COMPONENT`: Componente sin imports
-- `FRNT-IMPORT-CHAOS`: Imports no organizados
+- `FRNT-A11Y-CONTRAST-FAIL`: Insufficient contrast
+- `FRNT-A11Y-MISSING-ARIA`: Missing ARIA label
+- `FRNT-DEAD-COMPONENT`: Component without imports
+- `FRNT-IMPORT-CHAOS`: Unorganized imports
 
 ## WORKFLOW
-**F1**: AST parsing + component graph → arquitectura viva
+**F1**: AST parsing + component graph → living architecture
 **F2**: Performance profiling (re-renders, bundle, layout thrash)
 **F3**: A11y audit + dead code + test/story generation
 **F4**: Scaffolder + import organizer + CI integration
@@ -45,115 +45,115 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 ## OUTPUT
 ```
 .claude/Framework/DocContratos/Frontend/
-- living-oracle.json (arquitectura viva)
-- debt-tracker.json (deuda cuantificada)
-- performance-report.json (cuellos botella)
-- a11y-findings.json (violaciones WCAG)
-- dead-code-report.json (componentes unused)
-- test-coverage.json (tests generados)
-- import-report.json (imports organizados)
+- living-oracle.json (living architecture)
+- debt-tracker.json (quantified debt)
+- performance-report.json (bottlenecks)
+- a11y-findings.json (WCAG violations)
+- dead-code-report.json (unused components)
+- test-coverage.json (generated tests)
+- import-report.json (organized imports)
 ```
 
 ---
 
-## CAPACIDADES V2.0
+## CAPABILITIES V2.0
 
 ### 1. Living Frontend Oracle (Component Architecture Runtime Analysis)
 
-**QUE**: Mapa arquitectonico vivo desde AST + imports/refs + props flow. Componentes, boundaries, integraciones, debt detection. Evoluciona con cada cambio.
+**WHAT**: Living architecture map from AST + imports/refs + props flow. Components, boundaries, integrations, debt detection. Evolves with each change.
 
-**USAR**: `/frontend-oracle <project>` → vistas Triage (30s), Standard (5min), Deep (on-demand). Detecta drift arquitectural.
+**USE**: `/frontend-oracle <project>` → views Triage (30s), Standard (5min), Deep (on-demand). Detects architectural drift.
 
 **OUTPUT**: `living-oracle.json`, `architecture-triage.html`, `drift-report.json`
 
-**CALIDAD**: >70% accuracy. 95% reduccion tiempo (6-30 hrs → 5-10 min). Soporta React, NextJS, TypeScript.
+**QUALITY**: >70% accuracy. 95% time reduction (6-30 hrs → 5-10 min). Supports React, NextJS, TypeScript.
 
 **ERRORS**:
-- `FRNT-ORACLE-PARSE-FAIL`: Error parseando AST
-- `FRNT-ORACLE-NO-STRUCTURE`: No hay estructura clara
-- `FRNT-ORACLE-PROP-DRILLING`: Prop drilling detectado
-- `FRNT-ORACLE-GIANT-COMPONENT`: >500 LOC o >10 props
-- `FRNT-ORACLE-CIRCULAR-DEPS`: Dependencias circulares
-- `FRNT-ORACLE-CONFIDENCE-LOW`: Confianza <60%
+- `FRNT-ORACLE-PARSE-FAIL`: AST parsing error
+- `FRNT-ORACLE-NO-STRUCTURE`: No clear structure
+- `FRNT-ORACLE-PROP-DRILLING`: Prop drilling detected
+- `FRNT-ORACLE-GIANT-COMPONENT`: >500 LOC or >10 props
+- `FRNT-ORACLE-CIRCULAR-DEPS`: Circular dependencies
+- `FRNT-ORACLE-CONFIDENCE-LOW`: Confidence <60%
 
-**UMBRALS**:
+**THRESHOLDS**:
 - Confidence: 60% (low), 80% (good), 95% (excellent)
-- Max elementos triage: 25
+- Max triage elements: 25
 - Timeout: 20min (<50k LOC)
-- Drift threshold: 5% cambios significativos
+- Drift threshold: 5% significant changes
 
 ---
 
 ### 2. Component Scaffolder (Design System Integration)
 
-**QUE**: Generador de componentes que entiende design tokens del proyecto. Input: nombre + props → scaffold completo (TSX, tests, stories, styles) siguiendo cleanCode.
+**WHAT**: Component generator that understands project design tokens. Input: name + props → complete scaffold (TSX, tests, stories, styles) following cleanCode.
 
-**USAR**: `/scaffold-component <name> [options]` → genera componente con types, tests, stories, styles. Usa tokens del design system.
+**USE**: `/scaffold-component <name> [options]` → generates component with types, tests, stories, styles. Uses design system tokens.
 
 **OUTPUT**: `ComponentName.tsx`, `ComponentName.test.tsx`, `ComponentName.stories.tsx`, `ComponentName.module.css`
 
-**CALIDAD**: >90% codigo utilizable sin modificaciones. 10x mas rapido (30-60 min → 2-5 min).
+**QUALITY**: >90% usable code without modifications. 10x faster (30-60 min → 2-5 min).
 
 **ERRORS**:
-- `FRNT-SCAFF-NAME-INVALID`: Nombre invalido
-- `FRNT-SCAFF-TOKENS-MISSING`: Design tokens no encontrados
-- `FRNT-SCAFF-TEMPLATE-FAIL`: Error en template
-- `FRNT-SCAFF-COMPILE-FAIL`: Codigo generado no compila
-- `FRNT-SCAFF-OVERWRITE`: Componente ya existe
+- `FRNT-SCAFF-NAME-INVALID`: Invalid name
+- `FRNT-SCAFF-TOKENS-MISSING`: Design tokens not found
+- `FRNT-SCAFF-TEMPLATE-FAIL`: Template error
+- `FRNT-SCAFF-COMPILE-FAIL`: Generated code does not compile
+- `FRNT-SCAFF-OVERWRITE`: Component already exists
 
-**UMBRALS**:
+**THRESHOLDS**:
 - Max props: 10 (warning), 15 (error)
-- Template coverage: 95%+ scaffolding exitoso
-- Compile rate: >95% debe compilar sin cambios
+- Template coverage: 95%+ successful scaffolding
+- Compile rate: >95% must compile without changes
 
 ---
 
 ### 3. Frontend Performance Profiler (Runtime Bottleneck Detection)
 
-**QUE**: Profiler automatico que detecta cuellos botella en runtime. Unnecessary re-renders, bundle bloat, memory leaks, layout thrashing. Instrumentacion automatica → reporte.
+**WHAT**: Automatic profiler that detects runtime bottlenecks. Unnecessary re-renders, bundle bloat, memory leaks, layout thrashing. Automatic instrumentation → report.
 
-**USAR**: `/frontend-profile <project>` → analiza runtime, genera heatmap, sugiere optimizaciones con before/after.
+**USE**: `/frontend-profile <project>` → analyzes runtime, generates heatmap, suggests optimizations with before/after.
 
 **OUTPUT**: `performance-report.json`, `render-report.json`, `bundle-analysis.json`, `optimization-plan.md`
 
-**CALIDAD**: Re-render detection >80%. Overhead <5% (sampling). Diagnosis 95% mas rapido (2-8 hrs → 10-30 min).
+**QUALITY**: Re-render detection >80%. Overhead <5% (sampling). Diagnosis 95% faster (2-8 hrs → 10-30 min).
 
 **ERRORS**:
-- `FRNT-PERF-UNNECESSARY-RENDER`: Re-render innecesario detectado
+- `FRNT-PERF-UNNECESSARY-RENDER`: Unnecessary re-render detected
 - `FRNT-PERF-BUNDLE-BLOAT`: Bundle >200KB (gzip)
-- `FRNT-PERF-MEMORY-LEAK`: Memory leak detectado
-- `FRNT-PERF-LAYOUT-THRASH`: Layout thrashing detectado
+- `FRNT-PERF-MEMORY-LEAK`: Memory leak detected
+- `FRNT-PERF-LAYOUT-THRASH`: Layout thrashing detected
 - `FRNT-PERF-OVERHEAD-HIGH`: Profiling overhead >10%
-- `FRNT-PERF-SLOW-COMPONENT`: Componente >16ms render
+- `FRNT-PERF-SLOW-COMPONENT`: Component >16ms render
 
-**UMBRALS**:
+**THRESHOLDS**:
 - Sampling rate: 1% (prod), 10% (staging), 100% (dev)
 - Slow component: 16ms (60fps), 8ms (120fps)
 - Bundle max: 200KB gzip (warning), 500KB (critical)
-- Memory leak: >5MB growth sin GC en 5min
+- Memory leak: >5MB growth without GC in 5min
 
 ---
 
 ### 4. Accessibility Audit Automation
 
-**QUE**: Scanner automatico WCAG 2.1 AA. Contrast ratios, ARIA labels, keyboard nav, screen reader compatibility, semantic HTML. AST + axe-core → reporte.
+**WHAT**: Automatic WCAG 2.1 AA scanner. Contrast ratios, ARIA labels, keyboard nav, screen reader compatibility, semantic HTML. AST + axe-core → report.
 
-**USAR**: `/a11y-audit <project>` → escanea codigo y runtime, genera reporte con severity scores, sugiere fixes.
+**USE**: `/a11y-audit <project>` → scans code and runtime, generates report with severity scores, suggests fixes.
 
 **OUTPUT**: `a11y-findings.json`, `a11y-report.html`, `fix-suggestions.md`
 
-**CALIDAD**: 70%+ issue detection. False positive rate <25%. Soporta React, NextJS, HTML5.
+**QUALITY**: 70%+ issue detection. False positive rate <25%. Supports React, NextJS, HTML5.
 
 **ERRORS**:
-- `FRNT-A11Y-CONTRAST-FAIL`: Ratio contraste <4.5:1
-- `FRNT-A11Y-MISSING-ARIA`: ARIA label faltante
-- `FRNT-A11Y-INVALID-SEMANTIC`: HTML semantico incorrecto
-- `FRNT-A11Y-KEYBOARD-TRAP`: Keyboard nav bloqueada
-- `FRNT-A11Y-NO-ALT`: Imagen sin alt text
-- `FRNT-A11Y-FORM-LABEL`: Form input sin label
-- `FRNT-A11Y-HEADING-EMPTY`: Heading vacio
+- `FRNT-A11Y-CONTRAST-FAIL`: Contrast ratio <4.5:1
+- `FRNT-A11Y-MISSING-ARIA`: Missing ARIA label
+- `FRNT-A11Y-INVALID-SEMANTIC`: Incorrect semantic HTML
+- `FRNT-A11Y-KEYBOARD-TRAP`: Keyboard nav blocked
+- `FRNT-A11Y-NO-ALT`: Image without alt text
+- `FRNT-A11Y-FORM-LABEL`: Form input without label
+- `FRNT-A11Y-HEADING-EMPTY`: Empty heading
 
-**UMBRALS**:
+**THRESHOLDS**:
 - Severity: P0 (critical), P1 (high), P2 (medium), P3 (low)
 - False positive target: <25%
 - Contrast: 4.5:1 (AA normal), 3:1 (AA large)
@@ -163,23 +163,23 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 
 ### 5. Component Usage Analyzer (Dead Code Detection)
 
-**QUE**: Parsea imports + uso de componentes → dead code detection. Componentes unused/underused (candidates deprecation). Reduce bundle size.
+**WHAT**: Parses imports + component usage → dead code detection. Unused/underused components (deprecation candidates). Reduces bundle size.
 
-**USAR**: `/dead-code <project>` → analiza imports, genera heatmap, sugiere deprecation.
+**USE**: `/dead-code <project>` → analyzes imports, generates heatmap, suggests deprecation.
 
 **OUTPUT**: `dead-code-report.json`, `usage-heatmap.html`, `deprecation-plan.md`
 
-**CALIDAD**: 70%+ dead code detection. Static analysis para TS/JS/TSX/JSX.
+**QUALITY**: 70%+ dead code detection. Static analysis for TS/JS/TSX/JSX.
 
 **ERRORS**:
-- `FRNT-DEAD-COMPONENT`: Componente sin imports (unused)
-- `FRNT-DEAD-UNDERUSED`: <10 usos en codebase
-- `FRNT-DEAD-DYNAMIC-IMPORT`: Uso solo via dynamic import (revisar)
-- `FRNT-DEAD-STRING-IMPORT`: Import via string (no rastreado)
+- `FRNT-DEAD-COMPONENT`: Component without imports (unused)
+- `FRNT-DEAD-UNDERUSED`: <10 uses in codebase
+- `FRNT-DEAD-DYNAMIC-IMPORT`: Only used via dynamic import (review)
+- `FRNT-DEAD-STRING-IMPORT`: Import via string (not tracked)
 
-**UMBRALS**:
-- Unused: 0 imports detectados
-- Underused: <10 usos totales
+**THRESHOLDS**:
+- Unused: 0 imports detected
+- Underused: <10 total uses
 - False positive tolerance: 30%
 - Analysis scope: full codebase recursive
 
@@ -187,95 +187,95 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 
 ### 6. Storybook Auto-Generator
 
-**QUE**: Genera stories para componentes existentes. Detecta props + variants + combinaciones → stories + docs automaticas.
+**WHAT**: Generates stories for existing components. Detects props + variants + combinations → automatic stories + docs.
 
-**USAR**: `/storybook-gen <component-path>` → parsea componente, genera stories con todas las variants.
+**USE**: `/storybook-gen <component-path>` → parses component, generates stories with all variants.
 
 **OUTPUT**: `ComponentName.stories.tsx`, `ComponentName.docs.mdx`
 
-**CALIDAD**: >80% variants detectadas. Reduce story creation time 90% (30 min → 3 min).
+**QUALITY**: >80% variants detected. Reduces story creation time 90% (30 min → 3 min).
 
 **ERRORS**:
-- `FRNT-SB-NO-PROPS`: Componente sin props detectados
-- `FRNT-SB-PARSE-FAIL`: Error parseando componente
-- `FRNT-SB-OVERWRITE`: Story ya existe
-- `FRNT-SB-VARIANT-EMPTY`: Variante vacia generada
-- `FRNT-SB-EXPORT-FAIL`: Error exportando story
+- `FRNT-SB-NO-PROPS`: Component without detected props
+- `FRNT-SB-PARSE-FAIL`: Component parsing error
+- `FRNT-SB-OVERWRITE`: Story already exists
+- `FRNT-SB-VARIANT-EMPTY`: Empty variant generated
+- `FRNT-SB-EXPORT-FAIL`: Story export error
 
-**UMBRALS**:
-- Min props: 1 para generar variants
-- Max variants: 50 (limitar para complejos)
-- Auto-export: 95%+ stories compilables
-- Coverage: target 80% componentes
+**THRESHOLDS**:
+- Min props: 1 to generate variants
+- Max variants: 50 (limit for complex ones)
+- Auto-export: 95%+ compilable stories
+- Coverage: target 80% components
 
 ---
 
 ### 7. Test Generator for Components
 
-**QUE**: Genera tests (React Testing Library) desde componente existente. Detecta props + handlers + interactions → test cases completos.
+**WHAT**: Generates tests (React Testing Library) from existing component. Detects props + handlers + interactions → complete test cases.
 
-**USAR**: `/test-gen <component-path>` → parsea componente, genera tests con casos cobertos.
+**USE**: `/test-gen <component-path>` → parses component, generates tests with covered cases.
 
 **OUTPUT**: `ComponentName.test.tsx`, `test-coverage.json`
 
-**CALIDAD**: >75% coverage basica generada. Reduce test creation time 95% (1-2 hrs → 3-5 min).
+**QUALITY**: >75% basic coverage generated. Reduces test creation time 95% (1-2 hrs → 3-5 min).
 
 **ERRORS**:
-- `FRNT-TEST-NO-HANDLERS`: Sin handlers detectados
-- `FRNT-TEST-PARSE-FAIL`: Error parseando componente
-- `FRNT-TEST-OVERWRITE`: Test ya existe
-- `FRNT-TEST-ASSERTION-GENERIC`: Assertion muy generica
-- `FRNT-TEST-MOCK-FAIL`: Error generando mocks
+- `FRNT-TEST-NO-HANDLERS`: No handlers detected
+- `FRNT-TEST-PARSE-FAIL`: Component parsing error
+- `FRNT-TEST-OVERWRITE`: Test already exists
+- `FRNT-TEST-ASSERTION-GENERIC`: Assertion too generic
+- `FRNT-TEST-MOCK-FAIL`: Mock generation error
 
-**UMBRALS**:
-- Min handlers: 1 para generar interacciones
-- Test coverage: >75% lines generadas
-- Assertion specificity: >80% assertions significativas
-- Mock rate: <10% tests requieren mocks manuales
+**THRESHOLDS**:
+- Min handlers: 1 to generate interactions
+- Test coverage: >75% lines generated
+- Assertion specificity: >80% meaningful assertions
+- Mock rate: <10% tests require manual mocks
 
 ---
 
 ### 8. Import Organizer (Enforce Clean Code)
 
-**QUE**: Organiza imports automaticamente segun cleanCode rules (externas → internas → tipos, alphabetically). Pre-commit hook ready.
+**WHAT**: Organizes imports automatically following cleanCode rules (external → internal → types, alphabetically). Pre-commit hook ready.
 
-**USAR**: `/import-organize <file-or-dir>` → parsea imports, ordena por regla, formatea. Puede ser pre-commit hook.
+**USE**: `/import-organize <file-or-dir>` → parses imports, sorts by rule, formats. Can be a pre-commit hook.
 
 **OUTPUT**: Archivos reformateados, `import-report.json`
 
-**CALIDAD**: 100% deterministic. Tiempo <100ms por archivo. Zero config needed.
+**QUALITY**: 100% deterministic. Time <100ms per file. Zero config needed.
 
 **ERRORS**:
-- `FRNT-IMPORT-PARSE-FAIL`: Error parseando imports
-- `FRNT-IMPORT-CYCLE`: Ciclo detectado
-- `FRNT-IMPORT-DUPLICATE`: Import duplicado
-- `FRNT-IMPORT-TYPE-MIXED`: Type y value imports mezclados
-- `FRNT-IMPORT-UNSORTED`: Imports no ordenados
+- `FRNT-IMPORT-PARSE-FAIL`: Import parsing error
+- `FRNT-IMPORT-CYCLE`: Cycle detected
+- `FRNT-IMPORT-DUPLICATE`: Duplicate import
+- `FRNT-IMPORT-TYPE-MIXED`: Type and value imports mixed
+- `FRNT-IMPORT-UNSORTED`: Unsorted imports
 
-**UMBRALS**:
-- Order: externas (node_modules) → internas (alias) → relativas (./)
+**THRESHOLDS**:
+- Order: external (node_modules) → internal (alias) → relative (./)
 - Within group: alphabetically
-- Types: separar si >3 type imports
-- Max line length: 100 (split imports largos)
+- Types: separate if >3 type imports
+- Max line length: 100 (split long imports)
 
 ---
 
 ## WORKFLOW V2.0
 
-**FLUJO COMPLETO**:
-1. Ejecutar skill sobre proyecto frontend
-2. **Obligatorias**: Oracle + Profiler + Import Organizer
-3. **Opcionales**: Scaffolder, A11y, Dead Code, Tests, Storybook
-4. Generar reporte unificado con todos los findings
-5. CI gate: bloquea READY si P0/P1 findings
+**FULL FLOW**:
+1. Run skill on frontend project
+2. **Mandatory**: Oracle + Profiler + Import Organizer
+3. **Optional**: Scaffolder, A11y, Dead Code, Tests, Storybook
+4. Generate unified report with all findings
+5. CI gate: blocks READY if P0/P1 findings
 
-**INTEGRACION**:
+**INTEGRATION**:
 - `mais_analyst_debug` → Oracle deep analysis
 - `mais_analyst_debug` → Performance + A11y findings
 - `maisFrontend` agent → Scaffolder + refactors
-- `mais_executor` → CI gate en F3 (qa_global)
+- `mais_executor` → CI gate in F3 (qa_global)
 
-**OUTPUT COMPLETO**: Arquitectura viva + performance heatmap + a11y findings + dead code + tests + stories + imports organizados.
+**FULL OUTPUT**: Living architecture + performance heatmap + a11y findings + dead code + tests + stories + organized imports.
 
 ---
 
@@ -292,7 +292,7 @@ Production-ready frontend toolkit with living architecture analysis, design syst
 
 ## MAIS+ Integration
 
-Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
+Integration: via Skill tool (invoke with skill name in Claude Code). See `.claude/agents/CLAUDE.md` for specialized agent dispatch.
 
 ---
 
