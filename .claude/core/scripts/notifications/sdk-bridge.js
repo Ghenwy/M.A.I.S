@@ -132,7 +132,7 @@ function loadGatewaySession() {
     if (fs.existsSync(GATEWAY_SESSION_FILE)) {
       return JSON.parse(fs.readFileSync(GATEWAY_SESSION_FILE, 'utf8'));
     }
-  } catch (_e) {}
+  } catch (_e) { /* intentional: session cleanup, non-blocking */ }
   return null;
 }
 
@@ -160,14 +160,14 @@ function saveGatewaySession(sessionId, channel, cliParent) {
     const tmp = GATEWAY_SESSION_FILE + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(tmp, GATEWAY_SESSION_FILE);
-  } catch (_e) {}
+  } catch (_e) { /* intentional: session cleanup, non-blocking */ }
 }
 
 /**
  * Clear the global gateway session (used by /newsession and POST /api/newsession).
  */
 function clearGatewaySession() {
-  try { fs.unlinkSync(GATEWAY_SESSION_FILE); } catch (_e) {}
+  try { fs.unlinkSync(GATEWAY_SESSION_FILE); } catch (_e) { /* intentional: temp file cleanup */ }
 }
 
 /**
@@ -344,7 +344,9 @@ async function executeQuery(text, channel, typingTarget) {
     // Session Handoff (SH-001): if no gateway session, inherit CLI session
     if (!existingSessionId) {
       const cliSid = getCliSessionId();
-      if (cliSid) {
+      if (!cliSid) {
+        // No CLI session available, proceed with new session
+      } else {
         try {
           await waitForCliIdle();
           existingSessionId = cliSid;
@@ -363,7 +365,7 @@ async function executeQuery(text, channel, typingTarget) {
     let typingInterval = null;
     if (typingTarget && typeof typingTarget.sendTyping === 'function') {
       typingInterval = setInterval(() => {
-        try { typingTarget.sendTyping(); } catch (_e) {}
+        try { typingTarget.sendTyping(); } catch (_e) { /* intentional: typing indicator is cosmetic, non-blocking */ }
       }, TYPING_INTERVAL_MS);
     }
 
@@ -490,7 +492,7 @@ async function sendResultToTelegram(bot, chatId, result, meta) {
       // If markdown fails, try plain text
       try {
         await bot.api.sendMessage(chatId, chunks[i], { parse_mode: undefined });
-      } catch (_e) {}
+      } catch (_e) { /* intentional: cleanup, non-blocking */ }
     }
   }
 
@@ -498,7 +500,7 @@ async function sendResultToTelegram(bot, chatId, result, meta) {
   const footer = '[' + meta.turns + ' turns]';
   try {
     await bot.api.sendMessage(chatId, footer);
-  } catch (_e) {}
+  } catch (_e) { /* intentional: cleanup, non-blocking */ }
 }
 
 module.exports = {

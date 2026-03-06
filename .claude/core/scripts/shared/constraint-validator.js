@@ -102,6 +102,24 @@ const CONFLICT_MATRIX = {
 
 /**
  * @owner mais_tech_excell
+ * Detection rules for constraint discovery (extracted for CCN reduction)
+ */
+const DETECTION_RULES = [
+  { key: 'zero_server',            patterns: ['zero server', 'file://', 'no server', 'static hosting'] },
+  { key: 'es_modules',             patterns: ['es modules', 'type="module"', 'esm', 'import/export'] },
+  { key: 'server_side_rendering',  patterns: ['ssr', 'server-side render', 'server side render'] },
+  { key: 'no_backend',             patterns: ['no backend', 'frontend only', 'client-only'] },
+  { key: 'user_authentication',    patterns: ['authentication', 'auth', 'login', 'user account'] },
+  { key: 'offline_first',          patterns: ['offline', 'offline-first', 'work offline'] },
+  { key: 'real_time_sync',         patterns: ['real-time', 'realtime', 'live sync', 'websocket'] },
+  { key: 'minimal_bundle',         patterns: ['minimal bundle', 'small bundle', '<50kb', 'lightweight'] },
+  { key: 'private_data',           patterns: ['private data', 'sensitive', 'personal information', 'gdpr'] },
+  { key: 'legacy_browser_support', patterns: ['ie11', 'internet explorer', 'legacy browser'] },
+  { key: 'modern_js_features',     patterns: ['es2020', 'es2021', 'modern javascript', 'optional chaining'] },
+];
+
+/**
+ * @owner mais_tech_excell
  * Detect constraints from PRD spec
  * @param {Object} prdSpec - PRD specification object
  * @returns {Array<string>} Detected constraint keys
@@ -110,68 +128,23 @@ function detectConstraints(prdSpec) {
   const constraints = [];
   const specStr = JSON.stringify(prdSpec).toLowerCase();
 
-  // Deployment detection
-  if (specStr.includes('zero server') || specStr.includes('file://') ||
-      specStr.includes('no server') || specStr.includes('static hosting')) {
-    constraints.push('zero_server');
-  }
-  if (specStr.includes('es modules') || specStr.includes('type="module"') ||
-      specStr.includes('esm') || specStr.includes('import/export')) {
-    constraints.push('es_modules');
-  }
-  if (specStr.includes('ssr') || specStr.includes('server-side render') ||
-      specStr.includes('server side render')) {
-    constraints.push('server_side_rendering');
+  // Rule-based detection
+  for (const rule of DETECTION_RULES) {
+    if (rule.patterns.some(p => specStr.includes(p))) {
+      constraints.push(rule.key);
+    }
   }
 
-  // Backend detection
-  if (specStr.includes('no backend') || specStr.includes('frontend only') ||
-      specStr.includes('client-only')) {
-    constraints.push('no_backend');
-  }
-  if (specStr.includes('authentication') || specStr.includes('auth') ||
-      specStr.includes('login') || specStr.includes('user account')) {
-    constraints.push('user_authentication');
-  }
-
-  // Data detection
-  if (specStr.includes('offline') || specStr.includes('offline-first') ||
-      specStr.includes('work offline')) {
-    constraints.push('offline_first');
-  }
-  if (specStr.includes('real-time') || specStr.includes('realtime') ||
-      specStr.includes('live sync') || specStr.includes('websocket')) {
-    constraints.push('real_time_sync');
-  }
-
-  // Performance detection
-  if (specStr.includes('minimal bundle') || specStr.includes('small bundle') ||
-      specStr.includes('<50kb') || specStr.includes('lightweight')) {
-    constraints.push('minimal_bundle');
-  }
-  if (specStr.includes('react') && specStr.includes('redux') ||
+  // Compound detection for heavy_frameworks
+  if ((specStr.includes('react') && specStr.includes('redux')) ||
       specStr.includes('full framework') || specStr.includes('enterprise ui')) {
     constraints.push('heavy_frameworks');
   }
 
-  // Security detection
-  if (specStr.includes('public') && !specStr.includes('private') ||
+  // Compound detection for public_access (has negation)
+  if ((specStr.includes('public') && !specStr.includes('private')) ||
       specStr.includes('no auth') || specStr.includes('anonymous access')) {
     constraints.push('public_access');
-  }
-  if (specStr.includes('private data') || specStr.includes('sensitive') ||
-      specStr.includes('personal information') || specStr.includes('gdpr')) {
-    constraints.push('private_data');
-  }
-
-  // Browser detection
-  if (specStr.includes('ie11') || specStr.includes('internet explorer') ||
-      specStr.includes('legacy browser')) {
-    constraints.push('legacy_browser_support');
-  }
-  if (specStr.includes('es2020') || specStr.includes('es2021') ||
-      specStr.includes('modern javascript') || specStr.includes('optional chaining')) {
-    constraints.push('modern_js_features');
   }
 
   return [...new Set(constraints)]; // Dedupe

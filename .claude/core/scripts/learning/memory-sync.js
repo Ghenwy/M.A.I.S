@@ -16,17 +16,26 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
 const MAIS_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Memory/maisMemory.json');
 
-// Parse args
-const dryRun = process.argv.includes('--dry-run');
-const force = process.argv.includes('--force');
-const verbose = process.argv.includes('--verbose');
-const autoMode = process.argv.includes('--auto'); // NEW: Silent mode for hooks
+// Parse CLI arguments
+const ARG_DEFS = [
+  { flag: '--dry-run', type: 'boolean', default: false },
+  { flag: '--force', type: 'boolean', default: false },
+  { flag: '--verbose', type: 'boolean', default: false },
+  { flag: '--auto', type: 'boolean', default: false }
+];
+
+const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+const dryRun = parsed.dryRun;
+const force = parsed.force;
+const verbose = parsed.verbose;
+const autoMode = parsed.auto;
 
 /**
  * @owner mais_tech_one
@@ -38,6 +47,37 @@ function loadJson(filePath, defaultContent = {}) {
     if (verbose) console.log(`[CREATE] ${path.basename(filePath)}`);
   }
   return result;
+}
+
+/**
+ * @owner mais_tech_one
+ * Extract positive patterns from executor memory
+ */
+function extractPositivePatterns(failurePatterns) {
+  return failurePatterns
+    .filter(p => p.known_fixes && p.known_fixes.length > 0 && p.occurrences >= 3)
+    .map(p => ({
+      pattern: `error:${p.error_type}:${p.subphase_type}`,
+      behavior: `apply_fix:${p.known_fixes[0].substring(0, 50)}`,
+      confidence: Math.min(0.9, p.success_rate || (p.known_fixes.length * 0.3)),
+      occurrences: p.occurrences,
+      auto_recoverable: p.auto_recoverable
+    }));
+}
+
+/**
+ * @owner mais_tech_one
+ * Extract escalation patterns from executor memory
+ */
+function extractEscalationPatterns(escalationHistory) {
+  return (escalationHistory || [])
+    .filter(e => e.occurrences >= 2)
+    .map(e => ({
+      pattern: `escalate:${e.reason}`,
+      behavior: `require_manual:${e.context ? e.context.join(',') : 'any'}`,
+      confidence: 0.8,
+      occurrences: e.occurrences
+    }));
 }
 
 /**
@@ -70,26 +110,9 @@ function syncMemory() {
 
   if (!autoMode) console.log(`Syncing ${executorMemory.failure_patterns.length} patterns...`);
 
-  // Extract positive patterns (successful fixes with >= 3 occurrences)
-  const positivePatterns = executorMemory.failure_patterns
-    .filter(p => p.known_fixes && p.known_fixes.length > 0 && p.occurrences >= 3)
-    .map(p => ({
-      pattern: `error:${p.error_type}:${p.subphase_type}`,
-      behavior: `apply_fix:${p.known_fixes[0].substring(0, 50)}`,
-      confidence: Math.min(0.9, p.success_rate || (p.known_fixes.length * 0.3)),
-      occurrences: p.occurrences,
-      auto_recoverable: p.auto_recoverable
-    }));
-
-  // Extract negative patterns (escalations)
-  const escalationPatterns = (executorMemory.escalation_history || [])
-    .filter(e => e.occurrences >= 2)
-    .map(e => ({
-      pattern: `escalate:${e.reason}`,
-      behavior: `require_manual:${e.context ? e.context.join(',') : 'any'}`,
-      confidence: 0.8,
-      occurrences: e.occurrences
-    }));
+  // Extract patterns
+  const positivePatterns = extractPositivePatterns(executorMemory.failure_patterns);
+  const escalationPatterns = extractEscalationPatterns(executorMemory.escalation_history);
 
   // Update maisMemory
   maisMemory.learning.self_correction = {

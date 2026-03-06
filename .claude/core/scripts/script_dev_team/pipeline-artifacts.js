@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson } = require('../shared/file-utils');
 
 // Import shared utilities
@@ -36,82 +37,54 @@ const ARTIFACT_DIRS = {
 
 /**
  * @owner mais_ops_docs_one
- * Parse CLI arguments
+ * Parse CLI arguments using shared utility
  */
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const result = {
-    command: null,
-    projectId: null,
-    analysisId: null,
-    fixId: null,
-    statePath: null,
-    artifactPath: null,
-    artifactType: null,
-    manifestPath: null,
-    manifestDir: null,
-    output: 'json'
+  const ARG_DEFS = [
+    { flag: '--detect-prd', type: 'boolean', default: false },
+    { flag: '--detect-plan', type: 'boolean', default: false },
+    { flag: '--detect-analysis', type: 'boolean', default: false },
+    { flag: '--detect-fix', type: 'boolean', default: false },
+    { flag: '--detect-all', type: 'boolean', default: false },
+    { flag: '--validate-artifact', type: 'boolean', default: false },
+    { flag: '--apply-state-bridge', type: 'boolean', default: false },
+    { flag: '--project-id', type: 'string', default: null },
+    { flag: '--analysis-id', type: 'string', default: null },
+    { flag: '--fix-id', type: 'string', default: null },
+    { flag: '--state-path', type: 'string', default: null },
+    { flag: '--path', type: 'string', default: null },
+    { flag: '--type', type: 'string', default: null },
+    { flag: '--manifest', type: 'string', default: null },
+    { flag: '--manifest-dir', type: 'string', default: null },
+    { flag: '--output', type: 'string', default: 'json' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+
+  // Determine command
+  let command = null;
+  if (parsed.detectPrd) command = 'detect-prd';
+  else if (parsed.detectPlan) command = 'detect-plan';
+  else if (parsed.detectAnalysis) command = 'detect-analysis';
+  else if (parsed.detectFix) command = 'detect-fix';
+  else if (parsed.detectAll) command = 'detect-all';
+  else if (parsed.validateArtifact) command = 'validate-artifact';
+  else if (parsed.applyStateBridge) command = 'apply-state-bridge';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    projectId: parsed.projectId,
+    analysisId: parsed.analysisId,
+    fixId: parsed.fixId,
+    statePath: parsed.statePath,
+    artifactPath: parsed.path,
+    artifactType: parsed.type,
+    manifestPath: parsed.manifest,
+    manifestDir: parsed.manifestDir,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--detect-prd':
-        result.command = 'detect-prd';
-        break;
-      case '--detect-plan':
-        result.command = 'detect-plan';
-        break;
-      case '--detect-analysis':
-        result.command = 'detect-analysis';
-        break;
-      case '--detect-fix':
-        result.command = 'detect-fix';
-        break;
-      case '--detect-all':
-        result.command = 'detect-all';
-        break;
-      case '--validate-artifact':
-        result.command = 'validate-artifact';
-        break;
-      case '--apply-state-bridge':
-        result.command = 'apply-state-bridge';
-        break;
-      case '--project-id':
-        result.projectId = args[++i];
-        break;
-      case '--analysis-id':
-        result.analysisId = args[++i];
-        break;
-      case '--fix-id':
-        result.fixId = args[++i];
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--path':
-        result.artifactPath = args[++i];
-        break;
-      case '--type':
-        result.artifactType = args[++i];
-        break;
-      case '--manifest':
-        result.manifestPath = args[++i];
-        break;
-      case '--manifest-dir':
-        result.manifestDir = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 /**

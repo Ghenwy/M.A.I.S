@@ -25,6 +25,40 @@ const {
 // Analyzer Core
 // ============================================================================
 
+function matchPatterns(content, type, heuristics, line, lineNumber, parsed) {
+    const findings = [];
+
+    for (const heuristic of heuristics) {
+        for (const pattern of heuristic.patterns) {
+            const match = content.match(pattern);
+            if (!match) continue;
+
+            const matchStart = match.index;
+            const matchEnd = matchStart + match[0].length;
+            const charStart = line.indexOf(content.substring(
+                Math.max(0, content.indexOf(match[0]) - 50),
+                content.indexOf(match[0]) + 50
+            ));
+
+            findings.push({
+                line: lineNumber,
+                column_start: Math.max(1, charStart + matchStart),
+                column_end: charStart + matchEnd,
+                type: type,
+                heuristic: heuristic.name,
+                category: heuristic.category,
+                confidence: heuristic.weight,
+                matched_text: match[0],
+                content_preview: truncate(content, CONFIG.maxContentPreview),
+                timestamp: parsed.timestamp || null,
+                message_type: parsed.type || 'unknown',
+                uuid: parsed.uuid || null,
+            });
+        }
+    }
+    return findings;
+}
+
 /**
  * @owner mais_ops_docs_one
  * Analyze a single JSON line and extract findings
@@ -36,14 +70,12 @@ function analyzeLine(line, lineNumber) {
     try {
         parsed = JSON.parse(line);
     } catch (e) {
-        return findings; // Skip invalid JSON lines
+        return findings;
     }
 
-    // Extract relevant content
     const content = extractContent(parsed);
     if (!content || content.length < 10) return findings;
 
-    // Apply all heuristic categories
     const allHeuristics = [
         { type: 'knowledge', heuristics: KNOWLEDGE_HEURISTICS },
         { type: 'positive', heuristics: POSITIVE_HEURISTICS },
@@ -52,35 +84,8 @@ function analyzeLine(line, lineNumber) {
     ];
 
     for (const { type, heuristics } of allHeuristics) {
-        for (const heuristic of heuristics) {
-            for (const pattern of heuristic.patterns) {
-                const match = content.match(pattern);
-                if (match) {
-                    // Calculate position in line
-                    const matchStart = match.index;
-                    const matchEnd = matchStart + match[0].length;
-                    const charStart = line.indexOf(content.substring(
-                        Math.max(0, content.indexOf(match[0]) - 50),
-                        content.indexOf(match[0]) + 50
-                    ));
-
-                    findings.push({
-                        line: lineNumber,
-                        column_start: Math.max(1, charStart + matchStart),
-                        column_end: charStart + matchEnd,
-                        type: type,
-                        heuristic: heuristic.name,
-                        category: heuristic.category,
-                        confidence: heuristic.weight,
-                        matched_text: match[0],
-                        content_preview: truncate(content, CONFIG.maxContentPreview),
-                        timestamp: parsed.timestamp || null,
-                        message_type: parsed.type || 'unknown',
-                        uuid: parsed.uuid || null,
-                    });
-                }
-            }
-        }
+        const typeFindings = matchPatterns(content, type, heuristics, line, lineNumber, parsed);
+        findings.push(...typeFindings);
     }
 
     return findings;

@@ -253,6 +253,95 @@ function formatText(r, mode = 'validate') {
 
 /**
  * @owner mais_tech_one
+ * Parse phases data from argument (supports @file or inline JSON)
+ */
+function parsePhasesArg(phasesArg) {
+  if (!phasesArg) return null;
+  if (phasesArg.startsWith('@')) {
+    try {
+      return readJson(phasesArg.slice(1));
+    } catch (e) {
+      return null;
+    }
+  }
+  try {
+    return JSON.parse(phasesArg);
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * @owner mais_tech_one
+ * Execute DAG validation from dependencies
+ */
+function executeDagValidation(args) {
+  const depsIndex = args.indexOf('--deps');
+  const fileIndex = args.indexOf('--file');
+
+  let result;
+
+  if (fileIndex !== -1 && args[fileIndex + 1]) {
+    try {
+      const filePath = args[fileIndex + 1];
+      const data = readJson(filePath);
+      result = validateDag(data);
+    } catch (e) {
+      result = { valid: false, error: e.message };
+    }
+  } else if (depsIndex !== -1 && args[depsIndex + 1]) {
+    try {
+      const deps = JSON.parse(args[depsIndex + 1]);
+      result = validateDag(deps);
+    } catch (e) {
+      result = { valid: false, error: `Invalid JSON: ${e.message}` };
+    }
+  } else {
+    result = null;
+  }
+
+  return result;
+}
+
+/**
+ * @owner mais_tech_one
+ * Execute progress initialization
+ */
+function executeProgressInit(args) {
+  const projectIdIndex = args.indexOf('--project-id');
+  const phasesIndex = args.indexOf('--phases');
+  const subphasesIndex = args.indexOf('--subphases');
+  const scopeIndex = args.indexOf('--scope');
+  const complexityIndex = args.indexOf('--complexity');
+  const shouldWrite = args.includes('--write');
+
+  const phasesData = phasesIndex !== -1 && args[phasesIndex + 1]
+    ? parsePhasesArg(args[phasesIndex + 1])
+    : null;
+
+  const options = {
+    projectId: projectIdIndex !== -1 && args[projectIdIndex + 1] ? args[projectIdIndex + 1] : null,
+    phases: phasesData,
+    subphases: subphasesIndex !== -1 && args[subphasesIndex + 1] ? parseInt(args[subphasesIndex + 1], 10) : 0,
+    scope: scopeIndex !== -1 && args[scopeIndex + 1] ? args[scopeIndex + 1] : null,
+    complexity: complexityIndex !== -1 && args[complexityIndex + 1] ? parseInt(args[complexityIndex + 1], 10) : null
+  };
+
+  const result = initProgress(options);
+
+  if (shouldWrite && result.valid) {
+    if (!fs.existsSync(result.output_dir)) {
+      fs.mkdirSync(result.output_dir, { recursive: true });
+    }
+    fs.writeFileSync(result.output_path, JSON.stringify(result.progress, null, 2));
+    result.written = true;
+  }
+
+  return result;
+}
+
+/**
+ * @owner mais_tech_one
  * Main CLI handler
  */
 function main() {
@@ -296,88 +385,21 @@ EXIT CODES:
     process.exit(0);
   }
 
-  const depsIndex = args.indexOf('--deps');
-  const fileIndex = args.indexOf('--file');
   const initProgressIndex = args.indexOf('--init-progress');
-  const projectIdIndex = args.indexOf('--project-id');
-  const phasesIndex = args.indexOf('--phases');
-  const subphasesIndex = args.indexOf('--subphases');
-  const scopeIndex = args.indexOf('--scope');
-  const complexityIndex = args.indexOf('--complexity');
   const outputIndex = args.indexOf('--output');
-  const shouldWrite = args.includes('--write');
 
   let result;
   let mode = 'validate';
 
-  // Mode: Initialize progress
   if (initProgressIndex !== -1) {
     mode = 'progress';
-
-    // Parse phases - supports @filename or inline JSON
-    let phasesData = null;
-    if (phasesIndex !== -1 && args[phasesIndex + 1]) {
-      const phasesArg = args[phasesIndex + 1];
-      if (phasesArg.startsWith('@')) {
-        // Load from file
-        try {
-          phasesData = readJson(phasesArg.slice(1));
-        } catch (e) {
-          // Ignore parse errors
-        }
-      } else {
-        try {
-          phasesData = JSON.parse(phasesArg);
-        } catch (e) {
-          // Ignore parse errors
-        }
-      }
-    }
-
-    const options = {
-      projectId: projectIdIndex !== -1 && args[projectIdIndex + 1] ? args[projectIdIndex + 1] : null,
-      phases: phasesData,
-      subphases: subphasesIndex !== -1 && args[subphasesIndex + 1] ? parseInt(args[subphasesIndex + 1], 10) : 0,
-      scope: scopeIndex !== -1 && args[scopeIndex + 1] ? args[scopeIndex + 1] : null,
-      complexity: complexityIndex !== -1 && args[complexityIndex + 1] ? parseInt(args[complexityIndex + 1], 10) : null
-    };
-
-    result = initProgress(options);
-
-    // Write file if requested
-    if (shouldWrite && result.valid) {
-      try {
-        if (!fs.existsSync(result.output_dir)) {
-          fs.mkdirSync(result.output_dir, { recursive: true });
-        }
-        fs.writeFileSync(result.output_path, JSON.stringify(result.progress, null, 2));
-        result.written = true;
-      } catch (e) {
-        result.write_error = e.message;
-      }
-    }
-  }
-  // Mode: Validate from file
-  else if (fileIndex !== -1 && args[fileIndex + 1]) {
-    try {
-      const filePath = args[fileIndex + 1];
-      const data = readJson(filePath);
-      result = validateDag(data);
-    } catch (e) {
-      result = { valid: false, error: e.message };
-    }
-  }
-  // Mode: Validate from CLI arg
-  else if (depsIndex !== -1 && args[depsIndex + 1]) {
-    try {
-      const deps = JSON.parse(args[depsIndex + 1]);
-      result = validateDag(deps);
-    } catch (e) {
-      result = { valid: false, error: `Invalid JSON: ${e.message}` };
-    }
+    result = executeProgressInit(args);
   } else {
-    console.error('ERROR: --deps, --file, or --init-progress required');
-    process.exit(1);
+    result = executeDagValidation(args);
+    if (!result) {
+      console.error('ERROR: --deps, --file, or --init-progress required');
+      process.exit(1);
+    }
   }
 
   const output = outputIndex !== -1 && args[outputIndex + 1] ? args[outputIndex + 1] : 'text';

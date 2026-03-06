@@ -107,11 +107,48 @@ function detectLatestPlan(options = {}) {
   };
 }
 
+function validatePlanMetadata(planContent) {
+  const errors = [];
+  if (!planContent.metadata) {
+    errors.push('Missing: metadata');
+    return errors;
+  }
+
+  if (!planContent.metadata.project_id) {
+    errors.push('Missing: metadata.project_id');
+  } else {
+    const pattern = /^[a-z]+-[a-z0-9-]+-[0-9]{4}$/;
+    if (!pattern.test(planContent.metadata.project_id)) {
+      errors.push(`Invalid project_id pattern: ${planContent.metadata.project_id}`);
+    }
+  }
+  return errors;
+}
+
+function validatePlanPhases(planContent) {
+  const errors = [];
+  if (!planContent.phases || !Array.isArray(planContent.phases)) {
+    errors.push('Missing or invalid: phases array');
+    return errors;
+  }
+
+  let totalSubphases = 0;
+  for (const phase of planContent.phases) {
+    if (phase.subphases && Array.isArray(phase.subphases)) {
+      totalSubphases += phase.subphases.length;
+    }
+  }
+
+  const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+  if (totalSubphases < minimumSubphases) {
+    errors.push(`Insufficient subphases: ${totalSubphases} (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
+  }
+  return errors;
+}
+
 /**
  * @owner mais_ops_docs_one
  * Validate plan structure using shared utilities
- * @param {string} planPath - Path to plan file
- * @returns {Object} Validation result
  */
 function validatePlan(planPath) {
   const fullPath = path.isAbsolute(planPath)
@@ -137,42 +174,10 @@ function validatePlan(planPath) {
     };
   }
 
-  const errors = [];
+  const metaErrors = validatePlanMetadata(planContent);
+  const phaseErrors = validatePlanPhases(planContent);
+  const errors = [...metaErrors, ...phaseErrors];
 
-  // Check required fields
-  if (!planContent.metadata) {
-    errors.push('Missing: metadata');
-  } else {
-    if (!planContent.metadata.project_id) {
-      errors.push('Missing: metadata.project_id');
-    }
-    // Validate project_id pattern
-    if (planContent.metadata.project_id) {
-      const pattern = /^[a-z]+-[a-z0-9-]+-[0-9]{4}$/;
-      if (!pattern.test(planContent.metadata.project_id)) {
-        errors.push(`Invalid project_id pattern: ${planContent.metadata.project_id}`);
-      }
-    }
-  }
-
-  // Check phases
-  if (!planContent.phases || !Array.isArray(planContent.phases)) {
-    errors.push('Missing or invalid: phases array');
-  } else {
-    // Count subphases
-    let totalSubphases = 0;
-    for (const phase of planContent.phases) {
-      if (phase.subphases && Array.isArray(phase.subphases)) {
-        totalSubphases += phase.subphases.length;
-      }
-    }
-    const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
-    if (totalSubphases < minimumSubphases) {
-      errors.push(`Insufficient subphases: ${totalSubphases} (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
-    }
-  }
-
-  // Detect plan type from content
   let planType = 'TRADITIONAL';
   if (planContent.metadata && planContent.metadata.methodology === 'ATDD') {
     planType = 'ATDD';

@@ -159,9 +159,68 @@ function formatEntry(e) {
   return `${irrev}${human} ${e.audit_id} | ${e.priority} | ${e.agent} | ${e.domain} | ${e.action} | ${e.ts}`;
 }
 
-// ============================================================================
-// CLI
-// ============================================================================
+function executeStatsCommand() {
+  const stats = getStats();
+  console.log('=== AUDIT STATS ===');
+  console.log(`Total entries : ${stats.total}`);
+  console.log(`Irreversible  : ${stats.irreversible}`);
+  console.log(`Human-required: ${stats.human_required}`);
+  console.log(`Last 24h      : ${stats.last_24h}`);
+  console.log('\nBy Priority:');
+  for (const [p, c] of Object.entries(stats.byPriority).sort()) {
+    console.log(`  ${p}: ${c}`);
+  }
+  console.log('\nBy Domain:');
+  for (const [d, c] of Object.entries(stats.byDomain).sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${d}: ${c}`);
+  }
+  console.log('\nBy Agent:');
+  for (const [a, c] of Object.entries(stats.byAgent).sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${a}: ${c}`);
+  }
+}
+
+function executeListCommand(args) {
+  const opts = {
+    domain:      args.includes('--domain')   ? args[args.indexOf('--domain')   + 1] : null,
+    priority:    args.includes('--priority') ? args[args.indexOf('--priority') + 1] : null,
+    agent:       args.includes('--agent')    ? args[args.indexOf('--agent')    + 1] : null,
+    irreversible: args.includes('--irreversible'),
+    limit:       args.includes('--limit')    ? parseInt(args[args.indexOf('--limit') + 1]) : 20
+  };
+  const entries = listEntries(opts);
+  console.log('=== AUDIT LOG ===');
+  if (entries.length === 0) {
+    console.log('No entries found');
+  } else {
+    entries.forEach(e => console.log(formatEntry(e)));
+  }
+}
+
+function executeWriteCommand(agent, action, domain, priority, rationale, args) {
+  const opts = {
+    reversible:    !args.includes('--irreversible'),
+    rollback_plan: args.includes('--rollback') ? args[args.indexOf('--rollback') + 1] : null,
+    cost_estimate: args.includes('--cost')     ? args[args.indexOf('--cost')     + 1] : null,
+    human_required: args.includes('--human')
+  };
+
+  const entry   = createAuditEntry(agent, action, domain, priority, rationale, opts);
+  const auditId = saveAuditEntry(entry);
+
+  console.log(`[AUDIT] ${auditId}`);
+  console.log(`  Priority  : ${entry.priority}`);
+  console.log(`  Agent     : ${entry.agent}`);
+  console.log(`  Domain    : ${entry.domain}`);
+  console.log(`  Action    : ${entry.action}`);
+  console.log(`  Reversible: ${entry.reversible}`);
+  if (entry.rollback_plan)  console.log(`  Rollback  : ${entry.rollback_plan}`);
+  if (entry.cost_estimate)  console.log(`  Cost est. : ${entry.cost_estimate}`);
+  if (entry.human_required) console.log(`  [HUMAN INTERVENTION REQUIRED]`);
+  console.log(`  Log       : ${AUDIT_LOG}`);
+
+  process.exit(entry.priority === 'P0' ? 2 : 0);
+}
 
 function printUsage() {
   console.log(`
@@ -204,49 +263,16 @@ function main() {
     process.exit(0);
   }
 
-  // Stats mode
   if (args[0] === '--stats') {
-    const stats = getStats();
-    console.log('=== AUDIT STATS ===');
-    console.log(`Total entries : ${stats.total}`);
-    console.log(`Irreversible  : ${stats.irreversible}`);
-    console.log(`Human-required: ${stats.human_required}`);
-    console.log(`Last 24h      : ${stats.last_24h}`);
-    console.log('\nBy Priority:');
-    for (const [p, c] of Object.entries(stats.byPriority).sort()) {
-      console.log(`  ${p}: ${c}`);
-    }
-    console.log('\nBy Domain:');
-    for (const [d, c] of Object.entries(stats.byDomain).sort((a, b) => b[1] - a[1])) {
-      console.log(`  ${d}: ${c}`);
-    }
-    console.log('\nBy Agent:');
-    for (const [a, c] of Object.entries(stats.byAgent).sort((a, b) => b[1] - a[1])) {
-      console.log(`  ${a}: ${c}`);
-    }
+    executeStatsCommand();
     process.exit(0);
   }
 
-  // List mode
   if (args[0] === '--list') {
-    const opts = {
-      domain:      args.includes('--domain')   ? args[args.indexOf('--domain')   + 1] : null,
-      priority:    args.includes('--priority') ? args[args.indexOf('--priority') + 1] : null,
-      agent:       args.includes('--agent')    ? args[args.indexOf('--agent')    + 1] : null,
-      irreversible: args.includes('--irreversible'),
-      limit:       args.includes('--limit')    ? parseInt(args[args.indexOf('--limit') + 1]) : 20
-    };
-    const entries = listEntries(opts);
-    console.log('=== AUDIT LOG ===');
-    if (entries.length === 0) {
-      console.log('No entries found');
-    } else {
-      entries.forEach(e => console.log(formatEntry(e)));
-    }
+    executeListCommand(args);
     process.exit(0);
   }
 
-  // Write mode: <agent> <action> <domain> <priority> <rationale> [flags]
   const [agent, action, domain, priority, rationale] = args;
 
   if (!agent || !action || !domain || !priority || !rationale) {
@@ -254,31 +280,8 @@ function main() {
     process.exit(1);
   }
 
-  const opts = {
-    reversible:    !args.includes('--irreversible'),
-    rollback_plan: args.includes('--rollback') ? args[args.indexOf('--rollback') + 1] : null,
-    cost_estimate: args.includes('--cost')     ? args[args.indexOf('--cost')     + 1] : null,
-    human_required: args.includes('--human')
-  };
-
   try {
-    const entry   = createAuditEntry(agent, action, domain, priority, rationale, opts);
-    const auditId = saveAuditEntry(entry);
-
-    console.log(`[AUDIT] ${auditId}`);
-    console.log(`  Priority  : ${entry.priority}`);
-    console.log(`  Agent     : ${entry.agent}`);
-    console.log(`  Domain    : ${entry.domain}`);
-    console.log(`  Action    : ${entry.action}`);
-    console.log(`  Reversible: ${entry.reversible}`);
-    if (entry.rollback_plan)  console.log(`  Rollback  : ${entry.rollback_plan}`);
-    if (entry.cost_estimate)  console.log(`  Cost est. : ${entry.cost_estimate}`);
-    if (entry.human_required) console.log(`  [HUMAN INTERVENTION REQUIRED]`);
-    console.log(`  Log       : ${AUDIT_LOG}`);
-
-    // Exit non-zero for P0 so callers can detect critical audit entries
-    process.exit(entry.priority === 'P0' ? 2 : 0);
-
+    executeWriteCommand(agent, action, domain, priority, rationale, args);
   } catch (err) {
     console.error(`[ERROR] ${err.message}`);
     process.exit(1);

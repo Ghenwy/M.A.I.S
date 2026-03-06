@@ -117,7 +117,7 @@ function drainBotCommands() {
   }
   try {
     const raw = fs.readFileSync(tmp, 'utf8');
-    try { fs.unlinkSync(tmp); } catch (_e) {}
+    try { fs.unlinkSync(tmp); } catch (_e) { /* intentional: temp file cleanup */ }
     return raw
       .split('\n')
       .filter(line => line.trim())
@@ -130,7 +130,7 @@ function drainBotCommands() {
         return acc;
       }, []);
   } catch (_e) {
-    try { fs.unlinkSync(tmp); } catch (_e2) {}
+    try { fs.unlinkSync(tmp); } catch (_e2) { /* intentional: temp file cleanup */ }
     return [];
   }
 }

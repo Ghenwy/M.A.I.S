@@ -121,10 +121,10 @@ function appendAuditLog(entry) {
       const stat = fs.statSync(AUDIT_FILE);
       if (stat.size > MAX_AUDIT_SIZE) {
         const rotated = AUDIT_FILE + '.1';
-        try { fs.unlinkSync(rotated); } catch (_re) {}
+        try { fs.unlinkSync(rotated); } catch (_re) { /* intentional: log rotation cleanup */ }
         fs.renameSync(AUDIT_FILE, rotated);
       }
-    } catch (_se) {} // file doesn't exist yet, ok
+    } catch (_se) { /* intentional: file may not exist yet */ }
     fs.appendFileSync(AUDIT_FILE, line, { encoding: 'utf8', mode: 0o600 });
   } catch (_e) {
     // Silent: audit failures must not crash the bot

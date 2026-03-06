@@ -54,6 +54,33 @@ function findLatestSession() {
     return files.length > 0 ? files[0].path : null;
 }
 
+function extractAgentName(entry) {
+    if (entry.type === 'subagent_start' || entry.subagent) {
+        if (entry.agent_name) return entry.agent_name;
+        if (entry.subagent?.name) return entry.subagent.name;
+    }
+    return null;
+}
+
+function extractScope(entry) {
+    if (entry.message?.content) {
+        const content = entry.message.content;
+        if (typeof content === 'string' && content.length > 10 && content.length < 200) {
+            return content.substring(0, 50).toLowerCase().replace(/[^a-z0-9]/g, '-');
+        }
+    }
+    return null;
+}
+
+function extractRefs(entry) {
+    if (entry.tool_name === 'Write' || entry.tool_name === 'Edit') {
+        if (entry.tool_input?.file_path) {
+            return path.basename(entry.tool_input.file_path);
+        }
+    }
+    return null;
+}
+
 // Extract agent info from session
 function extractAgentInfo(sessionPath) {
     if (!sessionPath || !fs.existsSync(sessionPath)) {
@@ -63,55 +90,36 @@ function extractAgentInfo(sessionPath) {
     try {
         const content = fs.readFileSync(sessionPath, 'utf8');
         const lines = content.trim().split('\n');
-
-        // Look for agent-related patterns in recent lines
         const recentLines = lines.slice(-100);
 
         let agentName = 'unknown_agent';
         let scope = 'unknown';
         let status = 'ok';
         let refs = [];
-        let notes = 'Auto-captured from session';
 
         for (const line of recentLines.reverse()) {
             try {
                 const entry = JSON.parse(line);
 
-                // Check for agent invocation
-                if (entry.type === 'subagent_start' || entry.subagent) {
-                    if (entry.agent_name) agentName = entry.agent_name;
-                    if (entry.subagent?.name) agentName = entry.subagent.name;
-                }
+                const name = extractAgentName(entry);
+                if (name) agentName = name;
 
-                // Check for task description
-                if (entry.message?.content) {
-                    const content = entry.message.content;
-                    if (typeof content === 'string' && content.length > 10 && content.length < 200) {
-                        scope = content.substring(0, 50).toLowerCase().replace(/[^a-z0-9]/g, '-');
-                    }
-                }
+                const s = extractScope(entry);
+                if (s) scope = s;
 
-                // Check for file references
-                if (entry.tool_name === 'Write' || entry.tool_name === 'Edit') {
-                    if (entry.tool_input?.file_path) {
-                        refs.push(path.basename(entry.tool_input.file_path));
-                    }
-                }
+                const ref = extractRefs(entry);
+                if (ref) refs.push(ref);
 
-                // Check for errors
                 if (entry.error || entry.status === 'error') {
                     status = 'warn';
                 }
-
             } catch (e) {
                 // Skip malformed lines
             }
         }
 
-        // Dedupe refs and limit
         refs = [...new Set(refs)].slice(0, 10);
-
-        return { agentName, scope, status, refs, notes };
+        return { agentName, scope, status, refs, notes: 'Auto-captured from session' };
 
     } catch (e) {
         console.error('Error reading session:', e.message);

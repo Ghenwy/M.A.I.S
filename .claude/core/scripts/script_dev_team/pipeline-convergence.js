@@ -25,6 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readJson } = require('../shared/file-utils');
+const { parseCliArgs } = require('../shared/arg-parser');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -57,84 +58,58 @@ const SKIPPABLE_STEPS = ['analyst', 'fixer', 'verify'];
 
 /**
  * @owner mais_ops_docs_one
- * Parse CLI arguments
+ * Parse CLI arguments using shared utility
  */
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const result = {
-    command: null,
-    currentSig: null,
-    lastSig: null,
-    threshold: DEFAULT_THRESHOLDS.stagnation_threshold,
-    buildPassed: null,
-    testsPassed: null,
-    errorOutput: null,
-    beforeJson: null,
-    afterJson: null,
-    statePath: null,
-    step: null,
-    output: 'json'
+  const ARG_DEFS = [
+    { flag: '--check-stagnation', type: 'boolean', default: false },
+    { flag: '--compute-signature', type: 'boolean', default: false },
+    { flag: '--should-rollback', type: 'boolean', default: false },
+    { flag: '--check-convergence', type: 'boolean', default: false },
+    { flag: '--decide-recovery', type: 'boolean', default: false },
+    { flag: '--current', type: 'string', default: null },
+    { flag: '--last', type: 'string', default: null },
+    { flag: '--threshold', type: 'number', default: DEFAULT_THRESHOLDS.stagnation_threshold },
+    { flag: '--build', type: 'string', default: null },
+    { flag: '--tests', type: 'string', default: null },
+    { flag: '--error', type: 'string', default: null },
+    { flag: '--before', type: 'string', default: null },
+    { flag: '--after', type: 'string', default: null },
+    { flag: '--state-path', type: 'string', default: null },
+    { flag: '--step', type: 'string', default: null },
+    { flag: '--output', type: 'string', default: 'json' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+
+  // Determine which command
+  let command = null;
+  if (parsed.checkStagnation) command = 'check-stagnation';
+  else if (parsed.computeSignature) command = 'compute-signature';
+  else if (parsed.shouldRollback) command = 'should-rollback';
+  else if (parsed.checkConvergence) command = 'check-convergence';
+  else if (parsed.decidRecovery) command = 'decide-recovery';
+  else if (parsed.help) command = 'help';
+
+  // Convert build/tests strings to boolean
+  const buildPassed = parsed.build === 'true' ? true : (parsed.build === 'false' ? false : null);
+  const testsPassed = parsed.tests === 'true' ? true : (parsed.tests === 'false' ? false : null);
+
+  return {
+    command,
+    currentSig: parsed.current,
+    lastSig: parsed.last,
+    threshold: parsed.threshold,
+    buildPassed,
+    testsPassed,
+    errorOutput: parsed.error,
+    beforeJson: parsed.before,
+    afterJson: parsed.after,
+    statePath: parsed.statePath,
+    step: parsed.step,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--check-stagnation':
-        result.command = 'check-stagnation';
-        break;
-      case '--compute-signature':
-        result.command = 'compute-signature';
-        break;
-      case '--should-rollback':
-        result.command = 'should-rollback';
-        break;
-      case '--check-convergence':
-        result.command = 'check-convergence';
-        break;
-      case '--decide-recovery':
-        result.command = 'decide-recovery';
-        break;
-      case '--current':
-        result.currentSig = args[++i];
-        break;
-      case '--last':
-        result.lastSig = args[++i];
-        break;
-      case '--threshold':
-        result.threshold = parseInt(args[++i], 10);
-        break;
-      case '--build':
-        result.buildPassed = args[++i] === 'true';
-        break;
-      case '--tests':
-        result.testsPassed = args[++i] === 'true';
-        break;
-      case '--error':
-        result.errorOutput = args[++i];
-        break;
-      case '--before':
-        result.beforeJson = args[++i];
-        break;
-      case '--after':
-        result.afterJson = args[++i];
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--step':
-        result.step = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 /**
@@ -389,6 +364,60 @@ function loadState(statePath) {
 
 /**
  * @owner mais_ops_docs_one
+ * Check if RETRY strategy is available
+ */
+function checkRetryStrategy(stepRetries, maxRetries) {
+  const available = stepRetries < maxRetries;
+  return {
+    strategy: RECOVERY_STRATEGIES.RETRY,
+    available,
+    reason: available
+      ? `Step has ${stepRetries}/${maxRetries} retries`
+      : `Max retries reached (${stepRetries}/${maxRetries})`,
+    priority: 1
+  };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Check if SKIP strategy is available
+ */
+function checkSkipStrategy(step) {
+  const isSkippable = SKIPPABLE_STEPS.includes(step);
+  const isCore = CORE_STEPS.includes(step);
+  const available = isSkippable && !isCore;
+  return {
+    strategy: RECOVERY_STRATEGIES.SKIP,
+    available,
+    reason: available
+      ? `Step '${step}' is skippable (non-core)`
+      : isCore
+        ? `Step '${step}' is CORE (cannot skip)`
+        : `Step '${step}' is not skippable`,
+    priority: 2
+  };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Check if SIMPLIFY strategy is available
+ */
+function checkSimplifyStrategy(scope, stagnationCount) {
+  const canSimplify = ['MVP+', 'MVP'].includes(scope) || stagnationCount >= 2;
+  const simplifiedScope = scope === 'MVP+' ? 'MVP' : 'PoC';
+  return {
+    strategy: RECOVERY_STRATEGIES.SIMPLIFY,
+    available: canSimplify,
+    reason: canSimplify
+      ? `Scope can be simplified from ${scope} to ${simplifiedScope}`
+      : `Scope '${scope}' cannot be simplified further`,
+    newScope: simplifiedScope,
+    priority: 3
+  };
+}
+
+/**
+ * @owner mais_ops_docs_one
  * Decide recovery action based on current state
  * Implements 5 recovery strategies: RETRY, SKIP, SIMPLIFY, ROLLBACK, ESCALATE
  */
@@ -422,117 +451,32 @@ function decideRecoveryAction(statePath, step, errorMessage) {
   const stepRetries = stepData.retries || 0;
   const maxRetries = state.metadata?.options?.max_retries || DEFAULT_THRESHOLDS.max_retries;
 
+  // Collect strategies
   const attempts = [];
-  let selectedAction = null;
-  let selectedReason = null;
-
-  // STRATEGY 1: RETRY - Can we retry the current step?
-  if (stepRetries < maxRetries) {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.RETRY,
-      available: true,
-      reason: `Step has ${stepRetries}/${maxRetries} retries`,
-      priority: 1
-    });
-
-    if (!selectedAction) {
-      selectedAction = RECOVERY_STRATEGIES.RETRY;
-      selectedReason = 'Retry available - step has remaining retries';
-    }
-  } else {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.RETRY,
-      available: false,
-      reason: `Max retries reached (${stepRetries}/${maxRetries})`,
-      priority: 1
-    });
-  }
-
-  // STRATEGY 2: SKIP - Can we skip this step?
-  const isSkippable = SKIPPABLE_STEPS.includes(step);
-  const isCore = CORE_STEPS.includes(step);
-
-  if (isSkippable && !isCore) {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.SKIP,
-      available: true,
-      reason: `Step '${step}' is skippable (non-core)`,
-      priority: 2
-    });
-
-    if (!selectedAction && stepRetries >= maxRetries) {
-      selectedAction = RECOVERY_STRATEGIES.SKIP;
-      selectedReason = 'Skip available - max retries exhausted, step is skippable';
-    }
-  } else {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.SKIP,
-      available: false,
-      reason: isCore
-        ? `Step '${step}' is CORE (cannot skip)`
-        : `Step '${step}' is not skippable`,
-      priority: 2
-    });
-  }
-
-  // STRATEGY 3: SIMPLIFY - Can we simplify the scope?
+  const retryStrat = checkRetryStrategy(stepRetries, maxRetries);
+  const skipStrat = checkSkipStrategy(step);
   const scope = state.metadata?.scope || 'MVP';
-  const canSimplify = ['MVP+', 'MVP'].includes(scope) || stagnationCount >= 2;
+  const simplifyStrat = checkSimplifyStrategy(scope, stagnationCount);
 
-  if (canSimplify) {
-    const simplifiedScope = scope === 'MVP+' ? 'MVP' : 'PoC';
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.SIMPLIFY,
-      available: true,
-      reason: `Scope can be simplified from ${scope} to ${simplifiedScope}`,
-      new_scope: simplifiedScope,
-      priority: 3
-    });
+  attempts.push(retryStrat);
+  attempts.push(skipStrat);
+  attempts.push(simplifyStrat);
 
-    if (!selectedAction && stepRetries >= maxRetries && !isSkippable) {
-      selectedAction = RECOVERY_STRATEGIES.SIMPLIFY;
-      selectedReason = `Simplify available - reducing scope to ${simplifiedScope}`;
-    }
-  } else {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.SIMPLIFY,
-      available: false,
-      reason: `Scope '${scope}' cannot be simplified further`,
-      priority: 3
-    });
-  }
-
-  // STRATEGY 4: ROLLBACK - Is there a previous state to rollback to?
+  // STRATEGY 4: ROLLBACK
   const hasHistory = (state.history || []).length > 1;
   const hasRegression = stagnationCount >= stagnationThreshold;
+  attempts.push({
+    strategy: RECOVERY_STRATEGIES.ROLLBACK,
+    available: hasHistory,
+    reason: hasHistory
+      ? (hasRegression ? 'Stagnation detected - rollback recommended' : 'History available for rollback')
+      : 'No history available for rollback',
+    priority: 4
+  });
 
-  if (hasHistory) {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.ROLLBACK,
-      available: true,
-      reason: hasRegression
-        ? 'Stagnation detected - rollback recommended'
-        : 'History available for rollback',
-      priority: 4
-    });
-
-    if (!selectedAction && hasRegression) {
-      selectedAction = RECOVERY_STRATEGIES.ROLLBACK;
-      selectedReason = 'Rollback available - stagnation detected';
-    }
-  } else {
-    attempts.push({
-      strategy: RECOVERY_STRATEGIES.ROLLBACK,
-      available: false,
-      reason: 'No history available for rollback',
-      priority: 4
-    });
-  }
-
-  // STRATEGY 5: ESCALATE - Fallback when all else fails
+  // STRATEGY 5: ESCALATE
   const maxIterationsReached = currentIteration >= maxIterations;
-  const allExhausted = stepRetries >= maxRetries && !isSkippable && !canSimplify;
-
+  const allExhausted = stepRetries >= maxRetries && !skipStrat.available && !simplifyStrat.available;
   attempts.push({
     strategy: RECOVERY_STRATEGIES.ESCALATE,
     available: true,
@@ -544,11 +488,25 @@ function decideRecoveryAction(statePath, step, errorMessage) {
     priority: 5
   });
 
-  if (!selectedAction || maxIterationsReached || allExhausted) {
+  // Select action
+  let selectedAction = null;
+  let selectedReason = null;
+
+  if (retryStrat.available) {
+    selectedAction = RECOVERY_STRATEGIES.RETRY;
+    selectedReason = 'Retry available - step has remaining retries';
+  } else if (skipStrat.available && stepRetries >= maxRetries) {
+    selectedAction = RECOVERY_STRATEGIES.SKIP;
+    selectedReason = 'Skip available - max retries exhausted, step is skippable';
+  } else if (simplifyStrat.available && stepRetries >= maxRetries && !skipStrat.available) {
+    selectedAction = RECOVERY_STRATEGIES.SIMPLIFY;
+    selectedReason = `Simplify available - reducing scope to ${simplifyStrat.newScope}`;
+  } else if (hasHistory && hasRegression) {
+    selectedAction = RECOVERY_STRATEGIES.ROLLBACK;
+    selectedReason = 'Rollback available - stagnation detected';
+  } else if (maxIterationsReached || allExhausted) {
     selectedAction = RECOVERY_STRATEGIES.ESCALATE;
-    selectedReason = maxIterationsReached
-      ? 'Max iterations reached - escalating'
-      : 'All strategies exhausted - escalating';
+    selectedReason = maxIterationsReached ? 'Max iterations reached - escalating' : 'All strategies exhausted - escalating';
   }
 
   // Build response

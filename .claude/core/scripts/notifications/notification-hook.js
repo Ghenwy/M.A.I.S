@@ -40,7 +40,7 @@ if (event === 'status-busy') {
   try {
     const { updateState } = require('./bot-ipc');
     updateState({ claude_status: 'busy' });
-  } catch (_e) {}
+  } catch (_e) { /* intentional: state update must not crash hook */ }
   process.exit(0);
 }
 
@@ -149,6 +149,112 @@ function truncate(str, maxLen) {
 }
 
 /**
+ * Build payload for session-start event.
+ * Captures environment, heartbeat, session ID, and tmux target.
+ */
+function buildSessionStartPayload(hookData) {
+  const updates = { version: 'MAIS+ v10.3.2', env: process.env.NODE_ENV || 'production' };
+  if (hookData) {
+    updates.env = hookData.source || updates.env;
+    updates.model = hookData.model || '';
+  }
+  writeInitialHeartbeat();
+  if (hookData && hookData.session_id) {
+    try {
+      const { updateState: us1 } = require('./bot-ipc');
+      us1({ cli_session_id: hookData.session_id, cli_session_ts: new Date().toISOString() });
+    } catch (_e) { /* intentional: non-blocking hook */ }
+  }
+  if (process.env.TMUX) {
+    try {
+      const { execFileSync } = require('child_process');
+      const tmuxTarget = execFileSync('tmux',
+        ['display-message', '-p', '#{session_name}:#{window_index}'],
+        { encoding: 'utf8', timeout: 3000 }).trim();
+      if (tmuxTarget) {
+        const { updateState: us2 } = require('./bot-ipc');
+        us2({ tmux_target: tmuxTarget, cli_pid: process.ppid });
+      }
+    } catch (_e) { /* intentional: non-blocking hook */ }
+  }
+  return updates;
+}
+
+/**
+ * Build payload for session-end event.
+ */
+function buildSessionEndPayload(hookData) {
+  const updates = {
+    session: (hookData && hookData.session_id) || '',
+    tasks: 0,
+    reason: (hookData && hookData.reason) || ''
+  };
+  cleanupHeartbeat();
+  try {
+    const { readState: rs3, writeState: ws3 } = require('./bot-ipc');
+    const s3 = rs3();
+    delete s3.cli_session_id;
+    delete s3.cli_session_ts;
+    ws3(s3);
+  } catch (_e) { /* intentional: non-blocking hook */ }
+  return updates;
+}
+
+/**
+ * Build payload for subagent-start event.
+ */
+function buildSubagentStartPayload(hookData) {
+  const aType = (hookData && hookData.agent_type) || '';
+  return {
+    agent: friendlyAgentType(aType) || aType || 'subagent',
+    task: (hookData && hookData.task_description) || '',
+    type: aType,
+    agent_id: (hookData && hookData.agent_id) || ''
+  };
+}
+
+/**
+ * Build payload for subagent-stop event.
+ */
+function buildSubagentStopPayload(hookData) {
+  const aType = (hookData && hookData.agent_type) || '';
+  return {
+    agent: friendlyAgentType(aType) || aType || 'subagent',
+    task: truncate((hookData && hookData.last_assistant_message) || '', 320),
+    status: 'completed',
+    agent_id: (hookData && hookData.agent_id) || ''
+  };
+}
+
+/**
+ * Build payload for task-completed event.
+ */
+function buildTaskCompletedPayload(hookData) {
+  return {
+    agent: (hookData && hookData.teammate_name) || 'executor',
+    task_subject: (hookData && hookData.task_subject) || '',
+    task_description: truncate(
+      (hookData && hookData.task_description) || '', 320
+    ),
+    team_name: (hookData && hookData.team_name) || ''
+  };
+}
+
+/**
+ * Build payload for idle event.
+ */
+function buildIdlePayload(hookData) {
+  try {
+    const { updateState: us3 } = require('./bot-ipc');
+    us3({ claude_status: 'idle', last_idle_ts: new Date().toISOString() });
+  } catch (_e) { /* intentional: non-blocking hook */ }
+  return {
+    prompt: (hookData && hookData.message) || 'Claude Code espera tu respuesta',
+    context: (hookData && hookData.notification_type) || 'idle'
+  };
+}
+
+/**
  * @owner mais_ops_docs_one
  * Write a single heartbeat tick and PID to state-sync.json on session-start.
  * This function only performs the one-time PID registration and initial heartbeat write.
@@ -178,7 +284,7 @@ function cleanupHeartbeat() {
     const { getControlConfig } = require('./notification-config');
     const cfg = getControlConfig();
     if (cfg.control_enabled) cleanupIpc();
-  } catch (_e) {}
+  } catch (_e) { /* intentional: cleanup must not crash hook */ }
 }
 
 /**
@@ -212,7 +318,7 @@ function extractLastResponse(transcriptPath) {
           const text = blocks.join('\n').trim();
           if (text.length > 0) return text;
         }
-      } catch (_e) {}
+      } catch (_e) { /* intentional: non-blocking hook */ }
     }
     return null;
   } catch (_e) {
@@ -224,92 +330,22 @@ function extractLastResponse(transcriptPath) {
   try {
     const hookData = await readStdinJson();
 
-    // Build payload per event type, enriched with stdin data
+    // Build payload per event type using dispatch table (CCN reduction)
     const payload = { time: new Date().toISOString() };
 
-    switch (event) {
-      case 'session-start':
-        payload.version = 'MAIS+ v10.3.2';
-        payload.env = process.env.NODE_ENV || 'production';
-        if (hookData) {
-          payload.env = hookData.source || payload.env;
-          payload.model = hookData.model || '';
-        }
-        // P3.3: Write initial heartbeat + PID on session start.
-        // Periodic ticks live in bot-daemon.js (long-lived process).
-        writeInitialHeartbeat();
-        // Session Handoff (SH-001): capture CLI session_id for daemon resume
-        if (hookData && hookData.session_id) {
-          try {
-            const { updateState: us1 } = require('./bot-ipc');
-            us1({ cli_session_id: hookData.session_id, cli_session_ts: new Date().toISOString() });
-          } catch (_e) {}
-        }
-        // Detect tmux session for bidirectional bridge (tmux send-keys pattern).
-        // Store target in state-sync.json so bot-daemon can inject messages.
-        if (process.env.TMUX) {
-          try {
-            const { execFileSync } = require('child_process');
-            const tmuxTarget = execFileSync('tmux',
-              ['display-message', '-p', '#{session_name}:#{window_index}'],
-              { encoding: 'utf8', timeout: 3000 }).trim();
-            if (tmuxTarget) {
-              const { updateState: us2 } = require('./bot-ipc');
-              us2({ tmux_target: tmuxTarget, cli_pid: process.ppid });
-            }
-          } catch (_e) {}
-        }
-        break;
-      case 'session-end':
-        payload.session = (hookData && hookData.session_id) || '';
-        payload.tasks = 0;
-        if (hookData) {
-          payload.reason = hookData.reason || '';
-        }
-        // P3.3: Cleanup PID on session end.
-        cleanupHeartbeat();
-        // Session Handoff: clear CLI session_id on session end
-        try {
-          const { readState: rs3, writeState: ws3 } = require('./bot-ipc');
-          const s3 = rs3();
-          delete s3.cli_session_id;
-          delete s3.cli_session_ts;
-          ws3(s3);
-        } catch (_e) {}
-        break;
-      case 'subagent-start': {
-        const aType = (hookData && hookData.agent_type) || '';
-        payload.agent = friendlyAgentType(aType) || aType || 'subagent';
-        payload.task = (hookData && hookData.task_description) || '';
-        payload.type = aType;
-        payload.agent_id = (hookData && hookData.agent_id) || '';
-        break;
-      }
-      case 'subagent-stop': {
-        const aType = (hookData && hookData.agent_type) || '';
-        payload.agent = friendlyAgentType(aType) || aType || 'subagent';
-        payload.task = truncate((hookData && hookData.last_assistant_message) || '', 320);
-        payload.status = 'completed';
-        payload.agent_id = (hookData && hookData.agent_id) || '';
-        break;
-      }
-      case 'task-completed':
-        payload.agent = (hookData && hookData.teammate_name) || 'executor';
-        payload.task_subject = (hookData && hookData.task_subject) || '';
-        payload.task_description = truncate(
-          (hookData && hookData.task_description) || '', 320
-        );
-        payload.team_name = (hookData && hookData.team_name) || '';
-        break;
-      case 'idle':
-        payload.prompt = (hookData && hookData.message) || 'Claude Code espera tu respuesta';
-        payload.context = (hookData && hookData.notification_type) || 'idle';
-        // Mark Claude as idle in state for bot-daemon bidirectional bridge.
-        try {
-          const { updateState: us3 } = require('./bot-ipc');
-          us3({ claude_status: 'idle', last_idle_ts: new Date().toISOString() });
-        } catch (_e) {}
-        break;
+    const PAYLOAD_BUILDERS = {
+      'session-start':  buildSessionStartPayload,
+      'session-end':    buildSessionEndPayload,
+      'subagent-start': buildSubagentStartPayload,
+      'subagent-stop':  buildSubagentStopPayload,
+      'task-completed': buildTaskCompletedPayload,
+      'idle':           buildIdlePayload
+    };
+
+    const builder = PAYLOAD_BUILDERS[event];
+    if (builder) {
+      const updates = builder(hookData);
+      Object.assign(payload, updates);
     }
 
     const { loadConfig, isConfigured } = require('./notification-config');
@@ -338,7 +374,7 @@ function extractLastResponse(transcriptPath) {
           const escaped = escapeHtml(truncd);
           await adapter.send('<b>[MARVIS]</b>\n<pre>' + escaped + '</pre>');
         }
-      } catch (_e) {}
+      } catch (_e) { /* intentional: non-blocking hook */ }
     }
   } catch (e) {
     // Silent: hooks must never block Claude Code

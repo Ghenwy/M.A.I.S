@@ -104,37 +104,10 @@ function main() {
     }
     console.log(`Session: ${path.basename(sessionFile)}`);
 
-    // Run session analyzer
-    let analysisPath;
-    try {
-        const analyzerPath = path.join(root, '.claude', 'core', 'scripts', 'operativa', 'session-analyzer.js');
-        const output = execSync(`node "${analyzerPath}" "${sessionFile}"`, {
-            encoding: 'utf8',
-            timeout: 60000,
-            cwd: root
-        });
-
-        // Find output path from output
-        const match = output.match(/Output written: (.+)/);
-        if (match) {
-            analysisPath = match[1].trim();
-        }
-    } catch (e) {
-        console.log('Session analyzer failed. Skipping.');
-        return;
-    }
-
-    if (!analysisPath || !fs.existsSync(analysisPath)) {
-        console.log('No analysis output found. Skipping.');
-        return;
-    }
-
-    // Load analysis
-    let analysis;
-    try {
-        analysis = readJson(analysisPath);
-    } catch (e) {
-        console.log('Failed to parse analysis. Skipping.');
+    // Analyze session and get findings
+    const analysis = analyzeSessionJsonl(sessionFile, root);
+    if (!analysis) {
+        console.log('Session analysis failed. Skipping.');
         return;
     }
 
@@ -145,13 +118,7 @@ function main() {
     console.log(`  Negative: ${stats.by_type?.negative || 0}`);
 
     // Filter high confidence findings
-    const findings = analysis.findings || {};
-    const highConfidence = {
-        knowledge: (findings.knowledge || []).filter(f => f.confidence >= CONFIG.minConfidence).slice(0, CONFIG.maxPerCategory),
-        positive: (findings.positive || []).filter(f => f.confidence >= CONFIG.minConfidence).slice(0, CONFIG.maxPerCategory),
-        negative: (findings.negative || []).filter(f => f.confidence >= CONFIG.minConfidence).slice(0, CONFIG.maxPerCategory)
-    };
-
+    const highConfidence = filterFindings(analysis.findings || {});
     console.log(`\nHigh confidence (>=${CONFIG.minConfidence}):`);
     console.log(`  Knowledge: ${highConfidence.knowledge.length}`);
     console.log(`  Positive: ${highConfidence.positive.length}`);
@@ -168,6 +135,46 @@ function main() {
         return;
     }
 
+    const results = writeAllMemory(highConfidence, root, analysis, MemoryWriter);
+
+    printSummary(results);
+}
+
+function truncate(text, maxLength) {
+    if (!text) return '';
+    text = text.replace(/\s+/g, ' ').trim();
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength - 3) + '...';
+}
+
+function analyzeSessionJsonl(sessionFile, root) {
+    try {
+        const analyzerPath = path.join(root, '.claude', 'core', 'scripts', 'operativa', 'session-analyzer.js');
+        const output = execSync(`node "${analyzerPath}" "${sessionFile}"`, {
+            encoding: 'utf8',
+            timeout: 60000,
+            cwd: root
+        });
+
+        const match = output.match(/Output written: (.+)/);
+        const analysisPath = match ? match[1].trim() : null;
+
+        if (!analysisPath || !fs.existsSync(analysisPath)) return null;
+        return readJson(analysisPath);
+    } catch (e) {
+        return null;
+    }
+}
+
+function filterFindings(findings) {
+    return {
+        knowledge: (findings.knowledge || []).filter(f => f.confidence >= CONFIG.minConfidence).slice(0, CONFIG.maxPerCategory),
+        positive: (findings.positive || []).filter(f => f.confidence >= CONFIG.minConfidence).slice(0, CONFIG.maxPerCategory),
+        negative: (findings.negative || []).filter(f => f.confidence >= CONFIG.minConfidence).slice(0, CONFIG.maxPerCategory)
+    };
+}
+
+function writeAllMemory(highConfidence, root, analysis, MemoryWriter) {
     const results = {
         frameworkMemory: 0,
         maisMemoryPositive: 0,
@@ -175,83 +182,66 @@ function main() {
         errors: []
     };
 
-    // Write knowledge to frameworkMemory
+    // Write knowledge
     for (const finding of highConfidence.knowledge) {
         try {
             const details = truncate(finding.content_preview || finding.matched_text, CONFIG.maxContentLength);
             const result = MemoryWriter.writeFrameworkMemory(
-                root,
-                details,
-                finding.heuristic || 'session_analysis',
+                root, details, finding.heuristic || 'session_analysis',
                 `When ${finding.category || 'pattern'} detected, consider this approach`,
                 {
                     session_id: analysis.meta?.source_file ? path.basename(analysis.meta.source_file) : 'unknown',
-                    line: finding.line,
-                    column: finding.column_start,
-                    confidence: finding.confidence
+                    line: finding.line, column: finding.column_start, confidence: finding.confidence
                 }
             );
-            if (result.success && !result.duplicate) {
-                results.frameworkMemory++;
-            }
+            if (result.success && !result.duplicate) results.frameworkMemory++;
         } catch (e) {
             results.errors.push(`K: ${e.message}`);
         }
     }
 
-    // Write positive to maisMemory
+    // Write positive
     for (const finding of highConfidence.positive) {
         try {
             const details = truncate(finding.content_preview || finding.matched_text, CONFIG.maxContentLength);
             const result = MemoryWriter.writeMaisMemory(
-                root,
-                'positive',
-                details,
-                finding.heuristic || 'session_analysis',
+                root, 'positive', details, finding.heuristic || 'session_analysis',
                 `${finding.category || 'success'} pattern indicates successful approach`,
                 {
                     session_id: analysis.meta?.source_file ? path.basename(analysis.meta.source_file) : 'unknown',
-                    line: finding.line,
-                    column: finding.column_start,
-                    confidence: finding.confidence,
+                    line: finding.line, column: finding.column_start, confidence: finding.confidence,
                     heuristic: finding.heuristic
                 }
             );
-            if (result.success && !result.duplicate) {
-                results.maisMemoryPositive++;
-            }
+            if (result.success && !result.duplicate) results.maisMemoryPositive++;
         } catch (e) {
             results.errors.push(`P: ${e.message}`);
         }
     }
 
-    // Write negative to maisMemory
+    // Write negative
     for (const finding of highConfidence.negative) {
         try {
             const details = truncate(finding.content_preview || finding.matched_text, CONFIG.maxContentLength);
             const result = MemoryWriter.writeMaisMemory(
-                root,
-                'negative',
-                details,
-                finding.heuristic || 'session_analysis',
+                root, 'negative', details, finding.heuristic || 'session_analysis',
                 `Avoid ${finding.category || 'error'} pattern - indicates problematic approach`,
                 {
                     session_id: analysis.meta?.source_file ? path.basename(analysis.meta.source_file) : 'unknown',
-                    line: finding.line,
-                    column: finding.column_start,
-                    confidence: finding.confidence,
+                    line: finding.line, column: finding.column_start, confidence: finding.confidence,
                     heuristic: finding.heuristic
                 }
             );
-            if (result.success && !result.duplicate) {
-                results.maisMemoryNegative++;
-            }
+            if (result.success && !result.duplicate) results.maisMemoryNegative++;
         } catch (e) {
             results.errors.push(`N: ${e.message}`);
         }
     }
 
-    // Summary
+    return results;
+}
+
+function printSummary(results) {
     console.log('\n' + '='.repeat(40));
     console.log('AUTO-WRITE RESULTS:');
     console.log(`  frameworkMemory: ${results.frameworkMemory} entries`);
@@ -268,13 +258,6 @@ function main() {
     } else {
         console.log('\nNo new learnings to save (all duplicates or below threshold).');
     }
-}
-
-function truncate(text, maxLength) {
-    if (!text) return '';
-    text = text.replace(/\s+/g, ' ').trim();
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength - 3) + '...';
 }
 
 // Run

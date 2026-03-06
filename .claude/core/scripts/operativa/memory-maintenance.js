@@ -181,19 +181,7 @@ function removeGarbage(memoryPath, garbageIds) {
     return { removed: beforeCount - cleanEntries.length };
 }
 
-/**
- * @owner mais_ops_docs_one
- * Run all maintenance checks with auto-fix
- */
-function runMaintenance(fix = false, silent = false) {
-    if (!silent) {
-        console.log('=== MEMORY MAINTENANCE ===\n');
-    }
-
-    const results = {};
-    const fixes = [];
-
-    // Check framework memory
+function runChecks(results, silent) {
     if (!silent) console.log('Framework Memory (frameworkMemory.json):');
     const fwSt = loadMemory(MEMORY_FILES.framework.st);
     const fwLt = loadMemory(MEMORY_FILES.framework.lt);
@@ -212,7 +200,6 @@ function runMaintenance(fix = false, silent = false) {
         console.log(`  LT Sync: ${results.framework.ltSync.metric} - ${results.framework.ltSync.action}`);
     }
 
-    // Check agent memory
     if (!silent) console.log('\nAgent Memory (agentMemory.json):');
     const agSt = loadMemory(MEMORY_FILES.agent.st);
     const agLt = loadMemory(MEMORY_FILES.agent.lt);
@@ -230,11 +217,10 @@ function runMaintenance(fix = false, silent = false) {
         console.log(`  Quality: ${results.agent.quality.metric} - ${results.agent.quality.action}`);
         console.log(`  LT Sync: ${results.agent.ltSync.metric} - ${results.agent.ltSync.action}`);
     }
+}
 
-    // Summary
-    if (!silent) console.log('\n=== SUMMARY ===');
+function gatherIssues(results) {
     const issues = [];
-
     Object.entries(results).forEach(([type, checks]) => {
         Object.entries(checks).forEach(([check, result]) => {
             if (!result.passed && result.action !== 'OK') {
@@ -242,7 +228,64 @@ function runMaintenance(fix = false, silent = false) {
             }
         });
     });
+    return issues;
+}
 
+function applyAutoFix(results, silent) {
+    const fixes = [];
+
+    const fwGarbage = results.framework.quality.garbage || [];
+    const agGarbage = results.agent.quality.garbage || [];
+
+    if (fwGarbage.length > 0) {
+        const fwFix = removeGarbage(MEMORY_FILES.framework.st, fwGarbage.map(g => g.id));
+        if (fwFix.removed > 0) {
+            if (!silent) console.log(`Removed ${fwFix.removed} garbage entries from frameworkMemory`);
+            fixes.push(`framework.garbage: ${fwFix.removed} removed`);
+        }
+    }
+
+    if (agGarbage.length > 0) {
+        const agFix = removeGarbage(MEMORY_FILES.agent.st, agGarbage.map(g => g.id));
+        if (agFix.removed > 0) {
+            if (!silent) console.log(`Removed ${agFix.removed} garbage entries from agentMemory`);
+            fixes.push(`agent.garbage: ${agFix.removed} removed`);
+        }
+    }
+
+    if (!results.framework.size.passed) {
+        if (!silent) console.log('Framework size exceeds limit - compaction will be triggered on next write');
+        fixes.push('framework.size: compaction scheduled');
+    }
+
+    if (!results.agent.size.passed) {
+        if (!silent) console.log('Agent size exceeds limit - compaction will be triggered on next write');
+        fixes.push('agent.size: compaction scheduled');
+    }
+
+    if (fixes.length > 0 && !silent) {
+        console.log(`\nAuto-fix complete: ${fixes.length} actions taken`);
+    }
+
+    return fixes;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Run all maintenance checks with auto-fix
+ */
+function runMaintenance(fix = false, silent = false) {
+    if (!silent) {
+        console.log('=== MEMORY MAINTENANCE ===\n');
+    }
+
+    const results = {};
+    runChecks(results, silent);
+
+    if (!silent) console.log('\n=== SUMMARY ===');
+    const issues = gatherIssues(results);
+
+    let fixes = [];
     if (issues.length === 0) {
         if (!silent) console.log('All checks passed. No issues found.');
     } else {
@@ -253,41 +296,7 @@ function runMaintenance(fix = false, silent = false) {
 
         if (fix) {
             if (!silent) console.log('\n=== AUTO-FIX ===');
-
-            // Fix 1: Remove garbage entries
-            const fwGarbage = results.framework.quality.garbage || [];
-            const agGarbage = results.agent.quality.garbage || [];
-
-            if (fwGarbage.length > 0) {
-                const fwFix = removeGarbage(MEMORY_FILES.framework.st, fwGarbage.map(g => g.id));
-                if (fwFix.removed > 0) {
-                    if (!silent) console.log(`Removed ${fwFix.removed} garbage entries from frameworkMemory`);
-                    fixes.push(`framework.garbage: ${fwFix.removed} removed`);
-                }
-            }
-
-            if (agGarbage.length > 0) {
-                const agFix = removeGarbage(MEMORY_FILES.agent.st, agGarbage.map(g => g.id));
-                if (agFix.removed > 0) {
-                    if (!silent) console.log(`Removed ${agFix.removed} garbage entries from agentMemory`);
-                    fixes.push(`agent.garbage: ${agFix.removed} removed`);
-                }
-            }
-
-            // Fix 2: Trigger compaction if size exceeds limit
-            if (!results.framework.size.passed) {
-                if (!silent) console.log('Framework size exceeds limit - compaction will be triggered on next write');
-                fixes.push('framework.size: compaction scheduled');
-            }
-
-            if (!results.agent.size.passed) {
-                if (!silent) console.log('Agent size exceeds limit - compaction will be triggered on next write');
-                fixes.push('agent.size: compaction scheduled');
-            }
-
-            if (fixes.length > 0 && !silent) {
-                console.log(`\nAuto-fix complete: ${fixes.length} actions taken`);
-            }
+            fixes = applyAutoFix(results, silent);
         }
     }
 
