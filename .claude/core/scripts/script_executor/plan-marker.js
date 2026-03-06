@@ -408,12 +408,12 @@ function parseArgs(args) {
 
   return {
     command,
-    planPath: parsed.plan_path,
-    subphaseId: parsed.subphase_id,
-    status: parsed.status_val,
-    completedBy: parsed.completed_by,
+    planPath: parsed['plan-path'],
+    subphaseId: parsed['subphase-id'],
+    status: parsed['status-val'],
+    completedBy: parsed['completed-by'],
     notes: parsed.notes || '',
-    actualTimeMinutes: parsed.actual_time,
+    actualTimeMinutes: parsed['actual-time'],
     result: parsed.result,
     output: parsed.output
   };

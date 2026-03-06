@@ -318,45 +318,45 @@ function executeCommand(command, parsed) {
 
   switch (command) {
     case 'init':
-      if (!parsed.projectId) {
+      if (!parsed['project-id']) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
         const initTests = (parsed.tests.length === 0 && parsed.testCount > 0)
           ? buildDefaultTests(parsed.testCount)
           : parsed.tests;
-        result = initTracking(parsed.projectId, parsed.testCount, { tests: initTests });
+        result = initTracking(parsed['project-id'], parsed.testCount, { tests: initTests });
       }
       break;
 
     case 'update':
-      if (!parsed.projectId || !parsed.testId || !parsed.state) {
+      if (!parsed['project-id'] || !parsed['test-id'] || !parsed.state) {
         result = { success: false, error: 'MISSING_ARGS', message: 'Requires --project-id, --test-id, --state' };
       } else {
-        result = updateTestState(parsed.projectId, parsed.testId, parsed.state, parsed.reason);
+        result = updateTestState(parsed['project-id'], parsed['test-id'], parsed.state, parsed.reason);
       }
       break;
 
     case 'status':
-      if (!parsed.projectId) {
+      if (!parsed['project-id']) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
-        result = getStatus(parsed.projectId);
+        result = getStatus(parsed['project-id']);
       }
       break;
 
     case 'validate':
-      if (!parsed.projectId) {
+      if (!parsed['project-id']) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
-        result = validateCompletion(parsed.projectId);
+        result = validateCompletion(parsed['project-id']);
       }
       break;
 
     case 'add-test':
-      if (!parsed.projectId || !parsed.testId) {
+      if (!parsed['project-id'] || !parsed['test-id']) {
         result = { success: false, error: 'MISSING_ARGS', message: 'Requires --project-id, --test-id' };
       } else {
-        result = addTest(parsed.projectId, parsed.testId, {
+        result = addTest(parsed['project-id'], parsed['test-id'], {
           acceptance_criterion: parsed.ac || null,
           type: parsed.type || 'UNIT'
         });
@@ -431,10 +431,13 @@ function cli() {
 
   const parsed = parseCliArgs(ARG_DEFS, rawArgs.slice(1));
 
+  // Save test count (number) before overwriting parsed.tests with array
+  parsed.testCount = parsed.tests;
+
   // Load tests from file if provided
   let tests = [];
-  if (parsed.testsFile && fs.existsSync(parsed.testsFile)) {
-    tests = readJson(parsed.testsFile);
+  if (parsed['tests-file'] && fs.existsSync(parsed['tests-file'])) {
+    tests = readJson(parsed['tests-file']);
   }
   parsed.tests = tests;
 

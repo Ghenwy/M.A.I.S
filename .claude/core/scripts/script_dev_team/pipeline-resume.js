@@ -84,15 +84,15 @@ function parseArgs() {
   const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
 
   let command = null;
-  if (parsed.detectStep) command = 'detect-step';
-  else if (parsed.findLatest) command = 'find-latest';
-  else if (parsed.validateResumable) command = 'validate-resumable';
-  else if (parsed.getContext) command = 'get-context';
+  if (parsed['detect-step']) command = 'detect-step';
+  else if (parsed['find-latest']) command = 'find-latest';
+  else if (parsed['validate-resumable']) command = 'validate-resumable';
+  else if (parsed['get-context']) command = 'get-context';
   else if (parsed.help) command = 'help';
 
   return {
     command,
-    statePath: parsed.statePath,
+    statePath: parsed['state-path'],
     output: parsed.output
   };
 }

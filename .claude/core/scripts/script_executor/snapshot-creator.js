@@ -327,13 +327,13 @@ function parseArgs(args) {
 
   return {
     command,
-    projectId: parsed.project_id,
-    subphaseId: parsed.subphase_id,
+    projectId: parsed['project-id'],
+    subphaseId: parsed['subphase-id'],
     agent: parsed.agent,
     durationSeconds: parsed.duration,
     result: parsed.result,
-    dodVerified: (parsed.dod_verified || '').split(',').filter(Boolean),
-    dodMissing: (parsed.dod_missing || '').split(',').filter(Boolean),
+    dodVerified: (parsed['dod-verified'] || '').split(',').filter(Boolean),
+    dodMissing: (parsed['dod-missing'] || '').split(',').filter(Boolean),
     evidencePaths: (parsed.evidence || '').split(',').filter(Boolean),
     filesModified: (parsed.files || '').split(',').filter(Boolean),
     testsAffected: (parsed.tests || '').split(',').filter(Boolean),

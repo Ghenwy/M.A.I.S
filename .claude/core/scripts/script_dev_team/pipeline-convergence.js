@@ -85,11 +85,11 @@ function parseArgs() {
 
   // Determine which command
   let command = null;
-  if (parsed.checkStagnation) command = 'check-stagnation';
-  else if (parsed.computeSignature) command = 'compute-signature';
-  else if (parsed.shouldRollback) command = 'should-rollback';
-  else if (parsed.checkConvergence) command = 'check-convergence';
-  else if (parsed.decidRecovery) command = 'decide-recovery';
+  if (parsed['check-stagnation']) command = 'check-stagnation';
+  else if (parsed['compute-signature']) command = 'compute-signature';
+  else if (parsed['should-rollback']) command = 'should-rollback';
+  else if (parsed['check-convergence']) command = 'check-convergence';
+  else if (parsed['decide-recovery']) command = 'decide-recovery';
   else if (parsed.help) command = 'help';
 
   // Convert build/tests strings to boolean
@@ -106,7 +106,7 @@ function parseArgs() {
     errorOutput: parsed.error,
     beforeJson: parsed.before,
     afterJson: parsed.after,
-    statePath: parsed.statePath,
+    statePath: parsed['state-path'],
     step: parsed.step,
     output: parsed.output
   };
@@ -492,7 +492,10 @@ function decideRecoveryAction(statePath, step, errorMessage) {
   let selectedAction = null;
   let selectedReason = null;
 
-  if (retryStrat.available) {
+  if (maxIterationsReached) {
+    selectedAction = RECOVERY_STRATEGIES.ESCALATE;
+    selectedReason = `Max iterations reached (${currentIteration}/${maxIterations}) - escalating`;
+  } else if (retryStrat.available) {
     selectedAction = RECOVERY_STRATEGIES.RETRY;
     selectedReason = 'Retry available - step has remaining retries';
   } else if (skipStrat.available && stepRetries >= maxRetries) {
@@ -504,9 +507,9 @@ function decideRecoveryAction(statePath, step, errorMessage) {
   } else if (hasHistory && hasRegression) {
     selectedAction = RECOVERY_STRATEGIES.ROLLBACK;
     selectedReason = 'Rollback available - stagnation detected';
-  } else if (maxIterationsReached || allExhausted) {
+  } else if (allExhausted) {
     selectedAction = RECOVERY_STRATEGIES.ESCALATE;
-    selectedReason = maxIterationsReached ? 'Max iterations reached - escalating' : 'All strategies exhausted - escalating';
+    selectedReason = 'All strategies exhausted - escalating';
   }
 
   // Build response
