@@ -28,12 +28,9 @@ Runtime outputs and generated artifacts. NOT for source files.
 |-- cache/               # Cascade cache, versioning
 |-- commands/            # Command artifacts (executor logs, PRDs, plans)
 |-- docs/
-|   |-- ai/cascade-v2/   # Cascade evolution docs
-|   |-- research/        # RESEARCH-02 to RESEARCH-09 reports
 |   |-- AUDIT-REPORT*.md # Audit reports
 |   |-- BACKLOG-RESEARCH.md
 |   `-- MCP-SETUP.md     # MCP configuration guide
-|-- hooks/               # Git hooks
 |-- inventario/          # Framework inventory (00-99 series)
 |-- preflight/           # Certificates, escalations
 |-- projects/            # Project tracking

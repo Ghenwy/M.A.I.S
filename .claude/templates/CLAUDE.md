@@ -14,7 +14,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 | Core | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier |
-| Skills | `.claude/skills/CLAUDE.md` | 37 skills |
+| Skills | `.claude/skills/CLAUDE.md` | 38 skills |
 | **Templates** | THIS FILE | Schemas, prompts, shared |
 | Rules | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -31,7 +31,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 |-- memory/         # Memory system templates (agent/, framework/, mais/)
 |-- shared/         # TOON patterns, DoD, contracts, schemas
 |-- errors/         # Error codes catalog (ANALYST-*, EXEC-*, etc.)
-|-- prompts/        # Generation + Operational prompts (2 domains, 93 prompts)
+|-- prompts/        # Generation + Operational prompts (2 domains, 184 prompts)
 |-- hardening/      # Framework health schemas
 |-- html/           # Analysis tools, usable snippets
 |-- scope/          # PoC through Enterprise criteria
@@ -40,20 +40,20 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 
 ---
 
-## Prompts Library (93 prompts)
+## Prompts Library (184 prompts)
 
 Two domains separated by purpose:
 
 | Domain | Path | Prompts | Content |
 |--------|------|---------|---------|
-| Generation | `prompts/generation/` | 65 | HTML/CSS webpages + UI components |
-| Operational | `prompts/operational/` | 30 | MAIS-PROMPTS: audits, security, orchestration, docs |
+| Generation | `prompts/generation/` | 147 | HTML/CSS webpages + UI components |
+| Operational | `prompts/operational/` | 37 | MAIS-PROMPTS: audits, security, orchestration, docs |
 
 **Generation tiers**: basic (standalone) / advanced (10 patterns per vertical) / ultra (m1..m10, anti-triviality)
 
 **Operational categories**: quality / architecture / security / ai-agents / documentation / design
 
-**Indexes**: `prompts/README.md` (clickable catalog, 94 prompts) / `prompts/prompts-index.json` (machine-readable)
+**Indexes**: `prompts/README.md` (clickable catalog, 184 prompts) / `prompts/prompts-index.json` (machine-readable)
 
 ---
 
@@ -74,7 +74,7 @@ Two domains separated by purpose:
 | Date | From | Files |
 |------|------|-------|
 | 2026-02-25 | `.claude/core/templates/` | 494 |
-| 2026-02-26 | `prompts/webpages/` reorganized | 93 prompts into generation/ + operational/ |
+| 2026-02-26 | `prompts/webpages/` reorganized | 184 prompts into generation/ + operational/ |
 
 Full mapping: `PATH-MAPPINGS.json`
 

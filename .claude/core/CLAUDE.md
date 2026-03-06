@@ -24,7 +24,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js
 |   |-- executor/        # tui-dashboard.js
 |   |-- legion/          # sync-legion-agents.js
-|   |-- notifications/   # Telegram notification system (7 modules)
+|   |-- notifications/   # Telegram notification system (14 modules)
 |   |-- operativa/       # memory-bank-writer.js
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
@@ -32,8 +32,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- script_*/        # Command-specific scripts
 |   |-- setup/           # mcp-setup.js, mais-start.js
 |   `-- toon/            # toon-manager.js, toon-sync.js
-|-- templates/           # MIGRATED -> .claude/templates/ (legacy symlink)
-`-- test/                # Test framework (22+ suites)
+`-- test/                # Test framework (33 suites)
     |-- runner.js        # Master test runner
     |-- integration/     # Integration tests (v10.3.2+)
     |   |-- test-full-pipeline.js
@@ -68,7 +67,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
-| scripts/notifications/index.js | Telegram notifications (init/notify/shutdown) |
+| scripts/notifications/notification-hook.js | Telegram notifications (lifecycle hook bridge) |
 | scripts/notifications/notification-hook.js | Lifecycle hook bridge (6 events) |
 
 ---
