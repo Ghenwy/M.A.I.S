@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 13:13 UTC                                                                   Total Commits: 323  
+|  Generated: 2026-03-06 13:14 UTC                                                                   Total Commits: 325  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 323 commits | 105 features | 77 fixes | Last: 6 mar 2026
+[R] 325 commits | 107 features | 77 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   271 commits  (38.7/day)
-|     Last 30d:  323 commits  (10.8/day)
-|     Last 90d:  323 commits  (3.6/day)
+|     Last 7d:   273 commits  (39.0/day)
+|     Last 30d:  325 commits  (10.8/day)
+|     Last 90d:  325 commits  (3.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (85)
+|   [*] NEW (87)
 |   ------------------------------------------------------------------------
 |   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
 |   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
@@ -113,6 +113,8 @@
 |   [ec618387] 06/03 - feat(github-agents): wire review-pr, issue-triage, velocity, dora, board, webhook-start, ...
 |   [4c682ff2] 06/03 - feat(workflow-gen): add --reusable flag for workflow_call templates (MR-12)
 |   [007b4a2d] 06/03 - feat(github-panel): wire DoraDashboard, IssueVelocity, AnalyticsExport + /api/github/anal...
+|   [cc90dec1] 06/03 - feat(github): Phase 4 audit — CleanCode gate fix + Phase 4 CLI docs + WebOS CI polling
+|   [68f31685] 06/03 - feat(webos): MR-13 Create Issue modal + MR-03 polling verified
 |
 |   [!] FIX (74)
 |   ------------------------------------------------------------------------
@@ -358,7 +360,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 365/1000
+|                                   Auto-generated from git log | Lines: 367/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
