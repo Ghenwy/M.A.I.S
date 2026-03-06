@@ -17,7 +17,7 @@ const path = require('path');
 const { isKillSwitchActive } = require('./safety-guard');
 const { triageCIRun, autoHeal } = require('./ci-intelligence');
 const { triageIssue, scoreIssue } = require('./issue-triager');
-const { reviewPR, detectDomains, selectAgent } = require('./pr-reviewer');
+const { reviewPR, detectDomains, selectAgent, postPRChecklist } = require('./pr-reviewer');
 const { computeDORA, computeIssueVelocity } = require('./velocity-calculator');
 const { syncIssueToBoard } = require('./board-sync');
 const { createWebhookServer } = require('./webhook-server');
@@ -103,6 +103,9 @@ function printUsage() {
     '',
     '  explain <sha> [--json]',
     '    Explain a commit: type, author, linked issues/PR.',
+    '',
+    '  pr-checklist <pr-number> [--dry-run] [--json]',
+    '    Build and post a dynamic MAIS+ checklist comment on a PR.',
     '',
     'Options:',
     '  --dry-run            Skip write operations, log [DRY-RUN] prefix.',
@@ -347,6 +350,27 @@ async function cmdCommitFreq(flags) {
 }
 
 /**
+ * Handle: pr-checklist <pr-number> [--dry-run] [--json]
+ *
+ * @param {string[]} positional
+ * @param {object} flags
+ */
+async function cmdPRChecklist(positional, flags) {
+  const prNumber = positional[0];
+  if (!prNumber) {
+    console.error('[ERROR] pr-checklist requires a <pr-number> argument.');
+    process.exit(1);
+  }
+  const opts = { dryRun: flags['dry-run'] === true };
+  const result = await postPRChecklist(DEFAULT_OWNER, DEFAULT_REPO, prNumber, opts);
+  if (result.blocked) { console.log('[BLOCKED] Kill switch active.'); return; }
+  if (flags.json) { console.log(JSON.stringify(result, null, 2)); return; }
+  console.log('[pr-checklist] PR #' + result.prNumber + ' | Domains: ' + (result.domains.join(', ') || 'general'));
+  if (result.dryRun) { console.log('[DRY-RUN] Checklist (not posted):\n' + result.checklist); }
+  else { console.log('[OK] Checklist posted as comment.'); }
+}
+
+/**
  * Handle: explain <sha> [--json]
  *
  * @param {string[]} positional
@@ -437,6 +461,10 @@ async function main() {
 
     case 'explain':
       await cmdExplain(positional, flags);
+      break;
+
+    case 'pr-checklist':
+      await cmdPRChecklist(positional, flags);
       break;
 
     default:

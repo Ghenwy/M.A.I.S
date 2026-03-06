@@ -223,6 +223,165 @@ async function reviewPR(owner, repo, prNumber, opts) {
 }
 
 // ============================================================
+// PR CHECKLIST (MR-08)
+// ============================================================
+
+/**
+ * Build a dynamic markdown PR checklist based on detected domains and PR metadata.
+ * Pure function -- no I/O.
+ *
+ * @param {string[]} domains - From detectDomains()
+ * @param {{ title?: string, body?: string }} prMeta - PR title/body for type detection
+ * @param {number} securityFileCount - From countSecuritySensitiveFiles()
+ * @returns {string} Markdown checklist
+ */
+function buildPRChecklist(domains, prMeta, securityFileCount) {
+  const title = ((prMeta && prMeta.title) || '').toLowerCase();
+  const body  = ((prMeta && prMeta.body)  || '').toLowerCase();
+
+  const isBugFix   = /^fix:|bug\b|hotfix/.test(title);
+  const isFeature  = /^feat:|feature/.test(title);
+  const isBreaking = /breaking.change|!:/.test(title) || /breaking.change/.test(body);
+  const isTest     = /^test:/.test(title) || (domains.length === 1 && domains[0] === 'tests');
+  const isDocs     = /^docs:/.test(title) || (domains.length === 1 && domains[0] === 'docs');
+
+  const lines = ['## MAIS+ PR Checklist\n'];
+
+  lines.push('### Obligatorio');
+  lines.push('- [ ] Descripcion clara del cambio');
+  lines.push('- [ ] Issue vinculado (`Closes #N` o `Relates to #N`)');
+  lines.push('');
+
+  lines.push('### CleanCode Gates');
+  lines.push('- [ ] CCN <= 15 por funcion');
+  lines.push('- [ ] Funcion <= 125 LOC non-blank');
+  lines.push('- [ ] Modulo <= 650 LOC non-blank');
+  lines.push('- [ ] Nesting <= 5 niveles');
+  lines.push('');
+
+  if (domains.indexOf('frontend') !== -1) {
+    lines.push('### Frontend');
+    lines.push('- [ ] No `innerHTML=` directo (JS-DOMXSS-001)');
+    lines.push('- [ ] `useEffect` con dependencias completas');
+    lines.push('- [ ] Cleanup de event listeners en unmount');
+    lines.push('- [ ] Estado inmutable -- sin mutacion directa');
+    lines.push('- [ ] Elementos interactivos accesibles por teclado');
+    lines.push('');
+  }
+
+  if (domains.indexOf('backend') !== -1) {
+    lines.push('### Backend');
+    lines.push('- [ ] Timeout explicito en llamadas HTTP externas');
+    lines.push('- [ ] Queries parametrizadas (sin concatenacion SQL)');
+    lines.push('- [ ] No `catch(e){}` silenciosos (GEN-ERRORS-001)');
+    lines.push('- [ ] Health check no afectado');
+    lines.push('');
+  }
+
+  if (isTest || domains.indexOf('tests') !== -1) {
+    lines.push('### Tests');
+    lines.push('- [ ] Min 1 assertion real por test (TST-TRIV-001)');
+    lines.push('- [ ] Sin tests flaky -- causa raiz resuelta');
+    lines.push('- [ ] Path de error/timeout cubierto en criticos');
+    lines.push('');
+  }
+
+  if (securityFileCount > 0) {
+    lines.push('### Seguridad (archivos sensibles detectados)');
+    lines.push('- [ ] SEC-TOKEN-001: ningun token/PAT en logs ni output');
+    lines.push('- [ ] Sin credenciales hardcoded');
+    lines.push('- [ ] `npm audit` ejecutado sin CVE CRITICAL');
+    lines.push('');
+  }
+
+  if (isBugFix) {
+    lines.push('### Bug Fix');
+    lines.push('- [ ] Root cause identificado y documentado');
+    lines.push('- [ ] Test de regresion anadido');
+    lines.push('- [ ] Workaround anterior eliminado (si aplica)');
+    lines.push('');
+  }
+
+  if (isFeature) {
+    lines.push('### Feature');
+    lines.push('- [ ] Contratos de API documentados');
+    lines.push('- [ ] Rollback path o feature flag definido');
+    lines.push('- [ ] Tests cubren happy path + error path');
+    lines.push('');
+  }
+
+  if (isBreaking) {
+    lines.push('### Breaking Change');
+    lines.push('- [ ] Migration guide en CHANGELOG.md');
+    lines.push('- [ ] Consumers identificados y notificados');
+    lines.push('- [ ] Version bump incluido');
+    lines.push('');
+  }
+
+  if (isDocs) {
+    lines.push('### Documentacion');
+    lines.push('- [ ] Links internos verificados');
+    lines.push('- [ ] ASCII 7-bit en reglas y specs operacionales');
+    lines.push('');
+  }
+
+  lines.push('### Release Gate');
+  lines.push('- [ ] `framework-health.js --check all` pasa');
+  lines.push('- [ ] 37/37 suites test pass');
+  lines.push('');
+  lines.push('---');
+  lines.push('*Generado por MAIS+ MR-08 | Dominios: '
+    + (domains.length ? domains.join(', ') : 'general')
+    + ' | ' + new Date().toISOString().split('T')[0] + '*');
+
+  return lines.join('\n');
+}
+
+/**
+ * Fetch PR metadata + files, build checklist, post as comment.
+ *
+ * KILL SWITCH: returns { blocked: true } when MAIS_GITHUB_AGENTS_DISABLED is set.
+ *
+ * @param {string} owner
+ * @param {string} repo
+ * @param {number|string} prNumber
+ * @param {object} [opts]
+ * @param {boolean} [opts.dryRun=false]
+ * @returns {Promise<{ prNumber, domains, checklist, commented, dryRun }>}
+ */
+async function postPRChecklist(owner, repo, prNumber, opts) {
+  if (!opts) opts = {};
+  const dryRun = opts.dryRun === true;
+
+  if (safetyGuard.isKillSwitchActive()) return { blocked: true };
+
+  const [prResp, filesResp] = await Promise.all([
+    githubRequest('/repos/' + owner + '/' + repo + '/pulls/' + prNumber),
+    githubRequest('/repos/' + owner + '/' + repo + '/pulls/' + prNumber + '/files')
+  ]);
+
+  const prMeta = prResp.data || {};
+  const files  = Array.isArray(filesResp.data) ? filesResp.data : [];
+
+  const domains   = detectDomains(files);
+  const secCount  = countSecuritySensitiveFiles(files);
+  const checklist = buildPRChecklist(domains, prMeta, secCount);
+
+  let commented = false;
+  if (!dryRun) {
+    await addComment(owner, repo, prNumber, checklist);
+    commented = true;
+  }
+
+  safetyGuard.auditLog({
+    event: 'pr-checklist', owner, repo, prNumber,
+    domains, dryRun, commented
+  });
+
+  return { prNumber, domains, checklist, commented, dryRun };
+}
+
+// ============================================================
 // EXPORTS
 // ============================================================
 
@@ -230,5 +389,7 @@ module.exports = {
   detectDomains,
   selectAgent,
   formatReviewComment,
-  reviewPR
+  buildPRChecklist,
+  reviewPR,
+  postPRChecklist
 };
