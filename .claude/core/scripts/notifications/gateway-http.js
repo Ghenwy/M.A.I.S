@@ -104,7 +104,11 @@ const sseClients = new Set();
 function broadcastSSE(event, data) {
   const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const client of sseClients) {
-    try { client.write(message); } catch (_e) { sseClients.delete(client); }
+    try {
+      client.write(message);
+    } catch (_e) {
+      sseClients.delete(client);
+    }
   }
 }
 
@@ -252,20 +256,16 @@ function createGatewayServer(gatewayCfg, deps) {
   const requestHandler = async (req, res) => {
     const parsed = new URL(req.url, `http://localhost:${port}`);
     const route = parsed.pathname;
+    const method = req.method;
 
     // CORS preflight (no auth needed)
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204, {
-        'Access-Control-Allow-Origin': 'http://localhost',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-API-Key'
-      });
-      res.end();
+    if (method === 'OPTIONS') {
+      handleCors(res);
       return;
     }
 
     // /health exempt from auth (liveness probe)
-    if (req.method === 'GET' && route === '/health') {
+    if (method === 'GET' && route === '/health') {
       jsonResponse(res, 200, { status: 'ok' });
       return;
     }
@@ -273,11 +273,20 @@ function createGatewayServer(gatewayCfg, deps) {
     // SEC-001: API Key authentication for all other routes
     if (!validateApiKey(req, res, apiKey)) return;
 
-    // Route dispatch
-    if (req.method === 'GET' && route === '/api/session') { handleSession(res, deps); return; }
-    if (req.method === 'POST' && route === '/api/newsession') { handleNewSession(res, deps); return; }
-    if (req.method === 'POST' && route === '/api/query') { await handleQuery(req, res, deps); return; }
-    if (req.method === 'GET' && route === '/events') { handleEvents(req, res); return; }
+    // Route dispatch using table pattern (CCN reduction)
+    const ROUTES = {
+      'GET:/api/session':    () => handleSession(res, deps),
+      'POST:/api/newsession': () => handleNewSession(res, deps),
+      'POST:/api/query':     () => handleQuery(req, res, deps),
+      'GET:/events':         () => handleEvents(req, res)
+    };
+
+    const routeKey = `${method}:${route}`;
+    const handler = ROUTES[routeKey];
+    if (handler) {
+      await handler();
+      return;
+    }
 
     jsonResponse(res, 404, { error: 'Not found' });
   };
@@ -315,7 +324,11 @@ function createGatewayServer(gatewayCfg, deps) {
   });
 
   function close() {
-    for (const client of sseClients) { try { client.end(); } catch (_e) {} }
+    for (const client of sseClients) {
+      try {
+        client.end();
+      } catch (_e) { /* intentional: client may already be closed */ }
+    }
     sseClients.clear();
     return new Promise(resolve => server.close(resolve));
   }

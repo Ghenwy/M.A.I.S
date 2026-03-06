@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson } = require('../shared/file-utils');
 
 // Import shared utilities
@@ -25,49 +26,35 @@ const PROJECT_ROOT = getProjectRoot();
 
 /**
  * @owner mais_ops_docs_one
- * Parse CLI arguments
+ * Parse CLI arguments using shared utility
  */
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const result = {
-    command: null,
-    statePath: null,
-    reason: null,
-    output: 'json'
+  const ARG_DEFS = [
+    { flag: '--check-dod', type: 'boolean', default: false },
+    { flag: '--generate-summary', type: 'boolean', default: false },
+    { flag: '--complete-pipeline', type: 'boolean', default: false },
+    { flag: '--abort-pipeline', type: 'boolean', default: false },
+    { flag: '--state-path', type: 'string', default: null },
+    { flag: '--reason', type: 'string', default: null },
+    { flag: '--output', type: 'string', default: 'json' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+
+  let command = null;
+  if (parsed.checkDod) command = 'check-dod';
+  else if (parsed.generateSummary) command = 'generate-summary';
+  else if (parsed.completePipeline) command = 'complete-pipeline';
+  else if (parsed.abortPipeline) command = 'abort-pipeline';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    statePath: parsed.statePath,
+    reason: parsed.reason,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--check-dod':
-        result.command = 'check-dod';
-        break;
-      case '--generate-summary':
-        result.command = 'generate-summary';
-        break;
-      case '--complete-pipeline':
-        result.command = 'complete-pipeline';
-        break;
-      case '--abort-pipeline':
-        result.command = 'abort-pipeline';
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--reason':
-        result.reason = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 /**

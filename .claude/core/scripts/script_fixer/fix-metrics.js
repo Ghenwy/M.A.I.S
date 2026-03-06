@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseCliArgs } = require('../shared/arg-parser');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -365,106 +366,64 @@ Exit Codes:
 }
 
 function parseArgs(args) {
-  const result = {
-    command: null,
-    severityCounts: null,
-    fixesApplied: null,
-    fixesRemaining: null,
-    filesModified: 0,
-    fixId: null,
-    outputPath: null,
-    metricsJson: null,
-    ratesJson: null,
-    output: 'json',
-    // Auto-reentry options (F-022)
-    loopsCompleted: 0,
-    maxLoops: 5,
-    coverage: 0,
-    targetCoverage: 80
+  const ARG_DEFS = [
+    { flag: '--calculate', type: 'boolean', default: false },
+    { flag: '--check-gates', type: 'boolean', default: false },
+    { flag: '--report', type: 'boolean', default: false },
+    { flag: '--auto-reentry', type: 'boolean', default: false },
+    { flag: '--severity-counts', type: 'string', default: null },
+    { flag: '--fixes-applied', type: 'string', default: null },
+    { flag: '--fixes-remaining', type: 'string', default: null },
+    { flag: '--files-modified', type: 'number', default: 0 },
+    { flag: '--fix-id', type: 'string', default: null },
+    { flag: '--output-path', type: 'string', default: null },
+    { flag: '--metrics-json', type: 'string', default: null },
+    { flag: '--rates', type: 'string', default: null },
+    { flag: '--loops-completed', type: 'number', default: 0 },
+    { flag: '--max-loops', type: 'number', default: 5 },
+    { flag: '--coverage', type: 'number', default: 0 },
+    { flag: '--target-coverage', type: 'number', default: 80 },
+    { flag: '--output', type: 'string', default: 'json' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, args);
+
+  // Parse JSON fields with error handling
+  const parseJsonField = (str) => {
+    if (!str) return null;
+    try {
+      return JSON.parse(str);
+    } catch (e) {
+      console.error('[fix-metrics] Failed to parse JSON:', e.message);
+      return null;
+    }
   };
 
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--calculate':
-        result.command = 'calculate';
-        break;
-      case '--check-gates':
-        result.command = 'check-gates';
-        break;
-      case '--report':
-        result.command = 'report';
-        break;
-      case '--auto-reentry':
-        result.command = 'auto-reentry';
-        break;
-      case '--severity-counts':
-        try {
-          result.severityCounts = JSON.parse(args[++i]);
-        } catch (e) {
-          console.error('[fix-metrics] Failed to parse --severity-counts JSON:', e.message);
-        }
-        break;
-      case '--fixes-applied':
-        try {
-          result.fixesApplied = JSON.parse(args[++i]);
-        } catch (e) {
-          console.error('[fix-metrics] Failed to parse --fixes-applied JSON:', e.message);
-        }
-        break;
-      case '--fixes-remaining':
-        try {
-          result.fixesRemaining = JSON.parse(args[++i]);
-        } catch (e) {
-          console.error('[fix-metrics] Failed to parse --fixes-remaining JSON:', e.message);
-        }
-        break;
-      case '--files-modified':
-        result.filesModified = parseInt(args[++i], 10) || 0;
-        break;
-      case '--fix-id':
-        result.fixId = args[++i];
-        break;
-      case '--output-path':
-        result.outputPath = args[++i];
-        break;
-      case '--metrics-json':
-        try {
-          result.metricsJson = JSON.parse(args[++i]);
-        } catch (e) {
-          console.error('[fix-metrics] Failed to parse --metrics-json JSON:', e.message);
-        }
-        break;
-      case '--rates':
-        try {
-          result.ratesJson = JSON.parse(args[++i]);
-        } catch (e) {
-          console.error('[fix-metrics] Failed to parse --rates JSON:', e.message);
-        }
-        break;
-      case '--loops-completed':
-        result.loopsCompleted = parseInt(args[++i], 10) || 0;
-        break;
-      case '--max-loops':
-        result.maxLoops = parseInt(args[++i], 10) || 5;
-        break;
-      case '--coverage':
-        result.coverage = parseInt(args[++i], 10) || 0;
-        break;
-      case '--target-coverage':
-        result.targetCoverage = parseInt(args[++i], 10) || 80;
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
+  // Determine command
+  let command = null;
+  if (parsed.calculate) command = 'calculate';
+  else if (parsed.checkGates) command = 'check-gates';
+  else if (parsed.report) command = 'report';
+  else if (parsed.autoReentry) command = 'auto-reentry';
+  else if (parsed.help) command = 'help';
 
-  return result;
+  return {
+    command,
+    severityCounts: parseJsonField(parsed.severityCounts),
+    fixesApplied: parseJsonField(parsed.fixesApplied),
+    fixesRemaining: parseJsonField(parsed.fixesRemaining),
+    filesModified: parsed.filesModified,
+    fixId: parsed.fixId,
+    outputPath: parsed.outputPath,
+    metricsJson: parseJsonField(parsed.metricsJson),
+    ratesJson: parseJsonField(parsed.rates),
+    loopsCompleted: parsed.loopsCompleted,
+    maxLoops: parsed.maxLoops,
+    coverage: parsed.coverage,
+    targetCoverage: parsed.targetCoverage,
+    output: parsed.output
+  };
 }
 
 // Main CLI

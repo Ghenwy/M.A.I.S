@@ -296,78 +296,50 @@ Exit Codes:
 }
 
 function parseArgs(args) {
-  const result = {
-    command: null,
-    projectId: null,
-    subphaseId: null,
-    agent: null,
-    durationSeconds: 0,
-    result: 'SUCCESS',
-    dodVerified: [],
-    dodMissing: [],
-    evidencePaths: [],
-    filesModified: [],
-    testsAffected: [],
-    notes: '',
-    output: 'json'
+  const { parseCliArgs } = require('../shared/arg-parser');
+
+  const ARG_DEFS = [
+    { flag: '--create', type: 'boolean', default: false },
+    { flag: '--read', type: 'boolean', default: false },
+    { flag: '--list', type: 'boolean', default: false },
+    { flag: '--help', aliases: ['-h'], type: 'boolean', default: false },
+    { flag: '--project-id', type: 'string', default: null },
+    { flag: '--subphase-id', type: 'string', default: null },
+    { flag: '--agent', type: 'string', default: null },
+    { flag: '--duration', type: 'number', default: 0 },
+    { flag: '--result', type: 'string', default: 'SUCCESS' },
+    { flag: '--dod-verified', type: 'string', default: '' },
+    { flag: '--dod-missing', type: 'string', default: '' },
+    { flag: '--evidence', type: 'string', default: '' },
+    { flag: '--files', type: 'string', default: '' },
+    { flag: '--tests', type: 'string', default: '' },
+    { flag: '--notes', type: 'string', default: '' },
+    { flag: '--output', type: 'string', default: 'json' }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, args);
+
+  let command = null;
+  if (parsed.create) command = 'create';
+  else if (parsed.read) command = 'read';
+  else if (parsed.list) command = 'list';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    projectId: parsed.project_id,
+    subphaseId: parsed.subphase_id,
+    agent: parsed.agent,
+    durationSeconds: parsed.duration,
+    result: parsed.result,
+    dodVerified: (parsed.dod_verified || '').split(',').filter(Boolean),
+    dodMissing: (parsed.dod_missing || '').split(',').filter(Boolean),
+    evidencePaths: (parsed.evidence || '').split(',').filter(Boolean),
+    filesModified: (parsed.files || '').split(',').filter(Boolean),
+    testsAffected: (parsed.tests || '').split(',').filter(Boolean),
+    notes: parsed.notes,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--create':
-        result.command = 'create';
-        break;
-      case '--read':
-        result.command = 'read';
-        break;
-      case '--list':
-        result.command = 'list';
-        break;
-      case '--project-id':
-        result.projectId = args[++i];
-        break;
-      case '--subphase-id':
-        result.subphaseId = args[++i];
-        break;
-      case '--agent':
-        result.agent = args[++i];
-        break;
-      case '--duration':
-        result.durationSeconds = parseInt(args[++i], 10) || 0;
-        break;
-      case '--result':
-        result.result = args[++i];
-        break;
-      case '--dod-verified':
-        result.dodVerified = (args[++i] || '').split(',').filter(Boolean);
-        break;
-      case '--dod-missing':
-        result.dodMissing = (args[++i] || '').split(',').filter(Boolean);
-        break;
-      case '--evidence':
-        result.evidencePaths = (args[++i] || '').split(',').filter(Boolean);
-        break;
-      case '--files':
-        result.filesModified = (args[++i] || '').split(',').filter(Boolean);
-        break;
-      case '--tests':
-        result.testsAffected = (args[++i] || '').split(',').filter(Boolean);
-        break;
-      case '--notes':
-        result.notes = args[++i] || '';
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 // Main CLI

@@ -14,6 +14,75 @@ const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./mi
 
 /**
  * @owner mais_tech_excell
+ * Score PRD to Plan compatibility (extracted for CCN reduction)
+ */
+function scorePrdToPlan(data) {
+  let score = 0;
+
+  // Metadata (30 points)
+  if (data.metadata?.project_id) score += 10;
+  if (data.metadata?.scope) score += 10;
+  if (data.metadata?.stack) score += 10;
+
+  // Content (50 points)
+  if (data.useCases?.CORE) score += 20;
+  if (data.architecture?.pattern) score += 15;
+  if (data.architecture?.modules) score += 15;
+
+  // QA & Constraints (20 points)
+  if (data.qa || data.constraints || data.cleanCode) score += 20;
+
+  return Math.min(score, 100);
+}
+
+/**
+ * @owner mais_tech_excell
+ * Score Plan to Executor compatibility (extracted for CCN reduction)
+ */
+function scorePlanToExecutor(data) {
+  let score = 0;
+
+  // Metadata (20 points)
+  if (data.metadata?.project_id) score += 20;
+
+  // Phases (40 points)
+  if (data.phases && Array.isArray(data.phases)) {
+    score += 10;
+    if (data.phases.length >= 4) score += 10;
+
+    let totalSubphases = 0;
+    for (const phase of data.phases) {
+      totalSubphases += (phase.subphases || []).length;
+    }
+
+    const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+    if (totalSubphases >= minimumSubphases) score += 20;
+  }
+
+  // Dependency Graph (30 points)
+  if (data.dependency_graph?.execution_order) score += 20;
+  if (data.dependency_graph?.parallel_groups) score += 10;
+
+  // Subphase Quality (10 points)
+  let validSubphases = 0;
+  let totalSubphases = 0;
+  for (const phase of data.phases || []) {
+    for (const sp of phase.subphases || []) {
+      totalSubphases++;
+      if (sp.id && sp.name && sp.objective && sp.assigned_agent && sp.dod) {
+        validSubphases++;
+      }
+    }
+  }
+  if (totalSubphases > 0) {
+    score += Math.round((validSubphases / totalSubphases) * 10);
+  }
+
+  return Math.min(score, 100);
+}
+
+/**
+ * @owner mais_tech_excell
  * Calculate compatibility score between source and target
  *
  * @param {string} source - Source type ('prd' | 'plan')
@@ -22,77 +91,12 @@ const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./mi
  * @returns {number} Score 0-100
  */
 function calculateCompatibilityScore(source, target, data) {
-  let score = 0;
-  let maxScore = 0;
-
-  // PRD -> Plan validation
   if (source === 'prd' && target === 'plan') {
-    maxScore = 100;
-
-    // Metadata (30 points)
-    if (data.metadata) {
-      if (data.metadata.project_id) score += 10;
-      if (data.metadata.scope) score += 10;
-      if (data.metadata.stack) score += 10;
-    }
-
-    // Content (50 points)
-    if (data.useCases && data.useCases.CORE) score += 20;
-    if (data.architecture) {
-      if (data.architecture.pattern) score += 15;
-      if (data.architecture.modules) score += 15;
-    }
-
-    // QA & Constraints (20 points)
-    if (data.qa || data.constraints || data.cleanCode) score += 20;
-
-    return Math.min(score, maxScore);
+    return scorePrdToPlan(data);
   }
 
-  // Plan -> Executor validation
   if (source === 'plan' && target === 'executor') {
-    maxScore = 100;
-
-    // Metadata (20 points)
-    if (data.metadata && data.metadata.project_id) score += 20;
-
-    // Phases (40 points)
-    if (data.phases && Array.isArray(data.phases)) {
-      score += 10; // Has phases
-
-      if (data.phases.length >= 4) score += 10; // Minimum phases
-
-      let totalSubphases = 0;
-      for (const phase of data.phases) {
-        totalSubphases += (phase.subphases || []).length;
-      }
-
-      const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
-      if (totalSubphases >= minimumSubphases) score += 20; // Dynamic minimum threshold
-    }
-
-    // Dependency Graph (30 points)
-    if (data.dependency_graph) {
-      if (data.dependency_graph.execution_order) score += 20;
-      if (data.dependency_graph.parallel_groups) score += 10;
-    }
-
-    // Subphase Quality (10 points)
-    let validSubphases = 0;
-    let totalSubphases = 0;
-    for (const phase of data.phases || []) {
-      for (const sp of phase.subphases || []) {
-        totalSubphases++;
-        if (sp.id && sp.name && sp.objective && sp.assigned_agent && sp.dod) {
-          validSubphases++;
-        }
-      }
-    }
-    if (totalSubphases > 0) {
-      score += Math.round((validSubphases / totalSubphases) * 10);
-    }
-
-    return Math.min(score, maxScore);
+    return scorePlanToExecutor(data);
   }
 
   return 0;

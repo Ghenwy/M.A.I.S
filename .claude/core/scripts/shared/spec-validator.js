@@ -14,6 +14,41 @@ const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('./mi
 
 /**
  * @owner mais_tech_excell
+ * Scoring rules for PRD specs (extracted for CCN reduction)
+ */
+const PRD_SCORING_RULES = [
+  { check: s => s.metadata?.project_id, points: 5 },
+  { check: s => s.metadata?.scope, points: 5 },
+  { check: s => s.metadata?.stack, points: 5 },
+  { check: s => s.metadata?.version, points: 5 },
+  { check: s => s.objective?.what, points: 5 },
+  { check: s => s.objective?.why, points: 5 },
+  { check: s => s.objective?.deliverables, points: 5 },
+  { check: s => s.useCases?.CORE, points: 10 },
+  { check: s => s.useCases?.NICE || s.useCases?.STRETCH, points: 10 },
+  { check: s => s.architecture?.pattern, points: 10 },
+  { check: s => s.architecture?.modules, points: 10 },
+  { check: s => s.qa, points: 5 },
+  { check: s => s.cleanCode, points: 5 },
+  { check: s => s.constraints, points: 5 },
+  { check: s => s.contracts, points: 10 },
+];
+
+/**
+ * @owner mais_tech_excell
+ * Scoring rules for Plan specs (extracted for CCN reduction)
+ */
+const PLAN_SCORING_RULES = [
+  { check: s => s.metadata?.project_id, points: 5 },
+  { check: s => s.phases?.length > 0, points: 10 },
+  { check: s => s.phases?.length >= 4, points: 5 },
+  { check: s => s.phases?.every(p => p.subphases?.length > 0), points: 10 },
+  { check: s => s.dependency_graph?.execution_order, points: 10 },
+  { check: s => s.dependency_graph?.parallel_groups, points: 10 },
+];
+
+/**
+ * @owner mais_tech_excell
  * Calculate quality score for spec
  *
  * @param {Object} spec - Parsed spec object
@@ -24,59 +59,16 @@ function calculateScore(spec, specType) {
   let score = 0;
   const maxScore = 100;
 
-  // Metadata completeness (20 points)
-  if (spec.metadata) {
-    if (spec.metadata.project_id) score += 5;
-    if (spec.metadata.scope) score += 5;
-    if (spec.metadata.stack) score += 5;
-    if (spec.metadata.version) score += 5;
-  }
-
-  // Objective clarity (15 points)
-  if (spec.objective) {
-    if (spec.objective.what) score += 5;
-    if (spec.objective.why) score += 5;
-    if (spec.objective.deliverables) score += 5;
-  }
-
-  // Type-specific scoring (65 points)
-  if (specType === 'prd') {
-    // Use cases (20 points)
-    if (spec.useCases) {
-      if (spec.useCases.CORE) score += 10;
-      if (spec.useCases.NICE || spec.useCases.STRETCH) score += 10;
+  // Apply rules based on type
+  const rules = specType === 'prd' ? PRD_SCORING_RULES : PLAN_SCORING_RULES;
+  for (const rule of rules) {
+    if (rule.check(spec)) {
+      score += rule.points;
     }
-
-    // Architecture (20 points)
-    if (spec.architecture) {
-      if (spec.architecture.pattern) score += 10;
-      if (spec.architecture.modules) score += 10;
-    }
-
-    // QA & CleanCode (15 points)
-    if (spec.qa) score += 5;
-    if (spec.cleanCode) score += 5;
-    if (spec.constraints) score += 5;
-
-    // Contracts (10 points)
-    if (spec.contracts) score += 10;
   }
 
+  // Plan-specific subphase quality scoring
   if (specType === 'plan') {
-    // Phases (25 points)
-    if (spec.phases && spec.phases.length > 0) {
-      score += 10;
-      if (spec.phases.length >= 4) score += 5;
-      if (spec.phases.every(p => p.subphases && p.subphases.length > 0)) score += 10;
-    }
-
-    // Dependency graph (20 points)
-    if (spec.dependency_graph) {
-      if (spec.dependency_graph.execution_order) score += 10;
-      if (spec.dependency_graph.parallel_groups) score += 10;
-    }
-
-    // Subphases quality (20 points)
     let totalSubphases = 0;
     let validSubphases = 0;
     for (const phase of spec.phases || []) {
@@ -135,6 +127,49 @@ function validatePRD(spec) {
 
 /**
  * @owner mais_tech_excell
+ * Validate plan structure and phases (extracted helper)
+ */
+function validatePlanStructure(spec, errors, warnings) {
+  if (!spec.phases) {
+    errors.push('Missing phases');
+    return 0;
+  }
+
+  if (spec.phases.length < 4) {
+    errors.push(`Only ${spec.phases.length} phases (minimum 4)`);
+  }
+
+  let totalSubphases = 0;
+  for (const phase of spec.phases) {
+    if (!phase.phase) errors.push(`Phase missing 'phase' field`);
+    if (!phase.subphases) warnings.push(`Phase ${phase.phase || '?'} has no subphases`);
+    totalSubphases += phase.subphases?.length || 0;
+  }
+
+  const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
+  if (totalSubphases < minimumSubphases) {
+    errors.push(`Only ${totalSubphases} subphases (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
+  }
+
+  return totalSubphases;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Validate subphases quality (extracted helper)
+ */
+function validatePlanSubphases(spec, errors, warnings) {
+  for (const phase of spec.phases || []) {
+    for (const sp of phase.subphases || []) {
+      if (!sp.id) warnings.push(`Subphase missing id in ${phase.phase}`);
+      if (!sp.assigned_agent) warnings.push(`Subphase ${sp.id || '?'} missing assigned_agent`);
+      if (!sp.dod || sp.dod.length === 0) errors.push(`Subphase ${sp.id || '?'} has no DoD`);
+    }
+  }
+}
+
+/**
+ * @owner mais_tech_excell
  * Validate Plan spec
  *
  * @param {Object} spec - Parsed Plan spec
@@ -146,25 +181,10 @@ function validatePlan(spec) {
 
   // Required fields
   if (!spec.metadata?.project_id) errors.push('Missing project_id');
-  if (!spec.phases) errors.push('Missing phases');
   if (!spec.dependency_graph) errors.push('Missing dependency_graph');
 
   // Phase validation
-  if (spec.phases) {
-    if (spec.phases.length < 4) errors.push(`Only ${spec.phases.length} phases (minimum 4)`);
-
-    let totalSubphases = 0;
-    for (const phase of spec.phases) {
-      if (!phase.phase) errors.push(`Phase missing 'phase' field`);
-      if (!phase.subphases) warnings.push(`Phase ${phase.phase || '?'} has no subphases`);
-      totalSubphases += phase.subphases?.length || 0;
-    }
-
-    const minimumSubphases = calculateMinimumSubphases(totalSubphases, { capToTotal: false });
-    if (totalSubphases < minimumSubphases) {
-      errors.push(`Only ${totalSubphases} subphases (minimum ${minimumSubphases}, rule: ${getMinimumSubphasesRuleText()})`);
-    }
-  }
+  validatePlanStructure(spec, errors, warnings);
 
   // Dependency graph validation
   if (spec.dependency_graph) {
@@ -173,13 +193,7 @@ function validatePlan(spec) {
   }
 
   // Subphase validation
-  for (const phase of spec.phases || []) {
-    for (const sp of phase.subphases || []) {
-      if (!sp.id) warnings.push(`Subphase missing id in ${phase.phase}`);
-      if (!sp.assigned_agent) warnings.push(`Subphase ${sp.id || '?'} missing assigned_agent`);
-      if (!sp.dod || sp.dod.length === 0) errors.push(`Subphase ${sp.id || '?'} has no DoD`);
-    }
-  }
+  validatePlanSubphases(spec, errors, warnings);
 
   return {
     valid: errors.length === 0,

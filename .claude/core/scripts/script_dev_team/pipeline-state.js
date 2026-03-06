@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson } = require('../shared/file-utils');
 
 // Import shared utilities
@@ -27,72 +28,47 @@ const PROJECT_ROOT = getProjectRoot();
 
 /**
  * @owner mais_ops_docs_one
- * Parse CLI arguments
+ * Parse CLI arguments using shared utility
  */
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const result = {
-    command: null,
-    statePath: null,
-    data: null,
-    step: null,
-    status: null,
-    event: null,
-    message: null,
-    increment: false,
-    output: 'json'
+  const ARG_DEFS = [
+    { flag: '--load', type: 'boolean', default: false },
+    { flag: '--save', type: 'boolean', default: false },
+    { flag: '--update-step', type: 'boolean', default: false },
+    { flag: '--add-history', type: 'boolean', default: false },
+    { flag: '--update-loop', type: 'boolean', default: false },
+    { flag: '--path', type: 'string', default: null },
+    { flag: '--data', type: 'string', default: null },
+    { flag: '--step', type: 'string', default: null },
+    { flag: '--status', type: 'string', default: null },
+    { flag: '--event', type: 'string', default: null },
+    { flag: '--message', type: 'string', default: null },
+    { flag: '--increment', type: 'boolean', default: false },
+    { flag: '--output', type: 'string', default: 'json' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+
+  let command = null;
+  if (parsed.load) command = 'load';
+  else if (parsed.save) command = 'save';
+  else if (parsed.updateStep) command = 'update-step';
+  else if (parsed.addHistory) command = 'add-history';
+  else if (parsed.updateLoop) command = 'update-loop';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    statePath: parsed.path,
+    data: parsed.data,
+    step: parsed.step,
+    status: parsed.status,
+    event: parsed.event,
+    message: parsed.message,
+    increment: parsed.increment,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--load':
-        result.command = 'load';
-        break;
-      case '--save':
-        result.command = 'save';
-        break;
-      case '--update-step':
-        result.command = 'update-step';
-        break;
-      case '--add-history':
-        result.command = 'add-history';
-        break;
-      case '--update-loop':
-        result.command = 'update-loop';
-        break;
-      case '--path':
-        result.statePath = args[++i];
-        break;
-      case '--data':
-        result.data = args[++i];
-        break;
-      case '--step':
-        result.step = args[++i];
-        break;
-      case '--status':
-        result.status = args[++i];
-        break;
-      case '--event':
-        result.event = args[++i];
-        break;
-      case '--message':
-        result.message = args[++i];
-        break;
-      case '--increment':
-        result.increment = true;
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 /**

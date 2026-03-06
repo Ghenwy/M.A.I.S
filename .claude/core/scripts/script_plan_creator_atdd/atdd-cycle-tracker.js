@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
+const { parseCliArgs } = require('../shared/arg-parser');
 
 const FRAMEWORK_ROOT = path.join(__dirname, '..', '..', '..', '..', '.claude', 'Framework');
 const OUTPUT_DIR = path.join(FRAMEWORK_ROOT, 'commands', 'mais_plan_creator_atdd');
@@ -299,103 +300,58 @@ function addTest(projectId, testId, options = {}) {
 
 /**
  * @owner mais_tech_one
- * CLI Interface
+ * Execute command based on parsed arguments
  */
-function cli() {
-  const args = process.argv.slice(2);
-  const output = { format: 'text' };
-
-  // Parse arguments
-  let projectId = null;
-  let testId = null;
-  let state = null;
-  let testCount = 0;
-  let reason = '';
-  let tests = [];
-
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
-      case '--project-id':
-        projectId = args[++i];
-        break;
-      case '--test-id':
-        testId = args[++i];
-        break;
-      case '--state':
-        state = args[++i].toUpperCase();
-        break;
-      case '--tests':
-        testCount = parseInt(args[++i], 10);
-        break;
-      case '--reason':
-        reason = args[++i];
-        break;
-      case '--output':
-        output.format = args[++i];
-        break;
-      case '--tests-file':
-        // Load tests from JSON file
-        const testsFile = args[++i];
-        if (fs.existsSync(testsFile)) {
-          tests = readJson(testsFile);
-        }
-        break;
-    }
-  }
-
-  // Determine command
-  const command = args[0];
-
+function executeCommand(command, parsed) {
   let result;
 
   switch (command) {
-    case '--init':
-      if (!projectId) {
+    case 'init':
+      if (!parsed.projectId) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
-        // Auto-generate test entries if count provided but no explicit tests array
-        let initTests = tests;
-        if (tests.length === 0 && testCount > 0) {
+        let initTests = parsed.tests;
+        if (parsed.tests.length === 0 && parsed.testCount > 0) {
           initTests = [];
-          for (let i = 1; i <= testCount; i++) {
+          for (let i = 1; i <= parsed.testCount; i++) {
             initTests.push({ id: `AT-CORE-${String(i).padStart(3, '0')}`, type: 'UNIT' });
           }
         }
-        result = initTracking(projectId, testCount, { tests: initTests });
+        result = initTracking(parsed.projectId, parsed.testCount, { tests: initTests });
       }
       break;
 
-    case '--update':
-      if (!projectId || !testId || !state) {
+    case 'update':
+      if (!parsed.projectId || !parsed.testId || !parsed.state) {
         result = { success: false, error: 'MISSING_ARGS', message: 'Requires --project-id, --test-id, --state' };
       } else {
-        result = updateTestState(projectId, testId, state, reason);
+        result = updateTestState(parsed.projectId, parsed.testId, parsed.state, parsed.reason);
       }
       break;
 
-    case '--status':
-      if (!projectId) {
+    case 'status':
+      if (!parsed.projectId) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
-        result = getStatus(projectId);
+        result = getStatus(parsed.projectId);
       }
       break;
 
-    case '--validate':
-      if (!projectId) {
+    case 'validate':
+      if (!parsed.projectId) {
         result = { success: false, error: 'MISSING_PROJECT_ID' };
       } else {
-        result = validateCompletion(projectId);
+        result = validateCompletion(parsed.projectId);
       }
       break;
 
-    case '--add-test':
-      if (!projectId || !testId) {
+    case 'add-test':
+      if (!parsed.projectId || !parsed.testId) {
         result = { success: false, error: 'MISSING_ARGS', message: 'Requires --project-id, --test-id' };
       } else {
-        result = addTest(projectId, testId, {
-          acceptance_criterion: args.includes('--ac') ? args[args.indexOf('--ac') + 1] : null,
-          type: args.includes('--type') ? args[args.indexOf('--type') + 1] : 'UNIT'
+        result = addTest(parsed.projectId, parsed.testId, {
+          acceptance_criterion: parsed.ac || null,
+          type: parsed.type || 'UNIT'
         });
       }
       break;
@@ -442,8 +398,49 @@ Examples:
       };
   }
 
+  return result;
+}
+
+/**
+ * @owner mais_tech_one
+ * CLI Interface
+ */
+function cli() {
+  const rawArgs = process.argv.slice(2);
+  const command = (rawArgs[0] || '').replace(/^--/, '');
+
+  // Parse CLI arguments
+  const ARG_DEFS = [
+    { flag: '--project-id', type: 'string', default: null },
+    { flag: '--test-id', type: 'string', default: null },
+    { flag: '--state', type: 'string', default: null },
+    { flag: '--tests', type: 'number', default: 0 },
+    { flag: '--reason', type: 'string', default: '' },
+    { flag: '--output', type: 'string', default: 'text' },
+    { flag: '--tests-file', type: 'string', default: null },
+    { flag: '--ac', type: 'string', default: null },
+    { flag: '--type', type: 'string', default: 'UNIT' }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, rawArgs.slice(1));
+
+  // Load tests from file if provided
+  let tests = [];
+  if (parsed.testsFile && fs.existsSync(parsed.testsFile)) {
+    tests = readJson(parsed.testsFile);
+  }
+  parsed.tests = tests;
+
+  // Normalize state to uppercase
+  if (parsed.state) {
+    parsed.state = parsed.state.toUpperCase();
+  }
+
+  // Execute command
+  const result = executeCommand(command, parsed);
+
   // Output
-  if (output.format === 'json') {
+  if (parsed.output === 'json') {
     console.log(JSON.stringify(result, null, 2));
   } else {
     if (result.usage) {

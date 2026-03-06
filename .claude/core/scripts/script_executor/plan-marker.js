@@ -386,62 +386,42 @@ Exit Codes:
 }
 
 function parseArgs(args) {
-  const result = {
-    command: null,
-    planPath: null,
-    subphaseId: null,
-    status: null,
-    completedBy: null,
-    notes: '',
-    actualTimeMinutes: null,
-    result: null,
-    output: 'json'
+  const { parseCliArgs } = require('../shared/arg-parser');
+
+  const ARG_DEFS = [
+    { flag: '--mark', type: 'boolean', default: false },
+    { flag: '--status', type: 'boolean', default: false },
+    { flag: '--stats', type: 'boolean', default: false },
+    { flag: '--help', aliases: ['-h'], type: 'boolean', default: false },
+    { flag: '--plan-path', type: 'string', default: null },
+    { flag: '--subphase-id', type: 'string', default: null },
+    { flag: '--status-val', type: 'string', default: null },
+    { flag: '--completed-by', type: 'string', default: null },
+    { flag: '--notes', type: 'string', default: '' },
+    { flag: '--actual-time', type: 'number', default: null },
+    { flag: '--result', type: 'string', default: null },
+    { flag: '--output', type: 'string', default: 'json' }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, args);
+
+  let command = null;
+  if (parsed.mark) command = 'mark';
+  else if (parsed.status) command = 'status';
+  else if (parsed.stats) command = 'stats';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    planPath: parsed.plan_path,
+    subphaseId: parsed.subphase_id,
+    status: parsed.status_val,
+    completedBy: parsed.completed_by,
+    notes: parsed.notes || '',
+    actualTimeMinutes: parsed.actual_time,
+    result: parsed.result,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--mark':
-        result.command = 'mark';
-        break;
-      case '--status':
-        result.command = 'status';
-        break;
-      case '--stats':
-        result.command = 'stats';
-        break;
-      case '--plan-path':
-        result.planPath = args[++i];
-        break;
-      case '--subphase-id':
-        result.subphaseId = args[++i];
-        break;
-      case '--status-val':
-        result.status = args[++i];
-        break;
-      case '--completed-by':
-        result.completedBy = args[++i];
-        break;
-      case '--notes':
-        result.notes = args[++i] || '';
-        break;
-      case '--actual-time':
-        result.actualTimeMinutes = parseFloat(args[++i]) || null;
-        break;
-      case '--result':
-        result.result = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 // Main CLI

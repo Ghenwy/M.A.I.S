@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const { readJson, writeJson, ensureDir } = require('./file-utils');
 const { getProjectRoot } = require('./project-root');
+const { parseCliArgs } = require('./arg-parser');
 
 const PROJECT_ROOT = getProjectRoot();
 
@@ -325,72 +326,8 @@ function getStatus(checkpoint) {
     return summary;
 }
 
-/**
- * @owner mais_tech_excell
- * CLI entry point
- */
-function main() {
-    const args = process.argv.slice(2);
-
-    let command = null;
-    let pipelineId = null;
-    let scope = 'MVP';
-    let contextPath = null;
-    let phase = null;
-    let outputPath = null;
-    let error = null;
-
-    for (let i = 0; i < args.length; i++) {
-        switch (args[i]) {
-            case '--init':
-                command = 'init';
-                break;
-            case '--next':
-                command = 'next';
-                break;
-            case '--checkpoint':
-                command = 'checkpoint';
-                break;
-            case '--status':
-                command = 'status';
-                break;
-            case '--generate-command':
-                command = 'generate-command';
-                break;
-            case '--sync':
-                command = 'sync';
-                break;
-            case '--get-current-phase':
-                command = 'get-current-phase';
-                break;
-            case '--pipeline-id':
-            case '--project-id':  // Alias for backwards compatibility (S-002 fix)
-                pipelineId = args[++i];
-                break;
-            case '--scope':
-                scope = args[++i];
-                break;
-            case '--context':
-                contextPath = args[++i];
-                break;
-            case '--phase':
-                phase = args[++i];
-                break;
-            case '--output':
-                outputPath = args[++i];
-                break;
-            case '--error':
-                error = args[++i];
-                break;
-            case '--help':
-            case '-h':
-                command = 'help';
-                break;
-        }
-    }
-
-    if (command === 'help' || !command) {
-        console.log(`
+// Help text constant (extracted for reduction)
+const HELP_TEXT = `
 MAIS+ Phase Checkpoint Loop - F-010 Fix
 
 Usage:
@@ -423,10 +360,36 @@ Options:
 Exit Codes:
   0 - Success
   1 - Error
-`);
-        process.exit(0);
-    }
+`;
 
+/**
+ * @owner mais_tech_excell
+ * Argument definitions for CLI parsing
+ */
+const ARG_DEFS = [
+  { flag: '--init',             type: 'boolean', default: false },
+  { flag: '--next',             type: 'boolean', default: false },
+  { flag: '--checkpoint',       type: 'boolean', default: false },
+  { flag: '--status',           type: 'boolean', default: false },
+  { flag: '--generate-command', type: 'boolean', default: false },
+  { flag: '--sync',             type: 'boolean', default: false },
+  { flag: '--get-current-phase',type: 'boolean', default: false },
+  { flag: '--fail',             type: 'boolean', default: false },
+  { flag: '--help',             type: 'boolean', default: false, aliases: ['-h'] },
+  { flag: '--pipeline-id',      type: 'string',  default: null,  aliases: ['--project-id'] },
+  { flag: '--scope',            type: 'string',  default: 'MVP' },
+  { flag: '--context',          type: 'string',  default: null },
+  { flag: '--phase',            type: 'string',  default: null },
+  { flag: '--output',           type: 'string',  default: null },
+  { flag: '--error',            type: 'string',  default: null },
+];
+
+/**
+ * @owner mais_tech_excell
+ * Execute command dispatcher (extracted for CCN reduction)
+ */
+function executeCommand(command, opts) {
+    const { pipelineId, scope, contextPath, phase, outputPath, error } = opts;
     let result = {};
 
     switch (command) {
@@ -509,7 +472,6 @@ Exit Codes:
             }
             break;
 
-        // F-010 Integration commands
         case 'sync':
             result = handleSyncCommand(process.argv.slice(2));
             break;
@@ -518,6 +480,36 @@ Exit Codes:
             result = handleGetCurrentPhase(process.argv.slice(2));
             break;
     }
+
+    return result;
+}
+
+/**
+ * @owner mais_tech_excell
+ * CLI entry point
+ */
+function main() {
+    const args = process.argv.slice(2);
+    const parsed = parseCliArgs(ARG_DEFS, args);
+
+    const command = (() => {
+        const FLAGS = ['init', 'next', 'checkpoint', 'status', 'generate-command', 'sync', 'get-current-phase', 'fail', 'help'];
+        return FLAGS.find(f => parsed[f]) || null;
+    })();
+
+    if (command === 'help' || !command) {
+        console.log(HELP_TEXT);
+        process.exit(0);
+    }
+
+    const result = executeCommand(command, {
+        pipelineId: parsed['pipeline-id'],
+        scope: parsed['scope'],
+        contextPath: parsed['context'],
+        phase: parsed['phase'],
+        outputPath: parsed['output'],
+        error: parsed['error']
+    });
 
     console.log(JSON.stringify(result, null, 2));
     process.exit(result.success ? 0 : 1);
@@ -532,6 +524,61 @@ if (require.main === module) {
 // F-010 INTEGRATION: Pipeline Context Sync Functions
 // These functions bridge phase-checkpoint with pipeline_context.json
 // ============================================================
+
+/**
+ * @owner mais_tech_excell
+ * Phase to step mapping constant
+ */
+const PHASE_TO_STEP_MAP = {
+    'D0': null,    'D1': 'prd',     'D2': 'plan',
+    'D3': 'exec',  'D4': 'analyst', 'D5': 'fixer',
+    'D5.5': 'verify', 'D6': null
+};
+
+/**
+ * @owner mais_tech_excell
+ * Phase to state mapping constant
+ */
+const PHASE_TO_STATE_MAP = {
+    'D1': 'PRD_COMPLETE',      'D2': 'PLAN_COMPLETE',
+    'D3': 'EXEC_COMPLETE',     'D4': 'ANALYST_COMPLETE',
+    'D5': 'FIXER_COMPLETE',    'D5.5': 'VERIFY_COMPLETE',
+    'D6': 'PIPELINE_COMPLETE'
+};
+
+/**
+ * @owner mais_tech_excell
+ * Apply artifact updates based on phase (extracted for CCN reduction)
+ */
+function applyArtifactUpdate(context, phase, outputPath) {
+    if (!outputPath) return;
+    const artifactMap = {
+        'D1': 'prd_path',
+        'D2': 'plan_path',
+        'D4': 'analysis_path',
+        'D5': 'fix_report_path'
+    };
+    if (artifactMap[phase]) {
+        context.artifacts[artifactMap[phase]] = outputPath;
+    }
+}
+
+/**
+ * @owner mais_tech_excell
+ * Get phase state (extracted for CCN reduction)
+ */
+function getPhaseState(phase, error, step) {
+    if (error) {
+        return {
+            step_state: (step || 'UNKNOWN').toUpperCase() + '_FAILED',
+            status: 'failed'
+        };
+    }
+    return {
+        step_state: PHASE_TO_STATE_MAP[phase] || phase,
+        status: phase === 'D6' ? 'complete' : 'running'
+    };
+}
 
 /**
  * @owner mais_tech_excell
@@ -553,72 +600,27 @@ function syncPhaseToPipelineContext(pipelineId, phase, options = {}) {
     }
 
     const now = new Date().toISOString();
-
-    // Map phase to step
-    const phaseToStep = {
-        'D0': null,  // Initialization - no step
-        'D1': 'prd',
-        'D2': 'plan',
-        'D3': 'exec',
-        'D4': 'analyst',
-        'D5': 'fixer',
-        'D5.5': 'verify',
-        'D6': null   // Terminal
-    };
-
-    const step = phaseToStep[phase];
+    const step = PHASE_TO_STEP_MAP[phase];
 
     // Update step status
     if (step && pipelineContext.steps && pipelineContext.steps[step]) {
+        pipelineContext.steps[step].status = error ? 'failed' : 'complete';
         if (error) {
-            pipelineContext.steps[step].status = 'failed';
             pipelineContext.steps[step].error = error;
-        } else {
-            pipelineContext.steps[step].status = 'complete';
         }
         pipelineContext.steps[step].completed_at = now;
-
         if (outputPath) {
             pipelineContext.steps[step].output_path = outputPath;
         }
     }
 
-    // Update artifacts based on phase
-    if (outputPath) {
-        switch (phase) {
-            case 'D1':
-                pipelineContext.artifacts.prd_path = outputPath;
-                break;
-            case 'D2':
-                pipelineContext.artifacts.plan_path = outputPath;
-                break;
-            case 'D4':
-                pipelineContext.artifacts.analysis_path = outputPath;
-                break;
-            case 'D5':
-                pipelineContext.artifacts.fix_report_path = outputPath;
-                break;
-        }
-    }
+    // Update artifacts
+    applyArtifactUpdate(pipelineContext, phase, outputPath);
 
     // Update state
-    const stepToState = {
-        'D1': 'PRD_COMPLETE',
-        'D2': 'PLAN_COMPLETE',
-        'D3': 'EXEC_COMPLETE',
-        'D4': 'ANALYST_COMPLETE',
-        'D5': 'FIXER_COMPLETE',
-        'D5.5': 'VERIFY_COMPLETE',
-        'D6': 'PIPELINE_COMPLETE'
-    };
-
-    if (error) {
-        pipelineContext.state.current_step = (step || 'UNKNOWN').toUpperCase() + '_FAILED';
-        pipelineContext.state.current_status = 'failed';
-    } else {
-        pipelineContext.state.current_step = stepToState[phase] || pipelineContext.state.current_step;
-        pipelineContext.state.current_status = phase === 'D6' ? 'complete' : 'running';
-    }
+    const { step_state, status } = getPhaseState(phase, error, step);
+    pipelineContext.state.current_step = step_state;
+    pipelineContext.state.current_status = status;
 
     // Count completed steps
     const completedCount = Object.values(pipelineContext.steps || {})

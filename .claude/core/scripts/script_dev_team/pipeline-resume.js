@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson } = require('../shared/file-utils');
 
 // Import shared utilities
@@ -58,45 +59,42 @@ const STATE_TO_STEP = {
 
 /**
  * @owner mais_ops_docs_one
- * Parse CLI arguments
+ * Detect step from state using dispatch table
+ */
+function detectStepFromState(state) {
+  const currentState = state?.context?.current_state || 'IDLE';
+  return STATE_TO_STEP[currentState] || 'D0';
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Parse CLI arguments using shared utility
  */
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const result = {
-    command: null,
-    statePath: null,
-    output: 'json'
+  const ARG_DEFS = [
+    { flag: '--detect-step', type: 'boolean', default: false },
+    { flag: '--find-latest', type: 'boolean', default: false },
+    { flag: '--validate-resumable', type: 'boolean', default: false },
+    { flag: '--get-context', type: 'boolean', default: false },
+    { flag: '--state-path', type: 'string', default: null },
+    { flag: '--output', type: 'string', default: 'json' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+
+  let command = null;
+  if (parsed.detectStep) command = 'detect-step';
+  else if (parsed.findLatest) command = 'find-latest';
+  else if (parsed.validateResumable) command = 'validate-resumable';
+  else if (parsed.getContext) command = 'get-context';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    statePath: parsed.statePath,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--detect-step':
-        result.command = 'detect-step';
-        break;
-      case '--find-latest':
-        result.command = 'find-latest';
-        break;
-      case '--validate-resumable':
-        result.command = 'validate-resumable';
-        break;
-      case '--get-context':
-        result.command = 'get-context';
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 /**

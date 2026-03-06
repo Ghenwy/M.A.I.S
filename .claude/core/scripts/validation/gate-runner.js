@@ -98,74 +98,73 @@ function parseYAMLFrontmatter(content) {
 
 /**
  * @owner mais_tech_excell
- * Carga gates desde un plan (JSON o MD)
+ * Load gates from JSON format
  */
-function loadGates(planPath) {
-  const content = fs.readFileSync(planPath, 'utf8');
+function loadGatesFromJson(plan) {
+  const gates = [];
 
-  // JSON format
-  if (planPath.endsWith('.json')) {
-    const plan = JSON.parse(content);
-    const gates = [];
+  function search(obj, prefix = '') {
+    if (!obj || typeof obj !== 'object') return;
 
-    function search(obj, prefix = '') {
-      if (!obj || typeof obj !== 'object') return;
+    if (obj.command && obj.expected) {
+      gates.push({
+        name: obj.name || prefix,
+        command: obj.command,
+        expected: obj.expected,
+        timeout_sec: obj.timeout_sec || 60,
+        retry: obj.retry || 0,
+        artifacts: obj.artifacts || []
+      });
+      return;
+    }
 
-      // Si es un success_criteria con command
-      if (obj.command && obj.expected) {
-        gates.push({
-          name: obj.name || prefix,
-          command: obj.command,
-          expected: obj.expected,
-          timeout_sec: obj.timeout_sec || 60,
-          retry: obj.retry || 0,
-          artifacts: obj.artifacts || []
-        });
-        return;
-      }
-
-      // Buscar en success_criteria
-      if (obj.success_criteria) {
-        for (const [gateName, gate] of Object.entries(obj.success_criteria)) {
-          if (gate.command) {
-            gates.push({
-              name: gateName.replace('GATE_', ''),
-              command: gate.command,
-              expected: gate.expected || 'exit_code=0',
-              timeout_sec: gate.timeout_sec || 60,
-              retry: gate.retry || 0,
-              artifacts: gate.artifacts || []
-            });
-          }
-        }
-      }
-
-      // Buscar recursivamente
-      for (const [k, v] of Object.entries(obj)) {
-        if (k !== 'success_criteria') {
-          search(v, prefix ? `${prefix}.${k}` : k);
+    if (obj.success_criteria) {
+      for (const [gateName, gate] of Object.entries(obj.success_criteria)) {
+        if (gate.command) {
+          gates.push({
+            name: gateName.replace('GATE_', ''),
+            command: gate.command,
+            expected: gate.expected || 'exit_code=0',
+            timeout_sec: gate.timeout_sec || 60,
+            retry: gate.retry || 0,
+            artifacts: gate.artifacts || []
+          });
         }
       }
     }
 
-    search(plan);
-    return gates;
+    for (const [k, v] of Object.entries(obj)) {
+      if (k !== 'success_criteria') {
+        search(v, prefix ? `${prefix}.${k}` : k);
+      }
+    }
   }
 
-  // YAML frontmatter format (preferred)
-  const frontmatter = parseYAMLFrontmatter(content);
-  if (frontmatter?.gates) {
-    return Object.entries(frontmatter.gates).map(([name, gate]) => ({
-      name: name.replace('GATE_', ''),
-      command: gate.command,
-      expected: gate.expected || 'exit_code=0',
-      timeout_sec: gate.timeout_sec || 60,
-      retry: gate.retry || 0,
-      artifacts: gate.artifacts || []
-    }));
-  }
+  search(plan);
+  return gates;
+}
 
-  // Legacy Markdown parser (fallback)
+/**
+ * @owner mais_tech_excell
+ * Load gates from YAML frontmatter format
+ */
+function loadGatesFromYaml(frontmatter) {
+  if (!frontmatter?.gates) return [];
+  return Object.entries(frontmatter.gates).map(([name, gate]) => ({
+    name: name.replace('GATE_', ''),
+    command: gate.command,
+    expected: gate.expected || 'exit_code=0',
+    timeout_sec: gate.timeout_sec || 60,
+    retry: gate.retry || 0,
+    artifacts: gate.artifacts || []
+  }));
+}
+
+/**
+ * @owner mais_tech_excell
+ * Load gates from legacy Markdown format
+ */
+function loadGatesFromMarkdown(content) {
   const gates = [];
   const lines = content.split('\n');
   let currentGate = null;
@@ -199,6 +198,29 @@ function loadGates(planPath) {
 
   if (currentGate) gates.push(currentGate);
   return gates;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Carga gates desde un plan (JSON o MD)
+ */
+function loadGates(planPath) {
+  const content = fs.readFileSync(planPath, 'utf8');
+
+  // JSON format
+  if (planPath.endsWith('.json')) {
+    const plan = JSON.parse(content);
+    return loadGatesFromJson(plan);
+  }
+
+  // YAML frontmatter format (preferred)
+  const frontmatter = parseYAMLFrontmatter(content);
+  if (frontmatter?.gates) {
+    return loadGatesFromYaml(frontmatter);
+  }
+
+  // Legacy Markdown parser (fallback)
+  return loadGatesFromMarkdown(content);
 }
 
 /**
