@@ -35,7 +35,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |-- templates/           # MIGRATED -> .claude/templates/ (legacy symlink)
 `-- test/                # Test framework (22+ suites)
     |-- runner.js        # Master test runner
-    |-- integration/     # Integration tests (v10.3.2+) ⭐
+    |-- integration/     # Integration tests (v10.3.2+)
     |   |-- test-full-pipeline.js
     |   |-- test-prd-to-plan.js
     |   `-- test-plan-to-executor.js
@@ -90,7 +90,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ## Shared Utilities (18)
 
-All 18 utilities in `.claude/core/scripts/shared/` — use these to eliminate code duplication:
+All 18 utilities in `.claude/core/scripts/shared/` -- use these to eliminate code duplication:
 
 `file-utils.js` / `sequence-manager.js` / `resolver-base.js` / `preflight-protocol.js` / `spec-validator.js` / `compatibility-bridge.js` / `toon-helper.js` / `state-sync.js` / `batch-runner.js` / `progress-indicator.js` / `phase-checkpoint.js` / `state-bridge.js` / `output-chunker.js` / `constraint-validator.js` / `chunk-integration.js` / `project-root.js` / `minimum-subphases.js` / `settings-loader.js`
 

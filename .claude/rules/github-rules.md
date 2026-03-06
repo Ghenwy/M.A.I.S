@@ -19,7 +19,4 @@ last_verified: 2026-03-05
 - **GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide.
 
 ---
-*MAIS+ Framework v10.3.2 | GitHub Rules*
-
----
 *MAIS+ Framework v10.3.2 | GitHub Operations Rules | Verified: 2026-03-05*
