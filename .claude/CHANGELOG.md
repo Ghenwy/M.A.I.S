@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-05 22:58 UTC                                                                   Total Commits: 296  
+|  Generated: 2026-03-06 00:45 UTC                                                                   Total Commits: 303  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 296 commits | 98 features | 68 fixes | Last: 5 mar 2026
+[R] 303 commits | 98 features | 72 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   247 commits  (35.3/day)
-|     Last 30d:  296 commits  (9.9/day)
-|     Last 90d:  296 commits  (3.3/day)
+|     Last 7d:   254 commits  (36.3/day)
+|     Last 30d:  303 commits  (10.1/day)
+|     Last 90d:  303 commits  (3.4/day)
 |
 +======================================================================================================================
 
@@ -107,7 +107,7 @@
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
 |
-|   [!] FIX (66)
+|   [!] FIX (70)
 |   ------------------------------------------------------------------------
 |   [a3a2567c] 26/02 - fix: update project name in package-lock.json and adjust sync timestamps in executor_memo...
 |   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
@@ -175,8 +175,12 @@
 |   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
 |   [16d185b6] 05/03 - fix(tests): agent-v2-structure -- canonical frontmatter fields + tier from agents.json index
 |   [de48b14a] 05/03 - fix(tests): agent-v2-structure -- remove loc_budget suite + memory from required
+|   [aaf9d231] 06/03 - fix(rules): correct "Task tool" -> "Agent tool" in 4 files (P0 contradiction)
+|   [4cf6a5e7] 06/03 - fix(rules): structural health -- footer, numbering, ASCII, orphan, phantom cmd
+|   [26be3c59] 06/03 - fix(docs): update stale counts + remove phantom paths
+|   [b9460bd1] 06/03 - fix(rules): align retry policy, temp path, error memory timing
 |
-|   [?] REFACTOR (14)
+|   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -192,8 +196,9 @@
 |   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
+|   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
 |
-|   [#] DOCS (22)
+|   [#] DOCS (23)
 |   ------------------------------------------------------------------------
 |   [af4ddf2d] 26/02 - docs(cascade): add Templates module to Claude Cascade and fix stale core/templates refs
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
@@ -217,6 +222,7 @@
 |   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
 |   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
 |   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
+|   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
@@ -232,7 +238,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (44)
+|   [~] CHORE (45)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -278,6 +284,7 @@
 |   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
 |   [6e8938be] 05/03 - chore(framework): sync 2026-03-05 session -- metrics, reports, sequences, cache
 |   [49dd004e] 05/03 - chore(gitignore): untrack 50 auto-generated runtime artifacts
+|   [36192186] 05/03 - chore(rules): add subagent dispatch, CoT, error memory, architecture patterns
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -329,7 +336,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 336/1000
+|                                   Auto-generated from git log | Lines: 343/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
