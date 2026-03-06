@@ -104,7 +104,7 @@ matrix_contract:
   ordering: "sort by rule_id asc"
 
 agent_binding:
-  read_index: ".claude/CORE/cleanCodeRules/cleanCode/index.yaml"
+  read_index: ".claude/core/cleanCode/index.yaml"
   use_whitelists: true
   enforce_gates: true
   when_violations: ["Emitir matriz (id, severidad, evidencia, advice).", "Plan de refactor <=5 pasos con tiempos.", "No acciones destructivas sin --confirm."]
