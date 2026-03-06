@@ -95,12 +95,12 @@
     ciNotConfigured = false;
     fetch('/api/github/ci')
       .then(r => r.json())
-      .then((d: { ok?: boolean; configured?: boolean; error?: string; runs?: CiRun[] } | CiRun[]) => {
+      .then((d: { ok?: boolean; configured?: boolean; error?: string; data?: CiRun[]; runs?: CiRun[] } | CiRun[]) => {
         if (!Array.isArray(d) && d.ok === false) {
           if (d.configured === false) { ciNotConfigured = true; }
           else { ciError = d.error ?? 'GitHub API error'; }
         } else {
-          ciData = Array.isArray(d) ? d : (d.runs ?? []);
+          ciData = Array.isArray(d) ? d : (d.data ?? d.runs ?? []);
         }
       })
       .catch((e: Error) => { ciError = e.message; })
@@ -114,12 +114,12 @@
     issuesError = null;
     fetch('/api/github/issues')
       .then(r => r.json())
-      .then((d: { ok?: boolean; configured?: boolean; error?: string } | Issue[]) => {
+      .then((d: { ok?: boolean; configured?: boolean; error?: string; data?: Issue[] } | Issue[]) => {
         if (!Array.isArray(d) && d.ok === false) {
           if ((d as { configured?: boolean }).configured === false) { issuesError = 'Configure GitHub token in settings.local.json -> secrets.github_token'; }
           else { issuesError = (d as { error?: string }).error ?? 'GitHub API error'; }
         } else {
-          issuesData = Array.isArray(d) ? d : [];
+          issuesData = Array.isArray(d) ? d : (d.data ?? []);
         }
       })
       .catch((e: Error) => { issuesError = e.message; })
@@ -133,12 +133,12 @@
     prsError = null;
     fetch('/api/github/prs')
       .then(r => r.json())
-      .then((d: { ok?: boolean; configured?: boolean; error?: string } | PR[]) => {
+      .then((d: { ok?: boolean; configured?: boolean; error?: string; data?: PR[] } | PR[]) => {
         if (!Array.isArray(d) && d.ok === false) {
           if ((d as { configured?: boolean }).configured === false) { prsError = 'Configure GitHub token in settings.local.json -> secrets.github_token'; }
           else { prsError = (d as { error?: string }).error ?? 'GitHub API error'; }
         } else {
-          prsData = Array.isArray(d) ? d : [];
+          prsData = Array.isArray(d) ? d : (d.data ?? []);
         }
       })
       .catch((e: Error) => { prsError = e.message; })
@@ -152,12 +152,12 @@
     branchesError = null;
     fetch('/api/github/branches')
       .then(r => r.json())
-      .then((d: { ok?: boolean; configured?: boolean; error?: string } | Branch[]) => {
+      .then((d: { ok?: boolean; configured?: boolean; error?: string; data?: Branch[] } | Branch[]) => {
         if (!Array.isArray(d) && d.ok === false) {
           if ((d as { configured?: boolean }).configured === false) { branchesError = 'Configure GitHub token in settings.local.json -> secrets.github_token'; }
           else { branchesError = (d as { error?: string }).error ?? 'GitHub API error'; }
         } else {
-          branchesData = Array.isArray(d) ? d : [];
+          branchesData = Array.isArray(d) ? d : (d.data ?? []);
         }
       })
       .catch((e: Error) => { branchesError = e.message; })
@@ -171,12 +171,12 @@
     milestonesError = null;
     fetch('/api/github/milestones')
       .then(r => r.json())
-      .then((d: { ok?: boolean; configured?: boolean; error?: string } | Milestone[]) => {
+      .then((d: { ok?: boolean; configured?: boolean; error?: string; data?: Milestone[] } | Milestone[]) => {
         if (!Array.isArray(d) && d.ok === false) {
           if ((d as { configured?: boolean }).configured === false) { milestonesError = 'Configure GitHub token in settings.local.json -> secrets.github_token'; }
           else { milestonesError = (d as { error?: string }).error ?? 'GitHub API error'; }
         } else {
-          milestonesData = Array.isArray(d) ? d : [];
+          milestonesData = Array.isArray(d) ? d : (d.data ?? []);
         }
       })
       .catch((e: Error) => { milestonesError = e.message; })
