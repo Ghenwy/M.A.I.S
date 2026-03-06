@@ -108,7 +108,7 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.16: 27 suites
+// v2.16: 33 suites
 // - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
 // - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {

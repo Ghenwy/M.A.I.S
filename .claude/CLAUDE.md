@@ -142,7 +142,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 22 suites | Usage: `--suite=name --verbose`
+**Runner**: `node .claude/core/test/runner.js` | 33 suites | Usage: `--suite=name --verbose`
 
 ---
 
