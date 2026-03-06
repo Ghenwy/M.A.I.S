@@ -10,6 +10,18 @@
     data && data.length > 0 ? Object.keys(data[0]) : []
   );
 
+  const DISPLAY_NAMES: Record<string, string> = {
+    deploymentFrequency: 'Deployment Frequency',
+    leadTime: 'Lead Time',
+    changeFailureRate: 'Change Failure Rate',
+    mttr: 'MTTR',
+    grade: 'Grade',
+  };
+
+  function displayHeader(col: string): string {
+    return DISPLAY_NAMES[col] ?? col.replace(/([A-Z])/g, ' $1').trim();
+  }
+
   function cellValue(val: unknown): string {
     if (val === null || val === undefined) return '—';
     if (typeof val === 'object') return JSON.stringify(val);
@@ -95,7 +107,7 @@
           <thead>
             <tr>
               {#each headers as col}
-                <th scope="col">{col}</th>
+                <th scope="col">{displayHeader(col)}</th>
               {/each}
             </tr>
           </thead>

@@ -2,13 +2,14 @@
   import type { EventBus } from '../../../ipc/types';
   import { onDestroy } from 'svelte';
   import { MetricsService } from '../../../services/MetricsService';
+  import { applyGlobalTheme } from '../../../services/ThemeService';
 
   interface Props { bus: EventBus; windowId?: string; theme: 'light' | 'dark'; }
   const { bus, windowId, theme }: Props = $props();
 
   function toggleTheme(): void {
     const next: 'light' | 'dark' = theme === 'dark' ? 'light' : 'dark';
-    bus.emit('theme:change', { mode: next });
+    applyGlobalTheme(next);
   }
 
   // G-02: Session ID (generated once, persisted in sessionStorage)

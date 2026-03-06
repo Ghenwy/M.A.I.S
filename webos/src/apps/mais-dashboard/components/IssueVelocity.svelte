@@ -176,6 +176,7 @@
     border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
+    flex: 1;
   }
 
   .card-header {
@@ -263,23 +264,23 @@
   .chart-svg { display: block; overflow: visible; }
 
   :global(.grid-line) {
-    stroke: rgba(255, 255, 255, 0.06);
+    stroke: var(--db-border-sub, rgba(255, 255, 255, 0.06));
     stroke-width: 1;
   }
 
   :global(.axis-line) {
-    stroke: rgba(255, 255, 255, 0.14);
+    stroke: var(--db-border, rgba(255, 255, 255, 0.14));
     stroke-width: 1;
   }
 
   :global(.tick-label) {
-    fill: rgba(255, 255, 255, 0.38);
+    fill: var(--db-text-faint, rgba(255, 255, 255, 0.45));
     font-family: 'DM Sans', sans-serif;
     font-size: 9px;
   }
 
   :global(.x-label) {
-    fill: rgba(255, 255, 255, 0.45);
+    fill: var(--db-text-mute, rgba(255, 255, 255, 0.62));
     font-family: 'DM Sans', sans-serif;
     font-size: 9px;
   }

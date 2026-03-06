@@ -328,6 +328,27 @@
   ];
 
   const latestRun = $derived(ciData && ciData.length > 0 ? ciData[0] : null);
+
+  // C-08: Ensure label chips with bright colors are darkened for WCAG AA compliance
+  function ensureContrast(hex: string): string {
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    // Relative luminance (WCAG formula)
+    const lum = (v: number): number => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const L = 0.2126 * lum(r) + 0.7152 * lum(g) + 0.0722 * lum(b);
+    // If color is bright (luminance > 0.35), darken to 70% brightness
+    if (L > 0.35) {
+      const dr = Math.round(r * 0.55);
+      const dg = Math.round(g * 0.55);
+      const db = Math.round(b * 0.55);
+      return `rgb(${dr},${dg},${db})`;
+    }
+    return `#${hex}`;
+  }
 </script>
 
 <section class="github-panel" aria-label="GitHub Panel">
@@ -385,7 +406,7 @@
               <tbody>
                 {#each ciData as run (run.id)}
                   <tr>
-                    <td class="td-name">{run.name}</td>
+                    <td class="td-name" title={run.name}>{run.name}</td>
                     <td class="td-branch"><code class="mono">{run.head_branch}</code></td>
                     <td>
                       <CiStatusBadge run={run} />
@@ -414,7 +435,10 @@
             </table>
           </div>
         {:else}
-          <div class="empty-state">No CI runs found.</div>
+          <div class="empty-state" role="status">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>No CI runs found.</span>
+          </div>
         {/if}
       </div>
 
@@ -445,13 +469,13 @@
                 {#each issuesData as issue (issue.number)}
                   <tr>
                     <td class="td-num">#{issue.number}</td>
-                    <td class="td-name">{issue.title}</td>
+                    <td class="td-name" title={issue.title}>{issue.title}</td>
                     <td>
                       <span class="state-pill state-{issue.state}">{issue.state}</span>
                     </td>
                     <td class="td-labels">
                       {#each issue.labels as lbl}
-                        <span class="lbl-chip" style="background: #{lbl.color}22; color: #{lbl.color};">{lbl.name}</span>
+                        <span class="lbl-chip" style="background: #{lbl.color}22; color: {ensureContrast(lbl.color)};">{lbl.name}</span>
                       {/each}
                     </td>
                     <td class="td-date">{formatDate(issue.created_at)}</td>
@@ -466,7 +490,10 @@
             </table>
           </div>
         {:else if issuesData}
-          <div class="empty-state">No issues found.</div>
+          <div class="empty-state" role="status">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01M15 9h.01M9 13s1 2 3 2 3-2 3-2"/></svg>
+            <span>No issues found.</span>
+          </div>
         {/if}
       </div>
 
@@ -495,7 +522,7 @@
                 {#each prsData as pr (pr.number)}
                   <tr>
                     <td class="td-num">#{pr.number}</td>
-                    <td class="td-name">{pr.title}</td>
+                    <td class="td-name" title={pr.title}>{pr.title}</td>
                     <td>
                       <span class="state-pill state-{pr.state}">{pr.state}</span>
                     </td>
@@ -513,7 +540,10 @@
             </table>
           </div>
         {:else if prsData}
-          <div class="empty-state">No pull requests found.</div>
+          <div class="empty-state" role="status">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9a9 9 0 0 0 9 9"/></svg>
+            <span>No pull requests found.</span>
+          </div>
         {/if}
       </div>
 
@@ -540,9 +570,14 @@
                     <td class="td-name"><code class="mono">{branch.name}</code></td>
                     <td>
                       {#if branch.protected}
-                        <span class="state-pill state-protected">protected</span>
+                        <span class="state-pill state-locked">
+                          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                          </svg>
+                          Protected
+                        </span>
                       {:else}
-                        <span class="state-pill state-open">open</span>
+                        <span class="state-pill state-unprotected">Unprotected</span>
                       {/if}
                     </td>
                     <td><code class="mono sha">{shortSha(branch.commit?.sha)}</code></td>
@@ -552,7 +587,10 @@
             </table>
           </div>
         {:else if branchesData}
-          <div class="empty-state">No branches found.</div>
+          <div class="empty-state" role="status">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            <span>No branches found.</span>
+          </div>
         {/if}
       </div>
 
@@ -593,7 +631,10 @@
             </table>
           </div>
         {:else if milestonesData}
-          <div class="empty-state">No milestones found.</div>
+          <div class="empty-state" role="status">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6l9-4 9 4v6c0 5-4 9-9 10C7 21 3 17 3 12V6z"/></svg>
+            <span>No milestones found.</span>
+          </div>
         {/if}
       </div>
 
@@ -632,6 +673,7 @@
 
   <!-- MR-13: Create Issue modal -->
   {#if issueModalOpen}
+    <svelte:window onkeydown={(e) => { if (e.key === 'Escape' && !issueFormLoading) issueModalOpen = false; }} />
     <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Create new issue">
       <div class="modal-card">
         <h3 class="modal-title">New Issue</h3>
@@ -707,7 +749,7 @@
     border-bottom: 2px solid transparent;
     color: var(--db-text-mute, rgba(255, 255, 255, 0.45));
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.875rem;
     font-weight: 500;
     padding: 6px 12px;
     cursor: pointer;
@@ -735,17 +777,17 @@
   /* Config / error / loading / empty notices */
   .config-notice {
     font-size: 0.8rem;
-    color: rgba(255, 200, 0, 0.85);
-    background: rgba(255, 170, 0, 0.08);
-    border: 1px solid rgba(255, 170, 0, 0.18);
+    color: #D4A017;
+    background: rgba(255, 170, 0, 0.12);
+    border: 1px solid rgba(255, 170, 0, 0.22);
     border-radius: var(--mais-radius-sm, 4px);
     padding: 10px 14px;
     line-height: 1.5;
   }
   .config-notice code {
     font-family: 'Courier New', monospace;
-    color: var(--mais-sky, #87CEEB);
-    background: rgba(135, 206, 235, 0.08);
+    color: #5BA3C9;
+    background: rgba(91, 163, 201, 0.12);
     padding: 1px 4px;
     border-radius: 3px;
   }
@@ -758,18 +800,23 @@
 
   .error-state {
     font-size: 0.8rem;
-    color: #FF6B6B;
-    background: rgba(255, 107, 107, 0.08);
-    border: 1px solid rgba(255, 107, 107, 0.18);
+    color: var(--mais-error, #E63946);
+    background: rgba(230, 57, 70, 0.10);
+    border: 1px solid rgba(230, 57, 70, 0.22);
     border-radius: var(--mais-radius-sm, 4px);
     padding: 10px 14px;
   }
 
   .empty-state {
     font-size: 0.8rem;
-    color: var(--db-text-faint, rgba(255, 255, 255, 0.28));
-    padding: 12px 0;
+    color: var(--db-text-mute, rgba(255, 255, 255, 0.62));
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
   }
+  .empty-state svg { color: var(--db-text-faint, rgba(255, 255, 255, 0.45)); }
 
   /* Latest badge row */
   .latest-badge-row {
@@ -806,7 +853,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    background: rgba(0, 0, 0, 0.15);
+    background: var(--db-sunken, rgba(0, 0, 0, 0.15));
     border-bottom: 1px solid var(--db-border, rgba(255, 255, 255, 0.12));
     white-space: nowrap;
   }
@@ -859,10 +906,12 @@
     text-transform: lowercase;
     white-space: nowrap;
   }
-  .state-open     { color: var(--mais-green, #22c55e); background: rgba(34, 197, 94, 0.12); }
-  .state-closed   { color: var(--db-text-mute, rgba(255,255,255,0.45)); background: rgba(255,255,255,0.07); }
-  .state-merged   { color: #A78BFA; background: rgba(167, 139, 250, 0.12); }
-  .state-protected { color: #FFCC44; background: rgba(255, 204, 68, 0.12); }
+  .state-open        { color: var(--mais-green, #22c55e); background: rgba(34, 197, 94, 0.12); }
+  .state-closed      { color: var(--db-text-mute, rgba(255,255,255,0.45)); background: rgba(255,255,255,0.07); }
+  .state-merged      { color: var(--mais-purple, #A78BFA); background: rgba(167, 139, 250, 0.12); }
+  .state-protected   { color: var(--mais-amber, #FFCC44); background: rgba(255, 204, 68, 0.12); }
+  .state-locked      { color: var(--mais-amber, #FFCC44); background: rgba(255, 204, 68, 0.12); display: inline-flex; align-items: center; gap: 4px; }
+  .state-unprotected { color: var(--db-text-mute, rgba(255,255,255,0.62)); background: rgba(255,255,255,0.07); }
 
   /* Label chips */
   .lbl-chip {
@@ -901,7 +950,7 @@
   .modal-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--os-backdrop, rgba(0, 0, 0, 0.55));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -927,9 +976,9 @@
   }
   .modal-error {
     font-size: 0.75rem;
-    color: #FF6B6B;
-    background: rgba(255, 107, 107, 0.08);
-    border: 1px solid rgba(255, 107, 107, 0.18);
+    color: var(--mais-error, #E63946);
+    background: rgba(230, 57, 70, 0.10);
+    border: 1px solid rgba(230, 57, 70, 0.22);
     border-radius: 4px;
     padding: 6px 10px;
     margin: 0;
@@ -940,10 +989,10 @@
     color: var(--db-text-mute, rgba(255, 255, 255, 0.45));
     font-family: 'DM Sans', sans-serif;
   }
-  .req { color: #FF6B6B; }
+  .req { color: var(--mais-error, #E63946); }
   .form-hint { font-weight: 400; color: var(--db-text-faint, rgba(255, 255, 255, 0.28)); }
   .form-input, .form-textarea {
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--db-sunken, rgba(0, 0, 0, 0.25));
     border: 1px solid var(--db-border, rgba(255, 255, 255, 0.12));
     border-radius: 4px;
     color: var(--db-text, rgba(255, 255, 255, 0.92));
@@ -989,7 +1038,12 @@
     transition: opacity 0.12s;
   }
   .btn-submit:hover:not(:disabled) { opacity: 0.85; }
-  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--db-border, rgba(255, 255, 255, 0.12));
+    color: var(--db-text-mute, rgba(255, 255, 255, 0.62));
+  }
   .btn-rerun {
     background: var(--os-surface-variant, #2a2a5a);
     color: var(--os-info, #1e90ff);
