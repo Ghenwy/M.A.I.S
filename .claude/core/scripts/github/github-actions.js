@@ -73,6 +73,17 @@ const {
   deleteBranch
 } = require('./github-branches');
 
+// Phase 2 domain modules
+const { computeVitalityScore, scoreToGrade } = require('./health-score');
+const { compareBranches, computeConflictRisk } = require('./branch-awareness');
+const { detectStack, renderTemplate } = require('./workflow-generator');
+const { fetchIssueGraph } = require('./issue-graph');
+const { verifyPlaybook, listPlaybooks } = require('./playbook-verifier');
+const { fetchMemoryReport } = require('./memory-recovery');
+const { syncLabels, batchLabel } = require('./label-manager');
+const { getLatestRelease, updateReadmeRelease, linkCommitToIssue } = require('./release-utils');
+const { parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON } = require('./test-reporter');
+
 // ============================================
 // CLI UTILITIES
 // ============================================
@@ -426,6 +437,118 @@ async function ghCmdSecrets(args, owner, repo) {
 }
 
 // ============================================
+// CLI COMMAND HANDLERS — PHASE 2
+// ============================================
+
+async function ghCmdVitality(args, owner, repo) {
+  const asJson = args[1] === '--json';
+  const result = await computeVitalityScore(owner, repo);
+  if (asJson) { console.log(JSON.stringify(result, null, 2)); return; }
+  ghHeader(`Vitality Score: ${result.score}/100 (${scoreToGrade(result.score)})`);
+  for (const [dim, val] of Object.entries(result.breakdown || {})) {
+    console.log(`  ${dim}: ${val}`);
+  }
+}
+
+async function ghCmdCompare(args, owner, repo) {
+  requireGHArg(args[1], 'compare <branch1> [branch2]');
+  const asJson = args[3] === '--json';
+  const base = args[1];
+  const head = args[2] || 'master';
+  const result = await compareBranches(owner, repo, base, head);
+  const risk = computeConflictRisk(result);
+  if (asJson) { console.log(JSON.stringify({ base, head, risk, ...result }, null, 2)); return; }
+  ghHeader(`Branch Comparison: ${base} vs ${head}`);
+  console.log(`Conflict risk: ${risk}/100 | Ahead: ${result.aheadBy || 0} | Behind: ${result.behindBy || 0}`);
+  console.log(`Files changed: ${(result.files || []).length}`);
+}
+
+async function ghCmdWorkflowGen(args) {
+  const stack = args[1] ? args[1].toLowerCase() : detectStack(process.cwd());
+  const type = (args[2] || 'ci').toLowerCase();
+  const asJson = args[3] === '--json';
+  const yaml = renderTemplate(stack, type);
+  if (asJson) { console.log(JSON.stringify({ stack, type, yaml })); return; }
+  ghHeader(`Workflow Template: ${stack}/${type}`);
+  console.log(yaml);
+}
+
+async function ghCmdIssueGraph(args, owner, repo) {
+  const asJson = args[1] === '--json';
+  const result = await fetchIssueGraph(owner, repo);
+  if (asJson) { console.log(JSON.stringify(result, null, 2)); return; }
+  ghHeader('Issue Relationship Graph');
+  console.log(result.ascii || result.message || '[No relationships found]');
+}
+
+async function ghCmdPlaybook(args) {
+  const subCmd = args[1] || 'list';
+  if (subCmd === 'list') {
+    const books = await listPlaybooks();
+    ghHeader('Playbooks');
+    for (const b of books) console.log(`- ${b.name} | verified: ${b.verified || 'N/A'}`);
+  } else if (subCmd === 'verify') {
+    requireGHArg(args[2], 'playbook verify <name>');
+    const result = await verifyPlaybook(args[2]);
+    console.log(result.ok ? `[OK] ${args[2]} verified` : `[FAIL] ${result.reason}`);
+  } else {
+    console.error('Usage: node github-actions.js playbook <list|verify> [name]');
+  }
+}
+
+async function ghCmdMemory(args, owner, repo) {
+  const asJson = args[1] === '--json';
+  const result = await fetchMemoryReport(owner, repo);
+  if (asJson) { console.log(JSON.stringify(result, null, 2)); return; }
+  ghHeader('Institutional Memory Pulse');
+  console.log(result.pulse || result.summary || '[No pulse generated]');
+}
+
+async function ghCmdLabels(args, owner, repo) {
+  const subCmd = args[1] || 'list';
+  if (subCmd === 'sync') {
+    const result = await syncLabels(owner, repo);
+    console.log(`[OK] Labels synced: ${result.created} created, ${result.updated} updated`);
+  } else if (subCmd === 'batch') {
+    requireGHArg(args[2] && args[3] ? args[2] : null, 'labels batch <issue-numbers-csv> <label>');
+    const numbers = args[2].split(',').map(n => n.trim());
+    const result = await batchLabel(owner, repo, numbers, args[3]);
+    console.log(`[OK] Labelled ${result.count} issue(s) with "${args[3]}"`);
+  } else {
+    console.error('Usage: node github-actions.js labels <sync|batch> ...');
+  }
+}
+
+async function ghCmdRelease(args, owner, repo) {
+  const subCmd = args[1] || 'latest';
+  if (subCmd === 'latest') {
+    const rel = await getLatestRelease(owner, repo);
+    const asJson = args[2] === '--json';
+    if (asJson) { console.log(JSON.stringify(rel, null, 2)); return; }
+    ghHeader(`Latest Release: ${rel.tag_name}`);
+    console.log(`Name:      ${rel.name}\nPublished: ${rel.published_at}\nURL:       ${rel.html_url}`);
+  } else if (subCmd === 'update-readme') {
+    const result = await updateReadmeRelease(owner, repo);
+    console.log(result.ok ? `[OK] README updated with ${result.tag}` : `[FAIL] ${result.reason}`);
+  } else {
+    console.error('Usage: node github-actions.js release <latest|update-readme>');
+  }
+}
+
+async function ghCmdCommitLink(args, owner, repo) {
+  requireGHArg(args[1] && args[2] ? args[1] : null, 'commit-link <commit-sha> <issue-number>');
+  const result = await linkCommitToIssue(owner, repo, args[1], args[2]);
+  console.log(result.ok ? `[OK] Commit ${args[1].slice(0, 7)} linked to #${args[2]}` : `[FAIL] ${result.reason}`);
+}
+
+async function ghCmdTestReport(args) {
+  const format = (args[1] || 'json').toLowerCase();
+  const text = args[2] ? require('fs').readFileSync(args[2], 'utf-8') : '';
+  const report = buildReport([parseRunnerOutput(text, 'runner')]);
+  console.log(format === 'junit' ? toJUnit(report) : reportToJSON(report, true));
+}
+
+// ============================================
 // USAGE
 // ============================================
 
@@ -473,6 +596,21 @@ SECRET SCANNING:
 HEALTH:
   health [--json]         Check GitHub connectivity + rate limit status
   token                   Check if token is configured
+
+PHASE 2 — ANALYTICS & INTELLIGENCE:
+  vitality [--json]                      Repository vitality score (0-100, A-F)
+  compare <base> [head] [--json]         Branch conflict risk analysis
+  workflow-gen [stack] [type] [--json]   Generate CI/release/security workflow YAML
+  issue-graph [--json]                   Issue relationship ASCII graph
+  playbook list                          List all MAIS+ playbooks
+  playbook verify <name>                 Verify playbook endpoints/dates
+  memory [--json]                        Institutional memory pulse + ADR digest
+  labels sync                            Sync labels from MAIS+ brandbook colors
+  labels batch <issues-csv> <label>      Batch-label issues
+  release latest [--json]                Show latest release info
+  release update-readme                  Update README with latest release badge
+  commit-link <sha> <issue-number>       Link commit to issue via comment
+  test-report [json|junit] [file]        Convert runner output to structured report
 `);
 }
 
@@ -497,10 +635,17 @@ async function cli() {
     sync: ghCmdSync,
     secrets: ghCmdSecrets,
     health: ghCmdHealth,
-    token: () => {
-      const t = getToken();
-      console.log(t ? '[OK] Token configured' : '[FAIL] No token found');
-    }
+    token: () => { const t = getToken(); console.log(t ? '[OK] Token configured' : '[FAIL] No token found'); },
+    vitality: ghCmdVitality,
+    compare: ghCmdCompare,
+    'workflow-gen': ghCmdWorkflowGen,
+    'issue-graph': ghCmdIssueGraph,
+    playbook: ghCmdPlaybook,
+    memory: ghCmdMemory,
+    labels: ghCmdLabels,
+    release: ghCmdRelease,
+    'commit-link': ghCmdCommitLink,
+    'test-report': ghCmdTestReport
   };
 
   const handler = handlers[command];
@@ -551,7 +696,17 @@ module.exports = {
   listBranches,
   getBranch,
   listStaleBranches,
-  deleteBranch
+  deleteBranch,
+  // Phase 2 — Analytics + MR-04 Test Reporter
+  computeVitalityScore, scoreToGrade,
+  compareBranches, computeConflictRisk,
+  detectStack, renderTemplate,
+  fetchIssueGraph,
+  verifyPlaybook, listPlaybooks,
+  fetchMemoryReport,
+  syncLabels, batchLabel,
+  getLatestRelease, updateReadmeRelease, linkCommitToIssue,
+  parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON
 };
 
 // Run CLI if called directly

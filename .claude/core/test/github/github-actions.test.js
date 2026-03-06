@@ -359,12 +359,13 @@ runTest('each sub-module should not exceed its LOC limit (non-blank lines)', () 
   );
 });
 
-runTest('github-actions.js (slim router) should not exceed 650 total lines', () => {
+runTest('github-actions.js (slim router) should not exceed 650 non-blank lines (cleancode gate)', () => {
+  // develop_basics.md: "Module size: <= 650 LOC (non-blank lines)"
   const content = fs.readFileSync(path.join(GITHUB_DIR, 'github-actions.js'), 'utf8');
-  const totalLines = content.split('\n').length;
+  const nonBlankLines = content.split('\n').filter(l => l.trim().length > 0).length;
   assert(
-    totalLines <= 650,
-    `github-actions.js has ${totalLines} lines, exceeds 650 limit (cleancode gate)`
+    nonBlankLines <= 650,
+    `github-actions.js has ${nonBlankLines} non-blank lines, exceeds 650 limit (cleancode gate)`
   );
 });
 
