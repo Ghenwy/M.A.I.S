@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 13:14 UTC                                                                   Total Commits: 325  
+|  Generated: 2026-03-06 15:56 UTC                                                                   Total Commits: 333  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 325 commits | 107 features | 77 fixes | Last: 6 mar 2026
+[R] 333 commits | 110 features | 79 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   273 commits  (39.0/day)
-|     Last 30d:  325 commits  (10.8/day)
-|     Last 90d:  325 commits  (3.6/day)
+|     Last 7d:   274 commits  (39.1/day)
+|     Last 30d:  333 commits  (11.1/day)
+|     Last 90d:  333 commits  (3.7/day)
 |
 +======================================================================================================================
 
@@ -26,13 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (87)
+|   [*] NEW (85)
 |   ------------------------------------------------------------------------
-|   [baaa0dc8] 26/02 - feat(cascade): complete Context Tree Audit v2 - fix drift, add routing, create navigation...
-|   [d9d94345] 26/02 - feat(rules): add auto-commit rule for verified change sets
-|   [db975df2] 26/02 - feat(prd): add HR-PRD-001 to HR-PRD-004 hard rules to prevent output format violations
-|   [4d19384c] 26/02 - feat(prd): add HR-PRD-001 to HR-PRD-004 hard rules to prevent output format violations
-|   [21b6a6f5] 26/02 - feat(rules): add heavy command dispatch rule for token limit protection
 |   [aeef83c4] 26/02 - feat(notifications): implement Telegram Notification Bot for MAIS+ Framework (#11)
 |   [d1f295df] 26/02 - feat(notifications): add lifecycle notification hooks for full Claude Code coverage
 |   [953535d8] 26/02 - feat(notifications): add SubagentStart hook for dispatch notifications
@@ -115,11 +110,12 @@
 |   [007b4a2d] 06/03 - feat(github-panel): wire DoraDashboard, IssueVelocity, AnalyticsExport + /api/github/anal...
 |   [cc90dec1] 06/03 - feat(github): Phase 4 audit — CleanCode gate fix + Phase 4 CLI docs + WebOS CI polling
 |   [68f31685] 06/03 - feat(webos): MR-13 Create Issue modal + MR-03 polling verified
+|   [01bcc115] 06/03 - feat(github): add explainCommit + horizon field + Rerun button (GC-06, G-02, MR-13)
+|   [40da595f] 06/03 - feat(github): implement pr-checklist command with dynamic MAIS+ checklist (MR-08)
+|   [4024a26a] 06/03 - feat(e2e): implement comprehensive GitHub panel testing suite (Phases 2-6)
 |
 |   [!] FIX (74)
 |   ------------------------------------------------------------------------
-|   [2691917e] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
-|   [9170932f] 26/02 - fix(prd): add critical execution directive to prevent agent routing bypass
 |   [19c90672] 26/02 - fix(executor): add missing frontmatter and critical execution directive
 |   [89998a4f] 26/02 - fix(executor): add missing frontmatter and critical execution directive
 |   [65e0896a] 26/02 - fix(notifications): resolve 5 HIGH + 3 MEDIUM findings from post-implementation audit
@@ -192,6 +188,8 @@
 |   [d368568a] 06/03 - fix(webos): vite-fs-plugin pass-through for /api/github/* routes
 |   [c35701a3] 06/03 - fix(github-panel): read d.data envelope in all 5 fetch handlers
 |   [60d8339d] 06/03 - fix(tests): align pipeline scripts with arg-parser hyphenated key convention (#21,#22,#23...
+|   [5291db10] 06/03 - fix(github): correct release update-readme and playbook verify/list handlers (G-10, G-14)
+|   [d5024a23] 06/03 - fix(e2e): update dashboard test to expect 6 tabs including GitHub
 |
 |   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
@@ -213,7 +211,7 @@
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
 |   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
 |
-|   [#] DOCS (24)
+|   [#] DOCS (25)
 |   ------------------------------------------------------------------------
 |   [fcdd1de0] 26/02 - docs(notifications): document Telegram notification system across cascade files
 |   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
@@ -239,8 +237,9 @@
 |   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
 |   [c4cf4d05] 06/03 - docs(github-playbook): add github_definitivo.md centralized feature catalog
 |   [8ebbccb4] 06/03 - docs(github): update playbook, SKILL.md, README, inventario, runner v2.20, suite count 37
+|   [78e092bc] 06/03 - docs(e2e): update findings document with Phase 2 test results and implementation status
 |
-|   [+] TEST (7)
+|   [+] TEST (8)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
@@ -249,12 +248,13 @@
 |   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
 |   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
+|   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (48)
+|   [~] CHORE (49)
 |   ------------------------------------------------------------------------
 |   [cd7e35ff] 26/02 - chore(framework): sync session artifacts from notification bot implementation
 |   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
@@ -304,6 +304,7 @@
 |   [d7689e7d] 06/03 - chore(framework): changelog refresh + skills index + audit cleanup
 |   [865dd092] 06/03 - chore(changelog): refresh after cleanCode path fixes
 |   [26138ed0] 06/03 - chore(changelog): refresh after cleancode-gate improvements
+|   [06cf73e7] 06/03 - chore(meta): regenerate changelogs + skills index timestamp
 |
 |   [=] OTHER (15)
 |   ------------------------------------------------------------------------
@@ -327,10 +328,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Feb 26 - 3 commit(s)
+|   [CAL] Thu, Feb 26 - 10 commit(s)
 |       [?] REFACTOR: 1
 |       [#] DOCS: 1
-|       [!] FIX: 1
+|       [!] FIX: 3
+|       [*] NEW: 5
 |
 |   [CAL] Wed, Feb 25 - 2 commit(s)
 |       [=] OTHER: 2
@@ -360,7 +362,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 367/1000
+|                                   Auto-generated from git log | Lines: 369/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

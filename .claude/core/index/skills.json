@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-06T13:14:58.000Z",
+  "generated": "2026-03-06T15:51:54.319Z",
   "version": "1.0.0",
   "totalSkills": 39,
   "summary": {
@@ -854,21 +854,17 @@
       "name": "mais-skill-creator",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MAIS+ skill scaffolding tool. Generates complete skill structure (SKILL.md + index registration) from name, description, and category. Use when creating a new MAIS+ skill. Typical cases: scaffold a new automation skill, add a language-specific skill, register a new tool skill. Capabilities include frontmatter generation, IA-First Contract template, workflow sections, skills-indexer MANUAL_OVERRIDE...",
-      "purpose": "MAIS+ skill scaffolding tool",
+      "description": "MAIS+ skill scaffolding, improvement, and audit tool. Use when: creating a new skill from scratch, improving/refactoring/optimizing an existing skill, fixing a skill that undertriggers or produces low-quality output, rewriting a bloated skill, updating a skill description, auditing skill structure. EN triggers: create skill, new skill, scaffold skill, improve skill, fix skill, skill not triggering...",
+      "purpose": "MAIS+ skill scaffolding, improvement, and audit tool",
       "useCases": [
-        "creating a new MAIS+ skill",
-        "scaffold a new automation skill",
-        "add a language-specific skill",
-        "register a new tool skill"
+        "creating a new skill from scratch",
+        "improving/refactoring/optimizing an existing skill",
+        "fixing a skill that undertriggers or produces low-quality output",
+        "rewriting a bloated skill",
+        "updating a skill description",
+        "auditing skill structure"
       ],
-      "capabilities": [
-        "frontmatter generation",
-        "IA-First Contract template",
-        "workflow sections",
-        "skills-indexer MANUAL_OVERRIDES registration",
-        "index regeneration."
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-skill-creator",
         "tool": "Skill",
