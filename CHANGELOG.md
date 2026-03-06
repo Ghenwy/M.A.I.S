@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 08:38 UTC                                                                   Total Commits: 310  
+|  Generated: 2026-03-06 09:22 UTC                                                                   Total Commits: 311  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 310 commits | 98 features | 74 fixes | Last: 6 mar 2026
+[R] 311 commits | 98 features | 74 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   261 commits  (37.3/day)
-|     Last 30d:  310 commits  (10.3/day)
-|     Last 90d:  310 commits  (3.4/day)
+|     Last 7d:   262 commits  (37.4/day)
+|     Last 30d:  311 commits  (10.4/day)
+|     Last 90d:  311 commits  (3.5/day)
 |
 +======================================================================================================================
 
@@ -182,7 +182,7 @@
 |   [c5bd51b7] 06/03 - fix(cleanCode): correct broken paths + stale CCN comment in profiles
 |   [a5829864] 06/03 - fix(cleancode-gate): enable per-function CCN + silent catch detection
 |
-|   [?] REFACTOR (17)
+|   [?] REFACTOR (18)
 |   ------------------------------------------------------------------------
 |   [c9658e50] 26/02 - refactor(templates): reorganize prompts library into generation/ and operational/ domains
 |   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
@@ -201,6 +201,7 @@
 |   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
 |   [1a29c54c] 06/03 - refactor(cleancode): extract helpers in dashboard-state.js, complete executor suite
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
+|   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
 |
 |   [#] DOCS (23)
 |   ------------------------------------------------------------------------
@@ -343,7 +344,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 350/1000
+|                                   Auto-generated from git log | Lines: 351/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
