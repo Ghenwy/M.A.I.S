@@ -1,6 +1,9 @@
 # Local settings with credentials (all secrets centralized here)
 .claude/settings.local.json
 
+# Private commands (local only, not shared)
+.claude/commands/mais_change.md
+
 # Memory files (user-specific data, not shared)
 .claude/Memory/agentMemory.json
 .claude/Memory/agentMemoryLD.json

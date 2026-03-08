@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-06 18:46 UTC                                                                   Total Commits: 341  
+|  Generated: 2026-03-08 23:25 UTC                                                                   Total Commits: 342  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 341 commits | 112 features | 80 fixes | Last: 6 mar 2026
+[R] 342 commits | 112 features | 80 fixes | Last: 6 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   271 commits  (38.7/day)
-|     Last 30d:  341 commits  (11.4/day)
-|     Last 90d:  341 commits  (3.8/day)
+|     Last 7d:   234 commits  (33.4/day)
+|     Last 30d:  342 commits  (11.4/day)
+|     Last 90d:  342 commits  (3.8/day)
 |
 +======================================================================================================================
 
@@ -26,19 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (82)
+|   [*] NEW (71)
 |   ------------------------------------------------------------------------
-|   [4a8c36e8] 26/02 - feat(telegram-control): implement bidirectional bridge with dual mode
-|   [77e8baff] 26/02 - feat(telegram-control): implement Agent SDK Bridge for real-time bidirectional
-|   [971af54e] 27/02 - feat(skills): add mais-telegram skill for bot daemon management
-|   [35801136] 27/02 - feat(gateway): implement Gateway Puro - shared session across Telegram + HTTP
-|   [424e8498] 27/02 - feat(sdk-bridge): rich system prompt builder for cold-start prevention
-|   [e08fbae7] 27/02 - feat(gateway): SH-001 Session Handoff - CLI/Telegram shared session
-|   [6c1eb791] 27/02 - feat(prompts): add 29-webos WebOS Design & Architecture Specification
-|   [746f893a] 27/02 - feat(prompts): enhance 29-webos with color corrections, loading components and brand assets
-|   [9d241750] 27/02 - feat(prompts): expand 29-webos acceptance tests and add cross-cutting QA
-|   [35153673] 27/02 - feat(cascade): inject context_tree.json navigation map in hook additionalContext (Hybrid ...
-|   [eebcd291] 27/02 - feat(cascade): bridge layer + node_id refs in config + dynamic scoring from tree (Hybrid ...
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
 |   [d4a3f17c] 02/03 - feat(webos): implement Calculator and System Monitor applications
@@ -111,13 +100,8 @@
 |   [73989384] 06/03 - feat(skills): optimize mais-skill-creator to v2.0
 |   [1601e2ba] 06/03 - feat(mais-council): v2.1 skill + full eval cycle iterations 1-2
 |
-|   [!] FIX (71)
+|   [!] FIX (66)
 |   ------------------------------------------------------------------------
-|   [48ce0fda] 26/02 - fix(telegram-control): resolve 8 analyst findings including CRITICAL ratelimiter crash
-|   [a2b6a25f] 26/02 - fix(telegram-control): increase truncation to 320 chars, fix /log and add free text handler
-|   [e550b7a7] 27/02 - fix(shared): Fase 1 - P0 bug fixes in 4 shared utilities
-|   [d9baedd2] 27/02 - fix(test): make notification-config tests environment-agnostic
-|   [52adc167] 27/02 - fix(cascade): CA-01..CA-07 audit remediation - line drift, scoring coverage, keyword gaps...
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
 |   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
@@ -185,11 +169,8 @@
 |   [d5024a23] 06/03 - fix(e2e): update dashboard test to expect 6 tabs including GitHub
 |   [aaaf56da] 06/03 - fix(dashboard): audit remediation -- 35 findings across 4 sprints
 |
-|   [?] REFACTOR (17)
+|   [?] REFACTOR (14)
 |   ------------------------------------------------------------------------
-|   [79419461] 27/02 - refactor(dead-code): Fase 0 - archive v1 notification stack + dead shared utils (-2,586 LOC)
-|   [0044b715] 27/02 - refactor(core): Fases 2-4 - god module splits + pattern fixes + P2 repairs
-|   [cfbf862a] 27/02 - refactor(core): T-15/T-19/T-28 - settings accessor, pino migration, handler extraction
 |   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
 |   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
 |   [0ee325ee] 03/03 - refactor(agents): expand 6 Master agents to budget LOC (153-188)
@@ -205,16 +186,8 @@
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
 |   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
 |
-|   [#] DOCS (24)
+|   [#] DOCS (17)
 |   ------------------------------------------------------------------------
-|   [824c8af7] 27/02 - docs(telegram-control): document SDK Bridge, fix model to opus + MARVIS identity
-|   [804c66bc] 27/02 - docs(telegram-gateway): complete technical documentation via op-doc-20
-|   [794fcd30] 27/02 - docs(audit): align all README and CLAUDE.md to v10.1.0
-|   [5e85ad15] 27/02 - docs(telegram-gateway): complete setup guide, sync template, context recovery
-|   [7694c327] 27/02 - docs(templates): update prompt counts (28->29 operational, 94 total)
-|   [9aeb737e] 27/02 - docs(brandbook): add CRITICAL AI AGENT warning block at top of file
-|   [aceeb32a] 27/02 - docs(prompts): add wallpaper specs to 29-webos brand assets reference
-|   [5da23db5] 27/02 - docs(prompts): detail maiswp.jpeg as default WebOS wallpaper with visual description
 |   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
@@ -231,6 +204,7 @@
 |   [c4cf4d05] 06/03 - docs(github-playbook): add github_definitivo.md centralized feature catalog
 |   [8ebbccb4] 06/03 - docs(github): update playbook, SKILL.md, README, inventario, runner v2.20, suite count 37
 |   [78e092bc] 06/03 - docs(e2e): update findings document with Phase 2 test results and implementation status
+|   [1d4f7c74] 06/03 - docs(cleancode): add definitive roadmap consolidating 8 analysis sessions
 |
 |   [+] TEST (9)
 |   ------------------------------------------------------------------------
@@ -248,16 +222,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (52)
+|   [~] CHORE (44)
 |   ------------------------------------------------------------------------
-|   [e340d3a5] 27/02 - chore(maintenance): fix misplaced paths, regenerate inventario, add deprecation report
-|   [37d1a384] 27/02 - chore(audit): deprecation candidates report - Feb 27
-|   [01860e2e] 27/02 - chore(release): version bump 10.1.0 -> 10.2.1 across 96 files
-|   [ff157c44] 27/02 - chore(release): pre-release cleanup for v10.2.1
-|   [3630d4dd] 27/02 - chore(release): fix remaining version refs in Framework command artifacts
-|   [444a7456] 27/02 - chore(release): version bump 10.2.1 -> 10.2.2 across 107 files
-|   [bec5f9a9] 27/02 - chore(changelog): update CHANGELOG for Cascade v2.1 release (#14)
-|   [7381f41b] 27/02 - chore(framework): sync runtime artifacts post Cascade v2.1 (#14)
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
 |   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
@@ -303,11 +269,8 @@
 |   [bb39e527] 06/03 - chore(changelog): regenerate CHANGELOG for i18n translation (#39)
 |   [a6f46bfd] 06/03 - chore(i18n): fix translation gaps in domain files and scope matrix (#44)
 |
-|   [=] OTHER (15)
+|   [=] OTHER (12)
 |   ------------------------------------------------------------------------
-|   [f027e31b] 27/02 - sec(gateway): harden HTTP API + input sanitization - SEC-001/005/006
-|   [fe59b0d0] 27/02 - sec(gateway): fix P1+P2 - file perms, tmux validation, log rotation, health, footer, path...
-|   [e04926ff] 27/02 - merge(telegram): integrate feature/telegram_notification into master
 |   [6a1fbda3] 02/03 - Merge PR #15
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
 |   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
@@ -325,11 +288,19 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Feb 26 - 21 commit(s)
+|   [CAL] Fri, Feb 27 - 34 commit(s)
+|       [#] DOCS: 8
+|       [*] NEW: 9
+|       [~] CHORE: 8
+|       [=] OTHER: 3
+|       [?] REFACTOR: 3
+|       [!] FIX: 3
+|
+|   [CAL] Thu, Feb 26 - 25 commit(s)
 |       [?] REFACTOR: 1
 |       [#] DOCS: 2
-|       [!] FIX: 7
-|       [*] NEW: 10
+|       [!] FIX: 9
+|       [*] NEW: 12
 |       [~] CHORE: 1
 |
 |   [CAL] Wed, Feb 25 - 2 commit(s)
@@ -360,7 +331,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 367/1000
+|                                   Auto-generated from git log | Lines: 338/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
