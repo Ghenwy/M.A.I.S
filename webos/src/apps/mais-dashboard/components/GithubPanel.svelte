@@ -351,6 +351,8 @@
   }
 </script>
 
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && issueModalOpen && !issueFormLoading) issueModalOpen = false; }} />
+
 <section class="github-panel" aria-label="GitHub Panel">
   <header class="panel-header">
     <div class="panel-title-row">
@@ -673,7 +675,6 @@
 
   <!-- MR-13: Create Issue modal -->
   {#if issueModalOpen}
-    <svelte:window onkeydown={(e) => { if (e.key === 'Escape' && !issueFormLoading) issueModalOpen = false; }} />
     <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Create new issue">
       <div class="modal-card">
         <h3 class="modal-title">New Issue</h3>

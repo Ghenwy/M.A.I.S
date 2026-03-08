@@ -453,7 +453,6 @@ a point-in-time check into a continuous health signal. CI can alert on downward 
 
 ---
 
-### Gem 2. Progress Bar for npm install
 **What**: When npm install runs (can take 10-30s), show a spinner or progress bar: "Installing @toon-format/toon... [====   ] 60%"
 **Impact**: Eliminates "is it hanging?" anxiety during the longest init step.
 **Effort**: 3h (script: spinner using setInterval + clear on done)
