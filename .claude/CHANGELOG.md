@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 16:47 UTC                                                                   Total Commits: 397  
+|  Generated: 2026-03-09 16:49 UTC                                                                   Total Commits: 399  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 397 commits | 135 features | 96 fixes | Last: 9 mar 2026
+[R] 399 commits | 135 features | 98 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   289 commits  (41.3/day)
-|     Last 30d:  397 commits  (13.2/day)
-|     Last 90d:  397 commits  (4.4/day)
+|     Last 7d:   291 commits  (41.6/day)
+|     Last 30d:  399 commits  (13.3/day)
+|     Last 90d:  399 commits  (4.4/day)
 |
 +======================================================================================================================
 
@@ -123,7 +123,7 @@
 |   [cfa5b305] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |
-|   [!] FIX (82)
+|   [!] FIX (84)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -207,6 +207,8 @@
 |   [73dd00cc] 09/03 - fix(scripts): restore contract-evolution-tracker and learning-prd-engine
 |   [46923e07] 09/03 - fix(tests): restore orphan-deleted scripts + inject test globals
 |   [e0ccbf9c] 09/03 - fix(skills): add Safe Command Execution section to mais-git-sync
+|   [563977c9] 09/03 - fix(github): add token command + health/milestones to CLI usage
+|   [08dcf7af] 09/03 - fix(hooks): remove orphan toon-sync hook + restore context_tree root/auxiliary
 |
 |   [?] REFACTOR (23)
 |   ------------------------------------------------------------------------
@@ -386,7 +388,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 393/1000
+|                                   Auto-generated from git log | Lines: 395/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
