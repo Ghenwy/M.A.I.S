@@ -1,0 +1,90 @@
+{
+  "skill_name": "mais-game-changing-features",
+  "iteration": 2,
+  "timestamp": "2026-03-09T12:45:00Z",
+  "configurations": [
+    {
+      "name": "with_skill",
+      "description": "Using mais-game-changing-features v4.1 skill",
+      "evals": [
+        {
+          "eval_id": "full-output-guarantee",
+          "pass_rate": 1.0,
+          "passed": 9,
+          "total": 9,
+          "duration_seconds": 120.0,
+          "tokens": 45000
+        },
+        {
+          "eval_id": "input-validation-error",
+          "pass_rate": 1.0,
+          "passed": 1,
+          "total": 1,
+          "duration_seconds": 65.4,
+          "tokens": 18000
+        },
+        {
+          "eval_id": "output-file-creation",
+          "pass_rate": 1.0,
+          "passed": 3,
+          "total": 3,
+          "duration_seconds": 110.0,
+          "tokens": 38000
+        }
+      ],
+      "aggregate": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "total": 13,
+        "avg_duration_seconds": 98.5,
+        "avg_tokens": 33667
+      }
+    },
+    {
+      "name": "without_skill",
+      "description": "Baseline without skill",
+      "evals": [
+        {
+          "eval_id": "full-output-guarantee",
+          "pass_rate": 0.22,
+          "passed": 2,
+          "total": 9,
+          "duration_seconds": 55.0,
+          "tokens": 22000
+        },
+        {
+          "eval_id": "input-validation-error",
+          "pass_rate": 0.0,
+          "passed": 0,
+          "total": 1,
+          "duration_seconds": 42.0,
+          "tokens": 15000
+        },
+        {
+          "eval_id": "output-file-creation",
+          "pass_rate": 0.33,
+          "passed": 1,
+          "total": 3,
+          "duration_seconds": 50.0,
+          "tokens": 20000
+        }
+      ],
+      "aggregate": {
+        "pass_rate": 0.23,
+        "passed": 3,
+        "total": 13,
+        "avg_duration_seconds": 49.0,
+        "avg_tokens": 19000
+      }
+    }
+  ],
+  "comparison": {
+    "pass_rate_delta": 0.77,
+    "pass_rate_improvement": "334%",
+    "duration_delta_seconds": 49.5,
+    "duration_change": "+101%",
+    "tokens_delta": 14667,
+    "tokens_change": "+77%"
+  },
+  "conclusion": "The skill significantly improves output quality (100% vs 23% pass rate). The increased duration and tokens reflect the comprehensive 8-phase workflow with mandatory CoT and Council validation."
+}

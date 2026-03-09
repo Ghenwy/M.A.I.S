@@ -1,6 +1,6 @@
 # MAIS+ Prompts Library
 
-**185 prompts** en 2 dominios: **generation** (147 HTML/CSS) y **operational** (38 MAIS-PROMPTS framework).
+**186 prompts** en 2 dominios: **generation** (147 HTML/CSS) y **operational** (39 MAIS-PROMPTS framework).
 
 Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance criteria: [_standard.md](_standard.md) / [_standard-advanced.md](_standard-advanced.md) | Validation: `node validate-prompts.js`
 
@@ -14,7 +14,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance cr
 | audit | 18 | Security, schema, pipeline, code, dependency audits |
 | testing | 6 | Test suites, mutation testing, performance profiling |
 | documentation | 12 | Onboarding, context trees, technical docs, playbooks |
-| architecture | 8 | Project audit, API design, cloud infra, feature plans, hardening, forensic |
+| architecture | 9 | Project audit, API design, cloud infra, feature plans, hardening, forensic, scripts |
 | security | 4 | OWASP audit, CI/CD, cost optimization, dependency audit |
 | database | 3 | Schema audit, migration plan, pipeline audit |
 | design | 4 | Dashboards, brand book, WebOS specification |
@@ -28,11 +28,11 @@ Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance cr
 | Simple | <=50 | 50 (basic) | 0 | 50 |
 | Standard | 51-150 | 53 (advanced) | 25 | 78 |
 | Complex | 151-300 | 44 (ultra) | 10 | 54 |
-| Enterprise | >300 | 0 | 2 | 2 |
+| Enterprise | >300 | 0 | 3 | 3 |
 
 ---
 
-## OPERATIONAL - MAIS-PROMPTS (38 prompts)
+## OPERATIONAL - MAIS-PROMPTS (39 prompts)
 
 All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chaining compatibility.
 
@@ -58,6 +58,7 @@ All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chai
 | 22 | [Universal Plan Execution v2](operational/architecture/22-universal-plan-execution/prompt.md) | Direct | Ejecuta cualquier plan MAIS-PROMPTS con loop de verificacion obligatorio. |
 | 35 | [Project Polishing & Hardening DEEP](operational/architecture/35-project-polishing-hardening-deep/prompt.md) | Multi-Mode | Prompt maestro generico: 8 fases hardening paralelas, 9 artefactos concretos, 3 paths (Emergency/Production/Enterprise). |
 | 36 | [Full Forensic Analysis](operational/architecture/36-full-forensic/prompt.md) | Plan Mode | Forense ENTERPRISE: unifica 5 audits (Project/Security/Dependency/Inventory/Cascade) en 12 fases, 15 artefactos. Auditoria completa sin auto-fix. |
+| 37 | [Scripts Forensic Audit (Ultra)](operational/architecture/37-scripts-forensic-audit/prompt.md) | Plan Mode | Auditoria atomica de TODOS los scripts del framework: 12 dimensiones forenses, 166+ archivos, 68K+ LOC. Fixes copy-paste. Zero scripts skipped. |
 
 ### Security (4)
 
@@ -330,9 +331,9 @@ Predefined prompt chains connecting multiple operational prompts in sequence. Se
 
 | Metric | Value |
 |--------|-------|
-| Total prompts | 185 |
+| Total prompts | 186 |
 | Generation domain | 147 |
-| Operational domain | 38 |
+| Operational domain | 39 |
 | Webpage verticals (basic) | 22 |
 | Webpage verticals (advanced) | 25 |
 | Webpage verticals (ultra) | 16 |
@@ -347,4 +348,4 @@ Predefined prompt chains connecting multiple operational prompts in sequence. Se
 
 ---
 
-*MAIS+ Framework v10.3.2 / 185 prompts / 2 dominios / 5 chains / 2026-03-09*
+*MAIS+ Framework v10.3.2 / 186 prompts / 2 dominios / 5 chains / 2026-03-09*
