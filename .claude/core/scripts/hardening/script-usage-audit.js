@@ -327,15 +327,17 @@ function main() {
   writeReport('.claude/Framework/reports/hardening/latest/script_usage_audit.json', report);
 
   if (args.output === 'text') {
+    console.log(`
+Script Usage Audit
+==================
+Total Scripts: ${report.summary.total_scripts}
+By Status: ACTIVE=${report.summary.by_status.ACTIVE} LEGACY=${report.summary.by_status.LEGACY} ORPHAN=${report.summary.by_status.ORPHAN} INTERNAL=${report.summary.by_status.INTERNAL}
+Unknown Owner Count: ${report.summary.unknown_owner_count}
 
-
-
-
-
-
-
+Generated: ${report.metadata.generated_at}
+`);
   } else {
-
+    console.log(JSON.stringify(report));
   }
 
   if (args.strict && report.summary.by_status.ORPHAN > 0) {

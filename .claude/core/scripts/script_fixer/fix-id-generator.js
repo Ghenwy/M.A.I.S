@@ -232,17 +232,15 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-
-
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else if (args.command === 'status') {
-
-
-
+      console.log(`[OK] Last sequence: ${result.last_sequence}, Projects: ${result.projects_count}`);
+      console.log(JSON.stringify(result.by_project, null, 2));
     } else {
-
+      console.log(`[OK] Generated FIX-ID: ${result.fix_id}`);
     }
   }
 

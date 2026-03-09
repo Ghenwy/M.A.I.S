@@ -419,6 +419,7 @@ function runTests() {
 // CLI entry point
 if (require.main === module) {
     const summary = runTests();
+    console.log(`Results: ${summary.passed} passed, ${summary.failed} failed`);
     process.exit(summary.failed > 0 ? 1 : 0);
 }
 

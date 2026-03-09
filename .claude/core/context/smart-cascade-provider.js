@@ -155,6 +155,7 @@ function main() {
 
   // Output JSON format
   if (args.includes('--json')) {
+    console.log(JSON.stringify({
       scenario: context.scenario,
       source: context.source,
       cache_hit: context.cache_hit,

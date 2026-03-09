@@ -382,18 +382,17 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-
-
-    } else if (result.command === 'list') {
-
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
+    } else if (args.command === 'list') {
+      console.log(`[OK] Snapshots for ${args.projectId}: ${result.count} total`);
       result.snapshots.forEach(s => {
-
+        console.log(`  ${s.subphase_id}: ${s.result} (${s.duration_seconds}s)`);
       });
     } else {
-
+      console.log(`[OK] Snapshot created: ${result.snapshot_path}`);
     }
   }
 

@@ -360,16 +360,13 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false || result.valid === false) {
-
-
-
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else {
-
-
-
+      console.log(`[OK] Plan validated: ${result.plan_path}`);
+      console.log(`Type: ${result.plan_type}, Subphases: ${result.subphases_count}`);
     }
   }
 

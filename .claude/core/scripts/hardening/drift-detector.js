@@ -321,13 +321,18 @@ function main() {
   writeReport('.claude/Framework/reports/hardening/latest/drift_report.json', report);
 
   if (args.output === 'text') {
+    console.log(`
+Drift Detection Report
+======================
+Command Files: ${report.summary.command_files}
+Runtime Scripts: ${report.summary.runtime_scripts}
+Total Issues: ${report.summary.total_issues}
+By Severity: CRITICAL=${report.summary.by_severity.CRITICAL} HIGH=${report.summary.by_severity.HIGH} MEDIUM=${report.summary.by_severity.MEDIUM} LOW=${report.summary.by_severity.LOW}
 
-
-
-
-
+Generated: ${report.metadata.generated_at}
+`);
   } else {
-
+    console.log(JSON.stringify(report));
   }
 
   if (args.strict && (report.summary.by_severity.CRITICAL + report.summary.by_severity.HIGH > 0)) {

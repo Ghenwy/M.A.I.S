@@ -350,13 +350,22 @@ function main() {
   }
 
   if (args.output === 'text') {
+    console.log(`
+Framework Health Report
+========================
+Checks: ${report.checks_ran.join(', ')}
+Generated: ${report.metadata.generated_at}
 
+Summary
+-------
+Total Findings: ${report.summary.total}
+By Priority: P0=${report.summary.by_priority.P0} P1=${report.summary.by_priority.P1} P2=${report.summary.by_priority.P2} P3=${report.summary.by_priority.P3}
+By Severity: CRITICAL=${report.summary.by_severity.CRITICAL} HIGH=${report.summary.by_severity.HIGH} MEDIUM=${report.summary.by_severity.MEDIUM} LOW=${report.summary.by_severity.LOW}
 
-
-
-
+Gate Status: ${report.gate.status} (${report.gate.reason})
+`);
   } else {
-
+    console.log(JSON.stringify(report));
   }
 
   if (args.strict && gate.status === 'BLOCK') {

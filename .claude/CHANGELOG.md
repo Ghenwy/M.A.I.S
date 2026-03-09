@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 16:49 UTC                                                                   Total Commits: 399  
+|  Generated: 2026-03-09 17:19 UTC                                                                   Total Commits: 401  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 399 commits | 135 features | 98 fixes | Last: 9 mar 2026
+[R] 401 commits | 136 features | 98 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   291 commits  (41.6/day)
-|     Last 30d:  399 commits  (13.3/day)
-|     Last 90d:  399 commits  (4.4/day)
+|     Last 7d:   293 commits  (41.9/day)
+|     Last 30d:  401 commits  (13.4/day)
+|     Last 90d:  401 commits  (4.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (94)
+|   [*] NEW (95)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -122,6 +122,7 @@
 |   [37d9ccf9] 09/03 - feat(game-changing-features): add HR-007 autopilot mode (v4.3)
 |   [cfa5b305] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
+|   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
 |
 |   [!] FIX (84)
 |   ------------------------------------------------------------------------
@@ -272,7 +273,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (49)
+|   [~] CHORE (50)
 |   ------------------------------------------------------------------------
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
@@ -323,6 +324,7 @@
 |   [37c12afb] 09/03 - chore(deps): upgrade claude-agent-sdk to 0.2.71 and grammy to 1.41.1
 |   [c1e5daa6] 09/03 - chore(maintenance): clean up 66 orphan scripts, exclude 16 protected files
 |   [22b04ffe] 09/03 - chore(scripts): P3 hygiene pass (strict mode, owner headers, ASCII, parseFrontmatter dedup)
+|   [54a4f909] 09/03 - chore(changelog): update CHANGELOG + skills index post-fix
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -388,7 +390,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 395/1000
+|                                   Auto-generated from git log | Lines: 397/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -332,16 +332,12 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false || result.valid === false) {
-
-
-
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else {
-
-
-
+      console.log(`[OK] ${JSON.stringify(result)}`);
     }
   }
 
