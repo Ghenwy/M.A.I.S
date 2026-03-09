@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 22:44 UTC                                                                   Total Commits: 409  
+|  Generated: 2026-03-09 23:24 UTC                                                                   Total Commits: 410  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 409 commits | 136 features | 100 fixes | Last: 9 mar 2026
+[R] 410 commits | 136 features | 100 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   301 commits  (43.0/day)
-|     Last 30d:  409 commits  (13.6/day)
-|     Last 90d:  409 commits  (4.5/day)
+|     Last 7d:   302 commits  (43.1/day)
+|     Last 30d:  410 commits  (13.7/day)
+|     Last 90d:  410 commits  (4.6/day)
 |
 +======================================================================================================================
 
@@ -276,7 +276,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (55)
+|   [~] CHORE (56)
 |   ------------------------------------------------------------------------
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
@@ -333,6 +333,7 @@
 |   [cffb0911] 09/03 - chore(gitignore): purge 161 auto-generated files from tracking
 |   [14b547d2] 09/03 - chore(gitignore): untrack cache/memory-deltas.jsonl (already gitignored, was pre-tracked)
 |   [403b1b1a] 09/03 - chore(audit): council deprecated cleanup — 13 scripts + 6 workspace dirs + 11 phantom refs
+|   [e02e4b6d] 09/03 - chore(state): update changelogs and indexes post-council cleanup
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -398,7 +399,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 405/1000
+|                                   Auto-generated from git log | Lines: 406/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

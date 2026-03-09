@@ -6,7 +6,6 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intelligence]
-memory: Session-based task execution, no persistent memory required.
 ---
 
 # === SECTION: ROLE ===

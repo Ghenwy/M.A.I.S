@@ -1,9 +1,0 @@
-{
-  "enabled": false,
-  "interval": "weekly",
-  "time": "09:00",
-  "dayOfWeek": 1,
-  "notifications": true,
-  "lastRun": null,
-  "nextRun": null
-}
