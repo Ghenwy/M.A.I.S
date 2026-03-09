@@ -234,9 +234,9 @@ EXIT CODES:
   const result = validateStack(stackInput, matrix);
 
   if (output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log(formatText(result));
+
   }
 
   process.exit(result.valid ? 0 : 1);

@@ -24,9 +24,9 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/preflight');
@@ -86,14 +86,14 @@ function runScript(scriptName, args = '', timeout = 10000) {
   }
 }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  PREFLIGHT SCRIPTS - Test Suite v2.1');
-console.log('========================================' + colors.reset);
+
+
+
 
 // ===========================================
 // TEST 1: UCP (Universal Context Provider)
 // ===========================================
-console.log('\n[TEST 1] UCP - Universal Context Provider');
+
 
 const ucpDefault = runScript('ucp.js');
 if (ucpDefault.success) {
@@ -143,7 +143,7 @@ if (ucpDefault.success) {
 // ===========================================
 // TEST 2: MWS (Memory Warmup Service)
 // ===========================================
-console.log('\n[TEST 2] MWS - Memory Warmup Service');
+
 
 const mwsDefault = runScript('mws.js');
 if (mwsDefault.output) {
@@ -178,7 +178,7 @@ if (mwsDeps.output && mwsDeps.output.includes('MEMORY DEPENDENCY ORDER')) {
 // ===========================================
 // TEST 3: Memory Health Check
 // ===========================================
-console.log('\n[TEST 3] Memory Health Check');
+
 
 const memCheck = runScript('memory-check.js');
 if (memCheck.output && memCheck.output.includes('MEMORY HEALTH CHECK')) {
@@ -210,7 +210,7 @@ if (memFix.output && memFix.output.includes('MEMORY HEALTH CHECK')) {
 // ===========================================
 // TEST 4: Preflight Certificate
 // ===========================================
-console.log('\n[TEST 4] Preflight Certificate');
+
 
 const certHelp = runScript('preflight-cert.js', '--help');
 if (certHelp.output && certHelp.output.includes('Usage')) {
@@ -245,7 +245,7 @@ if (certList.output && certList.output.includes('PREFLIGHT CERTIFICATES')) {
 // ===========================================
 // TEST 5: Temp Enforcer
 // ===========================================
-console.log('\n[TEST 5] Temp Enforcer');
+
 
 const tempPath = runScript('temp-enforcer.js', '--path');
 if (tempPath.success && tempPath.output.includes('temp')) {
@@ -287,7 +287,7 @@ if (fs.existsSync(tempScript)) {
 // ===========================================
 // TEST 6: Preflight Escalation
 // ===========================================
-console.log('\n[TEST 6] Preflight Escalation');
+
 
 const escHelp = runScript('preflight-escalate.js', '--help');
 if (escHelp.output && escHelp.output.includes('Usage')) {
@@ -330,7 +330,7 @@ if (fs.existsSync(escScript)) {
 // ===========================================
 // TEST 7: Integration Tests
 // ===========================================
-console.log('\n[TEST 7] Integration Tests');
+
 
 // Check all scripts exist
 const scripts = ['ucp.js', 'mws.js', 'memory-check.js', 'preflight-cert.js', 'temp-enforcer.js', 'preflight-escalate.js'];
@@ -391,7 +391,7 @@ if (fs.existsSync(tempScript2)) {
 // ===========================================
 // TEST 8: Error Handling
 // ===========================================
-console.log('\n[TEST 8] Error Handling');
+
 
 // Verify non-existent cert
 const certBad = runScript('preflight-cert.js', '--verify NONEXISTENT-CERT');
@@ -428,18 +428,18 @@ if (ucpFallback.success) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  PREFLIGHT TEST SUMMARY v2.1');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-console.log(`  Total:    ${passed + failed + warnings}`);
+
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All preflight tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

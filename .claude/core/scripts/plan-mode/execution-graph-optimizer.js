@@ -377,9 +377,9 @@ Output:
         const result = optimizeSequence(testIntents);
 
         if (args.includes('--display')) {
-            console.log(formatOptimizationDisplay(result).join('\n'));
+
         } else {
-            console.log(JSON.stringify(result, null, 2));
+
         }
         return;
     }
@@ -398,14 +398,14 @@ Output:
         const result = optimizeSequence(intents);
 
         if (args.includes('--display')) {
-            console.log(formatOptimizationDisplay(result).join('\n'));
+
         } else {
-            console.log(JSON.stringify(result, null, 2));
+
         }
         return;
     }
 
-    console.log('Use --help for usage information');
+
 }
 
 module.exports = {

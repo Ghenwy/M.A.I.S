@@ -28,12 +28,12 @@ function test(name, fn) {
     fn();
     passed++;
     results.push({ name, status: 'PASS' });
-    console.log(`  [PASS] ${name}`);
+
   } catch (error) {
     failed++;
     results.push({ name, status: 'FAIL', error: error.message });
-    console.log(`  [FAIL] ${name}`);
-    console.log(`         Error: ${error.message}`);
+
+
   }
 }
 
@@ -85,9 +85,9 @@ function assertTrue(condition, message) {
 // TARGET-RESOLVER TESTS
 // ========================================
 
-console.log('\n========================================');
-console.log('TARGET-RESOLVER TESTS');
-console.log('========================================\n');
+
+
+
 
 test('--detect returns project root', () => {
   const result = runScriptJSON('target-resolver.js', '--detect --output json');
@@ -118,9 +118,9 @@ test('--validate nonexistent path returns failure', () => {
 // ANALYSIS-ID-GENERATOR TESTS
 // ========================================
 
-console.log('\n========================================');
-console.log('ANALYSIS-ID-GENERATOR TESTS');
-console.log('========================================\n');
+
+
+
 
 test('--generate returns valid ANALYST ID', () => {
   const result = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
@@ -153,9 +153,9 @@ test('sequence increments on each call', () => {
 // FINDINGS-AGGREGATOR TESTS
 // ========================================
 
-console.log('\n========================================');
-console.log('FINDINGS-AGGREGATOR TESTS');
-console.log('========================================\n');
+
+
+
 
 const sampleFindings = JSON.stringify([
   { severity: 'critical', category: 'security', phase: 'P4', message: 'SQL injection' },
@@ -212,9 +212,9 @@ test('--categorize groups findings correctly', () => {
 // HEALTH-SCORER TESTS
 // ========================================
 
-console.log('\n========================================');
-console.log('HEALTH-SCORER TESTS');
-console.log('========================================\n');
+
+
+
 
 const severityCounts = JSON.stringify({ critical: 2, high: 5, medium: 10, low: 8, info: 3 });
 
@@ -261,9 +261,9 @@ test('many critical findings gives poor or critical health', () => {
 // TARGET-RESOLVER — CRAPPY/RAINY PATHS
 // ========================================
 
-console.log('\n========================================');
-console.log('TARGET-RESOLVER - CRAPPY/RAINY PATHS');
-console.log('========================================\n');
+
+
+
 
 test('[crappy] --validate with empty path returns structured error', () => {
   const result = runScriptJSON('target-resolver.js', '--validate --path "" --output json');
@@ -288,9 +288,9 @@ test('[rainy] --validate on a directory (not a file) returns type info', () => {
 // ANALYSIS-ID-GENERATOR — CRAPPY/RAINY PATHS
 // ========================================
 
-console.log('\n========================================');
-console.log('ANALYSIS-ID-GENERATOR - CRAPPY/RAINY PATHS');
-console.log('========================================\n');
+
+
+
 
 test('[crappy] --generate produces unique IDs on consecutive calls', () => {
   const r1 = runScriptJSON('analysis-id-generator.js', '--generate --project-path . --output json');
@@ -315,9 +315,9 @@ test('[rainy] --generate with nonexistent project path handles gracefully', () =
 // FINDINGS-AGGREGATOR — CRAPPY/RAINY PATHS
 // ========================================
 
-console.log('\n========================================');
-console.log('FINDINGS-AGGREGATOR - CRAPPY/RAINY PATHS');
-console.log('========================================\n');
+
+
+
 
 test('[crappy] --aggregate with empty array returns total=0', () => {
   const emptyFindings = JSON.stringify([]);
@@ -361,9 +361,9 @@ test('[rainy] --aggregate handles findings with missing fields gracefully', () =
 // HEALTH-SCORER — CRAPPY/RAINY PATHS
 // ========================================
 
-console.log('\n========================================');
-console.log('HEALTH-SCORER - CRAPPY/RAINY PATHS');
-console.log('========================================\n');
+
+
+
 
 test('[crappy] all-zero severity counts returns perfect score', () => {
   const zeroCounts = JSON.stringify({ critical: 0, high: 0, medium: 0, low: 0, info: 0 });
@@ -395,20 +395,20 @@ test('[rainy] --assess with empty category counts returns valid structure', () =
 // SUMMARY
 // ========================================
 
-console.log('\n========================================');
-console.log('SUMMARY');
-console.log('========================================');
-console.log(`Passed: ${passed}`);
-console.log(`Failed: ${failed}`);
-console.log('========================================');
+
+
+
+
+
+
 
 if (failed > 0) {
-  console.log('\nFailed tests:');
+
   results.filter(r => r.status === 'FAIL').forEach(r => {
-    console.log(`  - ${r.name}: ${r.error}`);
+
   });
   process.exit(1);
 }
 
-console.log('\nAll analyst scripts tests passed!');
+
 process.exit(0);

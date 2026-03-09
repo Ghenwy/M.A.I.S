@@ -252,13 +252,13 @@ function extractUseCases(description) {
 
 // Main indexing function
 function indexAgents() {
-  console.log('MAIS+ Agent Indexer v2');
-  console.log('======================');
+
+
 
   const agents = [];
   const files = fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md') && !f.endsWith('.backup.md'));
 
-  console.log(`Found ${files.length} agent files`);
+
 
   for (const file of files) {
     const filePath = path.join(AGENTS_DIR, file);
@@ -266,7 +266,7 @@ function indexAgents() {
     const frontmatter = parseFrontmatter(content);
 
     if (!frontmatter || !frontmatter.name) {
-      console.log(`Skipping ${file}: No valid frontmatter`);
+
       continue;
     }
 
@@ -282,7 +282,7 @@ function indexAgents() {
         { domain: override.primary, score: 10 },
         override.secondary ? { domain: override.secondary, score: 5 } : null
       ].filter(Boolean);
-      console.log(`  [override] ${name}: ${override.primary}${override.secondary ? ', ' + override.secondary : ''}`);
+
     } else {
       const scores = calculateDomainScores(description);
       topScopes = getTopScopes(scores, 2);
@@ -326,7 +326,7 @@ function indexAgents() {
     };
 
     agents.push(agentEntry);
-    console.log(`Indexed: ${name} [${topScopes.map(s => s.domain).join(', ')}]`);
+
   }
 
   // Sort: orchestrators first, then by name
@@ -372,8 +372,8 @@ function indexAgents() {
   }
 
   fs.writeFileSync(OUTPUT_FILE, JSON.stringify(output, null, 2));
-  console.log(`\nGenerated: ${OUTPUT_FILE}`);
-  console.log(`Total: ${agents.length} agents`);
+
+
 
   return output;
 }

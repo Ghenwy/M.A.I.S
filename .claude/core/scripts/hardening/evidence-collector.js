@@ -80,7 +80,7 @@ function collectEvidence(command, cmdArgs, outputPath) {
   );
 
   writeJson(targetPath, evidence);
-  console.log('Evidence written to: ' + targetPath);
+
 
   return evidence;
 }

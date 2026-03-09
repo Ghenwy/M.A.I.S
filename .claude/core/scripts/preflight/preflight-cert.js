@@ -201,12 +201,12 @@ Examples:
   if (args[0] === '--list') {
     const limit = parseInt(args[args.indexOf('--limit') + 1]) || 20;
     const certs = listCertificates(limit);
-    console.log('=== PREFLIGHT CERTIFICATES ===');
+
     certs.forEach(cert => {
       if (cert.error) {
-        console.log(`[ERR] ${cert.id}: ${cert.error}`);
+
       } else {
-        console.log(`[${cert.id}] ${cert.agent} (${cert.scope}) - ${cert.timestamp}`);
+
       }
     });
     process.exit(0);
@@ -222,13 +222,13 @@ Examples:
 
     const result = verifyCertificate(certId);
     if (result.valid) {
-      console.log(`[OK] Certificate ${certId} is valid`);
-      console.log(`     Agent: ${result.certificate.agent}`);
-      console.log(`     Age: ${result.age_hours.toFixed(1)} hours`);
-      console.log(`     Memory changed: ${result.memory_changed ? 'YES' : 'NO'}`);
+
+
+
+
     } else {
-      console.log(`[FAIL] Certificate ${certId} is invalid`);
-      console.log(`       Error: ${result.error}`);
+
+
     }
     process.exit(result.valid ? 0 : 1);
   }
@@ -249,7 +249,7 @@ Examples:
       }
     }
 
-    console.log(`Cleaned ${cleaned} certificates older than ${days} days`);
+
     process.exit(0);
   }
 
@@ -262,11 +262,11 @@ Examples:
   const certificate = generateCertificate(agentName, options);
   const filePath = saveCertificate(certificate);
 
-  console.log(`[OK] Preflight Certificate Generated`);
-  console.log(`     ID: ${certificate.id}`);
-  console.log(`     Agent: ${certificate.agent}`);
-  console.log(`     Scope: ${certificate.scope}`);
-  console.log(`     Path: ${filePath}`);
+
+
+
+
+
 }
 
 if (require.main === module) {

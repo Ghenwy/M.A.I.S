@@ -151,7 +151,7 @@ function generateTailwind(tokens) {
 // ── Main ───────────────────────────────────────────────────────────────────────
 
 function main() {
-  console.log(`=== F4: MAIS+ Brand Token Build (GC1) ===\n`);
+
 
   if (!fs.existsSync(TOKENS_PATH)) {
     console.error(`[FAIL] tokens.json not found: ${TOKENS_PATH}`);
@@ -160,7 +160,7 @@ function main() {
 
   const tokens = JSON.parse(fs.readFileSync(TOKENS_PATH, 'utf8'));
   const ver    = tokens.meta ? tokens.meta.version : '?';
-  console.log(`[OK]   Loaded tokens.json v${ver}`);
+
 
   const css      = generateCSS(tokens);
   const flat     = generateFlat(tokens);
@@ -174,10 +174,10 @@ function main() {
   fs.writeFileSync(flatPath,     JSON.stringify(flat, null, 2) + '\n', 'utf8');
   fs.writeFileSync(tailwindPath, tailwind,                          'utf8');
 
-  console.log(`[OK]   ${path.relative(PROJECT_ROOT, cssPath)}`);
-  console.log(`[OK]   ${path.relative(PROJECT_ROOT, flatPath)}`);
-  console.log(`[OK]   ${path.relative(PROJECT_ROOT, tailwindPath)}`);
-  console.log(`\n=== Build complete: 3 outputs generated ===`);
+
+
+
+
 }
 
 main();

@@ -24,9 +24,9 @@ const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 const TEMP_DIR = path.join(PROJECT_ROOT, '.claude/Framework/temp/critical-tests');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  CRITICAL SCRIPTS - Test Suite v2.0');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Ensure temp directory
 if (!fs.existsSync(TEMP_DIR)) {
@@ -57,7 +57,7 @@ function runScript(scriptPath, args = '', timeout = 30000) {
 // ============================================
 // TEST 1: changelog/common.js - parseConventionalCommit
 // ============================================
-console.log('\n[TEST 1] changelog/common.js - parseConventionalCommit');
+
 
 const commonPath = path.join(SCRIPTS_DIR, 'changelog/common.js');
 
@@ -147,7 +147,7 @@ if (fs.existsSync(commonPath)) {
 // ============================================
 // TEST 2: changelog/common.js - categorizeCommit
 // ============================================
-console.log('\n[TEST 2] changelog/common.js - categorizeCommit');
+
 
 if (fs.existsSync(commonPath)) {
   try {
@@ -185,7 +185,7 @@ if (fs.existsSync(commonPath)) {
 // ============================================
 // TEST 3: changelog/common.js - isBreakingChange
 // ============================================
-console.log('\n[TEST 3] changelog/common.js - isBreakingChange');
+
 
 if (fs.existsSync(commonPath)) {
   try {
@@ -232,7 +232,7 @@ if (fs.existsSync(commonPath)) {
 // ============================================
 // TEST 4: changelog/common.js - validateCommitMessage
 // ============================================
-console.log('\n[TEST 4] changelog/common.js - validateCommitMessage');
+
 
 if (fs.existsSync(commonPath)) {
   try {
@@ -286,7 +286,7 @@ if (fs.existsSync(commonPath)) {
 // ============================================
 // TEST 5: commit-quality-gate.js CLI
 // ============================================
-console.log('\n[TEST 5] commit-quality-gate.js CLI');
+
 
 const commitGatePath = path.join(SCRIPTS_DIR, 'changelog/commit-quality-gate.js');
 
@@ -338,7 +338,7 @@ if (fs.existsSync(commitGatePath)) {
 // ============================================
 // TEST 6: a11y/a11y-quick-checks.js - Contrast
 // ============================================
-console.log('\n[TEST 6] a11y/a11y-quick-checks.js - Contrast Calculation');
+
 
 const a11yPath = path.join(SCRIPTS_DIR, 'a11y/a11y-quick-checks.js');
 
@@ -400,7 +400,7 @@ export const TestButton = () => {
 // ============================================
 // TEST 7: contract-evolution-tracker.js
 // ============================================
-console.log('\n[TEST 7] contract-evolution-tracker.js');
+
 
 const contractPath = path.join(SCRIPTS_DIR, 'operativa/contract-evolution-tracker.js');
 
@@ -454,7 +454,7 @@ if (fs.existsSync(contractPath)) {
 // ============================================
 // TEST 8: learning-prd-engine.js
 // ============================================
-console.log('\n[TEST 8] learning-prd-engine.js');
+
 
 const learningPath = path.join(SCRIPTS_DIR, 'planning/learning-prd-engine.js');
 
@@ -529,7 +529,7 @@ if (fs.existsSync(learningPath)) {
 // ============================================
 // TEST 9: Gate Runner Retry Logic
 // ============================================
-console.log('\n[TEST 9] Gate Runner Retry Logic');
+
 
 const gateRunnerPath = path.join(SCRIPTS_DIR, 'validation/gate-runner.js');
 
@@ -614,7 +614,7 @@ if (fs.existsSync(gateRunnerPath)) {
 // ============================================
 // TEST 10: FIFO Memory Compaction
 // ============================================
-console.log('\n[TEST 10] FIFO Memory Compaction');
+
 
 const agentMemoryPath = path.join(PROJECT_ROOT, '.claude/Memory/agentMemory.json');
 
@@ -670,7 +670,7 @@ if (fs.existsSync(agentMemoryPath)) {
 // ============================================
 // TEST 11: Async TOON Cache Generation
 // ============================================
-console.log('\n[TEST 11] Async TOON Cache Generation');
+
 
 const toonManagerPath = path.join(SCRIPTS_DIR, 'toon/toon-manager.js');
 
@@ -719,7 +719,7 @@ if (fs.existsSync(toonManagerPath)) {
 // ============================================
 // TEST 12: Error Handling Edge Cases
 // ============================================
-console.log('\n[TEST 12] Error Handling Edge Cases');
+
 
 // Test 12.1: Gate Runner with missing command
 if (fs.existsSync(gateRunnerPath)) {
@@ -769,7 +769,7 @@ if (fs.existsSync(learningPath)) {
 // ============================================
 // Cleanup
 // ============================================
-console.log('\n[CLEANUP] Removing temp test files');
+
 try {
   const tempFiles = fs.readdirSync(TEMP_DIR);
   for (const file of tempFiles) {

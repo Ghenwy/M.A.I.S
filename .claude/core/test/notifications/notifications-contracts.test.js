@@ -32,16 +32,16 @@ const TEMP_DIR = path.join(os.tmpdir(), 'mais-notif-contracts-test');
 // Ensure temp dir
 if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true });
 
-console.log(colors.cyan + '\n========================================');
-console.log('  NOTIFICATIONS CONTRACTS - Three Ways');
-console.log('  (config + ipc + adapter + security edge cases)');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // ============================================
 // CONTRACT-004: notification-config (crappy/rainy)
 // Happy paths covered by notification-config.test.js
 // ============================================
-console.log('\n[CONTRACT-004] notification-config — crappy/rainy paths');
+
 
 const configPath = path.join(SCRIPTS_DIR, 'notification-config.js');
 
@@ -136,7 +136,7 @@ if (!fs.existsSync(configPath)) {
 // CONTRACT-IPC: bot-ipc state resilience (crappy/rainy)
 // Happy paths (write/read round-trips) in bot-ipc.test.js
 // ============================================
-console.log('\n[CONTRACT-IPC] bot-ipc — resilience paths');
+
 
 const ipcPath = path.join(SCRIPTS_DIR, 'bot-ipc.js');
 
@@ -232,7 +232,7 @@ if (!fs.existsSync(ipcPath)) {
 // CONTRACT-003: telegram-adapter edge inputs (crappy/rainy)
 // Happy paths (send/write/crash) in telegram-adapter.test.js
 // ============================================
-console.log('\n[CONTRACT-003] telegram-adapter — edge inputs');
+
 
 const adapterPath = path.join(SCRIPTS_DIR, 'telegram-adapter.js');
 
@@ -312,7 +312,7 @@ function await_promise_safe(maybePromise, label) {
 // CONTRACT-SEC: bot-security token edge cases (crappy/rainy)
 // Happy paths (valid/invalid tokens, cooldown) in bot-security.test.js
 // ============================================
-console.log('\n[CONTRACT-SEC] bot-security — token edge cases');
+
 
 const securityPath = path.join(SCRIPTS_DIR, 'bot-security.js');
 

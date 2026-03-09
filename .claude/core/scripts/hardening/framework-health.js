@@ -349,13 +349,13 @@ function main() {
   }
 
   if (args.output === 'text') {
-    console.log('MAIS+ Framework Health');
-    console.log(`Checks: ${selectedChecks.join(', ')}`);
-    console.log(`Findings: ${summary.total}`);
-    console.log(`P0=${summary.by_priority.P0}, P1=${summary.by_priority.P1}, P2=${summary.by_priority.P2}, P3=${summary.by_priority.P3}`);
-    console.log(`Gate: ${gate.status} (${gate.reason})`);
+
+
+
+
+
   } else {
-    console.log(JSON.stringify(report, null, 2));
+
   }
 
   if (args.strict && gate.status === 'BLOCK') {

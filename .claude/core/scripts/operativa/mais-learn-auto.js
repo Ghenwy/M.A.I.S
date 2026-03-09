@@ -90,48 +90,48 @@ function findMostRecentJsonl(directory) {
 
 // Main execution
 function main() {
-    console.log(`MAIS-Learn-Auto v${CONFIG.version}`);
-    console.log('='.repeat(40));
+
+
 
     const root = getFrameworkRoot();
-    console.log(`Framework root: ${root}`);
+
 
     // Find session file
     const sessionFile = findCurrentSession();
     if (!sessionFile) {
-        console.log('No session file found. Skipping.');
+
         return;
     }
-    console.log(`Session: ${path.basename(sessionFile)}`);
+
 
     // Analyze session and get findings
     const analysis = analyzeSessionJsonl(sessionFile, root);
     if (!analysis) {
-        console.log('Session analysis failed. Skipping.');
+
         return;
     }
 
     const stats = analysis.stats || {};
-    console.log(`\nFindings: ${stats.total || 0} total`);
-    console.log(`  Knowledge: ${stats.by_type?.knowledge || 0}`);
-    console.log(`  Positive: ${stats.by_type?.positive || 0}`);
-    console.log(`  Negative: ${stats.by_type?.negative || 0}`);
+
+
+
+
 
     // Filter high confidence findings
     const highConfidence = filterFindings(analysis.findings || {});
-    console.log(`\nHigh confidence (>=${CONFIG.minConfidence}):`);
-    console.log(`  Knowledge: ${highConfidence.knowledge.length}`);
-    console.log(`  Positive: ${highConfidence.positive.length}`);
-    console.log(`  Negative: ${highConfidence.negative.length}`);
+
+
+
+
 
     // Load memory bank writer with graceful fallback (F-013 fix)
     let MemoryWriter;
     try {
         MemoryWriter = require('./memory-bank-writer.js');
     } catch (e) {
-        console.log('\n[WARN] memory-bank-writer.js not available - skipping auto-write');
-        console.log(`  Reason: ${e.message}`);
-        console.log('  Hint: Run /mais_start to install npm dependencies');
+
+
+
         return;
     }
 
@@ -242,21 +242,21 @@ function writeAllMemory(highConfidence, root, analysis, MemoryWriter) {
 }
 
 function printSummary(results) {
-    console.log('\n' + '='.repeat(40));
-    console.log('AUTO-WRITE RESULTS:');
-    console.log(`  frameworkMemory: ${results.frameworkMemory} entries`);
-    console.log(`  maisMemory (+): ${results.maisMemoryPositive} entries`);
-    console.log(`  maisMemory (-): ${results.maisMemoryNegative} entries`);
+
+
+
+
+
 
     if (results.errors.length > 0) {
-        console.log(`  Errors: ${results.errors.length}`);
+
     }
 
     const total = results.frameworkMemory + results.maisMemoryPositive + results.maisMemoryNegative;
     if (total > 0) {
-        console.log(`\nTotal: ${total} learnings saved to memory.`);
+
     } else {
-        console.log('\nNo new learnings to save (all duplicates or below threshold).');
+
     }
 }
 

@@ -175,7 +175,7 @@ function formatDetailedReport(state) {
  * @param {object} state - Full progress state
  */
 function displayDetailedReport(state) {
-    console.log(formatDetailedReport(state));
+
 }
 
 /**
@@ -209,7 +209,7 @@ function displayEvent(event) {
         message += ` ${COLORS.dim}(${event.details})${COLORS.reset}`;
     }
 
-    console.log(message);
+
 }
 
 /**
@@ -289,18 +289,18 @@ function main() {
             ]
         };
 
-        console.log(formatProgressLine(testState));
-        console.log('');
-        console.log(formatDetailedReport(testState));
+
+
+
 
         const eta = calculateETA(testState);
-        console.log(`\nETA: ${eta}`);
+
 
         return;
     }
 
-    console.log('Usage: node progress-display.js --test');
-    console.log('  --test  Display sample progress output');
+
+
 }
 
 module.exports = {

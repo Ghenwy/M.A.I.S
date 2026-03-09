@@ -156,7 +156,7 @@ async function main() {
   if (args['list-sessions']) {
     const chunkDir = path.resolve('.claude/Framework/chunks');
     if (!fs.existsSync(chunkDir)) {
-      console.log(JSON.stringify({ sessions: [] }));
+
       return;
     }
     
@@ -182,7 +182,7 @@ async function main() {
       })
       .filter(s => s !== null);
     
-    console.log(JSON.stringify({ sessions }));
+
     return;
   }
   

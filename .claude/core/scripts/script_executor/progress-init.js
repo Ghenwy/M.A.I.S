@@ -507,17 +507,17 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+
+
     } else if (result.exists === false) {
-      console.log('[INFO] No progress file found');
+
     } else {
-      console.log(`[OK] Executor: ${result.executor_id}`);
-      console.log(`  Status: ${result.status}`);
-      console.log(`  Progress: ${result.completed_count}/${result.total_subphases}`);
+
+
+
     }
   }
 

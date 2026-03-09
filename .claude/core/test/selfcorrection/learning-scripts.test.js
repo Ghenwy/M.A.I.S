@@ -23,18 +23,18 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 const TEMP_DIR = path.join(PROJECT_ROOT, '.claude/Framework/temp/test-learning');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  LEARNING SCRIPTS - Test Suite');
-console.log('  RESEARCH-06 Implementation');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // Setup temp directory
 if (!fs.existsSync(TEMP_DIR)) {
@@ -42,7 +42,7 @@ if (!fs.existsSync(TEMP_DIR)) {
 }
 
 // Test 1: pattern-extractor.js exists and is executable
-console.log('\n[TEST 1] Pattern Extractor - Basic Structure');
+
 const patternExtractorPath = path.join(SCRIPTS_DIR, 'learning/pattern-extractor.js');
 if (fs.existsSync(patternExtractorPath)) {
   pass('pattern-extractor.js exists');
@@ -80,7 +80,7 @@ if (fs.existsSync(patternExtractorPath)) {
 }
 
 // Test 2: memory-sync.js exists and is executable
-console.log('\n[TEST 2] Memory Sync - Basic Structure');
+
 const memorySyncPath = path.join(SCRIPTS_DIR, 'learning/memory-sync.js');
 if (fs.existsSync(memorySyncPath)) {
   pass('memory-sync.js exists');
@@ -118,7 +118,7 @@ if (fs.existsSync(memorySyncPath)) {
 }
 
 // Test 3: pattern-extractor.js --dry-run execution
-console.log('\n[TEST 3] Pattern Extractor - Dry Run Execution');
+
 try {
   const output = execSync(`node "${patternExtractorPath}" --dry-run --verbose 2>&1`, {
     encoding: 'utf8',
@@ -142,7 +142,7 @@ try {
 }
 
 // Test 4: memory-sync.js --dry-run execution
-console.log('\n[TEST 4] Memory Sync - Dry Run Execution');
+
 try {
   const output = execSync(`node "${memorySyncPath}" --dry-run --force --verbose 2>&1`, {
     encoding: 'utf8',
@@ -160,7 +160,7 @@ try {
 }
 
 // Test 5: pattern-extractor.js --from-session flag
-console.log('\n[TEST 5] Pattern Extractor - From Session Flag');
+
 try {
   const output = execSync(`node "${patternExtractorPath}" --from-session --verbose 2>&1`, {
     encoding: 'utf8',
@@ -184,7 +184,7 @@ try {
 }
 
 // Test 6: memory-sync.js --auto flag (silent mode)
-console.log('\n[TEST 6] Memory Sync - Auto Flag (Silent Mode)');
+
 try {
   const output = execSync(`node "${memorySyncPath}" --auto 2>&1`, {
     encoding: 'utf8',
@@ -203,7 +203,7 @@ try {
 }
 
 // Test 7: detectErrorType function (in pattern-extractor)
-console.log('\n[TEST 7] Error Type Detection');
+
 const errorDetectionTests = [
   { input: 'SyntaxError: unexpected token', expected: 'SYNTAX' },
   { input: 'TypeError: undefined is not a function', expected: 'TYPE' },
@@ -235,7 +235,7 @@ if (detectErrorTypeMatch) {
 }
 
 // Test 8: Pattern normalization
-console.log('\n[TEST 8] Pattern Normalization');
+
 const normalizerTests = [
   { input: 'Error at line 42', expected: 'N' },  // numbers replaced
   { input: 'File /path/to/file.js', expected: '/PATH' },  // paths normalized
@@ -263,7 +263,7 @@ if (normalizerMatch) {
 }
 
 // Test 9: Executor memory integration
-console.log('\n[TEST 9] Executor Memory Integration');
+
 const executorMemoryPath = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
 if (fs.existsSync(executorMemoryPath)) {
   pass('executor_memory.json exists');
@@ -297,7 +297,7 @@ if (fs.existsSync(executorMemoryPath)) {
 }
 
 // Test 10: Metrics output directory
-console.log('\n[TEST 10] Metrics Output');
+
 const metricsDir = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
 if (fs.existsSync(metricsDir)) {
   pass('metrics directory exists');
@@ -329,17 +329,17 @@ try {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  LEARNING SCRIPTS TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All learning scripts tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

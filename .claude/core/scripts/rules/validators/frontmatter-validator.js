@@ -162,23 +162,23 @@ function main() {
   };
 
   if (outputFormat === 'json') {
-    console.log(JSON.stringify(report, null, 2));
+
   } else {
-    console.log(`MAIS+ Frontmatter Validator`);
-    console.log(`Files checked: ${totalFiles} | Valid: ${validCount} | Invalid: ${invalidCount}`);
-    console.log('');
+
+
+
     for (const r of results) {
       if (r.valid) {
-        console.log(`  OK  ${r.file}`);
+
       } else {
-        console.log(`  FAIL ${r.file}`);
+
         for (const err of r.errors) {
-          console.log(`       - ${err}`);
+
         }
       }
     }
-    console.log('');
-    console.log(`Gate: ${allValid ? 'PASS' : 'FAIL'}`);
+
+
   }
 
   process.exit(allValid ? 0 : 1);

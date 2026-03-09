@@ -268,7 +268,7 @@ function main() {
         case 'init': result = initializeAllAgents(); break;
         default: console.error('Error: Specify --update, --get, --best, --all, or --init'); process.exit(1);
     }
-    console.log(JSON.stringify(result, null, 2));
+
 }
 
 if (require.main === module) main();

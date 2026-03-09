@@ -17,12 +17,12 @@ const { pass, fail, warn, info, summarize } = createCounters();
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  INTEGRATION - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Test 1: Framework initialization flow (mais-start.js loadable + exports valid)
-console.log('\n[TEST 1] Framework initialization flow');
+
 try {
   const maisStartPath = path.join(PROJECT_ROOT, '.claude/core/scripts/setup/mais-start.js');
   if (fs.existsSync(maisStartPath)) {
@@ -52,7 +52,7 @@ try {
 // Test 2: Memory↔Cascade cross-component linkage
 // NOTE: Individual memory file validation is in memory/memory.test.js
 // This test verifies that cascade context can ACCESS memory paths (integration boundary)
-console.log('\n[TEST 2] Memory<->Cascade cross-component linkage');
+
 try {
   const cascadeIndexPath = path.join(PROJECT_ROOT, '.claude/core/context/index.js');
   const memoryDir = path.join(PROJECT_ROOT, '.claude/Memory');
@@ -79,7 +79,7 @@ try {
 }
 
 // Test 3: Cascade context flow
-console.log('\n[TEST 3] Cascade context flow');
+
 try {
   const contextDir = path.join(PROJECT_ROOT, '.claude/core/context');
   const indexPath = path.join(contextDir, 'index.js');
@@ -112,7 +112,7 @@ try {
 }
 
 // Test 4: Settings and hooks configuration
-console.log('\n[TEST 4] Settings and hooks configuration');
+
 try {
   const settingsPath = path.join(PROJECT_ROOT, '.claude/settings.local.json');
 
@@ -157,7 +157,7 @@ try {
 }
 
 // Test 5: Changelog system integration
-console.log('\n[TEST 5] Changelog system integration');
+
 try {
   const changelogDir = path.join(PROJECT_ROOT, '.claude/core/scripts/changelog');
   const generatePath = path.join(changelogDir, 'generate.js');
@@ -196,7 +196,7 @@ try {
 }
 
 // Test 6: CLAUDE.md chain validation
-console.log('\n[TEST 6] CLAUDE.md chain validation');
+
 try {
   const mainClaudeMd = path.join(PROJECT_ROOT, '.claude/CLAUDE.md');
 
@@ -248,7 +248,7 @@ try {
 }
 
 // Test 7: MCP configuration
-console.log('\n[TEST 7] MCP configuration');
+
 try {
   const mcpSetupPath = path.join(PROJECT_ROOT, '.claude/core/scripts/setup/mcp-setup.js');
 

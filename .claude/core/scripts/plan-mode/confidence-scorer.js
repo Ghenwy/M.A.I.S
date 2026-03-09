@@ -338,7 +338,7 @@ function main() {
         };
 
         const result = calculateConfidence(testState, testContext);
-        console.log(JSON.stringify(result, null, 2));
+
         return;
     }
 
@@ -348,15 +348,15 @@ function main() {
         const context = contextPath ? readJson(contextPath, {}) : {};
 
         const result = calculateConfidence(state, context);
-        console.log(JSON.stringify(result, null, 2));
+
         return;
     }
 
-    console.log('Usage: node confidence-scorer.js [options]');
-    console.log('Options:');
-    console.log('  --test                Run with sample data and output result');
-    console.log('  --calculate --state FILE  Calculate confidence from state file');
-    console.log('  --context FILE        Optional context file for --calculate');
+
+
+
+
+
 }
 
 module.exports = {

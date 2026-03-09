@@ -328,7 +328,7 @@ function main() {
         case 'test':
             // Test mode with sample data
             const testResult = decideAutonomy(85, 25, { plan_id: 'test-plan' });
-            console.log(JSON.stringify(testResult, null, 2));
+
             break;
 
         case 'decide':
@@ -337,19 +337,19 @@ function main() {
                 process.exit(1);
             }
             const fullResult = processStateForAutonomy(statePath);
-            console.log(JSON.stringify(fullResult, null, 2));
+
             break;
 
         case 'stats':
-            console.log(JSON.stringify(getAutonomyStats(), null, 2));
+
             break;
 
         case 'enable':
-            console.log(JSON.stringify(enableAutonomy(), null, 2));
+
             break;
 
         case 'disable':
-            console.log(JSON.stringify(disableAutonomy('CLI command'), null, 2));
+
             break;
 
         case 'auto-draft':
@@ -357,18 +357,18 @@ function main() {
                 console.error('Error: --plan-id and --state are required for --auto-draft');
                 process.exit(1);
             }
-            console.log(JSON.stringify(executeAutoDraft(planId, statePath), null, 2));
+
             break;
 
         default:
-            console.log('Usage: node autonomy-engine.js [options]');
-            console.log('Options:');
-            console.log('  --test                    Run with sample data');
-            console.log('  --decide --state FILE     Process state and decide autonomy');
-            console.log('  --stats                   Show autonomy statistics');
-            console.log('  --enable                  Enable autonomy (remove kill switch)');
-            console.log('  --disable                 Disable autonomy (create kill switch)');
-            console.log('  --auto-draft --plan-id ID --state FILE  Queue plan for batch review');
+
+
+
+
+
+
+
+
     }
 }
 

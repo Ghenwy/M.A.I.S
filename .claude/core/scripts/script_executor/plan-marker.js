@@ -480,19 +480,19 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+
+
     } else if (args.command === 'stats') {
-      console.log(`[OK] Completion: ${result.stats.completion_percentage}%`);
-      console.log(`  Total: ${result.stats.total}`);
-      console.log(`  Completed: ${result.stats.completed}`);
-      console.log(`  Pending: ${result.stats.pending}`);
-      console.log(`  Failed: ${result.stats.failed}`);
+
+
+
+
+
     } else {
-      console.log(`[OK] Marked: ${result.subphase_id} -> ${result.status}`);
+
     }
   }
 

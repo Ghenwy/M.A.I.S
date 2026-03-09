@@ -231,17 +231,17 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error || 'FAILED'}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+
+
     } else if (args.command === 'status') {
-      console.log(`[OK] Sequence status:`);
-      console.log(`  Last sequence: ${result.last_sequence}`);
-      console.log(`  Projects: ${result.projects_count}`);
+
+
+
     } else {
-      console.log(`[OK] Generated: ${result.fix_id}`);
+
     }
   }
 

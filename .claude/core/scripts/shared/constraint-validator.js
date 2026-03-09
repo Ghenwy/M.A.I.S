@@ -277,13 +277,13 @@ Exit Codes:
 }
 
 function listConstraints() {
-  console.log('\nKnown Constraint Definitions:\n');
+
   for (const [key, def] of Object.entries(CONFLICT_MATRIX)) {
-    console.log(`  ${key}:`);
-    console.log(`    Name: ${def.name}`);
-    console.log(`    Conflicts with: ${def.conflicts.join(', ')}`);
-    console.log(`    Reason: ${def.reason}`);
-    console.log('');
+
+
+
+
+
   }
 }
 
@@ -362,21 +362,21 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+
+
     } else if (result.valid === false) {
-      console.log(`[FAIL] ${result.conflicts_count} constraint conflicts found:`);
+
       for (const c of result.conflicts) {
-        console.log(`  - ${c.constraint1_name} vs ${c.constraint2_name}`);
-        console.log(`    Reason: ${c.reason}`);
-        console.log(`    Suggestion: ${c.suggestion}`);
+
+
+
       }
     } else {
-      console.log(`[PASS] No constraint conflicts detected`);
-      console.log(`  Constraints analyzed: ${result.constraints_count}`);
+
+
     }
   }
 

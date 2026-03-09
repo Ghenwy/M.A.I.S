@@ -359,16 +359,16 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.success === false || result.valid === false) {
-      console.log(`[ERROR] ${result.error || 'FAILED'}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
-      if (result.errors) result.errors.forEach(e => console.log(`  - ${e}`));
+
+
+
     } else {
-      console.log(`[OK] Plan resolved: ${result.plan_path}`);
-      console.log(`  Type: ${result.plan_type}`);
-      if (result.project_id) console.log(`  Project: ${result.project_id}`);
+
+
+
     }
   }
 

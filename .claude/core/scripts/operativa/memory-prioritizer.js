@@ -363,11 +363,11 @@ function generatePriorityReport(root = null) {
 function runCLI(args) {
     const command = args[2] || '--status';
 
-    console.log('=== Memory Prioritizer v2.4.1 ===\n');
+
 
     switch (command) {
         case '--test':
-            console.log('Running self-test...\n');
+
 
             // Create mock entries
             const mockEntries = [
@@ -395,38 +395,38 @@ function runCLI(args) {
 
             const prioritized = prioritizeEntries(mockEntries);
 
-            console.log('Prioritized entries:');
+
             for (const entry of prioritized) {
-                console.log(`  ${entry.id}: priority=${entry._priority.toFixed(3)}, structure=${entry._priority_components.structure.toFixed(2)}`);
+
             }
 
-            console.log('\nTest PASSED');
+
             break;
 
         case '--status':
-            console.log('Priority Report:\n');
+
             const report = generatePriorityReport();
-            console.log(JSON.stringify(report.summary, null, 2));
-            console.log('\nTop 5 Entries:');
+
+
             for (const entry of report.top_entries.slice(0, 5)) {
-                console.log(`  [${entry._memory_type}] ${entry.id}: priority=${entry._priority.toFixed(3)}`);
+
             }
             break;
 
         case '--report':
             const fullReport = generatePriorityReport();
-            console.log(JSON.stringify(fullReport, null, 2));
+
             break;
 
         case '--help':
         default:
-            console.log('Usage: node memory-prioritizer.js [command]');
-            console.log('');
-            console.log('Commands:');
-            console.log('  --test     Run self-test with sample data');
-            console.log('  --status   Show priority status summary');
-            console.log('  --report   Generate full priority report');
-            console.log('  --help     Show this help');
+
+
+
+
+
+
+
             break;
     }
 }

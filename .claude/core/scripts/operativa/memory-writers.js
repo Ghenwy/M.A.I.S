@@ -89,7 +89,7 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
     const isDuplicate = recentEntries.some(e => e.entry_hash === entryHash);
 
     if (isDuplicate) {
-        console.log('WARN: Duplicate entry detected. Skipping write.');
+
         return { success: true, duplicate: true };
     }
 
@@ -129,7 +129,7 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
 
     // Log warnings for missing refs
     if (missingRefs.length > 0) {
-        console.log(`WARN: A410 REFS_MISSING ${missingRefs.join(',')}`);
+
     }
 
     return {
@@ -175,7 +175,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, st
     // QUALITY GATE v2.4.0 - Reject low-value entries, require structure
     const qualityCheck = validateEntryQuality(details);
     if (!qualityCheck.valid) {
-        console.log(`SKIP: Entry rejected - ${qualityCheck.reason}`);
+
         return { success: true, rejected: true, reason: qualityCheck.reason };
     }
 
@@ -218,7 +218,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, st
             structure_types: qualityCheck.structured || {}
         };
         // Log structured capture
-        console.log(`INFO: Structured knowledge captured (score: ${qualityCheck.structure_score})`);
+
     } else if (qualityCheck.structured && Object.keys(qualityCheck.structured).length > 0) {
         // v2.4.0 - Add structure metadata even without explicit structuredData
         entry.structured = {
@@ -230,7 +230,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, st
     // Enhanced duplicate check
     const dupCheck = deduplicateEntries(memory.knowledge_base.entries, entry);
     if (dupCheck.isDuplicate || checkFrameworkDuplicate(memory, finalDetails)) {
-        console.log('WARN: Duplicate frameworkMemory entry detected. Skipping.');
+
         return { success: true, duplicate: true };
     }
 
@@ -242,13 +242,13 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, st
     } else {
         const timeCheck = checkTimeBasedCompaction(memory, config);
         if (timeCheck.compacted) {
-            console.log('INFO: Time-based compaction triggered (' + timeCheck.reason + ')');
+
             compactResult = compactFrameworkMemory(root, memory, config);
         }
     }
 
     saveMemory(root, config.memoryPath, memory);
-    console.log(`INFO: frameworkMemory entry written: ${entryId}`);
+
     return { success: true, entry_id: entryId, compaction: compactResult, structured: !!structuredData };
 }
 
@@ -312,7 +312,7 @@ function ensureMaisBehaviorsStructure(memory) {
     if (!memory.behaviors) memory.behaviors = { version: '2.0', sections: {} };
 
     if (memory.behaviors.version === '1.0' && memory.behaviors.positive) {
-        console.log('INFO: maisMemory v1.0 detected, run migration script');
+
         if (!memory.behaviors.positive) memory.behaviors.positive = [];
         if (!memory.behaviors.negative) memory.behaviors.negative = [];
     }
@@ -403,14 +403,14 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const isDuplicate = targetArray.some(p => sha256(p.details || p.pattern || '') === detailsHash);
 
     if (isDuplicate) {
-        console.log(`WARN: Duplicate maisMemory ${patternType} pattern in ${targetSection}. Skipping.`);
+
         return { success: true, duplicate: true };
     }
 
     targetArray.push(pattern);
     saveMemory(root, config.memoryPath, memory);
 
-    console.log(`INFO: maisMemory ${patternType} pattern written: ${entryId} -> ${targetSection}`);
+
     return { success: true, pattern_id: entryId, pattern_type: patternType, section: targetSection };
 }
 
@@ -500,10 +500,10 @@ function writeBatchFromAnalysis(root, categorizedFindings, meta = {}) {
         }
     }
 
-    console.log('INFO: Batch write completed');
-    console.log(`  frameworkMemory: ${results.frameworkMemory.length} entries`);
-    console.log(`  maisMemory positive: ${results.maisMemory_positive.length} entries`);
-    console.log(`  maisMemory negative: ${results.maisMemory_negative.length} entries`);
+
+
+
+
 
     return results;
 }

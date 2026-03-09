@@ -326,15 +326,15 @@ function main() {
   writeReport('.claude/Framework/reports/hardening/latest/script_usage_audit.json', report);
 
   if (args.output === 'text') {
-    console.log('MAIS+ Script Usage Audit');
-    console.log(`Total: ${report.summary.total_scripts}`);
-    console.log(`ACTIVE: ${report.summary.by_status.ACTIVE}`);
-    console.log(`INTERNAL: ${report.summary.by_status.INTERNAL}`);
-    console.log(`LEGACY: ${report.summary.by_status.LEGACY}`);
-    console.log(`ORPHAN: ${report.summary.by_status.ORPHAN}`);
-    console.log(`Unknown owner: ${report.summary.unknown_owner_count}`);
+
+
+
+
+
+
+
   } else {
-    console.log(JSON.stringify(report, null, 2));
+
   }
 
   if (args.strict && report.summary.by_status.ORPHAN > 0) {

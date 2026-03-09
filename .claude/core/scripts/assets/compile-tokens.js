@@ -41,7 +41,7 @@ function loadTokens() {
   if (!tokens || !tokens.meta || !tokens.product_ui || !tokens.marketing) {
     throw new Error(`Invalid or missing tokens.json at ${TOKENS_PATH}`);
   }
-  console.log(`[INFO] Loaded tokens v${tokens.meta.version}`);
+
   return tokens;
 }
 
@@ -134,7 +134,7 @@ function generateAll(tokens, format, outputDir) {
   if (format === 'all' || format === 'css') {
     const cssPath = path.join(outputDir, 'mais-tokens.css');
     writeFile(cssPath, generateCss(tokens));
-    console.log(`[OK] CSS -> ${cssPath}`);
+
     generated.push(cssPath);
   }
 
@@ -144,22 +144,22 @@ function generateAll(tokens, format, outputDir) {
     const v4Path = path.join(outputDir, 'mais-tailwind-v4.css');
     writeFile(v3Path, v3Config);
     writeFile(v4Path, v4Css);
-    console.log(`[OK] Tailwind v3 -> ${v3Path}`);
-    console.log(`[OK] Tailwind v4 -> ${v4Path}`);
+
+
     generated.push(v3Path, v4Path);
   }
 
   if (format === 'all' || format === 'js') {
     const jsPath = path.join(outputDir, 'mais-tokens.js');
     writeFile(jsPath, generateJsExport(tokens));
-    console.log(`[OK] JS -> ${jsPath}`);
+
     generated.push(jsPath);
   }
 
   if (format === 'all' || format === 'ts') {
     const tsPath = path.join(outputDir, 'mais-tokens.ts');
     writeFile(tsPath, generateTsExport(tokens));
-    console.log(`[OK] TS -> ${tsPath}`);
+
     generated.push(tsPath);
   }
 
@@ -174,7 +174,7 @@ function generateAll(tokens, format, outputDir) {
         logoDataUri = `data:image/svg+xml;base64,${Buffer.from(svgContent).toString('base64')}`;
       }
       writeFile(styleGuidePath, generateStyleGuide(tokens, logoDataUri));
-      console.log(`[OK] Style Guide -> ${styleGuidePath}`);
+
       generated.push(styleGuidePath);
     } catch (e) {
       console.error(`[FAIL] Style guide: ${e.message}`);
@@ -191,9 +191,9 @@ function generateAll(tokens, format, outputDir) {
  * @param {string[]} generated - List of generated files
  */
 function report(generated) {
-  console.log(`\n[DONE] ${generated.length} file(s) generated:`);
+
   for (const f of generated) {
-    console.log(`  - ${path.relative(ROOT, f)}`);
+
   }
 }
 
@@ -203,7 +203,7 @@ function report(generated) {
  */
 function main() {
   const opts = parseArgs();
-  console.log(`[INFO] compile-tokens.js format=${opts.format}`);
+
 
   try {
     const tokens = loadTokens();
@@ -211,9 +211,9 @@ function main() {
     report(generated);
 
     if (opts.watch) {
-      console.log('[INFO] Watch mode: monitoring tokens.json for changes...');
+
       fs.watch(TOKENS_PATH, () => {
-        console.log('[INFO] tokens.json changed, recompiling...');
+
         try {
           const updatedTokens = loadTokens();
           generateAll(updatedTokens, opts.format, EXPORTS_DIR);

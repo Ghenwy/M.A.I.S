@@ -369,7 +369,7 @@ function generateTemplate() {
             {
                 type: 'write',
                 path: 'src/example.js',
-                content: '// Example content\nconsole.log("Hello from state-bridge");\n'
+
             },
             {
                 type: 'edit',
@@ -423,7 +423,7 @@ Exit codes:
 
     // Generate template
     if (args.includes('--template')) {
-        console.log(JSON.stringify(generateTemplate(), null, 2));
+
         process.exit(0);
     }
 
@@ -457,7 +457,7 @@ Exit codes:
         : executeManifest(manifestPath, { dryRun, checkOnly });
 
     // Output
-    console.log(JSON.stringify(results, null, 2));
+
 
     // Exit code
     if (results.error) {

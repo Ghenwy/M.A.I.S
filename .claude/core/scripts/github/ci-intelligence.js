@@ -172,7 +172,7 @@ async function triageCIRun(owner, repo, runId, opts) {
       action = 'comment-failed';
     }
   } else if (opts.dryRun && safetyCheck.allowed && opts.issueNumber) {
-    console.log(`${dryPrefix}Would post comment to issue #${opts.issueNumber}`);
+
     action = 'dry-run-comment';
   }
 
@@ -250,7 +250,7 @@ async function autoHeal(owner, repo, runId, opts) {
     reason = `Pattern type '${triage.type}' with confidence ${triage.confidence}% does not qualify for auto-heal`;
     action = 'skipped';
   } else if (opts.dryRun) {
-    console.log(`${dryPrefix}Would rerun workflow run ${runId} (dependency failure, confidence: ${triage.confidence}%)`);
+
     healed = false;
     action = 'dry-run-rerun';
     reason = 'Dry run mode -- no actual rerun triggered';

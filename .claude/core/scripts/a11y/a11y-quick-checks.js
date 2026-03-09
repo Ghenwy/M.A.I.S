@@ -161,7 +161,7 @@ function checkFocusRing(searchPath) {
     results.error = e.message;
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 }
 
 function addAltResult(file, img, results) {
@@ -210,7 +210,7 @@ function checkAltText(searchPath) {
     results.error = e.message;
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 }
 
 function addContrastPair(file, colors, bgs, i, colorPairs) {
@@ -271,7 +271,7 @@ function checkContrast(searchPath) {
     results.error = e.message;
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 }
 
 /**
@@ -325,7 +325,7 @@ function checkDeadCSS(cssPath, htmlPath) {
     results.error = e.message;
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 }
 
 function addRoleResult(file, role, results) {
@@ -372,7 +372,7 @@ function checkAriaRole(searchPath) {
     results.error = e.message;
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 }
 
 /**
@@ -450,7 +450,7 @@ function calculateScore(componentPath) {
     results.error = e.message;
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 }
 
 /**
@@ -481,7 +481,7 @@ function generateAutoFix(violationType, context = {}) {
     result.confidence = 0;
   }
 
-  console.log(JSON.stringify(result, null, 2));
+
 }
 
 /**

@@ -380,7 +380,7 @@ function writeSnippet(snippet, content, styles) {
 
   const html = createSnippetHTML(snippet, content, styles);
   fs.writeFileSync(filepath, html, 'utf-8');
-  console.log(`  Created: ${snippet.category}/${filename}`);
+
 }
 
 /**
@@ -430,23 +430,23 @@ function updateREADME() {
   readme = readme.replace(inventoryRegex, `## Inventory\n\n${inventoryTable}\n\n**Total: ${totalSnippets} snippets in ${Object.keys(categories).length} categories**`);
 
   fs.writeFileSync(readmePath, readme, 'utf-8');
-  console.log(`\nUpdated README: ${totalSnippets} snippets in ${Object.keys(categories).length} categories`);
+
 }
 
 /**
  * Main extraction process
  */
 function extractSnippets() {
-  console.log('MAIS+ Snippet Extractor v2.0');
-  console.log('=============================\n');
-  console.log(`Processing ${SNIPPETS_DEFS.length} snippets...\n`);
+
+
+
 
   let extracted = 0;
   let skipped = 0;
 
   SNIPPETS_DEFS.forEach(snippet => {
     if (snippet.score < CONFIG.minScore) {
-      console.log(`SKIP: ${snippet.name} (score ${snippet.score} < ${CONFIG.minScore})`);
+
       skipped++;
       return;
     }
@@ -472,10 +472,10 @@ function extractSnippets() {
     extracted++;
   });
 
-  console.log(`\n=== Summary ===`);
-  console.log(`Extracted: ${extracted}`);
-  console.log(`Skipped: ${skipped}`);
-  console.log(`Success rate: ${Math.round(extracted / (extracted + skipped) * 100)}%`);
+
+
+
+
 
   if (extracted > 0) {
     updateREADME();

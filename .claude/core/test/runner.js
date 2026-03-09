@@ -63,7 +63,7 @@ function ensureMemoryFiles() {
         fs.copyFileSync(templatePath, targetPath);
         // Only log in verbose mode or CI
         if (process.env.CI || process.env.MAIS_VERBOSE) {
-          console.log(`[INIT] Created ${file.name} from template`);
+
         }
       } catch (e) {
         // Ignore errors - tests will handle missing files appropriately
@@ -100,7 +100,7 @@ const colors = {
 };
 
 function log(color, symbol, message) {
-  console.log(`${color}${symbol}${colors.reset} ${message}`);
+
 }
 
 function pass(msg) { log(colors.green, '[PASS]', msg); }
@@ -388,10 +388,10 @@ function runTestFile(testPath) {
 function runAllTests(options = {}) {
   const { suite: specificSuite, verbose = false, html = false } = options;
 
-  console.log(colors.cyan + '\n' + '='.repeat(60));
-  console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 2.20.0 | ' + new Date().toISOString().split('T')[0]);
-  console.log('='.repeat(60) + colors.reset);
+
+
+
+
 
   const results = {
     total: 0,
@@ -427,7 +427,7 @@ function runAllTests(options = {}) {
       results.failed++;
       fail(`${config.name} - ${result.message}`);
       if (verbose && result.message) {
-        console.log(colors.dim + result.message.slice(0, 500) + colors.reset);
+
       }
     }
   }
@@ -439,21 +439,21 @@ function runAllTests(options = {}) {
   const totalWarnings = Object.values(results.suites).reduce((sum, s) => sum + (s.warnings || 0), 0);
 
   // Summary
-  console.log('\n' + '='.repeat(60));
-  console.log('  TEST SUMMARY');
-  console.log('='.repeat(60));
 
-  console.log(`\n  Total Suites:  ${results.total}`);
-  console.log(`  ${colors.green}Passed:        ${results.passed}${colors.reset}`);
-  console.log(`  ${colors.red}Failed:        ${results.failed}${colors.reset}`);
-  console.log(`  ${colors.yellow}Skipped:       ${results.skipped}${colors.reset}`);
+
+
+
+
+
+
+
 
   if (totalTests > 0) {
-    console.log(`\n  Total Tests:   ${totalTests}`);
-    console.log(`  ${colors.green}Tests Passed:  ${totalPassed}${colors.reset}`);
-    console.log(`  ${colors.red}Tests Failed:  ${totalFailed}${colors.reset}`);
+
+
+
     if (totalWarnings > 0) {
-      console.log(`  ${colors.yellow}Warnings:      ${totalWarnings}${colors.reset}`);
+
     }
   }
 
@@ -463,8 +463,8 @@ function runAllTests(options = {}) {
     .map(([_, s]) => s.name);
 
   if (criticalFailed.length > 0) {
-    console.log(`\n${colors.red}[CRITICAL] Failed critical tests:${colors.reset}`);
-    criticalFailed.forEach(name => console.log(`  - ${name}`));
+
+
   }
 
   // Overall status
@@ -475,7 +475,7 @@ function runAllTests(options = {}) {
     ? Math.round((totalPassed / totalTests) * 100)
     : 0;
 
-  console.log('\n' + '-'.repeat(60));
+
 
   // Coverage threshold check
   const coveragePassed = testPercentage >= MIN_COVERAGE_THRESHOLD;
@@ -511,7 +511,7 @@ function runAllTests(options = {}) {
     }
   }
 
-  console.log('-'.repeat(60));
+
 
   return {
     success: results.failed === 0 && (totalTests === 0 || coveragePassed),
@@ -526,22 +526,22 @@ function runAllTests(options = {}) {
  * List available test suites
  */
 function listSuites() {
-  console.log(colors.cyan + '\nAvailable Test Suites:\n' + colors.reset);
+
 
   for (const [key, config] of Object.entries(TEST_SUITES)) {
     const criticalBadge = config.critical
       ? colors.red + '[CRITICAL]' + colors.reset
       : '';
-    console.log(`  ${colors.green}${key.padEnd(12)}${colors.reset} - ${config.name} ${criticalBadge}`);
+
   }
 
-  console.log('\nUsage:');
-  console.log('  node runner.js              # Run all tests');
-  console.log('  node runner.js --suite=name # Run specific suite');
-  console.log('  node runner.js --list       # List available suites');
-  console.log('  node runner.js --verbose    # Show detailed output');
-  console.log('  node runner.js --html       # Generate HTML report');
-  console.log('  node runner.js --all        # Run all + HTML report');
+
+
+
+
+
+
+
 }
 
 // CLI

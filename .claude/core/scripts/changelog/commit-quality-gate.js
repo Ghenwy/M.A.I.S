@@ -40,7 +40,7 @@ function printError(errors) {
 }
 
 function printSuccess() {
-  console.log('[OK] Commit message validation passed');
+
 }
 
 function main() {

@@ -79,7 +79,7 @@ export async function seedVFS(vfs: VirtualFileSystem): Promise<void> {
       '  return `Hello, ${name}! Welcome to MAIS WebOS.`;',
       '}',
       '',
-      'console.log(greet("Developer"));',
+
     ].join('\n')],
 
     ['/home/user/Projects/package.json', JSON.stringify({

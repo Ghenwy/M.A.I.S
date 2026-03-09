@@ -14,10 +14,10 @@ let failed = 0;
 function test(name, fn) {
   try {
     fn();
-    console.log('[PASS] ' + name);
+
     passed++;
   } catch (e) {
-    console.log('[FAIL] ' + name + ': ' + e.message);
+
     failed++;
   }
 }
@@ -85,5 +85,5 @@ test('CONTRACT-004: loadConfig returns allowed_chat_ids as array', () => {
   assert.ok(Array.isArray(cfg.allowed_chat_ids), 'allowed_chat_ids must be an array');
 });
 
-console.log(`\nNotification Config Tests: ${passed} passed, ${failed} failed`);
+
 if (failed > 0) process.exit(1);

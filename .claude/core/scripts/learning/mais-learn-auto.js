@@ -422,11 +422,11 @@ function onTaskCompleted(findings, context = {}) {
 function runCLI(args) {
     const command = args[2] || '--help';
 
-    console.log('=== Auto-Learn v2.4.1 ===\n');
+
 
     switch (command) {
         case '--test':
-            console.log('Running self-test...\n');
+
 
             // Reset state
             resetState();
@@ -459,52 +459,52 @@ function runCLI(args) {
                 }
             ];
 
-            console.log('Processing test findings...\n');
+
 
             // Dry run first
             const dryRunResult = processFindingsBatch(testFindings, { autoWrite: false });
-            console.log('Dry run results:');
-            console.log(`  Processed: ${dryRunResult.processed}`);
-            console.log(`  Would trigger: ${dryRunResult.triggered}`);
-            console.log(`  Would skip: ${dryRunResult.skipped}`);
+
+
+
+
 
             for (const detail of dryRunResult.details) {
-                console.log(`  - ${detail.finding_id}: ${detail.triggered ? 'TRIGGER' : 'SKIP'} (${detail.reason || 'OK'})`);
+
             }
 
-            console.log('\nTest PASSED');
+
             break;
 
         case '--status':
-            console.log('Auto-Learn Statistics:\n');
-            console.log(JSON.stringify(getStats(), null, 2));
+
+
             break;
 
         case '--enable':
             AUTO_LEARN_CONFIG.enabled = true;
-            console.log('Auto-learning ENABLED');
+
             break;
 
         case '--disable':
             AUTO_LEARN_CONFIG.enabled = false;
-            console.log('Auto-learning DISABLED');
+
             break;
 
         case '--reset':
-            console.log('Reset result:', resetState());
+
             break;
 
         case '--help':
         default:
-            console.log('Usage: node mais-learn-auto.js [command]');
-            console.log('');
-            console.log('Commands:');
-            console.log('  --test     Run self-test (dry run)');
-            console.log('  --status   Show auto-learn statistics');
-            console.log('  --enable   Enable auto-learning');
-            console.log('  --disable  Disable auto-learning');
-            console.log('  --reset    Reset state');
-            console.log('  --help     Show this help');
+
+
+
+
+
+
+
+
+
             break;
     }
 }

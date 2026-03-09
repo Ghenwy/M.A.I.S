@@ -117,8 +117,8 @@ Framework: MAIS-PROMPTS
  * Display version
  */
 function showVersion() {
-  console.log('MAIS+ Prompt Enhancer v1.0.0');
-  console.log('Framework: MAIS-PROMPTS');
+
+
 }
 
 /**
@@ -226,14 +226,14 @@ async function main() {
     // Analyze only
     if (parsed.commands.analyze) {
       const analysis = PromptEnhancer.analyze(parsed.prompt);
-      console.log(formatAnalysis(analysis));
+
       process.exit(0);
     }
 
     // Mode only
     if (parsed.commands.mode) {
       const analysis = PromptEnhancer.analyze(parsed.prompt);
-      console.log(formatMode(analysis));
+
       process.exit(0);
     }
 
@@ -244,14 +244,14 @@ async function main() {
       forceMode: parsed.options.forceMode
     });
 
-    console.log(formatResult(result, parsed.options.outputFormat === 'json'));
+
 
     // Show stats
     if (parsed.options.outputFormat !== 'json') {
       const stats = enhancer.getMetrics();
-      console.log('\n--- Session Stats ---');
-      console.log(`Processed: ${stats.totalProcessed}`);
-      console.log(`Avg Overhead: ${stats.avgOverhead.toFixed(2)}ms`);
+
+
+
     }
 
   } catch (error) {

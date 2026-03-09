@@ -35,7 +35,6 @@ function test(name, fn) {
 }
 
 function suite(name, fn) {
-  console.log(`\n=== ${name} ===`);
   fn();
 }
 
@@ -102,7 +101,6 @@ suite('FASE 1: YAML Parser + Enrichment', () => {
     for (const p of profiles) {
       if (!p.data.metadata || !p.data.metadata.last_verified) {
         missing++;
-        console.log(`      Missing: ${p.name}`);
       }
     }
 
@@ -240,7 +238,6 @@ suite('Profile Structure Validation', () => {
 
     // This is a warning, not a hard failure
     if (inconsistencies.length > 0) {
-      console.log(`      [WARN] CCN inconsistencies: ${inconsistencies.join(', ')}`);
     }
   });
 });
@@ -343,21 +340,11 @@ suite('FASE 4: Aggregation + Compliance', () => {
 // Summary
 // ============================================
 
-console.log('\n' + '='.repeat(50));
-console.log('TEST SUMMARY');
-console.log('='.repeat(50));
-console.log(`Passed: ${passed}`);
-console.log(`Failed: ${failed}`);
-console.log(`Total:  ${passed + failed}`);
-console.log(`Rate:   ${Math.round((passed / (passed + failed)) * 100)}%`);
 
 if (failed > 0) {
-  console.log('\nFailed tests:');
   results.filter(r => r.status === 'FAIL').forEach(r => {
-    console.log(`  - ${r.name}: ${r.error}`);
   });
   process.exit(1);
 }
 
-console.log('\nAll tests passed!');
 process.exit(0);

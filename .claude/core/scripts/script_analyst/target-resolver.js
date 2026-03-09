@@ -307,9 +307,9 @@ function main() {
     }
 
     if (args.output === 'json') {
-      console.log(JSON.stringify(output, null, 2));
+
     } else {
-      console.log(output);
+
     }
 
     process.exit(output.success ? 0 : 1);
@@ -320,7 +320,7 @@ function main() {
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.log(JSON.stringify(output, null, 2));
+
     process.exit(1);
   }
 }

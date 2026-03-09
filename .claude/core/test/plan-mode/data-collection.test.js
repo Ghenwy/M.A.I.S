@@ -286,7 +286,7 @@ function runTests() {
         testFallbackBehavior
     ];
 
-    console.log('Running data-collection tests (MR-4 + MR-1)...\n');
+
 
     let passed = 0;
     let failed = 0;
@@ -296,16 +296,16 @@ function runTests() {
         try {
             const result = test();
             passed++;
-            console.log(`  [PASS] ${result.name}`);
+
             results.push(result);
         } catch (error) {
             failed++;
-            console.log(`  [FAIL] ${test.name}: ${error.message}`);
+
             results.push({ name: test.name, status: 'FAIL', error: error.message });
         }
     }
 
-    console.log(`\nResults: ${passed} passed, ${failed} failed`);
+
 
     return {
         suite: 'data-collection',

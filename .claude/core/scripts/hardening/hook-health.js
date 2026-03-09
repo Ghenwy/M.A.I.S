@@ -203,18 +203,18 @@ function main() {
 
   const report = buildReport(args.settings);
   if (!report.success) {
-    console.log(JSON.stringify(report, null, 2));
+
     process.exit(1);
   }
 
   writeReport('.claude/Framework/reports/hardening/latest/hook_health_report.json', report);
 
   if (args.output === 'text') {
-    console.log('MAIS+ Hook Health');
-    console.log(`Integrity: ${report.summary.integrity_percent}%`);
-    console.log(`Issues: C=${report.summary.issues_by_severity.CRITICAL}, H=${report.summary.issues_by_severity.HIGH}, M=${report.summary.issues_by_severity.MEDIUM}, L=${report.summary.issues_by_severity.LOW}`);
+
+
+
   } else {
-    console.log(JSON.stringify(report, null, 2));
+
   }
 
   const blocking = report.summary.issues_by_severity.CRITICAL + report.summary.issues_by_severity.HIGH;

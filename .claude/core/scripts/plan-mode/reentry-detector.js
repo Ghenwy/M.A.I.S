@@ -122,7 +122,7 @@ function main() {
         result = detectReentry(planId);
     }
 
-    console.log(JSON.stringify(result, null, 2));
+
     process.exit(result.reentry === false ? 0 : (result.type === 'completed' ? 1 : 0));
 }
 

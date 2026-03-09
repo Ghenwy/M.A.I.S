@@ -421,8 +421,8 @@ function generateChangelog(commits) {
 function main() {
   const options = parseArgs();
 
-  console.log('Changelog Generator - MAIS+ Framework v3.0 (JS)');
-  if (options.compact) console.log('Mode: COMPACT');
+
+
 
   // Get commits
   let commits = getGitCommits();
@@ -431,9 +431,9 @@ function main() {
   if (options.scope || options.author || options.component || options.since || options.until || options.limit) {
     const original = commits.length;
     commits = filterCommits(commits, options);
-    console.log(`Commits: ${original} total -> ${commits.length} filtered`);
+
   } else {
-    console.log(`Commits: ${commits.length} total`);
+
   }
 
   // Generate content
@@ -455,11 +455,11 @@ function main() {
   if (!options.output) {
     const rootChangelog = path.join(frameworkRoot, 'CHANGELOG.md');
     fs.writeFileSync(rootChangelog, content, 'utf-8');
-    console.log(`Root copy: ${rootChangelog}`);
+
   }
 
-  console.log(`Output: ${outputFile}`);
-  console.log(`Lines: ${content.split('\n').length}`);
+
+
 }
 
 main();

@@ -35,11 +35,11 @@ function runTest(name, fn) {
   try {
     fn();
     testsPassed++;
-    console.log(`  [PASS] ${name}`);
+
   } catch (e) {
     testsFailed++;
     failures.push({ name, error: e.message });
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
   }
 }
 
@@ -78,7 +78,7 @@ function getHelp() {
 // SECTION 1: Module Existence
 // ============================================
 
-console.log('\n--- Section 1: Module Existence (5 tests) ---');
+
 
 runTest('should export triageIssue and scoreIssue from issue-triager.js', () => {
   const m = require(path.join(GH_DIR, 'issue-triager.js'));
@@ -115,7 +115,7 @@ runTest('should export createWebhookServer and verifyHMAC from webhook-server.js
 // SECTION 2: Pure Functions
 // ============================================
 
-console.log('\n--- Section 2: Pure Functions (8 tests) ---');
+
 
 runTest('triageIssue with crash title returns P0 priority', () => {
   const { triageIssue } = require(path.join(GH_DIR, 'issue-triager.js'));
@@ -176,7 +176,7 @@ runTest('createWebhookServer returns server, start, stop', () => {
 // SECTION 3: CLI Registration (check --help lists all new commands)
 // ============================================
 
-console.log('\n--- Section 3: CLI Registration (6 tests) ---');
+
 
 // These tests verify --help output contains the new commands.
 // They will FAIL (RED) before implementation and PASS (GREEN) after.
@@ -210,11 +210,11 @@ runTest('github-agents.js --help lists webhook-start command', () => {
 // SUMMARY
 // ============================================
 
-console.log(`\n=== Results: ${testsPassed} passed, ${testsFailed} failed ===\n`);
+
 
 if (failures.length > 0) {
-  console.log('Failures:');
-  failures.forEach(f => console.log(`  - ${f.name}: ${f.error}`));
+
+
 }
 
 process.exit(testsFailed > 0 ? 1 : 0);

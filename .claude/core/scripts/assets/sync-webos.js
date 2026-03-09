@@ -25,11 +25,11 @@ function sha256(filePath) {
 }
 
 function main() {
-  console.log('=== F3: Wallpaper Sync (assetsGraficos -> webos/public) ===\n');
+
 
   if (!fs.existsSync(DEST_DIR)) {
     fs.mkdirSync(DEST_DIR, { recursive: true });
-    console.log('[INIT] Created:', DEST_DIR);
+
   }
 
   let synced = 0;
@@ -49,23 +49,23 @@ function main() {
       const srcHash  = sha256(srcPath);
       const destHash = sha256(destPath);
       if (srcHash === destHash) {
-        console.log(`[OK]   In sync: ${dest} (${srcHash.slice(0, 8)}...)`);
+
         alreadyInSync++;
         continue;
       }
-      console.log(`[DIFF] Mismatch: ${dest} -- copying from source`);
+
     } else {
-      console.log(`[NEW]  Missing in dest: ${dest} -- copying`);
+
     }
 
     fs.copyFileSync(srcPath, destPath);
-    console.log(`[COPY] ${src} -> webos/public/wallpapers/${dest}`);
+
     synced++;
   }
 
-  for (const msg of errors) console.log(msg);
 
-  console.log(`\n[RESULT] Synced: ${synced} / Already in sync: ${alreadyInSync} / Errors: ${errors.length}`);
+
+
   if (errors.length > 0) process.exit(1);
 }
 

@@ -32,11 +32,11 @@ function runTest(name, fn) {
   try {
     fn();
     testsPassed++;
-    console.log(`  [PASS] ${name}`);
+
   } catch (e) {
     testsFailed++;
     failures.push({ name, error: e.message });
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
   }
 }
 
@@ -190,9 +190,9 @@ function testHookHealthCrappy() {
 }
 
 function main() {
-  console.log('========================================');
-  console.log('MAIS+ Hardening Scripts Test Suite');
-  console.log('========================================');
+
+
+
 
   // Happy-path tests (existing)
   testScriptUsageAudit();
@@ -202,27 +202,27 @@ function main() {
   testReleaseGate();
 
   // Crappy-path tests (Three Ways coverage)
-  console.log('\n--- Crappy-Path Tests (error handling) ---');
+
   testFrameworkHealthCrappy();
   testReleaseGateCrappy();
   testDriftDetectorCrappy();
   testHookHealthCrappy();
 
-  console.log('\n========================================');
-  console.log('TEST SUMMARY');
-  console.log('========================================');
-  console.log(`Total: ${testsRun}`);
-  console.log(`Passed: ${testsPassed}`);
-  console.log(`Failed: ${testsFailed}`);
+
+
+
+
+
+
 
   if (failures.length > 0) {
-    console.log('\nFailures:');
+
     for (const failure of failures) {
-      console.log(`  - ${failure.name}: ${failure.error}`);
+
     }
   }
 
-  console.log('========================================');
+
   process.exit(testsFailed > 0 ? 1 : 0);
 }
 

@@ -270,13 +270,13 @@ function main() {
     process.exit(0);
   }
 
-  console.log('MAIS+ Evidence Collector\n');
-  console.log('========================\n');
+
+
 
   // Cargar datos reales
   const memory = loadMemory();
   const realProjects = extractProjects(memory);
-  console.log(`Found ${realProjects.length} real projects with time data`);
+
 
   // Cargar bootstrap si hay pocos datos reales
   let projects = realProjects;
@@ -286,13 +286,13 @@ function main() {
     const bootstrapProjects = loadBootstrapData();
     if (bootstrapProjects.length > 0) {
       projects = [...bootstrapProjects, ...realProjects];
-      console.log(`+ ${bootstrapProjects.length} bootstrap projects (total: ${projects.length})`);
+
       usedBootstrap = true;
     }
   }
 
   if (projects.length === 0) {
-    console.log('\nNo data available. Add projects to agentMemory or create bootstrap data.');
+
     process.exit(0);
   }
 
@@ -300,7 +300,7 @@ function main() {
   const adjustments = calculateAdjustments(projects);
 
   if (Object.keys(adjustments).length === 0) {
-    console.log('\nNo valid scope data found in projects.');
+
     process.exit(0);
   }
 
@@ -312,20 +312,20 @@ function main() {
   };
 
   const savedPath = saveLearning(projects, adjustments);
-  console.log(`\nSaved to: ${savedPath}`);
+
 
   // Mostrar reporte
   if (params.report) {
-    console.log('\n' + generateReport(adjustments, meta));
+
   } else {
     // Resumen compacto
-    console.log('\n## Adjustments Summary\n');
+
     for (const [scope, data] of Object.entries(adjustments)) {
-      console.log(`${scope.toUpperCase()}: ${data.current_base}h -> ${data.recommended_base}h (variance: ${data.median_variance}x, n=${data.count})`);
+
     }
   }
 
-  console.log('\nRun with --report for full markdown report.');
+
 }
 
 // Run if called directly

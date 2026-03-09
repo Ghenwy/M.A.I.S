@@ -367,15 +367,15 @@ function resetMetrics() {
 function runCLI(args) {
     const command = args[2] || '--status';
 
-    console.log('=== Session Metrics v2.4.1 ===\n');
+
 
     switch (command) {
         case '--test':
-            console.log('Running self-test...\n');
+
 
             // Initialize session
             const sessionId = initSession();
-            console.log(`Session initialized: ${sessionId}\n`);
+
 
             // Simulate some extractions
             const testFindings = [
@@ -390,45 +390,45 @@ function runCLI(args) {
 
             recordExtractionMetrics(testFindings, accepted, rejected);
 
-            console.log('Metrics Summary:');
-            console.log(JSON.stringify(getMetricsSummary(), null, 2));
 
-            console.log('\nTop Patterns:');
-            console.log(JSON.stringify(getTopPatterns(5), null, 2));
 
-            console.log('\nTest PASSED');
+
+
+
+
+
             break;
 
         case '--status':
             const loadedMetrics = loadMetrics();
             if (loadedMetrics.loaded) {
-                console.log('Persisted Metrics:');
-                console.log(JSON.stringify(loadedMetrics.data.totals, null, 2));
+
+
             } else {
-                console.log('No persisted metrics found.');
-                console.log('Run with --test to generate sample metrics.');
+
+
             }
             break;
 
         case '--persist':
             const result = persistMetrics();
-            console.log('Persist result:', result);
+
             break;
 
         case '--reset':
-            console.log('Reset result:', resetMetrics());
+
             break;
 
         case '--help':
         default:
-            console.log('Usage: node session-metrics.js [command]');
-            console.log('');
-            console.log('Commands:');
-            console.log('  --test     Run self-test with sample data');
-            console.log('  --status   Show persisted metrics status');
-            console.log('  --persist  Persist current metrics to disk');
-            console.log('  --reset    Reset metrics state');
-            console.log('  --help     Show this help');
+
+
+
+
+
+
+
+
             break;
     }
 }
