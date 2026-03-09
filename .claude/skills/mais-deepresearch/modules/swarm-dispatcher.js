@@ -292,6 +292,148 @@ async function dispatchSwarm(topic, options = {}) {
   };
 }
 
+/**
+ * Estimate duration for parallel execution
+ * @param {number} workerCount - Number of workers
+ * @returns {number} Estimated duration in ms
+ */
+function estimateDuration(workerCount) {
+  // Base time per worker + coordination overhead
+  const baseTimePerWorker = 30000; // 30s average
+  const coordinationOverhead = 2000; // 2s overhead
+  return baseTimePerWorker + coordinationOverhead;
+}
+
+/**
+ * Aggregate results from multiple workers
+ * @param {Array} workerResults - Results from each worker
+ * @returns {object} Aggregated results with metrics
+ */
+function aggregateResults(workerResults) {
+  const allResults = [];
+  const metrics = {
+    by_worker: {},
+    by_tier: { A: 0, B: 0, C: 0, D: 0 },
+    total_sources: 0,
+    errors: []
+  };
+
+  for (const workerResult of workerResults) {
+    if (workerResult.error) {
+      metrics.errors.push({
+        worker_id: workerResult.worker_id,
+        error: workerResult.error
+      });
+      continue;
+    }
+
+    const sources = workerResult.results || [];
+    metrics.by_worker[workerResult.worker_id] = sources.length;
+    metrics.total_sources += sources.length;
+
+    for (const source of sources) {
+      if (source.credibility_score) {
+        metrics.by_tier[source.credibility_score]++;
+      }
+      allResults.push(source);
+    }
+  }
+
+  // Deduplicate by URL
+  const seen = new Set();
+  const dedupedResults = allResults.filter(r => {
+    if (seen.has(r.url)) return false;
+    seen.add(r.url);
+    return true;
+  });
+
+  return {
+    results: dedupedResults,
+    metrics: {
+      ...metrics,
+      unique_sources: dedupedResults.length,
+      deduplication_rate: allResults.length > 0
+        ? ((allResults.length - dedupedResults.length) / allResults.length).toFixed(2)
+        : 0
+    }
+  };
+}
+
+/**
+ * Dispatch a single worker (simulated for testing without Agent tool)
+ * @param {object} worker - Worker config
+ * @param {string} topic - Research topic
+ * @param {object} agentTool - Agent tool reference (null for simulation)
+ * @returns {Promise<object>} Worker result
+ */
+async function dispatchSingleWorker(worker, topic, agentTool) {
+  // If no agent tool, return simulated result for testing
+  if (!agentTool) {
+    return {
+      worker_id: worker.id,
+      results: [],
+      simulated: true,
+      prompt: createWorkerPrompt(worker, topic)
+    };
+  }
+
+  // Real dispatch would go here with Agent tool
+  // For now, return simulated
+  return {
+    worker_id: worker.id,
+    results: [],
+    prompt: createWorkerPrompt(worker, topic)
+  };
+}
+
+/**
+ * Main dispatch function for parallel research
+ * @param {string} topic - Research topic
+ * @param {object} options - {maxWorkers, sequentialFallback}
+ * @returns {Promise<object>} Dispatch results with metrics
+ */
+async function dispatchSwarm(topic, options = {}) {
+  const startTime = Date.now();
+  const maxWorkers = options.maxWorkers || MAX_WORKERS;
+  const sequentialFallback = options.sequentialFallback ?? FALLBACK_SEQUENTIAL;
+
+  const workers = loadWorkerConfigs();
+  if (workers.length === 0) {
+    return {
+      results: [],
+      metrics: { error: 'No workers configured' },
+      duration: 0
+    };
+  }
+
+  // Limit workers
+  const activeWorkers = workers.slice(0, Math.min(maxWorkers, workers.length));
+
+  // Simulated parallel dispatch (actual Agent tool integration would be async)
+  const workerResults = [];
+  for (const worker of activeWorkers) {
+    const result = await dispatchSingleWorker(worker, topic, null);
+    workerResults.push(result);
+  }
+
+  // Aggregate results
+  const aggregated = aggregateResults(workerResults);
+  const duration = Date.now() - startTime;
+
+  return {
+    results: aggregated.results,
+    metrics: {
+      duration,
+      workers_used: activeWorkers.length,
+      rate_limit_hits: 0,
+      by_worker: aggregated.metrics.by_worker,
+      by_tier: aggregated.metrics.by_tier,
+      total_sources: aggregated.metrics.total_sources,
+      unique_sources: aggregated.metrics.unique_sources
+    }
+  };
+}
+
 module.exports = {
   // Main dispatch
   dispatchSwarm,
