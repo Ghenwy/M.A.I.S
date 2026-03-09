@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 17:37 UTC                                                                   Total Commits: 403  
+|  Generated: 2026-03-09 22:44 UTC                                                                   Total Commits: 409  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 403 commits | 136 features | 100 fixes | Last: 9 mar 2026
+[R] 409 commits | 136 features | 100 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   295 commits  (42.1/day)
-|     Last 30d:  403 commits  (13.4/day)
-|     Last 90d:  403 commits  (4.5/day)
+|     Last 7d:   301 commits  (43.0/day)
+|     Last 30d:  409 commits  (13.6/day)
+|     Last 90d:  409 commits  (4.5/day)
 |
 +======================================================================================================================
 
@@ -259,7 +259,7 @@
 |   [78e092bc] 06/03 - docs(e2e): update findings document with Phase 2 test results and implementation status
 |   [1d4f7c74] 06/03 - docs(cleancode): add definitive roadmap consolidating 8 analysis sessions
 |
-|   [+] TEST (9)
+|   [+] TEST (10)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
@@ -270,12 +270,13 @@
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
 |   [488d82e2] 06/03 - test(dashboard): harden N-02 WCAG assertions post-audit-remediation
+|   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (50)
+|   [~] CHORE (55)
 |   ------------------------------------------------------------------------
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
@@ -327,6 +328,11 @@
 |   [c1e5daa6] 09/03 - chore(maintenance): clean up 66 orphan scripts, exclude 16 protected files
 |   [22b04ffe] 09/03 - chore(scripts): P3 hygiene pass (strict mode, owner headers, ASCII, parseFrontmatter dedup)
 |   [54a4f909] 09/03 - chore(changelog): update CHANGELOG + skills index post-fix
+|   [f0a8b6f5] 09/03 - chore(audit): full framework integrity sync -- 51 discrepancies resolved
+|   [915794f0] 09/03 - chore(framework): commit post-audit artifacts — changelogs, checkpoints, agent-memory, index
+|   [cffb0911] 09/03 - chore(gitignore): purge 161 auto-generated files from tracking
+|   [14b547d2] 09/03 - chore(gitignore): untrack cache/memory-deltas.jsonl (already gitignored, was pre-tracked)
+|   [403b1b1a] 09/03 - chore(audit): council deprecated cleanup — 13 scripts + 6 workspace dirs + 11 phantom refs
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -392,7 +398,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 399/1000
+|                                   Auto-generated from git log | Lines: 405/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
