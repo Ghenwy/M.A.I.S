@@ -6,6 +6,7 @@ import { vitePtyPlugin } from './src/server/vite-pty-plugin';
 import { viteGithubPlugin } from './src/server/vite-github-plugin';
 import { viteCleanCodePlugin } from './src/server/vite-cleancode-plugin';
 import { viteHealthPlugin } from './src/server/vite-health-plugin';
+import { viteTokenRoutesPlugin } from './src/api/token-routes';
 
 export default defineConfig({
   plugins: [
@@ -14,7 +15,8 @@ export default defineConfig({
     viteFilesystemPlugin(),
     vitePtyPlugin(),
     viteGithubPlugin(),
-    viteCleanCodePlugin()
+    viteCleanCodePlugin(),
+    viteTokenRoutesPlugin()
   ],
   optimizeDeps: {
     exclude: ['node-pty'],
