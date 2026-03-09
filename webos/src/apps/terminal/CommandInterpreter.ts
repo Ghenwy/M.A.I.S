@@ -75,7 +75,7 @@ export default class CommandInterpreter {
     }
 
     if (this.isFileCommand(cmd)) {
-      return this.executeFileCommand(cmd, args, resolve);
+      return this.executeFileCommand(cmd, args, resolve, currentPath);
     }
 
     if (this.isSystemCommand(cmd)) {
@@ -121,44 +121,73 @@ export default class CommandInterpreter {
     }
   }
 
-  private executeFileCommand(cmd: string, args: string[], resolve: (arg: string) => string): Promise<CommandResult> {
+  private executeFileCommand(cmd: string, args: string[], resolve: (arg: string) => string, currentPath: string): Promise<CommandResult> {
+    // Group commands by functionality to reduce complexity
+    if (this.isListCommand(cmd)) {
+      return this.executeListCommand(cmd, args, resolve, currentPath);
+    }
+    if (this.isSingleFileCommand(cmd)) {
+      return this.executeSingleFileCommand(cmd, args, resolve);
+    }
+    if (this.isDualFileCommand(cmd)) {
+      return this.executeDualFileCommand(cmd, args, resolve);
+    }
+    if (this.isContentCommand(cmd)) {
+      return this.executeContentCommand(cmd, args, resolve, currentPath);
+    }
+    return Promise.resolve({ output: `command not found: ${cmd}` });
+  }
+
+  private isListCommand(cmd: string): boolean {
+    return ['ls', 'dir'].includes(cmd);
+  }
+
+  private isSingleFileCommand(cmd: string): boolean {
+    return ['cat', 'mkdir', 'rm', 'stat', 'touch', 'rmdir'].includes(cmd);
+  }
+
+  private isDualFileCommand(cmd: string): boolean {
+    return ['cp', 'mv'].includes(cmd);
+  }
+
+  private isContentCommand(cmd: string): boolean {
+    return ['head', 'tail', 'grep', 'wc'].includes(cmd);
+  }
+
+  private executeListCommand(cmd: string, args: string[], resolve: (arg: string) => string, currentPath: string): Promise<CommandResult> {
+    return this.handleList(args[0] ? resolve(args[0]) : currentPath);
+  }
+
+  private executeSingleFileCommand(cmd: string, args: string[], resolve: (arg: string) => string): Promise<CommandResult> {
+    const file = args[0] ? resolve(args[0]) : '';
+    switch (cmd) {
+      case 'cat': return this.handleCat(file);
+      case 'mkdir': return this.handleMkdir(file);
+      case 'rm': return this.handleRm(file);
+      case 'stat': return this.handleStat(file);
+      case 'touch': return this.handleTouch(file);
+      case 'rmdir': return this.handleRmdir(file);
+      default: return Promise.resolve({ output: `command not found: ${cmd}` });
+    }
+  }
+
+  private executeDualFileCommand(cmd: string, args: string[], resolve: (arg: string) => string): Promise<CommandResult> {
     const file = args[0] ? resolve(args[0]) : '';
     const file2 = args[1] ? resolve(args[1]) : '';
-
     switch (cmd) {
-      case 'ls':
-      case 'dir':
-        return this.handleList(args[0] ? resolve(args[0]) : currentPath);
-      case 'cat':
-        return this.handleCat(file);
-      case 'mkdir':
-        return this.handleMkdir(file);
-      case 'cd':
-        return this.handleCd(args[0] || '', currentPath);
-      case 'rm':
-        return this.handleRm(file);
-      case 'stat':
-        return this.handleStat(file);
-      case 'touch':
-        return this.handleTouch(file);
-      case 'tree':
-        return this.handleTree(args[0] ? resolve(args[0]) : currentPath, '');
-      case 'rmdir':
-        return this.handleRmdir(file);
-      case 'cp':
-        return this.handleCp(file, file2);
-      case 'mv':
-        return this.handleMv(file, file2);
-      case 'head':
-        return this.handleHead(args, currentPath);
-      case 'tail':
-        return this.handleTail(args, currentPath);
-      case 'grep':
-        return this.handleGrep(args[0] || '', file);
-      case 'wc':
-        return this.handleWc(file);
-      default:
-        return Promise.resolve({ output: `command not found: ${cmd}` });
+      case 'cp': return this.handleCp(file, file2);
+      case 'mv': return this.handleMv(file, file2);
+      default: return Promise.resolve({ output: `command not found: ${cmd}` });
+    }
+  }
+
+  private executeContentCommand(cmd: string, args: string[], resolve: (arg: string) => string, currentPath: string): Promise<CommandResult> {
+    switch (cmd) {
+      case 'head': return this.handleHead(args, currentPath);
+      case 'tail': return this.handleTail(args, currentPath);
+      case 'grep': return this.handleGrep(args[0] || '', args[1] ? resolve(args[1]) : '');
+      case 'wc': return this.handleWc(args[0] ? resolve(args[0]) : '');
+      default: return Promise.resolve({ output: `command not found: ${cmd}` });
     }
   }
 

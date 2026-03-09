@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_security_master
  * MAIS+ Forensic Audit - Phase 5: Dependency Health
@@ -320,7 +321,7 @@ try {
     }
   } else {
     markdown += '## Vulnerabilities\n\n';
-    markdown += '✓ **Zero CVEs detected** - Dependency security baseline is strong.\n\n';
+    markdown += '[OK] **Zero CVEs detected** - Dependency security baseline is strong.\n\n';
   }
 
   if (audit.outdated.total > 0) {

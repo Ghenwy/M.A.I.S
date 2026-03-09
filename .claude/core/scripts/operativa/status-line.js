@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * Status Line v3.2.0 - Claude Code native status bar

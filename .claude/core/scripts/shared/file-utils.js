@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ File Utilities - Shared JSON I/O

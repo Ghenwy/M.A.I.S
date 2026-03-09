@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module issue-graph
+// @domain github
 /**
  * issue-graph.js
  * MR-09: Parse issue dependency relationships and render ASCII graph.

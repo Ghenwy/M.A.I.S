@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module safety-guard
+// @domain github
 /**
  * Safety Guard -- Phase 4 autonomous agent enforcement layer.
  * ALL autonomous actions route through this module before execution.

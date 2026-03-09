@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+'use strict';
+// @owner mais_tech_excell
+// @module fix-agent-frontmatter
+// @domain build
 
 /**
  * fix-agent-frontmatter.js

@@ -295,16 +295,51 @@ function saveMemory(root, memoryPath, data) {
  * Requirement: Every entry must have WHY/HOW/CONTEXT or be rejected
  */
 function validateEntryQuality(details, options = {}) {
-    const minLen = CONFIG.minDetailsLength || 50;
-    const maxLen = CONFIG.maxDetailsLength || 200;
-    const result = { valid: true, reason: '' };
-
     // Check minimum length
+    const lengthValidation = checkMinimumLength(details);
+    if (!lengthValidation.valid) {
+        return lengthValidation;
+    }
+
+    // Check reject patterns
+    const rejectValidation = checkRejectPatterns(details);
+    if (!rejectValidation.valid) {
+        return rejectValidation;
+    }
+
+    // Check narrative indicators
+    const narrativeValidation = checkNarrativeIndicators(details);
+    if (!narrativeValidation.valid) {
+        return narrativeValidation;
+    }
+
+    // Check structure requirements
+    const structureValidation = checkStructureRequirements(details);
+    if (!structureValidation.valid) {
+        return structureValidation;
+    }
+
+    // Final validation with truncation
+    return finalizeValidation(details, structureValidation.foundStructure);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Check minimum length requirement
+ */
+function checkMinimumLength(details) {
+    const minLen = CONFIG.minDetailsLength || 50;
     if (!details || details.length < minLen) {
         return { valid: false, reason: `Details too short (${details?.length || 0} < ${minLen})` };
     }
+    return { valid: true };
+}
 
-    // REJECT patterns - session dumps, fillers, low-value content
+/**
+ * @owner mais_ops_docs_one
+ * Check reject patterns - session dumps, fillers, low-value content
+ */
+function checkRejectPatterns(details) {
     const rejectPatterns = [
         /^Summary:/i,
         /^Compacted/i,
@@ -334,8 +369,14 @@ function validateEntryQuality(details, options = {}) {
             return { valid: false, reason: `Rejected narrative pattern: ${pattern.source}` };
         }
     }
+    return { valid: true };
+}
 
-    // Check for action-to-text ratio (should be declarative, not narrative)
+/**
+ * @owner mais_ops_docs_one
+ * Check for action-to-text ratio (should be declarative, not narrative)
+ */
+function checkNarrativeIndicators(details) {
     const narrativeIndicators = [
         /will check/i,
         /going to/i,
@@ -356,9 +397,14 @@ function validateEntryQuality(details, options = {}) {
     if (narrativeCount >= 2) {
         return { valid: false, reason: 'Too narrative (action-oriented, not knowledge)' };
     }
+    return { valid: true };
+}
 
-    // v2.4.0 - STRUCTURED KNOWLEDGE VALIDATION
-    // Must contain at least 2 of: WHAT/WHY/WHEN/HOW indicators
+/**
+ * @owner mais_ops_docs_one
+ * Check structured knowledge requirements
+ */
+function checkStructureRequirements(details) {
     const structureIndicators = {
         decision: [
             /(?:decisión|decision|decidido|elegido|seleccionado|adoptado)/i,
@@ -412,6 +458,17 @@ function validateEntryQuality(details, options = {}) {
         };
     }
 
+    return { valid: true, foundStructure, structureScore };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Final validation with truncation if needed
+ */
+function finalizeValidation(details, foundStructure) {
+    const maxLen = CONFIG.maxDetailsLength || 200;
+    const result = { valid: true, reason: '' };
+
     // Truncate if too long
     if (details.length > maxLen) {
         result.truncated = details.substring(0, maxLen - 3) + '...';
@@ -419,7 +476,6 @@ function validateEntryQuality(details, options = {}) {
 
     // Include structure metadata
     result.structured = foundStructure;
-    result.structure_score = structureScore;
 
     return result;
 }
@@ -468,5 +524,11 @@ module.exports = {
     loadMemory,
     saveMemory,
     validateEntryQuality,
-    deduplicateEntries
+    deduplicateEntries,
+    // New helper functions for CCN reduction
+    checkMinimumLength,
+    checkRejectPatterns,
+    checkNarrativeIndicators,
+    checkStructureRequirements,
+    finalizeValidation
 };

@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module branch-awareness
+// @domain github
 /**
  * branch-awareness.js — Branch comparison and conflict risk (GC-07).
  * Compares two branches and computes conflict risk score 0-100.

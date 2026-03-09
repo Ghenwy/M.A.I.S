@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Dependency Learner - Phase 5b Intelligence (GC-2)

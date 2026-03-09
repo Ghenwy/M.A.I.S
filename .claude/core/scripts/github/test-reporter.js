@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module test-reporter
+// @domain github
 /**
  * MR-04: Structured Test Reporter
  * Pure domain: converts MAIS+ runner output to JUnit XML or JSON.

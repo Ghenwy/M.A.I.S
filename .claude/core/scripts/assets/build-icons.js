@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * build-icons.js -- F5 (GC2): Svelte 5 Icon Library Generator

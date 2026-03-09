@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Notification Hook - Lifecycle event bridge for Claude Code hooks
@@ -307,70 +308,120 @@ function triggerAutoLearn(hookData, eventType) {
  */
 function writeSubagentToMemory(hookData) {
   try {
-    const fs = require('fs');
-    const path = require('path');
-
-    const aType = (hookData && hookData.agent_type) || 'general-purpose';
-    const agentName = friendlyAgentType(aType) || aType || 'subagent';
-    const scope = (hookData && hookData.task_description) || 'Agent execution';
-    const agentId = (hookData && hookData.agent_id) || '';
-
-    // Build entry
-    const entry = {
-      id: `MB-${Date.now().toString(36).toUpperCase()}`,
-      timestamp: new Date().toISOString(),
-      agent: agentName.toLowerCase().replace(/\s+/g, '_'),
-      scope: scope.slice(0, 120),
-      metrics: {
-        status: 'completed',
-        agent_type: aType,
-        duration_sec: hookData?.duration_ms ? Math.round(hookData.duration_ms / 1000) : 0
-      },
-      notes: hookData?.task_subject || '',
-      agent_id: agentId
-    };
-
-    // Path to agentMemory.json
-    const frameworkRoot = process.env.FRAMEWORK_ROOT || path.resolve(__dirname, '../../../..');
-    const memoryPath = path.join(frameworkRoot, '.claude', 'Memory', 'agentMemory.json');
-
-    // Load existing memory
-    let memory = { memory_bank: { version: '1.0', entries: [] } };
-    if (fs.existsSync(memoryPath)) {
-      try {
-        const raw = fs.readFileSync(memoryPath, 'utf8');
-        memory = JSON.parse(raw);
-        if (!memory.memory_bank) memory.memory_bank = { version: '1.0', entries: [] };
-        if (!memory.memory_bank.entries) memory.memory_bank.entries = [];
-      } catch (_e) { /* use defaults */ }
-    }
-
-    // Check for duplicate (by agent_id if present, or by scope+timestamp within 60s)
-    const now = Date.now();
-    const recentThreshold = 60000; // 60 seconds
-    const isDuplicate = memory.memory_bank.entries.some(e => {
-      if (e.agent_id && e.agent_id === agentId && agentId) return true;
-      if (e.scope === entry.scope && e.agent === entry.agent) {
-        const entryTime = new Date(e.timestamp).getTime();
-        if (now - entryTime < recentThreshold) return true;
-      }
-      return false;
-    });
-
-    if (!isDuplicate) {
-      // Add entry (keep last 100)
-      memory.memory_bank.entries.unshift(entry);
-      if (memory.memory_bank.entries.length > 100) {
-        memory.memory_bank.entries = memory.memory_bank.entries.slice(0, 100);
-      }
-      memory.memory_bank.last_modified = new Date().toISOString();
-
-      // Write back
-      fs.writeFileSync(memoryPath, JSON.stringify(memory, null, 2));
-    }
+    buildAndWriteMemoryEntry(hookData);
   } catch (_e) {
     // Silent: hooks must never block Claude Code
   }
+}
+
+/**
+ * Build memory entry and write to agentMemory.json if not duplicate.
+ */
+function buildAndWriteMemoryEntry(hookData) {
+  const fs = require('fs');
+  const path = require('path');
+
+  // Extract agent data
+  const aType = (hookData && hookData.agent_type) || 'general-purpose';
+  const agentName = friendlyAgentType(aType) || aType || 'subagent';
+  const scope = (hookData && hookData.task_description) || 'Agent execution';
+  const agentId = (hookData && hookData.agent_id) || '';
+
+  // Build entry
+  const entry = buildMemoryEntry(agentName, scope, aType, agentId, hookData);
+
+  // Load existing memory and check for duplicates
+  const memoryPath = getMemoryPath();
+  const memory = loadExistingMemory(memoryPath);
+
+  if (!isDuplicateEntry(memory, entry, agentId)) {
+    writeMemoryEntry(memory, entry, memoryPath);
+  }
+}
+
+/**
+ * Build a single memory entry object.
+ */
+function buildMemoryEntry(agentName, scope, aType, agentId, hookData) {
+  return {
+    id: `MB-${Date.now().toString(36).toUpperCase()}`,
+    timestamp: new Date().toISOString(),
+    agent: agentName.toLowerCase().replace(/\s+/g, '_'),
+    scope: scope.slice(0, 120),
+    metrics: {
+      status: 'completed',
+      agent_type: aType,
+      duration_sec: hookData?.duration_ms ? Math.round(hookData.duration_ms / 1000) : 0
+    },
+    notes: hookData?.task_subject || '',
+    agent_id: agentId
+  };
+}
+
+/**
+ * Get the path to agentMemory.json.
+ */
+function getMemoryPath() {
+  const frameworkRoot = process.env.FRAMEWORK_ROOT ||
+    require('path').resolve(__dirname, '../../../..');
+  return require('path').join(frameworkRoot, '.claude', 'Memory', 'agentMemory.json');
+}
+
+/**
+ * Load existing memory from file or create default structure.
+ */
+function loadExistingMemory(memoryPath) {
+  const fs = require('fs');
+  const defaultMemory = { memory_bank: { version: '1.0', entries: [] } };
+
+  if (!fs.existsSync(memoryPath)) return defaultMemory;
+
+  try {
+    const raw = fs.readFileSync(memoryPath, 'utf8');
+    const memory = JSON.parse(raw);
+    return {
+      memory_bank: {
+        version: '1.0',
+        entries: memory.memory_bank?.entries || []
+      }
+    };
+  } catch (_e) {
+    return defaultMemory;
+  }
+}
+
+/**
+ * Check if entry is a duplicate within threshold.
+ */
+function isDuplicateEntry(memory, entry, agentId) {
+  const now = Date.now();
+  const recentThreshold = 60000; // 60 seconds
+
+  return memory.memory_bank.entries.some(e => {
+    if (e.agent_id && e.agent_id === agentId && agentId) return true;
+    if (e.scope === entry.scope && e.agent === entry.agent) {
+      const entryTime = new Date(e.timestamp).getTime();
+      if (now - entryTime < recentThreshold) return true;
+    }
+    return false;
+  });
+}
+
+/**
+ * Write memory entry to file with size limit.
+ */
+function writeMemoryEntry(memory, entry, memoryPath) {
+  const fs = require('fs');
+
+  // Add entry and enforce size limit
+  memory.memory_bank.entries.unshift(entry);
+  if (memory.memory_bank.entries.length > 100) {
+    memory.memory_bank.entries = memory.memory_bank.entries.slice(0, 100);
+  }
+  memory.memory_bank.last_modified = new Date().toISOString();
+
+  // Write back to file
+  fs.writeFileSync(memoryPath, JSON.stringify(memory, null, 2));
 }
 
 /**

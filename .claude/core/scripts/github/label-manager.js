@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module label-manager
+// @domain github
 /**
  * label-manager.js -- G-03 + G-05
  * Label color sync from MAIS+ BrandBook + batch issue labelling.

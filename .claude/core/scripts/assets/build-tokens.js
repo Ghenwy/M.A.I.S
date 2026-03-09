@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * build-tokens.js -- F4 (GC1): Brand Token Pipeline

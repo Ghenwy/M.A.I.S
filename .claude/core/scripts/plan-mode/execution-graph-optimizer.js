@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Execution Graph Optimizer - Phase 3 Intelligence (MR-2)

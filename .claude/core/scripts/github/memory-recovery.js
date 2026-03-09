@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module memory-recovery
+// @domain github
 /**
  * memory-recovery.js -- GC-06
  * Parse git history into institutional memory: categories, ADRs, weekly pulse.

@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_back_worker_one
  * MAIS+ Effort Tracking System

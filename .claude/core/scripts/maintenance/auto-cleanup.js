@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+'use strict';
+// @owner mais_tech_excell
+// @module auto-cleanup
+// @domain maintenance
 
 /**
  * auto-cleanup.js

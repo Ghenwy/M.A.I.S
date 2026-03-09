@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module playbook-verifier
+// @domain github
 /**
  * playbook-verifier.js
  * G-14: Verify playbook structure and update verification dates.

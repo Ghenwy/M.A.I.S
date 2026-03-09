@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Bot Commands - Telegram command handlers for bot-daemon

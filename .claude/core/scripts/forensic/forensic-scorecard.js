@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_cto
  * MAIS+ Forensic Audit - Phase 12: Forensic Scorecard
@@ -12,17 +13,21 @@ const { getProjectRoot } = require('../shared/project-root');
 
 const PROJECT_ROOT = getProjectRoot();
 
+// Get output directory from command line argument or use default
+const OUTPUT_DIR = process.argv[2] || path.join('.claude', 'Framework', 'temp', 'forensic-latest');
+
 /**
  * Read forensic artifact
+ * Always returns an object with exists property
  */
 function readArtifact(artifactName) {
-  const outputDir = `.claude/Framework/temp/forensic-20260309-142110`;
-  const artifactPath = path.resolve(PROJECT_ROOT, outputDir, artifactName);
+  const artifactPath = path.resolve(PROJECT_ROOT, OUTPUT_DIR, artifactName);
 
   try {
     const content = fs.readFileSync(artifactPath, 'utf8');
     if (artifactName.endsWith('.json')) {
-      return JSON.parse(content);
+      const data = JSON.parse(content);
+      return { ...data, exists: true };
     }
     return { content, exists: true };
   } catch (e) {
@@ -214,7 +219,7 @@ function generateForensicScorecard() {
 
   const artifacts = {
     phase01: readArtifact('artifact_01_project_xray.json'),
-    phase03_xss: readArtifact('artifact_03_xss_findings.json'),
+    phase03_nuclear: readArtifact('artifact_03_nuclear_code_forensics.json'),
     phase04_security: readArtifact('artifact_04_security_forensics.json'),
     phase05_dependency: readArtifact('artifact_05_dependency_forensics.json'),
     phase06_performance: readArtifact('artifact_06_performance_forensics.json'),
@@ -232,13 +237,14 @@ function generateForensicScorecard() {
     scorecard.phases_completed++;
   }
 
-  if (artifacts.phase03_xss.exists) {
-    const data = artifacts.phase03_xss;
-    scorecard.phase_results.xss = {
-      filesScanned: data.summary?.files_scanned || 0,
-      findings: data.summary?.total_findings || 0,
-      critical: data.summary?.by_severity?.CRITICAL || 0,
-      high: data.summary?.by_severity?.HIGH || 0
+  if (artifacts.phase03_nuclear.exists) {
+    const data = artifacts.phase03_nuclear;
+    scorecard.phase_results.nuclear = {
+      ccnViolations: data.summary?.ccn_violations || 0,
+      godComponents: data.summary?.god_components || 0,
+      deadCode: data.summary?.dead_code_blocks || 0,
+      high: data.summary?.by_severity?.HIGH || 0,
+      medium: data.summary?.by_severity?.MEDIUM || 0
     };
     scorecard.phases_completed++;
   }
@@ -331,10 +337,10 @@ try {
 
 
   // Write outputs
-  const outputDir = process.argv[2] || '.claude/Framework/temp/forensic-20260309-142110';
+  // Use the global OUTPUT_DIR constant defined at the top of the script
 
   // Write JSON
-  const jsonPath = path.resolve(PROJECT_ROOT, outputDir, 'artifact_14_hardening_scorecard.json');
+  const jsonPath = path.resolve(PROJECT_ROOT, OUTPUT_DIR, 'artifact_14_hardening_scorecard.json');
   fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
   fs.writeFileSync(jsonPath, JSON.stringify(scorecard, null, 2));
 
@@ -356,7 +362,7 @@ try {
     }
   }
 
-  const roadmapPath = path.resolve(PROJECT_ROOT, outputDir, 'artifact_13_remediation_roadmap.md');
+  const roadmapPath = path.resolve(PROJECT_ROOT, OUTPUT_DIR, 'artifact_13_remediation_roadmap.md');
   fs.writeFileSync(roadmapPath, roadmapMd);
 
   // Write verification protocol
@@ -384,7 +390,7 @@ try {
   verificationMd += '- [ ] Scorecard generated with pass/fail determination\n';
   verificationMd += '- [ ] Evidence manifest contains all commands and outputs\n\n';
 
-  const verificationPath = path.resolve(PROJECT_ROOT, outputDir, 'artifact_15_verification_protocol.md');
+  const verificationPath = path.resolve(PROJECT_ROOT, OUTPUT_DIR, 'artifact_15_verification_protocol.md');
   fs.writeFileSync(verificationPath, verificationMd);
 
 

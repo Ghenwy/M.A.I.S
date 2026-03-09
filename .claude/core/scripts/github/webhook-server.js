@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module webhook-server
+// @domain github
 /**
  * webhook-server.js -- MAIS+ GitHub Webhook Receiver.
  *

@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module board-sync
+// @domain github
 /**
  * board-sync.js -- MAIS+ GitHub Projects V2 Board Sync.
  *

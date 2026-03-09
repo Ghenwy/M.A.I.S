@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module workflow-generator
+// @domain github
 /**
  * workflow-generator.js
  * GC-09 + MR-12: Detect project stack and generate GitHub Actions YAML templates.

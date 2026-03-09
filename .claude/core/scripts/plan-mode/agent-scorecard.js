@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_back_worker_one
  * MAIS+ Agent Performance Scorecard
@@ -228,47 +229,117 @@ function initializeAllAgents() {
     return { success: true, initialized, total_agents: KNOWN_AGENTS.length };
 }
 
-// CLI
-function main() {
-    const args = process.argv.slice(2);
-    let command = null, agentId = null, intentType = null, domain = null, duration = null, success = null;
+/**
+ * Parse command line arguments
+ */
+function parseArgs(args) {
+    const parsed = {
+        command: null,
+        agentId: null,
+        intentType: null,
+        domain: null,
+        duration: null,
+        success: null
+    };
 
     for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--update') command = 'update';
-        else if (args[i] === '--get') command = 'get';
-        else if (args[i] === '--best') command = 'best';
-        else if (args[i] === '--all') command = 'all';
-        else if (args[i] === '--init') command = 'init';
-        else if (args[i] === '--agent') agentId = args[++i];
-        else if (args[i] === '--intent') intentType = args[++i];
-        else if (args[i] === '--domain') domain = args[++i];
-        else if (args[i] === '--duration') duration = parseInt(args[++i], 10);
-        else if (args[i] === '--success') success = args[++i] === 'true';
-        else if (args[i] === '--fail') success = false;
+        switch (args[i]) {
+            case '--update':
+            case '--get':
+            case '--best':
+            case '--all':
+            case '--init':
+                parsed.command = args[i].substring(2);
+                break;
+            case '--agent':
+                parsed.agentId = args[++i];
+                break;
+            case '--intent':
+                parsed.intentType = args[++i];
+                break;
+            case '--domain':
+                parsed.domain = args[++i];
+                break;
+            case '--duration':
+                parsed.duration = parseInt(args[++i], 10);
+                break;
+            case '--success':
+                parsed.success = args[++i] === 'true';
+                break;
+            case '--fail':
+                parsed.success = false;
+                break;
+        }
     }
 
-    let result;
+    return parsed;
+}
+
+/**
+ * Validate command requirements
+ */
+function validateCommand(command, parsed) {
     switch (command) {
         case 'update':
-            if (!agentId || !intentType || !domain || duration === null || success === null) {
+            if (!parsed.agentId || !parsed.intentType || !parsed.domain ||
+                parsed.duration === null || parsed.success === null) {
                 console.error('Error: --agent, --intent, --domain, --duration, --success/--fail required');
                 process.exit(1);
             }
-            result = updatePerformance(agentId, { intent: intentType, domain, duration, success });
             break;
         case 'get':
-            if (!agentId) { console.error('Error: --agent required'); process.exit(1); }
-            result = getAgentStats(agentId);
+            if (!parsed.agentId) {
+                console.error('Error: --agent required');
+                process.exit(1);
+            }
             break;
         case 'best':
-            if (!intentType || !domain) { console.error('Error: --intent and --domain required'); process.exit(1); }
-            result = getBestAgentFor(intentType, domain);
+            if (!parsed.intentType || !parsed.domain) {
+                console.error('Error: --intent and --domain required');
+                process.exit(1);
+            }
             break;
-        case 'all': result = getAllPerformances(); break;
-        case 'init': result = initializeAllAgents(); break;
-        default: console.error('Error: Specify --update, --get, --best, --all, or --init'); process.exit(1);
+    }
+}
+
+/**
+ * Execute command with parsed arguments
+ */
+function executeCommand(command, parsed) {
+    switch (command) {
+        case 'update':
+            return updatePerformance(parsed.agentId, {
+                intent: parsed.intentType,
+                domain: parsed.domain,
+                duration: parsed.duration,
+                success: parsed.success
+            });
+        case 'get':
+            return getAgentStats(parsed.agentId);
+        case 'best':
+            return getBestAgentFor(parsed.intentType, parsed.domain);
+        case 'all':
+            return getAllPerformances();
+        case 'init':
+            return initializeAllAgents();
+        default:
+            console.error('Error: Specify --update, --get, --best, --all, or --init');
+            process.exit(1);
+    }
+}
+
+// CLI
+function main() {
+    const args = process.argv.slice(2);
+    const parsed = parseArgs(args);
+
+    if (!parsed.command) {
+        console.error('Error: Specify --update, --get, --best, --all, or --init');
+        process.exit(1);
     }
 
+    validateCommand(parsed.command, parsed);
+    const result = executeCommand(parsed.command, parsed);
 }
 
 if (require.main === module) main();
