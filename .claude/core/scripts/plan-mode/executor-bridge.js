@@ -3,7 +3,7 @@
  * MAIS+ Plan Mode to Executor Bridge
  * Bidirectional compatibility between plan mode and executor
  *
- * @version 2.0.0
+ * @version 2.1.0
  * @license MIT
  */
 
@@ -12,6 +12,10 @@ const { calculateCompatibilityScore } = require('../shared/compatibility-bridge'
 const { getProjectRoot } = require('../shared/project-root');
 const path = require('path');
 const fs = require('fs');
+
+// GC-2: Self-Optimizing Execution Graphs
+const { optimizeGraph } = require('./graph-optimizer');
+const { recordExecution } = require('./dependency-learner');
 
 /**
  * @owner mais_tech_one
@@ -98,6 +102,58 @@ function validateExecutorHandoff(planModeDir, planId) {
     };
 }
 
+/**
+ * @owner mais_tech_one
+ * Apply GC-2 graph optimization to execution plan
+ * Uses learned patterns to optimize parallel vs sequential execution
+ *
+ * @param {object} executorPlan - Plan with dependency_graph.parallel_groups
+ * @returns {object} Optimized plan with graph_optimization metadata
+ */
+function applyGraphOptimization(executorPlan) {
+    if (!executorPlan.dependency_graph || !executorPlan.dependency_graph.parallel_groups) {
+        return { plan: executorPlan, optimization: null };
+    }
+
+    const graph = {
+        parallel_groups: executorPlan.dependency_graph.parallel_groups,
+        tasks: executorPlan.phases?.flatMap((phase, phaseIdx) =>
+            (phase.subphases || []).map((sp, spIdx) => ({
+                type: phase.name?.split(' ')[0]?.toLowerCase() || 'unknown',
+                objective: sp.objective,
+                deliverables: sp.tasks
+            }))
+        ) || []
+    };
+
+    const optimization = optimizeGraph(graph);
+
+    // Apply optimized parallel groups if improvement detected
+    if (optimization.optimizations_applied.length > 0) {
+        executorPlan.dependency_graph.parallel_groups = optimization.optimized_graph.parallel_groups;
+        executorPlan.metadata.graph_optimization = {
+            applied: true,
+            optimizations_count: optimization.optimizations_applied.length,
+            improvement_percent: optimization.estimated_improvement_percent,
+            hidden_deps_considered: optimization.hidden_dependencies_considered
+        };
+    }
+
+    return { plan: executorPlan, optimization };
+}
+
+/**
+ * @owner mais_tech_one
+ * Record execution results for learning (GC-2)
+ *
+ * @param {string} planId - Plan identifier
+ * @param {object} graph - Execution graph used
+ * @param {object} results - Execution results per task
+ */
+function recordExecutionResults(planId, graph, results) {
+    recordExecution(planId, graph, results);
+}
+
 // CLI entry point
 function main() {
     const args = process.argv.slice(2);
@@ -136,4 +192,9 @@ if (require.main === module) {
     main();
 }
 
-module.exports = { convertPlanToExecutorFormat, validateExecutorHandoff };
+module.exports = {
+    convertPlanToExecutorFormat,
+    validateExecutorHandoff,
+    applyGraphOptimization,
+    recordExecutionResults
+};

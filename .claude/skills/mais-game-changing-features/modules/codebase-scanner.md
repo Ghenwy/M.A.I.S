@@ -2,6 +2,20 @@
 
 Auto-extracts context from codebase before ideation. Provides evidence-based inputs for feature brainstorming.
 
+## HARD RULES
+
+### CS-001: Mandatory Execution
+This module MUST execute for EVERY session.
+- NO skip allowed
+- Output REQUIRED before P1 may start
+
+### CS-002: Output Required
+Scanner MUST produce:
+- Context Matrix (resources count, pain points count, tech debt count, user flows count)
+- Working memory storage for next phase
+
+IF empty result: Report "Context gap detected" and continue with available data (soft fail)
+
 ## Scan Targets (Parallel)
 
 | Target | Tool | Pattern | Purpose |

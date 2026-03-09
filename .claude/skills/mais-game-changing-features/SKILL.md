@@ -17,62 +17,36 @@ BEFORE any analysis:
 
 ### HR-002: Phase Execution Order
 MANDATORY sequential execution. NO phase may start until previous complete:
-```
-P0 Deep Context  -> MANDATORY output: Context Matrix + CoT
-    |
-    v (HALT if P0 incomplete)
-P1 Current Value -> MANDATORY output: 4-dimension table
-    |
-    v (HALT if P1 incomplete)
-P2 Opportunities -> MANDATORY output: 4 Massive + 6 Medium + 10 Small ideas
-    |
-    v (HALT if P2 incomplete)
-P3 Incubation    -> MANDATORY output: 7Q table for each Massive/Medium
-    |
-    v (HALT if P3 incomplete)
-P4 Scoring       -> MANDATORY output: Score table with reasoning for all ideas
-    |
-    v (HALT if P4 incomplete)
-P5 Council       -> MANDATORY output: 5 perspectives + consensus for all GC/MR
-    |
-    v (HALT if P5 incomplete)
-P6 Refinement    -> MANDATORY output: R1-R3 for [Fire] ideas
-    |
-    v (HALT if P6 incomplete)
-P7 Brand Check   -> MANDATORY output: Brand table with PASS/FAIL
-    |
-    v (HALT if P7 incomplete)
-P8 Output        -> MANDATORY output: session-N.md file created
-```
+P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6 -> P7 -> P8
+Each phase HALTs on incomplete checkpoint.
 
 ### HR-003: CoT Mandatory
-Chain-of-Thought is MANDATORY for ALL sessions.
-- NO skip flag exists
-- 5-thought chain REQUIRED before ideation
-- OUTPUT section "## M.A.R.V.I.S Reasoning Chain" MUST exist
+Chain-of-Thought is MANDATORY for ALL sessions. NO skip flag exists. OUTPUT section "## M.A.R.V.I.S Reasoning Chain" MUST exist.
 
 ### HR-004: Council Mode Mandatory
-Council Mode is MANDATORY for ALL Game-Changers and Mid-Range ideas.
-- NO skip flag exists
-- 5 perspectives (Optimist/Pessimist/Pragmatist/User/Competitor) REQUIRED
-- Consensus MUST be documented (Achieved/Divided)
-- OUTPUT section "## Council Validation" per GC/MR MUST exist
+Council Mode is MANDATORY for ALL Game-Changers and Mid-Range ideas. NO skip flag exists. 5 perspectives REQUIRED. Consensus MUST be documented.
 
 ### HR-005: Output Verification
-Session is NOT complete until:
-1. Directory exists: `.claude/docs/ai/<product>/10x/`
-2. File exists: `session-N.md`
-3. File contains: 4 GC sections + 6 MR sections + 10 Gems table + Roadmap + Brand Check
-
-IF any missing: Session marked INCOMPLETE with remediation steps
+Session is NOT complete until: Directory exists `.claude/docs/ai/<product>/10x/` + File exists `session-N.md` + File contains required sections.
 
 ### HR-006: Guaranteed Output
-EVERY session MUST produce these counts:
-- 4 Game-Changers (Massive scale)
-- 6 Mid-Range (Medium scale)
-- 10 Gems (Small scale)
+EVERY session MUST produce: 4 Game-Changers + 6 Mid-Range + 10 Gems. IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE.
 
-IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE, list missing items
+---
+
+## Definition of Done
+
+| Phase | Done When | Artefact |
+|-------|-----------|----------|
+| P0 | Context Matrix + CoT 5-thoughts | Working memory |
+| P1 | Current Value 4-dimension table | Working memory |
+| P2 | 20 ideas (4 Massive + 6 Medium + 10 Small) | Working memory |
+| P3 | 7Q Incubation for all Massive/Medium | Working memory |
+| P4 | Score + reasoning for all 20 ideas | Working memory |
+| P5 | Council (5 perspectives + consensus) for GC/MR | Working memory |
+| P6 | R1-R3 refinement for [Fire] ideas | Working memory |
+| P7 | Brand Check 5 criteria status | Working memory |
+| P8 | session-N.md file created | Output path |
 
 ---
 
@@ -80,10 +54,10 @@ IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE, list missing items
 
 | Aspect | Value |
 |--------|-------|
-| **Inputs** | Product/Area + Objective (growth/retention/revenue/efficiency) + Constraints (time, team, budget) |
-| **Outputs** | 4 Game-Changers + 6 Mid-Range + 10 Gems + Prioritized Roadmap + Session Document |
-| **Quality Gates** | All Massive/Medium incubated (7Q) + Council validation + Auto-scoring with reasoning |
-| **Error Codes** | `10X-NO-GOAL`: Objective undefined / `10X-NO-METRICS`: Missing impact metrics / `10X-NO-DEEP`: Insufficient analysis |
+| **Inputs** | Product/Area + Objective (growth/retention/revenue/efficiency) + Constraints |
+| **Outputs** | 4 Game-Changers + 6 Mid-Range + 10 Gems + Roadmap + Session Document |
+| **Quality Gates** | Massive/Medium incubated (7Q) + Council validation + Auto-scoring |
+| **Error Codes** | 13 codes (see below) |
 | **Output Path** | `.claude/docs/ai/<product>/10x/session-N.md` |
 
 ---
@@ -91,249 +65,199 @@ IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE, list missing items
 ## Invocation
 
 ```
-/mais-game-changing-features <product> [objective] [--ci] [--no-council] [--compact]
+/mais-game-changing-features <product> [objective] [--ci]
 ```
 
 | Flag | Triggers | Token Cost |
 |------|----------|------------|
-| (none) | Base + F1/F2/F3/F5/F6/F7 (Council DEFAULT) | ~35K |
-| --ci | +F4 Competitive Intelligence | +5K |
-| --no-council | SKIP F5 Council Mode (faster, single-perspective) | -20K |
-| --compact | Skip CoT verbose output | -3K |
+| (none) | Full workflow (CoT + Council MANDATORY) | ~35K |
+| --ci | + Competitive Intelligence | +5K |
+
+**REMOVED**: `--no-council` (HR-004), `--compact` (HR-003)
 
 ---
 
-## Workflow MAIS+ v4.0
+## Workflow v4.1
 
-**Core Principle**: Think 10x, not 10%. Every idea must incubation -> council validation -> score -> refine.
+**Core Principle**: Think 10x, not 10%. Every idea: incubation -> council -> score -> refine.
 
-### P0: Deep Context Analysis (F3 + F7)
+### P0: Deep Context (F3 + F7) - MANDATORY
+
+**CHECKPOINT P0-IN**: Product=[defined] | Objective=[defined]
 
 **Step 1: Codebase Scanner (F3)**
+EXECUTE `modules/codebase-scanner.md`:
+- Glob: `**/*.{ts,tsx,js,jsx,md,json}`
+- Grep: `TODO|FIXME|FEATURE|PAIN|BOTTLENECK`
+- Grep: `HACK|XXX|BUG|SLOW|COMPLEX`
+- Grep: `route|path|endpoint|page|screen`
+ARTEFACT: Context Matrix
 
-Execute `modules/codebase-scanner.md`:
-- Scan resources (Glob): `**/*.{ts,tsx,js,jsx,md,json}`
-- Find pain points (Grep): `TODO|FIXME|FEATURE|PAIN|BOTTLENECK`
-- Detect tech debt (Grep): `HACK|XXX|BUG|SLOW|COMPLEX`
-- Map user flows (Grep): `route|path|endpoint|page|screen`
+**Step 2: Competitive Intel (F4) - OPTIONAL**
+IF `--ci`: EXECUTE `modules/ci-injector.md`
 
-**Step 2: Competitive Intelligence (F4) -- OPTIONAL**
+**Step 3: Chain-of-Thought (F7)**
+THOUGHT-CHAIN (5): 1.Intent 2.Context 3.Constraints 4.Risks 5.Strategy
+ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
 
-IF `--ci` flag: Execute `modules/ci-injector.md`
-- 4 parallel WebSearch queries
-- Credibility scoring (A-D tiers)
-- Feature gap analysis
-
-**Step 3: Chain-of-Thought (F7) -- SKIP if --compact**
-
-THOUGHT-CHAIN execution:
-1. What is the user REALLY asking? (Decode intent)
-2. What context do I have? (Inventory available data)
-3. What are the constraints? (Time, team, budget, tech)
-4. What are the risks? (What could go wrong?)
-5. What is the BEST approach? (Optimal strategy)
-
-OUTPUT:
-```markdown
-## M.A.R.V.I.S Reasoning Chain
-### Thought 1: Intent Analysis
-[Decoded user intent]
-
-### Thought 2: Context Inventory
-[Available context sources]
-
-### Thought 3: Constraint Mapping
-[Active constraints]
-
-### Thought 4: Risk Assessment
-[Identified risks + mitigations]
-
-### Thought 5: Strategy Selection
-[Chosen approach + rationale]
-```
-
-**Gate**: Context Matrix + CoT complete before ideation.
+**CHECKPOINT P0-OUT**: [ ] Context Matrix [ ] CoT 5-thoughts | IF unchecked: ERROR 10X-P0-INCOMPLETE
 
 ---
 
-### P1: Understand Current Value
+### P1: Current Value - MANDATORY
 
-| Dimension | Question |
-|-----------|----------|
-| Value Proposition | What problem does it solve? |
-| Target Users | Who uses it and why? |
-| Core Action | What action does it facilitate? |
-| Pain Points | What hurts today? (quantified) |
+**CHECKPOINT P1-IN**: P0-OUT passed
 
----
+| Dimension | Question | Answer |
+|-----------|----------|--------|
+| Value Proposition | What problem? | [REQUIRED] |
+| Target Users | Who and why? | [REQUIRED] |
+| Core Action | What action? | [REQUIRED] |
+| Pain Points | What hurts (quantified)? | [REQUIRED] |
 
-### P2: Find Opportunities (3 Scales)
-
-| Scale | Trigger Question |
-|-------|------------------|
-| **Massive** | Platform shift? New market? Viral loop? Moat? |
-| **Medium** | 10x faster core? Unused data? Workflow automation? |
-| **Small** | Single button saves minutes? Hidden info? Anxiety elimination? |
+**CHECKPOINT P1-OUT**: [ ] All 4 dimensions | IF unchecked: ERROR 10X-P1-INCOMPLETE
 
 ---
 
-### P3: Incubation Phase (Massive/Medium only)
+### P2: Opportunities (3 Scales) - MANDATORY
 
-Answer 7 questions for each idea:
-1. **Specific Problem?** Quantified. Not "better UX" -> "Users lose 5.3min finding X, 4x/day"
-2. **For Whom?** Persona. Not "users" -> "Junior devs using dashboard <3x/week"
-3. **Why Now?** Timing: tech/market/behavior/competition window?
-4. **Must-Be-True?** All assumptions. Which riskiest? How validate?
-5. **Metric Delta?** Before -> After. "Time-to-X: 5min -> 30s = 90% reduction"
-6. **MAIS+ Alignment?** How fits MAIS+ identity/value?
-7. **Fallback Plan?** If assumption fails, what's the pivot?
+**CHECKPOINT P2-IN**: P1-OUT passed
 
-**Output**: Incubation Table per idea.
+| Scale | Trigger Question | Count |
+|-------|------------------|-------|
+| Massive | Platform shift? New market? Viral? Moat? | 4 |
+| Medium | 10x faster core? Unused data? Automation? | 6 |
+| Small | Single button saves minutes? Hidden info? | 10 |
+
+**CHECKPOINT P2-OUT**: [ ] 4 Massive [ ] 6 Medium [ ] 10 Small | IF unchecked: ERROR 10X-P2-INCOMPLETE
 
 ---
 
-### P4: Auto-Scoring + Confidence (F1 + F2)
+### P3: Incubation (Massive/Medium) - MANDATORY
 
-**Auto-Scoring Engine (F1)**
+**CHECKPOINT P3-IN**: P2-OUT passed | 20+ ideas
 
-BEFORE any manual scoring, AI generates preliminary scores:
+7Q for EACH Massive (4) + Medium (6):
+1. Specific Problem? (Quantified)
+2. For Whom? (Persona)
+3. Why Now? (Timing)
+4. Must-Be-True? (Assumptions + riskiest)
+5. Metric Delta? (Before->After %)
+6. MAIS+ Alignment?
+7. Fallback Plan?
 
-THOUGHT-CHAIN for each idea:
-1. Who is affected? (Reach estimation)
-2. How transformative? (Impact assessment)
-3. What effort required? (Complexity analysis)
-4. Can competitors copy? (Differentiation)
-5. Does this fit MAIS+? (Brand alignment)
+**CHECKPOINT P3-OUT**: [ ] 4 Massive incubated [ ] 6 Medium incubated | IF unchecked: ERROR 10X-P3-INCOMPLETE
 
-OUTPUT per idea:
+---
+
+### P4: Auto-Scoring (F1 + F2) - MANDATORY
+
+**CHECKPOINT P4-IN**: P3-OUT passed
+
+THOUGHT-CHAIN per idea: 1.Reach 2.Impact 3.Effort 4.Differentiation 5.MAIS+ Fit
 
 | Dimension | Score (0-3) | Reasoning |
 |-----------|-------------|-----------|
-| Reach | X | [1-line justification] |
-| Impact | X | [1-line justification] |
-| Effort | X | [1-line justification] |
-| Differentiation | X | [1-line justification] |
-| MAIS+ Fit | X | [1-line justification] |
+| Reach | X | [1-line] |
+| Impact | X | [1-line] |
+| Effort | X | [1-line] |
+| Differentiation | X | [1-line] |
+| MAIS+ Fit | X | [1-line] |
 | **TOTAL** | **X/100** | [Band: Fire/OK/EMOJI/*] |
 
-**Formula**: See `references/scoring-formula.md`
+**Confidence**: High/Med/Low + Data quality + Assumption risk + Validation path
 
-**Confidence Score (F2)**:
-
-```markdown
-**Confidence**: High/Med/Low
-**Confidence Reasoning**:
-- Data quality: [What evidence supports this score?]
-- Assumption risk: [What could be wrong?]
-- Validation path: [How to increase confidence?]
-```
-
-User can OVERRIDE any score with tracked justification.
+**CHECKPOINT P4-OUT**: [ ] 20 ideas scored [ ] Confidence each | IF unchecked: ERROR 10X-P4-INCOMPLETE
 
 ---
 
-### P5: Council Mode (F5) -- DEFAULT
+### P5: Council Mode (F5) - MANDATORY
 
-**Trigger**: DEFAULT - Always runs unless `--no-council`
+**CHECKPOINT P5-IN**: P4-OUT passed
 
-Execute `modules/council-validator.md`:
+EXECUTE `modules/council-validator.md` for ALL GC (4) + MR (6):
 
-**Personas (Parallel)**:
-| Persona | Role |
-|---------|------|
-| Optimist | Best case analysis |
-| Pessimist | Worst case analysis |
-| Pragmatist | Reality check |
-| User | Value lens |
-| Competitor | Market lens |
+| Persona | Role | Question |
+|---------|------|----------|
+| Optimist | Best case | "Why succeed?" |
+| Pessimist | Worst case | "How fail?" |
+| Pragmatist | Reality | "What it takes?" |
+| User | Value | "Would I use?" |
+| Competitor | Market | "Competitor response?" |
 
-**Debate Protocol**: 3 rounds max
+**Consensus**: [Achieved/Divided] | **Final**: [Endorse/Downgrade/Reject] | **Confidence**: [Original]->[Post-Council]
 
-**Consensus**: 3/5 must AGREE for [Fire] rating
-
-**Output**:
-```markdown
-## Council Validation: [Idea Name]
-| Persona | Position | Key Argument |
-|---------|----------|--------------|
-| Optimist | Endorse/Concern/Reject | [1-line] |
-| Pessimist | Endorse/Concern/Reject | [1-line] |
-| Pragmatist | Endorse/Concern/Reject | [1-line] |
-| User | Endorse/Concern/Reject | [1-line] |
-| Competitor | Endorse/Concern/Reject | [1-line] |
-
-**Consensus**: [Achieved/Divided]
-**Final Recommendation**: [Endorse/Downgrade/Reject]
-**Confidence Adjustment**: [Original] -> [Post-Council]
-```
-
-**Graceful Degradation**: IF timeout (5 min) OR max rounds without consensus, output summary, let user decide.
+**CHECKPOINT P5-OUT**: [ ] 4 GC council [ ] 6 MR council [ ] Consensus each | IF unchecked: ERROR 10X-P5-INCOMPLETE
 
 ---
 
-### P6: Refinement + First Principles
+### P6: Refinement - MANDATORY
 
-**3-Round Refinement**: R1 (Raw) -> R2 (Mitigate stress test) -> R3 (Mature, de-risked)
+**CHECKPOINT P6-IN**: P5-OUT passed
 
-**First Principles Drill** (Massive [Fire] only): 5 Whys to ROOT problem.
+R1 (Raw) -> R2 (Mitigate) -> R3 (Mature) for [Fire] ideas only.
+First Principles Drill (5 Whys) for Massive [Fire].
 
----
-
-### P7: Brand Enforcer (F6) -- POST-PROCESS
-
-Execute `modules/brand-enforcer.md`:
-
-| Criterion | Status | Notes |
-|-----------|--------|-------|
-| Color variants | PASS/FAIL | [Issues] |
-| Tone | PASS/FAIL | [Issues] |
-| Format | PASS/FAIL | [Issues] |
-| Encoding | PASS/FAIL | [Issues] |
-| Scoring | PASS/FAIL | [Issues] |
-
-**Auto-Fixes Applied**: [What was corrected]
+**CHECKPOINT P6-OUT**: [ ] [Fire] refined R1-R3 [ ] First Principles | IF unchecked: ERROR 10X-P6-INCOMPLETE
 
 ---
 
-### P8: Categorize + Prioritize
+### P7: Brand Enforcer (F6) - MANDATORY
 
-**Impact Types**: Compounding / Force Multiplier / Platform Shift / Market Creator / Moat Builder
+**CHECKPOINT P7-IN**: P6-OUT passed
 
-**Roadmap**:
-- **Do Now** (W1-4): [Fire] Small/Medium, high-confidence, quick wins
-- **Do Next** (W5-12): [Fire] Massive, [OK] high-leverage, strategic bets
-- **Explore** (M3-6): High-risk high-reward, needs validation
-- **Backlog**: Low priority, someday/maybe
+EXECUTE `modules/brand-enforcer.md`:
 
----
+| Criterion | Required |
+|-----------|----------|
+| Color variants | PASS |
+| Tone | PASS |
+| Format | PASS |
+| Encoding | PASS |
+| Scoring | PASS |
 
-## Output Structure (Guaranteed)
+Auto-Fix: 3 attempts then soft-fail
 
-**EVERY session produces**:
-- 4 Game-Changers (Massive, transformative)
-- 6 Mid-Range Improvements (Medium, force multipliers)
-- 10 Gems (Small, high impact/low effort)
-
-**Full template**: See `references/output-template.md`
+**CHECKPOINT P7-OUT**: [ ] 5 criteria checked [ ] PASS or soft-fail | IF critical: ERROR 10X-P7-CRITICAL
 
 ---
 
-## Session Persistence
+### P8: Output - MANDATORY
 
-**Auto-Save**: After each phase, write to `workspace/sessions/session-{N}.json`
+**CHECKPOINT P8-IN**: P7-OUT passed
 
-**Resume Protocol**: On invocation, check for existing session. If found, ask user to resume or start fresh.
+**Roadmap**: Do Now (W1-4) | Do Next (W5-12) | Explore (M3-6) | Backlog
+**File**: `.claude/docs/ai/<product>/10x/session-N.md`
+**Contents**: Header + CoT + Context + Value + 4GC + 6MR + 10Gems + Roadmap + Brand
+
+**CHECKPOINT P8-OUT**: [ ] Dir created [ ] File created [ ] All sections | IF unchecked: ERROR 10X-P8-OUTPUT-FAILED
+
+**SESSION COMPLETE**: All checkpoints passed
+
+---
+
+## Error Codes
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `10X-NO-GOAL` | Product/objective undefined | Ask user |
+| `10X-NO-METRICS` | Missing impact metrics | Require 7Q metric delta |
+| `10X-NO-DEEP` | Insufficient analysis depth | Require deeper CoT |
+| `10X-P0..8-INCOMPLETE` | Checkpoint failed | Complete phase artefacts |
+| `10X-P7-CRITICAL` | Brand check critical | Fix violations |
+| `10X-P8-OUTPUT-FAILED` | File creation failed | Create dir+file |
+| `10X-OUTPUT-INCOMPLETE` | Missing sections | List missing |
 
 ---
 
 ## Modules
 
-| Module | Trigger | Purpose |
-|--------|---------|---------|
-| `codebase-scanner.md` | Always (P0) | Auto context extraction |
-| `ci-injector.md` | --ci flag | Competitive intelligence |
-| `council-validator.md` | DEFAULT (--no-council to skip) | Multi-agent validation |
-| `brand-enforcer.md` | Always (Post-P6) | Output validation |
+| Module | Trigger |
+|--------|---------|
+| `codebase-scanner.md` | P0 MANDATORY |
+| `ci-injector.md` | --ci OPTIONAL |
+| `council-validator.md` | P5 MANDATORY |
+| `brand-enforcer.md` | P7 MANDATORY |
 
 ---
 
@@ -341,7 +265,7 @@ Execute `modules/brand-enforcer.md`:
 
 | File | Purpose |
 |------|---------|
-| `scoring-formula.md` | Formula + dimension criteria |
+| `scoring-formula.md` | Scoring formula |
 | `output-template.md` | Full output structure |
 
 ---
@@ -350,26 +274,20 @@ Execute `modules/brand-enforcer.md`:
 
 | Score | Band | Action |
 |-------|------|--------|
-| 85-100 | [Fire] | MUST DO - Game changer |
-| 70-84 | [OK] | STRONG - Prioritize |
-| 50-69 | [EMOJI] | INTERESTING - Validate first |
-| <50 | * | PASS - Not worth it |
+| 85-100 | [Fire] | MUST DO |
+| 70-84 | [OK] | Prioritize |
+| 50-69 | [EMOJI] | Validate first |
+| <50 | * | Pass |
 
 ---
 
-## MAIS+ Unstick Prompts
+## Unstick Prompts
 
-**Deep Thinking**:
 - "What would make a user tell 3 friends about this?"
-- "What do users do DAILY that's annoying or repetitive?"
-- "What if we had 10x engineering resources? What about 1/10th?"
-- "What would a competitor need to build to KILL us?"
-- "What feature sounds CRAZY but might actually work?"
-
-**MAIS+ Brand**:
-- "Is this MAIS+ quality or just good enough?"
-- "Does this make users say 'BRUTAL' or just 'meh'?"
+- "What do users do DAILY that's annoying?"
+- "What would a competitor need to KILL us?"
+- "What sounds CRAZY but might work?"
 
 ---
 
-*MAIS+ Framework v4.0 | Strategic Product Thinking*
+*MAIS+ Framework v4.1 | Strategic Product Thinking*

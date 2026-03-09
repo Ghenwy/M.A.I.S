@@ -4,9 +4,28 @@ Multi-Agent Council Validation for idea quality assessment.
 
 ---
 
+## HARD RULES
+
+### CV-001: Mandatory Execution
+This module MUST execute for ALL Game-Changers and Mid-Range ideas.
+- NO skip allowed
+- NO partial execution allowed
+- 5 perspectives REQUIRED per idea
+- Consensus MUST be documented
+
+### CV-002: Consensus Rules
+- IF 3+ Endorse: Consensus ACHIEVED, maintain [Fire]
+- IF 2 Endorse: Consensus DIVIDED, review scores
+- IF 0-1 Endorse: Consensus REJECTED, downgrade to [OK] or lower
+
+### CV-003: Single-Pass Synthesis
+Generate all 5 perspectives inline in single pass (no parallel spawn required).
+
+---
+
 ## Trigger
 
-**DEFAULT**: Always runs unless `--no-council` flag provided.
+**MANDATORY**: Always runs for ALL Game-Changers (4) and Mid-Range (6) ideas.
 
 ---
 

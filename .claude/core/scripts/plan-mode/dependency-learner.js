@@ -17,7 +17,7 @@ const { readJson, writeJson, fileExists } = require('../shared/file-utils');
  * @owner mais_tech_one
  * Memory file path for graph optimization data
  */
-const MEMORY_FILE_PATH = path.join(__dirname, '../../../Memory/executor_memory.json');
+const MEMORY_FILE_PATH = path.join(__dirname, '../../../Framework/commands/mais_executor/executor_memory.json');
 
 /**
  * @owner mais_tech_one
