@@ -328,7 +328,8 @@ function runTestFile(testPath) {
 
   try {
     const startTime = Date.now();
-    const output = execSync(`node "${fullPath}"`, {
+    const helpersPath = path.join(__dirname, 'test-helpers.js');
+    const output = execSync(`node --require "${helpersPath}" "${fullPath}"`, {
       encoding: 'utf8',
       timeout: 60000,
       cwd: path.dirname(fullPath)
