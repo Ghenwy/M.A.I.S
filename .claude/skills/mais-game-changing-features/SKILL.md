@@ -3,7 +3,7 @@ name: mais-game-changing-features
 description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed).
 ---
 
-# 10x Mode v4.1 - MAIS+ Edition
+# 10x Mode v4.0-v4.1-hybrid - MAIS+ Edition
 
 Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
 
@@ -19,25 +19,6 @@ Strategic product thinking. Find moves that 10x product value with **guaranteed 
 
 ---
 
-## CRITICAL: Output-First Execution Order
-
-```
-RULE 10X-OUTPUT-001 (REVISED):
-  EXECUTION ORDER (STRICT):
-    1. THINK (CoT) - interno, no visible
-    2. ANALYZE (phases 1-4) - interno, no visible
-    3. WRITE complete session-N.md
-    4. OUTPUT summary to chat
-    5. CHAT output references file path
-
-  FORBIDDEN:
-    - Output analysis content in chat BEFORE file exists
-    - Partial files with "TBD" placeholders
-    - Chat content that is not in the file first
-```
-
----
-
 ## Invocation
 
 ```
@@ -48,40 +29,64 @@ RULE 10X-OUTPUT-001 (REVISED):
 |------|----------|------------|
 | (none) | Base + F1/F2/F3/F5/F6/F7 (Council DEFAULT, CoT MANDATORY) | ~30K |
 | --ci | +F4 Competitive Intelligence | +5K |
-| --no-council | SKIP F5 Council Mode (faster, single-perspective) | -8K |
-
+| --no-council | SKIP P5 Council Mode (faster, single-perspective) | -8K |
 ---
 
-## Workflow MAIS+ v4.1
+## Workflow MAIS+ v4.0
 
 **Core Principle**: Think 10x, not 10%. Every idea must incubation -> council validation -> score -> refine.
 
-### PHASE 1: Context + Thinking (P-1 + P0 + P1)
+### P0: Deep Context Analysis (F3 + F7)
 
-**Output Setup (P-1)**:
+**Step 1: Codebase Scanner (F3)**
+
+Execute `modules/codebase-scanner.md`:
+- Scan resources (Glob): `**/*.{ts,tsx,js,jsx,md,json}`
+- Find pain points (Grep): `TODO|FIXME|FEATURE|PAIN|BOTTLENECK`
+- Detect tech debt (Grep): `HACK|XXX|BUG|SLOW|COMPLEX`
+- Map user flows (Grep): `route|path|endpoint|page|screen`
+
+**Step 2: Competitive Intelligence (F4) -- OPTIONAL**
+
+IF `--ci` flag: Execute `modules/ci-injector.md`
+- 4 parallel WebSearch queries
+- Credibility scoring (A-D tiers)
+- Feature gap analysis
+
+**Step 3: Chain-of-Thought (F7) -- MANDATORY**
+
+THOUGHT-CHAIN execution:
+1. What is the user REALLY asking? (Decode intent)
+2. What context do I have? (Inventory available data)
+3. What are the constraints? (Time, team, budget, tech)
+4. What are the risks? (What could go wrong?)
+5. What is the BEST approach? (Optimal strategy)
+
+OUTPUT:
+```markdown
+## M.A.R.V.I.S Reasoning Chain
+### Thought 1: Intent Analysis
+[Decoded user intent]
+
+### Thought 2: Context Inventory
+[Available context sources]
+
+### Thought 3: Constraint Mapping
+[Active constraints]
+
+### Thought 4: Risk Assessment
+[Identified risks + mitigations]
+
+### Thought 5: Strategy Selection
+[Chosen approach + rationale]
 ```
-EXTRACT product name from $ARGUMENTS
-DETERMINE next session number:
-  GLOB: .claude/docs/ai/{product}/10x/session-*.md
-  session_n = count(existing) + 1
-OUTPUT_PATH = .claude/docs/ai/{product}/10x/session-{session_n}.md
 
-EXECUTE: mkdir -p .claude/docs/ai/{product}/10x/
+**Gate**: Context Matrix + CoT complete before ideation.
 
-WRITE OUTPUT_PATH with header:
-  # 10x: {product} | Session {session_n} | {DATE} | Obj: {objective}
-  Status: IN_PROGRESS
+---
 
-GATE: File MUST exist before proceeding
-ERROR: IF cannot write file -> 10X-OUTPUT-FAILED -> HALT
-```
+### P1: Understand Current Value
 
-**Deep Context (P0)**:
-- Codebase Scanner (F3): Glob + Grep for resources/pains/debts
-- Competitive Intelligence (F4): --ci flag only
-- CoT (F7): MANDATORY simplified format (~20 lines max)
-
-**Current Value (P1)**:
 | Dimension | Question |
 |-----------|----------|
 | Value Proposition | What problem does it solve? |
@@ -91,78 +96,140 @@ ERROR: IF cannot write file -> 10X-OUTPUT-FAILED -> HALT
 
 ---
 
-### PHASE 2: Ideation + Incubation (P2 + P3)
+### P2: Find Opportunities (3 Scales)
 
-**Find Opportunities (P2)**:
 | Scale | Trigger Question |
 |-------|------------------|
 | **Massive** | Platform shift? New market? Viral loop? Moat? |
 | **Medium** | 10x faster core? Unused data? Workflow automation? |
 | **Small** | Single button saves minutes? Hidden info? Anxiety elimination? |
 
-**Incubation (P3)** - Massive/Medium only:
-Answer 7 questions for each idea:
-1. **Specific Problem?** Quantified
-2. **For Whom?** Persona
-3. **Why Now?** Timing window
-4. **Must-Be-True?** Riskiest assumptions
-5. **Metric Delta?** Before -> After
-6. **MAIS+ Alignment?** Identity fit
-7. **Fallback Plan?** Pivot if fails
+---
 
-**Output**: Incubation Table per idea. Gems skip incubation.
+### P3: Incubation Phase (Massive/Medium only)
+
+Answer 7 questions for each idea:
+1. **Specific Problem?** Quantified. Not "better UX" -> "Users lose 5.3min finding X, 4x/day"
+2. **For Whom?** Persona. Not "users" -> "Junior devs using dashboard <3x/week"
+3. **Why Now?** Timing: tech/market/behavior/competition window?
+4. **Must-Be-True?** All assumptions. Which riskiest? How validate?
+5. **Metric Delta?** Before -> After. "Time-to-X: 5min -> 30s = 90% reduction"
+6. **MAIS+ Alignment?** How fits MAIS+ identity/value?
+7. **Fallback Plan?** If assumption fails, what's the pivot?
+
+**Output**: Incubation Table per idea.
 
 ---
 
-### PHASE 3: Scoring + Council (P4 + P5)
+### P4: Auto-Scoring + Confidence (F1 + F2)
 
-**Auto-Scoring (P4)**:
+**Auto-Scoring Engine (F1)**
+
+BEFORE any manual scoring, AI generates preliminary scores:
+
+THOUGHT-CHAIN for each idea:
+1. Who is affected? (Reach estimation)
+2. How transformative? (Impact assessment)
+3. What effort required? (Complexity analysis)
+4. Can competitors copy? (Differentiation)
+5. Does this fit MAIS+? (Brand alignment)
+
+OUTPUT per idea:
 
 | Dimension | Score (0-3) | Reasoning |
 |-----------|-------------|-----------|
-| Reach | X | [1-line] |
-| Impact | X | [1-line] |
-| Effort | X | [1-line] |
-| Differentiation | X | [1-line] |
-| MAIS+ Fit | X | [1-line] |
-| **TOTAL** | **X/100** | [Band] |
+| Reach | X | [1-line justification] |
+| Impact | X | [1-line justification] |
+| Effort | X | [1-line justification] |
+| Differentiation | X | [1-line justification] |
+| MAIS+ Fit | X | [1-line justification] |
+| **TOTAL** | **X/100** | [Band: Fire/OK/EMOJI/*] |
 
-**Confidence**: High/Med/Low with reasoning.
+**Formula**: See `references/scoring-formula.md`
 
-**Council Mode (P5)** - DEFAULT (skip with --no-council):
+**Confidence Score (F2)**:
 
-Execute `modules/council-validator.md` v2.0 (single-pass synthesis):
+```markdown
+**Confidence**: High/Med/Low
+**Confidence Reasoning**:
+- Data quality: [What evidence supports this score?]
+- Assumption risk: [What could be wrong?]
+- Validation path: [How to increase confidence?]
+```
 
-| Perspective | Vote | Key Argument |
-|-------------|------|--------------|
-| Optimist | Endorse/Downgrade/Reject | 1-line |
-| Pessimist | Endorse/Downgrade/Reject | 1-line |
-| Pragmatist | Endorse/Downgrade/Reject | 1-line |
-| User | Endorse/Downgrade/Reject | 1-line |
-| Competitor | Endorse/Downgrade/Reject | 1-line |
-**Consensus**: X/5 endorse → [Fire]/[OK]
-
-**Quality Gate**: Every Massive/Medium idea MUST have council table. Gems skip.
+User can OVERRIDE any score with tracked justification.
 
 ---
 
-### PHASE 4: Output + Brand (P6 + P7 + P8)
+### P5: Council Mode (F5) -- DEFAULT
 
-**Refinement (P6)**: 3-Round Refinement (R1 Raw → R2 Mitigate → R3 Mature) + First Principles Drill (Massive [Fire] only)
+**Trigger**: DEFAULT - Always runs unless `--no-council`
 
-**Brand Check (P7)**: Execute `modules/brand-enforcer.md`
+Execute `modules/council-validator.md` v2.0 (single-pass synthesis):
 
-**Categorize + Prioritize (P8)**:
+**Personas** (generated inline):
+| Persona | Role |
+|---------|------|
+| Optimist | Best case analysis |
+| Pessimist | Worst case analysis |
+| Pragmatist | Reality check |
+| User | Value lens |
+| Competitor | Market lens |
+
+**Protocol**: Single-pass synthesis, generate all 5 perspectives inline
+
+**Consensus Algorithm**: If 3+ endorse → maintain [Fire]; else downgrade to [OK]
+
+**Output**:
+```markdown
+## Council Validation: [Idea Name]
+| Persona | Position | Key Argument |
+|---------|----------|--------------|
+| Optimist | Endorse/Downgrade/Reject | [1-line] |
+| Pessimist | Endorse/Downgrade/Reject | [1-line] |
+| Pragmatist | Endorse/Downgrade/Reject | [1-line] |
+| User | Endorse/Downgrade/Reject | [1-line] |
+| Competitor | Endorse/Downgrade/Reject | [1-line] |
+
+**Consensus**: X/5 endorse → [Fire]/[OK]
+**Final**: [Endorse/Downgrade/Reject]
+```
+
+---
+
+### P6: Refinement + First Principles
+
+**3-Round Refinement**: R1 (Raw) -> R2 (Mitigate stress test) -> R3 (Mature, de-risked)
+
+**First Principles Drill** (Massive [Fire] only): 5 Whys to ROOT problem.
+
+---
+
+### P7: Brand Enforcer (F6) -- POST-PROCESS
+
+Execute `modules/brand-enforcer.md`:
+
+| Criterion | Status | Notes |
+|-----------|--------|-------|
+| Color variants | PASS/FAIL | [Issues] |
+| Tone | PASS/FAIL | [Issues] |
+| Format | PASS/FAIL | [Issues] |
+| Encoding | PASS/FAIL | [Issues] |
+| Scoring | PASS/FAIL | [Issues] |
+
+**Auto-Fixes Applied**: [What was corrected]
+
+---
+
+### P8: Categorize + Prioritize
 
 **Impact Types**: Compounding / Force Multiplier / Platform Shift / Market Creator / Moat Builder
 
 **Roadmap**:
-- **Do Now** (W1-4): [Fire] Small/Medium, high-confidence
-- **Do Next** (W5-12): [Fire] Massive, [OK] strategic
-- **Explore** (M3-6): High-risk, needs validation
-- **Backlog**: Low priority
-
-**File Write**: Complete session-N.md with all 20 ideas (4+6+10)
+- **Do Now** (W1-4): [Fire] Small/Medium, high-confidence, quick wins
+- **Do Next** (W5-12): [Fire] Massive, [OK] high-leverage, strategic bets
+- **Explore** (M3-6): High-risk high-reward, needs validation
+- **Backlog**: Low priority, someday/maybe
 
 ---
 
@@ -174,34 +241,6 @@ Execute `modules/council-validator.md` v2.0 (single-pass synthesis):
 - 10 Gems (Small, high impact/low effort)
 
 **Full template**: See `references/output-template.md`
-
----
-
-## DoD (Definition of Done)
-
-```
-CRITICAL (BLOCKING):
-[ ] P-1: Output directory created
-[ ] P-1: session-N.md file exists with header BEFORE any chat output
-[ ] P8: Full session-N.md written with all 20 ideas (4+6+10)
-[ ] Session file contains: Reasoning + Codebase + Current + 4 GC + 6 MR + 10 Gems + Roadmap + Brand Check
-
-MANDATORY:
-[ ] P0: Codebase scanned (Glob + Grep)
-[ ] P0: CoT executed (MANDATORY, simplified format)
-[ ] P1: Current Value documented
-[ ] P3: All Massive/Medium ideas incubated (7Q each)
-[ ] P4: All ideas scored with reasoning
-[ ] P5: Council validation (unless --no-council)
-[ ] P7: Brand check executed
-[ ] P8: Roadmap prioritized
-
-QUALITY GATES:
-[ ] No output in chat before file write
-[ ] All scores have 1-line reasoning
-[ ] All bands assigned (Fire/OK/EMOJI/*)
-[ ] File path confirmed in final output
-```
 
 ---
 
@@ -259,4 +298,4 @@ QUALITY GATES:
 
 ---
 
-*MAIS+ Framework v4.1 | Strategic Product Thinking | Simplified + Mandatory CoT*
+*MAIS+ Framework v4.0 | Strategic Product Thinking*
