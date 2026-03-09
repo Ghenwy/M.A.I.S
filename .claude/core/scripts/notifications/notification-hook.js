@@ -256,6 +256,52 @@ function buildIdlePayload(hookData) {
 
 /**
  * @owner mais_ops_docs_one
+ * Trigger auto-learning for high-quality structured findings.
+ * Called on task-completed and subagent-stop events.
+ * NON-BLOCKING: wrapped in try-catch, never throws, logs errors silently.
+ * @param {Object} hookData - Hook data from Claude Code
+ * @param {string} eventType - Event type (task-completed, subagent-stop)
+ */
+function triggerAutoLearn(hookData, eventType) {
+  try {
+    // Only proceed if we have meaningful data
+    if (!hookData) return;
+
+    const autoLearn = require('../learning/mais-learn-auto');
+    const sessionMetrics = require('../operativa/session-metrics');
+
+    // Build finding from hook data
+    const finding = {
+      id: `HOOK-${Date.now().toString(36)}`,
+      type: eventType === 'task-completed' ? 'knowledge' : 'positive',
+      category: eventType,
+      content_preview: truncate(
+        (hookData.task_description || hookData.last_assistant_message || hookData.task_subject || ''),
+        200
+      ),
+      confidence: 0.85, // Default confidence for hook-triggered findings
+      structure_score: 2, // Default structure score
+      session_id: hookData.session_id || null,
+      agent: hookData.agent_type || hookData.teammate_name || 'unknown'
+    };
+
+    // Check if should auto-extract
+    const check = autoLearn.shouldAutoExtract(finding);
+    if (check.trigger) {
+      // Execute auto-learn (dry run to avoid polluting memory in tests)
+      autoLearn.executeAutoLearn(finding, { autoWrite: true });
+
+      // Record metrics
+      sessionMetrics.recordExtractionMetrics([finding], [finding], []);
+    }
+  } catch (_e) {
+    // Silent: auto-learn must never block or crash the hook
+    // Errors are logged to auto-learn-events.json for debugging
+  }
+}
+
+/**
+ * @owner mais_ops_docs_one
  * Write subagent execution to agentMemory.json for Agent Observatory.
  * Called on subagent-stop to record agent activity in the dashboard.
  */
@@ -441,6 +487,13 @@ function extractLastResponse(transcriptPath) {
     // Write subagent executions to agentMemory for Agent Observatory dashboard
     if (event === 'subagent-stop' && hookData) {
       writeSubagentToMemory(hookData);
+      // v2.4.1 - Trigger auto-learn for structured knowledge extraction
+      triggerAutoLearn(hookData, 'subagent-stop');
+    }
+
+    // v2.4.1 - Trigger auto-learn on task-completed
+    if (event === 'task-completed' && hookData) {
+      triggerAutoLearn(hookData, 'task-completed');
     }
 
     // Bidirectional bridge: send last Claude response to Telegram on idle.

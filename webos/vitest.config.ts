@@ -31,7 +31,12 @@ export default defineConfig({
         'src/server/**',
         'src/shell/Boot.ts',
       ],
-      thresholds: { lines: 40, branches: 25 },
+      thresholds: {
+        lines: 80,
+        functions: 75,
+        branches: 50,
+        statements: 80,
+      },
     },
   },
 });
