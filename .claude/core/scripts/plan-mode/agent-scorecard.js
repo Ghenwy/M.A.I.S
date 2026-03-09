@@ -243,62 +243,91 @@ function parseArgs(args) {
     };
 
     for (let i = 0; i < args.length; i++) {
-        switch (args[i]) {
-            case '--update':
-            case '--get':
-            case '--best':
-            case '--all':
-            case '--init':
-                parsed.command = args[i].substring(2);
-                break;
-            case '--agent':
-                parsed.agentId = args[++i];
-                break;
-            case '--intent':
-                parsed.intentType = args[++i];
-                break;
-            case '--domain':
-                parsed.domain = args[++i];
-                break;
-            case '--duration':
-                parsed.duration = parseInt(args[++i], 10);
-                break;
-            case '--success':
-                parsed.success = args[++i] === 'true';
-                break;
-            case '--fail':
-                parsed.success = false;
-                break;
+        const arg = args[i];
+        if (isCommandFlag(arg)) {
+            parsed.command = arg.substring(2);
+        } else if (isParameterFlag(arg)) {
+            handleParameterFlag(arg, args, i, parsed);
+            // Skip next argument if it's a parameter value
+            if (args[i + 1] && !args[i + 1].startsWith('--')) {
+                i++;
+            }
         }
     }
 
     return parsed;
 }
 
+function isCommandFlag(arg) {
+    return ['--update', '--get', '--best', '--all', '--init'].includes(arg);
+}
+
+function isParameterFlag(arg) {
+    return ['--agent', '--intent', '--domain', '--duration', '--success', '--fail'].includes(arg);
+}
+
+function handleParameterFlag(arg, args, index, parsed) {
+    const nextArg = args[index + 1];
+    switch (arg) {
+        case '--agent':
+            parsed.agentId = nextArg;
+            break;
+        case '--intent':
+            parsed.intentType = nextArg;
+            break;
+        case '--domain':
+            parsed.domain = nextArg;
+            break;
+        case '--duration':
+            parsed.duration = parseInt(nextArg, 10);
+            break;
+        case '--success':
+            parsed.success = nextArg === 'true';
+            break;
+        case '--fail':
+            parsed.success = false;
+            break;
+    }
+}
+
 /**
  * Validate command requirements
  */
 function validateCommand(command, parsed) {
-    switch (command) {
-        case 'update':
-            if (!parsed.agentId || !parsed.intentType || !parsed.domain ||
-                parsed.duration === null || parsed.success === null) {
-                console.error('Error: --agent, --intent, --domain, --duration, --success/--fail required');
-                process.exit(1);
-            }
-            break;
-        case 'get':
-            if (!parsed.agentId) {
-                console.error('Error: --agent required');
-                process.exit(1);
-            }
-            break;
-        case 'best':
-            if (!parsed.intentType || !parsed.domain) {
-                console.error('Error: --intent and --domain required');
-                process.exit(1);
-            }
-            break;
+    const validator = getCommandValidator(command);
+    if (validator) {
+        validator(parsed);
+    }
+}
+
+function getCommandValidator(command) {
+    const validators = {
+        'update': validateUpdateCommand,
+        'get': validateGetCommand,
+        'best': validateBestCommand
+    };
+    return validators[command];
+}
+
+function validateUpdateCommand(parsed) {
+    if (!parsed.agentId || !parsed.intentType || !parsed.domain ||
+        parsed.duration === null || parsed.success === null) {
+        console.error('Error: --agent, --intent, --domain, --duration, --success/--fail required');
+        process.exit(1);
+    }
+}
+
+function validateGetCommand(parsed) {
+    if (!parsed.agentId) {
+        console.error('Error: --agent required');
+        process.exit(1);
+    }
+}
+
+function validateBestCommand(parsed) {
+    if (!parsed.intentType || !parsed.domain) {
+        console.error('Error: --intent and --domain required');
+        process.exit(1);
     }
 }
 
@@ -306,26 +335,29 @@ function validateCommand(command, parsed) {
  * Execute command with parsed arguments
  */
 function executeCommand(command, parsed) {
-    switch (command) {
-        case 'update':
-            return updatePerformance(parsed.agentId, {
-                intent: parsed.intentType,
-                domain: parsed.domain,
-                duration: parsed.duration,
-                success: parsed.success
-            });
-        case 'get':
-            return getAgentStats(parsed.agentId);
-        case 'best':
-            return getBestAgentFor(parsed.intentType, parsed.domain);
-        case 'all':
-            return getAllPerformances();
-        case 'init':
-            return initializeAllAgents();
-        default:
-            console.error('Error: Specify --update, --get, --best, --all, or --init');
-            process.exit(1);
+    const executor = getCommandExecutor(command);
+    if (executor) {
+        return executor(parsed);
+    } else {
+        console.error('Error: Specify --update, --get, --best, --all, or --init');
+        process.exit(1);
     }
+}
+
+function getCommandExecutor(command) {
+    const executors = {
+        'update': (p) => updatePerformance(p.agentId, {
+            intent: p.intentType,
+            domain: p.domain,
+            duration: p.duration,
+            success: p.success
+        }),
+        'get': (p) => getAgentStats(p.agentId),
+        'best': (p) => getBestAgentFor(p.intentType, p.domain),
+        'all': () => getAllPerformances(),
+        'init': () => initializeAllAgents()
+    };
+    return executors[command];
 }
 
 // CLI
