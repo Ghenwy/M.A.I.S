@@ -100,7 +100,7 @@ const colors = {
 };
 
 function log(color, symbol, message) {
-
+  console.log(`${color}${symbol}${colors.reset} ${message}`);
 }
 
 function pass(msg) { log(colors.green, '[PASS]', msg); }
