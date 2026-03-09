@@ -315,8 +315,112 @@ function buildSystemPrompt() {
 }
 
 // ---------------------------------------------------------------------------
-// SDK Query Execution (Gateway Mode)
+// SDK Query Execution (Gateway Mode) - Refactored for CCN <15
 // ---------------------------------------------------------------------------
+
+/**
+ * Resolve session ID using Session Handoff (SH-001).
+ * If no gateway session, inherit CLI session.
+ *
+ * @param {string} channel - Input channel
+ * @returns {Promise<string|null>} Session ID to resume
+ */
+async function resolveSessionId(channel) {
+  let session = loadGatewaySession();
+  let existingSessionId = session ? session.session_id : null;
+
+  if (!existingSessionId) {
+    const cliSid = getCliSessionId();
+    if (cliSid) {
+      try {
+        await waitForCliIdle();
+        existingSessionId = cliSid;
+        appendAuditLog({ event: 'SESSION_HANDOFF', cli_session: cliSid, channel });
+      } catch (_busyErr) {
+        appendAuditLog({ event: 'SESSION_HANDOFF_TIMEOUT', cli_session: cliSid, channel });
+      }
+    }
+  }
+
+  return existingSessionId;
+}
+
+/**
+ * Setup typing indicator for Telegram.
+ *
+ * @param {Object} typingTarget - Typing callbacks {sendTyping: fn}
+ * @returns {NodeJS.Timeout|null} Interval ID or null
+ */
+function setupTypingIndicator(typingTarget) {
+  if (!typingTarget || typeof typingTarget.sendTyping !== 'function') {
+    return null;
+  }
+
+  return setInterval(() => {
+    try { typingTarget.sendTyping(); } catch (_e) { /* intentional: cosmetic, non-blocking */ }
+  }, TYPING_INTERVAL_MS);
+}
+
+/**
+ * Build query options for SDK.
+ *
+ * @param {string|null} existingSessionId - Session ID to resume
+ * @param {AbortController} controller - Abort controller for timeout
+ * @returns {Object} Query options
+ */
+function buildQueryOptions(existingSessionId, controller) {
+  const options = {
+    cwd: PROJECT_ROOT,
+    model: 'sonnet',
+    systemPrompt: buildSystemPrompt(),
+    maxTurns: MAX_TURNS,
+    allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],
+    permissionMode: 'bypassPermissions',
+    abortController: controller,
+  };
+
+  if (existingSessionId) {
+    options.resume = existingSessionId;
+  }
+
+  return options;
+}
+
+/**
+ * Process SDK query results and extract session data.
+ *
+ * @param {AsyncIterable} query - SDK query async iterable
+ * @param {string} prompt - Sanitized user prompt
+ * @param {Object} options - Query options
+ * @param {string} channel - Input channel
+ * @returns {Promise<{sessionId: string, resultText: string, totalCost: number, numTurns: number}>}
+ */
+async function processQueryResults(query, prompt, options, channel) {
+  let sessionId = options.resume || null;
+  let resultText = '';
+  let totalCost = 0;
+  let numTurns = 0;
+
+  for await (const message of query({ prompt, options })) {
+    if (message.type === 'system' && message.subtype === 'init') {
+      sessionId = message.session_id;
+      saveGatewaySession(sessionId, channel, getCliSessionId());
+    }
+
+    if (message.type === 'result') {
+      resultText = message.result || '';
+      totalCost = message.total_cost_usd || 0;
+      numTurns = message.num_turns || 0;
+    }
+  }
+
+  // Update session with latest usage even if ID didn't change
+  if (sessionId) {
+    saveGatewaySession(sessionId, channel);
+  }
+
+  return { sessionId, resultText, totalCost, numTurns };
+}
 
 /**
  * Execute a query via Claude Agent SDK with mutex serialization.
@@ -327,87 +431,27 @@ function buildSystemPrompt() {
  * @returns {Promise<{result: string, sessionId: string, cost: number, turns: number}>}
  */
 async function executeQuery(text, channel, typingTarget) {
-  // Strip CLAUDECODE env to prevent nesting error
   delete process.env.CLAUDECODE;
 
   const sanitized = sanitizeInput(text);
   if (!sanitized) throw new Error('Empty input after sanitization');
 
-  // Acquire mutex - wait if another query is running
   await queryMutex.acquire(channel);
 
   try {
     const { query } = require('@anthropic-ai/claude-agent-sdk');
-
-    let session = loadGatewaySession();
-    let existingSessionId = session ? session.session_id : null;
-
-    // Session Handoff (SH-001): if no gateway session, inherit CLI session
-    if (!existingSessionId) {
-      const cliSid = getCliSessionId();
-      if (!cliSid) {
-        // No CLI session available, proceed with new session
-      } else {
-        try {
-          await waitForCliIdle();
-          existingSessionId = cliSid;
-          appendAuditLog({ event: 'SESSION_HANDOFF', cli_session: cliSid, channel });
-        } catch (_busyErr) {
-          // CLI busy timeout: fallback to own session (no handoff)
-          appendAuditLog({ event: 'SESSION_HANDOFF_TIMEOUT', cli_session: cliSid, channel });
-        }
-      }
-    }
+    const existingSessionId = await resolveSessionId(channel);
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), QUERY_TIMEOUT_MS);
 
-    // Typing indicator (only meaningful for Telegram channel)
-    let typingInterval = null;
-    if (typingTarget && typeof typingTarget.sendTyping === 'function') {
-      typingInterval = setInterval(() => {
-        try { typingTarget.sendTyping(); } catch (_e) { /* intentional: typing indicator is cosmetic, non-blocking */ }
-      }, TYPING_INTERVAL_MS);
-    }
+    const typingInterval = setupTypingIndicator(typingTarget);
 
     try {
-      const options = {
-        cwd: PROJECT_ROOT,
-        model: 'sonnet',
-        systemPrompt: buildSystemPrompt(),
-        maxTurns: MAX_TURNS,
-        allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep'],
-        permissionMode: 'bypassPermissions',
-        abortController: controller,
-      };
-
-      if (existingSessionId) {
-        options.resume = existingSessionId;
-      }
-
-      let sessionId = existingSessionId;
-      let resultText = '';
-      let totalCost = 0;
-      let numTurns = 0;
-
-      for await (const message of query({ prompt: sanitized, options })) {
-        if (message.type === 'system' && message.subtype === 'init') {
-          // SDK Bug #8069/#12235: session_id may change on resume
-          sessionId = message.session_id;
-          saveGatewaySession(sessionId, channel, getCliSessionId());
-        }
-
-        if (message.type === 'result') {
-          resultText = message.result || '';
-          totalCost = message.total_cost_usd || 0;
-          numTurns = message.num_turns || 0;
-        }
-      }
-
-      // Update session with latest usage even if ID didn't change
-      if (sessionId) {
-        saveGatewaySession(sessionId, channel);
-      }
+      const options = buildQueryOptions(existingSessionId, controller);
+      const { sessionId, resultText, totalCost, numTurns } = await processQueryResults(
+        query, sanitized, options, channel
+      );
 
       appendAuditLog({
         event: 'SDK_QUERY_OK',
