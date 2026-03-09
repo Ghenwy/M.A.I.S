@@ -51,7 +51,6 @@ const EXCLUDE_FROM_DELETION = [
   'executor-bridge.js',
   'exit-plan-mode.js',
   'hash-validator.js',
-  'progress-display.js',
   'progress-emitter.js',
   'reentry-detector.js',
 
@@ -124,18 +123,14 @@ const ORPHAN_SCRIPTS = [
   { file: '.claude/core/scripts/plan-mode/executor-bridge.js', category: 'MEDIUM', reason: 'Plan mode utility' },
   { file: '.claude/core/scripts/plan-mode/exit-plan-mode.js', category: 'MEDIUM', reason: 'Plan mode utility' },
   { file: '.claude/core/scripts/plan-mode/hash-validator.js', category: 'MEDIUM', reason: 'Plan mode utility' },
-  { file: '.claude/core/scripts/plan-mode/progress-display.js', category: 'MEDIUM', reason: 'Plan mode utility' },
   { file: '.claude/core/scripts/plan-mode/progress-emitter.js', category: 'MEDIUM', reason: 'Plan mode utility' },
   { file: '.claude/core/scripts/plan-mode/reentry-detector.js', category: 'MEDIUM', reason: 'Plan mode utility' },
 
   // LOW - Legacy/deprecated (safe to delete)
-  { file: '.claude/core/scripts/toon/toon-sync.js', category: 'LOW', reason: 'TOON format deprecated' },
   { file: '.claude/core/scripts/operativa/audit-writer.js', category: 'LOW', reason: 'Legacy audit writer' },
   { file: '.claude/core/scripts/operativa/auto-memory-save.js', category: 'LOW', reason: 'Legacy memory save' },
   { file: '.claude/core/scripts/operativa/compact-framework-memory.js', category: 'LOW', reason: 'Legacy compactor' },
-  { file: '.claude/core/scripts/operativa/contract-evolution-tracker.js', category: 'LOW', reason: 'Legacy tracker' },
   { file: '.claude/core/scripts/operativa/memory-health-check.js', category: 'LOW', reason: 'Legacy health check' },
-  { file: '.claude/core/scripts/operativa/memory-maintenance-hook.js', category: 'LOW', reason: 'Legacy hook' },
   { file: '.claude/core/scripts/operativa/session-logger.js', category: 'LOW', reason: 'Legacy logger' },
   { file: '.claude/core/scripts/notifications/bot-bridge-hook.js', category: 'LOW', reason: 'Legacy bot bridge' },
   { file: '.claude/core/scripts/metrics/correction-metrics.js', category: 'LOW', reason: 'Legacy metrics' },

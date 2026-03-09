@@ -264,45 +264,7 @@ try {
 }
 
 // ============================================
-// TEST 7: toon-sync.js CLI execution
-// ============================================
-
-try {
-  const tsPath = path.join(SCRIPTS_DIR, 'toon-sync.js');
-
-  if (fs.existsSync(tsPath)) {
-    pass('toon-sync.js file exists');
-
-    // Test --help or basic execution
-    try {
-      const result = execSync(`node "${tsPath}" --check`, {
-        encoding: 'utf8',
-        timeout: 30000,
-        cwd: PROJECT_ROOT
-      });
-
-      if (result.includes('TOON') || result.includes('Sync') || result.includes('Scanning')) {
-        pass('toon-sync.js executes successfully');
-      } else {
-        warn('toon-sync.js output unexpected');
-      }
-    } catch (e) {
-      // Non-zero exit might be OK if there are errors in conversion
-      if (e.stdout && (e.stdout.includes('Summary') || e.stdout.includes('processed'))) {
-        pass('toon-sync.js runs (with errors is OK)');
-      } else {
-        fail(`toon-sync.js execution error: ${e.message}`);
-      }
-    }
-  } else {
-    fail('toon-sync.js not found');
-  }
-} catch (e) {
-  fail(`toon-sync.js test error: ${e.message}`);
-}
-
-// ============================================
-// TEST 8: TOON files in Memory directory
+// TEST 7: TOON files in Memory directory
 // ============================================
 
 const memoryFiles = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];

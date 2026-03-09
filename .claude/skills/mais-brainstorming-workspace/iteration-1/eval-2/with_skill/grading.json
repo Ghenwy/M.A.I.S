@@ -1,9 +1,0 @@
-{
-  "text": "Eval 2 - Dashboard Performance with_skill grading",
-  "expectations": [
-    {"text": "Uses 5 Whys or similar method to find root cause", "passed": true, "evidence": "5 Whys analysis: 'Why 8 seconds?' -> 'Why slow collection?' -> 'Why large files?' -> 'Why parsing all at once?' -> 'Why every call?'"},
-    {"text": "Generates at least 2 solutions", "passed": true, "evidence": "7 solutions using SCAMPER method"},
-    {"text": "Each solution has implementation steps", "passed": true, "evidence": "Each idea has numbered implementation steps"},
-    {"text": "Ranks solutions by feasibility/impact", "passed": true, "evidence": "PHASE 3 ranking table with Feasibility, Impact, Unique, MAIS+ Fit scores"}
-  ]
-}

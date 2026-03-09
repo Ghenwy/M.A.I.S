@@ -17,7 +17,6 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
 |   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 18 utils, see below
-|   |-- a11y/            # a11y-quick-checks.js
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
 |   |-- github/          # github-actions.js (CLI helper)
@@ -31,7 +30,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- research/        # parallel-aggregator.js
 |   |-- script_*/        # Command-specific scripts
 |   |-- setup/           # mcp-setup.js, mais-start.js
-|   `-- toon/            # toon-manager.js, toon-sync.js
+|   `-- toon/            # toon-manager.js
 `-- test/                # Test framework (38 suites)
     |-- runner.js        # Master test runner
     |-- integration/     # Integration tests (v10.3.2+)

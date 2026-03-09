@@ -1,9 +1,0 @@
-{
-  "text": "Eval 1 - REST vs GraphQL without_skill grading",
-  "expectations": [
-    {"text": "Compares REST and GraphQL approaches", "passed": true, "evidence": "Structured comparison table and dedicated pros/cons sections"},
-    {"text": "Lists pros and cons for each approach", "passed": true, "evidence": "REST Pros/Cons (6 each), GraphQL Pros/Cons (7 each)"},
-    {"text": "Provides recommendation with rationale", "passed": true, "evidence": "Recommendation section with 'Choose REST if' and 'Choose GraphQL if' criteria"},
-    {"text": "Considers data complexity and flexibility needs", "passed": true, "evidence": "Decision Matrix with weighted factors including Frontend Complexity"}
-  ]
-}
