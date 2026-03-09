@@ -1,0 +1,35 @@
+{
+  "id": "checkpoint-2026-03-09T17-37-55-926Z",
+  "label": "test-checkpoint-1773077875925",
+  "created_at": "2026-03-09T17:37:55.926Z",
+  "metadata": {
+    "test": true
+  },
+  "files": {
+    ".claude/CLAUDE.md": {
+      "backup_path": "/home/eco-user/projects/M.A.I.S/.claude/Framework/checkpoints/checkpoint-2026-03-09T17-37-55-926Z/.claude_CLAUDE.md",
+      "size_bytes": 6228,
+      "hash": "20c08429"
+    },
+    ".claude/Memory/agentMemory.json": {
+      "backup_path": "/home/eco-user/projects/M.A.I.S/.claude/Framework/checkpoints/checkpoint-2026-03-09T17-37-55-926Z/.claude_Memory_agentMemory.json",
+      "size_bytes": 233,
+      "hash": "79adc510"
+    },
+    ".claude/Memory/frameworkMemory.json": {
+      "backup_path": "/home/eco-user/projects/M.A.I.S/.claude/Framework/checkpoints/checkpoint-2026-03-09T17-37-55-926Z/.claude_Memory_frameworkMemory.json",
+      "size_bytes": 413,
+      "hash": "44616829"
+    },
+    ".claude/Memory/maisMemory.json": {
+      "backup_path": "/home/eco-user/projects/M.A.I.S/.claude/Framework/checkpoints/checkpoint-2026-03-09T17-37-55-926Z/.claude_Memory_maisMemory.json",
+      "size_bytes": 67326,
+      "hash": "51b06d4c"
+    },
+    ".claudeignore": {
+      "backup_path": "/home/eco-user/projects/M.A.I.S/.claude/Framework/checkpoints/checkpoint-2026-03-09T17-37-55-926Z/.claudeignore",
+      "size_bytes": 1233,
+      "hash": "5b286772"
+    }
+  }
+}
