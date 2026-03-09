@@ -1,6 +1,102 @@
 {
   "checkpoints": [
     {
+      "id": "checkpoint-2026-03-09T22-45-03-270Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:45:03.271Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-45-03-259Z",
+      "label": "test-checkpoint-1773096303259",
+      "created_at": "2026-03-09T22:45:03.259Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-44-29-610Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:44:29.610Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-44-29-599Z",
+      "label": "test-checkpoint-1773096269599",
+      "created_at": "2026-03-09T22:44:29.600Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-43-58-243Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:43:58.243Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-43-58-233Z",
+      "label": "test-checkpoint-1773096238232",
+      "created_at": "2026-03-09T22:43:58.233Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-43-24-122Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:43:24.122Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-43-24-110Z",
+      "label": "test-checkpoint-1773096204109",
+      "created_at": "2026-03-09T22:43:24.110Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-41-15-371Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:41:15.371Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-41-15-357Z",
+      "label": "test-checkpoint-1773096075357",
+      "created_at": "2026-03-09T22:41:15.358Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-40-44-236Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:40:44.237Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-40-44-222Z",
+      "label": "test-checkpoint-1773096044221",
+      "created_at": "2026-03-09T22:40:44.222Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-40-04-637Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:40:04.637Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-40-04-620Z",
+      "label": "test-checkpoint-1773096004620",
+      "created_at": "2026-03-09T22:40:04.621Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-39-32-309Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-09T22:39:32.310Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-09T22-39-32-298Z",
+      "label": "test-checkpoint-1773095972298",
+      "created_at": "2026-03-09T22:39:32.298Z",
+      "files_count": 5
+    },
+    {
       "id": "checkpoint-2026-03-09T17-37-55-937Z",
       "label": "old-test-checkpoint",
       "created_at": "2026-03-09T17:37:55.937Z",
@@ -23,103 +119,7 @@
       "label": "test-checkpoint-1773077834568",
       "created_at": "2026-03-09T17:37:14.570Z",
       "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-36-32-461Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:36:32.461Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-36-32-448Z",
-      "label": "test-checkpoint-1773077792448",
-      "created_at": "2026-03-09T17:36:32.448Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-35-56-225Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:35:56.225Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-35-56-214Z",
-      "label": "test-checkpoint-1773077756214",
-      "created_at": "2026-03-09T17:35:56.215Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-35-28-099Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:35:28.099Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-35-28-087Z",
-      "label": "test-checkpoint-1773077728087",
-      "created_at": "2026-03-09T17:35:28.088Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-30-50-944Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:30:50.944Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-30-50-935Z",
-      "label": "test-checkpoint-1773077450934",
-      "created_at": "2026-03-09T17:30:50.935Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-29-06-960Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:29:06.960Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-29-06-948Z",
-      "label": "test-checkpoint-1773077346948",
-      "created_at": "2026-03-09T17:29:06.949Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-28-33-800Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:28:33.801Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-28-33-791Z",
-      "label": "test-checkpoint-1773077313791",
-      "created_at": "2026-03-09T17:28:33.791Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-27-03-501Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:27:03.501Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-27-03-492Z",
-      "label": "test-checkpoint-1773077223491",
-      "created_at": "2026-03-09T17:27:03.492Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-26-33-944Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-09T17:26:33.944Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-09T17-26-33-930Z",
-      "label": "test-checkpoint-1773077193930",
-      "created_at": "2026-03-09T17:26:33.930Z",
-      "files_count": 5
     }
   ],
-  "last_updated": "2026-03-09T17:37:55.940Z"
+  "last_updated": "2026-03-09T22:45:03.275Z"
 }
