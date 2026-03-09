@@ -96,6 +96,15 @@ export async function initShell(
   bus.on('notification:show', () => AudioService.play('notification'));
   bus.on('os:boot', () => AudioService.play('boot'));
 
+  // Resume AudioContext on first user gesture (autoplay policy compliance)
+  const resumeAudioOnce = () => {
+    AudioService.resumeOnGesture();
+    document.removeEventListener('click', resumeAudioOnce);
+    document.removeEventListener('keydown', resumeAudioOnce);
+  };
+  document.addEventListener('click', resumeAudioOnce);
+  document.addEventListener('keydown', resumeAudioOnce);
+
   // Telegram auto-start on boot — if credentials present and bot not running
   bus.on('os:boot', async () => {
     const MAIS_ROOT = getMaisRoot();
