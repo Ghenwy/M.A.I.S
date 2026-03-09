@@ -13,7 +13,7 @@
  * Detect if running in CI/CD environment or interactive session
  * @returns {boolean} true if CI/CD, false if interactive
  */
-function isCIEvironment() {
+function isCIEnvironment() {
   return process.env.CI === 'true' ||
          process.env.GITHUB_ACTIONS === 'true' ||
          process.env.GITLAB_CI === 'true' ||
@@ -83,7 +83,9 @@ function getMissingInfoInstruction(missingInfo, isCI) {
 }
 
 module.exports = {
-  isCIEvironment,
+  isCIEnvironment,
   detectMissingCriticalInfo,
-  getMissingInfoInstruction
+  getMissingInfoInstruction,
+  // Backward compatibility alias
+  isCIEvironment: isCIEnvironment
 };

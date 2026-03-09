@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+const { getProjectRoot } = require('../shared/project-root');
 
 // ============================================================================
 // CONFIGURATION
@@ -232,12 +233,11 @@ function findProgressFile(projectId) {
   const executorDir = path.dirname(scriptDir); // core/scripts
   const coreDir = path.dirname(executorDir);    // core
   const claudeDir = path.dirname(coreDir);      // .claude
-  const projectRoot = path.dirname(claudeDir);  // project root
+  const projectRoot = getProjectRoot();
 
   const candidates = [
-    path.join(claudeDir, 'Framework/commands/mais_executor/progress_executor.json'),
     path.join(projectRoot, '.claude/Framework/commands/mais_executor/progress_executor.json'),
-    path.join(process.cwd(), '.claude/Framework/commands/mais_executor/progress_executor.json')
+    path.join(projectRoot, '.claude/Framework/commands/mais_executor/progress_executor.json')
   ];
 
   if (projectId) {
