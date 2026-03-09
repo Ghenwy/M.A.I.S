@@ -232,58 +232,125 @@ function resetCalibration() {
     return { success: true, message: 'Calibration reset to defaults' };
 }
 
+// ============================================================================
+// CLI Refactoring - Command Pattern Implementation
+// ============================================================================
+
+/**
+ * Parse command line arguments
+ */
+function parseArguments(args) {
+    const parsed = {
+        command: null,
+        baseHours: null,
+        intentType: null,
+        domain: null,
+        agent: null,
+        minSamples: 10
+    };
+
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (isCommandFlag(arg)) {
+            parsed.command = getCommandFromFlag(arg);
+        } else if (isParameterFlag(arg)) {
+            handleParameter(arg, args, i, parsed);
+            // Skip next argument if it's a parameter value
+            if (args[i + 1] && !args[i + 1].startsWith('--')) {
+                i++;
+            }
+        }
+    }
+
+    return parsed;
+}
+
+function isCommandFlag(arg) {
+    return ['--calculate', '--apply', '--get', '--reset'].includes(arg);
+}
+
+function getCommandFromFlag(arg) {
+    const commandMap = {
+        '--calculate': 'calculate',
+        '--apply': 'apply',
+        '--get': 'get',
+        '--reset': 'reset'
+    };
+    return commandMap[arg];
+}
+
+function isParameterFlag(arg) {
+    return ['--base-hours', '--intent-type', '--domain', '--agent', '--min-samples'].includes(arg);
+}
+
+function handleParameter(arg, args, index, parsed) {
+    const nextArg = args[index + 1];
+    switch (arg) {
+        case '--base-hours':
+            parsed.baseHours = parseFloat(nextArg);
+            break;
+        case '--intent-type':
+            parsed.intentType = nextArg;
+            break;
+        case '--domain':
+            parsed.domain = nextArg;
+            break;
+        case '--agent':
+            parsed.agent = nextArg;
+            break;
+        case '--min-samples':
+            parsed.minSamples = parseInt(nextArg, 10);
+            break;
+    }
+}
+
+/**
+ * Validate command requirements
+ */
+function validateCommand(command, parsed) {
+    if (command === 'apply') {
+        if (parsed.baseHours === null || !parsed.intentType || !parsed.domain) {
+            console.error('Error: --base-hours, --intent-type, --domain required');
+            process.exit(1);
+        }
+    }
+}
+
+/**
+ * Execute command with parsed arguments
+ */
+function executeCommand(command, parsed) {
+    const executor = getCommandExecutor(command);
+    if (executor) {
+        return executor(parsed);
+    } else {
+        console.error('Error: Specify --calculate, --apply, --get, or --reset');
+        process.exit(1);
+    }
+}
+
+function getCommandExecutor(command) {
+    const executors = {
+        'calculate': (p) => calculateCalibration(p.minSamples),
+        'apply': (p) => applyCalibration(p.baseHours, p.intentType, p.domain, p.agent),
+        'get': () => getCalibrationFactors(),
+        'reset': () => resetCalibration()
+    };
+    return executors[command];
+}
+
 // CLI entry point
 function main() {
     const args = process.argv.slice(2);
-    let command = null;
-    let baseHours = null;
-    let intentType = null;
-    let domain = null;
-    let agent = null;
-    let minSamples = 10;
+    const parsed = parseArguments(args);
 
-    for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--calculate') command = 'calculate';
-        else if (args[i] === '--apply') command = 'apply';
-        else if (args[i] === '--get') command = 'get';
-        else if (args[i] === '--reset') command = 'reset';
-        else if (args[i] === '--base-hours') baseHours = parseFloat(args[++i]);
-        else if (args[i] === '--intent-type') intentType = args[++i];
-        else if (args[i] === '--domain') domain = args[++i];
-        else if (args[i] === '--agent') agent = args[++i];
-        else if (args[i] === '--min-samples') minSamples = parseInt(args[++i], 10);
+    if (!parsed.command) {
+        console.error('Error: Specify --calculate, --apply, --get, or --reset');
+        process.exit(1);
     }
 
-    let result;
-
-    switch (command) {
-        case 'calculate':
-            result = calculateCalibration(minSamples);
-            break;
-
-        case 'apply':
-            if (baseHours === null || !intentType || !domain) {
-                console.error('Error: --base-hours, --intent-type, --domain required');
-                process.exit(1);
-            }
-            result = applyCalibration(baseHours, intentType, domain, agent);
-            break;
-
-        case 'get':
-            result = getCalibrationFactors();
-            break;
-
-        case 'reset':
-            result = resetCalibration();
-            break;
-
-        default:
-            console.error('Error: Specify --calculate, --apply, --get, or --reset');
-            process.exit(1);
-    }
-
-
-    process.exit(0);
+    validateCommand(parsed.command, parsed);
+    const result = executeCommand(parsed.command, parsed);
 }
 
 if (require.main === module) {
