@@ -10,10 +10,8 @@
  * ALL send() methods NEVER throw - graceful degradation via try/catch
  *
  * @module telegram-adapter
- * @version 1.0.0
+ * @version 1.0.1
  */
-
-'use strict';
 
 const path = require('path');
 const fs = require('fs');
@@ -73,7 +71,7 @@ class TelegramAdapter {
   _init() {
     try {
       if (this.config.bot_token) {
-        this._bot = new Bot(this.config.bot_token);
+        this._bot = new Bot(this.config.bot_token, { client: { timeoutSeconds: 30 } });
         this._bot.api.config.use(autoRetry());
       }
     } catch (err) {

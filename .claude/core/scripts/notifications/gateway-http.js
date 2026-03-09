@@ -19,9 +19,8 @@
  *   GET  /events           - SSE stream (query lifecycle events)
  *
  * @module gateway-http
- * @version 1.2.0
+ * @version 1.2.1
  */
-'use strict';
 
 const http = require('http');
 const https = require('https');
@@ -240,7 +239,7 @@ function handleEvents(req, res) {
  */
 function handleCors(res) {
   res.writeHead(200, {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': 'http://localhost',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-API-Key',
     'Access-Control-Max-Age': '3600'
