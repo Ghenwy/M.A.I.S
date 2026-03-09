@@ -39,7 +39,7 @@ const CONFIG = {
             templatePathLT: '.claude/Memory/frameworkMemoryLD.template.json',
             idPrefix: 'K',
             compactPrefix: 'CMPCT-K',
-            operational: true  // Now operational with FIFO support
+            operational: true
         },
         mais: {
             name: 'maisMemory',
@@ -49,14 +49,17 @@ const CONFIG = {
             operational: false
         }
     },
-    // FIFO Compaction Settings
-    maxEntries: 50,            // Reduced from 100 - FIFO trigger threshold
-    compactRatio: 0.75,        // Compact 75% of oldest entries
-    maxAgeDays: 30,            // NEW: Time-based compaction (entries older than 30 days)
-    defaultLastN: 100,
-    // Analysis Settings
-    minAnalysisConfidence: 0.7, // Minimum confidence for batch writes
-    version: '2.2.0'
+    // FIFO Compaction Settings - MORE AGGRESSIVE
+    maxEntries: 30,            // REDUCED from 50 to 30
+    compactRatio: 0.6,         // REDUCED from 0.75 to 0.6 (compact 60%)
+    maxAgeDays: 14,            // REDUCED from 30 to 14 days
+    defaultLastN: 50,
+    // Analysis Settings - STRICTER
+    minAnalysisConfidence: 0.85,  // INCREASED from 0.7 to 0.85
+    // Quality Gates
+    minDetailsLength: 50,     // NEW: Minimum details length
+    maxDetailsLength: 200,   // NEW: Maximum details length (truncate)
+    version: '2.3.0'
 };
 
 // ============================================================================
@@ -279,6 +282,173 @@ function saveMemory(root, memoryPath, data) {
 // Exports
 // ============================================================================
 
+// ============================================================================
+// Quality Validation - NEW in v2.3.0
+// ============================================================================
+
+/**
+ * @owner mais_ops_docs_one
+ * Validate entry quality before writing
+ * Returns { valid: boolean, reason: string, truncated?: string, structured?: object }
+ *
+ * v2.4.0 - STRUCTURED KNOWLEDGE EXTRACTION
+ * Requirement: Every entry must have WHY/HOW/CONTEXT or be rejected
+ */
+function validateEntryQuality(details, options = {}) {
+    const minLen = CONFIG.minDetailsLength || 50;
+    const maxLen = CONFIG.maxDetailsLength || 200;
+    const result = { valid: true, reason: '' };
+
+    // Check minimum length
+    if (!details || details.length < minLen) {
+        return { valid: false, reason: `Details too short (${details?.length || 0} < ${minLen})` };
+    }
+
+    // REJECT patterns - session dumps, fillers, low-value content
+    const rejectPatterns = [
+        /^Summary:/i,
+        /^Compacted/i,
+        /^Let me/i,
+        /^Now I/i,
+        /^Now let me/i,
+        /^I need to/i,
+        /^I'll /i,
+        /^The user wants me to/i,
+        /^The user asked/i,
+        /^This session is being continued/i,
+        /<local-command-stdout>/i,
+        /\[2mCompacted/i,
+        /running node/i,
+        /node \.claude/i,
+        // v2.4.0 - Reject pure narratives without reasoning
+        /^Voy a /i,
+        /^Vamos a /i,
+        /^I'm going to /i,
+        /^I will /i,
+        /^Primero /i,
+        /^First /i,
+    ];
+
+    for (const pattern of rejectPatterns) {
+        if (pattern.test(details)) {
+            return { valid: false, reason: `Rejected narrative pattern: ${pattern.source}` };
+        }
+    }
+
+    // Check for action-to-text ratio (should be declarative, not narrative)
+    const narrativeIndicators = [
+        /will check/i,
+        /going to/i,
+        /need to look/i,
+        /let me see/i,
+        /first, I/i,
+        /then I/i,
+        /voy a revisar/i,
+        /tengo que/i,
+        /hay que ver/i,
+    ];
+
+    let narrativeCount = 0;
+    for (const indicator of narrativeIndicators) {
+        if (indicator.test(details)) narrativeCount++;
+    }
+
+    if (narrativeCount >= 2) {
+        return { valid: false, reason: 'Too narrative (action-oriented, not knowledge)' };
+    }
+
+    // v2.4.0 - STRUCTURED KNOWLEDGE VALIDATION
+    // Must contain at least 2 of: WHAT/WHY/WHEN/HOW indicators
+    const structureIndicators = {
+        decision: [
+            /(?:decisión|decision|decidido|elegido|seleccionado|adoptado)/i,
+            /(?:usaremos|utilizaremos|implementaremos|aplicaremos)/i,
+            /(?:la solución es|el enfoque es|el patrón es)/i,
+            /(?:architecture|pattern|approach)[:\s]+(?:is|will be)/i,
+        ],
+        reasoning: [
+            /(?:porque|because|ya que|dado que|puesto que|debido a)/i,
+            /(?:para|to|con el fin de|con objeto de)/i,
+            /(?:la razón|the reason|el motivo|motivo)/i,
+            /(?:más eficiente|more efficient|mejor|better|más rápido)/i,
+            /(?:evitar|avoid|prevenir|prevent|reducir)/i,
+        ],
+        context: [
+            /(?:cuando|when|siempre que|siempre que|en caso de)/i,
+            /(?:en este|in this|para este|for this|en el contexto)/i,
+            /(?:proyecto|project|codebase|framework|módulo|module)/i,
+            /(?:escenario|scenario|caso|case|situación)/i,
+        ],
+        constraint: [
+            /(?:restricción|constraint|limitación|limitation)/i,
+            /(?:requiere|requires|necesita|needs|debe|must)/i,
+            /(?:no puede|cannot|no se debe|should not)/i,
+            /(?:máximo|máx| mínimo|min|límite|limit)/i,
+        ]
+    };
+
+    let structureScore = 0;
+    const foundStructure = {};
+
+    for (const [type, patterns] of Object.entries(structureIndicators)) {
+        for (const pattern of patterns) {
+            if (pattern.test(details)) {
+                structureScore++;
+                foundStructure[type] = true;
+                break;
+            }
+        }
+    }
+
+    // Must have at least 2 structure types OR explicit reasoning
+    const hasReasoning = foundStructure.reasoning || false;
+    const hasMultipleTypes = Object.keys(foundStructure).length >= 2;
+
+    if (!hasReasoning && !hasMultipleTypes) {
+        return {
+            valid: false,
+            reason: 'Missing WHY/HOW structure: entry lacks reasoning, context, or decision justification',
+            structure_hint: 'Add: porque/because, para/to, cuando/when, or explicit reasoning'
+        };
+    }
+
+    // Truncate if too long
+    if (details.length > maxLen) {
+        result.truncated = details.substring(0, maxLen - 3) + '...';
+    }
+
+    // Include structure metadata
+    result.structured = foundStructure;
+    result.structure_score = structureScore;
+
+    return result;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Deduplicate entries by content hash
+ */
+function deduplicateEntries(entries, newEntry) {
+    const newHash = sha256(newEntry.details || newEntry.notes || '');
+    const newPatternShort = (newEntry.pattern || newEntry.details || '').substring(0, 80);
+
+    for (const existing of entries) {
+        // Exact hash match
+        const existingHash = existing.entry_hash || existing.content_hash;
+        if (existingHash && existingHash === newHash.substring(0, 16)) {
+            return { isDuplicate: true, reason: 'Exact content hash match' };
+        }
+
+        // Pattern similarity check
+        const existingPattern = (existing.pattern || existing.details || '').substring(0, 80);
+        if (existingPattern === newPatternShort) {
+            return { isDuplicate: true, reason: 'Pattern similarity match' };
+        }
+    }
+
+    return { isDuplicate: false };
+}
+
 module.exports = {
     CONFIG,
     generateTimestamp,
@@ -296,5 +466,7 @@ module.exports = {
     generateCompactId,
     loadTemplate,
     loadMemory,
-    saveMemory
+    saveMemory,
+    validateEntryQuality,
+    deduplicateEntries
 };

@@ -25,7 +25,10 @@ const {
     generateEntryId,
     loadTemplate,
     loadMemory,
-    saveMemory
+    saveMemory,
+    // NEW v2.3.0 - Quality gates
+    validateEntryQuality,
+    deduplicateEntries,
 } = require('./memory-utils');
 
 const {
@@ -164,9 +167,21 @@ function checkFrameworkDuplicate(memory, details) {
 /**
  * @owner mais_ops_docs_one
  * Write entry to frameworkMemory (knowledge base)
+ * v2.4.0 - Now supports structured data with WHY/HOW/CONTEXT
  */
-function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
+function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, structuredData = null) {
     const config = CONFIG.memoryTypes.framework;
+
+    // QUALITY GATE v2.4.0 - Reject low-value entries, require structure
+    const qualityCheck = validateEntryQuality(details);
+    if (!qualityCheck.valid) {
+        console.log(`SKIP: Entry rejected - ${qualityCheck.reason}`);
+        return { success: true, rejected: true, reason: qualityCheck.reason };
+    }
+
+    // Use truncated version if needed
+    const finalDetails = qualityCheck.truncated || details;
+
     const template = loadTemplate(root, config.templatePath);
 
     let memory = loadMemory(root, config.memoryPath);
@@ -183,16 +198,38 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
     const entryId = generateEntryId(config.idPrefix, memory.knowledge_base.entries.length + 1);
     const evidenceObj = buildFrameworkEvidenceObj(evidence, timestamp);
 
+    // v2.4.0 - Build structured entry with WHY/HOW/CONTEXT when available
     const entry = {
         id: entryId,
         timestamp,
-        details: sanitizeField(details),
+        details: sanitizeField(finalDetails),
         trigger: sanitizeField(trigger),
         decision_rule: sanitizeField(decisionRule),
         evidence: evidenceObj
     };
 
-    if (checkFrameworkDuplicate(memory, details)) {
+    // v2.4.0 - Add structured data if provided (from session analysis)
+    if (structuredData) {
+        entry.structured = {
+            decision: structuredData.decision || null,
+            reason: structuredData.reason || null,
+            context: structuredData.context || null,
+            structure_score: qualityCheck.structure_score || 0,
+            structure_types: qualityCheck.structured || {}
+        };
+        // Log structured capture
+        console.log(`INFO: Structured knowledge captured (score: ${qualityCheck.structure_score})`);
+    } else if (qualityCheck.structured && Object.keys(qualityCheck.structured).length > 0) {
+        // v2.4.0 - Add structure metadata even without explicit structuredData
+        entry.structured = {
+            structure_score: qualityCheck.structure_score,
+            structure_types: qualityCheck.structured
+        };
+    }
+
+    // Enhanced duplicate check
+    const dupCheck = deduplicateEntries(memory.knowledge_base.entries, entry);
+    if (dupCheck.isDuplicate || checkFrameworkDuplicate(memory, finalDetails)) {
         console.log('WARN: Duplicate frameworkMemory entry detected. Skipping.');
         return { success: true, duplicate: true };
     }
@@ -212,7 +249,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
 
     saveMemory(root, config.memoryPath, memory);
     console.log(`INFO: frameworkMemory entry written: ${entryId}`);
-    return { success: true, entry_id: entryId, compaction: compactResult };
+    return { success: true, entry_id: entryId, compaction: compactResult, structured: !!structuredData };
 }
 
 // ============================================================================
