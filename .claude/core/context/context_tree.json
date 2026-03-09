@@ -8,6 +8,87 @@
     "total_lines": 680,
     "generation_method": "context-tree-generator.js"
   },
+  "root": {
+    "node_id": "SOT",
+    "title": "MAIS+ Framework v10.3.2 - Source Of Truth",
+    "file": ".claude/CLAUDE.md",
+    "start_line": 1,
+    "end_line": 199,
+    "summary": "Primary entry point. Framework overview, MCP, agents, commands, skills, memory, test framework, shared utilities. Navigate here first for any MAIS+ question.",
+    "children": [
+      {
+        "node_id": "RULES", "title": "Base Rules", "file": ".claude/rules/rules.md",
+        "start_line": 1, "end_line": 143,
+        "summary": "Non-negotiable constraints: No Simulation, Contract Integrity, Root Garbage Prevention, ASCII 7-bit, MCP rules. Extended rules in github-rules.md and slash-rules.md.",
+        "children": [
+          { "node_id": "RULES-GITHUB", "file": ".claude/rules/github-rules.md", "end_line": null, "summary": "Mandatory /mais-git-sync usage, issue sync protocol, playbook reference.", "children": [] },
+          { "node_id": "RULES-SLASH",  "file": ".claude/rules/slash-rules.md",  "end_line": null, "summary": "HR-001 recognition priority, HR-002 skill invocation mandate, HR-003 no simulation.", "children": [] }
+        ]
+      },
+      {
+        "node_id": "AGENTS", "title": "Agents (34)", "file": ".claude/agents/CLAUDE.md",
+        "start_line": 1, "end_line": 82,
+        "summary": "34 specialist agents: 1 Challenger, 7 Masters, 12 Diamonds, 14 Emeralds. F0-F8 protocol phases.",
+        "children": [
+          { "node_id": "AGENTS-INDEX", "file": ".claude/core/index/agents.json", "end_line": null, "summary": "JSON index with 34 agents: scope scores, domain keywords, invocation patterns.", "children": [] }
+        ]
+      },
+      {
+        "node_id": "COMMANDS", "title": "Commands (12)", "file": ".claude/commands/CLAUDE.md",
+        "start_line": 1, "end_line": 87,
+        "summary": "12 workflow commands: mais_start through /tui. Navigate here for /mais_* command details.",
+        "children": []
+      },
+      {
+        "node_id": "CORE", "title": "Core Infrastructure", "file": ".claude/core/CLAUDE.md",
+        "start_line": 1, "end_line": 88,
+        "summary": "CleanCode rules (26 profiles, 15 CCN, 125 LOC), scripts directory, scope matrix, test framework (22 suites), playbooks.",
+        "children": [
+          { "node_id": "CORE-PLAYBOOK-GH",  "file": ".claude/core/playBooks/github.md", "end_line": null, "summary": "Complete GitHub API operations guide (15 sections). Verified 2026-02-19.", "children": [] },
+          { "node_id": "CORE-PLAYBOOK-CTX", "file": ".claude/core/playBooks/framework-context-sync.md", "end_line": 594, "summary": "Atomic sync procedure for full context system: CLAUDE.md Network + Cascade v2.1 + TreeRAG + Indexes + Inventory. 16 steps.", "children": [] }
+        ]
+      },
+      {
+        "node_id": "FRAMEWORK", "title": "Framework Runtime", "file": ".claude/Framework/CLAUDE.md",
+        "start_line": 1, "end_line": 89,
+        "summary": "Runtime outputs: agent reports, research reports, inventario (416 files, 33K lines), temp directory.",
+        "children": []
+      },
+      {
+        "node_id": "MEMORY", "title": "Memory (3-Tier)", "file": ".claude/Memory/CLAUDE.md",
+        "start_line": 1, "end_line": 55,
+        "summary": "Three-tier memory: agentMemory (MB-XXXXXX logs), frameworkMemory (K-XXXXXX knowledge), maisMemory (P/N-XXXXXX behavioral).",
+        "children": [
+          { "node_id": "MEMORY-MAIS",      "file": ".claude/Memory/maisMemory.json",     "end_line": null, "summary": "P/N-XXXXXX behavioral patterns. Positive/Negative entries for learning-based context adjustment.", "children": [] },
+          { "node_id": "MEMORY-FRAMEWORK", "file": ".claude/Memory/frameworkMemory.json", "end_line": null, "summary": "K-XXXXXX knowledge entries. Architectural decisions, solutions, patterns discovered across sessions.", "children": [] },
+          { "node_id": "MEMORY-AGENT",     "file": ".claude/Memory/agentMemory.json",     "end_line": null, "summary": "MB-XXXXXX agent execution logs. Task results, metrics, scope outcomes.", "children": [] }
+        ]
+      },
+      {
+        "node_id": "SKILLS", "title": "Skills (37)", "file": ".claude/skills/CLAUDE.md",
+        "start_line": 1, "end_line": 46,
+        "summary": "37 domain skills. Navigate here for /skill-name invocation.",
+        "children": [
+          { "node_id": "SKILLS-INDEX", "file": ".claude/core/index/skills.json", "end_line": null, "summary": "JSON index with 37 skills: categories, keywords, capabilities, invocation patterns.", "children": [] }
+        ]
+      },
+      {
+        "node_id": "TEMPLATES", "title": "Templates & Prompts", "file": ".claude/templates/CLAUDE.md",
+        "start_line": 1, "end_line": 82,
+        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (93: 65 generation + 30 operational).",
+        "children": []
+      }
+    ]
+  },
+  "auxiliary": {
+    "node_id": "AUX-ROOT",
+    "title": "Root Reference",
+    "file": "CLAUDE.md",
+    "start_line": 1,
+    "end_line": 81,
+    "summary": "Project-level guidance (auto-read by Claude Code). CleanCode metrics, BrandBook reference, Common Commands, File Locations, DevFamily trio, Output Style.",
+    "children": []
+  },
   "cascade": {
     "agents": {
       "path": ".claude/agents/CLAUDE.md",
