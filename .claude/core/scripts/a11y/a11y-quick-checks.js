@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ A11y Quick Checks v1.0

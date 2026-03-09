@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module issue-triager
+// @domain github
 /**
  * issue-triager.js — Pure domain logic for GitHub issue triage.
  * NO API calls. NO side effects. Pure functions only.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_security_master
  * MAIS+ Forensic Audit - Phase 4: Security Hardening (OWASP Top 10)
@@ -407,7 +408,7 @@ try {
 
   markdown += '## OWASP Top 10 Coverage\n\n';
   for (const [code, data] of Object.entries(audit.owasp_top_10)) {
-    const status = data.findings === 0 ? '✓ PASS' : `✗ ${data.findings} findings`;
+    const status = data.findings === 0 ? '[PASS]' : `[ERROR] ${data.findings} findings`;
     markdown += `- **[${code}] ${data.name}**: ${status}\n`;
   }
 

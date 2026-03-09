@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module github-client
+// @domain github
 /**
  * GitHub API client — shared transport + auth layer.
  * Provides: getToken, githubRequest (timeout + 302 redirect),

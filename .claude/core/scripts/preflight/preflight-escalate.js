@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * Preflight Skip Escalation - MAIS+ Framework

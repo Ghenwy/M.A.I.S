@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_security_master
  * MAIS+ Forensic Audit - Phases 3/4: XSS Security Scanner

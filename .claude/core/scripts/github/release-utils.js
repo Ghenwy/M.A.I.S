@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module release-utils
+// @domain github
 /**
  * release-utils.js -- G-10 + G-11
  * README auto-update on release + commit-to-issue linking.

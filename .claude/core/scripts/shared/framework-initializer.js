@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Framework Initializer Core v1.0

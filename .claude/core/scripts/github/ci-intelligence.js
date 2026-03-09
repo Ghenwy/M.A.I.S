@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module ci-intelligence
+// @domain github
 /**
  * CI Intelligence -- Phase 4 failure pattern matching and triage.
  * Analyses CI run logs, matches known patterns, and (when safety allows)

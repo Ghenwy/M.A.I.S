@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module pr-reviewer
+// @domain github
 /**
  * pr-reviewer.js -- MAIS+ PR Code Review Agent.
  *

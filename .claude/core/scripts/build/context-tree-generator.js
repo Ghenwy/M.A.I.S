@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+'use strict';
+// @owner mais_tech_excell
+// @module context-tree-generator
+// @domain build
 
 /**
  * context-tree-generator.js

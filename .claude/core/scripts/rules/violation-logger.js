@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Violation Logger (GC3)
@@ -164,7 +165,7 @@ function main() {
       continue;
     }
 
-    const id = dryRun ? `N-RULE-DRY` : nextNId();
+    const id = parsed.dryRun ? `N-RULE-DRY` : nextNId();
 
     const entry = {
       id,
@@ -179,7 +180,7 @@ function main() {
       ttl_days: 30
     };
 
-    if (!dryRun) {
+    if (!parsed.dryRun) {
       memory.behaviors.negative.push(entry);
     }
 

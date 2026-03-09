@@ -1,3 +1,4 @@
+'use strict';
 /** @owner mais_ops_docs_one */
 /**
  * MAIS+ Notification Templates - 21 event type HTML messages

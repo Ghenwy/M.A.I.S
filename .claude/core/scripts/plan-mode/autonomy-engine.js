@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Autonomy Engine - GC-4 Autonomous Plan Synthesis

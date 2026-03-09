@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Framework Agent Indexer v2
@@ -9,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseFrontmatter: parseFrontmatterShared } = require('../shared/frontmatter-parser');
 
 // Configuration
 const AGENTS_DIR = path.join(__dirname, '..', '..', '..', 'agents');
@@ -145,61 +147,10 @@ function getInvocationPattern(name) {
 }
 
 // Parse frontmatter from markdown
+// Use shared frontmatter parser
 function parseFrontmatter(content) {
-  const normalized = content.replace(/\r\n/g, '\n');
-  const match = normalized.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return null;
-
-  const frontmatter = {};
-  const lines = match[1].split('\n');
-  let currentKey = null;
-  let currentValue = '';
-  let inMultilineString = false;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    if (inMultilineString) {
-      if (line.includes('"') && !line.endsWith('\\')) {
-        currentValue += ' ' + line.trim();
-        frontmatter[currentKey] = currentValue.replace(/^"|"$/g, '').replace(/\s+/g, ' ');
-        inMultilineString = false;
-        currentKey = null;
-        currentValue = '';
-      } else {
-        currentValue += ' ' + line.trim();
-      }
-      continue;
-    }
-
-    const colonIndex = line.indexOf(':');
-    if (colonIndex === -1) continue;
-
-    const key = line.slice(0, colonIndex).trim();
-    let value = line.slice(colonIndex + 1).trim();
-
-    if (value.startsWith('[') && value.endsWith(']')) {
-      const inner = value.slice(1, -1).trim();
-      frontmatter[key] = inner === '' ? [] : inner.split(',').map(s => s.trim().replace(/['"]/g, ''));
-    }
-    else if (value.startsWith('"')) {
-      if (value.endsWith('"') && value.length > 1) {
-        frontmatter[key] = value.slice(1, -1);
-      } else {
-        inMultilineString = true;
-        currentKey = key;
-        currentValue = value;
-      }
-    }
-    else if (value.startsWith("'") && value.endsWith("'")) {
-      frontmatter[key] = value.slice(1, -1);
-    }
-    else {
-      frontmatter[key] = value;
-    }
-  }
-
-  return frontmatter;
+  const { frontmatter } = parseFrontmatterShared(content);
+  return frontmatter || null;
 }
 
 // Calculate domain scores

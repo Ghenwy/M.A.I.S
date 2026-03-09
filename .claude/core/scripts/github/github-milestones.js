@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module github-milestones
+// @domain github
 /**
  * GitHub Milestones domain functions (G-13).
  * Covers: list, create, get, close, delete.

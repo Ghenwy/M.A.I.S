@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Progress Display - Plan Mode Foundation Feature G-2

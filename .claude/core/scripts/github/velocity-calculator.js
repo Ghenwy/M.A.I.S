@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module velocity-calculator
+// @domain github
 /**
  * velocity-calculator.js — DORA metrics + issue velocity for GitHub repos.
  *

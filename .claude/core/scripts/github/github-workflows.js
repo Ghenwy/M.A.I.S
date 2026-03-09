@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module github-workflows
+// @domain github
 /**
  * GitHub Workflow domain functions.
  * Wraps GitHub Actions API: workflows, runs, jobs, logs.

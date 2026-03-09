@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module github-branches
+// @domain github
 /**
  * GitHub Branches domain functions (MR-07 prep).
  * Covers: list, get, delete, listStaleBranches.

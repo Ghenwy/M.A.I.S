@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module health-score
+// @domain github
 /**
  * health-score.js — Repository vitality score 0-100 (GC-02).
  * 8 weighted dimensions computed in parallel via Promise.allSettled.

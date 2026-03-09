@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * Rules Panel Rendering - Extracted from tui-dashboard.js

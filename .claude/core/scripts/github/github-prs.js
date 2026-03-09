@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module github-prs
+// @domain github
 /**
  * GitHub Pull Requests domain functions.
  * Covers: list, create (with default-branch detection), get, merge.

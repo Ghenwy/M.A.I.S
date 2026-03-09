@@ -1,4 +1,7 @@
 'use strict';
+// @owner mais_back_master
+// @module github-issues
+// @domain github
 /**
  * GitHub Issues domain functions.
  * Covers: list, create, close, comment, update, label.

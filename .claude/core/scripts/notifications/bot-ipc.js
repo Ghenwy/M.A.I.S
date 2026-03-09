@@ -1,3 +1,4 @@
+'use strict';
 /** @owner mais_ops_docs_one */
 /**
  * MAIS+ Bot IPC - File-based inter-process communication

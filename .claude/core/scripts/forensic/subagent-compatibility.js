@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_cto
  * MAIS+ Forensic Audit - Phase 11: Sub-Agent Compatibility
