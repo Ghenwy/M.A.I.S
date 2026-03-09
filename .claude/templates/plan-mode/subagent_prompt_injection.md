@@ -13,6 +13,7 @@ You are operating in Plan Mode as a subagent. This affects your behavior:
 - **Plan ID**: {plan_mode_id}
 - **Intent Type**: {intent_type}
 - **Request**: {request}
+- **Confidence**: {confidence_score}/100 ({confidence_level})
 
 ## Allowed Tools
 - Read, Glob, Grep (for exploration)
@@ -29,6 +30,20 @@ Return structured findings:
   "findings": [...],
   "files": [...],
   "patterns": [...],
-  "recommendations": [...]
+  "recommendations": [...],
+  "confidence_assessment": {
+    "score": 0-100,
+    "factors_considered": ["codebase_familiarity", "intent_clarity", "agent_match", "complexity"],
+    "notes": "Any factors that reduced confidence score"
+  }
 }
 ```
+
+## Confidence Assessment (G-6)
+When providing findings, include your assessment of:
+- How well you understand the codebase context
+- How clear the requirements are
+- Any ambiguities that should be resolved
+- Complexity risks you've identified
+
+This will be aggregated into the overall confidence score displayed to the user.

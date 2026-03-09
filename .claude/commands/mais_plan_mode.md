@@ -26,7 +26,9 @@ SUBAGENT_INJECTION: .claude/templates/plan-mode/subagent_prompt_injection.md
 
 ## Schemas
 
-**State:** `{ plan_mode_id, request, phase, stack, intent_sequence: [{type,status,deliverables}], is_multi_intent, agents, plan, survey_response, findings, constraints, validation_status }`
+**State:** `{ plan_mode_id, request, phase, stack, intent_sequence: [{type,status,deliverables}], is_multi_intent, agents, plan, survey_response, findings, constraints, validation_status, confidence }`
+
+**Confidence:** `{ score: 0-100, level: 'high'|'medium'|'low', factors: {codebaseFamiliarity, intentClarity, agentMatch, historicalSuccess, complexityRisk}, reasoning, suggestions? }`
 
 **Intent Keywords:**
 ```
@@ -102,8 +104,13 @@ CRITICAL: Haiku findings MUST be validated (Sonnet double-check):
     VERIFY: assertion is accurate (Grep for evidence)
   IF invalid: discard finding, log to state.json: {haiku_finding_disarded: "reason"}
 
+# CONFIDENCE CALCULATION (G-6)
+EXECUTE: node .claude/core/scripts/plan-mode/confidence-scorer.js --calculate --state {state_path} --context {context_path}
+OUTPUT: confidence.score, confidence.level, confidence.factors, confidence.reasoning
+IF confidence.score < 70: DISPLAY confidence.suggestions
+
 ESTIMATE EFFORT: (intent_sequence.length * 1.5)h + (is_multi_intent ? " multi" : "")
-UPDATE state.json: phase: "design", haiku_findings_validated: true/false, discarded_count
+UPDATE state.json: phase: "design", haiku_findings_validated: true/false, discarded_count, confidence
 ```
 
 ### Phase 2: Design (Subagent Architecture)
@@ -160,6 +167,12 @@ MAIS+ PLAN MODE - EXECUTABLE PLAN
 - Domains: {domains}
 - Effort Estimate: {effort}
 - Execution Mode: {execution_mode}
+- Confidence: {confidence.score}/100 ({confidence.level})
+  - Codebase Familiarity: {confidence.factors.codebaseFamiliarity}%
+  - Intent Clarity: {confidence.factors.intentClarity}%
+  - Agent Match: {confidence.factors.agentMatch}%
+  - Historical Success: {confidence.factors.historicalSuccess}%
+  - Complexity Risk: {confidence.factors.complexityRisk}%
 
 ## Phase Breakdown
 FOR each intent IN intent_sequence:

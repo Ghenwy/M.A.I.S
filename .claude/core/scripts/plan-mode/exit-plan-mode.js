@@ -34,31 +34,56 @@ function saveState(planId, state) {
 
 /**
  * @owner mais_tech_one
- * Display approval survey
+ * Display approval survey with confidence badge (G-6)
  */
 function displaySurvey(planId) {
     const state = loadState(planId);
+    const confidence = state.confidence || { score: 50, level: 'medium' };
+
+    // Build confidence badge
+    const levelColors = { high: 'green', medium: 'yellow', low: 'red' };
+    const levelEmoji = { high: '[HIGH]', medium: '[MED]', low: '[LOW]' };
+    const color = levelColors[confidence.level] || 'yellow';
+    const badge = `${levelEmoji[confidence.level]} ${confidence.score}/100`;
+
+    const display = [
+        '========================================',
+        'PLAN READY - USER APPROVAL REQUIRED',
+        '========================================',
+        `Plan ID: ${planId}`,
+        `Phases: ${state.intent_sequence?.length || 0} | Mode: ${state.execution_mode || 'sequential'}`,
+        `Confidence: ${badge} (${confidence.level})`,
+        `Plan File: .claude/Framework/commands/mais_plan_mode/${planId}/full_plan.md`,
+        '',
+        'SELECT OPTION:',
+        '[7] APPROVE & IMPLEMENT NOW -> Execute all phases',
+        '[8] APPROVE WITH CUSTOM AGENTS -> Select agents per phase',
+        '[9] MODIFY PLAN -> Return to Phase 2 (Design)',
+        '[0] CANCEL -> Save plan for later execution',
+        '========================================'
+    ];
+
+    // Add suggestions if low confidence
+    if (confidence.score < 70 && confidence.suggestions && confidence.suggestions.length > 0) {
+        display.push('');
+        display.push('CONFIDENCE SUGGESTIONS:');
+        confidence.suggestions.forEach((s, i) => {
+            display.push(`  ${i + 1}. ${s}`);
+        });
+        display.push('========================================');
+    }
 
     return {
         plan_mode_id: planId,
         phase: 'exit_plan_mode',
         survey_options: ['7', '8', '9', '0'],
         status: 'waiting_approval',
-        display: [
-            '========================================',
-            'PLAN READY - USER APPROVAL REQUIRED',
-            '========================================',
-            `Plan ID: ${planId}`,
-            `Phases: ${state.intent_sequence?.length || 0} | Mode: ${state.execution_mode || 'sequential'}`,
-            `Plan File: .claude/Framework/commands/mais_plan_mode/${planId}/full_plan.md`,
-            '',
-            'SELECT OPTION:',
-            '[7] APPROVE & IMPLEMENT NOW -> Execute all phases',
-            '[8] APPROVE WITH CUSTOM AGENTS -> Select agents per phase',
-            '[9] MODIFY PLAN -> Return to Phase 2 (Design)',
-            '[0] CANCEL -> Save plan for later execution',
-            '========================================'
-        ]
+        confidence: {
+            score: confidence.score,
+            level: confidence.level,
+            badge
+        },
+        display
     };
 }
 

@@ -19,10 +19,11 @@
  * v2.18: Added githubFeatures test suite -- Phase 2 CLI expansion (35 suites)
  * v2.19: Added githubIntelligence test suite -- Phase 4 agents + safety guards (36 suites)
  * v2.20: Added githubAgentsCli test suite -- Phase 4 CLI wiring (37 suites)
+ * v2.21: Added planMode test suite -- Foundation G-6 + G-2 (38 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.20.0
+ * @version 2.21.0
  */
 
 const fs = require('fs');
@@ -299,6 +300,11 @@ const TEST_SUITES = {
   githubAgentsCli: {
     name: 'GitHub Agents CLI (Phase 4)',
     path: 'github/github-agents-cli.test.js',
+    critical: true
+  },
+  planMode: {
+    name: 'Plan Mode (Foundation G-6 + G-2)',
+    path: 'plan-mode/plan-mode.test.js',
     critical: true
   }
 };
