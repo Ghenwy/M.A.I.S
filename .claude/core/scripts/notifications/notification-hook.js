@@ -518,6 +518,20 @@ function extractLastResponse(transcriptPath) {
       Object.assign(payload, updates);
     }
 
+    // GAP-1 FIX: Memory writes are unconditional -- independent of Telegram config.
+    // writeSubagentToMemory + triggerAutoLearn must execute regardless of whether
+    // Telegram is configured/enabled. Moved BEFORE the isConfigured() guard.
+    if (event === 'subagent-stop' && hookData) {
+      writeSubagentToMemory(hookData);
+      // v2.4.1 - Trigger auto-learn for structured knowledge extraction
+      triggerAutoLearn(hookData, 'subagent-stop');
+    }
+
+    // v2.4.1 - Trigger auto-learn on task-completed (unconditional)
+    if (event === 'task-completed' && hookData) {
+      triggerAutoLearn(hookData, 'task-completed');
+    }
+
     const { loadConfig, isConfigured } = require('./notification-config');
     if (!isConfigured()) process.exit(0);
 
@@ -533,18 +547,6 @@ function extractLastResponse(transcriptPath) {
     if (event !== 'idle') {
       const message = renderTemplate(notifType, payload);
       await adapter.send(message);
-    }
-
-    // Write subagent executions to agentMemory for Agent Observatory dashboard
-    if (event === 'subagent-stop' && hookData) {
-      writeSubagentToMemory(hookData);
-      // v2.4.1 - Trigger auto-learn for structured knowledge extraction
-      triggerAutoLearn(hookData, 'subagent-stop');
-    }
-
-    // v2.4.1 - Trigger auto-learn on task-completed
-    if (event === 'task-completed' && hookData) {
-      triggerAutoLearn(hookData, 'task-completed');
     }
 
     // Bidirectional bridge: send last Claude response to Telegram on idle.
