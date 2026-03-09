@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 17:19 UTC                                                                   Total Commits: 401  
+|  Generated: 2026-03-09 17:32 UTC                                                                   Total Commits: 402  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 401 commits | 136 features | 98 fixes | Last: 9 mar 2026
+[R] 402 commits | 136 features | 99 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   293 commits  (41.9/day)
-|     Last 30d:  401 commits  (13.4/day)
-|     Last 90d:  401 commits  (4.5/day)
+|     Last 7d:   294 commits  (42.0/day)
+|     Last 30d:  402 commits  (13.4/day)
+|     Last 90d:  402 commits  (4.5/day)
 |
 +======================================================================================================================
 
@@ -124,7 +124,7 @@
 |   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
 |
-|   [!] FIX (84)
+|   [!] FIX (85)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -210,6 +210,7 @@
 |   [e0ccbf9c] 09/03 - fix(skills): add Safe Command Execution section to mais-git-sync
 |   [563977c9] 09/03 - fix(github): add token command + health/milestones to CLI usage
 |   [08dcf7af] 09/03 - fix(hooks): remove orphan toon-sync hook + restore context_tree root/auxiliary
+|   [f5aab0da] 09/03 - fix(scripts): repair empty JSON output blocks + create 12 missing scripts
 |
 |   [?] REFACTOR (23)
 |   ------------------------------------------------------------------------
@@ -390,7 +391,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 397/1000
+|                                   Auto-generated from git log | Lines: 398/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
