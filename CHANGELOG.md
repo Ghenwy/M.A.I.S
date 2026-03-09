@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 14:52 UTC                                                                   Total Commits: 374  
+|  Generated: 2026-03-09 16:26 UTC                                                                   Total Commits: 395  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 374 commits | 132 features | 86 fixes | Last: 9 mar 2026
+[R] 395 commits | 135 features | 95 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   266 commits  (38.0/day)
-|     Last 30d:  374 commits  (12.5/day)
-|     Last 90d:  374 commits  (4.2/day)
+|     Last 7d:   287 commits  (41.0/day)
+|     Last 30d:  395 commits  (13.2/day)
+|     Last 90d:  395 commits  (4.4/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (91)
+|   [*] NEW (94)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -119,8 +119,11 @@
 |   [54d360b1] 09/03 - feat(game-changing-features): default=efficiency with gap analysis
 |   [88629bc6] 09/03 - feat(prompts): add 37-scripts-forensic-audit (12 dimensions, 166+ scripts)
 |   [233fdb2e] 09/03 - feat: Add strategic features analysis and retention analysis for notification system
+|   [37d9ccf9] 09/03 - feat(game-changing-features): add HR-007 autopilot mode (v4.3)
+|   [cfa5b305] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
+|   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |
-|   [!] FIX (72)
+|   [!] FIX (81)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -194,8 +197,17 @@
 |   [885d156e] 09/03 - fix(10x-skill): revert HARD RULES that broke skill execution
 |   [85aba0bc] 09/03 - fix(10x-skill): restore v4.0 structure with v4.1 improvements
 |   [11d9b98a] 09/03 - fix(10x-skill): FULL revert to v4.0 (all files)
+|   [4abd1bac] 09/03 - fix(bot-daemon): add 30s timeout to Grammy Bot API client (AP-BACK-002 P0)
+|   [d9c30e97] 09/03 - fix(scripts): P1 add timeout to spawnSync calls in hardening-utils.js
+|   [68983d6a] 09/03 - fix(scripts): P1 metrics format unification and preflight version dynamic reading
+|   [a190fbf0] 09/03 - fix(scripts): P1 HTTP and execSync explicit timeouts (5 scripts)
+|   [a56626cd] 09/03 - fix(scripts): P2 typo isCIEnvironment, duplicate resolution, dynamic project root, cwd drift
+|   [9ddcc8fd] 09/03 - fix(scripts): P2 add top-level try/catch to 11 async-without-catch exported functions
+|   [1de8cc8e] 09/03 - fix(regressions): restore log(), ghPrintUsage(), release-gate.js
+|   [73dd00cc] 09/03 - fix(scripts): restore contract-evolution-tracker and learning-prd-engine
+|   [46923e07] 09/03 - fix(tests): restore orphan-deleted scripts + inject test globals
 |
-|   [?] REFACTOR (18)
+|   [?] REFACTOR (22)
 |   ------------------------------------------------------------------------
 |   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
 |   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
@@ -215,6 +227,10 @@
 |   [4ee3ca13] 09/03 - refactor(skills): consolidate mais-deepresearch v3.1 with optimized triggering
 |   [a88a5814] 09/03 - refactor(game-changing): v4.0 -> v4.1 simplification + mandatory CoT
 |   [f1c94718] 09/03 - refactor(prompts): reduce 36-full-forensic -22% LOC
+|   [da28e13b] 09/03 - refactor(CommandInterpreter): reduce CCN violations from 43 to <20
+|   [9f573831] 09/03 - refactor(scripts): P2 LOC gate compliance -- extract sub-modules from 3 oversized scripts
+|   [601131e0] 09/03 - refactor(agent-scorecard): eliminate CCN violations from 33 to 0
+|   [3b7e12db] 09/03 - refactor(ccn): reduce CCN violations in 4 files (135 eliminated)
 |
 |   [#] DOCS (17)
 |   ------------------------------------------------------------------------
@@ -252,7 +268,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (46)
+|   [~] CHORE (49)
 |   ------------------------------------------------------------------------
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
@@ -300,8 +316,11 @@
 |   [a6f46bfd] 06/03 - chore(i18n): fix translation gaps in domain files and scope matrix (#44)
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
+|   [37c12afb] 09/03 - chore(deps): upgrade claude-agent-sdk to 0.2.71 and grammy to 1.41.1
+|   [c1e5daa6] 09/03 - chore(maintenance): clean up 66 orphan scripts, exclude 16 protected files
+|   [22b04ffe] 09/03 - chore(scripts): P3 hygiene pass (strict mode, owner headers, ASCII, parseFrontmatter dedup)
 |
-|   [=] OTHER (12)
+|   [=] OTHER (14)
 |   ------------------------------------------------------------------------
 |   [6a1fbda3] 02/03 - Merge PR #15
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
@@ -315,6 +334,8 @@
 |   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
 |   [a667cee5] 05/03 - Merge PR #34
 |   [67173ec6] 05/03 - Add MAI+ Agent Analytics dashboard (m9) with tiered agent structure and visualizations
+|   [d702ee32] 09/03 - index on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 ...
+|   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -363,7 +384,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 370/1000
+|                                   Auto-generated from git log | Lines: 391/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
