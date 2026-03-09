@@ -183,8 +183,16 @@ function buildPhase2Handlers(deps) {
 
   function ghPrintUsage() {
     console.log(`
-MAIS+ GitHub Actions - Phase 2 Commands
+MAIS+ GitHub Actions - Commands
 
+  token          Check GitHub token validity [OK]/[FAIL]
+  health         Run full health check (token, rate limit, repo access)
+  runs           List recent workflow runs
+  workflows      List workflows
+  view           View run details
+  issues         List/manage issues
+  prs            List/manage pull requests
+  milestones     List/create/close/delete milestones
   vitality       Run vitality checks on the repo
   compare        Compare two branches
   workflow-gen   Generate GitHub Actions workflow
