@@ -11,6 +11,7 @@
  *  github-prs.js         PR domain
  *  github-milestones.js  Milestone CRUD
  *  github-branches.js    Branch management + hygiene
+ *  github-phase2-handlers.js  Phase 2+ CLI handlers (extracted, LOC compliance)
  *
  * SEC-TOKEN-001: token values NEVER logged, printed, or exposed.
  */
@@ -84,9 +85,12 @@ const { syncLabels, batchLabel } = require('./label-manager');
 const { getLatestRelease, updateReadmeRelease, linkCommitToIssue } = require('./release-utils');
 const { parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON } = require('./test-reporter');
 
-// Phase 4 domain modules — MR-01 + MR-10
+// Phase 4 domain modules -- MR-01 + MR-10
 const { triageIssue, scoreIssue } = require('./issue-triager');
 const { reviewPR } = require('./pr-reviewer');
+
+// Phase 2+ CLI handlers (extracted module -- LOC gate compliance)
+const { buildPhase2Handlers } = require('./github-phase2-handlers');
 
 // ============================================
 // CLI UTILITIES
@@ -121,7 +125,7 @@ function detectOwnerRepo() {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — WORKFLOWS
+// CLI COMMAND HANDLERS -- WORKFLOWS
 // ============================================
 
 async function ghCmdRuns(args, owner, repo) {
@@ -147,9 +151,6 @@ async function ghCmdView(args, owner, repo) {
   requireGHArg(args[1], 'view <run-id>');
   const run = await getRun(owner, repo, args[1]);
   ghHeader('Run Details');
-
-
-
 
 
 
@@ -184,7 +185,7 @@ async function ghCmdCancel(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — ISSUES
+// CLI COMMAND HANDLERS -- ISSUES
 // ============================================
 
 async function ghCmdIssues(args, owner, repo) {
@@ -217,7 +218,7 @@ async function ghCmdIssue(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — PULL REQUESTS
+// CLI COMMAND HANDLERS -- PULL REQUESTS
 // ============================================
 
 async function ghCmdPRs(args, owner, repo) {
@@ -245,7 +246,7 @@ async function ghCmdPR(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — HEALTH (G-04)
+// CLI COMMAND HANDLERS -- HEALTH (G-04)
 // ============================================
 
 async function ghCmdHealth(args, owner, repo) {
@@ -306,7 +307,7 @@ async function ghCmdHealth(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — MILESTONES (G-13)
+// CLI COMMAND HANDLERS -- MILESTONES (G-13)
 // ============================================
 
 async function ghCmdMilestones(args, owner, repo) {
@@ -338,7 +339,7 @@ async function ghCmdMilestones(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — BRANCH SYNC (G-09)
+// CLI COMMAND HANDLERS -- BRANCH SYNC (G-09)
 // ============================================
 
 async function ghCmdSync(args, owner, repo) {
@@ -375,15 +376,12 @@ async function ghCmdSync(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — BRANCH HYGIENE (MR-07)
+// CLI COMMAND HANDLERS -- BRANCH HYGIENE (MR-07)
 // ============================================
 
 async function ghCmdHygiene(args, owner, repo) {
   const shouldDelete = args[1] === '--delete';
   const THRESHOLD_DAYS = 10;
-  const cutoffDate = new Date(Date.now() - THRESHOLD_DAYS * 86400000);
-
-
 
   const stale = await listStaleBranches(owner, repo, THRESHOLD_DAYS);
 
@@ -411,7 +409,7 @@ async function ghCmdHygiene(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — SECRET SCANNING (G-06)
+// CLI COMMAND HANDLERS -- SECRET SCANNING (G-06)
 // ============================================
 
 async function ghCmdSecrets(args, owner, repo) {
@@ -441,193 +439,16 @@ async function ghCmdSecrets(args, owner, repo) {
 }
 
 // ============================================
-// CLI COMMAND HANDLERS — PHASE 2
+// CLI INTERFACE
 // ============================================
 
-async function ghCmdVitality(args, owner, repo) {
-  const asJson = args[1] === '--json';
-  const result = await computeVitalityScore(owner, repo);
-
-  ghHeader(`Vitality Score: ${result.score}/100 (${scoreToGrade(result.score)})`);
-  for (const [dim, val] of Object.entries(result.breakdown || {})) {
-
-  }
-}
-
-async function ghCmdCompare(args, owner, repo) {
-  requireGHArg(args[1], 'compare <branch1> [branch2]');
-  const asJson = args[3] === '--json';
-  const base = args[1];
-  const head = args[2] || 'master';
-  const result = await compareBranches(owner, repo, base, head);
-  const risk = computeConflictRisk(result);
-
-  ghHeader(`Branch Comparison: ${base} vs ${head}`);
-
-
-}
-
-async function ghCmdWorkflowGen(args) {
-  const stack = args[1] ? args[1].toLowerCase() : detectStack(process.cwd());
-  const type = (args[2] || 'ci').toLowerCase();
-  const isReusable = args.includes('--reusable');
-  const asJson = args.includes('--json');
-  const yaml = isReusable ? generateReusableWorkflow(stack) : renderTemplate(stack, type);
-  const label = isReusable ? `${stack}/reusable` : `${stack}/${type}`;
-
-  ghHeader(`Workflow Template: ${label}`);
-
-}
-
-async function ghCmdIssueGraph(args, owner, repo) {
-  const asJson = args[1] === '--json';
-  const result = await fetchIssueGraph(owner, repo);
-
-  ghHeader('Issue Relationship Graph');
-
-}
-
-function ghCmdPlaybook(args) {
-  const subCmd = args[1] || 'list';
-  const pbDir = path.join(__dirname, '../../playBooks');
-  if (subCmd === 'list') {
-    ghHeader('Playbooks');
-
-  } else if (subCmd === 'verify') {
-    requireGHArg(args[2], 'playbook verify <name>');
-    const r = verifyPlaybook(path.join(pbDir, args[2].endsWith('.md') ? args[2] : args[2] + '.md'));
-
-  } else {
-    console.error('Usage: node github-actions.js playbook <list|verify> [name]');
-  }
-}
-
-async function ghCmdMemory(args, owner, repo) {
-  const result = await fetchMemoryReport(owner, repo);
-
-  ghHeader('Institutional Memory Pulse');
-
-}
-
-async function ghCmdLabels(args, owner, repo) {
-  const subCmd = args[1] || 'list';
-  if (subCmd === 'sync') {
-    const result = await syncLabels(owner, repo);
-
-  } else if (subCmd === 'batch') {
-    requireGHArg(args[2] && args[3] ? args[2] : null, 'labels batch <issue-numbers-csv> <label>');
-    const numbers = args[2].split(',').map(n => n.trim());
-    const result = await batchLabel(owner, repo, numbers, args[3]);
-
-  } else {
-    console.error('Usage: node github-actions.js labels <sync|batch> ...');
-  }
-}
-
-async function ghCmdRelease(args, owner, repo) {
-  const subCmd = args[1] || 'latest';
-  if (subCmd === 'latest') {
-    const rel = await getLatestRelease(owner, repo);
-
-    ghHeader(`Latest Release: ${rel.tag_name}`);
-
-  } else if (subCmd === 'update-readme') {
-    const rel = await getLatestRelease(owner, repo);
-
-    const res = updateReadmeRelease(args[2] || path.join(process.cwd(), 'README.md'), rel);
-
-  } else {
-    console.error('Usage: node github-actions.js release <latest|update-readme>');
-  }
-}
-
-async function ghCmdCommitLink(args, owner, repo) {
-  requireGHArg(args[1] && args[2] ? args[1] : null, 'commit-link <commit-sha> <issue-number>');
-  const result = await linkCommitToIssue(owner, repo, args[1], args[2]);
-
-}
-
-async function ghCmdTestReport(args) {
-  const format = (args[1] || 'json').toLowerCase();
-  const text = args[2] ? require('fs').readFileSync(args[2], 'utf-8') : '';
-  const report = buildReport([parseRunnerOutput(text, 'runner')]);
-
-}
-
-// CLI: MR-01 Issue Triage
-async function ghCmdTriage(args, owner, repo) {
-  const issueNumber = args[1] && /^\d+$/.test(args[1]) ? parseInt(args[1], 10) : null;
-  const asJson = args.includes('--json');
-
-  if (issueNumber) {
-    const issueResp = await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}`);
-    const issue = issueResp.data;
-    const result = triageIssue(issue);
-    const score = scoreIssue(issue);
-
-    ghHeader(`Issue Triage: #${issueNumber} — ${issue.title}`);
-
-
-
-
-
-  } else {
-    const issues = await listIssues(owner, repo, { limit: 20, state: 'open' });
-    if (asJson) {
-      const results = (issues || []).map(i => ({
-        number: i.number, title: i.title,
-        ...triageIssue(i), score: scoreIssue(i)
-      }));
-
-      return;
-    }
-    ghHeader('Issue Triage — last 20 open issues');
-    for (const issue of (issues || [])) {
-      const result = triageIssue(issue);
-      const score = scoreIssue(issue);
-
-    }
-  }
-}
-
-// CLI: MR-10 PR Code Review
-async function ghCmdPrReview(args, owner, repo) {
-  requireGHArg(args[1], 'pr-review <pr_number> [--dry-run] [--json]');
-  const prNumber = args[1];
-  const dryRun = args.includes('--dry-run');
-  const asJson = args.includes('--json');
-
-  const result = await reviewPR(owner, repo, prNumber, { dryRun });
-
-  ghHeader(`PR Review: #${prNumber}`);
-
-
-
-
-
-}
-
-// CLI: Usage
-function ghPrintUsage() {
-
-
-
-
-
-
-
-
-
-
-}
-
-// CLI Interface
 async function cli() {
   const args = process.argv.slice(2);
   const command = args[0];
   const { owner, repo } = detectOwnerRepo();
 
-  const handlers = {
+  // Phase 1 handlers
+  const phase1 = {
     runs: ghCmdRuns, list: ghCmdRuns,
     workflows: ghCmdWorkflows,
     view: ghCmdView, logs: ghCmdLogs,
@@ -638,32 +459,40 @@ async function cli() {
     hygiene: ghCmdHygiene,
     sync: ghCmdSync,
     secrets: ghCmdSecrets,
-    health: ghCmdHealth,
-
-    vitality: ghCmdVitality,
-    compare: ghCmdCompare,
-    'workflow-gen': ghCmdWorkflowGen,
-    'issue-graph': ghCmdIssueGraph,
-    playbook: ghCmdPlaybook,
-    memory: ghCmdMemory,
-    labels: ghCmdLabels,
-    release: ghCmdRelease,
-    'commit-link': ghCmdCommitLink,
-    'test-report': ghCmdTestReport,
-    triage: ghCmdTriage,
-    'pr-review': ghCmdPrReview
+    health: ghCmdHealth
   };
+
+  // Phase 2+ handlers (lazy-loaded from extracted module)
+  const phase2deps = {
+    ghHeader, requireGHArg,
+    computeVitalityScore, scoreToGrade,
+    compareBranches, computeConflictRisk,
+    detectStack, renderTemplate, generateReusableWorkflow,
+    fetchIssueGraph,
+    verifyPlaybook, listPlaybooks,
+    fetchMemoryReport,
+    syncLabels, batchLabel,
+    getLatestRelease, updateReadmeRelease, linkCommitToIssue,
+    parseRunnerOutput, buildReport,
+    triageIssue, scoreIssue,
+    reviewPR,
+    listIssues,
+    githubRequest
+  };
+  const phase2 = buildPhase2Handlers(phase2deps);
+
+  const handlers = { ...phase1, ...phase2 };
 
   const handler = handlers[command];
   if (handler) {
     await handler(args, owner, repo);
   } else {
-    ghPrintUsage();
+    if (phase2.printUsage) phase2.printUsage();
   }
 }
 
 // ============================================
-// EXPORTS (backward compatible — all 16 originals + new)
+// EXPORTS (backward compatible -- all originals + new)
 // ============================================
 
 module.exports = {
@@ -703,7 +532,7 @@ module.exports = {
   getBranch,
   listStaleBranches,
   deleteBranch,
-  // Phase 2 — Analytics + MR-04 Test Reporter
+  // Phase 2 -- Analytics + MR-04 Test Reporter
   computeVitalityScore, scoreToGrade,
   compareBranches, computeConflictRisk,
   detectStack, renderTemplate, generateReusableWorkflow,
@@ -713,7 +542,7 @@ module.exports = {
   syncLabels, batchLabel,
   getLatestRelease, updateReadmeRelease, linkCommitToIssue,
   parseRunnerOutput, buildReport, toJUnit, toJSON: reportToJSON,
-  // Phase 4 — MR-01 + MR-10
+  // Phase 4 -- MR-01 + MR-10
   triageIssue, scoreIssue,
   reviewPR
 };
