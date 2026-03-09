@@ -198,9 +198,9 @@ function compactMemory(root, memory, config) {
     // Save short-term memory
     saveMemory(root, config.memoryPath, memory);
 
-    console.log(`INFO: Compacted ${toCompact.length} entries to ${config.longTermPath}`);
-    console.log(`INFO: Compact ID: ${compactId}`);
-    console.log(`INFO: Remaining in ST: ${toKeep.length} entries`);
+
+
+
 
     return {
         compacted: true,
@@ -389,9 +389,9 @@ function compactFrameworkMemory(root, memory, config) {
     // Save short-term memory
     saveMemory(root, config.memoryPath, memory);
 
-    console.log(`INFO: Framework memory compacted ${toCompact.length} entries to ${config.longTermPath}`);
-    console.log(`INFO: Compact ID: ${compactId}`);
-    console.log(`INFO: Remaining in ST: ${toKeep.length} entries`);
+
+
+
 
     return {
         compacted: true,

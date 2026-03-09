@@ -17,15 +17,15 @@ const MAIS_START_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 's
 let passed = 0;
 let failed = 0;
 
-function pass(msg) { passed++; console.log(`  [OK] ${msg}`); }
-function fail(msg) { failed++; console.log(`  [FAIL] ${msg}`); }
 
-console.log('=== mais-start.js Test Suite v2.0 ===\n');
+
+
+
 
 // -------------------------------------------------------
 // TEST 1: mais-start.js exists
 // -------------------------------------------------------
-console.log('describe: mais-start.js file');
+
 if (fs.existsSync(MAIS_START_PATH)) {
   pass('mais-start.js exists at expected path');
 } else {
@@ -35,7 +35,7 @@ if (fs.existsSync(MAIS_START_PATH)) {
 // -------------------------------------------------------
 // TEST 2: Source code reads -- GH-020 regression
 // -------------------------------------------------------
-console.log('\ndescribe: GH-020 regression -- npm install cwd');
+
 const source = fs.readFileSync(MAIS_START_PATH, 'utf8');
 
 // 2a: FRAMEWORK_DEPS_DIR must be defined
@@ -88,7 +88,7 @@ if (source.includes("'@toon-format/toon'") && source.includes("'glob'")) {
 // -------------------------------------------------------
 // TEST 3: FRAMEWORK_DEPS_DIR points to .claude/core/
 // -------------------------------------------------------
-console.log('\ndescribe: FRAMEWORK_DEPS_DIR target');
+
 
 const depsDirMatch = source.match(/FRAMEWORK_DEPS_DIR\s*=\s*path\.join\(([^)]+)\)/);
 if (depsDirMatch) {
@@ -105,7 +105,7 @@ if (depsDirMatch) {
 // -------------------------------------------------------
 // TEST 4: .gitignore includes framework deps artifacts
 // -------------------------------------------------------
-console.log('\ndescribe: .gitignore coverage');
+
 const gitignorePath = path.join(PROJECT_ROOT, '.gitignore');
 if (fs.existsSync(gitignorePath)) {
   const gitignore = fs.readFileSync(gitignorePath, 'utf8');
@@ -128,7 +128,7 @@ if (fs.existsSync(gitignorePath)) {
 // -------------------------------------------------------
 // TEST 5: REQUIRED_DIRS count >= 11
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- structure');
+
 
 const dirsMatch = source.match(/const REQUIRED_DIRS\s*=\s*\[([\s\S]*?)\];/);
 if (dirsMatch) {
@@ -164,7 +164,7 @@ if (source.includes('getFrameworkVersion()')) {
 // -------------------------------------------------------
 // TEST 8: calculateHealthScore method exists
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- health score');
+
 if (source.includes('calculateHealthScore()')) {
   pass('calculateHealthScore() method exists');
 } else {
@@ -174,7 +174,7 @@ if (source.includes('calculateHealthScore()')) {
 // -------------------------------------------------------
 // TEST 9: DIAGNOSE_PATTERNS array exists with >= 5 patterns
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- diagnostics');
+
 const diagnoseMatch = source.match(/const DIAGNOSE_PATTERNS\s*=\s*\[([\s\S]*?)\];/);
 if (diagnoseMatch) {
   const patternCount = (diagnoseMatch[1].match(/pattern:/g) || []).length;
@@ -190,7 +190,7 @@ if (diagnoseMatch) {
 // -------------------------------------------------------
 // TEST 10: COLORS static property exists (colored output)
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- UX');
+
 if (source.includes('static COLORS')) {
   pass('COLORS static property exists for colored output');
 } else {
@@ -218,7 +218,7 @@ if (source.includes("'--wizard'")) {
 // -------------------------------------------------------
 // TEST 13: .gitignore guard in ensureSettingsFile
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- security');
+
 if (source.includes('settings.local.json') && source.includes('.gitignore')) {
   pass('.gitignore guard for settings.local.json present');
 } else {
@@ -238,7 +238,7 @@ if (versionMatch) {
 // -------------------------------------------------------
 // TEST 15: healIssues method exists (self-healing)
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- self-healing');
+
 if (source.includes('healIssues()')) {
   pass('healIssues() method exists');
 } else {
@@ -266,7 +266,7 @@ if (source.includes('_notifyTelegram(')) {
 // -------------------------------------------------------
 // TEST 18: Exit code taxonomy (0-3)
 // -------------------------------------------------------
-console.log('\ndescribe: 20-feature upgrade -- exit codes');
+
 if (source.includes('READY') && source.includes('DEGRADED') &&
     source.includes('BLOCKED') && source.includes('FAILED')) {
   pass('Exit code taxonomy: READY/DEGRADED/BLOCKED/FAILED present');
@@ -277,5 +277,5 @@ if (source.includes('READY') && source.includes('DEGRADED') &&
 // -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
-console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`);
+
 process.exit(failed > 0 ? 1 : 0);

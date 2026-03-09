@@ -32,11 +32,11 @@ function runTest(name, fn) {
   try {
     fn();
     testsPassed++;
-    console.log(`  [PASS] ${name}`);
+
   } catch (e) {
     testsFailed++;
     failures.push({ name, error: e.message });
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
   }
 }
 
@@ -113,7 +113,7 @@ function cleanupTestEnv() {
 // TEST SUITE: pipeline-init.js
 // ============================================================
 function testPipelineInit() {
-  console.log('\n=== pipeline-init.js ===');
+
 
   runTest('--help returns usage', () => {
     const result = runScript('pipeline-init.js', '--help');
@@ -154,7 +154,7 @@ function testPipelineInit() {
 // TEST SUITE: pipeline-state.js
 // ============================================================
 function testPipelineState() {
-  console.log('\n=== pipeline-state.js ===');
+
 
   const testDir = setupTestEnv();
   const statePath = path.join(testDir, 'test_state.json');
@@ -227,7 +227,7 @@ function testPipelineState() {
 // TEST SUITE: pipeline-verify.js
 // ============================================================
 function testPipelineVerify() {
-  console.log('\n=== pipeline-verify.js ===');
+
 
   runTest('--help returns usage', () => {
     const result = runScript('pipeline-verify.js', '--help');
@@ -270,7 +270,7 @@ function testPipelineVerify() {
 // TEST SUITE: pipeline-convergence.js
 // ============================================================
 function testPipelineConvergence() {
-  console.log('\n=== pipeline-convergence.js ===');
+
 
   runTest('--compute-signature generates hash', () => {
     const result = runScript('pipeline-convergence.js', '--compute-signature --build false --tests false --error "build failed"');
@@ -387,7 +387,7 @@ function testPipelineConvergence() {
 // TEST SUITE: pipeline-resume.js
 // ============================================================
 function testPipelineResume() {
-  console.log('\n=== pipeline-resume.js ===');
+
 
   const testDir = setupTestEnv();
   const statePath = path.join(testDir, 'resume_test_state.json');
@@ -440,7 +440,7 @@ function testPipelineResume() {
 // TEST SUITE: pipeline-artifacts.js
 // ============================================================
 function testPipelineArtifacts() {
-  console.log('\n=== pipeline-artifacts.js ===');
+
 
   runTest('--detect-prd handles missing project-id', () => {
     const result = runScript('pipeline-artifacts.js', '--detect-prd');
@@ -484,7 +484,7 @@ function testPipelineArtifacts() {
 // TEST SUITE: pipeline-finalize.js
 // ============================================================
 function testPipelineFinalize() {
-  console.log('\n=== pipeline-finalize.js ===');
+
 
   const testDir = setupTestEnv();
   const statePath = path.join(testDir, 'finalize_test_state.json');
@@ -551,9 +551,9 @@ function testPipelineFinalize() {
 // MAIN
 // ============================================================
 function main() {
-  console.log('========================================');
-  console.log('MAIS+ Dev Team Scripts Test Suite');
-  console.log('========================================');
+
+
+
 
   // Run all test suites
   testPipelineInit();
@@ -565,21 +565,21 @@ function main() {
   testPipelineFinalize();
 
   // Summary
-  console.log('\n========================================');
-  console.log('TEST SUMMARY');
-  console.log('========================================');
-  console.log(`Total: ${testsRun}`);
-  console.log(`Passed: ${testsPassed}`);
-  console.log(`Failed: ${testsFailed}`);
+
+
+
+
+
+
 
   if (failures.length > 0) {
-    console.log('\nFailures:');
+
     failures.forEach(f => {
-      console.log(`  - ${f.name}: ${f.error}`);
+
     });
   }
 
-  console.log('========================================');
+
 
   // Exit with appropriate code
   process.exit(testsFailed > 0 ? 1 : 0);

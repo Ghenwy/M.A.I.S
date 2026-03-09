@@ -20,22 +20,22 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/shared');
 const RESEARCH_DIR = path.join(PROJECT_ROOT, '.claude/Framework/docs/research');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  SELF-CORRECTION SYSTEM - Test Suite');
-console.log('  RESEARCH-06 Implementation');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // Test 1: Error Classifier (GAP-006)
-console.log('\n[TEST 1] Error Classifier (GAP-006)');
+
 const classifierPath = path.join(TEMPLATES_DIR, 'error_classifier.json');
 if (fs.existsSync(classifierPath)) {
   pass('error_classifier.json exists');
@@ -86,7 +86,7 @@ if (fs.existsSync(classifierPath)) {
 }
 
 // Test 2: Self-Correction Engine (GAP-007)
-console.log('\n[TEST 2] Self-Correction Engine (GAP-007)');
+
 const enginePath = path.join(TEMPLATES_DIR, 'self_correction_engine.md');
 if (fs.existsSync(enginePath)) {
   pass('self_correction_engine.md exists');
@@ -126,7 +126,7 @@ if (fs.existsSync(enginePath)) {
 }
 
 // Test 3: Convergence Config (GAP-009)
-console.log('\n[TEST 3] Convergence Config (GAP-009)');
+
 const convergencePath = path.join(TEMPLATES_DIR, 'convergence_config.json');
 if (fs.existsSync(convergencePath)) {
   pass('convergence_config.json exists');
@@ -177,7 +177,7 @@ if (fs.existsSync(convergencePath)) {
 }
 
 // Test 4: Metrics Schema (GAP-010)
-console.log('\n[TEST 4] Metrics Schema (GAP-010)');
+
 const metricsPath = path.join(TEMPLATES_DIR, 'metrics_schema.json');
 if (fs.existsSync(metricsPath)) {
   pass('metrics_schema.json exists');
@@ -228,7 +228,7 @@ if (fs.existsSync(metricsPath)) {
 }
 
 // Test 5: Learning Scripts (GAP-011)
-console.log('\n[TEST 5] Learning Scripts (GAP-011)');
+
 const scripts = [
   { name: 'pattern-extractor.js', path: 'learning/pattern-extractor.js' },
   { name: 'memory-sync.js', path: 'learning/memory-sync.js' },
@@ -260,7 +260,7 @@ for (const script of scripts) {
 }
 
 // Test 6: Executor Memory v2
-console.log('\n[TEST 6] Executor Memory v2');
+
 const memoryPath = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory_v2.json');
 if (fs.existsSync(memoryPath)) {
   pass('executor_memory_v2.json exists');
@@ -296,7 +296,7 @@ if (fs.existsSync(memoryPath)) {
 }
 
 // Test 7: Integration with existing commands
-console.log('\n[TEST 7] Integration with existing commands');
+
 const commandsToCheck = [
   { name: 'mais_executor.md', keyword: 'self_healing' },
   { name: 'mais_dev_team.md', keyword: 'retry' },
@@ -318,7 +318,7 @@ for (const cmd of commandsToCheck) {
 }
 
 // Test 8: Shared templates directory
-console.log('\n[TEST 8] Shared templates directory');
+
 if (fs.existsSync(TEMPLATES_DIR)) {
   pass('shared templates directory exists');
 
@@ -333,7 +333,7 @@ if (fs.existsSync(TEMPLATES_DIR)) {
 }
 
 // Test 9: Metrics output directory
-console.log('\n[TEST 9] Metrics output directory');
+
 const metricsDir = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
 if (fs.existsSync(metricsDir)) {
   pass('metrics output directory exists');
@@ -342,17 +342,17 @@ if (fs.existsSync(metricsDir)) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  SELF-CORRECTION SYSTEM TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All self-correction tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

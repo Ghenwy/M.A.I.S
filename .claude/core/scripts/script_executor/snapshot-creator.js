@@ -381,18 +381,18 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+
+
     } else if (result.command === 'list') {
-      console.log(`[OK] ${result.count} snapshots for ${result.project_id}`);
+
       result.snapshots.forEach(s => {
-        console.log(`  - ${s.subphase_id}: ${s.result} (${s.agent}, ${s.duration_seconds}s)`);
+
       });
     } else {
-      console.log(`[OK] Snapshot: ${result.snapshot_path}`);
+
     }
   }
 

@@ -21,15 +21,15 @@ const { pass, fail, warn, summarize } = createCounters();
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  STRUCTURE VALIDATOR v2.0 - Three Ways');
-console.log('  (dirs + agents + skills + commands + scripts + settings)');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // ============================================
 // SECTION 1: Core Directories + SOT content
 // ============================================
-console.log('\n[SECTION 1] Core Directories & SOT Config');
+
 
 const requiredDirs = [
   '.claude',
@@ -70,7 +70,7 @@ if (!fs.existsSync(sotPath)) {
 // ============================================
 // SECTION 2: Agents Structure + Content
 // ============================================
-console.log('\n[SECTION 2] Agents Structure');
+
 
 const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude/agents');
 
@@ -123,7 +123,7 @@ if (fs.existsSync(path.join(AGENTS_DIR, 'CLAUDE.md'))) {
 // ============================================
 // SECTION 3: Skills Structure + Frontmatter
 // ============================================
-console.log('\n[SECTION 3] Skills Structure');
+
 
 const SKILLS_DIR = path.join(PROJECT_ROOT, '.claude/skills');
 
@@ -199,7 +199,7 @@ if (fs.existsSync(path.join(SKILLS_DIR, 'CLAUDE.md'))) {
 // ============================================
 // SECTION 4: Commands Structure + Content
 // ============================================
-console.log('\n[SECTION 4] Commands Structure');
+
 
 const COMMANDS_DIR = path.join(PROJECT_ROOT, '.claude/commands');
 
@@ -244,7 +244,7 @@ if (fs.existsSync(path.join(COMMANDS_DIR, 'CLAUDE.md'))) {
 // ============================================
 // SECTION 5: Critical Scripts (existence + non-trivial)
 // ============================================
-console.log('\n[SECTION 5] Critical Scripts');
+
 
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 
@@ -273,7 +273,7 @@ for (const script of criticalScripts) {
 // ============================================
 // SECTION 6: Settings & Config
 // ============================================
-console.log('\n[SECTION 6] Settings & Config');
+
 
 const settingsPath = path.join(PROJECT_ROOT, '.claude/settings.local.json');
 if (fs.existsSync(settingsPath)) {
@@ -301,8 +301,8 @@ if (fs.existsSync(settingsPath)) {
 // Summary
 // ============================================
 const counts = summarize('STRUCTURE VALIDATOR v2.0');
-console.log(`  Agents:   ${agentFiles.length} total / ${coreAgents.length} core validated`);
-console.log(`  Skills:   ${skillsWithSkillMd} with SKILL.md / ${skillsWithStructure} with valid structure`);
-console.log(`  Commands: ${commandFiles.length} total / ${coreCommands.length} core validated`);
+
+
+
 
 process.exit(counts.failed > 0 ? 1 : 0);

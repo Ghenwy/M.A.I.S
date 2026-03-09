@@ -327,7 +327,7 @@ function main() {
             console.error('Error: Specify --rank, --top, --recommend, --compare, or --domain-agents');
             process.exit(1);
     }
-    console.log(JSON.stringify(result, null, 2));
+
 }
 
 if (require.main === module) main();

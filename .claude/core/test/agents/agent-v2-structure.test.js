@@ -25,9 +25,9 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 // Resolve project root
 let searchDir = __dirname;
@@ -130,17 +130,17 @@ function loadV2Agents() {
   });
 }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  AGENT v2 STRUCTURE - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 const agents = loadV2Agents();
-console.log(`\nLoaded ${agents.length} v2 agent files\n`);
+
 
 // ============================================================
 // SUITE 1: Frontmatter Compliance
 // ============================================================
-console.log(colors.cyan + '[SUITE 1] Agent v2 Frontmatter Compliance' + colors.reset);
+
 
 let fmIssues = 0;
 for (const agent of agents) {
@@ -190,7 +190,7 @@ else fail(`${colorIssues} agents have wrong color`);
 // ============================================================
 // SUITE 2: Section Markers
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 2] Agent v2 Section Markers' + colors.reset);
+
 
 let versionMissing = 0;
 for (const agent of agents) {
@@ -236,7 +236,7 @@ else fail(`${dupIssues} agents have duplicate sections`);
 // ============================================================
 // SUITE 3: Hierarchy Consistency
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 3] Agent v2 Hierarchy Consistency' + colors.reset);
+
 
 // Build tier/parent map from agents.json index (source of truth for hierarchy)
 const agentTierMap = {};
@@ -293,7 +293,7 @@ if (researcher) {
 // ============================================================
 // SUITE 4: Index Sync
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 4] Agent v2 Index Sync' + colors.reset);
+
 
 if (!fs.existsSync(INDEX_FILE)) {
   warn('agents.json not found - run agent-indexer.js first');
@@ -328,18 +328,18 @@ if (!fs.existsSync(INDEX_FILE)) {
 // Final Report
 // ============================================================
 const total = passed + failed + warnings;
-console.log(colors.cyan + '\n========================================');
-console.log('  RESULTS');
-console.log('========================================' + colors.reset);
-console.log(`${colors.green}PASS: ${passed}${colors.reset} | ${colors.red}FAIL: ${failed}${colors.reset} | ${colors.yellow}WARN: ${warnings}${colors.reset} | Total: ${total}`);
+
+
+
+
 
 if (failed > 0) {
-  console.log(`\n${colors.red}[FAIL] ${failed} test(s) failed${colors.reset}`);
+
   process.exit(1);
 } else if (warnings > 0) {
-  console.log(`\n${colors.yellow}[WARN] All tests passed with ${warnings} warning(s)${colors.reset}`);
+
   process.exit(0);
 } else {
-  console.log(`\n${colors.green}[ALL PASS] ${passed} tests passed${colors.reset}`);
+
   process.exit(0);
 }

@@ -182,7 +182,7 @@ function removeGarbage(memoryPath, garbageIds) {
 }
 
 function runChecks(results, silent) {
-    if (!silent) console.log('Framework Memory (frameworkMemory.json):');
+
     const fwSt = loadMemory(MEMORY_FILES.framework.st);
     const fwLt = loadMemory(MEMORY_FILES.framework.lt);
 
@@ -194,13 +194,13 @@ function runChecks(results, silent) {
     };
 
     if (!silent) {
-        console.log(`  Size:    ${results.framework.size.metric} - ${results.framework.size.action}`);
-        console.log(`  Age:     ${results.framework.age.metric} - ${results.framework.age.action}`);
-        console.log(`  Quality: ${results.framework.quality.metric} - ${results.framework.quality.action}`);
-        console.log(`  LT Sync: ${results.framework.ltSync.metric} - ${results.framework.ltSync.action}`);
+
+
+
+
     }
 
-    if (!silent) console.log('\nAgent Memory (agentMemory.json):');
+
     const agSt = loadMemory(MEMORY_FILES.agent.st);
     const agLt = loadMemory(MEMORY_FILES.agent.lt);
 
@@ -212,10 +212,10 @@ function runChecks(results, silent) {
     };
 
     if (!silent) {
-        console.log(`  Size:    ${results.agent.size.metric} - ${results.agent.size.action}`);
-        console.log(`  Age:     ${results.agent.age.metric} - ${results.agent.age.action}`);
-        console.log(`  Quality: ${results.agent.quality.metric} - ${results.agent.quality.action}`);
-        console.log(`  LT Sync: ${results.agent.ltSync.metric} - ${results.agent.ltSync.action}`);
+
+
+
+
     }
 }
 
@@ -240,7 +240,7 @@ function applyAutoFix(results, silent) {
     if (fwGarbage.length > 0) {
         const fwFix = removeGarbage(MEMORY_FILES.framework.st, fwGarbage.map(g => g.id));
         if (fwFix.removed > 0) {
-            if (!silent) console.log(`Removed ${fwFix.removed} garbage entries from frameworkMemory`);
+
             fixes.push(`framework.garbage: ${fwFix.removed} removed`);
         }
     }
@@ -248,23 +248,23 @@ function applyAutoFix(results, silent) {
     if (agGarbage.length > 0) {
         const agFix = removeGarbage(MEMORY_FILES.agent.st, agGarbage.map(g => g.id));
         if (agFix.removed > 0) {
-            if (!silent) console.log(`Removed ${agFix.removed} garbage entries from agentMemory`);
+
             fixes.push(`agent.garbage: ${agFix.removed} removed`);
         }
     }
 
     if (!results.framework.size.passed) {
-        if (!silent) console.log('Framework size exceeds limit - compaction will be triggered on next write');
+
         fixes.push('framework.size: compaction scheduled');
     }
 
     if (!results.agent.size.passed) {
-        if (!silent) console.log('Agent size exceeds limit - compaction will be triggered on next write');
+
         fixes.push('agent.size: compaction scheduled');
     }
 
     if (fixes.length > 0 && !silent) {
-        console.log(`\nAuto-fix complete: ${fixes.length} actions taken`);
+
     }
 
     return fixes;
@@ -276,26 +276,26 @@ function applyAutoFix(results, silent) {
  */
 function runMaintenance(fix = false, silent = false) {
     if (!silent) {
-        console.log('=== MEMORY MAINTENANCE ===\n');
+
     }
 
     const results = {};
     runChecks(results, silent);
 
-    if (!silent) console.log('\n=== SUMMARY ===');
+
     const issues = gatherIssues(results);
 
     let fixes = [];
     if (issues.length === 0) {
-        if (!silent) console.log('All checks passed. No issues found.');
+
     } else {
         if (!silent) {
-            console.log(`Issues found: ${issues.length}`);
-            issues.forEach(issue => console.log(`  - ${issue}`));
+
+
         }
 
         if (fix) {
-            if (!silent) console.log('\n=== AUTO-FIX ===');
+
             fixes = applyAutoFix(results, silent);
         }
     }
@@ -308,28 +308,28 @@ function runMaintenance(fix = false, silent = false) {
  * Start scheduler daemon
  */
 function startScheduler() {
-    console.log('=== MEMORY MAINTENANCE SCHEDULER ===\n');
+
 
     try {
         const cron = require('node-cron');
 
         // Daily at 02:00
         cron.schedule('0 2 * * *', () => {
-            console.log('\n[' + new Date().toISOString() + '] Running daily memory maintenance...');
+
             runMaintenance(false);
         });
 
-        console.log('Scheduler started:');
-        console.log('  - Daily check: 02:00');
-        console.log('Press Ctrl+C to stop\n');
+
+
+
 
         // Keep process alive
         process.stdin.resume();
 
     } catch (e) {
-        console.log('ERROR: node-cron not installed');
-        console.log('Install: npm install node-cron');
-        console.log('\nFalling back to single run...\n');
+
+
+
         runMaintenance(false);
     }
 }

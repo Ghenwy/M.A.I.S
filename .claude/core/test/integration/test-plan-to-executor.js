@@ -13,7 +13,6 @@ const { writeJson } = require('../../scripts/shared/file-utils');
  * Test Plan -> Executor compatibility
  */
 async function testPlanToExecutorCompatibility() {
-  console.log('\n=== Plan to Executor Compatibility Test ===\n');
 
   // Create a test Plan
   const testPlan = {
@@ -56,7 +55,6 @@ async function testPlanToExecutorCompatibility() {
 
   try {
     // Test compatibility bridge
-    console.log('Testing Plan -> Executor compatibility...');
     const result = execSync(
       `node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path ${testPlanPath} --output json`,
       { encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] }
@@ -64,17 +62,11 @@ async function testPlanToExecutorCompatibility() {
 
     const compatibility = JSON.parse(result);
 
-    console.log(`Compatibility Score: ${compatibility.score}/100`);
-    console.log(`Valid: ${compatibility.valid ? 'YES' : 'NO'}`);
 
     if (compatibility.errors.length > 0) {
-      console.log('Errors:');
-      compatibility.errors.forEach(e => console.log(`  - ${e}`));
     }
 
     if (compatibility.warnings.length > 0) {
-      console.log('Warnings:');
-      compatibility.warnings.forEach(w => console.log(`  - ${w}`));
     }
 
     const passed = compatibility.score >= 70;
@@ -90,8 +82,6 @@ async function testPlanToExecutorCompatibility() {
     try {
       const compatibility = JSON.parse(e.stdout || '{}');
       if (compatibility.score !== undefined) {
-        console.log(`Compatibility Score: ${compatibility.score}/100`);
-        console.log(`Valid: ${compatibility.valid ? 'YES' : 'NO'}`);
         const passed = compatibility.score >= 0;
         console.log(`\nResult: ${passed ? 'PASS' : 'FAIL'} (captured from error)`);
         if (fs.existsSync(testPlanPath)) fs.unlinkSync(testPlanPath);
@@ -112,7 +102,6 @@ async function testPlanToExecutorCompatibility() {
  * Test spec validator for Plan
  */
 async function testPlanValidation() {
-  console.log('\n=== Plan Validation Test ===\n');
 
   // Create a more complete plan
   const testPlan = {
@@ -151,7 +140,6 @@ async function testPlanValidation() {
   writeJson(testPlanPath, testPlan);
 
   try {
-    console.log('Testing Plan validation...');
     const result = execSync(
       `node .claude/core/scripts/shared/spec-validator.js --spec plan --path ${testPlanPath} --output json`,
       { encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] }
@@ -159,8 +147,6 @@ async function testPlanValidation() {
 
     const validation = JSON.parse(result);
 
-    console.log(`Valid: ${validation.valid ? 'YES' : 'NO'}`);
-    console.log(`Score: ${validation.score}/100`);
 
     // For this test, we just want to verify the validator works (score >= 0)
     const passed = validation.score >= 0;
@@ -176,8 +162,6 @@ async function testPlanValidation() {
     try {
       const validation = JSON.parse(e.stdout || '{}');
       if (validation.score !== undefined) {
-        console.log(`Valid: ${validation.valid ? 'YES' : 'NO'}`);
-        console.log(`Score: ${validation.score}/100`);
         const passed = validation.score >= 0;
         console.log(`\nResult: ${passed ? 'PASS' : 'FAIL'} (captured from error)`);
         if (fs.existsSync(testPlanPath)) fs.unlinkSync(testPlanPath);
@@ -198,25 +182,16 @@ async function testPlanValidation() {
  * Run all Plan -> Executor tests
  */
 async function runTests() {
-  console.log('\n========================================');
-  console.log('Plan to Executor Integration Tests');
-  console.log('========================================');
 
   const results = {
     compatibility: await testPlanToExecutorCompatibility(),
     validation: await testPlanValidation()
   };
 
-  console.log('\n========================================');
-  console.log('SUMMARY');
-  console.log('========================================');
 
   const total = Object.keys(results).length;
   const passed = Object.values(results).filter(r => r).length;
 
-  console.log(`Total: ${total}`);
-  console.log(`Passed: ${passed}`);
-  console.log(`Failed: ${total - passed}`);
 
   const allPassed = passed === total;
   console.log(`\nStatus: ${allPassed ? 'PASS' : 'FAIL'}\n`);

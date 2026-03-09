@@ -114,17 +114,17 @@ function formatOutput(result) {
     const missingInfoInstruction = getMissingInfoInstruction(missingInfo, isCI);
 
     // Output suggestion with ACTION instruction
-    console.log(`\n[MAIS-PROMPTS] Enhancement analysis:`);
-    console.log(`  Mode: ${result.mode.toUpperCase()}`);
-    console.log(`  Task: ${result.taskType}`);
-    console.log(`  Confidence: ${confidence.toFixed(2)}`);
-    console.log(`  Environment: ${isCI ? 'CI/CD' : 'interactive'}`);
+
+
+
+
+
     if (missingInfo.length > 0) {
-      console.log(`  Missing: [${missingInfo.join(', ')}]`);
-      console.log(`  â†’ ${missingInfoInstruction}`);
+
+
     }
-    console.log(`  â†’ ${actionInstruction}`);
-    console.log('');
+
+
 
     // Exit without modifying - user's original prompt proceeds
     process.exit(0);
@@ -135,7 +135,7 @@ function formatOutput(result) {
     fs.writeFileSync(CONFIG.outputFile, result.enhanced, 'utf8');
 
     // Output the enhanced prompt for Claude to use
-    console.log(result.enhanced);
+
 
     if (CONFIG.debug) {
       console.error(`[PromptEnhancer] Enhanced in ${result.overhead}ms`);

@@ -117,7 +117,7 @@ class MaisInitializer {
       error: `${c.red}[ERROR]${c.reset}`, info: `${c.cyan}[INFO]${c.reset}`,
       step: `${c.bold}[STEP]${c.reset}`, create: `${c.green}[CREATE]${c.reset}`
     };
-    console.log(`${prefix[level] || `[${level.toUpperCase()}]`} ${msg}`);
+
   }
 
   getFrameworkVersion() {
@@ -473,11 +473,11 @@ class MaisInitializer {
     const grade = health.total >= 90 ? 'A' : health.total >= 75 ? 'B'
       : health.total >= 50 ? 'C' : 'F';
 
-    console.log(`\n${c.bold}${'='.repeat(50)}${c.reset}`);
-    console.log(`${c.bold} MAIS+ Framework Health Card${c.reset}`);
-    console.log('='.repeat(50));
-    console.log(` Score: ${health.total}/100 (${grade})`);
-    console.log('-'.repeat(50));
+
+
+
+
+
 
     const labels = {
       npm: 'NPM Deps   ', dirs: 'Directories ', memory: 'Memory     ',
@@ -486,17 +486,17 @@ class MaisInitializer {
     for (const [k, label] of Object.entries(labels)) {
       const s = health.components[k];
       const color = s >= 80 ? c.green : s >= 50 ? c.yellow : c.red;
-      console.log(` ${label} [${color}${bar(s)}${c.reset}] ${s}%`);
+
     }
-    console.log('='.repeat(50));
+
 
     if (this.errors.length > 0) {
-      console.log(`${c.red} Errors: ${this.errors.length}${c.reset}`);
-      this.errors.forEach(e => console.log(`   ${c.red}x${c.reset} ${e}`));
+
+
     }
     if (this.warnings.length > 0) {
-      console.log(`${c.yellow} Warnings: ${this.warnings.length}${c.reset}`);
-      this.warnings.forEach(w => console.log(`   ${c.yellow}!${c.reset} ${w}`));
+
+
     }
 
     const exitCode = this.errors.length === 0
@@ -504,17 +504,17 @@ class MaisInitializer {
       : (health.total < 50 ? 3 : 2);
     const statusLabel = ['READY', 'DEGRADED', 'BLOCKED', 'FAILED'][exitCode];
     const statusColor = [c.green, c.yellow, c.red, c.red][exitCode];
-    console.log(`\n ${statusColor}Status: ${statusLabel} (exit ${exitCode})${c.reset}`);
+
 
     // Next steps guidance (especially for first-time users)
     if (exitCode === 0 || exitCode === 1) {
-      console.log(`\n${c.dim} Next steps:${c.reset}`);
-      console.log(`${c.dim}  1. Open Claude Code CLI and start working${c.reset}`);
-      console.log(`${c.dim}  2. Try: /mais_prd_gen to create a project spec${c.reset}`);
-      console.log(`${c.dim}  3. Or:  /mais_plan_mode for interactive planning${c.reset}`);
+
+
+
+
       if (exitCode === 1)
-        console.log(`${c.dim}  *  Warnings above are non-blocking, framework is operational${c.reset}`);
-      console.log('');
+
+
     }
 
     return { exitCode, health };
@@ -580,7 +580,7 @@ class MaisInitializer {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const ask = (q) => new Promise(r => rl.question(q, r));
 
-    console.log('\n  MAIS+ Framework - First Run Wizard\n');
+
 
     this.log('step', 'Checking project structure...');
     this.ensureDirectories();
@@ -589,7 +589,7 @@ class MaisInitializer {
     if (!fs.existsSync(path.join(CLAUDE_DIR, 'settings.local.json'))) {
       this.log('info', 'Creating settings.local.json...');
       this.ensureSettingsFile();
-      console.log('  Configure credentials in .claude/settings.local.json when ready.');
+
     }
 
     this.log('step', 'Installing framework dependencies...');
@@ -631,10 +631,10 @@ class MaisInitializer {
     const startTime = Date.now();
     const c = MaisInitializer.COLORS;
 
-    console.log('');
-    console.log(`${c.bold}=== MAIS+ FRAMEWORK INITIALIZER v${this.getFrameworkVersion()} ===${c.reset}`);
-    console.log(`Mode: ${mode} | Project: ${PROJECT_ROOT}`);
-    console.log('');
+
+
+
+
 
     const healed = this.healIssues();
     if (healed.length > 0) {

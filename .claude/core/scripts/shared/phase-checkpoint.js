@@ -468,7 +468,7 @@ function main() {
     })();
 
     if (command === 'help' || !command) {
-        console.log(HELP_TEXT);
+
         process.exit(0);
     }
 
@@ -481,7 +481,7 @@ function main() {
         error: parsed['error']
     });
 
-    console.log(JSON.stringify(result, null, 2));
+
     process.exit(result.success ? 0 : 1);
 }
 

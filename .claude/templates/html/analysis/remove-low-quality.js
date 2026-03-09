@@ -146,7 +146,7 @@ const basePath = '.claude/core/templates/html';
 let removed = 0;
 let errors = [];
 
-console.log(`Removing ${templatesToRemove.length} templates with quality score < 80...\n`);
+
 
 templatesToRemove.forEach(template => {
   const fullPath = path.join(basePath, template);
@@ -154,21 +154,21 @@ templatesToRemove.forEach(template => {
     if (fs.existsSync(fullPath)) {
       fs.unlinkSync(fullPath);
       removed++;
-      console.log(`[OK] Removed: ${template}`);
+
     } else {
-      console.log(`[SKIP] Not found: ${template}`);
+
     }
   } catch (error) {
     errors.push({ template, error: error.message });
-    console.log(`[ERROR] Failed: ${template} - ${error.message}`);
+
   }
 });
 
-console.log(`\n=== Summary ===`);
-console.log(`Total to remove: ${templatesToRemove.length}`);
-console.log(`Successfully removed: ${removed}`);
-console.log(`Errors: ${errors.length}`);
-console.log(`Not found: ${templatesToRemove.length - removed - errors.length}`);
+
+
+
+
+
 
 // Save log
 const logPath = 'removal-log.json';
@@ -180,4 +180,4 @@ fs.writeFileSync(logPath, JSON.stringify({
   remaining: 313 - removed
 }, null, 2));
 
-console.log(`\nLog saved to: ${logPath}`);
+

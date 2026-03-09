@@ -208,7 +208,7 @@ function main() {
                  args.includes('--env') ? 'env' : 'json';
 
   const context = detectProject();
-  console.log(formatOutput(context, format));
+
 }
 
 if (require.main === module) {

@@ -110,14 +110,11 @@ const TEST_CASES = {
  * Run all tests
  */
 async function runTests() {
-  console.log('=== MAIS+ Prompt Enhancer Test Suite ===\n');
 
   let passed = 0;
   let failed = 0;
 
   // Test 1: Mode Detection
-  console.log('1. Mode Detection Tests');
-  console.log('-----------------------');
   for (const test of TEST_CASES.mode_detection) {
     try {
       const detector = new ModeDetector();
@@ -132,16 +129,12 @@ async function runTests() {
         failed++;
       }
     } catch (error) {
-      console.log(`  [ERROR] "${test.prompt}" -> ${error.message}`);
       failed++;
     }
   }
 
-  console.log('');
 
   // Test 2: Task Classification
-  console.log('2. Task Classification Tests');
-  console.log('----------------------------');
   for (const test of TEST_CASES.task_classification) {
     try {
       const classifier = new TaskClassifier();
@@ -155,16 +148,12 @@ async function runTests() {
         failed++;
       }
     } catch (error) {
-      console.log(`  [ERROR] "${test.prompt}" -> ${error.message}`);
       failed++;
     }
   }
 
-  console.log('');
 
   // Test 3: Enhancement Decision
-  console.log('3. Enhancement Decision Tests');
-  console.log('-----------------------------');
   for (const test of TEST_CASES.enhancement_decision) {
     try {
       const enhancer = new PromptEnhancer.PromptEnhancerHook();
@@ -185,16 +174,12 @@ async function runTests() {
         failed++;
       }
     } catch (error) {
-      console.log(`  [ERROR] "${test.prompt.substring(0, 40)}..." -> ${error.message}`);
       failed++;
     }
   }
 
-  console.log('');
 
   // Test 4: Full Enhancement
-  console.log('4. Full Enhancement Tests');
-  console.log('-------------------------');
   try {
     const enhancer = new PromptEnhancer.PromptEnhancerHook({ mode: 'auto' });
 
@@ -218,15 +203,11 @@ async function runTests() {
       failed++;
     }
   } catch (error) {
-    console.log(`  [ERROR] Full enhancement -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 5: Component Selection
-  console.log('5. Component Selection Tests');
-  console.log('----------------------------');
   try {
     const enhancer = new PromptEnhancer.PromptEnhancerHook();
 
@@ -248,15 +229,11 @@ async function runTests() {
       failed++;
     }
   } catch (error) {
-    console.log(`  [ERROR] Component selection -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 6: Force Mode Override (NEW - catches the bug we found)
-  console.log('6. Force Mode Override Tests');
-  console.log('----------------------------');
   try {
     const enhancer = new PromptEnhancer.PromptEnhancerHook({ mode: 'auto' });
 
@@ -290,15 +267,11 @@ async function runTests() {
       failed++;
     }
   } catch (error) {
-    console.log(`  [ERROR] Force mode override -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 7: Module Exports
-  console.log('7. Module Exports Tests');
-  console.log('-----------------------');
   try {
     const expectedExports = ['enhance', 'analyze', 'createEnhancer', 'PromptEnhancerHook'];
     const actualExports = Object.keys(PromptEnhancer);
@@ -317,15 +290,11 @@ async function runTests() {
       passed++;
     }
   } catch (error) {
-    console.log(`  [ERROR] Module exports -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 8: Edge Cases
-  console.log('8. Edge Cases Tests');
-  console.log('--------------------');
   try {
     const enhancer = new PromptEnhancer.PromptEnhancerHook({ mode: 'auto' });
 
@@ -360,15 +329,11 @@ async function runTests() {
       failed++;
     }
   } catch (error) {
-    console.log(`  [ERROR] Edge cases -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 9: Intent Filter - Filtro 1 (Casual vs Technical)
-  console.log('9. Intent Filter - Filtro 1 (Casual Conversation)');
-  console.log('---------------------------------------------------');
   try {
     let casualPassed = 0;
     let casualFailed = 0;
@@ -386,17 +351,12 @@ async function runTests() {
 
     passed += casualPassed;
     failed += casualFailed;
-    console.log(`  Subtotal: ${casualPassed} passed, ${casualFailed} failed`);
   } catch (error) {
-    console.log(`  [ERROR] Intent filter casual -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 10: Intent Filter - Filtro 2 (Simple Technical)
-  console.log('10. Intent Filter - Filtro 2 (Simple Technical)');
-  console.log('------------------------------------------------');
   try {
     let simplePassed = 0;
     let simpleFailed = 0;
@@ -414,17 +374,12 @@ async function runTests() {
 
     passed += simplePassed;
     failed += simpleFailed;
-    console.log(`  Subtotal: ${simplePassed} passed, ${simpleFailed} failed`);
   } catch (error) {
-    console.log(`  [ERROR] Intent filter simple -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 11: Intent Filter - Complex Technical (pasa ambos filtros)
-  console.log('11. Intent Filter - Complex Technical (pasa filtros)');
-  console.log('-----------------------------------------------------');
   try {
     let complexPassed = 0;
     let complexFailed = 0;
@@ -442,17 +397,12 @@ async function runTests() {
 
     passed += complexPassed;
     failed += complexFailed;
-    console.log(`  Subtotal: ${complexPassed} passed, ${complexFailed} failed`);
   } catch (error) {
-    console.log(`  [ERROR] Intent filter complex -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 12: Environment Detection - CI vs Interactive
-  console.log('12. Environment Detection Tests');
-  console.log('--------------------------------');
   try {
     // Test isCIEvironment function
     const isCI = isCIEvironment();
@@ -488,15 +438,11 @@ async function runTests() {
       failed++;
     }
   } catch (error) {
-    console.log(`  [ERROR] Environment detection -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Test 13: Missing Critical Info Detection
-  console.log('13. Missing Critical Info Detection');
-  console.log('------------------------------------');
   try {
     let detectPassed = 0;
     let detectFailed = 0;
@@ -551,20 +497,12 @@ async function runTests() {
 
     passed += detectPassed;
     failed += detectFailed;
-    console.log(`  Subtotal: ${detectPassed} passed, ${detectFailed} failed`);
   } catch (error) {
-    console.log(`  [ERROR] Missing critical info detection -> ${error.message}`);
     failed++;
   }
 
-  console.log('');
 
   // Summary
-  console.log('=== Test Summary ===');
-  console.log(`Passed: ${passed}`);
-  console.log(`Failed: ${failed}`);
-  console.log(`Total:  ${passed + failed}`);
-  console.log(`Success Rate: ${((passed / (passed + failed)) * 100).toFixed(1)}%`);
 
   return { passed, failed, total: passed + failed };
 }

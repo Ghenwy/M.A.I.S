@@ -318,7 +318,7 @@ function main() {
             result = { error: 'Unknown command. Use --survey, --approve, --status, or --autonomy-stats' };
     }
 
-    console.log(JSON.stringify(result, null, 2));
+
     process.exit(result.success !== false ? 0 : 1);
 }
 

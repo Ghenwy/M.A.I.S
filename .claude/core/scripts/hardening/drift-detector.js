@@ -320,13 +320,13 @@ function main() {
   writeReport('.claude/Framework/reports/hardening/latest/drift_report.json', report);
 
   if (args.output === 'text') {
-    console.log('MAIS+ Drift Detector');
-    console.log(`Command files: ${report.summary.command_files}`);
-    console.log(`Runtime scripts: ${report.summary.runtime_scripts}`);
-    console.log(`Issues: ${report.summary.total_issues}`);
-    console.log(`C=${report.summary.by_severity.CRITICAL}, H=${report.summary.by_severity.HIGH}, M=${report.summary.by_severity.MEDIUM}, L=${report.summary.by_severity.LOW}`);
+
+
+
+
+
   } else {
-    console.log(JSON.stringify(report, null, 2));
+
   }
 
   if (args.strict && (report.summary.by_severity.CRITICAL + report.summary.by_severity.HIGH > 0)) {

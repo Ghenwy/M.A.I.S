@@ -214,7 +214,7 @@ OUTPUT:
 
   if (!result.found) {
     if (output === 'json') {
-      console.log(JSON.stringify(result, null, 2));
+
     } else {
       console.error(`ERROR: ${result.error}`);
     }
@@ -222,9 +222,9 @@ OUTPUT:
   }
 
   if (output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log(formatText(result));
+
   }
 
   process.exit(0);

@@ -63,7 +63,7 @@ export function loggingMiddleware(
     logs.push(entry);
 
     // Console output with JSON structure
-    console.log(JSON.stringify(entry));
+
   });
 
   next();

@@ -397,25 +397,25 @@ Output:
 
     if (args.includes('--stats')) {
         const stats = getStats();
-        console.log(JSON.stringify(stats, null, 2));
+
         return;
     }
 
     if (args.includes('--patterns')) {
         const patterns = getPatterns();
-        console.log(JSON.stringify(patterns, null, 2));
+
         return;
     }
 
     if (args.includes('--deps')) {
         const deps = getKnownHiddenDeps();
-        console.log(JSON.stringify(deps, null, 2));
+
         return;
     }
 
     if (args.includes('--clear')) {
         clearMemory();
-        console.log('Memory cleared');
+
         return;
     }
 
@@ -434,7 +434,7 @@ Output:
         };
 
         recordExecution(testPlanId, testGraph, testResults);
-        console.log('Test execution recorded');
+
 
         // Simulate hidden dependency detection
         const failure = {
@@ -450,15 +450,15 @@ Output:
             detectHiddenDependency(failure);
         }
 
-        console.log('\nHidden Dependencies:');
-        console.log(JSON.stringify(getKnownHiddenDeps(), null, 2));
 
-        console.log('\nShould Sequentialize (create, fix):');
-        console.log(JSON.stringify(shouldSequentialize('create', 'fix'), null, 2));
+
+
+
+
         return;
     }
 
-    console.log('Use --help for usage information');
+
 }
 
 module.exports = {

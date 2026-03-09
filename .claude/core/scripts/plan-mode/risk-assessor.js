@@ -308,10 +308,10 @@ function main() {
         return;
     }
 
-    console.log('Usage: node risk-assessor.js [options]');
-    console.log('Options:');
-    console.log('  --test                Run with sample data');
-    console.log('  --assess --state FILE Assess risk from state file');
+
+
+
+
 }
 
 module.exports = {

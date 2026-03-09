@@ -60,29 +60,29 @@ function runTests() {
         'intent-analyzer.test.js'
     ];
 
-    console.log('========================================');
-    console.log('Plan Mode Test Suite (G-6 + G-2 + MR-2)');
-    console.log('========================================\n');
+
+
+
 
     let totalPassed = 0;
     let totalFailed = 0;
     const results = [];
 
     tests.forEach(test => {
-        console.log(`Running ${test}...`);
+
         const result = runTestFile(test);
         results.push(result);
 
         totalPassed += result.passed;
         totalFailed += result.failed;
 
-        console.log(`  [${result.failed === 0 ? 'PASS' : 'FAIL'}] ${result.passed} passed, ${result.failed} failed`);
-        console.log('');
+
+
     });
 
-    console.log('========================================');
-    console.log(`Total: ${totalPassed} passed, ${totalFailed} failed`);
-    console.log('========================================');
+
+
+
 
     return {
         suite: 'plan-mode',

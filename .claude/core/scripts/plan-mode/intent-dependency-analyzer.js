@@ -426,7 +426,7 @@ Output:
         ];
 
         const deps = analyzeDependencies(testIntents);
-        console.log(JSON.stringify(deps, null, 2));
+
         return;
     }
 
@@ -441,11 +441,11 @@ Output:
         const { readJson } = require('../shared/file-utils');
         const data = readJson(filePath, { intent_sequence: [] });
         const deps = analyzeDependencies(data.intent_sequence || data);
-        console.log(JSON.stringify(deps, null, 2));
+
         return;
     }
 
-    console.log('Use --help for usage information');
+
 }
 
 module.exports = {

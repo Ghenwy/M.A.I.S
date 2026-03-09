@@ -244,13 +244,13 @@ function createWebhookServer(opts) {
 
   function start() {
     server.listen(port, function () {
-      console.log('[webhook-server] Listening on port ' + port);
+
     });
   }
 
   function stop() {
     server.close(function () {
-      console.log('[webhook-server] Server stopped');
+
     });
   }
 

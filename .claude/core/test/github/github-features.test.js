@@ -40,11 +40,11 @@ function runTest(name, fn) {
   try {
     fn();
     testsPassed++;
-    console.log(`  [PASS] ${name}`);
+
   } catch (e) {
     testsFailed++;
     failures.push({ name, error: e.message });
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
   }
 }
 
@@ -68,7 +68,7 @@ function assertInRange(actual, min, max, message) {
 // 1. Module Existence (9 tests)
 // ============================================
 
-console.log('\n--- 1. Module Existence ---');
+
 
 const P2_MODULES = [
   'health-score', 'branch-awareness', 'workflow-generator',
@@ -87,7 +87,7 @@ for (const mod of P2_MODULES) {
 // 2. Phase 2 Export Integration in Router (3 tests)
 // ============================================
 
-console.log('\n--- 2. Phase 2 Export Integration in Router ---');
+
 
 const router = require(path.join(GH_DIR, 'github-actions.js'));
 
@@ -108,7 +108,7 @@ runTest('should export at least 45 functions (Phase 1 + Phase 2)', () => {
 // 3. health-score.js Pure Logic (4 tests)
 // ============================================
 
-console.log('\n--- 3. health-score.js Pure Logic ---');
+
 
 const { computeVitalityScore, scoreToGrade, DIMENSIONS } = require(path.join(GH_DIR, 'health-score.js'));
 
@@ -135,7 +135,7 @@ runTest('should assign grade B for score in 80-89 range', () => {
 // 4. branch-awareness.js Pure Logic (2 tests)
 // ============================================
 
-console.log('\n--- 4. branch-awareness.js Pure Logic ---');
+
 
 const { computeConflictRisk } = require(path.join(GH_DIR, 'branch-awareness.js'));
 
@@ -155,7 +155,7 @@ runTest('should return higher risk for more diverged branches', () => {
 // 5. workflow-generator.js Pure Logic (4 tests)
 // ============================================
 
-console.log('\n--- 5. workflow-generator.js Pure Logic ---');
+
 
 const { detectStack, renderTemplate, TEMPLATES } = require(path.join(GH_DIR, 'workflow-generator.js'));
 
@@ -184,7 +184,7 @@ runTest('should render fallback template for unknown stack', () => {
 // 6. issue-graph.js Pure Logic (2 tests)
 // ============================================
 
-console.log('\n--- 6. issue-graph.js Pure Logic ---');
+
 
 const { parseDependencies, buildGraph, formatASCII } = require(path.join(GH_DIR, 'issue-graph.js'));
 
@@ -207,7 +207,7 @@ runTest('should build graph with nodes from issues array', () => {
 // 7. memory-recovery.js Pure Logic (2 tests)
 // ============================================
 
-console.log('\n--- 7. memory-recovery.js Pure Logic ---');
+
 
 const { parseCommitHistory, extractADRs } = require(path.join(GH_DIR, 'memory-recovery.js'));
 
@@ -230,7 +230,7 @@ runTest('should extract ADR-like decisions from commit objects', () => {
 // 8. test-reporter.js MR-04 (5 tests)
 // ============================================
 
-console.log('\n--- 8. test-reporter.js MR-04 ---');
+
 
 const { parseRunnerOutput, buildReport, toJUnit, toJSON } = require(path.join(GH_DIR, 'test-reporter.js'));
 
@@ -286,7 +286,7 @@ runTest('should generate valid JSON report', () => {
 // 9. Phase 2 LOC Compliance (4 tests)
 // ============================================
 
-console.log('\n--- 9. Phase 2 LOC Compliance ---');
+
 
 const LOC_GATE = 650;
 const P2_CHECK = ['health-score', 'branch-awareness', 'workflow-generator', 'test-reporter'];
@@ -306,7 +306,7 @@ for (const mod of P2_CHECK) {
 // 10. MR-12: --reusable Workflow Template (3 tests)
 // ============================================
 
-console.log('\n--- 10. workflow-generator.js --reusable (MR-12) ---');
+
 
 const wfGen = require(path.join(GH_DIR, 'workflow-generator.js'));
 
@@ -330,7 +330,7 @@ runTest('should define inputs section in reusable workflow', () => {
 // 11. G-07: computeCommitFrequency (1 test)
 // ============================================
 
-console.log('\n--- 11. velocity-calculator.js computeCommitFrequency (G-07) ---');
+
 
 const velocityCalc = require(path.join(GH_DIR, 'velocity-calculator.js'));
 
@@ -343,12 +343,12 @@ runTest('should export computeCommitFrequency from velocity-calculator', () => {
 // SUMMARY
 // ============================================
 
-console.log('\n='.repeat(60));
-console.log(`GitHub Features (Phase 2): ${testsPassed}/${testsRun} passed, ${testsFailed} failed`);
+
+
 if (failures.length > 0) {
-  console.log('\nFailures:');
-  for (const f of failures) console.log(`  [FAIL] ${f.name}: ${f.error}`);
+
+
 }
-console.log('='.repeat(60));
+
 
 process.exit(testsFailed > 0 ? 1 : 0);

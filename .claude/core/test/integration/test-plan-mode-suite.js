@@ -40,7 +40,6 @@ function execScript(script, args) {
  * Test: Re-entry detection
  */
 function testReentryDetection() {
-    console.log('TEST: Re-entry Detection');
 
     // Test 1: New session (no state)
     const result1 = execScript('reentry-detector.js', '--plan-id test-new-plan');
@@ -78,7 +77,6 @@ function testReentryDetection() {
  * Test: Hash validation
  */
 function testHashValidation() {
-    console.log('TEST: Hash Validation');
 
     const testPlanPath = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_plan_mode', 'test-hash', 'full_plan.md');
     fs.mkdirSync(path.dirname(testPlanPath), { recursive: true });
@@ -99,7 +97,6 @@ function testHashValidation() {
         console.log('  PASS: Hash generated');
     } else {
         console.log('  FAIL: Hash generation');
-        console.log('    Got:', result1.success ? result1.output : result1.error);
         return false;
     }
 
@@ -111,7 +108,6 @@ function testHashValidation() {
         console.log('  PASS: Hash verified');
     } else {
         console.log('  FAIL: Hash verification');
-        console.log('    Got:', result2.success ? result2.output : result2.error);
         return false;
     }
 
@@ -131,7 +127,6 @@ function testHashValidation() {
         console.log('  PASS: Tamper detected');
     } else {
         console.log('  FAIL: Tamper detection');
-        console.log('    Got:', result3.success ? result3.output : result3.error);
         return false;
     }
 
@@ -145,7 +140,6 @@ function testHashValidation() {
  * Test: Exit survey
  */
 function testExitSurvey() {
-    console.log('TEST: Exit Survey');
 
     // Create test state
     const testPlanPath = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_plan_mode', 'test-survey');
@@ -163,7 +157,6 @@ function testExitSurvey() {
         console.log('  PASS: Survey displayed');
     } else {
         console.log('  FAIL: Survey display');
-        console.log('    Got:', result1.success ? result1.output : result1.error);
         return false;
     }
 
@@ -184,7 +177,6 @@ function testExitSurvey() {
         console.log('  PASS: Invalid option rejected');
     } else {
         console.log('  FAIL: Invalid option rejection');
-        console.log('    Got:', result3.output || result3.error);
         return false;
     }
 
@@ -198,7 +190,6 @@ function testExitSurvey() {
  * Test: Phase guards template
  */
 function testPhaseGuardsTemplate() {
-    console.log('TEST: Phase Guards Template');
 
     const templatePath = path.join(PROJECT_ROOT, '.claude', 'templates', 'plan-mode', 'phase_guards.md');
 
@@ -225,7 +216,6 @@ function testPhaseGuardsTemplate() {
  * Test: Subagent injection template
  */
 function testSubagentInjectionTemplate() {
-    console.log('TEST: Subagent Injection Template');
 
     const templatePath = path.join(PROJECT_ROOT, '.claude', 'templates', 'plan-mode', 'subagent_prompt_injection.md');
 
@@ -252,7 +242,6 @@ function testSubagentInjectionTemplate() {
  * Test: DBZ words data file
  */
 function testDbzWordsData() {
-    console.log('TEST: DBZ Words Data File');
 
     const dataPath = path.join(PROJECT_ROOT, '.claude', 'core', 'data', 'dbz_words.json');
 
@@ -276,9 +265,6 @@ function testDbzWordsData() {
  * Run all tests
  */
 function runAllTests() {
-    console.log('========================================');
-    console.log('MAIS+ Plan Mode Test Suite v2.0');
-    console.log('========================================\n');
 
     const tests = [
         testReentryDetection,
@@ -293,15 +279,11 @@ function runAllTests() {
     const passed = results.filter(r => r === true).length;
     const failed = results.filter(r => r === false).length;
 
-    console.log('\n========================================');
-    console.log(`RESULTS: ${passed}/${tests.length} tests passed`);
     if (failed > 0) {
         console.log(`FAILED: ${failed} tests`);
         process.exit(1);
     } else {
-        console.log('SUCCESS: All tests passed');
     }
-    console.log('========================================');
 
     process.exit(failed > 0 ? 1 : 0);
 }

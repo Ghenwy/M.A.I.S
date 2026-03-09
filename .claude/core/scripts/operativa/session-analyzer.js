@@ -94,7 +94,7 @@ async function main() {
     const outputPath = args[1] || null;
 
     if (!jsonlPath) {
-        console.log('INFO: No session file provided. Auto-detecting...');
+
         jsonlPath = findCurrentSessionFile();
         if (!jsonlPath) {
             console.error('ERROR: Could not auto-detect session file.');

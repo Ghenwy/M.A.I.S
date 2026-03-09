@@ -267,9 +267,9 @@ FORMAT: PREFIX-SUBPREFIX-NNNN
   const result = generateId(stacks, feature, dryRun);
 
   if (output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log(formatText(result));
+
   }
 
   process.exit(0);

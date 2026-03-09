@@ -299,7 +299,7 @@ function runTests() {
     let passed = 0;
     let failed = 0;
 
-    console.log('Running agent-scorecard tests...\n');
+
 
     tests.forEach(test => {
         try {
@@ -307,17 +307,17 @@ function runTests() {
             const result = test();
             results.push(result);
             if (result.status === 'PASS') passed++;
-            console.log(`  [PASS] ${result.name}`);
+
         } catch (error) {
             failed++;
             results.push({ name: test.name, status: 'FAIL', error: error.message });
-            console.log(`  [FAIL] ${test.name}: ${error.message}`);
+
         } finally {
             teardown();
         }
     });
 
-    console.log(`\nResults: ${passed} passed, ${failed} failed`);
+
 
     return {
         suite: 'agent-scorecard',

@@ -561,17 +561,17 @@ function start() {
       switch (key.name) {
         case 'q':
           cleanup();
-          console.log('\n' + color('Dashboard closed.', 'cyan'));
+
           process.exit(0);
           break;
         case 'p':
           state.paused = !state.paused;
           if (state.paused) {
             clearInterval(intervalId);
-            console.log('\n' + color('Paused. Press p to resume.', 'yellow'));
+
           } else {
             intervalId = setInterval(update, CONFIG.refreshInterval);
-            console.log('\n' + color('Resumed.', 'green'));
+
           }
           break;
         case 'h':
@@ -580,7 +580,7 @@ function start() {
           break;
         case 'r':
         case 's':
-          console.log('\n' + color(`${key.name.toUpperCase()} not implemented in detached mode.`, 'yellow'));
+
           break;
       }
     });
@@ -662,7 +662,7 @@ Examples:
 // Handle graceful shutdown
 process.on('SIGINT', () => {
   cleanup();
-  console.log('\n' + color('Dashboard closed.', 'cyan'));
+
   process.exit(0);
 });
 

@@ -352,7 +352,7 @@ function main() {
   const compressAll = args.includes('--all');
 
   if (showStats) {
-    console.log(formatOutput(null, 'stats'));
+
     return;
   }
 
@@ -370,7 +370,7 @@ function main() {
     results.files_processed.push(processFrameworkMemory(dryRun));
   }
 
-  console.log(JSON.stringify(results, null, 2));
+
 
   // Exit code
   const hasErrors = results.files_processed.some(f => f.error);

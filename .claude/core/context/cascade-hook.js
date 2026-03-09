@@ -208,10 +208,8 @@ function main() {
     const jsonOutput = {
       additionalContext: output + treeSection
     };
-    console.log(JSON.stringify(jsonOutput));
   } else {
     // Plain text for manual testing
-    console.log(output);
   }
 
   // Explicit exit 0 for Claude Code hooks

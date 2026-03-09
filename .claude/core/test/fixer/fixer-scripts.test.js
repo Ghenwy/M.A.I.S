@@ -29,12 +29,12 @@ function test(name, fn) {
     fn();
     passed++;
     results.push({ name, status: 'PASS' });
-    console.log(`  [PASS] ${name}`);
+
   } catch (error) {
     failed++;
     results.push({ name, status: 'FAIL', error: error.message });
-    console.log(`  [FAIL] ${name}`);
-    console.log(`         Error: ${error.message}`);
+
+
   }
 }
 
@@ -68,7 +68,7 @@ function parseJsonOutput(output) {
 // ============================================
 
 function testAnalysisResolver() {
-  console.log('\n--- analysis-resolver.js ---\n');
+
 
   test('analysis-resolver --help should show usage', () => {
     const output = runScript('analysis-resolver.js', '--help');
@@ -155,7 +155,7 @@ function testAnalysisResolver() {
 // ============================================
 
 function testFixIdGenerator() {
-  console.log('\n--- fix-id-generator.js ---\n');
+
 
   test('fix-id-generator --help should show usage', () => {
     const output = runScript('fix-id-generator.js', '--help');
@@ -257,7 +257,7 @@ function testFixIdGenerator() {
 // ============================================
 
 function testFindingsFilter() {
-  console.log('\n--- findings-filter.js ---\n');
+
 
   test('findings-filter --help should show usage', () => {
     const output = runScript('findings-filter.js', '--help');
@@ -363,7 +363,7 @@ function testFindingsFilter() {
 // ============================================
 
 function testFixMetrics() {
-  console.log('\n--- fix-metrics.js ---\n');
+
 
   test('fix-metrics --help should show usage', () => {
     const output = runScript('fix-metrics.js', '--help');
@@ -513,18 +513,18 @@ function testFixMetrics() {
 // ============================================
 
 function runAllTests() {
-  console.log('\n========================================');
-  console.log('  MAIS+ FIXER SCRIPTS TEST SUITE');
-  console.log('========================================\n');
+
+
+
 
   testAnalysisResolver();
   testFixIdGenerator();
   testFindingsFilter();
   testFixMetrics();
 
-  console.log('\n========================================');
-  console.log(`  RESULTS: ${passed} passed, ${failed} failed`);
-  console.log('========================================\n');
+
+
+
 
   if (failed > 0) {
     process.exit(1);

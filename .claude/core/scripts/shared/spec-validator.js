@@ -273,25 +273,25 @@ async function main() {
   const result = await validateSpec(specType, specPath);
 
   if (outputFormat === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log('=== SPEC VALIDATION ===');
-    console.log(`Type: ${specType.toUpperCase()}`);
-    console.log(`Path: ${specPath}`);
-    console.log(`Valid: ${result.valid ? 'YES' : 'NO'}`);
-    console.log(`Score: ${result.score}/100`);
+
+
+
+
+
 
     if (result.errors.length > 0) {
-      console.log('\nErrors:');
-      result.errors.forEach(e => console.log(`  - ${e}`));
+
+
     }
 
     if (result.warnings.length > 0) {
-      console.log('\nWarnings:');
-      result.warnings.forEach(w => console.log(`  - ${w}`));
+
+
     }
 
-    console.log(`\nStatus: ${result.valid ? 'PASS' : 'FAIL'}`);
+
   }
 
   process.exit(result.valid ? 0 : 1);

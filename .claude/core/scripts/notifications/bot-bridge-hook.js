@@ -30,8 +30,8 @@ try {
   if (messages.length > 0) {
     const lines = messages.map(m => '> ' + String(m.text || '').substring(0, 1000));
     // stdout -> Claude Code context (UserPromptSubmit documented behavior)
-    console.log('[TELEGRAM] ' + messages.length + ' mensaje(s) pendiente(s) de Telegram:');
-    lines.forEach(l => console.log(l));
+
+
   }
   // No messages: empty stdout = transparent to Claude
 } catch (_e) {

@@ -42,7 +42,7 @@ function showHelp() {
     '',
     'Exit codes: 0 = PASS, 1 = FAIL (violations found)'
   ].join('\n');
-  console.log(help);
+
 }
 
 function parseArgs(argv) {
@@ -324,23 +324,23 @@ function runCleanCodeGate(argv) {
   };
 
   if (args.output === 'text') {
-    console.log(`CleanCode Gate | Profile: ${result.profile} | Files: ${result.files_scanned}`);
-    console.log(`Thresholds: CCN<=${result.thresholds.ccn} FnLOC<=${result.thresholds.function_loc} ModLOC<=${result.thresholds.module_loc} Nesting<=${result.thresholds.nesting}`);
+
+
     if (result.pass) {
-      console.log('Result: PASS');
+
     } else {
-      console.log(`Result: FAIL (${result.violations.length} violation(s))`);
+
       for (const v of result.violations) {
         if (v.type === 'SILENT_CATCH') {
-          console.log(`  ${v.type}: ${v.file}:${v.line} -> ${v.value}`);
+
         } else {
           const fn = v.function ? ` [${v.function}]` : '';
-          console.log(`  ${v.type}: ${v.file}${fn} -> ${v.value} (limit: ${v.limit})`);
+
         }
       }
     }
   } else {
-    console.log(JSON.stringify(result, null, 2));
+
   }
 
   return result;

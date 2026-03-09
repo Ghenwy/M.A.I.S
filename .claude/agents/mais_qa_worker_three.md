@@ -6,6 +6,7 @@ color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-playwright, mais-backend-mastery]
+memory: Session-based task execution, no persistent memory required.
 ---
 
 # === SECTION: ROLE ===

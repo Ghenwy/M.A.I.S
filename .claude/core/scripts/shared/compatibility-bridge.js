@@ -303,31 +303,31 @@ async function main() {
   const result = await validateCompatibility(source, target, dataPath);
 
   if (outputFormat === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log('=== COMPATIBILITY VALIDATION ===');
-    console.log(`Source: ${source.toUpperCase()}`);
-    console.log(`Target: ${target.toUpperCase()}`);
-    console.log(`Path: ${dataPath}`);
-    console.log(`Valid: ${result.valid ? 'YES' : 'NO'}`);
-    console.log(`Compatible: ${result.compatible ? 'YES' : 'NO'}`);
-    console.log(`Score: ${result.score}/100`);
+
+
+
+
+
+
+
 
     if (result.errors.length > 0) {
-      console.log('\nErrors:');
-      result.errors.forEach(e => console.log(`  - ${e}`));
+
+
     }
 
     if (result.warnings.length > 0) {
-      console.log('\nWarnings:');
-      result.warnings.forEach(w => console.log(`  - ${w}`));
+
+
     }
 
     if (result.required_for) {
-      console.log(`\nRequired for: ${result.required_for.join(', ')}`);
+
     }
 
-    console.log(`\nStatus: ${result.compatible ? 'COMPATIBLE' : 'NOT COMPATIBLE'}`);
+
   }
 
   process.exit(result.valid ? 0 : 1);

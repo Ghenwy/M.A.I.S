@@ -22,22 +22,22 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const DASHBOARD_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/executor/dashboard');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  DASHBOARD SYSTEM - Test Suite');
-console.log('  Based on RESEARCH-02 v1.0');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // ========================================
 // TEST GROUP 1: File Structure
 // ========================================
-console.log('\n[GROUP 1] File Structure Validation');
+
 
 const requiredFiles = [
   { path: 'dashboard-events.js', desc: 'Event bus for real-time updates' },
@@ -60,7 +60,7 @@ for (const file of requiredFiles) {
 // ========================================
 // TEST GROUP 2: Event Bus Module
 // ========================================
-console.log('\n[GROUP 2] Event Bus Module');
+
 
 try {
   const eventBusPath = path.join(DASHBOARD_DIR, 'dashboard-events.js');
@@ -102,7 +102,7 @@ try {
       }
 
       // Test 2.4: Event emission and listening
-      console.log('\n  [Functional Test] Event emission');
+
       try {
         let received = false;
         const testData = { test: true, timestamp: Date.now() };
@@ -141,7 +141,7 @@ try {
 // ========================================
 // TEST GROUP 3: State Manager Module
 // ========================================
-console.log('\n[GROUP 3] State Manager Module');
+
 
 try {
   const statePath = path.join(DASHBOARD_DIR, 'dashboard-state.js');
@@ -190,7 +190,7 @@ try {
       }
 
       // Test 3.4: State manipulation
-      console.log('\n  [Functional Test] State manipulation');
+
       try {
         if (store.setState && store.getState) {
           // Set initial state
@@ -214,7 +214,7 @@ try {
 
       // Test 3.5: Subscription (optional)
       if (typeof store.subscribe === 'function') {
-        console.log('\n  [Functional Test] State subscription');
+
         try {
           let notified = false;
           const unsubscribe = store.subscribe((newState) => {
@@ -252,7 +252,7 @@ try {
 // ========================================
 // TEST GROUP 4: Metrics Collector
 // ========================================
-console.log('\n[GROUP 4] Metrics Collector Module');
+
 
 try {
   const metricsPath = path.join(DASHBOARD_DIR, 'dashboard-metrics.js');
@@ -313,7 +313,7 @@ try {
 // ========================================
 // TEST GROUP 5: Web Server Module
 // ========================================
-console.log('\n[GROUP 5] Web Server Module');
+
 
 try {
   const serverPath = path.join(DASHBOARD_DIR, 'dashboard-server.js');
@@ -400,7 +400,7 @@ try {
 // ========================================
 // TEST GROUP 6: TUI Dashboard
 // ========================================
-console.log('\n[GROUP 6] TUI Dashboard');
+
 
 const TUI_PATH = path.join(PROJECT_ROOT, '.claude/core/scripts/executor/tui-dashboard.js');
 
@@ -462,7 +462,7 @@ try {
 // ========================================
 // TEST GROUP 7: Integration Test
 // ========================================
-console.log('\n[GROUP 7] Integration Test');
+
 
 try {
   const eventsPath = path.join(DASHBOARD_DIR, 'dashboard-events.js');
@@ -477,7 +477,7 @@ try {
     let store = stateModule.store || (stateModule.createStore ? stateModule.createStore('integration', {}) : stateModule);
 
     // Test 5.1: Event-driven state update
-    console.log('\n  [Functional Test] Event-driven state update');
+
 
     if (bus.emit && bus.on && store.setState && store.getState) {
       let stateUpdated = false;
@@ -526,26 +526,26 @@ try {
 // ========================================
 // SUMMARY
 // ========================================
-console.log('\n' + '='.repeat(40));
-console.log('  DASHBOARD SYSTEM - Test Summary');
-console.log('='.repeat(40));
-console.log(`  Total Tests: ${passed + failed}`);
-console.log(`  ${colors.green}Passed: ${passed}${colors.reset}`);
-console.log(`  ${colors.red}Failed: ${failed}${colors.reset}`);
-console.log(`  ${colors.yellow}Warnings: ${warnings}${colors.reset}`);
+
+
+
+
+
+
+
 
 const success = failed === 0;
-console.log('\n' + '-'.repeat(40));
+
 if (success) {
-  console.log(`${colors.green}[SUCCESS] All tests passed!${colors.reset}`);
+
 } else {
-  console.log(`${colors.red}[FAILURE] ${failed} test(s) failed${colors.reset}`);
+
 }
-console.log('-'.repeat(40));
+
 
 // Output for runner parsing
-console.log(`\n[TEST COUNT] ${passed + failed}`);
-console.log(`[TESTS PASSED] ${passed}`);
-console.log(`[TESTS FAILED] ${failed}`);
+
+
+
 
 process.exit(success ? 0 : 1);

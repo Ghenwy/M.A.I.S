@@ -129,7 +129,7 @@ function calculateSimilarity(sig1, sig2) {
  * Analyze templates with enhanced duplicate detection
  */
 function analyzeTemplates() {
-  console.log('Starting deep template analysis...\n');
+
 
   const files = [];
   const findHtmlFiles = (dir) => {
@@ -146,7 +146,7 @@ function analyzeTemplates() {
   };
   findHtmlFiles(TEMPLATES_DIR);
 
-  console.log(`Found ${files.length} HTML templates\n`);
+
 
   // Build signatures for all templates
   const signatures = [];
@@ -405,7 +405,7 @@ Found **${duplicateGroups.length} duplicate groups** affecting **${[...toReject]
   }
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'QUALITY-REPORT.md'), report);
-  console.log('Generated: QUALITY-REPORT.md');
+
 
   // Generate DUPLICATES-REMOVED.json
   const toRemove = {
@@ -439,7 +439,7 @@ Found **${duplicateGroups.length} duplicate groups** affecting **${[...toReject]
   };
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'DUPLICATES-REMOVED.json'), JSON.stringify(toRemove, null, 2));
-  console.log('Generated: DUPLICATES-REMOVED.json');
+
 
   // Generate CURATED-LIST.md
   let curated = `# Curated Template Collection
@@ -493,16 +493,16 @@ Templates must meet:
   }
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'CURATED-LIST.md'), curated);
-  console.log('Generated: CURATED-LIST.md');
+
 
   // Summary
-  console.log('\n=== DEEP ANALYSIS COMPLETE ===');
-  console.log(`Total: ${signatures.length}`);
-  console.log(`Keep: ${keep.length}`);
-  console.log(`Review: ${review.length}`);
-  console.log(`Reject: ${reject.length}`);
-  console.log(`Duplicate Groups: ${duplicateGroups.length}`);
-  console.log(`Reduction: ${((reject.length / signatures.length) * 100).toFixed(1)}%`);
+
+
+
+
+
+
+
 }
 
 // Run

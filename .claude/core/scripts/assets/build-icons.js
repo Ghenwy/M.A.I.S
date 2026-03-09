@@ -107,7 +107,7 @@ export type { IconProps } from './types';
 // ── Main ───────────────────────────────────────────────────────────────────────
 
 function main() {
-  console.log(`=== F5: MAIS+ Svelte 5 Icon Library (GC2) ===\n`);
+
 
   if (!fs.existsSync(MONO_DIR)) {
     console.error(`[FAIL] Mono icons dir not found: ${MONO_DIR}`);
@@ -128,19 +128,19 @@ function main() {
     const component  = buildSvelteComponent(name, svgContent);
     fs.writeFileSync(destPath, component, 'utf8');
     generated++;
-    console.log(`  [OK] ${name}.svelte`);
+
   }
 
   // Write types.ts
   fs.writeFileSync(path.join(OUT_DIR, 'types.ts'), buildTypes(), 'utf8');
-  console.log(`  [OK] types.ts`);
+
 
   // Write index.ts
   fs.writeFileSync(path.join(OUT_DIR, 'index.ts'), buildBarrel(iconNames), 'utf8');
-  console.log(`  [OK] index.ts (${iconNames.length} exports)`);
 
-  console.log(`\n[RESULT] ${generated} Svelte components + types.ts + index.ts`);
-  console.log(`=== F5 Complete ===`);
+
+
+
 }
 
 main();

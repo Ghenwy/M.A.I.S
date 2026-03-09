@@ -59,7 +59,7 @@ const colors = {
  * @param {string} color - Color name (reset, green, yellow, red, blue, cyan, magenta)
  */
 function log(message, color = 'reset') {
-  console.log(`${colors[color]}${message}${colors.reset}`);
+
 }
 
 /**

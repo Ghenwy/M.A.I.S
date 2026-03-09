@@ -54,25 +54,15 @@ function createCounters() {
 
   function warn(msg) {
     warnings++;
-    console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`);
   }
 
   function info(msg) {
-    console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`);
   }
 
   function summarize(label) {
     label = label || 'TEST';
-    console.log('\n========================================');
-    console.log(`  ${label} SUMMARY`);
-    console.log('========================================');
-    console.log(`  Passed:   ${passed}`);
-    console.log(`  Failed:   ${failed}`);
-    console.log(`  Warnings: ${warnings}`);
-    console.log('');
 
     if (failed === 0) {
-      console.log(colors.green + '[SUCCESS] All tests passed!' + colors.reset);
     } else {
       console.log(colors.red + `[FAILURE] ${failed} test(s) failed` + colors.reset);
     }

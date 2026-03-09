@@ -40,11 +40,11 @@ function runTest(name, fn) {
   try {
     fn();
     testsPassed++;
-    console.log(`  [PASS] ${name}`);
+
   } catch (e) {
     testsFailed++;
     failures.push({ name, error: e.message });
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
   }
 }
 
@@ -77,7 +77,7 @@ const { detectDomains, selectAgent, formatReviewComment } = require(path.join(GH
 // 1. safety-guard.js -- 100% Branch Coverage
 // ============================================
 
-console.log('\n--- 1. safety-guard.js Branch Coverage ---');
+
 
 // isKillSwitchActive
 runTest('isKillSwitchActive should return true when MAIS_GITHUB_AGENTS_DISABLED=1', () => {
@@ -252,7 +252,7 @@ runTest('checkAllSafety should skip loop detection when deliveryId is empty stri
 // 2. ci-intelligence.js Pure Logic
 // ============================================
 
-console.log('\n--- 2. ci-intelligence.js Pure Logic ---');
+
 
 runTest('matchPattern should return null for empty or non-string input', () => {
   assert(matchPattern(null) === null, 'null input');
@@ -280,7 +280,7 @@ runTest('computeConfidence should return 0 for empty matches array', () => {
 // 3. webhook-router.js Pure Logic
 // ============================================
 
-console.log('\n--- 3. webhook-router.js Pure Logic ---');
+
 
 runTest('routeEvent should return null for non-string event type', () => {
   assert(routeEvent(null, 'opened') === null, 'null eventType');
@@ -318,7 +318,7 @@ runTest('deduplicateDelivery should return false then true for same deliveryId',
 // 4. webhook-server.js -- verifyHMAC
 // ============================================
 
-console.log('\n--- 4. webhook-server.js verifyHMAC ---');
+
 
 runTest('verifyHMAC should return false for missing signature', () => {
   assert(verifyHMAC('payload', null, 'secret') === false, 'null signature');
@@ -352,7 +352,7 @@ runTest('verifyHMAC should return false for incorrect hash value', () => {
 // 5. pr-reviewer.js Pure Logic
 // ============================================
 
-console.log('\n--- 5. pr-reviewer.js Pure Logic ---');
+
 
 runTest('detectDomains should return empty array for empty files list', () => {
   const domains = detectDomains([]);
@@ -384,7 +384,7 @@ runTest('selectAgent should return domain-specific agent for 1 domain', () => {
 // 6. Phase 4 LOC Compliance
 // ============================================
 
-console.log('\n--- 6. Phase 4 LOC Compliance ---');
+
 
 const LOC_GATE = 650;
 const P4_CHECK = ['safety-guard', 'ci-intelligence', 'pr-reviewer', 'webhook-server'];
@@ -404,12 +404,12 @@ for (const mod of P4_CHECK) {
 // SUMMARY
 // ============================================
 
-console.log('\n' + '='.repeat(60));
-console.log(`GitHub Intelligence (Phase 4): ${testsPassed}/${testsRun} passed, ${testsFailed} failed`);
+
+
 if (failures.length > 0) {
-  console.log('\nFailures:');
-  for (const f of failures) console.log(`  [FAIL] ${f.name}: ${f.error}`);
+
+
 }
-console.log('='.repeat(60));
+
 
 process.exit(testsFailed > 0 ? 1 : 0);

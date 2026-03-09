@@ -40,11 +40,11 @@ function runTest(name, fn) {
   try {
     fn();
     testsPassed++;
-    console.log(`  [PASS] ${name}`);
+
   } catch (e) {
     testsFailed++;
     failures.push({ name, error: e.message });
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
   }
 }
 
@@ -62,7 +62,7 @@ function assertEqual(actual, expected, message) {
 // SECTION 1: Module Existence
 // ============================================
 
-console.log('\n--- Section 1: Module Existence ---');
+
 
 runTest('should find github-client.js on disk', () => {
   const p = path.join(GITHUB_DIR, 'github-client.js');
@@ -87,7 +87,7 @@ runTest('should find github-milestones.js, github-branches.js, github-actions.js
 // SECTION 2: Router Exports by Group (via github-actions.js)
 // ============================================
 
-console.log('\n--- Section 2: Router Exports by Group ---');
+
 
 // Load main router once for this section
 const mainRouter = require(path.join(GITHUB_DIR, 'github-actions.js'));
@@ -138,7 +138,7 @@ runTest('should export all 4 branch functions (listBranches, getBranch, deleteBr
 // SECTION 3: Backward Compatibility -- all 16 original exports
 // ============================================
 
-console.log('\n--- Section 3: Backward Compatibility (original 16 exports) ---');
+
 
 const ORIGINAL_16 = [
   'getToken', 'githubRequest',
@@ -159,7 +159,7 @@ runTest('should export all 16 original functions as callable functions (backward
 // SECTION 4: Sub-module Isolation
 // ============================================
 
-console.log('\n--- Section 4: Sub-module Isolation ---');
+
 
 runTest('github-client.js should export getToken as a function when required directly', () => {
   const client = require(path.join(GITHUB_DIR, 'github-client.js'));
@@ -195,7 +195,7 @@ runTest('github-milestones.js should export createMilestone as a function when r
 // SECTION 5: parseLinkHeader Pure Logic
 // ============================================
 
-console.log('\n--- Section 5: parseLinkHeader Pure Logic ---');
+
 
 // Inline re-implementation of the same logic as github-client.js (pure function, not exported)
 function parseLinkHeaderForTest(header) {
@@ -236,7 +236,7 @@ runTest('parseLinkHeader should extract multiple relations (next and last) from 
 // SECTION 6: getToken Behavior
 // ============================================
 
-console.log('\n--- Section 6: getToken Behavior ---');
+
 
 runTest('getToken should return the value from GITHUB_TOKEN env var when set', () => {
   const modulePath = require.resolve(path.join(GITHUB_DIR, 'github-client.js'));
@@ -276,7 +276,7 @@ runTest('getToken should return null or a string when no GITHUB_TOKEN env var is
 // SECTION 7: CLI Contract Tests via execSync
 // ============================================
 
-console.log('\n--- Section 7: CLI Contract Tests ---');
+
 
 const mainScript = path.join(GITHUB_DIR, 'github-actions.js');
 
@@ -331,7 +331,7 @@ runTest('CLI token command should output [OK] or [FAIL] (not crash)', () => {
 // SECTION 8: Module LOC Compliance
 // ============================================
 
-console.log('\n--- Section 8: Module LOC Compliance ---');
+
 
 runTest('each sub-module should not exceed its LOC limit (non-blank lines)', () => {
   // github-client.js is allowed up to 265 non-blank lines per implementation report
@@ -373,24 +373,24 @@ runTest('github-actions.js (slim router) should not exceed 650 non-blank lines (
 // SUMMARY
 // ============================================
 
-console.log('\n========================================');
-console.log('  GITHUB ACTIONS TEST SUITE SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${testsPassed}`);
-console.log(`  Failed:   ${testsFailed}`);
-console.log(`  Total:    ${testsRun}`);
-console.log('');
+
+
+
+
+
+
+
 
 if (testsFailed > 0) {
-  console.log('[FAILURES]');
-  failures.forEach(f => console.log(`  - ${f.name}: ${f.error}`));
-  console.log('');
+
+
+
 }
 
 if (testsFailed === 0) {
-  console.log('\x1b[32m[SUCCESS] All tests passed!\x1b[0m');
+
 } else {
-  console.log('\x1b[31m[FAILURE] ' + testsFailed + ' test(s) failed\x1b[0m');
+
 }
 
 process.exit(testsFailed > 0 ? 1 : 0);

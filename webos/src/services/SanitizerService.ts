@@ -10,10 +10,39 @@ const SVG_ALLOW_LIST: Record<string, string[]> = {
 };
 
 const HTML_ALLOW_LIST: Record<string, string[]> = {
-  'div': ['style', 'class'],
-  'span': ['style', 'class'],
-  'button': ['style', 'class', 'type'],
-  'input': ['style', 'class', 'type', 'min', 'max', 'value', 'aria-label'],
+  // Container elements
+  'div': ['style', 'class', 'id', 'data-*'],
+  'span': ['style', 'class', 'id'],
+  'p': ['style', 'class'],
+
+  // Interactive elements
+  'button': ['style', 'class', 'type', 'disabled', 'aria-label', 'aria-pressed'],
+  'input': ['style', 'class', 'type', 'min', 'max', 'value', 'placeholder', 'disabled', 'aria-label'],
+
+  // Links and media
+  'a': ['href', 'target', 'rel', 'class', 'style'],
+  'img': ['src', 'alt', 'class', 'style', 'loading'],
+
+  // Text structure
+  'h1': ['class', 'style'],
+  'h2': ['class', 'style'],
+  'h3': ['class', 'style'],
+  'h4': ['class', 'style'],
+  'h5': ['class', 'style'],
+  'h6': ['class', 'style'],
+
+  // Lists
+  'ul': ['class', 'style'],
+  'ol': ['class', 'style'],
+  'li': ['class', 'style'],
+
+  // Semantic HTML
+  'section': ['class', 'style'],
+  'article': ['class', 'style'],
+  'header': ['class', 'style'],
+  'footer': ['class', 'style'],
+  'nav': ['class', 'style'],
+  'main': ['class', 'style'],
 };
 
 export function sanitizeSvg(unsafe: string): string {

@@ -184,7 +184,7 @@ function main() {
         result = convertPlanToExecutorFormat(planModeDir, planId);
     }
 
-    console.log(JSON.stringify(result, null, 2));
+
     process.exit(result.success ? 0 : 1);
 }
 
