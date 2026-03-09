@@ -231,66 +231,153 @@ function getVarianceStats() {
     };
 }
 
+// ============================================================================
+// CLI Refactoring - Command Pattern Implementation
+// ============================================================================
+
+/**
+ * Parse command line arguments
+ */
+function parseArguments(args) {
+    const parsed = {
+        command: null,
+        planId: null,
+        intentType: null,
+        domain: null,
+        agent: null,
+        hours: null
+    };
+
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (isCommandFlag(arg)) {
+            parsed.command = getCommandFromFlag(arg);
+        } else if (isParameterFlag(arg)) {
+            handleParameter(arg, args, i, parsed);
+            // Skip next argument if it's a parameter value
+            if (args[i + 1] && !args[i + 1].startsWith('--')) {
+                i++;
+            }
+        }
+    }
+
+    return parsed;
+}
+
+function isCommandFlag(arg) {
+    return ['--record-estimate', '--record-actual', '--get-variance', '--stats'].includes(arg);
+}
+
+function getCommandFromFlag(arg) {
+    const commandMap = {
+        '--record-estimate': 'estimate',
+        '--record-actual': 'actual',
+        '--get-variance': 'variance',
+        '--stats': 'stats'
+    };
+    return commandMap[arg];
+}
+
+function isParameterFlag(arg) {
+    return ['--plan-id', '--intent-type', '--domain', '--agent', '--hours'].includes(arg);
+}
+
+function handleParameter(arg, args, index, parsed) {
+    const nextArg = args[index + 1];
+    switch (arg) {
+        case '--plan-id':
+            parsed.planId = nextArg;
+            break;
+        case '--intent-type':
+            parsed.intentType = nextArg;
+            break;
+        case '--domain':
+            parsed.domain = nextArg;
+            break;
+        case '--agent':
+            parsed.agent = nextArg;
+            break;
+        case '--hours':
+            parsed.hours = parseFloat(nextArg);
+            break;
+    }
+}
+
+/**
+ * Validate command requirements
+ */
+function validateCommand(command, parsed) {
+    const validator = getCommandValidator(command);
+    if (validator) {
+        validator(parsed);
+    }
+}
+
+function getCommandValidator(command) {
+    const validators = {
+        'estimate': validateEstimateCommand,
+        'actual': validateActualCommand,
+        'variance': validateVarianceCommand
+    };
+    return validators[command];
+}
+
+function validateEstimateCommand(parsed) {
+    if (!parsed.planId || !parsed.intentType || !parsed.domain || !parsed.agent || parsed.hours === null) {
+        console.error('Error: --plan-id, --intent-type, --domain, --agent, --hours required');
+        process.exit(1);
+    }
+}
+
+function validateActualCommand(parsed) {
+    if (!parsed.planId || parsed.hours === null) {
+        console.error('Error: --plan-id, --hours required');
+        process.exit(1);
+    }
+}
+
+function validateVarianceCommand(parsed) {
+    if (!parsed.planId) {
+        console.error('Error: --plan-id required');
+        process.exit(1);
+    }
+}
+
+/**
+ * Execute command with parsed arguments
+ */
+function executeCommand(command, parsed) {
+    const executor = getCommandExecutor(command);
+    if (executor) {
+        return executor(parsed);
+    } else {
+        console.error('Error: Specify --record-estimate, --record-actual, --get-variance, or --stats');
+        process.exit(1);
+    }
+}
+
+function getCommandExecutor(command) {
+    const executors = {
+        'estimate': (p) => recordEstimation(p.planId, p.intentType, p.domain, p.agent, p.hours),
+        'actual': (p) => recordActual(p.planId, p.hours),
+        'variance': (p) => getVariance(p.planId),
+        'stats': () => getVarianceStats()
+    };
+    return executors[command];
+}
+
 // CLI entry point
 function main() {
     const args = process.argv.slice(2);
-    let command = null;
-    let planId = null;
-    let intentType = null;
-    let domain = null;
-    let agent = null;
-    let hours = null;
+    const parsed = parseArguments(args);
 
-    for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--record-estimate') command = 'estimate';
-        else if (args[i] === '--record-actual') command = 'actual';
-        else if (args[i] === '--get-variance') command = 'variance';
-        else if (args[i] === '--stats') command = 'stats';
-        else if (args[i] === '--plan-id') planId = args[++i];
-        else if (args[i] === '--intent-type') intentType = args[++i];
-        else if (args[i] === '--domain') domain = args[++i];
-        else if (args[i] === '--agent') agent = args[++i];
-        else if (args[i] === '--hours') hours = parseFloat(args[++i]);
+    if (!parsed.command) {
+        console.error('Error: Specify --record-estimate, --record-actual, --get-variance, or --stats');
+        process.exit(1);
     }
 
-    let result;
-
-    switch (command) {
-        case 'estimate':
-            if (!planId || !intentType || !domain || !agent || !hours) {
-                console.error('Error: --plan-id, --intent-type, --domain, --agent, --hours required');
-                process.exit(1);
-            }
-            result = recordEstimation(planId, intentType, domain, agent, hours);
-            break;
-
-        case 'actual':
-            if (!planId || hours === null) {
-                console.error('Error: --plan-id, --hours required');
-                process.exit(1);
-            }
-            result = recordActual(planId, hours);
-            break;
-
-        case 'variance':
-            if (!planId) {
-                console.error('Error: --plan-id required');
-                process.exit(1);
-            }
-            result = getVariance(planId);
-            break;
-
-        case 'stats':
-            result = getVarianceStats();
-            break;
-
-        default:
-            console.error('Error: Specify --record-estimate, --record-actual, --get-variance, or --stats');
-            process.exit(1);
-    }
-
-
-    process.exit(0);
+    validateCommand(parsed.command, parsed);
+    const result = executeCommand(parsed.command, parsed);
 }
 
 if (require.main === module) {
