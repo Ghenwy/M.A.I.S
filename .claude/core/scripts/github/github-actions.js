@@ -344,7 +344,7 @@ async function ghCmdMilestones(args, owner, repo) {
 async function ghCmdSync(args, owner, repo) {
   let branchName;
   try {
-    branchName = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
+    branchName = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8', timeout: 30000 }).trim();
   } catch (e) {
     console.error('[FAIL] Could not detect current branch:', e.message);
     return;

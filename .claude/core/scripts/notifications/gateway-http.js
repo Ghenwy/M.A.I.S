@@ -233,6 +233,20 @@ function handleEvents(req, res) {
   req.on('error', () => sseClients.delete(res));
 }
 
+/**
+ * Handle CORS preflight OPTIONS requests.
+ * @param {http.ServerResponse} res - HTTP response object
+ */
+function handleCors(res) {
+  res.writeHead(200, {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-API-Key',
+    'Access-Control-Max-Age': '3600'
+  });
+  res.end();
+}
+
 // ---------------------------------------------------------------------------
 // Server Factory
 // ---------------------------------------------------------------------------
@@ -309,6 +323,8 @@ function createGatewayServer(gatewayCfg, deps) {
     server = http.createServer(requestHandler);
     server._tlsActive = false;
   }
+
+  server.setTimeout(30000);
 
   server.listen(port, '127.0.0.1', () => {
     logger.info({ protocol: protocol.toUpperCase(), port }, 'Gateway server listening on %s://127.0.0.1:%d', protocol, port);
