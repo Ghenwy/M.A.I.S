@@ -1,35 +1,64 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-02-24T00:00:00Z",
+  "updated_at": "2026-03-09T00:00:00Z",
   "events": [
-    { "name": "SessionStart", "required": true },
-    { "name": "PreToolUse", "required": false },
-    { "name": "PostToolUse", "required": false },
-    { "name": "PostToolUseFailure", "required": false },
-    { "name": "Notification", "required": false },
-    { "name": "UserPromptSubmit", "required": true },
-    { "name": "SubagentStart", "required": true },
-    { "name": "TaskCompleted", "required": true },
-    { "name": "PreCompact", "required": true },
-    { "name": "Stop", "required": false },
-    { "name": "SubagentStop", "required": true },
-    { "name": "SessionEnd", "required": true }
+    {
+      "name": "SessionStart",
+      "required": true
+    },
+    {
+      "name": "PreToolUse",
+      "required": false
+    },
+    {
+      "name": "PostToolUse",
+      "required": false
+    },
+    {
+      "name": "PostToolUseFailure",
+      "required": false
+    },
+    {
+      "name": "Notification",
+      "required": false
+    },
+    {
+      "name": "UserPromptSubmit",
+      "required": true
+    },
+    {
+      "name": "SubagentStart",
+      "required": true
+    },
+    {
+      "name": "TaskCompleted",
+      "required": true
+    },
+    {
+      "name": "PreCompact",
+      "required": true
+    },
+    {
+      "name": "Stop",
+      "required": false
+    },
+    {
+      "name": "SubagentStop",
+      "required": true
+    },
+    {
+      "name": "SessionEnd",
+      "required": true
+    }
   ],
   "allowed_commands": [
     "node .claude/core/context/cascade-hook.js session_start",
-    "node .claude/core/scripts/toon/toon-sync.js",
     "node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
     "node .claude/core/context/cascade-hook.js tool_call:Task",
-    "node .claude/core/scripts/operativa/mais-learn-auto.js",
+    "node .claude/core/scripts/learning/mais-learn-auto.js",
     "node .claude/core/scripts/learning/pattern-extractor.js --from-session",
-    "node .claude/core/scripts/learning/memory-sync.js --auto",
-    "node .claude/core/scripts/operativa/auto-memory-save.js",
-    "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop",
-    "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end",
     "node .claude/core/scripts/memory/incremental-updater.js compact",
     "node .claude/core/scripts/context/tfidf-search.js --index",
-    "node .claude/core/scripts/metrics/scheduled-metrics.js",
-    "node .claude/core/scripts/metrics/scheduled-metrics.js --alert",
     "node .claude/core/context/cascade-cache-cleanup-hook.js --days=7 --silent",
     "node .claude/core/scripts/notifications/notification-hook.js session-start",
     "node .claude/core/scripts/notifications/notification-hook.js idle",

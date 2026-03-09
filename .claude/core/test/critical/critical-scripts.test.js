@@ -5,8 +5,6 @@
  * Tests de ejecucion real para scripts criticos sin cobertura:
  * - changelog/common.js (modulo compartido)
  * - changelog/commit-quality-gate.js (gate de calidad)
- * - a11y/a11y-quick-checks.js (accesibilidad)
- * - operativa/contract-evolution-tracker.js (tracking contratos)
  * - planning/learning-prd-engine.js (motor aprendizaje)
  *
  * @created 2026-02-16
@@ -336,123 +334,7 @@ if (fs.existsSync(commitGatePath)) {
 }
 
 // ============================================
-// TEST 6: a11y/a11y-quick-checks.js - Contrast
-// ============================================
-
-
-const a11yPath = path.join(SCRIPTS_DIR, 'a11y/a11y-quick-checks.js');
-
-if (fs.existsSync(a11yPath)) {
-  pass('a11y-quick-checks.js exists');
-
-  // Test 6.1: --help runs
-  const helpResult = runScript(a11yPath, '--help', 10000);
-  if (helpResult.success || helpResult.output.includes('WCAG') || helpResult.output.includes('contrast')) {
-    pass('a11y-quick-checks --help executes');
-  } else {
-    warn(`a11y-quick-checks --help: ${helpResult.error || 'check output'}`);
-  }
-
-  // Test 6.2: --autofix for missing-alt
-  const autofixResult = runScript(a11yPath, '--autofix --violation missing-alt', 10000);
-  if (autofixResult.success || autofixResult.output.includes('alt') || autofixResult.output.includes('template')) {
-    pass('a11y-quick-checks --autofix missing-alt generates template');
-  } else {
-    warn(`a11y-quick-checks autofix: ${autofixResult.error || 'check output'}`);
-  }
-
-  // Test 6.3: --autofix for invalid type
-  const invalidAutofix = runScript(a11yPath, '--autofix --violation invalid-unknown-type', 10000);
-  // Should return something even for invalid types (suggestion or error)
-  if (invalidAutofix.output.length > 0 || invalidAutofix.success === false) {
-    pass('a11y-quick-checks handles invalid violation type');
-  } else {
-    warn('a11y-quick-checks should handle invalid violation type');
-  }
-
-  // Test 6.4: Create test file for --score
-  const testComponent = path.join(TEMP_DIR, 'TestButton.tsx');
-  fs.writeFileSync(testComponent, `
-import React from 'react';
-
-export const TestButton = () => {
-  return (
-    <button onClick={() => alert('clicked')}>
-      Click me
-    </button>
-  );
-};
-`);
-
-  const scoreResult = runScript(a11yPath, `--score --component "${testComponent}"`, 15000);
-  if (scoreResult.success || scoreResult.output.includes('score') || scoreResult.output.includes('a11y')) {
-    pass('a11y-quick-checks --score executes on component');
-  } else {
-    info(`a11y-quick-checks --score: ${scoreResult.error || 'may need specific path'}`);
-  }
-
-  if (fs.existsSync(testComponent)) fs.unlinkSync(testComponent);
-
-} else {
-  fail('a11y-quick-checks.js not found');
-}
-
-// ============================================
-// TEST 7: contract-evolution-tracker.js
-// ============================================
-
-
-const contractPath = path.join(SCRIPTS_DIR, 'operativa/contract-evolution-tracker.js');
-
-if (fs.existsSync(contractPath)) {
-  pass('contract-evolution-tracker.js exists');
-
-  // Test 7.1: --help
-  const helpResult = runScript(contractPath, '--help', 10000);
-  if (helpResult.success || helpResult.output.includes('endpoint') || helpResult.output.includes('history')) {
-    pass('contract-evolution-tracker --help executes');
-  } else {
-    warn(`contract-evolution-tracker --help: ${helpResult.error || 'check output'}`);
-  }
-
-  // Test 7.2: --record
-  const recordResult = runScript(contractPath, '--record --endpoint "/api/test/users" --change "added role field"', 10000);
-  if (recordResult.success || recordResult.output.includes('success') || recordResult.output.includes('CE-')) {
-    pass('contract-evolution-tracker --record creates entry');
-  } else {
-    warn(`contract-evolution-tracker --record: ${recordResult.error || 'check permissions'}`);
-  }
-
-  // Test 7.3: --history
-  const historyResult = runScript(contractPath, '--history', 10000);
-  if (historyResult.success || historyResult.output.includes('[') || historyResult.output.includes('entries')) {
-    pass('contract-evolution-tracker --history returns data');
-  } else {
-    info(`contract-evolution-tracker --history: ${historyResult.error || 'may be empty'}`);
-  }
-
-  // Test 7.4: --breaking
-  const breakingResult = runScript(contractPath, '--breaking', 10000);
-  if (breakingResult.success || breakingResult.output.includes('[') || breakingResult.output.includes('[]')) {
-    pass('contract-evolution-tracker --breaking executes');
-  } else {
-    info(`contract-evolution-tracker --breaking: ${breakingResult.error || 'check output'}`);
-  }
-
-  // Test 7.5: Record breaking change
-  const breakingRecord = runScript(contractPath, '--record --endpoint "/api/v2/breaking" --change "removed deprecated field" --breaking', 10000);
-  if (breakingRecord.success || breakingRecord.output.includes('success')) {
-    pass('contract-evolution-tracker --record --breaking works');
-  } else {
-    info(`contract-evolution-tracker breaking record: ${breakingRecord.error || 'check permissions'}`);
-  }
-
-} else {
-  fail('contract-evolution-tracker.js not found');
-}
-
-// ============================================
-// TEST 8: learning-prd-engine.js
+// TEST 6: learning-prd-engine.js
 // ============================================
 
 
@@ -746,17 +628,7 @@ if (fs.existsSync(gateRunnerPath)) {
   }
 }
 
-// Test 12.2: Contract Tracker with special characters in endpoint
-if (fs.existsSync(contractPath)) {
-  const specialResult = runScript(contractPath, '--record --endpoint "/api/v1/users?filter=name eq \'test\'" --change "test"', 10000);
-  if (specialResult.success || specialResult.output.includes('success') || specialResult.exitCode !== 2) {
-    pass('contract-evolution-tracker handles special chars in endpoint');
-  } else {
-    info('contract-evolution-tracker special chars: may need escaping');
-  }
-}
-
-// Test 12.3: Learning Engine with empty stack
+// Test 12.2: Learning Engine with empty stack
 if (fs.existsSync(learningPath)) {
   const emptyStackResult = runScript(learningPath, '--query --stack "" --scope "MVP"', 10000);
   if (emptyStackResult.success || emptyStackResult.output.includes('confidence')) {

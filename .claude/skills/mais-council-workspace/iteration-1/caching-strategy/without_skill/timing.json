@@ -1,8 +1,0 @@
-{
-  "total_tokens": 47449,
-  "duration_ms": 160436,
-  "total_duration_seconds": 160.4,
-  "tool_uses": 16,
-  "decision": "In-Memory Map with server-side TTL (2500ms). Redis and localStorage rejected.",
-  "notes": "Agent read codebase. Found MetricsService.ts singleton already handles client-side deduplication. Identified real gap as server-side cache. Strong codebase-grounded decision."
-}

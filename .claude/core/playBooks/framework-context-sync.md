@@ -58,7 +58,6 @@ STEP-001: Detect scope (trigger -> tier selection)
   |          STEP-007: .claude/CLAUDE.md  <-- SIEMPRE ULTIMO (depende de Step 6)
   |
   |--[T4]--> STEP-008: context_tree.json (nodes + line counts)
-  |          STEP-009: toon-sync.js       <-- depende de Step 8
   |
   |--[T5]--> STEP-010: inventario/00-resumen-ejecutivo.md
   |          STEP-011: Framework/CLAUDE.md metrics
@@ -299,25 +298,7 @@ node -e "const t=JSON.parse(require('fs').readFileSync(\
 
 ---
 
-### STEP-009 -- TOON Sync (Tier 4)
-
-```bash
-# cwd: project root
-node .claude/core/scripts/toon/toon-sync.js
-```
-
-**Verificacion**:
-```bash
-ls -la .claude/core/context/context_tree.toon
-# mtime debe ser MAS RECIENTE que context_tree.json
-```
-**OK**: `context_tree.toon` existe y su mtime > mtime de `context_tree.json`.
-
-**On failure**: revisar `.claude/core/scripts/toon/toon-manager.js`. Ejecutar con `--verbose` si disponible. Verificar que `context_tree.json` es JSON valido (STEP-008) antes de reintentar.
-
----
-
-### STEP-010 -- Inventory: Resumen Ejecutivo (Tier 5)
+### STEP-009 -- Inventory: Resumen Ejecutivo (Tier 5)
 
 **Fichero**: `.claude/Framework/inventario/00-resumen-ejecutivo.md`
 
@@ -550,7 +531,6 @@ STEP-014 falla con overall_status != "PASS"
 |--------|------|-----------|
 | agent-indexer | `.claude/core/scripts/build/agent-indexer.js` | Regenera agents.json |
 | skills-indexer | `.claude/core/scripts/build/skills-indexer.js` | Regenera skills.json |
-| toon-sync | `.claude/core/scripts/toon/toon-sync.js` | Comprime JSON->TOON |
 | cascade-validate | `.claude/core/context/cascade-validate.js` | Valida sistema Cascade |
 | framework-health | `.claude/core/scripts/hardening/framework-health.js` | Health check completo |
 | test runner | `.claude/core/test/runner.js --suite=cascade` | Suite tests Cascade |
@@ -575,8 +555,6 @@ PASO 5: [T3] Editar .claude/CLAUDE.md (ULTIMO)
          -> wc -l .claude/CLAUDE.md: <= 200
 PASO 6: [T4] Editar context_tree.json (nodos nuevos/modificados/eliminados)
          -> JSON.parse para verificar validez
-         -> node toon-sync.js
-         -> ls -la context_tree.toon: mtime fresco
 PASO 7: [T5] Actualizar 00-resumen-ejecutivo.md + Framework/CLAUDE.md
          -> counts consistentes entre si y con indexes
 PASO 8: rm -f .claude/Framework/cache/cascade-cache.json
