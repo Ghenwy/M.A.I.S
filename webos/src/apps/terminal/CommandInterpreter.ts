@@ -68,58 +68,104 @@ export default class CommandInterpreter {
     }
 
     const [cmd, ...args] = tokens;
-
-    // Resolve file/dir arguments against currentPath
     const resolve = (arg: string) => this.resolvePath(arg, currentPath);
 
+    if (this.isShellCommand(cmd)) {
+      return this.executeShellCommand(cmd, args, currentPath);
+    }
+
+    if (this.isFileCommand(cmd)) {
+      return this.executeFileCommand(cmd, args, resolve);
+    }
+
+    if (this.isSystemCommand(cmd)) {
+      return this.executeSystemCommand(cmd, args, currentPath);
+    }
+
+    return this.handleSystemCommand(cmd, args, currentPath);
+  }
+
+  private isShellCommand(cmd: string): boolean {
+    const shellCommands = new Set(['help', 'pwd', 'echo', 'clear', 'history', 'env', 'ps', 'exit']);
+    return shellCommands.has(cmd);
+  }
+
+  private isFileCommand(cmd: string): boolean {
+    const fileCommands = new Set(['ls', 'dir', 'cat', 'mkdir', 'cd', 'rm', 'stat', 'touch', 'tree', 'rmdir', 'cp', 'mv', 'head', 'tail', 'grep', 'wc']);
+    return fileCommands.has(cmd);
+  }
+
+  private isSystemCommand(cmd: string): boolean {
+    const systemCommands = new Set(['export']);
+    return systemCommands.has(cmd);
+  }
+
+  private executeShellCommand(cmd: string, args: string[], currentPath: string): CommandResult {
     switch (cmd) {
       case 'help':
         return this.handleHelp();
       case 'pwd':
         return { output: currentPath };
-      case 'ls':
-      case 'dir':
-        return this.handleList(args[0] ? resolve(args[0]) : currentPath);
-      case 'cat':
-        return this.handleCat(args[0] ? resolve(args[0]) : '');
       case 'echo':
         return { output: args.join(' ') };
-      case 'mkdir':
-        return this.handleMkdir(args[0] ? resolve(args[0]) : '');
-      case 'cd':
-        return this.handleCd(args[0] || '', currentPath);
-      case 'rm':
-        return this.handleRm(args[0] ? resolve(args[0]) : '');
       case 'clear':
         return { output: '__CLEAR__' };
-      case 'stat':
-        return this.handleStat(args[0] ? resolve(args[0]) : '');
-      case 'touch':
-        return this.handleTouch(args[0] ? resolve(args[0]) : '');
-      case 'tree':
-        return this.handleTree(args[0] ? resolve(args[0]) : currentPath, '');
-      case 'rmdir':
-        return this.handleRmdir(args[0] ? resolve(args[0]) : '');
-      case 'cp':
-        return this.handleCp(args[0] ? resolve(args[0]) : '', args[1] ? resolve(args[1]) : '');
-      case 'mv':
-        return this.handleMv(args[0] ? resolve(args[0]) : '', args[1] ? resolve(args[1]) : '');
-      case 'head':
-        return this.handleHead(args, currentPath);
-      case 'tail':
-        return this.handleTail(args, currentPath);
       case 'history':
         return this.handleHistory();
       case 'env':
         return this.handleEnv();
-      case 'export':
-        return this.handleExport(args[0] || '');
-      case 'grep':
-        return this.handleGrep(args[0] || '', args[1] ? resolve(args[1]) : '');
-      case 'wc':
-        return this.handleWc(args[0] ? resolve(args[0]) : '');
       case 'ps':
         return this.handlePs();
+      default:
+        return { output: `command not found: ${cmd}` };
+    }
+  }
+
+  private executeFileCommand(cmd: string, args: string[], resolve: (arg: string) => string): Promise<CommandResult> {
+    const file = args[0] ? resolve(args[0]) : '';
+    const file2 = args[1] ? resolve(args[1]) : '';
+
+    switch (cmd) {
+      case 'ls':
+      case 'dir':
+        return this.handleList(args[0] ? resolve(args[0]) : currentPath);
+      case 'cat':
+        return this.handleCat(file);
+      case 'mkdir':
+        return this.handleMkdir(file);
+      case 'cd':
+        return this.handleCd(args[0] || '', currentPath);
+      case 'rm':
+        return this.handleRm(file);
+      case 'stat':
+        return this.handleStat(file);
+      case 'touch':
+        return this.handleTouch(file);
+      case 'tree':
+        return this.handleTree(args[0] ? resolve(args[0]) : currentPath, '');
+      case 'rmdir':
+        return this.handleRmdir(file);
+      case 'cp':
+        return this.handleCp(file, file2);
+      case 'mv':
+        return this.handleMv(file, file2);
+      case 'head':
+        return this.handleHead(args, currentPath);
+      case 'tail':
+        return this.handleTail(args, currentPath);
+      case 'grep':
+        return this.handleGrep(args[0] || '', file);
+      case 'wc':
+        return this.handleWc(file);
+      default:
+        return Promise.resolve({ output: `command not found: ${cmd}` });
+    }
+  }
+
+  private executeSystemCommand(cmd: string, args: string[], currentPath: string): Promise<CommandResult> {
+    switch (cmd) {
+      case 'export':
+        return Promise.resolve(this.handleExport(args[0] || ''));
       default:
         return this.handleSystemCommand(cmd, args, currentPath);
     }
