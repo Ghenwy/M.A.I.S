@@ -10,6 +10,7 @@ description: Playbooks rules for canonical location (.claude/core/playBooks/), m
 ## Active Playbooks
 - github.md: GitHub API operations. Verified 2026-03-02. Use via /mais-git-sync.
 - framework-context-sync.md: Context sync after entity changes. Verified 2026-03-02.
+- gitlab.md: GitLab API v4 operations. Verified 2026-02-27. Use via /mais-gitlab-actions.
 
 ## GitHub Operations
 - ALL git/GitHub ops (commit, push, PR, issue): use /mais-git-sync skill.

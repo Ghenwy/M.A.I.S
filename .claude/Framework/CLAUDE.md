@@ -26,14 +26,25 @@ Runtime outputs and generated artifacts. NOT for source files.
 .claude/Framework/
 |-- agents/              # Agent execution outputs (mais_cto/reports/)
 |-- cache/               # Cascade cache, versioning
+|-- certifications/      # Completion certificates (CERT-*.json)
+|-- checkpoints/         # Execution state checkpoints
 |-- commands/            # Command artifacts (executor logs, PRDs, plans)
+|-- config/              # Framework configuration artifacts
+|-- data/                # Data artifacts (analysis, exports)
 |-- docs/
 |   |-- AUDIT-REPORT*.md # Audit reports
 |   |-- BACKLOG-RESEARCH.md
 |   `-- MCP-SETUP.md     # MCP configuration guide
+|-- DocContratos/        # Contract documentation
+|-- Documentacion/       # Technical documentation artifacts
+|-- evidence/            # Audit and verification evidence
 |-- inventario/          # Framework inventory (00-99 series)
+|-- logs/                # Execution logs
+|-- metrics/             # Performance and quality metrics
+|-- monitoring/          # Monitoring data and dashboards
 |-- preflight/           # Certificates, escalations
 |-- projects/            # Project tracking
+|-- reports/             # Generated reports
 |-- research/            # Research artifacts
 |-- temp/                # Temporary files (CANONICAL)
 `-- README.md
@@ -46,7 +57,7 @@ Runtime outputs and generated artifacts. NOT for source files.
 ### Inventario (Framework Inventory)
 | File | Content |
 |------|---------|
-| `inventario/00-resumen-ejecutivo.md` | Executive summary (416 files, 33K lines MD) |
+| `inventario/00-resumen-ejecutivo.md` | Executive summary (1,443 files, 66K+ lines) |
 | `inventario/02-agentes-comandos.md` | Agents/Commands breakdown |
 | `inventario/09-metrics-total.md` | Complete metrics |
 

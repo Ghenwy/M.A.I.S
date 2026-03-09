@@ -5,7 +5,7 @@
 
 ---
 
-## Scripts (138 archivos JS en .claude/core/scripts/)
+## Scripts (243 archivos JS en .claude/core/scripts/)
 
 **Resumen por categoria**:
 - a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 6
@@ -15,7 +15,7 @@
 - quality: 1 | research: 1 | scope: 1 | script_analyst: 4
 - script_council: 1 | script_dev_team: 7 | script_executor: 4
 - script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
-- script_prd_gen: 3 | setup: 2 | shared: 17 | snippets: 1 | toon: 2 | validation: 1
+- script_prd_gen: 3 | setup: 2 | shared: 35 | snippets: 1 | toon: 2 | validation: 1
 - root: 1 (remote-sync.js)
 
 **Total LOC (scripts/)**: ~46,482
@@ -181,7 +181,7 @@ bot-daemon.js (bidirectional)
 | hook-health.js | Health check de hooks |
 | script-usage-audit.js | Auditoria uso scripts |
 
-### shared/ (17 scripts - NUEVO v10.3.2)
+### shared/ (35 scripts - v10.3.2+)
 
 | Script | Proposito |
 |--------|-----------|
@@ -385,5 +385,5 @@ SessionEnd:
 
 ---
 
-*Generado por: mais_master_orchestrator*
+*Generado por: mais_cto*
 *Verificado contra settings.template.json - 2026-02-27*

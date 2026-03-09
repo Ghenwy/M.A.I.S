@@ -10,7 +10,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 |-----------|------|---------|
 | **SOT** | `.claude/CLAUDE.md` | Primary reference |
 | Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
-| Commands | `.claude/commands/CLAUDE.md` | 12 commands |
+| Commands | `.claude/commands/CLAUDE.md` | 14 commands |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier |
@@ -31,7 +31,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 |-- memory/         # Memory system templates (agent/, framework/, mais/)
 |-- shared/         # TOON patterns, DoD, contracts, schemas
 |-- errors/         # Error codes catalog (ANALYST-*, EXEC-*, etc.)
-|-- prompts/        # Generation + Operational prompts (2 domains, 184 prompts)
+|-- prompts/        # Generation + Operational prompts (2 domains, 187 prompts)
 |-- hardening/      # Framework health schemas
 |-- html/           # Analysis tools, usable snippets
 |-- scope/          # PoC through Enterprise criteria
@@ -40,20 +40,20 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 
 ---
 
-## Prompts Library (184 prompts)
+## Prompts Library (187 prompts)
 
 Two domains separated by purpose:
 
 | Domain | Path | Prompts | Content |
 |--------|------|---------|---------|
 | Generation | `prompts/generation/` | 147 | HTML/CSS webpages + UI components |
-| Operational | `prompts/operational/` | 37 | MAIS-PROMPTS: audits, security, orchestration, docs |
+| Operational | `prompts/operational/` | 40 | MAIS-PROMPTS: audits, security, orchestration, docs |
 
 **Generation tiers**: basic (standalone) / advanced (10 patterns per vertical) / ultra (m1..m10, anti-triviality)
 
 **Operational categories**: quality / architecture / security / ai-agents / documentation / design
 
-**Indexes**: `prompts/README.md` (clickable catalog, 184 prompts) / `prompts/prompts-index.json` (machine-readable)
+**Indexes**: `prompts/README.md` (clickable catalog, 187 prompts) / `prompts/prompts-index.json` (machine-readable)
 
 ---
 

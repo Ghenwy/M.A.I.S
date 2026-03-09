@@ -32,7 +32,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- script_*/        # Command-specific scripts
 |   |-- setup/           # mcp-setup.js, mais-start.js
 |   `-- toon/            # toon-manager.js, toon-sync.js
-`-- test/                # Test framework (37 suites)
+`-- test/                # Test framework (38 suites)
     |-- runner.js        # Master test runner
     |-- integration/     # Integration tests (v10.3.2+)
     |   |-- test-full-pipeline.js
@@ -87,11 +87,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ---
 
-## Shared Utilities (18)
+## Shared Utilities (35)
 
-All 18 utilities in `.claude/core/scripts/shared/` -- use these to eliminate code duplication:
-
-`file-utils.js` / `sequence-manager.js` / `resolver-base.js` / `preflight-protocol.js` / `spec-validator.js` / `compatibility-bridge.js` / `toon-helper.js` / `state-sync.js` / `batch-runner.js` / `progress-indicator.js` / `phase-checkpoint.js` / `state-bridge.js` / `output-chunker.js` / `constraint-validator.js` / `chunk-integration.js` / `project-root.js` / `minimum-subphases.js` / `settings-loader.js`
+All 35 utilities in `.claude/core/scripts/shared/` -- use these to eliminate code duplication. Core: `file-utils.js`, `project-root.js`, `settings-loader.js`, `yaml-loader.js`. Pipeline: 14 pipeline-*.js modules. State: `state-sync.js`, `state-bridge.js`. Others: arg-parser, batch-runner, chunk-integration, constraint-validator, frontmatter-parser, framework-initializer, minimum-subphases, output-chunker, phase-checkpoint, preflight-protocol, progress-indicator, resolver-base, sequence-manager, spec-validator, toon-helper. See directory for details.
 
 ---
 *MAIS+ Framework v10.3.2 | Core Module*

@@ -127,15 +127,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/core/scripts/operativa/mais-learn-auto.js"
-          },
-          {
-            "type": "command",
             "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/learning/memory-sync.js --auto"
           }
         ]
       }
@@ -145,14 +137,6 @@
       {
         "matcher": "",
         "hooks": [
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
-          },
           {
             "type": "command",
             "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-stop"
@@ -170,23 +154,11 @@
           },
           {
             "type": "command",
-            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end"
-          },
-          {
-            "type": "command",
             "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
           },
           {
             "type": "command",
             "command": "node .claude/core/scripts/context/tfidf-search.js --index"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
           },
           {
             "type": "command",
@@ -295,6 +267,11 @@
       "subscriptionType": "__SUBSCRIPTION_TYPE__",
       "rateLimitTier": "__RATE_LIMIT_TIER__",
       "description": "Claude AI OAuth credentials from global .claude/.credentials.json"
+    },
+    "glm_provider": {
+      "api_key": "__GLM_API_KEY__",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4/",
+      "description": "GLM/ZhipuAI provider - used by /mais_change for Claude/GLM switching"
     }
   },
   "notifications": {
@@ -332,7 +309,6 @@
       ".claude/core/scripts/preflight/mws.js",
       ".claude/core/scripts/preflight/memory-check.js",
       ".claude/core/scripts/preflight/preflight-cert.js",
-      ".claude/core/scripts/preflight/temp-enforcer.js",
       ".claude/core/scripts/preflight/preflight-escalate.js"
     ],
     "sot_path": ".claude/CLAUDE.md",
@@ -359,7 +335,7 @@
       "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
       "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
       "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
-      "shared_utilities": "v10.3.2 - 10 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
+      "shared_utilities": "v10.3.2 - 35 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
     }
   }
 }

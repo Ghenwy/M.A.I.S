@@ -103,7 +103,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Skills (37)
 
-**Full list of skills and functions** (40): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills and functions** (37): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
@@ -144,7 +144,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 37 suites | Usage: `--suite=name --verbose`
+**Runner**: `node .claude/core/test/runner.js` | 38 suites | Usage: `--suite=name --verbose`
 
 ---
 
@@ -166,7 +166,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Shared Utilities (v10.3.2+)
 
-18 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
+35 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
 **Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
 
