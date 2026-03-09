@@ -481,19 +481,27 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-
-
+      console.log(`Error: ${result.error} - ${result.message}`);
     } else if (args.command === 'stats') {
+      console.log(`
+Plan Completion Statistics
+===========================
+Total Subphases: ${result.stats.total}
+Completed: ${result.stats.completed}
+Pending: ${result.stats.pending}
+In Progress: ${result.stats.in_progress}
+Failed: ${result.stats.failed}
+Skipped: ${result.stats.skipped}
+Blocked: ${result.stats.blocked}
+Overall Completion: ${result.stats.completion_percentage}%
 
-
-
-
-
+Plan: ${result.plan_path}
+`);
     } else {
-
+      console.log(`Subphase: ${result.subphase_id} - Status: ${result.status}`);
     }
   }
 
@@ -506,4 +514,3 @@ module.exports = {
   getCompletionStats,
   findSubphase
 };
-

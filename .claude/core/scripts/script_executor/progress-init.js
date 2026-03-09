@@ -508,17 +508,15 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-
-
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else if (result.exists === false) {
-
+      console.log('[OK] No progress file (fresh start)');
     } else {
-
-
-
+      console.log(`[OK] Progress initialized: ${result.executor_id}`);
+      console.log(`Subphases: ${result.subphases_count}, Plan: ${result.plan_type}`);
     }
   }
 

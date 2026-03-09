@@ -565,17 +565,14 @@ function main() {
   testPipelineFinalize();
 
   // Summary
-
-
-
+  console.log(`Results: ${testsPassed} passed, ${testsFailed} failed`);
 
 
 
 
   if (failures.length > 0) {
-
     failures.forEach(f => {
-
+      console.error(`  FAIL: ${f.name}: ${f.error}`);
     });
   }
 

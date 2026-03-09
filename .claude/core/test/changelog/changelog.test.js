@@ -23,8 +23,11 @@ const colors = {
 
 let passed = 0, failed = 0, warnings = 0, skipped = 0;
 
-
-
+// Test helper functions
+function pass(msg) { console.log(`${colors.green}✓ PASS${colors.reset} ${msg}`); passed++; }
+function fail(msg) { console.log(`${colors.red}✗ FAIL${colors.reset} ${msg}`); failed++; }
+function warn(msg) { console.log(`${colors.yellow}⚠ WARN${colors.reset} ${msg}`); warnings++; }
+function skip(msg) { console.log(`${colors.cyan}⊘ SKIP${colors.reset} ${msg}`); skipped++; }
 
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
@@ -273,9 +276,9 @@ try {
 }
 
 // Summary
-
-
-
+console.log(`\n${colors.blue}${colors.blue}═══════════════════════════════════${colors.reset}`);
+console.log(`${colors.green}PASSED${colors.reset}: ${passed} | ${colors.red}FAILED${colors.reset}: ${failed} | ${colors.yellow}WARNINGS${colors.reset}: ${warnings} | ${colors.cyan}SKIPPED${colors.reset}: ${skipped}`);
+console.log(`${colors.blue}═══════════════════════════════════${colors.reset}\n`);
 
 
 

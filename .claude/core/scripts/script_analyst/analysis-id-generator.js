@@ -190,9 +190,13 @@ function main() {
     }
 
     if (args.output === 'json') {
-
+      console.log(JSON.stringify(output));
     } else {
-
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+      } else {
+        console.log(`[OK] ${JSON.stringify(output)}`);
+      }
     }
 
     process.exit(output.success ? 0 : 1);

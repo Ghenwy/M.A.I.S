@@ -395,17 +395,14 @@ test('[rainy] --assess with empty category counts returns valid structure', () =
 // SUMMARY
 // ========================================
 
-
-
-
+console.log(`Results: ${passed} passed, ${failed} failed`);
 
 
 
 
 if (failed > 0) {
-
   results.filter(r => r.status === 'FAIL').forEach(r => {
-
+    console.error(`  FAIL: ${r.name}: ${r.error}`);
   });
   process.exit(1);
 }
