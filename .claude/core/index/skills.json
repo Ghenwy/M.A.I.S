@@ -1,17 +1,17 @@
 {
-  "generated": "2026-03-09T00:42:49.146Z",
+  "generated": "2026-03-09T02:12:15.539Z",
   "version": "1.0.0",
-  "totalSkills": 40,
+  "totalSkills": 37,
   "summary": {
     "byCategory": {
       "frontend": 4,
       "backend": 2,
       "languages": 4,
       "architecture": 3,
-      "ops": 3,
+      "ops": 2,
       "research": 5,
-      "automation": 16,
-      "other": 3
+      "automation": 15,
+      "other": 2
     }
   },
   "categories": [
@@ -113,7 +113,7 @@
         "automation"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     },
     {
       "id": "research",
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 16
+      "count": 15
     },
     {
       "id": "other",
@@ -166,7 +166,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     }
   ],
   "skills": [
@@ -491,20 +491,6 @@
       }
     },
     {
-      "name": "mais-ops-tools",
-      "category": "ops",
-      "secondaryCategory": null,
-      "description": "Ops tooling: quota predictor, memory deduplication. Use for operations automation.",
-      "purpose": "Ops tooling: quota predictor, memory deduplication",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-ops-tools",
-        "tool": "Skill",
-        "args": "skill: \"mais-ops-tools\""
-      }
-    },
-    {
       "name": "mais-playwright",
       "category": "ops",
       "secondaryCategory": null,
@@ -527,12 +513,15 @@
       "name": "mais-brainstorming",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Use when you need structured ideas with multiple contrasted options, deep thinking, and technical reasoning. Compact output with actionable bullets.",
-      "purpose": "Use when you need structured ideas with multiple contrasted options, deep thinking, and technical reasoning",
+      "description": "Structured ideation with deep thinking and 5-7 contrasted options. TRIGGER whenever: brainstorming, ideation, decision options, alternatives needed, strategic thinking, problem solving, feature ideas, how to approach, what options, compare approaches, need ideas, multiple solutions, pros and cons, trade-offs analysis, decision matrix, evaluate options, weigh alternatives. Typical cases: brainstorm...",
+      "purpose": "Structured ideation with deep thinking and 5-7 contrasted options",
       "useCases": [
-        "you need structured ideas with multiple contrasted options",
-        "deep thinking",
-        "technical reasoning"
+        "brainstorm features",
+        "generate alternatives",
+        "compare approaches",
+        "strategic decisions",
+        "solve problems with multiple solutions",
+        "need structured options"
       ],
       "capabilities": [],
       "invocation": {
@@ -588,14 +577,17 @@
       "name": "mais-game-changing-features",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis, guaranteed output format (4 game-changers, 6 mid-range, 10 gems), and strategic prioritization.",
-      "purpose": "Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis,...",
+      "description": "TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: \"10x better\", \"game-changing\", \"what should we build\", \"roadmap\", \"strategy\", \"opportunities\", \"feature ideas\", \"how to approach\", \"brainstorm features\", \"sesion estrategia\", \"oportunidades 10x\", \"caracteristicas diferenciadoras\". ALWAYS invoke for pro...",
+      "purpose": "TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation",
       "useCases": [
-        "you need to identify 10x product opportunities with MAIS+ deep analysis",
-        "guaranteed output format (4 game-changers",
-        "6 mid-range",
-        "10 gems)",
-        "strategic prioritization"
+        "\"10x better\"",
+        "\"game-changing\"",
+        "\"what should we build\"",
+        "\"roadmap\"",
+        "\"strategy\"",
+        "\"opportunities\"",
+        "\"feature ideas\"",
+        "\"how to approach\""
       ],
       "capabilities": [],
       "invocation": {
@@ -679,20 +671,6 @@
         "cli": "/mais-council",
         "tool": "Skill",
         "args": "skill: \"mais-council\""
-      }
-    },
-    {
-      "name": "mais-dashboard",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "MAIS+ Dashboard launcher with dynamic mode selection. Prompts user to choose between Web or TUI dashboard for real-time executor monitoring.",
-      "purpose": "MAIS+ Dashboard launcher with dynamic mode selection",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-dashboard",
-        "tool": "Skill",
-        "args": "skill: \"mais-dashboard\""
       }
     },
     {
@@ -913,20 +891,6 @@
         "cli": "/mais-astro",
         "tool": "Skill",
         "args": "skill: \"mais-astro\""
-      }
-    },
-    {
-      "name": "remote-monitor",
-      "category": "other",
-      "secondaryCategory": null,
-      "description": "Monitors the develop2 server in real time. Triggers: \"/remote-monitor\", \"remote monitor\", \"monitor remoto\"",
-      "purpose": "Monitors the develop2 server in real time",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/remote-monitor",
-        "tool": "Skill",
-        "args": "skill: \"remote-monitor\""
       }
     },
     {
