@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-09T11:40:09.041Z",
+  "generated": "2026-03-09T12:59:02.557Z",
   "version": "1.0.0",
   "totalSkills": 37,
   "summary": {
@@ -580,7 +580,10 @@
         "\"feature ideas\"",
         "\"how to approach\""
       ],
-      "capabilities": [],
+      "capabilities": [
+        "could improve X exponentially",
+        "complemented by velocity/precision/quality optimization."
+      ],
       "invocation": {
         "cli": "/mais-game-changing-features",
         "tool": "Skill",
