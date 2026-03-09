@@ -10,6 +10,11 @@
 .claude/Memory/frameworkMemory.json
 .claude/Memory/frameworkMemoryLD.json
 .claude/Memory/maisMemory.json
+.claude/Memory/*.backup.*
+.claude/Memory/executor_memory.json
+
+# Temporary context files (search results, session data)
+/context.json
 
 # OS
 .DS_Store

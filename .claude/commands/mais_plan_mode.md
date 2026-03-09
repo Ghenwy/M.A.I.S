@@ -5,7 +5,7 @@ argument-hint: "<request>"
 allowed-tools: Task, Read, Write, Edit, Bash, Glob, Grep
 ---
 
-# MAIS+ Plan Mode v2.0
+# MAIS+ Plan Mode v2.2
 
 Claude Code Plan Mode pattern with MAIS+ enhancements. Plan file is the CONTRACT.
 
@@ -18,17 +18,22 @@ ALLOWED_TOOLS_PLANNING: Read, Glob, Grep, Task(subagent), AskUserQuestion
 FORBIDDEN_TOOLS_PLANNING: Edit, Write, Bash (except plan file)
 PLAN_FILE_PATH: .claude/Framework/commands/mais_plan_mode/{id}/full_plan.md
 CONTRACT_PRINCIPLE: Execution reads plan from DISK, never from memory
-SURVEY_IS_EXIT_PLAN_MODE: P5 HALT until user approval [7/8/9/0]
+SURVEY_IS_EXIT_PLAN_MODE: P5 HALT until user approval [7/8/9/0/A]
 SUBAGENT_INJECTION: .claude/templates/plan-mode/subagent_prompt_injection.md
+AUTONOMY_KILL_SWITCH: .claude/Framework/commands/mais_plan_mode/AUTONOMY_DISABLED
 ```
 
 ---
 
 ## Schemas
 
-**State:** `{ plan_mode_id, request, phase, stack, intent_sequence: [{type,status,deliverables}], is_multi_intent, agents, plan, survey_response, findings, constraints, validation_status, confidence }`
+**State:** `{ plan_mode_id, request, phase, stack, intent_sequence: [{type,status,deliverables}], is_multi_intent, agents, plan, survey_response, findings, constraints, validation_status, confidence, optimization }`
 
 **Confidence:** `{ score: 0-100, level: 'high'|'medium'|'low', factors: {codebaseFamiliarity, intentClarity, agentMatch, historicalSuccess, complexityRisk}, reasoning, suggestions? }`
+
+**Autonomy Decision (GC-4):** `{ plan_id, mode: 'auto_execute'|'auto_draft'|'manual', confidence, risk_score, risk_factors, decision_reasoning, can_override }`
+
+**Risk Assessment (GC-4):** `{ score: 0-100, factors: {codebase_familiarity, intent_complexity, deliverable_count, multi_domain, has_destructive_ops}, mitigations }`
 
 **Intent Keywords:**
 ```
@@ -113,7 +118,7 @@ ESTIMATE EFFORT: (intent_sequence.length * 1.5)h + (is_multi_intent ? " multi" :
 UPDATE state.json: phase: "design", haiku_findings_validated: true/false, discarded_count, confidence
 ```
 
-### Phase 2: Design (Subagent Architecture)
+### Phase 2: Design (Subagent Architecture) + Optimization (MR-2)
 
 ```
 FOR each intent IN intent_sequence:
@@ -128,6 +133,33 @@ FOR each intent IN intent_sequence:
   IF validate: {objective,validation_criteria:[],acceptance_tests:[]}
 
   UPDATE intent_sequence[index].deliverables = design_deliverables
+
+# OPTIMIZATION STEP (MR-2 - Intent Chaining Optimizer)
+EXECUTE: node .claude/core/scripts/plan-mode/execution-graph-optimizer.js --optimize state.json
+IF optimization.was_optimized == true:
+  DISPLAY:
+    "----------------------------------------"
+    "EXECUTION OPTIMIZATION AVAILABLE"
+    "----------------------------------------"
+    "Dependencies detected: {dependencies.length}"
+    "Parallel groups: {parallel_groups.length}"
+    "Estimated savings: {estimated_savings_percent}%"
+    "Reasoning: {reasoning}"
+    "----------------------------------------"
+    "[Y] Apply optimization"
+    "[N] Keep original sequence"
+  IF user_approves:
+    UPDATE state.optimization: {
+      applied: true,
+      original_sequence: optimization.original_order,
+      optimized_sequence: optimization.optimized_order,
+      user_approved: true,
+      approved_at: NOW
+    }
+    intent_sequence = REORDER intent_sequence BY optimization.optimized_order
+  ELSE:
+    UPDATE state.optimization: { applied: false, user_approved: false }
+  DISPLAY optimization result
 
 execution_mode = (intent_sequence.length>=3 OR deliverables>=3 OR domains>=2) ? "parallel" : "sequential"
 UPDATE state.json: phase_designs, execution_mode, phase: "review"
@@ -248,6 +280,15 @@ UPDATE state.json: phase: "exit_plan_mode"
 ### P5: Exit Plan Mode (Survey - HALT)
 
 ```
+# GC-4: RISK ASSESSMENT
+EXECUTE: node .claude/core/scripts/plan-mode/risk-assessor.js --assess --state {state_path}
+OUTPUT: risk_assessment.score, risk_assessment.factors, risk_assessment.mitigations
+
+# GC-4: AUTONOMY DECISION
+EXECUTE: node .claude/core/scripts/plan-mode/autonomy-engine.js --decide --state {state_path}
+OUTPUT: autonomy_decision.mode, autonomy_decision.confidence, autonomy_decision.risk_score, autonomy_decision.decision_reasoning
+
+# SURVEY DISPLAY
 EXECUTE: node .claude/core/scripts/plan-mode/exit-plan-mode.js --plan-id {plan_mode_id} --survey
 
 OUTPUT:
@@ -256,15 +297,37 @@ PLAN READY - USER APPROVAL REQUIRED
 ========================================
 Plan ID: {plan_mode_id}
 Phases: {intent_sequence.length} | Mode: {execution_mode}
+Optimization Applied: {state.optimization.applied ? 'YES' : 'NO'}
+Estimated Savings: {state.optimization.estimated_savings || 0}%
+Autonomy Mode: {autonomy_decision.mode.toUpperCase()}
 [7] APPROVE & IMPLEMENT NOW
 [8] APPROVE WITH CUSTOM AGENTS
 [9] MODIFY PLAN -> Phase 2
 [0] CANCEL -> Save for later
+IF autonomy_decision.mode IN ['auto_draft', 'auto_execute'] AND NOT AUTONOMY_DISABLED:
+  [A] AUTO-APPROVE ({autonomy_decision.mode}) -> {autonomy_decision.decision_reasoning}
 ========================================
 
 HALT. WAITING FOR USER INPUT...
 IF option: EXECUTE: node .claude/core/scripts/plan-mode/exit-plan-mode.js --plan-id {plan_mode_id} --approve {option}
-IF 7: GOTO P6 | IF 8: GOTO P6 (custom) | IF 9: GOTO Phase 2 | IF 0: GOTO P7
+IF 7: GOTO P6 | IF 8: GOTO P6 (custom) | IF 9: GOTO Phase 2 | IF 0: GOTO P7 | IF A: GOTO P6 (auto)
+```
+
+#### GC-4: Auto-Approve Rules
+
+```
+IF AUTONOMY_DISABLED file exists:
+  ALWAYS force manual mode (no [A] option displayed)
+
+DECISION MATRIX:
+  confidence >= 90 AND risk_score <= 20 -> mode: auto_execute
+    [A] triggers immediate execution (equivalent to [7])
+  confidence >= 80 AND risk_score <= 30 -> mode: auto_draft
+    [A] queues plan for batch review
+  ELSE -> mode: manual
+    No [A] option available
+
+KILL SWITCH: Create .claude/Framework/commands/mais_plan_mode/AUTONOMY_DISABLED to disable all auto modes.
 ```
 
 ### P6: Execute (Read Plan From Disk - v2.0 Merged)
@@ -329,7 +392,7 @@ UPDATE state.json: phase: "done"|"cancelled", completed_at: NOW
 [ ] Phase 2: designs | subagent injection | deliverables with paths
 [ ] Phase 3: validation passed | findings.json (severity + 2 solutions)
 [ ] Phase 4: full_plan.md written | printed | execution_graph with parallel/sequential
-[ ] P5: Survey HALTED | approval [7/8/9/0] | exit-plan-mode.js
+[ ] P5: risk_assessment (GC-4) | autonomy_decision (GC-4) | Survey HALTED | approval [7/8/9/0/A]
 [ ] P6: hash validation | read from DISK | outputs created | double-check (if applicable)
 [ ] P7: agentMemory updated | state.json finalized
 ```

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 03:24 UTC                                                                   Total Commits: 353  
+|  Generated: 2026-03-09 11:40 UTC                                                                   Total Commits: 367  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 353 commits | 118 features | 81 fixes | Last: 9 mar 2026
+[R] 367 commits | 126 features | 86 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   245 commits  (35.0/day)
-|     Last 30d:  353 commits  (11.8/day)
-|     Last 90d:  353 commits  (3.9/day)
+|     Last 7d:   259 commits  (37.0/day)
+|     Last 30d:  367 commits  (12.2/day)
+|     Last 90d:  367 commits  (4.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (77)
+|   [*] NEW (85)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -105,8 +105,16 @@
 |   [f7ede50b] 09/03 - feat(cleancode): implement CleanCode Roadmap Definitivo FASE 0-5
 |   [71134854] 09/03 - feat(deepresearch): add 10x features (GEM-6 + GC1 + GC3)
 |   [8a218acb] 09/03 - feat(skills): optimize mais-deepresearch triggering v3.2
+|   [f0d28956] 09/03 - feat(prompts): add op-arch-35 Project Polishing & Hardening DEEP
+|   [26b7e97a] 09/03 - feat(verify): add deep verification script for MAIS Dashboard using Playwright
+|   [d26545c3] 09/03 - feat(webos): enterprise-grade hardening (op-arch-35)
+|   [71b2babb] 09/03 - feat(operativa): enhance memory system with quality gates v2.3.0
+|   [c177b418] 09/03 - feat(learning): add auto-learn + metrics modules v2.4.1
+|   [595a17da] 09/03 - feat(plan-mode): add G-6 confidence badge + G-2 progress bar v1.0.0
+|   [3a440f31] 09/03 - feat(game-changing): add HARD RULES for mandatory workflow execution
+|   [fd0a4d32] 09/03 - feat(brainstorming): v3.3 with bundled scripts + context optimization
 |
-|   [!] FIX (67)
+|   [!] FIX (72)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -175,8 +183,13 @@
 |   [d5024a23] 06/03 - fix(e2e): update dashboard test to expect 6 tabs including GitHub
 |   [aaaf56da] 06/03 - fix(dashboard): audit remediation -- 35 findings across 4 sprints
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
+|   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
+|   [cd4cfc08] 09/03 - fix(cleancode): remediate 17 audit findings + a11y fixes
+|   [885d156e] 09/03 - fix(10x-skill): revert HARD RULES that broke skill execution
+|   [85aba0bc] 09/03 - fix(10x-skill): restore v4.0 structure with v4.1 improvements
+|   [11d9b98a] 09/03 - fix(10x-skill): FULL revert to v4.0 (all files)
 |
-|   [?] REFACTOR (16)
+|   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
 |   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
 |   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
@@ -194,6 +207,7 @@
 |   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
 |   [0241c01c] 09/03 - refactor(skills): restructure mais-github-actions with progressive disclosure
 |   [4ee3ca13] 09/03 - refactor(skills): consolidate mais-deepresearch v3.1 with optimized triggering
+|   [a88a5814] 09/03 - refactor(game-changing): v4.0 -> v4.1 simplification + mandatory CoT
 |
 |   [#] DOCS (17)
 |   ------------------------------------------------------------------------
@@ -342,7 +356,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 349/1000
+|                                   Auto-generated from git log | Lines: 363/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

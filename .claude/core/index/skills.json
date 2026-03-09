@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-09T03:18:17.418Z",
+  "generated": "2026-03-09T11:40:09.041Z",
   "version": "1.0.0",
   "totalSkills": 37,
   "summary": {
@@ -513,16 +513,9 @@
       "name": "mais-brainstorming",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Structured ideation with deep thinking and 5-7 contrasted options. TRIGGER whenever: brainstorming, ideation, decision options, alternatives needed, strategic thinking, problem solving, feature ideas, how to approach, what options, compare approaches, need ideas, multiple solutions, pros and cons, trade-offs analysis, decision matrix, evaluate options, weigh alternatives. Typical cases: brainstorm...",
-      "purpose": "Structured ideation with deep thinking and 5-7 contrasted options",
-      "useCases": [
-        "brainstorm features",
-        "generate alternatives",
-        "compare approaches",
-        "strategic decisions",
-        "solve problems with multiple solutions",
-        "need structured options"
-      ],
+      "description": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys. TRIGGER: brainstorming, ideation, alternatives, strategic decisions, problem solving, feature ideas, \"what options\", \"how to approach\", trade-offs, decision matrix. Typical: compare approaches, generate alternatives, evaluate options, strategic choices.",
+      "purpose": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-brainstorming",

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 11:12 UTC                                                                   Total Commits: 361  
+|  Generated: 2026-03-09 11:40 UTC                                                                   Total Commits: 367  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 361 commits | 123 features | 83 fixes | Last: 9 mar 2026
+[R] 367 commits | 126 features | 86 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   253 commits  (36.1/day)
-|     Last 30d:  361 commits  (12.0/day)
-|     Last 90d:  361 commits  (4.0/day)
+|     Last 7d:   259 commits  (37.0/day)
+|     Last 30d:  367 commits  (12.2/day)
+|     Last 90d:  367 commits  (4.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (82)
+|   [*] NEW (85)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -110,8 +110,11 @@
 |   [d26545c3] 09/03 - feat(webos): enterprise-grade hardening (op-arch-35)
 |   [71b2babb] 09/03 - feat(operativa): enhance memory system with quality gates v2.3.0
 |   [c177b418] 09/03 - feat(learning): add auto-learn + metrics modules v2.4.1
+|   [595a17da] 09/03 - feat(plan-mode): add G-6 confidence badge + G-2 progress bar v1.0.0
+|   [3a440f31] 09/03 - feat(game-changing): add HARD RULES for mandatory workflow execution
+|   [fd0a4d32] 09/03 - feat(brainstorming): v3.3 with bundled scripts + context optimization
 |
-|   [!] FIX (69)
+|   [!] FIX (72)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -182,6 +185,9 @@
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
 |   [cd4cfc08] 09/03 - fix(cleancode): remediate 17 audit findings + a11y fixes
+|   [885d156e] 09/03 - fix(10x-skill): revert HARD RULES that broke skill execution
+|   [85aba0bc] 09/03 - fix(10x-skill): restore v4.0 structure with v4.1 improvements
+|   [11d9b98a] 09/03 - fix(10x-skill): FULL revert to v4.0 (all files)
 |
 |   [?] REFACTOR (17)
 |   ------------------------------------------------------------------------
@@ -350,7 +356,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 357/1000
+|                                   Auto-generated from git log | Lines: 363/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

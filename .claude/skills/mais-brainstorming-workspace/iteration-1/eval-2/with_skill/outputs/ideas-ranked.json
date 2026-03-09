@@ -1,335 +1,105 @@
 {
-  "topic": "Dashboard Performance - 8-Second Load Time",
-  "objective": "Reduce dashboard loading time and improve user experience",
-  "constraints": {
-    "time": "Quick wins preferred",
-    "team": "Single developer",
-    "stack": "Node.js HTTP server, SSE, vanilla JS, no external dependencies"
+  "session": {
+    "date": "2026-03-09",
+    "method": "SCAMPER",
+    "objective": "Reduce dashboard load time from 8s to <2s",
+    "ideas_generated": 7,
+    "winner": "Idea 1: Async I/O"
   },
-  "method": "5 Whys + SCAMPER Hybrid",
-  "root_causes": [
-    {
-      "level": 1,
-      "why": "Initial metrics collection takes time",
-      "answer": "8 seconds to load"
-    },
-    {
-      "level": 2,
-      "why": "Reading and parsing large JSON files synchronously",
-      "answer": "Slow collection"
-    },
-    {
-      "level": 3,
-      "why": "frameworkMemory.json (142KB) + maisMemory.json (356KB) = ~500KB total",
-      "answer": "Large files"
-    },
-    {
-      "level": 4,
-      "why": "MetricsCollector reads all files on every collect() call",
-      "answer": "Parsing all at once"
-    },
-    {
-      "level": 5,
-      "why": "No caching, no lazy loading, synchronous fs operations",
-      "answer": "Every call reads fresh"
-    }
-  ],
+  "context": {
+    "problem": "Dashboard takes 8 seconds to load, users report performance issues",
+    "root_causes": [
+      "Blocking I/O (fs.readFileSync) freezes event loop for 3-4s",
+      "No caching layer - metrics recalculated every request",
+      "Recursive directory scan of 96MB .claude directory",
+      "SSE broadcasts to all clients every 1000ms even if no data changed",
+      "622-line HTML file with embedded CSS causes parsing delay"
+    ]
+  },
   "ideas": [
     {
       "id": 1,
-      "scamper_letter": "S",
-      "scamper_name": "Substitute",
-      "name": "Lazy-Loaded Metrics with Streaming",
-      "concept": "Replace synchronous full-load with progressive streaming of metrics",
-      "feasibility": 8,
-      "impact": "High",
-      "unique": false,
-      "mais_fit": "High",
-      "score": 82,
-      "implementation": [
-        "Split MetricsCollector.collect() into independent collectors",
-        "Use async/await with Promise.all() for parallel collection",
-        "Emit incremental SSE events as each collector completes"
-      ],
-      "risks": [
-        {
-          "risk": "Race conditions",
-          "mitigation": "Use immutable data snapshots per collection cycle"
-        },
-        {
-          "risk": "Memory overhead",
-          "mitigation": "Implement circular buffer for metrics history (max 60 entries)"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "WebSocket streaming",
-          "difference": "More complex, bi-directional not needed"
-        },
-        {
-          "approach": "Redis caching",
-          "difference": "Adds external dependency"
-        }
-      ]
+      "name": "Substitute - Async File I/O",
+      "concept": "Replace all fs.readFileSync() calls with fs.promises to unblock event loop",
+      "feasibility": 9,
+      "impact": 10,
+      "unique": 7,
+      "mais_fit": 10,
+      "total_score": 92.5,
+      "rank": 1,
+      "winner": true
     },
     {
       "id": 2,
-      "scamper_letter": "C",
-      "scamper_name": "Combine",
-      "name": "Memory File Index + Lazy Detail Loading",
-      "concept": "Create lightweight index files that track entry counts and sizes; load full content on-demand",
-      "feasibility": 7,
-      "impact": "High",
-      "unique": true,
-      "mais_fit": "Medium",
-      "score": 78,
-      "implementation": [
-        "Generate .index.json files alongside each memory file",
-        "Dashboard loads indexes first (~1KB each vs 500KB full)",
-        "Click-to-expand loads full entry details via API call"
-      ],
-      "risks": [
-        {
-          "risk": "Index staleness",
-          "mitigation": "Regenerate on every write, add checksum validation"
-        },
-        {
-          "risk": "Extra file maintenance",
-          "mitigation": "Automate with file watchers"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "SQLite database",
-          "difference": "More complex migration"
-        },
-        {
-          "approach": "In-memory index",
-          "difference": "State management complexity"
-        }
-      ]
+      "name": "Combine - Metrics Caching Layer with TTL",
+      "concept": "Add in-memory cache with 5-second TTL to avoid recalculating unchanged metrics",
+      "feasibility": 8,
+      "impact": 9,
+      "unique": 8,
+      "mais_fit": 9,
+      "total_score": 85.5,
+      "rank": 2,
+      "winner": false
     },
     {
       "id": 3,
-      "scamper_letter": "A",
-      "scamper_name": "Adapt",
-      "name": "Adopt .toon Format for Active Memory",
-      "concept": "Use the existing .toon compressed format instead of JSON for memory files",
-      "feasibility": 9,
-      "impact": "Medium",
-      "unique": true,
-      "mais_fit": "High",
-      "score": 85,
-      "implementation": [
-        "Modify MetricsCollector to read .toon files when available",
-        "Use existing toon-manager.js for decompression",
-        "Fall back to .json if .toon missing"
-      ],
-      "risks": [
-        {
-          "risk": "CPU overhead for decompression",
-          "mitigation": "Decompression is faster than I/O savings"
-        },
-        {
-          "risk": "Format compatibility",
-          "mitigation": "Keep both formats, validate on startup"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "MessagePack binary",
-          "difference": "Similar gains, different tooling"
-        },
-        {
-          "approach": "Delta encoding",
-          "difference": "Complex implementation"
-        }
-      ]
+      "name": "Adapt - Streaming HTML with Critical CSS Inline",
+      "concept": "Stream HTML in chunks with critical CSS inline, defer non-critical styles",
+      "feasibility": 7,
+      "impact": 8,
+      "unique": 8,
+      "mais_fit": 8,
+      "total_score": 77.0,
+      "rank": 5,
+      "winner": false
     },
     {
       "id": 4,
-      "scamper_letter": "M",
-      "scamper_name": "Modify",
-      "name": "Implement Metrics Caching Layer",
-      "concept": "Add in-memory cache with TTL to avoid repeated file reads",
-      "feasibility": 9,
-      "impact": "High",
-      "unique": false,
-      "mais_fit": "High",
-      "score": 88,
-      "winner": true,
-      "implementation": [
-        "Create MetricsCache class with TTL (default 5s)",
-        "Wrap MetricsCollector methods with cache checks",
-        "Implement stale-while-revalidate pattern"
-      ],
-      "risks": [
-        {
-          "risk": "Stale data",
-          "mitigation": "TTL + file watcher ensures freshness"
-        },
-        {
-          "risk": "Memory leak",
-          "mitigation": "Implement LRU eviction, max cache size"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "Redis/Memcached",
-          "difference": "Overkill for single-server"
-        },
-        {
-          "approach": "Browser localStorage",
-          "difference": "Adds client complexity"
-        }
-      ]
+      "name": "Modify - Incremental Metrics Updates (Diff-based SSE)",
+      "concept": "Send only changed fields via SSE instead of full metrics payload every second",
+      "feasibility": 8,
+      "impact": 9,
+      "unique": 7,
+      "mais_fit": 8,
+      "total_score": 82.5,
+      "rank": 4,
+      "winner": false
     },
     {
       "id": 5,
-      "scamper_letter": "P",
-      "scamper_name": "Put to Other Use",
-      "name": "Web Worker for JSON Parsing",
-      "concept": "Offload JSON parsing to a Web Worker to avoid blocking the main thread",
+      "name": "Put to Other Use - TUI Dashboard as Metrics Precompute Service",
+      "concept": "Repurpose TUI dashboard to precompute metrics in background, web dashboard reads cache",
       "feasibility": 6,
-      "impact": "Medium",
-      "unique": false,
-      "mais_fit": "Medium",
-      "score": 65,
-      "implementation": [
-        "Create metrics-worker.js Web Worker",
-        "Move JSON.parse() calls to worker",
-        "Use postMessage() to return parsed objects"
-      ],
-      "risks": [
-        {
-          "risk": "Browser compatibility",
-          "mitigation": "Feature detection, fallback to main thread"
-        },
-        {
-          "risk": "PostMessage overhead",
-          "mitigation": "Structured clone is fast for JSON objects"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "WASM JSON parser (simdjson)",
-          "difference": "Faster but more complex"
-        },
-        {
-          "approach": "Server-side binary protocol",
-          "difference": "Requires protocol change"
-        }
-      ]
+      "impact": 6,
+      "unique": 9,
+      "mais_fit": 7,
+      "total_score": 66.0,
+      "rank": 7,
+      "winner": false
     },
     {
       "id": 6,
-      "scamper_letter": "E",
-      "scamper_name": "Eliminate",
-      "name": "Remove Unused Metrics",
-      "concept": "Audit and remove metrics that are never displayed or used",
-      "feasibility": 7,
-      "impact": "Medium",
-      "unique": false,
-      "mais_fit": "High",
-      "score": 72,
-      "implementation": [
-        "Audit dashboard HTML to identify displayed metrics",
-        "Profile which metrics are actually accessed",
-        "Remove collection for unused metrics or make lazy"
-      ],
-      "risks": [
-        {
-          "risk": "Breaking existing consumers",
-          "mitigation": "API versioning, deprecation notice"
-        },
-        {
-          "risk": "Future needs",
-          "mitigation": "Keep collectors but make optional"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "Feature flags",
-          "difference": "Configuration-based control"
-        },
-        {
-          "approach": "Configurable profiles",
-          "difference": "minimal/standard/full options"
-        }
-      ]
+      "name": "Eliminate - Framework Directory Scanning",
+      "concept": "Remove recursive .claude/Framework scan, only read specific known files",
+      "feasibility": 9,
+      "impact": 7,
+      "unique": 9,
+      "mais_fit": 9,
+      "total_score": 82.0,
+      "rank": 3,
+      "winner": false
     },
     {
       "id": 7,
-      "scamper_letter": "R",
-      "scamper_name": "Reverse",
-      "name": "Start with Empty Dashboard",
-      "concept": "Show empty dashboard immediately, populate via SSE events progressively",
+      "name": "Reverse - Client-Side Polling Instead of Server SSE",
+      "concept": "Reverse architecture: client polls /api/metrics every 5s instead of server pushing via SSE",
       "feasibility": 8,
-      "impact": "High",
-      "unique": false,
-      "mais_fit": "High",
-      "score": 80,
-      "implementation": [
-        "Remove initial state payload from SSE init event",
-        "Send skeleton/empty metrics immediately",
-        "Stream each metric category as separate events"
-      ],
-      "risks": [
-        {
-          "risk": "UI flicker",
-          "mitigation": "Smooth transitions with CSS"
-        },
-        {
-          "risk": "Incomplete state",
-          "mitigation": "Show indicators for pending data"
-        }
-      ],
-      "alternatives": [
-        {
-          "approach": "Pre-rendered skeleton HTML",
-          "difference": "SSR-style approach"
-        },
-        {
-          "approach": "Client-side mock data",
-          "difference": "Show placeholders while loading"
-        }
-      ]
+      "impact": 7,
+      "unique": 6,
+      "mais_fit": 7,
+      "total_score": 71.5,
+      "rank": 6,
+      "winner": false
     }
-  ],
-  "ranking": {
-    "winner": {
-      "id": 4,
-      "name": "Implement Metrics Caching Layer",
-      "score": 88,
-      "justification": "Highest feasibility (9/10) combined with high impact. Simplest implementation with largest immediate benefit."
-    },
-    "scoring_weights": {
-      "feasibility": 0.30,
-      "impact": 0.40,
-      "unique": 0.15,
-      "mais_fit": 0.15
-    }
-  },
-  "implementation_roadmap": {
-    "phase1": {
-      "name": "Quick Win",
-      "ideas": [4, 3],
-      "effort": "1.5 hours",
-      "expected_improvement": "50% (3-4 second load time)"
-    },
-    "phase2": {
-      "name": "Medium Effort",
-      "ideas": [7, 1],
-      "effort": "4 hours",
-      "expected_improvement": "87% (<1 second perceived load)"
-    },
-    "phase3": {
-      "name": "Long Term",
-      "ideas": [2, 6],
-      "effort": "7 hours",
-      "expected_improvement": "94% (<500ms actual load)"
-    }
-  },
-  "generated_at": "2026-03-09",
-  "skill_version": "3.1"
+  ]
 }

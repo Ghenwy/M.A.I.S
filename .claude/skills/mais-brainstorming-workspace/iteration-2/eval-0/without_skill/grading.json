@@ -1,0 +1,7 @@
+{"text": "Eval 0 - Rate Limiting v3.3 without_skill grading", "expectations": [
+  {"text": "Generates at least 5 ideas", "passed": true, "evidence": "7 alternatives generated"},
+  {"text": "Uses SCAMPER method (7 letters)", "passed": false, "evidence": "Method not explicitly specified, used generic analysis instead"},
+  {"text": "Each idea has feasibility score (1-10)", "passed": true, "evidence": "Scoring included with 9/10 for recommended solution"},
+  {"text": "Includes ranking table with MAIS+ formula", "passed": true, "evidence": "Ranking matrix included with detailed scores"},
+  {"text": "Generates ideas-ranked.json output", "passed": false, "evidence": "No ideas-ranked.json file, output in executive-summary.md instead"}
+]}
