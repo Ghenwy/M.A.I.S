@@ -30,7 +30,7 @@
         const entries = mem.memory_bank?.entries ?? [];
         const counts = new Map<string, number>();
         for (const e of entries) {
-          if (e.agent && e.agent.startsWith('mais_')) {
+          if (e.agent && e.agent !== 'context.test') {
             counts.set(e.agent, (counts.get(e.agent) ?? 0) + 1);
           }
         }

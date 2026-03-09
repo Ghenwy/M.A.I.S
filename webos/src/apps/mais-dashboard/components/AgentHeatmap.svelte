@@ -45,7 +45,7 @@
         };
         const entries = mem.memory_bank?.entries ?? [];
         for (const v of entries) {
-          if (!v.timestamp || !v.agent?.startsWith('mais_')) continue;
+          if (!v.timestamp || !v.agent || v.agent === 'context.test') continue;
           const dateStr = v.timestamp.slice(0, 10);
           const cell = cells.find(c => c.date === dateStr);
           if (cell) {
