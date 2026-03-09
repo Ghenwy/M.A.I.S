@@ -53,10 +53,6 @@
           },
           {
             "type": "command",
-            "command": "node .claude/core/scripts/toon/toon-sync.js"
-          },
-          {
-            "type": "command",
             "command": "node .claude/core/scripts/notifications/notification-hook.js session-start"
           }
         ]
@@ -102,10 +98,6 @@
           {
             "type": "command",
             "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/toon/toon-sync.js"
           },
           {
             "type": "prompt",
@@ -343,7 +335,6 @@
       ".claude/core/scripts/preflight/temp-enforcer.js",
       ".claude/core/scripts/preflight/preflight-escalate.js"
     ],
-    "toon_sync_script": ".claude/core/scripts/toon/toon-sync.js",
     "sot_path": ".claude/CLAUDE.md",
     "preflight_playbook": ".claude/core/playBooks/github.md",
     "memory_dir": ".claude/Memory/",
