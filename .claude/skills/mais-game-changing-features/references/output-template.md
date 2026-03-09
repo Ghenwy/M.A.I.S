@@ -1,4 +1,4 @@
-# Output Template - 10x Analysis v4.0
+# Output Template - 10x Analysis v4.1
 
 ## Session Header
 
@@ -9,11 +9,12 @@ Flags: [--ci] [--no-council]
 
 ---
 
-## Reasoning Chain (--compact skips)
+## CoT (MANDATORY - simplified format)
 
 ```markdown
-## Reasoning
-Intent: [decoded] | Context: [sources] | Constraints: [limits] | Risks: [identified] | Strategy: [chosen]
+## CoT: Intent -> Context -> Constraints -> Risks -> Strategy
+
+[1-line each, ~20 lines total max]
 ```
 
 ---
@@ -79,11 +80,22 @@ Problem: [desc] | Users: [personas] | Pains: [quantified] | MAIS+: [diff]
 ```markdown
 ## MR1. [Name] (X/100 [Band] | H/M/L)
 
-**What**: [1-2 lines] | **Incubation**: [condensed] | **Council**: [summary] | **Score**: R/I/E/D/M -> X
+**What**: [1-2 lines max]
+
+**Incubation**: Problem[quantified] | For[persona] | Delta[metric] | MAIS+[fit]
+
+**Council**: X/5 endorse → [Fire]/[OK] | [1-line consensus note]
+
+**Score**: R[X]/I[X]/E[X]/D[X]/M[X] → X
 
 ---
 [MR2-MR6: same structure]
 ```
+
+**Condensed format defined above**:
+- Incubation: 4 fields only (Problem/For/Delta/MAIS+)
+- Council: 1-line summary with endorse count + band
+- Score: R/I/E/D/M values + total
 
 ---
 
