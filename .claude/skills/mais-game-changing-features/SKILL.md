@@ -3,9 +3,78 @@ name: mais-game-changing-features
 description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed).
 ---
 
-# 10x Mode v4.0 - MAIS+ Edition
+# 10x Mode v4.1 - MAIS+ Edition
 
 Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
+
+## HARD RULES (Non-Negotiable)
+
+### HR-001: Input Validation
+BEFORE any analysis:
+- MANDATORY: <product> argument provided
+- MANDATORY: [objective] specified (growth/retention/revenue/efficiency)
+- IF missing: ERROR 10X-NO-GOAL, HALT execution, ask user
+
+### HR-002: Phase Execution Order
+MANDATORY sequential execution. NO phase may start until previous complete:
+```
+P0 Deep Context  -> MANDATORY output: Context Matrix + CoT
+    |
+    v (HALT if P0 incomplete)
+P1 Current Value -> MANDATORY output: 4-dimension table
+    |
+    v (HALT if P1 incomplete)
+P2 Opportunities -> MANDATORY output: 4 Massive + 6 Medium + 10 Small ideas
+    |
+    v (HALT if P2 incomplete)
+P3 Incubation    -> MANDATORY output: 7Q table for each Massive/Medium
+    |
+    v (HALT if P3 incomplete)
+P4 Scoring       -> MANDATORY output: Score table with reasoning for all ideas
+    |
+    v (HALT if P4 incomplete)
+P5 Council       -> MANDATORY output: 5 perspectives + consensus for all GC/MR
+    |
+    v (HALT if P5 incomplete)
+P6 Refinement    -> MANDATORY output: R1-R3 for [Fire] ideas
+    |
+    v (HALT if P6 incomplete)
+P7 Brand Check   -> MANDATORY output: Brand table with PASS/FAIL
+    |
+    v (HALT if P7 incomplete)
+P8 Output        -> MANDATORY output: session-N.md file created
+```
+
+### HR-003: CoT Mandatory
+Chain-of-Thought is MANDATORY for ALL sessions.
+- NO skip flag exists
+- 5-thought chain REQUIRED before ideation
+- OUTPUT section "## M.A.R.V.I.S Reasoning Chain" MUST exist
+
+### HR-004: Council Mode Mandatory
+Council Mode is MANDATORY for ALL Game-Changers and Mid-Range ideas.
+- NO skip flag exists
+- 5 perspectives (Optimist/Pessimist/Pragmatist/User/Competitor) REQUIRED
+- Consensus MUST be documented (Achieved/Divided)
+- OUTPUT section "## Council Validation" per GC/MR MUST exist
+
+### HR-005: Output Verification
+Session is NOT complete until:
+1. Directory exists: `.claude/docs/ai/<product>/10x/`
+2. File exists: `session-N.md`
+3. File contains: 4 GC sections + 6 MR sections + 10 Gems table + Roadmap + Brand Check
+
+IF any missing: Session marked INCOMPLETE with remediation steps
+
+### HR-006: Guaranteed Output
+EVERY session MUST produce these counts:
+- 4 Game-Changers (Massive scale)
+- 6 Mid-Range (Medium scale)
+- 10 Gems (Small scale)
+
+IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE, list missing items
+
+---
 
 ## IA-First Contract
 

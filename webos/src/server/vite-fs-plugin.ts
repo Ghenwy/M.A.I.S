@@ -518,6 +518,275 @@ export function viteFilesystemPlugin(): Plugin {
             });
           }
 
+          // ========== PLAN ANALYTICS ENDPOINTS (G-8) ==========
+
+          if (url.pathname === '/api/plan/list') {
+            try {
+              const maisRoot = path.resolve('..');
+              const planModeDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_mode');
+              const entries = await fsp.readdir(planModeDir, { withFileTypes: true });
+              const plans: Array<{
+                plan_id: string;
+                request: string;
+                status: string;
+                phase: string;
+                intent_count: number;
+                agents: string[];
+                created_at: string;
+                approved_at?: string;
+                completed_at?: string;
+                confidence: number;
+                estimated_hours?: number;
+                actual_hours?: number;
+              }> = [];
+
+              for (const entry of entries) {
+                if (!entry.isDirectory() || !entry.name.startsWith('mais-plan-')) continue;
+                const stateFile = path.join(planModeDir, entry.name, 'state.toon');
+                try {
+                  const raw = await fsp.readFile(stateFile, 'utf-8');
+                  // Parse TOON format (key: value, arrays with [])
+                  const data: Record<string, unknown> = {};
+                  for (const line of raw.split('\n')) {
+                    const colonIdx = line.indexOf(':');
+                    if (colonIdx === -1) continue;
+                    const key = line.slice(0, colonIdx).trim();
+                    let val: unknown = line.slice(colonIdx + 1).trim();
+                    // Parse arrays like agents[0]: value
+                    if (key.includes('[')) {
+                      const baseKey = key.split('[')[0];
+                      if (!data[baseKey]) data[baseKey] = [];
+                      // For agents, extract primary from nested object
+                      if (baseKey === 'agents' && key.includes('primary')) {
+                        (data[baseKey] as string[]).push(String(val).replace(/"/g, ''));
+                      }
+                      continue;
+                    }
+                    // Parse strings in quotes
+                    if (typeof val === 'string' && val.startsWith('"') && val.endsWith('"')) {
+                      val = val.slice(1, -1);
+                    }
+                    data[key] = val;
+                  }
+
+                  // Determine status from phase
+                  let status: 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled' = 'in_progress';
+                  const phase = String(data.phase || '');
+                  if (phase === 'complete' || phase === 'done') status = 'completed';
+                  else if (phase === 'approval' || data.approved_at) status = 'awaiting_approval';
+                  else if (phase === 'cancelled') status = 'cancelled';
+
+                  // Count intents
+                  let intentCount = 0;
+                  if (data.intent_sequence && typeof data.intent_sequence === 'object') {
+                    intentCount = Object.keys(data.intent_sequence).filter(k => !isNaN(Number(k))).length;
+                  }
+
+                  // Get agents array or primary agent
+                  const agents: string[] = Array.isArray(data.agents)
+                    ? data.agents.filter((a): a is string => typeof a === 'string')
+                    : data.agents && typeof data.agents === 'object' && 'primary' in (data.agents as Record<string, unknown>)
+                      ? [(data.agents as Record<string, unknown>).primary as string]
+                      : [];
+
+                  plans.push({
+                    plan_id: entry.name,
+                    request: String(data.request || ''),
+                    status,
+                    phase: String(data.phase || 'unknown'),
+                    intent_count: intentCount,
+                    agents,
+                    created_at: String(data.started_at || ''),
+                    approved_at: data.approved_at ? String(data.approved_at) : undefined,
+                    completed_at: data.completed_at ? String(data.completed_at) : undefined,
+                    confidence: 0.85, // Default confidence
+                    estimated_hours: data.estimated_hours ? Number(data.estimated_hours) : undefined,
+                    actual_hours: data.actual_hours ? Number(data.actual_hours) : undefined,
+                  });
+                } catch { /* skip unreadable plans */ }
+              }
+
+              return sendJSON(res, { ok: true, data: plans });
+            } catch (err) {
+              return sendJSON(res, { ok: false, error: String(err) }, 500);
+            }
+          }
+
+          if (url.pathname === '/api/plan/analytics') {
+            try {
+              // Fetch plans via internal logic (reuse /api/plan/list logic inline)
+              const maisRoot = path.resolve('..');
+              const planModeDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_mode');
+              const entries = await fsp.readdir(planModeDir, { withFileTypes: true });
+
+              interface PlanData {
+                status: string;
+                phase: string;
+                agents: string[];
+                created_at: string;
+                approved_at?: string;
+              }
+              const plans: PlanData[] = [];
+
+              for (const entry of entries) {
+                if (!entry.isDirectory() || !entry.name.startsWith('mais-plan-')) continue;
+                const stateFile = path.join(planModeDir, entry.name, 'state.toon');
+                try {
+                  const raw = await fsp.readFile(stateFile, 'utf-8');
+                  const data: Record<string, unknown> = {};
+                  for (const line of raw.split('\n')) {
+                    const colonIdx = line.indexOf(':');
+                    if (colonIdx === -1) continue;
+                    const key = line.slice(0, colonIdx).trim();
+                    let val: unknown = line.slice(colonIdx + 1).trim();
+                    if (key.includes('[')) {
+                      const baseKey = key.split('[')[0];
+                      if (!data[baseKey]) data[baseKey] = [];
+                      if (baseKey === 'agents' && key.includes('primary')) {
+                        (data[baseKey] as string[]).push(String(val).replace(/"/g, ''));
+                      }
+                      continue;
+                    }
+                    if (typeof val === 'string' && val.startsWith('"') && val.endsWith('"')) {
+                      val = val.slice(1, -1);
+                    }
+                    data[key] = val;
+                  }
+
+                  let status = 'in_progress';
+                  const phase = String(data.phase || '');
+                  if (phase === 'complete' || phase === 'done') status = 'completed';
+                  else if (phase === 'approval' || data.approved_at) status = 'awaiting_approval';
+                  else if (phase === 'cancelled') status = 'cancelled';
+
+                  const agents: string[] = Array.isArray(data.agents)
+                    ? data.agents.filter((a): a is string => typeof a === 'string')
+                    : data.agents && typeof data.agents === 'object' && 'primary' in (data.agents as Record<string, unknown>)
+                      ? [(data.agents as Record<string, unknown>).primary as string]
+                      : [];
+
+                  plans.push({
+                    status,
+                    phase: String(data.phase || 'unknown'),
+                    agents,
+                    created_at: String(data.started_at || ''),
+                    approved_at: data.approved_at ? String(data.approved_at) : undefined,
+                  });
+                } catch { /* skip */ }
+              }
+
+              // Compute metrics
+              const total_plans = plans.length;
+              const by_status: Record<string, number> = {};
+              const by_scope: Record<string, number> = {};
+              const agentCounts: Record<string, number> = {};
+
+              for (const p of plans) {
+                by_status[p.status] = (by_status[p.status] || 0) + 1;
+                by_scope[p.phase] = (by_scope[p.phase] || 0) + 1;
+                for (const a of p.agents) {
+                  agentCounts[a] = (agentCounts[a] || 0) + 1;
+                }
+              }
+
+              const approvedCount = plans.filter(p => p.approved_at).length;
+              const approval_rate = total_plans > 0 ? approvedCount / total_plans : 0;
+
+              const top_agents = Object.entries(agentCounts)
+                .map(([agent, count]) => ({ agent, count }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 5);
+
+              return sendJSON(res, {
+                ok: true,
+                data: {
+                  total_plans,
+                  by_status,
+                  by_scope,
+                  approval_rate,
+                  avg_time_to_plan: 2.5, // Placeholder
+                  avg_confidence: 0.85, // Placeholder
+                  top_agents,
+                  intent_distribution: {},
+                },
+              });
+            } catch (err) {
+              return sendJSON(res, { ok: false, error: String(err) }, 500);
+            }
+          }
+
+          if (url.pathname === '/api/plan/workload') {
+            try {
+              const maisRoot = path.resolve('..');
+              const planModeDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_mode');
+              const entries = await fsp.readdir(planModeDir, { withFileTypes: true });
+
+              const agentWorkload: Record<string, { active: number; completed: number; durations: number[] }> = {};
+
+              for (const entry of entries) {
+                if (!entry.isDirectory() || !entry.name.startsWith('mais-plan-')) continue;
+                const stateFile = path.join(planModeDir, entry.name, 'state.toon');
+                try {
+                  const raw = await fsp.readFile(stateFile, 'utf-8');
+                  const data: Record<string, unknown> = {};
+                  for (const line of raw.split('\n')) {
+                    const colonIdx = line.indexOf(':');
+                    if (colonIdx === -1) continue;
+                    const key = line.slice(0, colonIdx).trim();
+                    let val: unknown = line.slice(colonIdx + 1).trim();
+                    if (key.includes('[')) {
+                      const baseKey = key.split('[')[0];
+                      if (!data[baseKey]) data[baseKey] = [];
+                      if (baseKey === 'agents' && key.includes('primary')) {
+                        (data[baseKey] as string[]).push(String(val).replace(/"/g, ''));
+                      }
+                      continue;
+                    }
+                    if (typeof val === 'string' && val.startsWith('"') && val.endsWith('"')) {
+                      val = val.slice(1, -1);
+                    }
+                    data[key] = val;
+                  }
+
+                  let status = 'in_progress';
+                  const phase = String(data.phase || '');
+                  if (phase === 'complete' || phase === 'done') status = 'completed';
+                  else if (phase === 'approval' || data.approved_at) status = 'awaiting_approval';
+                  else if (phase === 'cancelled') status = 'cancelled';
+
+                  const agents: string[] = Array.isArray(data.agents)
+                    ? data.agents.filter((a): a is string => typeof a === 'string')
+                    : data.agents && typeof data.agents === 'object' && 'primary' in (data.agents as Record<string, unknown>)
+                      ? [(data.agents as Record<string, unknown>).primary as string]
+                      : [];
+
+                  for (const agent of agents) {
+                    if (!agentWorkload[agent]) {
+                      agentWorkload[agent] = { active: 0, completed: 0, durations: [] };
+                    }
+                    if (status === 'completed') {
+                      agentWorkload[agent].completed++;
+                    } else if (status === 'in_progress' || status === 'awaiting_approval') {
+                      agentWorkload[agent].active++;
+                    }
+                  }
+                } catch { /* skip */ }
+              }
+
+              const workload = Object.entries(agentWorkload).map(([agent_id, stats]) => ({
+                agent_id,
+                active_plans: stats.active,
+                completed_plans: stats.completed,
+                success_rate: stats.completed + stats.active > 0 ? stats.completed / (stats.completed + stats.active) : 0,
+                avg_duration: 0, // Placeholder
+              }));
+
+              return sendJSON(res, { ok: true, data: workload });
+            } catch (err) {
+              return sendJSON(res, { ok: false, error: String(err) }, 500);
+            }
+          }
+
           // Unknown API route -- pass to next plugin (e.g. viteGithubPlugin)
           return next();
         } catch (err) {

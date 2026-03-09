@@ -1,13 +1,14 @@
 /**
  * @owner mais_tech_worker_one
  * MAIS+ Plan Mode Test Suite
- * Foundation Features G-6 (Confidence Badge) + G-2 (Progress Bar)
+ * Foundation Features G-6 (Confidence Badge) + G-2 (Progress Bar) + MR-2 (Intent Chaining)
  *
  * Aggregates all plan-mode tests:
- * - confidence-scorer.test.js
- * - progress-emitter.test.js
+ * - confidence-scorer.test.js (Phase 1)
+ * - progress-emitter.test.js (Phase 1)
+ * - intent-analyzer.test.js (Phase 3 - MR-2)
  *
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 const { execSync } = require('child_process');
@@ -53,10 +54,14 @@ function runTestFile(testFile) {
  * Run all plan-mode tests
  */
 function runTests() {
-    const tests = ['confidence-scorer.test.js', 'progress-emitter.test.js'];
+    const tests = [
+        'confidence-scorer.test.js',
+        'progress-emitter.test.js',
+        'intent-analyzer.test.js'
+    ];
 
     console.log('========================================');
-    console.log('Plan Mode Test Suite');
+    console.log('Plan Mode Test Suite (G-6 + G-2 + MR-2)');
     console.log('========================================\n');
 
     let totalPassed = 0;

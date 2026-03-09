@@ -39,6 +39,24 @@ Return structured findings:
 }
 ```
 
+## Dependency Hints (MR-2)
+When designing deliverables, consider dependency ordering:
+- **CREATE before FIX**: Files created must exist before fixes are applied
+- **ANALYZE before REFACTOR**: Analysis findings guide refactoring decisions
+- **File path analysis**: Deliverables should reference exact paths for dependency detection
+- **Parallel opportunities**: Independent deliverables can be grouped for parallel execution
+
+Include in your output:
+```
+{
+  "dependency_hints": {
+    "produces": ["list of files/concepts this intent produces"],
+    "requires": ["list of files/concepts this intent needs from prior intents"],
+    "parallel_safe": true|false
+  }
+}
+```
+
 ## Confidence Assessment (G-6)
 When providing findings, include your assessment of:
 - How well you understand the codebase context

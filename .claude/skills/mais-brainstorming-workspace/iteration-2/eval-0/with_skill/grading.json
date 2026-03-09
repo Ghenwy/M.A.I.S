@@ -1,0 +1,7 @@
+{"text": "Eval 0 - Rate Limiting v3.3 with_skill grading", "expectations": [
+  {"text": "Generates at least 5 ideas", "passed": true, "evidence": "7 ideas generated using SCAMPER method"},
+  {"text": "Uses SCAMPER method (7 letters)", "passed": true, "evidence": "SCAMPER applied: Substitute, Combine, Adapt, Modify, Put to other use, Eliminate, Reverse"},
+  {"text": "Each idea has feasibility score (1-10)", "passed": true, "evidence": "Each idea has 'Feasibility: X/10' score in ideas-ranked.json"},
+  {"text": "Includes ranking table with MAIS+ formula", "passed": true, "evidence": "PHASE 3 ranking with weighted formula (30% feasibility + 40% impact + 15% unique + 15% MAIS+ fit)"},
+  {"text": "Generates ideas-ranked.json output", "passed": true, "evidence": "ideas-ranked.json exists (15KB) with complete metadata"}
+]}

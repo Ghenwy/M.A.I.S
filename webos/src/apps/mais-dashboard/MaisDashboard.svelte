@@ -22,6 +22,7 @@
   import UsageEconomics from './components/UsageEconomics.svelte';
   import GithubPanel from './components/GithubPanel.svelte';
   import CleanCodePanel from './components/CleanCodePanel.svelte';
+  import PlanAnalytics from './components/PlanAnalytics.svelte';
 
   interface Props { bus: EventBus; windowId?: string; }
   const { bus, windowId }: Props = $props();
@@ -51,6 +52,7 @@
     { id: 'overview',      label: 'Overview' },
     { id: 'memory',        label: 'Memory' },
     { id: 'agents',        label: 'Agents' },
+    { id: 'plans',         label: 'Plans' },
     { id: 'intelligence',  label: 'Intelligence' },
     { id: 'quality',       label: 'Quality' },
     { id: 'tools',         label: 'Tools' },
@@ -105,6 +107,13 @@
       <div class="panel-stack">
         <AgentHeatmap {bus} />
         <TimelineGantt {bus} />
+      </div>
+
+    {:else if activePanel === 'plans'}
+      <div class="panel-grid panel-plans">
+        <div class="col-full">
+          <PlanAnalytics {bus} />
+        </div>
       </div>
 
     {:else if activePanel === 'intelligence'}
