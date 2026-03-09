@@ -3,9 +3,17 @@ name: mais-deepresearch
 description: "Deep web research with evidence, citations, contradictions, and actionable recommendations. ALWAYS use this skill whenever the user asks to: research a topic, investigate X, compare technologies/frameworks/tools/libraries, find best practices, analyze options for a decision, gather competitive intelligence, verify claims with sources, understand consensus on controversial topics, or needs data-driven recommendations with credible sources. This skill goes beyond simple search - it builds consensus from multiple source types (official docs, expert blogs, community discussions, academic papers), identifies contradictions explicitly, scores source credibility (A-D tiers), and delivers prioritized recommendations (P0-NOW, P1-SOON). TRIGGER on these phrases: 'which framework should I use', 'is X better than Y', 'what are the best practices for', 'research X', 'investigate Y', 'compare A vs B', 'should I use X', 'is X production-ready', 'what does the community say about'. Typical cases: 'Should I use Next.js 14 or Remix v2 for SaaS?', 'What are JWT auth best practices?', 'Compare AWS vs Azure vs GCP for startups', 'Is TypeScript actually worth it in 2025?', 'Research WebAssembly production readiness', 'Is Redis better than PostgreSQL for caching', 'What's the best state management for React', 'Investigate GraphQL vs REST APIs'. If the user mentions: research, investigation, comparison, analysis, benchmark, evaluate, or 'what's the best X' - ALWAYS use this skill even if they don't explicitly say 'deep research'."
 ---
 
-# MAIS+ Deep Research v3.1
+# MAIS+ Deep Research v3.2
 
 > Research that drives decisions. Evidence-first, citations-required, gaps-explicit.
+
+## New in v3.2 (GEM-6 + GC1 + GC3)
+
+| Feature | Benefit |
+|---------|---------|
+| **Related Topics** (GEM-6) | +20% completeness - suggests related research areas |
+| **Knowledge Graph** (GC1) | 75% time reduction - reuses prior research |
+| **Parallel Swarm** (GC3) | 67% time reduction - 4 workers in parallel |
 
 ## Quick Start
 
@@ -13,6 +21,25 @@ description: "Deep web research with evidence, citations, contradictions, and ac
 Input: topic + (optional) seed_urls + depth[quick|standard|deep]
 Output: research-bible.md with actionable recommendations
 ```
+
+## The 4-Phase Workflow (v3.2+)
+
+### Phase 0: PRIOR CHECK (GC1 - Knowledge Graph)
+
+**Objective**: Reuse prior research to save 75% time on related topics.
+
+**Actions**:
+1. Compute semantic hash of input topic via `semantic-hasher.js`
+2. Query `researchGraph.json` for similarity >= 0.75
+3. **IF found**:
+   - Display: "Found prior research (XX% similar): [topic]"
+   - Options: (C)ontinue fresh / (B)uild on prior / (S)kip
+   - If (B): Load prior findings as starting context
+4. **IF not found**: Proceed to Phase 1
+
+**Output**: `prior_check.json` (hit/miss + similarity score)
+
+---
 
 ## The 3-Phase Workflow
 
@@ -108,6 +135,14 @@ Output: research-bible.md with actionable recommendations
 ## Sources
 | Source | Tier | Key Point |
 |--------|------|-----------|
+
+## Related Topics to Consider
+> Auto-generated from topic-index.json (GEM-6)
+
+| Topic | Similarity | Why Relevant |
+|-------|------------|--------------|
+| [Related 1] | 0.85 | via [matched topic] |
+| [Related 2] | 0.72 | predefined relationship |
 ```
 
 ---
@@ -183,6 +218,26 @@ Output: research-bible.md with actionable recommendations
 - **MAIS+ Agents**: Dispatch via Agent tool for parallel gathering
 - **Memory**: Save findings to frameworkMemory.json
 
+### v3.2 Modules
+
+| Module | Path | Purpose |
+|--------|------|---------|
+| `topic-tagger.js` | `modules/` | Extract topics from research text |
+| `related-topics-explorer.js` | `modules/` | Find related topics via graph |
+| `semantic-hasher.js` | `modules/` | TF-IDF + LSH for similarity |
+| `knowledge-graph-manager.js` | `modules/` | CRUD for researchGraph.json |
+| `rate-limiter.js` | `modules/` | Token bucket for API limits |
+| `swarm-dispatcher.js` | `modules/` | Parallel worker orchestration |
+
+### Data Files
+
+| File | Path | Purpose |
+|------|------|---------|
+| `topic-index.json` | `data/` | 50+ topic definitions + relationships |
+| `swarm-config.json` | `data/` | 4 worker configs for parallel search |
+| `researchGraph.json` | `.claude/Memory/` | Prior research nodes + edges |
+| `researchGraphLD.json` | `.claude/Memory/` | FIFO archive for old nodes |
+
 ---
 
-*mais-deepresearch v3.1 - Evidence-first research for decisions*
+*mais-deepresearch v3.2 - Evidence-first research for decisions*

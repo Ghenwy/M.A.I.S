@@ -134,7 +134,7 @@
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
-  .badge-lime { background: rgba(127, 255, 0, 0.12); color: var(--mais-lime); }
+  .badge-lime { background: rgba(34, 197, 94, 0.15); color: var(--mais-green); }
 
   .card-body {
     padding: var(--mais-space-3) var(--mais-space-4);

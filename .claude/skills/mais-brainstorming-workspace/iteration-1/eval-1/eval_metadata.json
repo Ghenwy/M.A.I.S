@@ -1,0 +1,21 @@
+{
+  "eval_id": 1,
+  "eval_name": "technical-decision-rest-vs-graphql",
+  "prompt": "Compare REST vs GraphQL for our new API architecture. Analy pros/cons, trade-offs. Which approach fits our context better? Why? Output structured ideas with actionable bullets. Do not use generic suggestions - generate 5-7 contrasted ideas minimum. Include implementation steps, improvements, advantages, risks, mitigation, alternatives, feasibility score.",
+  "assertions": [
+  {
+    "id": "BRAIN-001",
+    "description": "Output contains 5-7 ideas minimum",
+    "expected": true
+  },
+  {
+    "id": "BRAIN-002",
+    "description": "Technical decision includes pros/cons, trade-offs, clear recommendation with rationale",
+    "expected": true
+  },
+  {
+    "id": "BRAIN-003",
+    "description": "Performance problem includes root causes and 2-3 solutions with feasibility scores",
+    "expected": true
+  }
+]

@@ -10,5 +10,8 @@
   },
   "overrides": {
     "minimatch": "^10.2.1"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.1"
   }
 }

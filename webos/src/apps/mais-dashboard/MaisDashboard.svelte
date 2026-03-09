@@ -21,6 +21,7 @@
   import CascadeTree from './components/CascadeTree.svelte';
   import UsageEconomics from './components/UsageEconomics.svelte';
   import GithubPanel from './components/GithubPanel.svelte';
+  import CleanCodePanel from './components/CleanCodePanel.svelte';
 
   interface Props { bus: EventBus; windowId?: string; }
   const { bus, windowId }: Props = $props();
@@ -51,6 +52,7 @@
     { id: 'memory',        label: 'Memory' },
     { id: 'agents',        label: 'Agents' },
     { id: 'intelligence',  label: 'Intelligence' },
+    { id: 'quality',       label: 'Quality' },
     { id: 'tools',         label: 'Tools' },
     { id: 'github',        label: 'GitHub' },
   ] as const;
@@ -117,6 +119,13 @@
         </div>
       </div>
 
+    {:else if activePanel === 'quality'}
+      <div class="panel-grid panel-quality">
+        <div class="col-full">
+          <CleanCodePanel {bus} />
+        </div>
+      </div>
+
     {:else if activePanel === 'tools'}
       <div class="panel-grid panel-tools">
         <div class="col-main">
@@ -155,7 +164,7 @@
     --db-text:       rgba(255, 255, 255, 0.92);
     --db-text-dim:   rgba(255, 255, 255, 0.70);
     --db-text-mute:  rgba(255, 255, 255, 0.62);
-    --db-text-faint: rgba(255, 255, 255, 0.45);
+    --db-text-faint: rgba(255, 255, 255, 0.70);
     /* Semantic border tokens */
     --db-border:      rgba(255, 255, 255, 0.12);
     --db-border-sub:  rgba(255, 255, 255, 0.06);
@@ -201,7 +210,7 @@
     --db-text:       rgba(11, 11, 69, 0.92);
     --db-text-dim:   rgba(11, 11, 69, 0.65);
     --db-text-mute:  rgba(11, 11, 69, 0.62);
-    --db-text-faint: rgba(11, 11, 69, 0.45);
+    --db-text-faint: rgba(11, 11, 69, 0.60);
     --db-border:      rgba(11, 11, 69, 0.12);
     --db-border-sub:  rgba(11, 11, 69, 0.07);
     --db-card-border: rgba(30, 144, 255, 0.20);

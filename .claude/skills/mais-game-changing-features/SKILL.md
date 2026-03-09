@@ -1,562 +1,290 @@
 ---
 name: mais-game-changing-features
-description: Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis, guaranteed output format (4 game-changers, 6 mid-range, 10 gems), and strategic prioritization.
+description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed).
 ---
 
-# 10x Mode v3.0 - MAIS+ Edition
+# 10x Mode v4.0 - MAIS+ Edition
 
-Strategic product thinking by MAIS+ Framework. Find moves that 10x product value with **guaranteed output structure** and **deep MAIS+ identity**.
-
-**v3.0 HIGHLIGHTS**:
-- **GUARANTEED OUTPUT**: Always 4 game-changers + 6 mid-range + 10 gems
-- **Deep Context Phase**: New deep context analysis phase before ideation
-- **MAIS+ Identity**: Brand identity throughout all output
-- **Enhanced Frameworks**: Jobs To Be Done, Blue Ocean, Mental Models
-- **Think Deeper**: 7 incubation questions (previously 5), more rigor
-
-**v2.1 PRESERVED**: Incubation (5->7 deep questions), Stress Test, 3-Round Refinement, First Principles Drill, Calculated Scoring, Confidence Tracking.
+Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
 
 ## IA-First Contract
-Inputs
-- Target product/area
-- Primary objective (growth, retention, revenue, efficiency)
-- Constraints (time, team, budget, risks)
 
-Constraints
-- NO incrementalism without 10x justification
-- Measurable and falsifiable hypotheses
-- Real evidence from codebase/docs when available
-
-Outputs
-- **4 Game-Changers** (Massive, transformative)
-- **6 Mid-Range Improvements** (Medium, force multipliers)
-- **10 Gems** (Small, high impact/low effort)
-
-Quality Gates
-- All opportunities incubated (7 questions)
-- Full stress test for [Fire]/[OK]
-- 3 rounds of refinement documented
-- Calculated scoring (not subjective)
-- MAIS+ identity in output
-
-Error Codes
-- `10X-NO-GOAL`: Objective not defined
-- `10X-NO-METRICS`: Missing impact metrics
-- `10X-NO-DEEP`: Insufficient deep analysis
-- `10X-NO-MAIS`: Missing MAIS+ identity in output
-
-> ALL responses go to `.claude/docs/ai/<product-or-area>/10x/session-N.md`
-> MAIS+ Framework - Strategic Product Thinking
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Product/Area + Objective (growth/retention/revenue/efficiency) + Constraints (time, team, budget) |
+| **Outputs** | 4 Game-Changers + 6 Mid-Range + 10 Gems + Prioritized Roadmap + Session Document |
+| **Quality Gates** | All Massive/Medium incubated (7Q) + Council validation + Auto-scoring with reasoning |
+| **Error Codes** | `10X-NO-GOAL`: Objective undefined / `10X-NO-METRICS`: Missing impact metrics / `10X-NO-DEEP`: Insufficient analysis |
+| **Output Path** | `.claude/docs/ai/<product>/10x/session-N.md` |
 
 ---
 
-## Session Setup
+## Invocation
 
-User provides:
-- **Product/Area**: Analysis target
-- **Current state**: Description of what exists
-- **Constraints**: Technical limits, timeline, team size
-- **Objective**: What we want to achieve (retention, growth, etc.)
-
----
-
-## Full Workflow MAIS+ v3.0
-
-### PHASE 0: Deep Context Analysis (NEW)
-
-Before ideating, analyze context deeply:
-
-**0.1 Codebase Deep Dive**:
-- What resources exist? (endpoints, components, features)
-- What data do we have? (telemetry, analytics, logs)
-- What patterns repeat? (code patterns, user flows)
-- What tech debt? (gaps, bugs, TODOs)
-
-**0.2 User Understanding**:
-- Who are the real users? (concrete personas)
-- What do they actually do? (jobs-to-be-done)
-- What hurts them? (quantified pain points)
-- What do they want but don't ask for? (latent needs)
-
-**0.3 Market Position**:
-- Who competes? (direct, alternatives)
-- What makes us unique? (differentiators)
-- What trends are emerging? (tech, market, behavior)
-
-**0.4 MAIS+ Strategic Lens**:
-- MAIS+ Value Prop: What value do we deliver?
-- MAIS+ Moat: What is defensible?
-- MAIS+ Next Level: What next layer can we reach?
-
-Output: Context Matrix with deep insights before ideation.
-
----
-
-### S1: Understand Current Value
-
-**Core Question**: What problem does this solve? For whom? How?
-
-| Dimension | Question | Answer |
-|-----------|-----------|---------|
-| Value Proposition | What problem does it solve? | |
-| Target Users | Who uses it and why? | |
-| Core Action | What core action does it facilitate? | |
-| Usage Patterns | How is it currently used? | |
-| Pain Points | What hurts today? Quantified | |
-| Delighters | What delights today? | |
-
----
-
-### S2: Find Opportunities (3 scales) - MAIS+ Enhanced
-
-**Massive** (transformative, game-changers):
-- Platform vs tool? (network effects, multi-sided, ecosystem)
-- New market/category? (expands addressable, creates blue ocean)
-- Viral loop? (users bring teams/family/colleagues)
-- Makes competitors nervous? (defensible moat, hard to copy)
-- MAIS+ Question: "What would make this 10x more valuable, not 10% better?"
-
-**Medium** (force multipliers):
-- 10x faster/easier core action?
-- What data unused? (analytics, telemetry, behavior)
-- What workflow automate? (repetitive, multi-step, friction)
-- Casual → power users? (advanced features, pro tools)
-- MAIS+ Question: "What new capability would unlock advanced usage?"
-
-**Small** (tiny, disproportionate value):
-- Single button saves minutes daily?
-- What info users hunt for? (visibility, searchability)
-- What anxiety eliminate? (confidence, peace of mind)
-- What manual remember? (cognitive load reduction)
-- MAIS+ Question: "What small change feels like magic?"
-
----
-
-### S2.5: Incubation Phase ENHANCED (Massive/Medium only)
-
-**7 DEEP QUESTIONS** (previously 5):
-
-1. **SPECIFIC PROBLEM?** Quantified. Not "better UX" → "Users lose 5.3min finding X, 4x/day"
-2. **FOR WHOM exactly?** Persona. Not "users" → "Junior devs using dashboard <3x/week, frustrated with navigation"
-3. **WHY NOW?** Timing. What changed? Tech/market/behavior/competition window?
-4. **WHAT MUST BE TRUE?** Assumptions. List ALL. Which riskiest? How validate?
-5. **WHAT METRIC changes?** Before→After quantified. "Time-to-X: 5min→30s = 90% reduction"
-6. **WHY MAIS+?** How does this align with MAIS+ value prop? (differentiation, quality)
-7. **WHAT IF WRONG?** If assumption fails, what's fallback? (pivot, alternative, partial value)
-
-**Output Table**:
-
-| Aspect | Detail |
-|--------|--------|
-| Problem (Quantified) | Specific pain with metric |
-| Target Persona | Who exactly, use case |
-| Why Now | Timing rationale (tech/market/behavior) |
-| Must-Be-True | All assumptions + riskiest marked |
-| Metric Delta | Before → After with % change |
-| MAIS+ Alignment | How fits MAIS+ identity/value |
-| Fallback Plan | What if assumption fails |
-
----
-
-### S3: Calculated Scoring - MAIS+ Enhanced
-
-**Scoring Dimensions**:
-
-| Dimension | Question | Weight |
-|-----------|-----------|---------|
-| Reach | % users affected? All(3) + Daily(3) / Most(2) + Weekly(2) / Some(1) + Rare(1) | 25% |
-| Impact | 10x/5x/2x/marginal? Transformative(3) / Significant(2) / Incremental(1) | 30% |
-| Effort | 1day/1week/1month/3months+? Trivial(3) / Moderate(2) / Complex(1) / Unknown(0) | 20% |
-| Differentiation | Unique/Better/Same/Worse? Cant copy(3) / Better(2) / Same(1) / Worse(0) | 15% |
-| MAIS+ Fit | High/Med/Low alignment with MAIS+ identity? | 10% |
-
-**Calculated Formula** (Score 0-100):
-- 85-100: [Fire] MUST DO - Game changer territory
-- 70-84: [OK] STRONG - High value, prioritize
-- 50-69: [EMOJI] INTERESTING - Needs validation
-- <50: * PASS - Not worth it now
-
----
-
-### S3.5: Stress Test Phase RUTHLESS ([Fire]/[OK] only)
-
-**4 DIMENSION STRESS TEST**:
-
-| Dimension | Question | Answer |
-|-----------|-----------|---------|
-| Failure Modes | How can it fail? Specific: "Users resist because it requires workflow change" |
-| Killer Threats | What kills this? Competitor, alternative, "Google/Apple built it"? |
-| Worst Case | Plausible worst case? "20% users hate it, tickets +300%, rollback" |
-| Validation Path | What to learn? How to validate cheaply? Prototype/interview/AB? |
-
-**MAIS+ Extra Questions**:
-- Is this incrementalism disguised as 10x?
-- Does it have network effects or is it one-off value?
-- Is it defensible over time or easy to copy?
-- Does a fanatic user rave about it? (if it doesn't excite, it's not a game-changer)
-
----
-
-### S3.75: 3-Round Refinement STRUCTURED
-
-**R1: Raw** -> Initial concept, unfiltered, describe as-is
-**R2: Refined** -> Mitigate stress test failures, prevent threats, avoid worst case
-**R3: Mature** -> Stress-tested, refined, de-risked. Clear path, known risks with mitigation
-
-**Refinement Table**:
-
-| Round | Description | Changes | Rationale |
-|-------|-------------|------------|------------|
-| R1 Raw | Initial concept | - |
-| R2 Refined | Changes after Stress Test #1 | Address findings |
-| R3 Mature | Final de-risked version | Clear implementation path |
-
----
-
-### S3.9: First Principles Drill ([Fire] Massive only)
-
-**5 WHYS TO ROOT**:
-
-Ejemplo: Changelog API Server → real-time data → dashboard commits → developers see progress → **ROOT: developer motivation**
-
-**Drill Table**:
-
-| Level | Question | Answer |
-|--------|-----------|---------|
-| Idea | What is it? | |
-| Why 1 | Why is it important? | |
-| Why 2 | Why does that matter? | |
-| Why 3 | Why does it happen? | |
-| Why 4 | What is the root cause? | |
-| **ROOT PROBLEM** | **Real problem beneath the surface** | |
-| Best Solution? | Is this the best way to solve ROOT? | |
-| Alternative? | Is there a simpler way? | |
-
----
-
-### S4: Categorize by MAIS+ Impact Types
-
-| Type | Definition | Example |
-|------|------------|----------|
-| Compounding | Value grows over time (network, data, habits) | |
-| Force Multiplier | Makes existing capabilities 10x | |
-| Platform Shift | Tool → Platform / User → Ecosystem | |
-| Market Creator | Opens new market/category | |
-| Moat Builder | Defensible advantage, hard to copy | |
-
----
-
-### S5: Prioritize with MAIS+ Framework
-
-**Do Now** (Weeks 1-4):
-- [Fire] Small/Medium, high-confidence
-- Quick wins, validate fast
-
-**Do Next** (Weeks 5-12):
-- [Fire] Massive, [OK] high-leverage
-- Strategic bets, compounding value
-
-**Explore** (Month 3-6):
-- High-risk high-reward, [EMOJI]
-- Needs validation but enormous potential
-
-**Backlog**:
-- *, low priority, someday/maybe
-
----
-
-## Idea Categories (10 MAIS+ Dimensions)
-
-Force through ALL categories to ensure comprehensive coverage:
-
-| Category | MAIS+ Question | Examples |
-|-----------|-----------------|------------|
-| Speed | What takes too long? Bottlenecks, delays, waits | |
-| Automation | What is repetitive? Copy-paste, multi-step, manual | |
-| Intelligence | What could be smarter? Prediction, recommendations | |
-| Integration | What else do users use? Connect workflows | |
-| Collaboration | How do they work together? Sharing, multiplayer | |
-| Personalization | How does everyone differ? Preferences, customization | |
-| Visibility | What is hidden? Search, discoverability | |
-| Confidence | What creates anxiety? Uncertainty, errors, unknowns | |
-| Delight | What delights? Wow moments, polish, joy | |
-| Access | Who CANNOT use it? Platforms, abilities, i18n | |
-
----
-
-## Output Format MAIS+ v3.0 - GUARANTEED
-
-```markdown
-# 10x Analysis: <Product/Area>
-**MAIS+ Framework Strategic Product Thinking**
-Session N | Date: YYYY-MM-DD | Analyst: MAIS+ Agent
-
----
-
-## MAIS+ Context Analysis
-
-### Codebase Deep Dive
-| Dimension | Finding |
-|-----------|----------|
-| Existing Resources | Components, endpoints, features found |
-| Available Data | Telemetry, analytics, usage data |
-| Patterns | Repetitive code patterns, user flows |
-| Tech Debt | Gaps, bugs, TODOs identified |
-
-### User Understanding
-| Dimension | Insight |
-|-----------|----------|
-| Real Personas | Who actually uses this |
-| Jobs To Be Done | What they're trying to accomplish |
-| Pain Points | What hurts (quantified) |
-| Latent Needs | What they want but don't ask for |
-
-### Market Position
-| Aspect | Analysis |
-|---------|----------|
-| Competitors | Who else plays here |
-| MAIS+ Differentiators | What makes us unique |
-| Emerging Trends | Tech/market shifts |
-
----
-
-## Current Value Assessment
-**Core Problem Solved**: [Specific problem description]
-**Who Uses It**: [Target personas + use cases]
-**Current Limitations**: [Pain points quantified]
-**MAIS+ Value Prop**: [What makes us unique today]
-
----
-
-## 4 GAME-CHANGERS (Massive Opportunities)
-*MAIS+ Framework - Transformative Moves*
-
-### GC1. [Name]
-
-**Concept**: What this is (2-3 lines)
-
-**Why 10x**: Transformative rationale
-
-**Incubation Analysis**:
-| Aspect | Detail |
-|--------|--------|
-| Problem (Quantified) | Specific pain with metric |
-| Target Persona | Who exactly |
-| Why Now | Timing rationale |
-| Must-Be-True | Assumptions + riskiest |
-| Metric Delta | Before → After with % |
-| MAIS+ Alignment | How fits MAIS+ identity |
-| Fallback Plan | If assumption fails |
-
-**First Principles Drill**:
-| Level | Finding |
-|-------|----------|
-| Root Problem | [Underlying problem] |
-| Best Solution | Is this best way? |
-| Alternative | Simpler option? |
-
-**Stress Test Results**:
-| Dimension | Finding |
-|-----------|----------|
-| Failure Modes | [Specific failures] |
-| Killer Threats | [Competitors/alternatives] |
-| Worst Case | [Realistic bad outcome] |
-| Validation Path | [What to learn + how] |
-
-**Refinement Journey**:
-| Round | Description | Changes |
-|-------|-------------|----------|
-| R1 Raw | [Initial concept] |
-| R2 Refined | [After stress test #1] |
-| R3 Mature | [Final de-risked version] |
-
-**Final Assessment**:
-- **Scoring**: Reach[X]/Impact[X]/Effort[X]/Diff[X]/MAIS+[X] → **[Fire]/[OK]/**
-- **Confidence**: High/Med/Low [rationale]
-- **Effort**: [Timeline]
-- **Unlocks**: [What becomes possible]
-- **Remaining Risks**: [Risk] → [Mitigation]
-
----
-
-### GC2. [Name]
-[Same structure as GC1]
-
-### GC3. [Name]
-[Same structure as GC1]
-
-### GC4. [Name]
-[Same structure as GC1]
-
----
-
-## 6 MID-RANGE IMPROVEMENTS
-*MAIS+ Framework - High-Leverage Enhancements*
-
-### MR1. [Name]
-
-**What**: Description (1-2 lines)
-**Why Powerful**: Impact rationale
-
-**Incubation**:
-| Problem | For | Why Now | Assumptions | Metric Delta | MAIS+ Fit |
-|---------|-----|---------|-------------|-------------|------------|
-| ... | ... | ... | ... | ... | ... |
-
-**Stress Test**:
-| Failures | Threats | Worst Case | Validation |
-|----------|---------|------------|------------|
-| ... | ... | ... | ... |
-
-**Refinement**: R1→R2→R3 | **Confidence**: High/Med/Low
-
-**Scoring**: Reach/Impact/Effort/Diff/MAIS+ → **[Fire]/[OK]/**
-**Effort**: [Timeline] | **Unlocks**: [What becomes possible]
-
----
-
-### MR2. [Name]
-[Same structure]
-
-### MR3. [Name]
-[Same structure]
-
-### MR4. [Name]
-[Same structure]
-
-### MR5. [Name]
-[Same structure]
-
-### MR6. [Name]
-[Same structure]
-
----
-
-## 10 GEMS (Quick Wins)
-*MAIS+ Framework - Small Changes, Massive Impact*
-
-### Gem 1. [Name]
-**What**: [One-line description]
-**Impact**: [Specific user value]
-**Effort**: [Hours/days to implement]
-**Why Gem**: [High impact/low effort rationale]
-
-**Scoring**: Reach/Impact/Effort → **[Fire]/[OK]/**
-
----
-
-### Gem 2. [Name]
-[Same structure]
-
-### Gem 3. [Name]
-[Same structure]
-
-### Gem 4. [Name]
-[Same structure]
-
-### Gem 5. [Name]
-[Same structure]
-
-### Gem 6. [Name]
-[Same structure]
-
-### Gem 7. [Name]
-[Same structure]
-
-### Gem 8. [Name]
-[Same structure]
-
-### Gem 9. [Name]
-[Same structure]
-
-### Gem 10. [Name]
-[Same structure]
-
----
-
-## MAIS+ Prioritized Roadmap
-
-### Do Now (Weeks 1-4) - Quick Wins
-1. **[Gem/Fire Small]** -- Rationale / Impact / Timeline
-2. **[Gem/Fire Small]** -- Rationale / Impact / Timeline
-3. **[Gem/Fire Small]** -- Rationale / Impact / Timeline
-
-### Do Next (Weeks 5-12) - Strategic Bets
-1. **[MR or GC]** -- Unlocks / Confidence / Timeline
-2. **[MR or GC]** -- Unlocks / Confidence / Timeline
-3. **[MR or GC]** -- Unlocks / Confidence / Timeline
-
-### Explore (Months 3-6) - High-Risk High-Reward
-1. **[GC or MR]** -- Risk / Upside / Validation needed
-2. **[GC or MR]** -- Risk / Upside / Validation needed
-
-### Backlog - Future Consideration
-1. **[Feature]** -- Why later / What would trigger re-evaluation
-
----
-
-## MAIS+ Strategic Questions
-
-### Answered This Session
-- **Q**: [Question] **A**: [Evidence-based answer]
-
-### Need Validation
-- **Q**: [Critical question] **Validation**: [How to test/learn]
-
-### Blockers
-- **Q**: [Decision requiring input] **Stakeholders**: [Who to ask]
-
----
-
-## Next Steps - MAIS+ Action Plan
-
-- [ ] **Validate**: [Specific assumptions to test with users]
-- [ ] **Research**: [Gaps to fill in understanding]
-- [ ] **Decide**: [Choices requiring stakeholder input]
-- [ ] **Build**: [First Do Now item to start with]
-
----
-
-## MAIS+ Session Metadata
-**Analyst**: MAIS+ Framework Agent
-**Date**: YYYY-MM-DD HH:MM
-**Session ID**: session-N
-**Output Path**: .claude/docs/ai/<product>/10x/session-N.md
-**MAIS+ Version**: v3.0
-
----
-
-*Powered by MAIS+ Framework - Strategic Product Thinking*
+```
+/mais-game-changing-features <product> [objective] [--ci] [--no-council] [--compact]
 ```
 
+| Flag | Triggers | Token Cost |
+|------|----------|------------|
+| (none) | Base + F1/F2/F3/F5/F6/F7 (Council DEFAULT) | ~35K |
+| --ci | +F4 Competitive Intelligence | +5K |
+| --no-council | SKIP F5 Council Mode (faster, single-perspective) | -20K |
+| --compact | Skip CoT verbose output | -3K |
+
 ---
 
-## MAIS+ Rules - Core Principles
+## Workflow MAIS+ v4.0
 
-**Foundation**:
-- THINK BIG FIRST - Don't self-censor with "too hard"
-- SMALL CAN BE HUGE - One button can change everything
-- USER VALUE > FEATURE COUNT - 10×1% ≠ 1×10x
-- BE SPECIFIC - "Better UX" is NOT an idea
-- QUESTION ASSUMPTIONS - "Users want X" may be wrong
-- COMPOUND THINKING - Prefer features that get better over time
-- NO SAFE IDEAS - If all obvious, not thinking hard enough
-- CITE EVIDENCE - Reference codebase/research findings
+**Core Principle**: Think 10x, not 10%. Every idea must incubation -> council validation -> score -> refine.
 
-**v3.0 MAIS+ Deep Thinking**:
-- INCUBATE DEEPER - 7 questions (not 5) including MAIS+ alignment + fallback
-- STRESS TEST RUTHLESS - 4 dimensions + MAIS+ specific questions
-- ITERATE TO MATURITY - 3 rounds mandatory: Raw->Refined->Mature
-- FIRST PRINCIPLES DRILL - 5 Whys for Massive, find ROOT problem
-- CALCULATED SCORING - 5 dimensions with weights (not subjective)
-- CONFIDENCE TRACKING - Every prioritized idea has High/Med/Low + rationale
-- PROBLEM FIRST - Define specific quantified problem BEFORE solution
-- ASSUMPTIONS EXPLICIT - List ALL must-be-true, mark riskiest
-- TABLES OVER PROSE - Structured format for all analysis
-- DETERMINISTIC OUTPUT - Same structure EVERY time
-- GUARANTEED QUANTITY - 4 GC + 6 MR + 10 Gems ALWAYS
-- MAIS+ IDENTITY - Brand presence throughout output
-- DEEP CONTEXT FIRST - Analyze before ideate (codebase + users + market)
+### P0: Deep Context Analysis (F3 + F7)
+
+**Step 1: Codebase Scanner (F3)**
+
+Execute `modules/codebase-scanner.md`:
+- Scan resources (Glob): `**/*.{ts,tsx,js,jsx,md,json}`
+- Find pain points (Grep): `TODO|FIXME|FEATURE|PAIN|BOTTLENECK`
+- Detect tech debt (Grep): `HACK|XXX|BUG|SLOW|COMPLEX`
+- Map user flows (Grep): `route|path|endpoint|page|screen`
+
+**Step 2: Competitive Intelligence (F4) -- OPTIONAL**
+
+IF `--ci` flag: Execute `modules/ci-injector.md`
+- 4 parallel WebSearch queries
+- Credibility scoring (A-D tiers)
+- Feature gap analysis
+
+**Step 3: Chain-of-Thought (F7) -- SKIP if --compact**
+
+THOUGHT-CHAIN execution:
+1. What is the user REALLY asking? (Decode intent)
+2. What context do I have? (Inventory available data)
+3. What are the constraints? (Time, team, budget, tech)
+4. What are the risks? (What could go wrong?)
+5. What is the BEST approach? (Optimal strategy)
+
+OUTPUT:
+```markdown
+## M.A.R.V.I.S Reasoning Chain
+### Thought 1: Intent Analysis
+[Decoded user intent]
+
+### Thought 2: Context Inventory
+[Available context sources]
+
+### Thought 3: Constraint Mapping
+[Active constraints]
+
+### Thought 4: Risk Assessment
+[Identified risks + mitigations]
+
+### Thought 5: Strategy Selection
+[Chosen approach + rationale]
+```
+
+**Gate**: Context Matrix + CoT complete before ideation.
+
+---
+
+### P1: Understand Current Value
+
+| Dimension | Question |
+|-----------|----------|
+| Value Proposition | What problem does it solve? |
+| Target Users | Who uses it and why? |
+| Core Action | What action does it facilitate? |
+| Pain Points | What hurts today? (quantified) |
+
+---
+
+### P2: Find Opportunities (3 Scales)
+
+| Scale | Trigger Question |
+|-------|------------------|
+| **Massive** | Platform shift? New market? Viral loop? Moat? |
+| **Medium** | 10x faster core? Unused data? Workflow automation? |
+| **Small** | Single button saves minutes? Hidden info? Anxiety elimination? |
+
+---
+
+### P3: Incubation Phase (Massive/Medium only)
+
+Answer 7 questions for each idea:
+1. **Specific Problem?** Quantified. Not "better UX" -> "Users lose 5.3min finding X, 4x/day"
+2. **For Whom?** Persona. Not "users" -> "Junior devs using dashboard <3x/week"
+3. **Why Now?** Timing: tech/market/behavior/competition window?
+4. **Must-Be-True?** All assumptions. Which riskiest? How validate?
+5. **Metric Delta?** Before -> After. "Time-to-X: 5min -> 30s = 90% reduction"
+6. **MAIS+ Alignment?** How fits MAIS+ identity/value?
+7. **Fallback Plan?** If assumption fails, what's the pivot?
+
+**Output**: Incubation Table per idea.
+
+---
+
+### P4: Auto-Scoring + Confidence (F1 + F2)
+
+**Auto-Scoring Engine (F1)**
+
+BEFORE any manual scoring, AI generates preliminary scores:
+
+THOUGHT-CHAIN for each idea:
+1. Who is affected? (Reach estimation)
+2. How transformative? (Impact assessment)
+3. What effort required? (Complexity analysis)
+4. Can competitors copy? (Differentiation)
+5. Does this fit MAIS+? (Brand alignment)
+
+OUTPUT per idea:
+
+| Dimension | Score (0-3) | Reasoning |
+|-----------|-------------|-----------|
+| Reach | X | [1-line justification] |
+| Impact | X | [1-line justification] |
+| Effort | X | [1-line justification] |
+| Differentiation | X | [1-line justification] |
+| MAIS+ Fit | X | [1-line justification] |
+| **TOTAL** | **X/100** | [Band: Fire/OK/EMOJI/*] |
+
+**Formula**: See `references/scoring-formula.md`
+
+**Confidence Score (F2)**:
+
+```markdown
+**Confidence**: High/Med/Low
+**Confidence Reasoning**:
+- Data quality: [What evidence supports this score?]
+- Assumption risk: [What could be wrong?]
+- Validation path: [How to increase confidence?]
+```
+
+User can OVERRIDE any score with tracked justification.
+
+---
+
+### P5: Council Mode (F5) -- DEFAULT
+
+**Trigger**: DEFAULT - Always runs unless `--no-council`
+
+Execute `modules/council-validator.md`:
+
+**Personas (Parallel)**:
+| Persona | Role |
+|---------|------|
+| Optimist | Best case analysis |
+| Pessimist | Worst case analysis |
+| Pragmatist | Reality check |
+| User | Value lens |
+| Competitor | Market lens |
+
+**Debate Protocol**: 3 rounds max
+
+**Consensus**: 3/5 must AGREE for [Fire] rating
+
+**Output**:
+```markdown
+## Council Validation: [Idea Name]
+| Persona | Position | Key Argument |
+|---------|----------|--------------|
+| Optimist | Endorse/Concern/Reject | [1-line] |
+| Pessimist | Endorse/Concern/Reject | [1-line] |
+| Pragmatist | Endorse/Concern/Reject | [1-line] |
+| User | Endorse/Concern/Reject | [1-line] |
+| Competitor | Endorse/Concern/Reject | [1-line] |
+
+**Consensus**: [Achieved/Divided]
+**Final Recommendation**: [Endorse/Downgrade/Reject]
+**Confidence Adjustment**: [Original] -> [Post-Council]
+```
+
+**Graceful Degradation**: IF timeout (5 min) OR max rounds without consensus, output summary, let user decide.
+
+---
+
+### P6: Refinement + First Principles
+
+**3-Round Refinement**: R1 (Raw) -> R2 (Mitigate stress test) -> R3 (Mature, de-risked)
+
+**First Principles Drill** (Massive [Fire] only): 5 Whys to ROOT problem.
+
+---
+
+### P7: Brand Enforcer (F6) -- POST-PROCESS
+
+Execute `modules/brand-enforcer.md`:
+
+| Criterion | Status | Notes |
+|-----------|--------|-------|
+| Color variants | PASS/FAIL | [Issues] |
+| Tone | PASS/FAIL | [Issues] |
+| Format | PASS/FAIL | [Issues] |
+| Encoding | PASS/FAIL | [Issues] |
+| Scoring | PASS/FAIL | [Issues] |
+
+**Auto-Fixes Applied**: [What was corrected]
+
+---
+
+### P8: Categorize + Prioritize
+
+**Impact Types**: Compounding / Force Multiplier / Platform Shift / Market Creator / Moat Builder
+
+**Roadmap**:
+- **Do Now** (W1-4): [Fire] Small/Medium, high-confidence, quick wins
+- **Do Next** (W5-12): [Fire] Massive, [OK] high-leverage, strategic bets
+- **Explore** (M3-6): High-risk high-reward, needs validation
+- **Backlog**: Low priority, someday/maybe
+
+---
+
+## Output Structure (Guaranteed)
+
+**EVERY session produces**:
+- 4 Game-Changers (Massive, transformative)
+- 6 Mid-Range Improvements (Medium, force multipliers)
+- 10 Gems (Small, high impact/low effort)
+
+**Full template**: See `references/output-template.md`
+
+---
+
+## Session Persistence
+
+**Auto-Save**: After each phase, write to `workspace/sessions/session-{N}.json`
+
+**Resume Protocol**: On invocation, check for existing session. If found, ask user to resume or start fresh.
+
+---
+
+## Modules
+
+| Module | Trigger | Purpose |
+|--------|---------|---------|
+| `codebase-scanner.md` | Always (P0) | Auto context extraction |
+| `ci-injector.md` | --ci flag | Competitive intelligence |
+| `council-validator.md` | DEFAULT (--no-council to skip) | Multi-agent validation |
+| `brand-enforcer.md` | Always (Post-P6) | Output validation |
+
+---
+
+## References
+
+| File | Purpose |
+|------|---------|
+| `scoring-formula.md` | Formula + dimension criteria |
+| `output-template.md` | Full output structure |
+
+---
+
+## Scoring Quick Reference
+
+| Score | Band | Action |
+|-------|------|--------|
+| 85-100 | [Fire] | MUST DO - Game changer |
+| 70-84 | [OK] | STRONG - Prioritize |
+| 50-69 | [EMOJI] | INTERESTING - Validate first |
+| <50 | * | PASS - Not worth it |
 
 ---
 
@@ -567,46 +295,12 @@ Session N | Date: YYYY-MM-DD | Analyst: MAIS+ Agent
 - "What do users do DAILY that's annoying or repetitive?"
 - "What if we had 10x engineering resources? What about 1/10th?"
 - "What would a competitor need to build to KILL us?"
-- "What do power users do MANUALLY that we could make native?"
-- "What insight do we have from data that users DON'T see?"
-- "What would make this ADDICTIVE (in a good way)?"
 - "What feature sounds CRAZY but might actually work?"
-- "What's the LAZY way to solve this? (often best)"
-- "What would we do if we couldn't add ANY code?"
 
 **MAIS+ Brand**:
-- "How does this reinforce MAIS+ identity?"
 - "Is this MAIS+ quality or just good enough?"
-- "Would Montse approve this quality?"
 - "Does this make users say 'BRUTAL' or just 'meh'?"
 
-**Framework Prompts**:
-- "What's the JOB-TO-BE-DONE here?"
-- "What's the BLUE OCEAN opportunity?"
-- "What's the MENTAL MODEL users have?"
-- "What NETWORK EFFECT could we unlock?"
-
 ---
 
-## Examples MAIS+ v3.0
-
-**Example 1: Dashboard Onboarding**
-Input: "Find 10x opportunities for dashboard onboarding"
-
-Output Structure:
-- 4 Game-Changers (e.g., AI-guided setup, collaborative workspace)
-- 6 Mid-Range (e.g., template library, progress tracking)
-- 10 Gems (e.g., one-click skip, smart defaults)
-
-**Example 2: Mobile App Retention**
-Input: "Game-changing retention features for weekly actives"
-
-Output Structure:
-- 4 Game-Changers (e.g., social challenges, AI coaching)
-- 6 Mid-Range (e.g., streak recovery, personalized goals)
-- 10 Gems (e.g., push notification timing, celebration animations)
-
----
-
-*MAIS+ Framework v3.0 | game-changing-features*
-*Strategic Product Thinking with Guaranteed Output & Deep Analysis*
+*MAIS+ Framework v4.0 | Strategic Product Thinking*

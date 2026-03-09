@@ -3,11 +3,11 @@
   // Fix: COLS=5 weeks, ROWS=7 days; grid-based layout (no absolute labels); top-agents panel
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
   const DAYS = 35; // 5 weeks
   const COLS = 5;  // weeks (columns)
   const ROWS = 7;  // days of week (rows)
@@ -37,7 +37,7 @@
   onMount(async () => {
     const cells = buildEmptyGrid();
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Memory/agentMemory.json`)}`);
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/agentMemory.json`)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
         const mem = JSON.parse(json.data) as {

@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "graph": {
+    "nodes": [
+      {
+        "id": "RG-000001",
+        "topic": "Next.js 14 vs Remix v2",
+        "semantic_hash": "a1b2c3d4e5f6",
+        "summary": "Comparison of SSR frameworks for production applications. Next.js offers larger ecosystem, Remix offers better web standards compliance.",
+        "key_findings": [
+          "Next.js has 40% larger community and plugin ecosystem",
+          "Remix provides better progressive enhancement support",
+          "Both support SSR, SSG, and ISR modes"
+        ],
+        "sources_count": 12,
+        "credibility_avg": 0.82,
+        "created_at": "2026-03-09T12:00:00Z",
+        "research_path": ".claude/Framework/DocContratos/DeepResearch/nextjs-vs-remix/"
+      },
+      {
+        "id": "RG-000002",
+        "topic": "TypeScript strict mode best practices",
+        "semantic_hash": "f7e8d9c8b7a6",
+        "summary": "Best practices for enabling TypeScript strict mode in existing codebases. Incremental migration strategy recommended.",
+        "key_findings": [
+          "Enable strict mode incrementally per module",
+          "Use unknown instead of any for truly unknown types",
+          "Any usage ratio should stay below 15%"
+        ],
+        "sources_count": 8,
+        "credibility_avg": 0.88,
+        "created_at": "2026-03-08T14:30:00Z",
+        "research_path": ".claude/Framework/DocContratos/DeepResearch/typescript-strict/"
+      }
+    ],
+    "edges": [
+      {
+        "source": "RG-000001",
+        "target": "RG-000002",
+        "type": "related_to",
+        "weight": 0.65
+      }
+    ]
+  },
+  "stats": {
+    "total_nodes": 2,
+    "total_edges": 1,
+    "last_updated": "2026-03-09T12:00:00Z"
+  }
+}

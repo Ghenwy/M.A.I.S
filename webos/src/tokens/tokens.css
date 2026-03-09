@@ -202,10 +202,10 @@
   --os-accent-on:           rgba(11, 11, 69, 0.95);
 
   /* --- Semantic Colors --- */
-  --os-success:             #4ADE80;
-  --os-success-subtle:      rgba(74, 222, 128, 0.12);
-  --os-warning:             #FBBF24;
-  --os-warning-subtle:      rgba(251, 191, 36, 0.12);
+  --os-success:             #3CB371;
+  --os-success-subtle:      rgba(60, 179, 113, 0.12);
+  --os-warning:             #D4A017;
+  --os-warning-subtle:      rgba(212, 160, 23, 0.12);
   --os-error:               #F87171;
   --os-error-subtle:        rgba(248, 113, 113, 0.12);
   --os-info:                var(--mais-blue-light);

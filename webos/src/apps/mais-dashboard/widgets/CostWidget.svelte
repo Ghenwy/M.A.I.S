@@ -1,9 +1,9 @@
 <script lang="ts">
   // G-09: Cost tracking — reads real cost from status-line-state.json
   import { onMount, onDestroy } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
-  const STATE_PATH = `${MAIS_ROOT}/.claude/Framework/temp/status-line-state.json`;
+  const STATE_PATH = `${getMaisRoot()}/.claude/Framework/temp/status-line-state.json`;
 
   let sessionCost = $state(0);
   let todayCost = $state(0);
@@ -55,7 +55,7 @@
     {:else}
       <div class="cost-row">
         <span class="cost-label">Session cost</span>
-        <span class="cost-value" style="color:var(--mais-lime)">${sessionCost.toFixed(3)}</span>
+        <span class="cost-value" style="color:var(--mais-green)">${sessionCost.toFixed(3)}</span>
       </div>
       <div class="cost-row">
         <span class="cost-label">Today total</span>

@@ -1,0 +1,397 @@
+{
+  "version": "1.0.0",
+  "topics": {
+    "react": {
+      "canonical": "React",
+      "aliases": ["reactjs", "react.js", "react18", "react19"],
+      "related": ["nextjs", "remix", "vite", "typescript", "redux"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "vue": {
+      "canonical": "Vue.js",
+      "aliases": ["vuejs", "vue.js", "vue3", "vue2"],
+      "related": ["nuxt", "vite", "typescript", "pinia"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "angular": {
+      "canonical": "Angular",
+      "aliases": ["angular2", "angular17", "angular18"],
+      "related": ["typescript", "rxjs", "ngrx"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "svelte": {
+      "canonical": "Svelte",
+      "aliases": ["sveltekit", "svelte5", "svelte4"],
+      "related": ["vite", "typescript"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "nextjs": {
+      "canonical": "Next.js",
+      "aliases": ["next.js", "nextjs14", "nextjs15", "next js", "next"],
+      "related": ["react", "vercel", "ssr", "ssg", "typescript", "vite"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "nuxt": {
+      "canonical": "Nuxt",
+      "aliases": ["nuxtjs", "nuxt3", "nuxt2"],
+      "related": ["vue", "ssr", "ssg", "typescript"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "remix": {
+      "canonical": "Remix",
+      "aliases": ["remix run", "remix-run"],
+      "related": ["react", "ssr", "typescript"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "astro": {
+      "canonical": "Astro",
+      "aliases": ["astrojs"],
+      "related": ["vite", "ssg", "react", "vue", "svelte"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "solidjs": {
+      "canonical": "SolidJS",
+      "aliases": ["solid", "solid-js"],
+      "related": ["vite", "typescript"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "qwik": {
+      "canonical": "Qwik",
+      "aliases": ["qwikcity"],
+      "related": ["vite", "typescript", "ssr"],
+      "category": "framework",
+      "research_count": 0
+    },
+    "express": {
+      "canonical": "Express.js",
+      "aliases": ["expressjs", "express.js", "express"],
+      "related": ["nodejs", "typescript", "javascript"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "fastify": {
+      "canonical": "Fastify",
+      "aliases": [],
+      "related": ["nodejs", "typescript"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "nestjs": {
+      "canonical": "NestJS",
+      "aliases": ["nest.js", "nest js"],
+      "related": ["typescript", "express", "fastify"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "django": {
+      "canonical": "Django",
+      "aliases": ["django5", "django4"],
+      "related": ["python", "postgresql", "redis"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "flask": {
+      "canonical": "Flask",
+      "aliases": [],
+      "related": ["python", "gunicorn"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "fastapi": {
+      "canonical": "FastAPI",
+      "aliases": ["fast api"],
+      "related": ["python", "pydantic", "asyncio"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "springboot": {
+      "canonical": "Spring Boot",
+      "aliases": ["spring", "spring-boot"],
+      "related": ["java", "kotlin", "postgresql"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "rails": {
+      "canonical": "Rails",
+      "aliases": ["ruby on rails", "ror"],
+      "related": ["ruby", "postgresql"],
+      "category": "backend",
+      "research_count": 0
+    },
+    "typescript": {
+      "canonical": "TypeScript",
+      "aliases": ["ts", "typescript5"],
+      "related": ["javascript", "nodejs", "react", "vue", "angular"],
+      "category": "language",
+      "research_count": 0
+    },
+    "javascript": {
+      "canonical": "JavaScript",
+      "aliases": ["js", "ecmascript", "es6", "es2024"],
+      "related": ["typescript", "nodejs", "react", "vue"],
+      "category": "language",
+      "research_count": 0
+    },
+    "python": {
+      "canonical": "Python",
+      "aliases": ["py", "python3"],
+      "related": ["django", "fastapi", "flask", "postgresql"],
+      "category": "language",
+      "research_count": 0
+    },
+    "rust": {
+      "canonical": "Rust",
+      "aliases": [],
+      "related": ["wasm", "tokio", "actix"],
+      "category": "language",
+      "research_count": 0
+    },
+    "go": {
+      "canonical": "Go",
+      "aliases": ["golang"],
+      "related": ["gin", "kubernetes", "docker"],
+      "category": "language",
+      "research_count": 0
+    },
+    "java": {
+      "canonical": "Java",
+      "aliases": [],
+      "related": ["springboot", "kotlin", "maven"],
+      "category": "language",
+      "research_count": 0
+    },
+    "kotlin": {
+      "canonical": "Kotlin",
+      "aliases": [],
+      "related": ["java", "springboot", "android"],
+      "category": "language",
+      "research_count": 0
+    },
+    "postgresql": {
+      "canonical": "PostgreSQL",
+      "aliases": ["postgres", "psql", "pg"],
+      "related": ["prisma", "drizzle", "supabase"],
+      "category": "database",
+      "research_count": 0
+    },
+    "mysql": {
+      "canonical": "MySQL",
+      "aliases": [],
+      "related": ["prisma", "planetscale"],
+      "category": "database",
+      "research_count": 0
+    },
+    "mongodb": {
+      "canonical": "MongoDB",
+      "aliases": ["mongo"],
+      "related": ["mongoose", "prisma"],
+      "category": "database",
+      "research_count": 0
+    },
+    "redis": {
+      "canonical": "Redis",
+      "aliases": [],
+      "related": ["nodejs", "python", "caching"],
+      "category": "database",
+      "research_count": 0
+    },
+    "supabase": {
+      "canonical": "Supabase",
+      "aliases": [],
+      "related": ["postgresql", "auth", "storage"],
+      "category": "database",
+      "research_count": 0
+    },
+    "planetscale": {
+      "canonical": "PlanetScale",
+      "aliases": [],
+      "related": ["mysql", "vitess"],
+      "category": "database",
+      "research_count": 0
+    },
+    "prisma": {
+      "canonical": "Prisma",
+      "aliases": [],
+      "related": ["postgresql", "mysql", "mongodb", "typescript"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "drizzle": {
+      "canonical": "Drizzle ORM",
+      "aliases": ["drizzle-orm"],
+      "related": ["postgresql", "mysql", "typescript"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "aws": {
+      "canonical": "AWS",
+      "aliases": ["amazon web services"],
+      "related": ["lambda", "s3", "ec2", "dynamodb"],
+      "category": "infrastructure",
+      "research_count": 0
+    },
+    "vercel": {
+      "canonical": "Vercel",
+      "aliases": [],
+      "related": ["nextjs", "edge", "serverless"],
+      "category": "infrastructure",
+      "research_count": 0
+    },
+    "docker": {
+      "canonical": "Docker",
+      "aliases": [],
+      "related": ["kubernetes", "containers", "ci/cd"],
+      "category": "infrastructure",
+      "research_count": 0
+    },
+    "kubernetes": {
+      "canonical": "Kubernetes",
+      "aliases": ["k8s"],
+      "related": ["docker", "terraform", "helm"],
+      "category": "infrastructure",
+      "research_count": 0
+    },
+    "vite": {
+      "canonical": "Vite",
+      "aliases": [],
+      "related": ["esbuild", "rollup", "react", "vue"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "webpack": {
+      "canonical": "Webpack",
+      "aliases": [],
+      "related": ["babel", "react", "javascript"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "turbo": {
+      "canonical": "Turborepo",
+      "aliases": ["turborepo"],
+      "related": ["pnpm", "monorepo", "vite"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "pnpm": {
+      "canonical": "pnpm",
+      "aliases": [],
+      "related": ["npm", "yarn", "bun"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "bun": {
+      "canonical": "Bun",
+      "aliases": [],
+      "related": ["nodejs", "deno", "typescript"],
+      "category": "tool",
+      "research_count": 0
+    },
+    "tailwind": {
+      "canonical": "Tailwind CSS",
+      "aliases": ["tailwindcss", "tailwind4"],
+      "related": ["css", "postcss", "react", "vue"],
+      "category": "styling",
+      "research_count": 0
+    },
+    "css": {
+      "canonical": "CSS",
+      "aliases": ["css3", "cascading style sheets"],
+      "related": ["tailwind", "sass", "postcss"],
+      "category": "styling",
+      "research_count": 0
+    },
+    "ssr": {
+      "canonical": "SSR",
+      "aliases": ["server-side rendering", "server side rendering"],
+      "related": ["ssg", "isr", "nextjs", "remix"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "ssg": {
+      "canonical": "SSG",
+      "aliases": ["static site generation", "static site generator"],
+      "related": ["ssr", "astro", "nextjs"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "graphql": {
+      "canonical": "GraphQL",
+      "aliases": ["gql"],
+      "related": ["apollo", "rest", "api"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "rest": {
+      "canonical": "REST",
+      "aliases": ["restful", "rest api"],
+      "related": ["graphql", "api", "http"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "jwt": {
+      "canonical": "JWT",
+      "aliases": ["json web token"],
+      "related": ["oauth", "auth", "security"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "oauth": {
+      "canonical": "OAuth",
+      "aliases": ["oauth2", "oauth 2.0"],
+      "related": ["jwt", "auth", "security"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "testing": {
+      "canonical": "Testing",
+      "aliases": ["test", "unit test", "e2e"],
+      "related": ["jest", "vitest", "playwright", "cypress"],
+      "category": "concept",
+      "research_count": 0
+    },
+    "ai": {
+      "canonical": "AI/ML",
+      "aliases": ["artificial intelligence", "machine learning", "ml"],
+      "related": ["llm", "openai", "anthropic", "tensorflow"],
+      "category": "concept",
+      "research_count": 0
+    }
+  },
+  "relationships": [
+    { "source": "nextjs", "target": "react", "type": "depends_on", "weight": 0.95 },
+    { "source": "nextjs", "target": "vercel", "type": "deployed_on", "weight": 0.8 },
+    { "source": "nextjs", "target": "ssr", "type": "implements", "weight": 0.9 },
+    { "source": "nuxt", "target": "vue", "type": "depends_on", "weight": 0.95 },
+    { "source": "remix", "target": "react", "type": "depends_on", "weight": 0.95 },
+    { "source": "typescript", "target": "javascript", "type": "superset_of", "weight": 0.95 },
+    { "source": "react", "target": "javascript", "type": "uses", "weight": 0.9 },
+    { "source": "angular", "target": "typescript", "type": "requires", "weight": 0.95 },
+    { "source": "nestjs", "target": "typescript", "type": "requires", "weight": 0.95 },
+    { "source": "nestjs", "target": "express", "type": "built_on", "weight": 0.8 },
+    { "source": "django", "target": "python", "type": "requires", "weight": 0.95 },
+    { "source": "fastapi", "target": "python", "type": "requires", "weight": 0.95 },
+    { "source": "springboot", "target": "java", "type": "requires", "weight": 0.9 },
+    { "source": "postgresql", "target": "prisma", "type": "used_with", "weight": 0.8 },
+    { "source": "postgresql", "target": "drizzle", "type": "used_with", "weight": 0.8 },
+    { "source": "vercel", "target": "nextjs", "type": "optimized_for", "weight": 0.9 },
+    { "source": "vite", "target": "react", "type": "supports", "weight": 0.85 },
+    { "source": "vite", "target": "vue", "type": "supports", "weight": 0.85 },
+    { "source": "ssr", "target": "ssg", "type": "alternative_to", "weight": 0.6 },
+    { "source": "graphql", "target": "rest", "type": "alternative_to", "weight": 0.7 },
+    { "source": "jwt", "target": "oauth", "type": "complements", "weight": 0.7 }
+  ],
+  "stats": {
+    "total_topics": 50,
+    "total_relationships": 22,
+    "categories": ["framework", "backend", "language", "database", "infrastructure", "tool", "styling", "concept"]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "description": "Long-term archive for research graph nodes (FIFO overflow from researchGraph.json)",
+  "nodes": [],
+  "stats": {
+    "total_archived": 0,
+    "oldest_archive": null,
+    "newest_archive": null
+  }
+}

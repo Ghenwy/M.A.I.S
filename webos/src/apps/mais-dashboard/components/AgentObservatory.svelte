@@ -2,6 +2,7 @@
   // F-GC-02: Agent Activity Feed — live data from agentMemory.json + SSE /events
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
@@ -24,8 +25,10 @@
   let lastRefresh = $state<string>('');
   let error = $state<string | null>(null);
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
-  const MEMORY_PATH = `${MAIS_ROOT}/.claude/Memory/agentMemory.json`;
+  // FIX: Compute path dynamically to ensure WEBOS_ROOT is set
+  function getMemoryPath(): string {
+    return `${getMaisRoot()}/.claude/Memory/agentMemory.json`;
+  }
 
   interface AgentMemoryJSON {
     memory_bank?: { entries?: Array<{
@@ -40,12 +43,13 @@
 
   async function loadAgentMemory(): Promise<void> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(MEMORY_PATH)}`);
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(getMemoryPath())}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('File unreadable');
       const mem = JSON.parse(json.data) as AgentMemoryJSON;
       const rawArr = mem.memory_bank?.entries ?? [];
       const parsed: AgentEntry[] = rawArr
+        .filter(v => v.agent !== 'context.test' && !(v.id ?? '').startsWith('TEST-'))
         .map(v => ({
           id: v.id ?? String(Math.random()),
           agent: v.agent ?? 'unknown',
@@ -121,10 +125,10 @@
   }
 
   function agentColor(agent: string): string {
-    if (agent.includes('master')) return 'var(--mais-cyan)';
-    if (agent.includes('cto') || agent === 'mais_cto') return '#FFD700';
-    if (agent.includes('worker')) return 'var(--mais-sky)';
-    return 'var(--mais-green)';
+    if (agent.includes('cto') || agent === 'mais_cto') return '#FFD700';      // Challenger gold
+    if (agent.includes('master')) return '#C41E3A';                            // Master burgundy
+    if (agent.includes('worker')) return '#50C878';                            // Emerald green
+    return '#B8C8D8';                                                          // Diamond silver
   }
 </script>
 

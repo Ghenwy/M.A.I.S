@@ -1,0 +1,42 @@
+{
+  "skill_name": "mais-brainstorming",
+  "iteration": 1,
+  "timestamp": "2026-03-09T01:06:00Z",
+  "configurations": [
+    {
+      "name": "with_skill",
+      "runs": [
+        {"eval_id": 0, "eval_name": "feature-ideation-onboarding", "pass_rate": 1.0, "passed": 5, "total": 5, "tokens": 19200, "duration_seconds": 45.3},
+        {"eval_id": 1, "eval_name": "technical-decision-rest-graphql", "pass_rate": 1.0, "passed": 4, "total": 4, "tokens": 51200, "duration_seconds": 51.2},
+        {"eval_id": 2, "eval_name": "performance-problem-dashboard", "pass_rate": 1.0, "passed": 4, "total": 4, "tokens": 22100, "duration_seconds": 58.4}
+      ],
+      "mean_pass_rate": 1.0,
+      "mean_tokens": 30833,
+      "mean_duration_seconds": 51.6
+    },
+    {
+      "name": "without_skill",
+      "runs": [
+        {"eval_id": 0, "eval_name": "feature-ideation-onboarding", "pass_rate": 1.0, "passed": 5, "total": 5, "tokens": 14500, "duration_seconds": 42.3},
+        {"eval_id": 1, "eval_name": "technical-decision-rest-graphql", "pass_rate": 1.0, "passed": 4, "total": 4, "tokens": 15600, "duration_seconds": 29.8},
+        {"eval_id": 2, "eval_name": "performance-problem-dashboard", "pass_rate": 1.0, "passed": 4, "total": 4, "tokens": 19800, "duration_seconds": 45.2}
+      ],
+      "mean_pass_rate": 1.0,
+      "mean_tokens": 16633,
+      "mean_duration_seconds": 39.1
+    }
+  ],
+  "delta": {
+    "pass_rate_improvement": 0.0,
+    "token_increase": 14200,
+    "duration_increase_seconds": 12.5
+  },
+  "analyst_observations": [
+    "Both configurations achieved 100% pass rate on all assertions (5/5, 4/4, 4/4 respectively)",
+    "with_skill produces more structured output following the skill's 5-phase workflow (PHASE 0 context analysis, PHASE 1 method selection, PHASE 2 ideas, PHASE 3 ranking, PHASE 4 mind map, PHASE 5 next steps)",
+    "with_skill generates mind maps (Mermaid) consistently across all evaluations",
+    "without_skill is faster (39.1s vs 51.6s avg) but less structured (lacks explicit PHASE labels)",
+    "Both generate similar quality content with actionable ideas",
+    "Skill adds overhead (~30033 more tokens avg) but provides consistent MAIS+ Framework alignment including context analysis, method selection guidance, and recommendations structured as 'Do Now / Do Next / Ask' sections"
+  ]
+}

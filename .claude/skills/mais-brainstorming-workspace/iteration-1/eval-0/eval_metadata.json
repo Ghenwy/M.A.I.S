@@ -1,0 +1,20 @@
+{""eval_id": 0,
+  "eval_name": "feature-ideation-onboarding",
+  "prompt": "Necesitamos ideas para mejorar el onboarding de usuarios nuevos. El onboarding actual es lento y muchas usuarios se que abandonan en los pasos. Generate structured ideas with actionable bullets. Do not use generic suggestions - generate 5-7 contrasted ideas minimum. Include implementation steps, improvements, advantages, risks, mitigation, alternatives, feasibility score for  "assertions": [
+  {
+    "id": "BRAIN-001",
+    "description": "Output contains 5-7 ideas minimum",
+    "expected": true
+  },
+  {
+    "id": "BRAIN-002",
+    "description": "Technical decision includes pros/cons, trade-offs",
+    "expected": true
+  },
+  {
+    "id": "BRAIN-003",
+    "description": "Performance problem includes root causes, solutions, feasibility scores",
+    "expected": true
+  }
+]
+}

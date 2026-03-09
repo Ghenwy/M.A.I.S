@@ -2,6 +2,7 @@
   // F-GC-03: Remediation Co-Pilot — queued issues from analyst/fixer loop
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
@@ -17,7 +18,6 @@
 
   let issues = $state<RemediationIssue[]>([]);
   let loading = $state(true);
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
 
   const SEV_COLOR: Record<string, string> = {
     CRITICAL: '#FF4444',
@@ -29,7 +29,7 @@
   onMount(async () => {
     try {
       // Try to read latest analyst report for issues
-      const reportPath = `${MAIS_ROOT}/.claude/Framework/reports/hardening/latest/framework_health_report.json`;
+      const reportPath = `${getMaisRoot()}/.claude/Framework/reports/hardening/latest/framework_health_report.json`;
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(reportPath)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {

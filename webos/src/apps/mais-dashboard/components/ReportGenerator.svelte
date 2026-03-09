@@ -191,7 +191,7 @@
     flex: 1;
     font-family: 'Courier New', monospace;
     font-size: 10px;
-    color: var(--mais-lime);
+    color: var(--db-text-dim);
     white-space: pre-wrap;
     word-break: break-all;
   }

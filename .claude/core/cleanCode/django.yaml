@@ -1,14 +1,32 @@
-# .claude/CORE/cleanCodeRules/cleanCode/django.yaml
-version: "2025.12-Django-v1"
-stack: { domain: "backend_python", language: "Django 4.2+", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","python","django"], gates_inherit: true }
-
+version: 2025.12-Django-v1
+stack:
+  domain: backend_python
+  language: Django 4.2+
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - python
+    - django
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
     debug_false_in_prod: true
     allowed_hosts_not_wildcard: true
@@ -16,62 +34,121 @@ policy:
     secret_key_not_default: true
     migrations_consistent: true
     use_orm_or_parameterized_sql: true
-
 scan:
-  include: ["**/*.py"]
-  exclude: ["**/.git/**","**/.venv/**","**/venv/**","**/__pycache__/**","**/dist/**","**/build/**","**/.mypy_cache/**","**/.ruff_cache/**","**/static/**","**/media/**"]
-
+  include:
+    - '**/*.py'
+  exclude:
+    - '**/.git/**'
+    - '**/.venv/**'
+    - '**/venv/**'
+    - '**/__pycache__/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.mypy_cache/**'
+    - '**/.ruff_cache/**'
+    - '**/static/**'
+    - '**/media/**'
 core_principles:
   - settings_safe_by_default: true
   - models_use_orm: true
   - views_are_thin: true
   - security_middleware_enabled: true
   - migrations_are_clean: true
-
 anti_patterns:
-  - { id: DJ-DBG-001, name: "DEBUG true en prod", severity: critical, detect: { heuristics: ["debug_true_in_prod"] }, remediation: "DEBUG=False en prod; usar settings por entorno." }
-  - { id: DJ-CSRF-001, name: "CSRF deshabilitado", severity: high, detect: { heuristics: ["csrf_middleware_missing","csrf_exempt_on_public_view"] }, remediation: "Activar CSRF; limitar @csrf_exempt solo a endpoints internos." }
-  - { id: DJ-SQL-001, name: "SQL sin parametros", severity: high, detect: { heuristics: ["raw_sql_without_params"] }, remediation: "Usar ORM o parametros del driver." }
-  - { id: DJ-SEC-001, name: "SECRET_KEY insegura", severity: critical, detect: { heuristics: ["default_or_hardcoded_secret_key"] }, remediation: "Cargar desde entorno/secret manager." }
-  - { id: DJ-MIG-001, name: "Migraciones inconsistentes", severity: medium, detect: { heuristics: ["missing_migrations","conflicting_migrations"] }, remediation: "Crear migraciones y resolver conflictos." }
-
+  - id: DJ-DBG-001
+    name: DEBUG true en prod
+    severity: critical
+    detect:
+      heuristics:
+        - debug_true_in_prod
+    remediation: DEBUG=False en prod; usar settings por entorno.
+  - id: DJ-CSRF-001
+    name: CSRF deshabilitado
+    severity: high
+    detect:
+      heuristics:
+        - csrf_middleware_missing
+        - csrf_exempt_on_public_view
+    remediation: Activar CSRF; limitar @csrf_exempt solo a endpoints internos.
+  - id: DJ-SQL-001
+    name: SQL sin parametros
+    severity: high
+    detect:
+      heuristics:
+        - raw_sql_without_params
+    remediation: Usar ORM o parametros del driver.
+  - id: DJ-SEC-001
+    name: SECRET_KEY insegura
+    severity: critical
+    detect:
+      heuristics:
+        - default_or_hardcoded_secret_key
+    remediation: Cargar desde entorno/secret manager.
+  - id: DJ-MIG-001
+    name: Migraciones inconsistentes
+    severity: medium
+    detect:
+      heuristics:
+        - missing_migrations
+        - conflicting_migrations
+    remediation: Crear migraciones y resolver conflictos.
 clean_patterns:
   - id: DJ-CLEAN-SET-001
     name: Settings por entorno
     implementation:
-      - "Separar base/dev/prod; cargar secretos desde entorno."
+      - Separar base/dev/prod; cargar secretos desde entorno.
   - id: DJ-CLEAN-ORM-001
     name: ORM por defecto
     implementation:
-      - "Queries con ORM; select_related/prefetch segun caso."
+      - Queries con ORM; select_related/prefetch segun caso.
   - id: DJ-CLEAN-VIEW-001
     name: Views ligeras
     implementation:
-      - "Logica en services; views solo orquestan."
-
+      - Logica en services; views solo orquestan.
 checks:
-  - { id: DJ-CHECK-001, desc: "manage.py check --deploy", validate: ["django_check_deploy_ok==true"], severity: high }
-  - { id: DJ-MIG-001, desc: "Migraciones al dia", validate: ["migrations_clean==true"], severity: medium }
-  - { id: DJ-SEC-001, desc: "Seguridad basica", validate: ["debug_false==true","csrf_enabled==true","secret_key_safe==true"], severity: critical }
-
+  - id: DJ-CHECK-001
+    desc: manage.py check --deploy
+    validate:
+      - django_check_deploy_ok==true
+    severity: high
+  - id: DJ-MIG-001
+    desc: Migraciones al dia
+    validate:
+      - migrations_clean==true
+    severity: medium
+  - id: DJ-SEC-001
+    desc: Seguridad basica
+    validate:
+      - debug_false==true
+      - csrf_enabled==true
+      - secret_key_safe==true
+    severity: critical
 metric_detectors:
   deploy_check:
-    django_check_deploy_ok: "python manage.py check --deploy && parse"
+    django_check_deploy_ok: python manage.py check --deploy && parse
   migrations:
-    migrations_clean: "python manage.py makemigrations --check --dry-run && parse"
+    migrations_clean: python manage.py makemigrations --check --dry-run && parse
   security:
-    debug_false: "settings.DEBUG == false in prod profile"
-    csrf_enabled: "middleware_has('django.middleware.csrf.CsrfViewMiddleware')"
-    secret_key_safe: "secret_key_from_env_or_secret_manager()"
-
+    debug_false: settings.DEBUG == false in prod profile
+    csrf_enabled: middleware_has('django.middleware.csrf.CsrfViewMiddleware')
+    secret_key_safe: secret_key_from_env_or_secret_manager()
 decision_policy:
   gates_eval:
-    security: "FAIL si debug_false==false o csrf_enabled==false o secret_key_safe==false"
-    checks: "FAIL si django_check_deploy_ok==false"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    security: FAIL si debug_false==false o csrf_enabled==false o secret_key_safe==false
+    checks: FAIL si django_check_deploy_ok==false
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
-    evidence_examples: ["settings.py: DEBUG=True (DJ-DBG-001)", "views.py: @csrf_exempt en endpoint publico (DJ-CSRF-001)"]
-  autofix_guidance: ["Separar settings por entorno y desactivar DEBUG.", "Reactivar CSRF y limitar exemptions."]
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
+    evidence_examples:
+      - 'settings.py: DEBUG=True (DJ-DBG-001)'
+      - 'views.py: @csrf_exempt en endpoint publico (DJ-CSRF-001)'
+  autofix_guidance:
+    - Separar settings por entorno y desactivar DEBUG.
+    - Reactivar CSRF y limitar exemptions.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

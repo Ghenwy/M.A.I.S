@@ -1,41 +1,78 @@
-# .claude/CORE/cleanCodeRules/cleanCode/typescript.yaml
-version: "2025.12-TypeScript-v5"
-stack: { domain: "backend_frontend_ts", language: "TypeScript (ES2022+)", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","typescript"], gates_inherit: true }
-
+version: 2025.12-TypeScript-v5
+stack:
+  domain: backend_frontend_ts
+  language: TypeScript (ES2022+)
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - typescript
+  gates_inherit: true
 policy:
-
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high: ["warn","require_review","show_metrics"]
-    medium: ["warn","show_metrics","autofix"]
-    low: ["info","show_metrics","autofix"]
-  gates: # complementa limites de General (hereda: CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5)
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
     max_params_per_fn: 5
     max_statements_per_fn: 50
-    max_exports_per_module: 15         # enterprise viable (vs 10 anterior)
+    max_exports_per_module: 15
     forbid_top_level_mutation: true
     require_es_modules: true
-    any_usage_ratio_max: 0.15          # <=15% de anotaciones `any` (estandar industry viable)
-    ts_ignore_count_max: 12              # maximo 12 @ts-ignore/@ts-expect-error (legacy enterprise)
-    decorators_per_class_max: 5         # anti- "decorator hell"
-    union_members_max: 10                # para no romper exhaustividad
-
+    any_usage_ratio_max: 0.15
+    ts_ignore_count_max: 12
+    decorators_per_class_max: 5
+    union_members_max: 10
+  security_critical_rules:
+    - TS-ANY-001
+  quick_check:
+    - TS-ANY-001
 scan:
-
-  include: ["**/*.ts","**/*.tsx","**/*.mts","**/*.cts"]
-  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/.next/**","**/.nuxt/**","**/.svelte-kit/**","**/.vite/**","**/.storybook/**","**/.turbo/**","**/.parcel-cache/**","**/.output/**","**/.vercel/**","**/*.d.ts","**/*.gen.ts","**/*.test.ts","**/*.spec.ts","**/coverage/**"]
-
+  include:
+    - '**/*.ts'
+    - '**/*.tsx'
+    - '**/*.mts'
+    - '**/*.cts'
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/.cache/**'
+    - '**/.next/**'
+    - '**/.nuxt/**'
+    - '**/.svelte-kit/**'
+    - '**/.vite/**'
+    - '**/.storybook/**'
+    - '**/.turbo/**'
+    - '**/.parcel-cache/**'
+    - '**/.output/**'
+    - '**/.vercel/**'
+    - '**/*.d.ts'
+    - '**/*.gen.ts'
+    - '**/*.test.ts'
+    - '**/*.spec.ts'
+    - '**/coverage/**'
 core_principles:
-
   - types_first_strict: true
   - data_immutability_by_default: true
   - domain_errors_are_typed: true
   - async_is_structured: true
   - boundaries_are_explicit_ports: true
-
-tsconfig_required: # el agente debe verificar/forzar estos flags (target state)
-# NOTA: En repos legacy muy grandes se permite un modo de transicion | desactivando temporalmente algunas flags via override de proyecto. | Este YAML representa el estado objetivo, no necesariamente el inicial.
+tsconfig_required:
   compilerOptions:
     strict: true
     noUncheckedIndexedAccess: true
@@ -44,119 +81,245 @@ tsconfig_required: # el agente debe verificar/forzar estos flags (target state)
     useUnknownInCatchVariables: true
     noFallthroughCasesInSwitch: true
     forceConsistentCasingInFileNames: true
-    moduleResolution: "bundler"
-    module: "ESNext"
-    target: "ES2022"
-    importsNotUsedAsValues: "error"
+    moduleResolution: bundler
+    module: ESNext
+    target: ES2022
+    importsNotUsedAsValues: error
     isolatedModules: true
-
 anti_patterns:
-
-  - { id: TS-ANY-001, name: "`any` excesivo", severity: high, detect: { heuristics: ["any_usage_ratio_gt_threshold"] }, remediation: "Sustituir por unknown, generics o tipos de dominio." }
-  - { id: TS-TSIGNORE-001, name: "Exceso de @ts-ignore/@ts-expect-error", severity: high, detect: { heuristics: ["ts_ignore_count_gt_threshold"] }, remediation: "Reducir por debajo del maximo permitido o justificar con comentario `TICKET:`; preferir `satisfies`/refactor." }
-  - { id: TS-UNSAFE-001, name: "Type assertions peligrosas", severity: high, detect: { patterns: [" as any"," as unknown as "] }, remediation: "Modelar tipos; usar type guards; evitar 'double cast'." }
-  - { id: TS-DEC-001, name: "Decorators en exceso/ocultan control de flujo", severity: medium, detect: { heuristics: ["decorators_per_class_gt_5","decorator_applies_business_logic"] }, remediation: "Mover logica a servicios/puertos; mantener decoradores delgados." }
-  - { id: TS-ENUM-001, name: "Enums no const/en runtime", severity: medium, detect: { patterns: ["enum "] }, remediation: "Usar `const enum` (si compila) o unions literales + `satisfies`." }
-  - { id: TS-EXHAUST-001, name: "Switch no exhaustivo", severity: high, detect: { heuristics: ["non_exhaustive_discriminated_union"] }, remediation: "Anadir clausula `default: assertNever(x)` o case faltante." }
-  - { id: TS-PROM-001, name: "Promesas huerfanas / no `await`", severity: high, detect: { heuristics: ["floating_promises"] }, remediation: "Usar `await`/`return` y manejo de errores tipado." }
-  - { id: TS-DOMXSS-001, name: "Hundimientos DOM inseguros", severity: critical, detect: { patterns: ["innerHTML\\s*="] }, remediation: "`textContent`, plantillas seguras o sanitizado." }
-  - { id: TS-ASTRO-001, name: "Logica compleja en componentes Astro", severity: medium, detect: { heuristics: ["astro_component_with_heavy_logic"] }, remediation: "Extraer logica de negocio a modulos .ts puros, dejando .astro para composicion/markup." }
-
+  - id: TS-ANY-001
+    name: '`any` excesivo'
+    severity: high
+    detect:
+      heuristics:
+        - any_usage_ratio_gt_threshold
+    remediation: Sustituir por unknown, generics o tipos de dominio.
+  - id: TS-TSIGNORE-001
+    name: Exceso de @ts-ignore/@ts-expect-error
+    severity: high
+    detect:
+      heuristics:
+        - ts_ignore_count_gt_threshold
+    remediation: Reducir por debajo del maximo permitido o justificar con comentario `TICKET:`; preferir `satisfies`/refactor.
+  - id: TS-UNSAFE-001
+    name: Type assertions peligrosas
+    severity: high
+    detect:
+      patterns:
+        - ' as any'
+        - ' as unknown as '
+    remediation: Modelar tipos; usar type guards; evitar 'double cast'.
+  - id: TS-DEC-001
+    name: Decorators en exceso/ocultan control de flujo
+    severity: medium
+    detect:
+      heuristics:
+        - decorators_per_class_gt_5
+        - decorator_applies_business_logic
+    remediation: Mover logica a servicios/puertos; mantener decoradores delgados.
+  - id: TS-ENUM-001
+    name: Enums no const/en runtime
+    severity: medium
+    detect:
+      patterns:
+        - 'enum '
+    remediation: Usar `const enum` (si compila) o unions literales + `satisfies`.
+  - id: TS-EXHAUST-001
+    name: Switch no exhaustivo
+    severity: high
+    detect:
+      heuristics:
+        - non_exhaustive_discriminated_union
+    remediation: 'Anadir clausula `default: assertNever(x)` o case faltante.'
+  - id: TS-PROM-001
+    name: Promesas huerfanas / no `await`
+    severity: high
+    detect:
+      heuristics:
+        - floating_promises
+    remediation: Usar `await`/`return` y manejo de errores tipado.
+  - id: TS-DOMXSS-001
+    name: Hundimientos DOM inseguros
+    severity: critical
+    detect:
+      patterns:
+        - innerHTML\s*=
+    remediation: '`textContent`, plantillas seguras o sanitizado.'
+  - id: TS-ASTRO-001
+    name: Logica compleja en componentes Astro
+    severity: medium
+    detect:
+      heuristics:
+        - astro_component_with_heavy_logic
+    remediation: Extraer logica de negocio a modulos .ts puros, dejando .astro para composicion/markup.
 clean_patterns:
-
   - id: TS-CLEAN-IMMUT-001
     name: Inmutabilidad y `readonly`
     implementation:
-      - "Preferir `readonly` en props/tuplas; `as const` en literales."
-      - "No mutar parametros; copiar con spread/estructuras persistentes."
+      - Preferir `readonly` en props/tuplas; `as const` en literales.
+      - No mutar parametros; copiar con spread/estructuras persistentes.
   - id: TS-CLEAN-DOMAINTYPES-001
     name: Tipos de dominio y unions discriminadas
     implementation:
-      - "Usar `type` + `kind` discriminante; evitar enums complejos."
-      - "Exhaustividad con `assertNever`."
+      - Usar `type` + `kind` discriminante; evitar enums complejos.
+      - Exhaustividad con `assertNever`.
   - id: TS-CLEAN-GENERICS-001
     name: Generics bien acotados
     implementation:
-      - "Declarar constraints `<T extends ...>`; evitar `T = any`."
-      - "Retornos explicitos en APIs publicas."
+      - Declarar constraints `<T extends ...>`; evitar `T = any`.
+      - Retornos explicitos en APIs publicas.
   - id: TS-CLEAN-ERRORS-001
     name: Errores tipados
     implementation:
-      - "`Result<T,E>` o excepciones con `name/code` conocido."
-      - "`unknown` en catch; refinar con type guards."
+      - '`Result<T,E>` o excepciones con `name/code` conocido.'
+      - '`unknown` en catch; refinar con type guards.'
   - id: TS-CLEAN-PORTS-001
     name: Puertos finos/Adaptadores
     implementation:
-      - "Interfaces pequenas; inyeccion por constructor/fabrica."
-      - "Nada de efectos laterales al importar."
-
+      - Interfaces pequenas; inyeccion por constructor/fabrica.
+      - Nada de efectos laterales al importar.
 checks:
-
-  - { id: TS-LINT-001,  desc: "ESLint (TS) sin errores", validate: ["eslint_ts_errors==0"], severity: high }
-  - { id: TS-TSCFG-001, desc: "`tsconfig.json` estricto", validate: [ "tsconfig.strict==true","tsconfig.noUncheckedIndexedAccess==true", "tsconfig.noImplicitOverride==true","tsconfig.exactOptionalPropertyTypes==true", "tsconfig.useUnknownInCatchVariables==true","tsconfig.isolatedModules==true" ], severity: high }
-  - { id: TS-STRUCT-001, desc: "Estructura/calculo por funcion", validate: ["max_ccn_per_fn<=15","max_params_per_fn<=5","max_statements_per_fn<=50","max_nesting_depth<=5"], severity: high }
-  - { id: TS-MOD-001,   desc: "Modulos cohesivos y ESM", validate: ["max_exports_per_module<=15","no_top_level_mutation==true","esm_only==true"], severity: medium }
-  - { id: TS-ANY-CHK-001, desc: "Uso de `any` bajo control", validate: ["any_usage_ratio<=0.15"], severity: high }
-  - { id: TS-TSIGNORE-CHK-001, desc: "Limite `@ts-ignore/expect-error`", validate: ["ts_ignore_count<=12"], severity: high }
-  - { id: TS-DEC-CHK-001, desc: "Decorators contenidos", validate: ["decorators_per_class<=5"], severity: medium }
-  - { id: TS-EXHAUST-CHK-001, desc: "Switch exhaustivo", validate: ["non_exhaustive_switches==0"], severity: high }
-  - { id: TS-DOM-SEC-001, desc: "Sin sinks DOM peligrosos", validate: ["no_dangerous_dom_sinks==true"], severity: critical }
-
+  - id: TS-LINT-001
+    desc: ESLint (TS) sin errores
+    validate:
+      - eslint_ts_errors==0
+    severity: high
+  - id: TS-TSCFG-001
+    desc: '`tsconfig.json` estricto'
+    validate:
+      - tsconfig.strict==true
+      - tsconfig.noUncheckedIndexedAccess==true
+      - tsconfig.noImplicitOverride==true
+      - tsconfig.exactOptionalPropertyTypes==true
+      - tsconfig.useUnknownInCatchVariables==true
+      - tsconfig.isolatedModules==true
+    severity: high
+  - id: TS-STRUCT-001
+    desc: Estructura/calculo por funcion
+    validate:
+      - max_ccn_per_fn<=15
+      - max_params_per_fn<=5
+      - max_statements_per_fn<=50
+      - max_nesting_depth<=5
+    severity: high
+  - id: TS-MOD-001
+    desc: Modulos cohesivos y ESM
+    validate:
+      - max_exports_per_module<=15
+      - no_top_level_mutation==true
+      - esm_only==true
+    severity: medium
+  - id: TS-ANY-CHK-001
+    desc: Uso de `any` bajo control
+    validate:
+      - any_usage_ratio<=0.15
+    severity: high
+  - id: TS-TSIGNORE-CHK-001
+    desc: Limite `@ts-ignore/expect-error`
+    validate:
+      - ts_ignore_count<=12
+    severity: high
+  - id: TS-DEC-CHK-001
+    desc: Decorators contenidos
+    validate:
+      - decorators_per_class<=5
+    severity: medium
+  - id: TS-EXHAUST-CHK-001
+    desc: Switch exhaustivo
+    validate:
+      - non_exhaustive_switches==0
+    severity: high
+  - id: TS-DOM-SEC-001
+    desc: Sin sinks DOM peligrosos
+    validate:
+      - no_dangerous_dom_sinks==true
+    severity: critical
 metric_detectors:
-
   eslint_ts:
-    config: "strict"
-    plugins: ["@typescript-eslint"]
+    config: strict
+    plugins:
+      - '@typescript-eslint'
     rules:
-      "@typescript-eslint/explicit-function-return-type": ["warn", { "allowExpressions": false, "allowTypedFunctionExpressions": true }]
-      "@typescript-eslint/consistent-type-definitions": ["error","type"]
-      "@typescript-eslint/no-explicit-any": ["error", { "ignoreRestArgs": false }]
-      "@typescript-eslint/no-unsafe-assignment": "error"
-      "@typescript-eslint/no-unsafe-member-access": "error"
-      "@typescript-eslint/no-floating-promises": "error"
-      "@typescript-eslint/no-unnecessary-type-assertion": "error"
-      "@typescript-eslint/ban-ts-comment": ["error", { "ts-ignore": true, "ts-expect-error": true }]
-      "max-params": ["error", 5]
-      "complexity": ["error", 10]
-      "max-depth": ["error", 4]
-      "max-statements": ["error", 50]
-      "no-console": ["error", { "allow": ["warn","error"] }]
-      "no-restricted-syntax": ["error", { "selector": "CallExpression[callee.name='eval']", "message": "No eval" }]
+      '@typescript-eslint/explicit-function-return-type':
+        - warn
+        - allowExpressions: false
+          allowTypedFunctionExpressions: true
+      '@typescript-eslint/consistent-type-definitions':
+        - error
+        - type
+      '@typescript-eslint/no-explicit-any':
+        - error
+        - ignoreRestArgs: false
+      '@typescript-eslint/no-unsafe-assignment': error
+      '@typescript-eslint/no-unsafe-member-access': error
+      '@typescript-eslint/no-floating-promises': error
+      '@typescript-eslint/no-unnecessary-type-assertion': error
+      '@typescript-eslint/ban-ts-comment':
+        - error
+        - ts-ignore: true
+          ts-expect-error: true
+      max-params:
+        - error
+        - 5
+      complexity:
+        - error
+        - 10
+      max-depth:
+        - error
+        - 4
+      max-statements:
+        - error
+        - 50
+      no-console:
+        - error
+        - allow:
+            - warn
+            - error
+      no-restricted-syntax:
+        - error
+        - selector: CallExpression[callee.name='eval']
+          message: No eval
   code_metrics:
-    any_usage_ratio: "count_annotations('any')/count_all_type_annotations()"
-    ts_ignore_count: "count_patterns('@ts-ignore|@ts-expect-error')"
-    decorators_per_class: "max_decorators_on_any_class()"
-    non_exhaustive_switches: "count_switch_on_discriminated_union_without_default_assertNever()"
-    exports_counter: "count_exported_symbols_per_module"
-    esm_only: "files_end_with(.mts|type:module in pkg) && no_require_calls"
-    top_level_mutation: "detect_assignment_at_module_scope"
+    any_usage_ratio: count_annotations('any')/count_all_type_annotations()
+    ts_ignore_count: count_patterns('@ts-ignore|@ts-expect-error')
+    decorators_per_class: max_decorators_on_any_class()
+    non_exhaustive_switches: count_switch_on_discriminated_union_without_default_assertNever()
+    exports_counter: count_exported_symbols_per_module
+    esm_only: files_end_with(.mts|type:module in pkg) && no_require_calls
+    top_level_mutation: detect_assignment_at_module_scope
   security_dom:
-    dangerous_sinks: ["element.innerHTML="]
-
-parsing_rules: { blocks: { header_regex: '^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]', ignore_code_fences:true, require_order_strict:true } }
-
+    dangerous_sinks:
+      - element.innerHTML=
+parsing_rules:
+  blocks:
+    header_regex: ^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]
+    ignore_code_fences:true: null
+    require_order_strict:true: null
 decision_policy:
-
   gates_eval:
-    structure: "FAIL si max_params>5 o max_statements>50 o depth>4"
-    modules: "FAIL si exports>15 o top_level_mutation"
-    typing: "FAIL si any_usage_ratio>0.15 o ts_ignore_count>12"
-    security: "FAIL si sinks DOM peligrosos o eval"
-    exhaust: "FAIL si non_exhaustive_switches>0"
-  overall_status: "FAIL si existe >=1 FAIL critico o >2 FAIL no criticos"
-
+    structure: FAIL si max_params>5 o max_statements>50 o depth>4
+    modules: FAIL si exports>15 o top_level_mutation
+    typing: FAIL si any_usage_ratio>0.15 o ts_ignore_count>12
+    security: FAIL si sinks DOM peligrosos o eval
+    exhaust: FAIL si non_exhaustive_switches>0
+  overall_status: FAIL si existe >=1 FAIL critico o >2 FAIL no criticos
 agent_binding:
-
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "src/domain/types.ts: any_usage_ratio=0.08 (TS-ANY-001)"
-      - "src/ui/render.tsx: innerHTML=... (TS-DOMXSS-001)"
-      - "src/core/svc.ts: switch no exhaustivo (TS-EXHAUST-001)"
+      - 'src/domain/types.ts: any_usage_ratio=0.08 (TS-ANY-001)'
+      - 'src/ui/render.tsx: innerHTML=... (TS-DOMXSS-001)'
+      - 'src/core/svc.ts: switch no exhaustivo (TS-EXHAUST-001)'
   autofix_guidance:
-    - "Cambiar `any` por `unknown` + refinamiento, o modelar tipo de dominio."
-    - "Reducir `@ts-ignore` a <=12; usar `satisfies`, guards, o refactor con ticket."
-    - "Anadir `assertNever` en switches discriminados."
-    - "Limitar decoradores; mover logica a servicios/adaptadores."
-    - "En Astro, extraer logica compleja a modulos .ts; mantener .astro para composicion."
-    - "Aislar efectos en `bootstrap()`; mantener modulos ESM sin mutaciones."
+    - Cambiar `any` por `unknown` + refinamiento, o modelar tipo de dominio.
+    - Reducir `@ts-ignore` a <=12; usar `satisfies`, guards, o refactor con ticket.
+    - Anadir `assertNever` en switches discriminados.
+    - Limitar decoradores; mover logica a servicios/adaptadores.
+    - En Astro, extraer logica compleja a modulos .ts; mantener .astro para composicion.
+    - Aislar efectos en `bootstrap()`; mantener modulos ESM sin mutaciones.
+metadata:
+  confidence_score: 0.9
+  related_rules:
+    - rules.md#typescript
+  false_positive_guidance: Generics may trigger any rules
+  last_verified: '2026-03-09'

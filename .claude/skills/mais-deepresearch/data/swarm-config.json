@@ -1,0 +1,58 @@
+{
+  "workers": [
+    {
+      "id": "official-docs",
+      "display_name": "Official Documentation Worker",
+      "search_patterns": [
+        "{topic} official documentation",
+        "{topic} API reference",
+        "{topic} specification"
+      ],
+      "credibility_tier": "A",
+      "rate_limit_per_minute": 5,
+      "description": "Searches official documentation, specs, and API references"
+    },
+    {
+      "id": "community",
+      "display_name": "Community Discussions Worker",
+      "search_patterns": [
+        "{topic} reddit stackoverflow",
+        "{topic} vs comparison discussion",
+        "{topic} experience"
+      ],
+      "credibility_tier": "C",
+      "rate_limit_per_minute": 3,
+      "description": "Searches community discussions, forums, and user experiences"
+    },
+    {
+      "id": "academic",
+      "display_name": "Academic/Technical Worker",
+      "search_patterns": [
+        "{topic} research paper benchmark",
+        "{topic} arxiv",
+        "{topic} study analysis"
+      ],
+      "credibility_tier": "A",
+      "rate_limit_per_minute": 4,
+      "description": "Searches academic papers and technical benchmarks"
+    },
+    {
+      "id": "news",
+      "display_name": "News and Updates Worker",
+      "search_patterns": [
+        "{topic} 2024 2025 news update",
+        "{topic} announcement release",
+        "{topic} changelog"
+      ],
+      "credibility_tier": "B",
+      "rate_limit_per_minute": 5,
+      "description": "Searches recent news, announcements, and updates"
+    }
+  ],
+  "global_limits": {
+    "max_concurrent_workers": 4,
+    "total_rate_limit_per_minute": 12,
+    "fallback_to_sequential": true
+  },
+  "version": "1.0.0"
+}

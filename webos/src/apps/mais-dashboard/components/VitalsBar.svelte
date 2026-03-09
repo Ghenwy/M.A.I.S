@@ -3,6 +3,7 @@
   import { onDestroy } from 'svelte';
   import { MetricsService } from '../../../services/MetricsService';
   import { applyGlobalTheme } from '../../../services/ThemeService';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; windowId?: string; theme: 'light' | 'dark'; }
   const { bus, windowId, theme }: Props = $props();
@@ -38,12 +39,11 @@
 
   // G-07: Memory health check
   let memoryHealthy = $state<boolean | null>(null);
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
 
   async function checkMemoryHealth(): Promise<void> {
     try {
       const res = await fetch(
-        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Memory/agentMemory.json`)}`,
+        `/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/agentMemory.json`)}`,
       );
       const json = await res.json() as { ok: boolean };
       memoryHealthy = json.ok;

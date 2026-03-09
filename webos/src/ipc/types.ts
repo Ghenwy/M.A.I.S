@@ -43,6 +43,10 @@ export interface LaunchAppEvent {
   filePath?: string;
 }
 
+export interface DockPositionChangeEvent {
+  position: 'bottom' | 'left' | 'right';
+}
+
 export interface OSEvents {
   'window:open': WindowOpenEvent;
   'window:close': WindowCloseEvent;
@@ -57,6 +61,7 @@ export interface OSEvents {
   'notification:dismiss': { id: string };
   'app:launch': LaunchAppEvent;
   'app:quit': { appId: string; windowId: string };
+  'dock:position:change': DockPositionChangeEvent;
   'os:boot': { timestamp: number };
   'os:shutdown': { reason: string };
   'search:open': void;
