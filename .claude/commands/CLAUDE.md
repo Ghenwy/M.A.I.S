@@ -4,7 +4,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 ---
 
-## Commands (12)
+## Commands (14)
 
 | Command | Purpose | When |
 |---------|---------|------|
@@ -18,7 +18,9 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_fixer | Fixes | From findings |
 | /mais_dev_team | **Full pipeline** | End-to-end dev |
 | /mais_council | **Multi-agent council** | Debate + consensus |
+| /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
+| /mais_token_audit | **Token hygiene audit** | Interactive + survey |
 | /tui | Dashboard | Monitor |
 
 ---

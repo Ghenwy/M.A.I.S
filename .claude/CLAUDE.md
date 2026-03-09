@@ -16,11 +16,11 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | Component | Path | Content |
 |-----------|------|---------|
 | **Agents** | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 12 commands |
+| **Commands** | `.claude/commands/CLAUDE.md` | 14 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 38 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 40 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -78,7 +78,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Commands (12)
+## Commands (14)
 
 | Command | Purpose |
 |---------|---------|
@@ -92,6 +92,8 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
 | /mais_council | Multi-agent council (debate + consensus) |
+| /mais_token_audit | Token hygiene audit with interactive survey |
+| /mais_change | Switch AI provider (Claude/GLM) |
 | /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
 
@@ -99,9 +101,9 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Skills (38)
+## Skills (40)
 
-**Full list of skills and functions** (39): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills and functions** (40): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
