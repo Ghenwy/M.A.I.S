@@ -102,7 +102,7 @@
       </div>
 
     {:else}
-      <div class="table-wrapper" role="region" aria-label="{title} data table" tabindex="0">
+      <div class="table-wrapper" role="region" aria-label="{title} data table">
         <table class="data-table" aria-label="{title}">
           <thead>
             <tr>

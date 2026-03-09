@@ -6,7 +6,7 @@ Language-specific code quality rules with industry-standard limits.
 
 ## Purpose
 
-CleanCode provides enforceable code quality standards for 26 technology stacks. Each profile defines complexity limits, anti-patterns, and validation rules applied by MAIS+ agents at runtime.
+CleanCode provides enforceable code quality standards for 27 technology stacks. Each profile defines complexity limits, anti-patterns, and validation rules applied by MAIS+ agents at runtime.
 
 ---
 
@@ -15,16 +15,16 @@ CleanCode provides enforceable code quality standards for 26 technology stacks. 
 ```
 .claude/core/cleanCode/
 |-- index.yaml         # Stack index with aliases
-|-- {stack}.yaml       # Language-specific profiles (26)
+|-- {stack}.yaml       # Language-specific profiles (27)
 ```
 
 ---
 
-## Profiles (26)
+## Profiles (27)
 
 | Category | Stacks |
 |----------|--------|
-| **Frontend** | react, vue, angular, astro, html5, styles, flutter, dart |
+| **Frontend** | react, vue, angular, astro, html5, styles, flutter, dart, nextjs, svelte |
 | **Backend** | nodejs, express, fastapi, django, flask, springboot, java, go, rust, php, dotnet |
 | **Languages** | typescript, javascript, python, java, go, rust |
 | **Other** | general, mcp, testing |
@@ -49,12 +49,14 @@ CleanCode provides enforceable code quality standards for 26 technology stacks. 
 | javascript | javascript.yaml | 2025.12-JS-v4 |
 | mcp | mcp.yaml | 2025.11-MCP-v3 |
 | nodejs | nodejs.yaml | 2025.12-NodeJS-v4 |
+| nextjs | nextjs.yaml | 2025.12-NextJS-v1 |
 | php | php.yaml | 2025.12-PHP-v1 |
 | python | python.yaml | 2025.12-Python-v4 |
 | react | react.yaml | 2025.12-React-v4 |
 | rust | rust.yaml | 2025.12-Rust-v1 |
 | springboot | springboot.yaml | 2025.12-SpringBoot-v3.1 |
 | styles | styles.yaml | 2025.12-Styles-v3 |
+| svelte | svelte.yaml | 2025.12-Svelte-v1 |
 | testing | testing.yaml | 2025.12-Testing-v2 |
 | typescript | typescript.yaml | 2025.12-TypeScript-v5 |
 | vue | vue.yaml | 2025.12-Vue-v4 |

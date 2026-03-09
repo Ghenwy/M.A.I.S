@@ -138,7 +138,6 @@
                       onfocus={() => { tooltipCell = cell; }}
                       onblur={() => { tooltipCell = null; }}
                       aria-label="{cell.date}: {cell.count} execution{cell.count !== 1 ? 's' : ''}"
-                      role="listitem"
                     ></button>
                   {/each}
                 </div>

@@ -115,7 +115,7 @@
       <div class="tree-layout">
         <div class="tree-wrap" role="tree" aria-label="Framework knowledge tree">
           {#each nodes as node}
-            <div class="tree-group" role="treeitem" aria-expanded={node.expanded}>
+            <div class="tree-group" role="treeitem" aria-selected="false" aria-expanded={node.expanded}>
               <button
                 class="group-header"
                 onclick={() => toggleNode(node.category)}
@@ -134,7 +134,7 @@
               {#if node.expanded}
                 <ul id="tree-children-{node.category}" class="group-entries" role="group">
                   {#each node.entries as entry}
-                    <li role="treeitem">
+                    <li role="treeitem" aria-selected={selectedEntry?.id === entry.id}>
                       <button
                         class="entry-item"
                         class:selected={selectedEntry?.id === entry.id}

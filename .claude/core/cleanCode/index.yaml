@@ -22,7 +22,9 @@ stacks: {
   flutter: { file: "flutter.yaml", version: "2025.12-Flutter-v1" },
   go: { file: "go.yaml", version: "2025.12-Go-v1" },
   php: { file: "php.yaml", version: "2025.12-PHP-v1" },
-  rust: { file: "rust.yaml", version: "2025.12-Rust-v1" }
+  rust: { file: "rust.yaml", version: "2025.12-Rust-v1" },
+  nextjs: { file: "nextjs.yaml", version: "2025.12-NextJS-v1" },
+  svelte: { file: "svelte.yaml", version: "2025.12-Svelte-v1" }
 }
 aliases:
   js: javascript

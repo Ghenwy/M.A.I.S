@@ -1,8 +1,8 @@
 {
   "generated": "2026-03-09",
   "framework_version": "10.3.2",
-  "total_profiles": 25,
-  "avg_completeness": 92,
+  "total_profiles": 27,
+  "avg_completeness": 93,
   "profiles": [
     {
       "id": "html5",
@@ -430,6 +430,61 @@
       }
     },
     {
+      "id": "nextjs",
+      "version": "2026.03-NextJS-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "frontend_nextjs",
+        "language": "TypeScript",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "react",
+        "styles",
+        "nextjs"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": ".claude/core/cleanCode/index.yaml",
+        "enforce_gates": true
+      }
+    },
+    {
+      "id": "svelte",
+      "version": "2026.03-Svelte-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "frontend_svelte",
+        "language": "TypeScript",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "styles",
+        "svelte"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": ".claude/core/cleanCode/index.yaml",
+        "enforce_gates": true
+      }
+    },
+    {
       "id": "dart",
       "version": "2025.12-Dart-v1",
       "tier": "v1",
@@ -578,7 +633,9 @@
       "version": "2025.12-Astro-v1",
       "tier": "v1",
       "stack": {
-        "domain": "frontend_ssg_islands"
+        "domain": "frontend_ssg_islands",
+        "language": "Astro + TypeScript/JavaScript",
+        "philosophy": "islands_min_js_ssg_first"
       },
       "completeness_score": 75,
       "anti_patterns_count": 5,

@@ -362,7 +362,7 @@
       </svg>
       <h2 class="panel-title">GitHub</h2>
     </div>
-    <nav class="sub-tabs" aria-label="GitHub sub-sections" role="tablist">
+    <nav class="sub-tabs" aria-label="GitHub sub-sections">
       {#each SUB_TABS as tab}
         <button
           class="sub-tab"

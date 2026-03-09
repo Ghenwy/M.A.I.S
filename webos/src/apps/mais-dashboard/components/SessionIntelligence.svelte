@@ -310,7 +310,7 @@
     color: rgba(255, 150, 150, 0.95);
   }
   .gap-notice.error .gap-icon { background: rgba(220, 38, 38, 0.25); color: #FF6B6B; }
-  .gap-notice.error .gap-notice strong { color: #FF6B6B; }
+  .gap-notice.error strong { color: #FF6B6B; }
   .gap-icon {
     width: 14px;
     height: 14px;
@@ -382,3 +382,4 @@
     .spinner { animation: none; }
   }
 </style>
+ 

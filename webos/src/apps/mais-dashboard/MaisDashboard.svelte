@@ -63,7 +63,7 @@
 
   <VitalsBar {bus} {windowId} {theme} />
 
-  <nav class="dashboard-nav" aria-label="Dashboard sections" role="tablist">
+  <nav class="dashboard-nav" aria-label="Dashboard sections">
     {#each NAV_TABS as tab}
       <button
         class="nav-tab"

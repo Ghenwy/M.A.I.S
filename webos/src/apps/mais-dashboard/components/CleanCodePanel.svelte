@@ -109,6 +109,9 @@
     try {
       // Fetch health
       const healthRes = await fetch('/api/cleancode/health');
+      if (!healthRes.ok) {
+        throw new Error(`Health API error: ${healthRes.status}`);
+      }
       const healthJson = await healthRes.json() as { ok: boolean; data?: HealthScore };
       if (healthJson.ok && healthJson.data) {
         health = healthJson.data;
@@ -116,6 +119,9 @@
 
       // Fetch profiles
       const profilesRes = await fetch('/api/cleancode/profiles');
+      if (!profilesRes.ok) {
+        throw new Error(`Profiles API error: ${profilesRes.status}`);
+      }
       const profilesJson = await profilesRes.json() as {
         ok: boolean;
         data?: { profiles?: ProfileSummary[] };
@@ -126,6 +132,9 @@
 
       // Fetch violations
       const violationsRes = await fetch('/api/cleancode/violations');
+      if (!violationsRes.ok) {
+        throw new Error(`Violations API error: ${violationsRes.status}`);
+      }
       const violationsJson = await violationsRes.json() as {
         ok: boolean;
         data?: { byRule?: ViolationRule[] };
@@ -136,6 +145,9 @@
 
       // Fetch trend
       const trendRes = await fetch('/api/cleancode/trend');
+      if (!trendRes.ok) {
+        throw new Error(`Trend API error: ${trendRes.status}`);
+      }
       const trendJson = await trendRes.json() as {
         ok: boolean;
         data?: { change?: number; changePercent?: number };
