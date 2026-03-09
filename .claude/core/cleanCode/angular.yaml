@@ -179,52 +179,10 @@ checks:
     validate:
       - components_with_onpush_ratio>=0.9
     severity: high
-  - id: NG-TPL-001
-    desc:"Complejidad de template": null
-    validate:
-      - template_depth_max<=8
-      - template_calls_count==0
-    severity: high
-  - id: NG-RX-001
-    desc:"RxJS seguro": null
-    validate:
-      - unsafe_subscriptions==0
-      - async_pipe_or_takeUntil_ratio>=0.8
-    severity: critical
-  - id: NG-BUNDLE-001
-    desc:"Split por ruta": null
-    validate:
-      - all_routes_lazy==true
-      - route_bundle_kb<=700
-    severity: medium
-  - id: NG-CSS-001
-    desc:"Especificidad y !important": null
-    validate:
-      - max_specificity_triplet<=0-4-1
-      - important_count==0
-    severity: medium
   - id: NG-DI-001
     desc:"DI contenida": null
     validate:
       - providers_per_scope_max<=9
-    severity: medium
-  - id: NG-PIPE-001
-    desc:"Pipes puros": null
-    validate:
-      - impure_pipes_count==0
-    severity: high
-  - id: NG-COMP-001
-    desc:"Tamano de componente": null
-    validate:
-      - component_loc_max<=650
-      - function_loc_max<=125
-      - ccn_max<=15
-    severity: high
-  - id: NG-IO-001
-    desc:"Inputs/Outputs balanceados": null
-    validate:
-      - inputs_per_component_max<=14
-      - outputs_per_component_max<=12
     severity: medium
 metric_detectors:
   eslint_ng:

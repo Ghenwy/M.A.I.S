@@ -84,7 +84,7 @@
   });
 </script>
 
-<header class="vitals-bar" role="banner" aria-label="MAIS+ Dashboard vitals">
+<header class="vitals-bar" aria-label="MAIS+ Dashboard vitals">
   <!-- Left: brand + G-01 vitals pills -->
   <div class="vitals-left">
     <span class="brand-mark" aria-hidden="true">
