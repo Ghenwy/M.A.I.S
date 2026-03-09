@@ -182,10 +182,24 @@ function buildPhase2Handlers(deps) {
   }
 
   function ghPrintUsage() {
+    console.log(`
+MAIS+ GitHub Actions - Phase 2 Commands
 
+  vitality       Run vitality checks on the repo
+  compare        Compare two branches
+  workflow-gen   Generate GitHub Actions workflow
+  issue-graph    Build issue dependency graph
+  playbook       List or verify playbooks
+  memory         Run memory operations
+  labels         Sync or batch labels
+  release        Get latest release or update README
+  commit-link    Get commit link for SHA
+  test-report    Generate test report
+  triage         Run issue triage
+  pr-review      Run PR review
 
-
-
+Run: node github-actions.js <command> --help for details
+`);
   }
 
   return {
