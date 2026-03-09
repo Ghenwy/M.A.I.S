@@ -85,40 +85,44 @@ function decideLabelAction(name, color, existingMap) {
  * @returns {Promise<{ created, updated, skipped, labels }>}
  */
 async function syncLabels(owner, repo, options) {
-  const dryRun = (options && options.dryRun) || false;
-  const existingMap = await fetchExistingLabels(owner, repo);
+  try {
+    const dryRun = (options && options.dryRun) || false;
+    const existingMap = await fetchExistingLabels(owner, repo);
 
-  let created = 0, updated = 0, skipped = 0;
-  const results = [];
+    let created = 0, updated = 0, skipped = 0;
+    const results = [];
 
-  for (const [name, color] of Object.entries(LABEL_COLOR_MAP)) {
-    const action = decideLabelAction(name, color, existingMap);
+    for (const [name, color] of Object.entries(LABEL_COLOR_MAP)) {
+      const action = decideLabelAction(name, color, existingMap);
 
-    if (action === 'create') {
-      if (!dryRun) {
-        await githubRequest('/repos/' + owner + '/' + repo + '/labels', 'POST', { name, color });
+      if (action === 'create') {
+        if (!dryRun) {
+          await githubRequest('/repos/' + owner + '/' + repo + '/labels', 'POST', { name, color });
+        }
+        created++;
+        results.push({ action: 'created', name, color, dryRun });
+
+      } else if (action === 'update') {
+        if (!dryRun) {
+          await githubRequest(
+            '/repos/' + owner + '/' + repo + '/labels/' + encodeURIComponent(name),
+            'PATCH',
+            { color }
+          );
+        }
+        updated++;
+        results.push({ action: 'updated', name, color, dryRun });
+
+      } else {
+        skipped++;
+        results.push({ action: 'skipped', name, color });
       }
-      created++;
-      results.push({ action: 'created', name, color, dryRun });
-
-    } else if (action === 'update') {
-      if (!dryRun) {
-        await githubRequest(
-          '/repos/' + owner + '/' + repo + '/labels/' + encodeURIComponent(name),
-          'PATCH',
-          { color }
-        );
-      }
-      updated++;
-      results.push({ action: 'updated', name, color, dryRun });
-
-    } else {
-      skipped++;
-      results.push({ action: 'skipped', name, color });
     }
-  }
 
-  return { created, updated, skipped, labels: results };
+    return { created, updated, skipped, labels: results };
+  } catch (err) {
+    throw new Error(`syncLabels failed: ${err.message}`);
+  }
 }
 
 /**
@@ -131,26 +135,30 @@ async function syncLabels(owner, repo, options) {
  * @returns {Promise<{ labeled, issues }>}
  */
 async function batchLabel(owner, repo, label, filter) {
-  const state = (filter && filter.state) || 'open';
-  const res = await githubRequest(
-    '/repos/' + owner + '/' + repo + '/issues?state=' + state + '&per_page=50'
-  );
-  const issues = Array.isArray(res.data) ? res.data : [];
+  try {
+    const state = (filter && filter.state) || 'open';
+    const res = await githubRequest(
+      '/repos/' + owner + '/' + repo + '/issues?state=' + state + '&per_page=50'
+    );
+    const issues = Array.isArray(res.data) ? res.data : [];
 
-  const labeled = [];
-  for (const issue of issues) {
-    const hasLabel = issue.labels && issue.labels.some(l => l.name === label);
-    if (!hasLabel) {
-      await githubRequest(
-        '/repos/' + owner + '/' + repo + '/issues/' + issue.number + '/labels',
-        'POST',
-        { labels: [label] }
-      );
-      labeled.push(issue.number);
+    const labeled = [];
+    for (const issue of issues) {
+      const hasLabel = issue.labels && issue.labels.some(l => l.name === label);
+      if (!hasLabel) {
+        await githubRequest(
+          '/repos/' + owner + '/' + repo + '/issues/' + issue.number + '/labels',
+          'POST',
+          { labels: [label] }
+        );
+        labeled.push(issue.number);
+      }
     }
-  }
 
-  return { labeled: labeled.length, issues: labeled };
+    return { labeled: labeled.length, issues: labeled };
+  } catch (err) {
+    throw new Error(`batchLabel failed: ${err.message}`);
+  }
 }
 
 // ============================================

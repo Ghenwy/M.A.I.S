@@ -147,17 +147,21 @@ function formatASCII(graph) {
  * @returns {Promise<{graph: Map, ascii: string, issueCount: number}>}
  */
 async function fetchIssueGraph(owner, repo, options) {
-  const state  = (options && options.state) || 'open';
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/issues?state=${state}&per_page=50`
-  );
-  const issues = Array.isArray(result.data) ? result.data : [];
-  const graph  = buildGraph(issues);
-  return {
-    graph,
-    ascii:      formatASCII(graph),
-    issueCount: issues.length
-  };
+  try {
+    const state  = (options && options.state) || 'open';
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/issues?state=${state}&per_page=50`
+    );
+    const issues = Array.isArray(result.data) ? result.data : [];
+    const graph  = buildGraph(issues);
+    return {
+      graph,
+      ascii:      formatASCII(graph),
+      issueCount: issues.length
+    };
+  } catch (err) {
+    throw new Error(`fetchIssueGraph failed: ${err.message}`);
+  }
 }
 
 // ============================================

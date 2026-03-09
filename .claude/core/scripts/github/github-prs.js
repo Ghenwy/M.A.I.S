@@ -26,16 +26,20 @@ const { githubRequest, getDefaultBranch } = require('./github-client');
  * @returns {Promise<Array>}
  */
 async function listPRs(owner, repo, options) {
-  if (!options) options = {};
-  let apiPath = `/repos/${owner}/${repo}/pulls`
-    + `?state=${options.state || 'open'}`
-    + `&per_page=${options.limit || 20}`;
+  try {
+    if (!options) options = {};
+    let apiPath = `/repos/${owner}/${repo}/pulls`
+      + `?state=${options.state || 'open'}`
+      + `&per_page=${options.limit || 20}`;
 
-  if (options.base) apiPath += `&base=${encodeURIComponent(options.base)}`;
-  if (options.head) apiPath += `&head=${encodeURIComponent(options.head)}`;
+    if (options.base) apiPath += `&base=${encodeURIComponent(options.base)}`;
+    if (options.head) apiPath += `&head=${encodeURIComponent(options.head)}`;
 
-  const result = await githubRequest(apiPath);
-  return result.data;
+    const result = await githubRequest(apiPath);
+    return result.data;
+  } catch (err) {
+    throw new Error(`listPRs failed: ${err.message}`);
+  }
 }
 
 /**
@@ -47,8 +51,12 @@ async function listPRs(owner, repo, options) {
  * @returns {Promise<object>}
  */
 async function getPR(owner, repo, prNumber) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}`);
-  return result.data;
+  try {
+    const result = await githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}`);
+    return result.data;
+  } catch (err) {
+    throw new Error(`getPR failed: ${err.message}`);
+  }
 }
 
 // ============================================
@@ -68,19 +76,23 @@ async function getPR(owner, repo, prNumber) {
  * @returns {Promise<object>} Created PR data
  */
 async function createPR(owner, repo, title, head, base, body) {
-  const targetBase = base || await getDefaultBranch(owner, repo);
+  try {
+    const targetBase = base || await getDefaultBranch(owner, repo);
 
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/pulls`,
-    'POST',
-    {
-      title: title,
-      head: head,
-      base: targetBase,
-      body: body || ''
-    }
-  );
-  return result.data;
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/pulls`,
+      'POST',
+      {
+        title: title,
+        head: head,
+        base: targetBase,
+        body: body || ''
+      }
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`createPR failed: ${err.message}`);
+  }
 }
 
 /**
@@ -95,16 +107,20 @@ async function createPR(owner, repo, title, head, base, body) {
  * @returns {Promise<object>}
  */
 async function mergePR(owner, repo, prNumber, options) {
-  if (!options) options = {};
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/pulls/${prNumber}/merge`,
-    'PUT',
-    {
-      commit_title: options.commitTitle || `Merge PR #${prNumber}`,
-      merge_method: options.mergeMethod || 'squash'
-    }
-  );
-  return result.data;
+  try {
+    if (!options) options = {};
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/pulls/${prNumber}/merge`,
+      'PUT',
+      {
+        commit_title: options.commitTitle || `Merge PR #${prNumber}`,
+        merge_method: options.mergeMethod || 'squash'
+      }
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`mergePR failed: ${err.message}`);
+  }
 }
 
 // ============================================

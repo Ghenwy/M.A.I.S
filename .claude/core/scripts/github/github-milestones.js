@@ -23,13 +23,17 @@ const { githubRequest } = require('./github-client');
  * @returns {Promise<Array>}
  */
 async function listMilestones(owner, repo, options) {
-  if (!options) options = {};
-  const apiPath = `/repos/${owner}/${repo}/milestones`
-    + `?state=${options.state || 'open'}`
-    + `&per_page=${options.limit || 20}`;
+  try {
+    if (!options) options = {};
+    const apiPath = `/repos/${owner}/${repo}/milestones`
+      + `?state=${options.state || 'open'}`
+      + `&per_page=${options.limit || 20}`;
 
-  const result = await githubRequest(apiPath);
-  return result.data;
+    const result = await githubRequest(apiPath);
+    return result.data;
+  } catch (err) {
+    throw new Error(`listMilestones failed: ${err.message}`);
+  }
 }
 
 /**
@@ -41,10 +45,14 @@ async function listMilestones(owner, repo, options) {
  * @returns {Promise<object>}
  */
 async function getMilestone(owner, repo, milestoneNumber) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/milestones/${milestoneNumber}`
-  );
-  return result.data;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/milestones/${milestoneNumber}`
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`getMilestone failed: ${err.message}`);
+  }
 }
 
 // ============================================
@@ -63,17 +71,21 @@ async function getMilestone(owner, repo, milestoneNumber) {
  * @returns {Promise<object>}
  */
 async function createMilestone(owner, repo, title, options) {
-  if (!options) options = {};
-  const body = { title: title };
-  if (options.due_on) body.due_on = options.due_on;
-  if (options.description) body.description = options.description;
+  try {
+    if (!options) options = {};
+    const body = { title: title };
+    if (options.due_on) body.due_on = options.due_on;
+    if (options.description) body.description = options.description;
 
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/milestones`,
-    'POST',
-    body
-  );
-  return result.data;
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/milestones`,
+      'POST',
+      body
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`createMilestone failed: ${err.message}`);
+  }
 }
 
 /**
@@ -85,12 +97,16 @@ async function createMilestone(owner, repo, title, options) {
  * @returns {Promise<object>}
  */
 async function closeMilestone(owner, repo, milestoneNumber) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/milestones/${milestoneNumber}`,
-    'PATCH',
-    { state: 'closed' }
-  );
-  return result.data;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/milestones/${milestoneNumber}`,
+      'PATCH',
+      { state: 'closed' }
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`closeMilestone failed: ${err.message}`);
+  }
 }
 
 /**
@@ -102,11 +118,15 @@ async function closeMilestone(owner, repo, milestoneNumber) {
  * @returns {Promise<boolean>}
  */
 async function deleteMilestone(owner, repo, milestoneNumber) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/milestones/${milestoneNumber}`,
-    'DELETE'
-  );
-  return result.status === 204;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/milestones/${milestoneNumber}`,
+      'DELETE'
+    );
+    return result.status === 204;
+  } catch (err) {
+    throw new Error(`deleteMilestone failed: ${err.message}`);
+  }
 }
 
 // ============================================

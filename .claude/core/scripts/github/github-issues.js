@@ -25,17 +25,21 @@ const { githubRequest } = require('./github-client');
  * @returns {Promise<Array>}
  */
 async function listIssues(owner, repo, options) {
-  if (!options) options = {};
-  let apiPath = `/repos/${owner}/${repo}/issues`
-    + `?state=${options.state || 'open'}`
-    + `&per_page=${options.limit || 20}`;
+  try {
+    if (!options) options = {};
+    let apiPath = `/repos/${owner}/${repo}/issues`
+      + `?state=${options.state || 'open'}`
+      + `&per_page=${options.limit || 20}`;
 
-  if (options.labels) {
-    apiPath += `&labels=${encodeURIComponent(options.labels)}`;
+    if (options.labels) {
+      apiPath += `&labels=${encodeURIComponent(options.labels)}`;
+    }
+
+    const result = await githubRequest(apiPath);
+    return result.data;
+  } catch (err) {
+    throw new Error(`listIssues failed: ${err.message}`);
   }
-
-  const result = await githubRequest(apiPath);
-  return result.data;
 }
 
 // ============================================
@@ -55,25 +59,29 @@ async function listIssues(owner, repo, options) {
  * @returns {Promise<object>} Created issue data
  */
 async function createIssue(owner, repo, title, body, options) {
-  if (!options) options = {};
-  const issueData = { title: title, body: body || '' };
+  try {
+    if (!options) options = {};
+    const issueData = { title: title, body: body || '' };
 
-  if (options.labels) {
-    issueData.labels = Array.isArray(options.labels)
-      ? options.labels
-      : options.labels.split(',').map(l => l.trim());
+    if (options.labels) {
+      issueData.labels = Array.isArray(options.labels)
+        ? options.labels
+        : options.labels.split(',').map(l => l.trim());
+    }
+
+    if (options.assignees) {
+      issueData.assignees = Array.isArray(options.assignees)
+        ? options.assignees
+        : options.assignees.split(',').map(a => a.trim());
+    }
+
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/issues`, 'POST', issueData
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`createIssue failed: ${err.message}`);
   }
-
-  if (options.assignees) {
-    issueData.assignees = Array.isArray(options.assignees)
-      ? options.assignees
-      : options.assignees.split(',').map(a => a.trim());
-  }
-
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/issues`, 'POST', issueData
-  );
-  return result.data;
 }
 
 /**
@@ -85,12 +93,16 @@ async function createIssue(owner, repo, title, body, options) {
  * @returns {Promise<object>}
  */
 async function closeIssue(owner, repo, issueNumber) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/issues/${issueNumber}`,
-    'PATCH',
-    { state: 'closed' }
-  );
-  return result.data;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/issues/${issueNumber}`,
+      'PATCH',
+      { state: 'closed' }
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`closeIssue failed: ${err.message}`);
+  }
 }
 
 /**
@@ -103,12 +115,16 @@ async function closeIssue(owner, repo, issueNumber) {
  * @returns {Promise<object>}
  */
 async function addComment(owner, repo, issueNumber, body) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/issues/${issueNumber}/comments`,
-    'POST',
-    { body: body }
-  );
-  return result.data;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/issues/${issueNumber}/comments`,
+      'POST',
+      { body: body }
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`addComment failed: ${err.message}`);
+  }
 }
 
 /**
@@ -121,12 +137,16 @@ async function addComment(owner, repo, issueNumber, body) {
  * @returns {Promise<object>}
  */
 async function updateIssue(owner, repo, issueNumber, data) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/issues/${issueNumber}`,
-    'PATCH',
-    data
-  );
-  return result.data;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/issues/${issueNumber}`,
+      'PATCH',
+      data
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`updateIssue failed: ${err.message}`);
+  }
 }
 
 /**
@@ -139,13 +159,17 @@ async function updateIssue(owner, repo, issueNumber, data) {
  * @returns {Promise<Array>}
  */
 async function labelIssue(owner, repo, issueNumber, labels) {
-  const labelList = Array.isArray(labels) ? labels : [labels];
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/issues/${issueNumber}/labels`,
-    'PUT',
-    { labels: labelList }
-  );
-  return result.data;
+  try {
+    const labelList = Array.isArray(labels) ? labels : [labels];
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/issues/${issueNumber}/labels`,
+      'PUT',
+      { labels: labelList }
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`labelIssue failed: ${err.message}`);
+  }
 }
 
 // ============================================

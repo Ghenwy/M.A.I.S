@@ -24,10 +24,14 @@ const MS_PER_DAY = 86400000;
  * @returns {Promise<Array>}
  */
 async function listBranches(owner, repo, options) {
-  if (!options) options = {};
-  const apiPath = `/repos/${owner}/${repo}/branches?per_page=${options.limit || 30}`;
-  const result = await githubRequest(apiPath);
-  return result.data;
+  try {
+    if (!options) options = {};
+    const apiPath = `/repos/${owner}/${repo}/branches?per_page=${options.limit || 30}`;
+    const result = await githubRequest(apiPath);
+    return result.data;
+  } catch (err) {
+    throw new Error(`listBranches failed: ${err.message}`);
+  }
 }
 
 /**
@@ -39,10 +43,14 @@ async function listBranches(owner, repo, options) {
  * @returns {Promise<object>}
  */
 async function getBranch(owner, repo, branchName) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/branches/${encodeURIComponent(branchName)}`
-  );
-  return result.data;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/branches/${encodeURIComponent(branchName)}`
+    );
+    return result.data;
+  } catch (err) {
+    throw new Error(`getBranch failed: ${err.message}`);
+  }
 }
 
 /**
@@ -55,29 +63,33 @@ async function getBranch(owner, repo, branchName) {
  * @returns {Promise<Array<{branchName, mergedAt, daysAgo, prNumber, prTitle}>>}
  */
 async function listStaleBranches(owner, repo, days) {
-  const threshold = days !== undefined ? days : 10;
-  const cutoff = new Date(Date.now() - threshold * MS_PER_DAY);
+  try {
+    const threshold = days !== undefined ? days : 10;
+    const cutoff = new Date(Date.now() - threshold * MS_PER_DAY);
 
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/pulls?state=closed&per_page=50`
-  );
-  const closedPRs = Array.isArray(result.data) ? result.data : [];
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/pulls?state=closed&per_page=50`
+    );
+    const closedPRs = Array.isArray(result.data) ? result.data : [];
 
-  const stale = [];
-  for (const pr of closedPRs) {
-    if (!pr.merged_at) continue;
-    const mergedAt = new Date(pr.merged_at);
-    if (mergedAt >= cutoff) continue;
-    const daysAgo = Math.floor((Date.now() - mergedAt.getTime()) / MS_PER_DAY);
-    stale.push({
-      branchName: pr.head.ref,
-      mergedAt: pr.merged_at,
-      daysAgo: daysAgo,
-      prNumber: pr.number,
-      prTitle: pr.title
-    });
+    const stale = [];
+    for (const pr of closedPRs) {
+      if (!pr.merged_at) continue;
+      const mergedAt = new Date(pr.merged_at);
+      if (mergedAt >= cutoff) continue;
+      const daysAgo = Math.floor((Date.now() - mergedAt.getTime()) / MS_PER_DAY);
+      stale.push({
+        branchName: pr.head.ref,
+        mergedAt: pr.merged_at,
+        daysAgo: daysAgo,
+        prNumber: pr.number,
+        prTitle: pr.title
+      });
+    }
+    return stale;
+  } catch (err) {
+    throw new Error(`listStaleBranches failed: ${err.message}`);
   }
-  return stale;
 }
 
 // ============================================
@@ -94,11 +106,15 @@ async function listStaleBranches(owner, repo, days) {
  * @returns {Promise<boolean>}
  */
 async function deleteBranch(owner, repo, branchName) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branchName)}`,
-    'DELETE'
-  );
-  return result.status === 204;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branchName)}`,
+      'DELETE'
+    );
+    return result.status === 204;
+  } catch (err) {
+    throw new Error(`deleteBranch failed: ${err.message}`);
+  }
 }
 
 // ============================================
