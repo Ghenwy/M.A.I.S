@@ -12,7 +12,7 @@ const ModeDetector = require('./mode-detector');
 const TaskClassifier = require('./task-classifier');
 const EnhancementMatrix = require('./enhancement-matrix');
 const { shouldEvaluateForEnhancement, hasTechnicalIntent, isSimpleTechnicalTask } = require('./intent-filter');
-const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
+const { isCIEnvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
 
 // Test cases
 const TEST_CASES = {
@@ -404,10 +404,10 @@ async function runTests() {
 
   // Test 12: Environment Detection - CI vs Interactive
   try {
-    // Test isCIEvironment function
-    const isCI = isCIEvironment();
+    // Test isCIEnvironment function
+    const isCI = isCIEnvironment();
     // In this test environment, it should detect as CI (no TTY or CI=true)
-    console.log(`  [PASS] isCIEvironment() returns: ${isCI}`);
+    console.log(`  [PASS] isCIEnvironment() returns: ${isCI}`);
     passed++;
 
     // Test getMissingInfoInstruction

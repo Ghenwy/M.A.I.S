@@ -26,9 +26,10 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
+const { getProjectRoot } = require('../shared/project-root');
 const PromptEnhancer = require('./index');
 const { shouldEvaluateForEnhancement } = require('./intent-filter');
-const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
+const { isCIEnvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
 
 // Configuration
 const CONFIG = {
@@ -53,7 +54,7 @@ const CONFIG = {
  * Load project context
  */
 function loadContext() {
-  const contextPath = path.join(process.cwd(), CONFIG.contextFile);
+  const contextPath = path.join(getProjectRoot(), CONFIG.contextFile);
 
   if (fs.existsSync(contextPath)) {
     try {
@@ -89,7 +90,7 @@ function formatOutput(result) {
 
   if (result.action === 'suggest' && result.needsConfirmation) {
     const confidence = result.confidence;
-    const isCI = isCIEvironment();
+    const isCI = isCIEnvironment();
     const missingInfo = detectMissingCriticalInfo(result.original || '', result.analysis || {});
 
     // Skip if confidence too low (< 75%)

@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../../shared/file-utils');
+const { getProjectRoot } = require('../../shared/project-root');
 
 /**
  * @owner mais_ops_docs_one
@@ -22,7 +23,7 @@ const { readJson } = require('../../shared/file-utils');
  */
 class MetricsCollector {
   constructor(options = {}) {
-    this.projectRoot = options.projectRoot || process.cwd();
+    this.projectRoot = options.projectRoot || getProjectRoot();
     this.memoryDir = path.join(this.projectRoot, '.claude/Memory');
     this.frameworkDir = path.join(this.projectRoot, '.claude/Framework');
 

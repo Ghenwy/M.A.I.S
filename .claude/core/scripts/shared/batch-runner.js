@@ -11,6 +11,7 @@
 
 const { execSync, execFile } = require('child_process');
 const path = require('path');
+const { getProjectRoot } = require('./project-root');
 
 /**
  * @owner mais_tech_excell
@@ -67,7 +68,7 @@ function runScript(script, timeout = 30000) {
     const output = execSync(`node "${script}"`, {
       encoding: 'utf8',
       timeout,
-      cwd: process.cwd()
+      cwd: getProjectRoot()
     });
 
     return {
@@ -121,7 +122,7 @@ function runScriptAsync(script, timeout = 30000) {
     execFile('node', [script], {
       encoding: 'utf8',
       timeout,
-      cwd: process.cwd()
+      cwd: getProjectRoot()
     }, (err, stdout) => {
       if (err) {
         resolve({
