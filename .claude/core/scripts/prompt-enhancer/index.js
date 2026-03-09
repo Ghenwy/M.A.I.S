@@ -39,8 +39,12 @@ function createEnhancer(config = {}) {
  * @returns {Promise<Object>} Enhancement result
  */
 async function enhance(prompt, options = {}) {
-  const enhancer = createEnhancer(options);
-  return enhancer.preProcess(prompt, options);
+  try {
+    const enhancer = createEnhancer(options);
+    return enhancer.preProcess(prompt, options);
+  } catch (err) {
+    throw new Error(`enhance failed: ${err.message}`);
+  }
 }
 
 /**
@@ -51,8 +55,12 @@ async function enhance(prompt, options = {}) {
  * @returns {Promise<string>} Enhanced prompt or original if skipped
  */
 async function enhanceText(prompt, options = {}) {
-  const result = await enhance(prompt, { ...options, forceEnhance: true });
-  return result.enhanced;
+  try {
+    const result = await enhance(prompt, { ...options, forceEnhance: true });
+    return result.enhanced;
+  } catch (err) {
+    throw new Error(`enhanceText failed: ${err.message}`);
+  }
 }
 
 /**

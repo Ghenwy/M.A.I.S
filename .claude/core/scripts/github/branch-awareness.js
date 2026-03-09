@@ -91,28 +91,32 @@ function computeConflictRisk(files, compareData) {
  * @returns {Promise<{base, head, filesChanged, conflictRisk, riskLevel, additions, deletions, fileList}>}
  */
 async function compareBranches(owner, repo, base, head) {
-  const encoded = `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/compare/${encoded}`
-  );
-  const data = result.data || {};
-  const files = Array.isArray(data.files) ? data.files : [];
-  const risk = computeConflictRisk(files, data);
+  try {
+    const encoded = `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/compare/${encoded}`
+    );
+    const data = result.data || {};
+    const files = Array.isArray(data.files) ? data.files : [];
+    const risk = computeConflictRisk(files, data);
 
-  return {
-    base,
-    head,
-    filesChanged: files.length,
-    additions: data.ahead_by || 0,
-    deletions: data.behind_by || 0,
-    fileList: files.map(f => ({
-      name: f.filename,
-      status: f.status,
-      changes: f.changes
-    })),
-    conflictRisk: risk.score,
-    riskLevel: risk.level
-  };
+    return {
+      base,
+      head,
+      filesChanged: files.length,
+      additions: data.ahead_by || 0,
+      deletions: data.behind_by || 0,
+      fileList: files.map(f => ({
+        name: f.filename,
+        status: f.status,
+        changes: f.changes
+      })),
+      conflictRisk: risk.score,
+      riskLevel: risk.level
+    };
+  } catch (err) {
+    throw new Error(`compareBranches failed: ${err.message}`);
+  }
 }
 
 // ============================================================
@@ -127,18 +131,22 @@ async function compareBranches(owner, repo, base, head) {
  * @returns {Promise<Array>}
  */
 async function listActiveBranches(owner, repo) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/branches?per_page=30`
-  );
-  const branches = Array.isArray(result.data) ? result.data : [];
-  const cutoff = new Date(Date.now() - ACTIVE_BRANCH_DAYS * 86400000);
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/branches?per_page=30`
+    );
+    const branches = Array.isArray(result.data) ? result.data : [];
+    const cutoff = new Date(Date.now() - ACTIVE_BRANCH_DAYS * 86400000);
 
-  return branches.filter(b => {
-    const date = b.commit && b.commit.commit && b.commit.commit.author
-      ? new Date(b.commit.commit.author.date)
-      : null;
-    return date && date > cutoff;
-  });
+    return branches.filter(b => {
+      const date = b.commit && b.commit.commit && b.commit.commit.author
+        ? new Date(b.commit.commit.author.date)
+        : null;
+      return date && date > cutoff;
+    });
+  } catch (err) {
+    throw new Error(`listActiveBranches failed: ${err.message}`);
+  }
 }
 
 module.exports = { compareBranches, computeConflictRisk, listActiveBranches };

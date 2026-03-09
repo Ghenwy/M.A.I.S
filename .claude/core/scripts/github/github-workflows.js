@@ -21,8 +21,12 @@ const { githubRequest } = require('./github-client');
  * @returns {Promise<object>} GitHub API response data
  */
 async function listWorkflows(owner, repo) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/workflows`);
-  return result.data;
+  try {
+    const result = await githubRequest(`/repos/${owner}/${repo}/actions/workflows`);
+    return result.data;
+  } catch (err) {
+    throw new Error(`listWorkflows failed: ${err.message}`);
+  }
 }
 
 /**
@@ -37,13 +41,17 @@ async function listWorkflows(owner, repo) {
  * @returns {Promise<object>}
  */
 async function listRuns(owner, repo, options) {
-  if (!options) options = {};
-  let apiPath = `/repos/${owner}/${repo}/actions/runs?per_page=${options.limit || 20}`;
-  if (options.status) apiPath += `&status=${encodeURIComponent(options.status)}`;
-  if (options.branch) apiPath += `&branch=${encodeURIComponent(options.branch)}`;
+  try {
+    if (!options) options = {};
+    let apiPath = `/repos/${owner}/${repo}/actions/runs?per_page=${options.limit || 20}`;
+    if (options.status) apiPath += `&status=${encodeURIComponent(options.status)}`;
+    if (options.branch) apiPath += `&branch=${encodeURIComponent(options.branch)}`;
 
-  const result = await githubRequest(apiPath);
-  return result.data;
+    const result = await githubRequest(apiPath);
+    return result.data;
+  } catch (err) {
+    throw new Error(`listRuns failed: ${err.message}`);
+  }
 }
 
 /**
@@ -55,8 +63,12 @@ async function listRuns(owner, repo, options) {
  * @returns {Promise<object>}
  */
 async function getRun(owner, repo, runId) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}`);
-  return result.data;
+  try {
+    const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}`);
+    return result.data;
+  } catch (err) {
+    throw new Error(`getRun failed: ${err.message}`);
+  }
 }
 
 /**
@@ -68,8 +80,12 @@ async function getRun(owner, repo, runId) {
  * @returns {Promise<object>}
  */
 async function getRunJobs(owner, repo, runId) {
-  const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}/jobs`);
-  return result.data;
+  try {
+    const result = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${runId}/jobs`);
+    return result.data;
+  } catch (err) {
+    throw new Error(`getRunJobs failed: ${err.message}`);
+  }
 }
 
 /**
@@ -83,11 +99,15 @@ async function getRunJobs(owner, repo, runId) {
  * @returns {Promise<string>} Raw log text
  */
 async function getJobLogs(owner, repo, jobId) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/actions/jobs/${jobId}/logs`
-  );
-  // After redirect resolution, data is the raw text string
-  return typeof result.data === 'string' ? result.data : JSON.stringify(result.data);
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/actions/jobs/${jobId}/logs`
+    );
+    // After redirect resolution, data is the raw text string
+    return typeof result.data === 'string' ? result.data : JSON.stringify(result.data);
+  } catch (err) {
+    throw new Error(`getJobLogs failed: ${err.message}`);
+  }
 }
 
 // ============================================
@@ -103,11 +123,15 @@ async function getJobLogs(owner, repo, jobId) {
  * @returns {Promise<boolean>}
  */
 async function rerunWorkflow(owner, repo, runId) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/actions/runs/${runId}/rerun`,
-    'POST'
-  );
-  return result.status === 201;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/actions/runs/${runId}/rerun`,
+      'POST'
+    );
+    return result.status === 201;
+  } catch (err) {
+    throw new Error(`rerunWorkflow failed: ${err.message}`);
+  }
 }
 
 /**
@@ -119,11 +143,15 @@ async function rerunWorkflow(owner, repo, runId) {
  * @returns {Promise<boolean>}
  */
 async function cancelRun(owner, repo, runId) {
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/actions/runs/${runId}/cancel`,
-    'POST'
-  );
-  return result.status === 202;
+  try {
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/actions/runs/${runId}/cancel`,
+      'POST'
+    );
+    return result.status === 202;
+  } catch (err) {
+    throw new Error(`cancelRun failed: ${err.message}`);
+  }
 }
 
 // ============================================

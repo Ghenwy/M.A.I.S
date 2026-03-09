@@ -162,25 +162,29 @@ function lastNWeekLabels(n) {
  * }>}
  */
 async function computeDORA(owner, repo) {
-  const [freqResult, leadResult, cfrResult, mttrResult] = await Promise.allSettled([
-    fetchDeploymentFrequency(owner, repo),
-    fetchLeadTime(owner, repo),
-    fetchChangeFailureRate(owner, repo),
-    fetchMTTR(owner, repo)
-  ]);
+  try {
+    const [freqResult, leadResult, cfrResult, mttrResult] = await Promise.allSettled([
+      fetchDeploymentFrequency(owner, repo),
+      fetchLeadTime(owner, repo),
+      fetchChangeFailureRate(owner, repo),
+      fetchMTTR(owner, repo)
+    ]);
 
-  const deploymentFrequency = freqResult.status === 'fulfilled' ? freqResult.value : 0;
-  const leadTime = leadResult.status === 'fulfilled' ? leadResult.value : NEUTRAL_DAYS;
-  const changeFailureRate = cfrResult.status === 'fulfilled' ? cfrResult.value : 0;
-  const mttr = mttrResult.status === 'fulfilled' ? mttrResult.value : NEUTRAL_DAYS;
+    const deploymentFrequency = freqResult.status === 'fulfilled' ? freqResult.value : 0;
+    const leadTime = leadResult.status === 'fulfilled' ? leadResult.value : NEUTRAL_DAYS;
+    const changeFailureRate = cfrResult.status === 'fulfilled' ? cfrResult.value : 0;
+    const mttr = mttrResult.status === 'fulfilled' ? mttrResult.value : NEUTRAL_DAYS;
 
-  return {
-    deploymentFrequency,
-    leadTime,
-    changeFailureRate,
-    mttr,
-    grade: classifyDoraGrade(deploymentFrequency)
-  };
+    return {
+      deploymentFrequency,
+      leadTime,
+      changeFailureRate,
+      mttr,
+      grade: classifyDoraGrade(deploymentFrequency)
+    };
+  } catch (err) {
+    throw new Error(`computeDORA failed: ${err.message}`);
+  }
 }
 
 /**
@@ -194,52 +198,56 @@ async function computeDORA(owner, repo) {
  * }>}
  */
 async function computeIssueVelocity(owner, repo) {
-  const weekLabels = lastNWeekLabels(4);
-  const openCount = Object.fromEntries(weekLabels.map(w => [w, 0]));
-  const closeCount = Object.fromEntries(weekLabels.map(w => [w, 0]));
-  let totalResolutionDays = 0;
-  let resolvedCount = 0;
+  try {
+    const weekLabels = lastNWeekLabels(4);
+    const openCount = Object.fromEntries(weekLabels.map(w => [w, 0]));
+    const closeCount = Object.fromEntries(weekLabels.map(w => [w, 0]));
+    let totalResolutionDays = 0;
+    let resolvedCount = 0;
 
-  const [openResult, closedResult] = await Promise.allSettled([
-    githubRequest(`/repos/${owner}/${repo}/issues?state=open&per_page=100`),
-    githubRequest(`/repos/${owner}/${repo}/issues?state=closed&per_page=20`)
-  ]);
+    const [openResult, closedResult] = await Promise.allSettled([
+      githubRequest(`/repos/${owner}/${repo}/issues?state=open&per_page=100`),
+      githubRequest(`/repos/${owner}/${repo}/issues?state=closed&per_page=20`)
+    ]);
 
-  if (openResult.status === 'fulfilled') {
-    const issues = Array.isArray(openResult.value.data) ? openResult.value.data : [];
-    for (const issue of issues) {
-      if (!issue.created_at) continue;
-      const wk = weekLabel(new Date(issue.created_at));
-      if (wk in openCount) openCount[wk]++;
-    }
-  }
-
-  if (closedResult.status === 'fulfilled') {
-    const issues = Array.isArray(closedResult.value.data) ? closedResult.value.data : [];
-    for (const issue of issues) {
-      if (issue.closed_at) {
-        const wk = weekLabel(new Date(issue.closed_at));
-        if (wk in closeCount) closeCount[wk]++;
-      }
-      if (issue.created_at && issue.closed_at) {
-        const days = (new Date(issue.closed_at) - new Date(issue.created_at)) / MS_PER_DAY;
-        totalResolutionDays += days;
-        resolvedCount++;
+    if (openResult.status === 'fulfilled') {
+      const issues = Array.isArray(openResult.value.data) ? openResult.value.data : [];
+      for (const issue of issues) {
+        if (!issue.created_at) continue;
+        const wk = weekLabel(new Date(issue.created_at));
+        if (wk in openCount) openCount[wk]++;
       }
     }
+
+    if (closedResult.status === 'fulfilled') {
+      const issues = Array.isArray(closedResult.value.data) ? closedResult.value.data : [];
+      for (const issue of issues) {
+        if (issue.closed_at) {
+          const wk = weekLabel(new Date(issue.closed_at));
+          if (wk in closeCount) closeCount[wk]++;
+        }
+        if (issue.created_at && issue.closed_at) {
+          const days = (new Date(issue.closed_at) - new Date(issue.created_at)) / MS_PER_DAY;
+          totalResolutionDays += days;
+          resolvedCount++;
+        }
+      }
+    }
+
+    const weeks = weekLabels.map(w => ({
+      week: w,
+      opened: openCount[w],
+      closed: closeCount[w]
+    }));
+
+    const avgResolutionDays = resolvedCount > 0
+      ? parseFloat((totalResolutionDays / resolvedCount).toFixed(2))
+      : 0;
+
+    return { weeks, avgResolutionDays };
+  } catch (err) {
+    throw new Error(`computeIssueVelocity failed: ${err.message}`);
   }
-
-  const weeks = weekLabels.map(w => ({
-    week: w,
-    opened: openCount[w],
-    closed: closeCount[w]
-  }));
-
-  const avgResolutionDays = resolvedCount > 0
-    ? parseFloat((totalResolutionDays / resolvedCount).toFixed(2))
-    : 0;
-
-  return { weeks, avgResolutionDays };
 }
 
 // ============================================================
@@ -254,26 +262,30 @@ async function computeIssueVelocity(owner, repo) {
  * @returns {Promise<{weeks: Array<{week: string, commits: number}>, totalLast4Weeks: number, avgPerWeek: number}>}
  */
 async function computeCommitFrequency(owner, repo) {
-  const weekLabels = lastNWeekLabels(4);
-  const buckets = Object.fromEntries(weekLabels.map(w => [w, 0]));
+  try {
+    const weekLabels = lastNWeekLabels(4);
+    const buckets = Object.fromEntries(weekLabels.map(w => [w, 0]));
 
-  const result = await githubRequest(
-    `/repos/${owner}/${repo}/commits?per_page=100`
-  );
-  const commits = Array.isArray(result.data) ? result.data : [];
+    const result = await githubRequest(
+      `/repos/${owner}/${repo}/commits?per_page=100`
+    );
+    const commits = Array.isArray(result.data) ? result.data : [];
 
-  for (const commit of commits) {
-    const dateStr = commit.commit && commit.commit.author && commit.commit.author.date;
-    if (!dateStr) continue;
-    const wk = weekLabel(new Date(dateStr));
-    if (wk in buckets) buckets[wk]++;
+    for (const commit of commits) {
+      const dateStr = commit.commit && commit.commit.author && commit.commit.author.date;
+      if (!dateStr) continue;
+      const wk = weekLabel(new Date(dateStr));
+      if (wk in buckets) buckets[wk]++;
+    }
+
+    const weeks = weekLabels.map(w => ({ week: w, commits: buckets[w] }));
+    const totalLast4Weeks = weeks.reduce((sum, w) => sum + w.commits, 0);
+    const avgPerWeek = parseFloat((totalLast4Weeks / 4).toFixed(2));
+
+    return { weeks, totalLast4Weeks, avgPerWeek };
+  } catch (err) {
+    throw new Error(`computeCommitFrequency failed: ${err.message}`);
   }
-
-  const weeks = weekLabels.map(w => ({ week: w, commits: buckets[w] }));
-  const totalLast4Weeks = weeks.reduce((sum, w) => sum + w.commits, 0);
-  const avgPerWeek = parseFloat((totalLast4Weeks / 4).toFixed(2));
-
-  return { weeks, totalLast4Weeks, avgPerWeek };
 }
 
 // ============================================================
