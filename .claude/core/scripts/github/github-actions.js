@@ -247,6 +247,19 @@ async function ghCmdPR(args, owner, repo) {
 }
 
 // ============================================
+// CLI COMMAND HANDLERS -- TOKEN CHECK
+// ============================================
+
+function ghCmdToken() {
+  const token = getToken();
+  if (token) {
+    console.log('[OK] Token found.');
+  } else {
+    console.log('[FAIL] No token. Set github_token in settings.local.json or GITHUB_TOKEN env var.');
+  }
+}
+
+// ============================================
 // CLI COMMAND HANDLERS -- HEALTH (G-04)
 // ============================================
 
@@ -450,6 +463,7 @@ async function cli() {
 
   // Phase 1 handlers
   const phase1 = {
+    token: ghCmdToken,
     runs: ghCmdRuns, list: ghCmdRuns,
     workflows: ghCmdWorkflows,
     view: ghCmdView, logs: ghCmdLogs,
