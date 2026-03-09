@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-03-05T01:41:15.985Z",
+  "generated_utc": "2026-03-09T12:00:00.000Z",
   "version": "1.0",
   "description": "MAIS+ Framework context tree - entity index for playbook context sync",
   "agents": [
@@ -266,10 +266,6 @@
       "path": ".claude/skills/mais-ops-reliability/SKILL.md"
     },
     {
-      "name": "mais-ops-tools",
-      "path": ".claude/skills/mais-ops-tools/SKILL.md"
-    },
-    {
       "name": "mais-playwright",
       "path": ".claude/skills/mais-playwright/SKILL.md"
     },
@@ -308,10 +304,6 @@
     {
       "name": "mais-context",
       "path": ".claude/skills/mais-context/SKILL.md"
-    },
-    {
-      "name": "mais-dashboard",
-      "path": ".claude/skills/mais-dashboard/SKILL.md"
     },
     {
       "name": "mais-dispatching-parallel-agents",
@@ -360,10 +352,6 @@
     {
       "name": "mais-astro",
       "path": ".claude/skills/mais-astro/SKILL.md"
-    },
-    {
-      "name": "remote-monitor",
-      "path": ".claude/skills/remote-monitor/SKILL.md"
     },
     {
       "name": "senior-frontend",
