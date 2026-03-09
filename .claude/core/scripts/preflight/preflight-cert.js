@@ -21,6 +21,17 @@ const { readJson } = require('../shared/file-utils');
 const PROJECT_ROOT = process.cwd();
 const CERT_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'certificates');
 
+// Dynamic version reading from CLAUDE.md
+function getFrameworkVersion() {
+  try {
+    const claudeMd = fs.readFileSync(path.join(PROJECT_ROOT, '.claude', 'CLAUDE.md'), 'utf8');
+    const versionMatch = claudeMd.match(/v(\d+\.\d+\.\d+)/);
+    return versionMatch ? versionMatch[1] : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
 // Ensure cert directory exists
 if (!fs.existsSync(CERT_DIR)) {
   fs.mkdirSync(CERT_DIR, { recursive: true });
@@ -78,7 +89,7 @@ function generateCertificate(agentName, options = {}) {
     agent: agentName,
     scope: options.scope || 'general',
     timestamp,
-    framework_version: '9.9.1',
+    framework_version: getFrameworkVersion(),
     validations: {
       sot_read: options.sotRead !== false,
       cleancode_read: options.cleanCodeRead !== false,

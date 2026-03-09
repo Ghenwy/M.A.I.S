@@ -21,6 +21,17 @@ const PROJECT_ROOT = process.cwd();
 const ESCALATION_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'escalations');
 const ESCALATION_LOG = path.join(ESCALATION_DIR, 'escalations.jsonl');
 
+// Dynamic version reading from CLAUDE.md
+function getFrameworkVersion() {
+  try {
+    const claudeMd = fs.readFileSync(path.join(PROJECT_ROOT, '.claude', 'CLAUDE.md'), 'utf8');
+    const versionMatch = claudeMd.match(/v(\d+\.\d+\.\d+)/);
+    return versionMatch ? versionMatch[1] : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
 // Ensure escalation directory exists
 if (!fs.existsSync(ESCALATION_DIR)) {
   fs.mkdirSync(ESCALATION_DIR, { recursive: true });
@@ -48,7 +59,7 @@ function createEscalation(agentName, reason, details = []) {
     reason,
     severity: ESCALATION_LEVELS[reason] || 'MEDIUM',
     details: details.filter(Boolean),
-    framework_version: '9.9.1',
+    framework_version: getFrameworkVersion(),
     environment: {
       platform: process.platform,
       cwd: PROJECT_ROOT

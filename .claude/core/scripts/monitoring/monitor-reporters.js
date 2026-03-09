@@ -22,8 +22,9 @@ const { log, colors, CONFIG } = require('./monitor-collectors');
 const { readJson, writeJson, fileExists } = require('../shared/file-utils');
 
 // History storage for max/min values
+// Format: JSONL (one record per line, append-only)
 const dataBaseDir = path.join(__dirname, '../../../Framework/temp/monitoring');
-const historyFile = path.join(dataBaseDir, 'remote-monitor-history.json');
+const historyFile = path.join(dataBaseDir, 'remote-monitor-history.jsonl');
 
 /**
  * @owner mais_tech_excell
@@ -118,21 +119,27 @@ function printReport(metrics, maxMinHistory = null) {
 
 /**
  * @owner mais_tech_excell
- * Loads history from JSON file
+ * Loads latest history from JSONL file
+ * Format: JSONL (one record per line, append-only)
+ * Returns the most recent record (last line)
  * @returns {Object} History object with max/min values for each metric
  */
 function loadHistory() {
   try {
     if (fileExists(historyFile)) {
-      return readJson(historyFile);
+      const content = fs.readFileSync(historyFile, 'utf8').trim();
+      if (content) {
+        const lastLine = content.split('\n').pop();
+        return JSON.parse(lastLine);
+      }
     }
 
-    // Try to migrate from old location
+    // Try to migrate from old JSON location
     const oldHistoryFile = path.join(__dirname, 'dataBase', 'remote-monitor-history.json');
     if (fileExists(oldHistoryFile)) {
       const oldHistory = readJson(oldHistoryFile);
       log('[*] Migrating history from old location to Framework/temp/monitoring', 'yellow');
-      writeJson(historyFile, oldHistory);
+      saveHistory(oldHistory);
       return oldHistory;
     }
   } catch (e) {
@@ -148,11 +155,19 @@ function loadHistory() {
 
 /**
  * @owner mais_tech_excell
- * Saves history to JSON file using atomic write
+ * Saves history to JSONL file using atomic write
+ * Format: JSONL (one record per line, append-only)
  * @param {Object} history - History object to save
  */
 function saveHistory(history) {
-  writeJson(historyFile, history);
+  try {
+    if (!fs.existsSync(dataBaseDir)) {
+      fs.mkdirSync(dataBaseDir, { recursive: true });
+    }
+    fs.appendFileSync(historyFile, JSON.stringify(history) + '\n', 'utf8');
+  } catch (e) {
+    log(`Warning: Could not save history: ${e.message}`, 'yellow');
+  }
 }
 
 /**
