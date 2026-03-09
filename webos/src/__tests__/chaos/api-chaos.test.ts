@@ -51,14 +51,12 @@ describe('API Chaos Tests', () => {
 
       // Act - simulate retry logic
       let result: { cpu: number } | null = null;
-      let lastError: Error | null = null;
       for (let i = 0; i < 3; i++) {
         try {
           const response = await fetchMock();
           result = await response.json();
           break;
         } catch (e) {
-          lastError = e as Error;
           if (i === 2) throw e;
         }
       }
@@ -115,7 +113,7 @@ describe('API Chaos Tests', () => {
         ok: true,
         json: async () => { throw new SyntaxError('Invalid JSON'); },
         text: async () => 'not json'
-      } as Response);
+      } as unknown as Response);
       global.fetch = fetchMock;
 
       // Act

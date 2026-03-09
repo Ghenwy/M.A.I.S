@@ -46,10 +46,6 @@ interface AuditStatusResponse {
   last_grade: string | null;
 }
 
-interface SnapshotRequest {
-  categories: Array<{ category: string; tokens: number; files_count: number }>;
-}
-
 interface SnapshotResponse {
   success: boolean;
   id?: number;
@@ -141,7 +137,7 @@ async function handleUsageTrends(req: any, res: any): Promise<void> {
     // Validate period
     const validated = usageTrendsSchema.safeParse({ period });
     if (!validated.success) {
-      sendJSON(res, { ok: false, error: validated.error.errors[0].message }, 400);
+      sendJSON(res, { ok: false, error: validated.error.issues[0].message }, 400);
       return;
     }
 
@@ -193,7 +189,7 @@ async function handleUsageTrends(req: any, res: any): Promise<void> {
 /**
  * GET /api/token/audit-status
  */
-async function handleAuditStatus(req: any, res: any): Promise<void> {
+async function handleAuditStatus(_req: any, res: any): Promise<void> {
   try {
     // This would read from scheduler state - for now return mock
     const response: AuditStatusResponse = {
@@ -222,7 +218,7 @@ async function handleSnapshot(req: any, res: any): Promise<void> {
     // Validate request body
     const validated = snapshotSchema.safeParse(body);
     if (!validated.success) {
-      sendJSON(res, { ok: false, error: validated.error.errors[0].message }, 400);
+      sendJSON(res, { ok: false, error: validated.error.issues[0].message }, 400);
       return;
     }
 
@@ -261,7 +257,7 @@ async function handleFileAges(req: any, res: any): Promise<void> {
     // Validate input
     const validated = fileAgesSchema.safeParse({ directory });
     if (!validated.success) {
-      sendJSON(res, { ok: false, error: validated.error.errors[0].message }, 400);
+      sendJSON(res, { ok: false, error: validated.error.issues[0].message }, 400);
       return;
     }
 
@@ -303,11 +299,8 @@ async function handleFileAges(req: any, res: any): Promise<void> {
 /**
  * POST /api/token/schedule/run-now
  */
-async function handleRunNow(req: any, res: any): Promise<void> {
+async function handleRunNow(_req: any, res: any): Promise<void> {
   try {
-    // Load token-audit main script
-    const auditPath = require.resolve('../../.claude/core/scripts/token-audit/token-audit');
-
     // Execute audit (this would typically be async)
     // For now, return a success response indicating the audit was triggered
     const response: RunNowResponse = {

@@ -7,7 +7,7 @@
   import AgentWorkload from './AgentWorkload.svelte';
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   type SubTab = 'overview' | 'list' | 'workload';
 

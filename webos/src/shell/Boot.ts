@@ -200,7 +200,7 @@ export async function initShell(
       const Component = module.default;
       const props = buildAppProps(appId, vfs, bus, { ...mergedArgs, _windowId: windowId });
       // Dynamically loaded Svelte components need type assertion for mount
-      const comp = mount(Component as typeof SearchOverlay, { target: contentEl, props });
+      const comp = mount(Component as typeof SearchOverlay, { target: contentEl, props: props as any });
       mountedApps.set(windowId, comp);
     } catch (err) {
       console.error(`[Shell] Failed to mount ${appId}:`, err);

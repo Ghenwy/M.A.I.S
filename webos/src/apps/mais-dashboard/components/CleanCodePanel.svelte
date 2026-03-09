@@ -14,7 +14,7 @@
   import { onMount, onDestroy } from 'svelte';
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   // Health score data
   interface HealthScore {
@@ -46,21 +46,11 @@
     examples: Array<{ file?: string; line?: number; message?: string }>;
   }
 
-  // Agent compliance data
-  interface AgentCompliance {
-    agent: string;
-    score: number;
-    grade: string;
-    violations: number;
-    violationsPer100Lines: number;
-  }
-
   // State
   let loadState = $state<'loading' | 'loaded' | 'error'>('loading');
   let health = $state<HealthScore | null>(null);
   let profiles = $state<ProfileSummary[]>([]);
   let topViolations = $state<ViolationRule[]>([]);
-  let agentCompliance = $state<AgentCompliance[]>([]);
   let trendData = $state<{ change: number; changePercent: number } | null>(null);
   let error = $state<string | null>(null);
   let lastRefresh = $state<string>('');

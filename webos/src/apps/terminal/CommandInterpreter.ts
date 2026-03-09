@@ -135,6 +135,12 @@ export default class CommandInterpreter {
     if (this.isContentCommand(cmd)) {
       return this.executeContentCommand(cmd, args, resolve, currentPath);
     }
+    if (cmd === 'cd') {
+      return this.handleCd(args[0] || '', currentPath);
+    }
+    if (cmd === 'tree') {
+      return this.handleTree(args[0] ? resolve(args[0]) : currentPath, '');
+    }
     return Promise.resolve({ output: `command not found: ${cmd}` });
   }
 
@@ -154,7 +160,7 @@ export default class CommandInterpreter {
     return ['head', 'tail', 'grep', 'wc'].includes(cmd);
   }
 
-  private executeListCommand(cmd: string, args: string[], resolve: (arg: string) => string, currentPath: string): Promise<CommandResult> {
+  private executeListCommand(_cmd: string, args: string[], resolve: (arg: string) => string, currentPath: string): Promise<CommandResult> {
     return this.handleList(args[0] ? resolve(args[0]) : currentPath);
   }
 

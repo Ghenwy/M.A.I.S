@@ -20,7 +20,7 @@
   }
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   let data = $state<SessionData | null>(null);
   let loading = $state(true);

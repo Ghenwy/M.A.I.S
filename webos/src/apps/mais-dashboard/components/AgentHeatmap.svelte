@@ -6,7 +6,7 @@
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   const DAYS = 35; // 5 weeks
   const COLS = 5;  // weeks (columns)

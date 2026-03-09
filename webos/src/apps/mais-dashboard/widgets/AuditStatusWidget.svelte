@@ -187,12 +187,7 @@
         onclick={runAuditNow}
         aria-busy={running || status?.running}
       >
-        {running || status?.running ? (
-          <>
-            <span class="spinner" aria-hidden="true"></span>
-            Running...
-          </>
-        ) : 'Run Now'}
+        {running || status?.running ? 'Running...' : 'Run Now'}
       </button>
     {/if}
   </div>
@@ -325,16 +320,5 @@
     background: var(--mais-lime);
   }
 
-  .spinner {
-    width: 12px;
-    height: 12px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
 </style>
