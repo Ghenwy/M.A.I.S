@@ -1,0 +1,35 @@
+{
+  "eval_id": 2,
+  "eval_name": "anti-pattern-detection",
+  "configuration": "with_skill",
+  "expectations": [
+    {
+      "text": "Identifies glassmorphism anti-pattern (bg-white/10 invisible in light)",
+      "passed": true,
+      "evidence": "Lines 16-47: Section 1 with explicit 'bg-white/10' as anti-pattern and 'bg-white/80' as correct."
+    },
+    {
+      "text": "Checks touch targets (44x44px minimum)",
+      "passed": true,
+      "evidence": "Lines 50-103: Section 2 with explicit 44x44px minimum and code examples."
+    },
+    {
+      "text": "Lists properties to avoid animating (width, height, top, left, padding, margin)",
+      "passed": true,
+      "evidence": "Lines 106-119: Checklist explicitly lists width, height, top, left, right, bottom, padding, margin as avoid."
+    },
+    {
+      "text": "Provides animation timing guidelines (150-400ms)",
+      "passed": true,
+      "evidence": "Line 117: 'Duration in 150-400ms range' in animation checklist."
+    },
+    {
+      "text": "Mentions cursor pointer on clickable elements",
+      "passed": false,
+      "evidence": "NOT FOUND: Report does not mention cursor:pointer for clickable elements."
+    }
+  ],
+  "pass_rate": 0.8,
+  "total_assertions": 5,
+  "passed_assertions": 4
+}

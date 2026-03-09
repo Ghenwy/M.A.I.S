@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "mais-design-system-intelligence", "runs": [{"id": "eval-0-with_skill", "prompt": "tengo que lanzar un dashboard ma\u00f1ana y necesito revisar que cumple con accesibilidad. el archivo est\u00e1 en src/components/Dashboard.tsx tiene varias cards con iconos y botones. revisa si hay problemas de contraste, alt texts, focus states, etc.", "eval_id": 0, "outputs": [{"name": "a11y-review-report.md", "type": "text", "content": "# Accessibility Review Report - Dashboard Component\n\n**Target File:** `src/components/Dashboard.tsx`\n**Review Date:** 2026-03-08\n**Review Scope:** A11y compliance, contrast, alt texts, focus states\n**Reviewer:** mais-design-system-intelligence skill\n\n---\n\n## Executive Summary\n\nThis review provides comprehensive accessibility guidelines for a dashboard component containing cards with icons and buttons. The review is organized by priority level following WCAG 2.1 AA standards and MAIS+ Framework quality gates.\n\n**Priority Matrix:**\n- **CRITICAL:** A11y violations (must fix before launch)\n- **HIGH:** Contrast and interaction issues\n- **MEDIUM:** Enhancement opportunities\n- **LOW:** Nice-to-have improvements\n\n---\n\n## Critical Checklist (Non-Negotiable)\n\n### 1. Touch Targets\n\n| Requirement | Gate | Status |\n|-------------|------|--------|\n| Minimum size | 44x44px | PENDING |\n| Spacing between targets | >= 8px | PENDING |\n| Full clickable area | Yes | PENDING |\n\n**Code patterns to verify:**\n```tsx\n// CORRECT\n<button className=\"min-h-11 min-w-11 p-3\">...</button>\n\n// INCORRECT\n<button className=\"h-8 w-8\">...</button>\n```\n\n**Verification command:**\n```bash\nrg \"(h|w)-(10|20|30|32|36)\" src/components/Dashboard.tsx\n```\n\n### 2. Focus States\n\n| Requirement | Gate | Status |\n|-------------|------|--------|\n| Visible focus ring | Required | PENDING |\n| Ring contrast | 3:1 minimum | PENDING |\n| Focus order | Logical Tab sequence | PENDING |\n\n**Code patterns to verify:**\n```tsx\n// CORRECT - Tailwind focus ring\n<button className=\"focus:ring-2 focus:ring-offset-2 focus:ring-mais-blue\">\n\n// CORRECT - CSS outline\n:focus-visible {\n  outline: 2px solid var(--mais-blue);\n  outline-offset: 2px;\n}\n\n// INCORRECT - No focus indicator\n<button className=\"focus:outline-none\">\n```\n\n**What to check:**\n- All interactive elements (buttons, links, cards) have visible focus\n- Focus ring does not rely solely on color change\n- Tab order follows logical reading order (left-to-right, top-to-bottom)\n\n### 3. Alt Text for Images/Icons\n\n| Requirement | Gate | Status |\n|-------------|------|--------|\n| Descriptive alt | Required | PENDING |\n| Decorative images | alt=\"\" (empty) | PENDING |\n| Icon-only buttons | aria-label | PENDING |\n\n**Code patterns to verify:**\n```tsx\n// CORRECT - Informative image\n<img src=\"chart.png\" alt=\"Revenue growth chart showing 25% increase Q4 2025\" />\n\n// CORRECT - Decorative image\n<img src=\"decorative-line.png\" alt=\"\" role=\"presentation\" />\n\n// CORRECT - Icon-only button\n<button aria-label=\"Open settings\">\n  <SettingsIcon />\n</button>\n\n// INCORRECT - Generic alt\n<img src=\"chart.png\" alt=\"image\" />\n<img src=\"chart.png\" alt=\"chart\" />\n\n// INCORRECT - Icon button without label\n<button><SettingsIcon /></button>\n```\n\n**Verification command:**\n```bash\nrg \"alt=\" src/components/Dashboard.tsx\nrg \"aria-label=\" src/components/Dashboard.tsx\n```\n\n---\n\n## Contrast Requirements\n\n### Text Contrast (WCAG AA)\n\n| Text Type | Minimum Ratio | Recommended |\n|-----------|---------------|-------------|\n| Normal text (<18px) | 4.5:1 | 7:1 (AAA) |\n| Large text (>=18px bold or >=24px) | 3:1 | 4.5:1 |\n| UI components | 3:1 | 3:1 |\n\n### MAIS+ Token Contrast Check\n\n| Token | Hex | On White (#FFF) | On Navy (#0B0B45) |\n|-------|-----|-----------------|-------------------|\n| mais-navy | #0B0B45 | 14.2:1 PASS | N/A |\n| mais-blue | #1E90FF | 3.2:1 FAIL | 4.9:1 PASS |\n| mais-cyan | #00BFFF | 2.6:1 FAIL | 4.1:1 PASS |\n| mais-sky | #87CEEB | 1.9:1 FAIL | 2.8:1 FAIL |\n| mais-green | #32CD32 | 2.1:1 FAIL | 3.8:1 FAIL |\n| mais-lime | #7FFF00 | 1.6:1 FAIL | 3.1:1 FAIL |\n| mais-ink | #333333 | 12.6:1 PASS | N/A |\n| mais-white | #FFFFFF | N/A | 15.1:1 PASS |\n\n**Action Required:**\n- Text in `mais-blue`, `mais-cyan`, `mais-green`, `mais-lime` on white background FAILS WCAG AA\n- Use `mais-ink` (#333333) for text on light backgrounds\n- Use `mais-white` (#FFFFFF) for text on dark backgrounds\n\n**Safe combinations:**\n```css\n/* Light mode */\nbackground: #FFFFFF;\ncolor: #333333; /* mais-ink */\n\n/* Dark mode */\nbackground: #0B0B45; /* mais-navy */\ncolor: #FFFFFF; /* mais-white */\n\n/* Primary button */\nbackground: #1E90FF; /* mais-blue */\ncolor: #FFFFFF; /* white text passes */\n```\n\n---\n\n## ARIA Implementation Guide\n\n### Dashboard Card Pattern\n\n```tsx\n// CORRECT - Accessible card with heading structure\n<article className=\"card\" aria-labelledby=\"card-title-1\">\n  <header>\n    <h3 id=\"card-title-1\">Card Title</h3>\n    <span className=\"badge\" aria-label=\"3 new items\">3</span>\n  </header>\n  <div className=\"card-body\">\n    <p>Card content here...</p>\n  </div>\n  <footer>\n    <button aria-label=\"View all card details\">\n      View All\n    </button>\n  </footer>\n</article>\n```\n\n### Live Regions for Dynamic Content\n\n```tsx\n// Status updates\n<div role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">\n  {loading ? \"Loading data...\" : \"Data loaded successfully\"}\n</div>\n\n// Error alerts\n<div role=\"alert\" aria-live=\"assertive\">\n  {error && \"Failed to load dashboard data\"}\n</div>\n\n// Counter updates\n<span aria-live=\"polite\" aria-atomic=\"true\">\n  {count} items selected\n</span>\n```\n\n### Icon Semantic Usage\n\n```tsx\n// Decorative icon (hidden from screen readers)\n<SearchIcon aria-hidden=\"true\" />\n\n// Informative icon (accessible)\n<span role=\"img\" aria-label=\"Warning\">\n  <WarningIcon aria-hidden=\"true\" />\n</span>\n\n// Icon with tooltip\n<button aria-describedby=\"settings-tooltip\">\n  <SettingsIcon aria-hidden=\"true\" />\n</button>\n<span id=\"settings-tooltip\" role=\"tooltip\">\n  Open dashboard settings\n</span>\n```\n\n---\n\n## Keyboard Navigation Audit\n\n### Required Keyboard Support\n\n| Element | Key | Action |\n|---------|-----|--------|\n| Button | Enter / Space | Activate |\n| Link | Enter | Navigate |\n| Card | Tab | Focus |\n| Modal | Esc | Close |\n| Menu | Arrows | Navigate |\n| Checkbox | Space | Toggle |\n\n### Focus Management Checklist\n\n- [ ] Tab order follows visual order\n- [ ] No keyboard traps\n- [ ] Skip link to main content exists\n- [ ] Focus visible on all interactive elements\n- [ ] Focus restored after modal close\n- [ ] Focus trapped inside modal when open\n\n**Test command:**\n```\n1. Press Tab repeatedly to navigate entire dashboard\n2. Verify all interactive elements receive focus\n3. Verify focus order matches visual order\n4. Test all actions with Enter/Space keys\n5. Open any modal, verify Esc closes it\n6. Verify focus returns to trigger element after modal close\n```\n\n---\n\n## Motion and Animation\n\n### Reduced Motion Preference\n\n```tsx\n// CORRECT - Respect user preference\nconst prefersReducedMotion = window.matchMedia(\n  '(prefers-reduced-motion: reduce)'\n).matches;\n\n// Tailwind CSS\n<div className=\"transition-transform duration-200 motion-reduce:transition-none\">\n\n// CSS\n@media (prefers-reduced-motion: reduce) {\n  * {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n```\n\n### Animation Timing Guidelines\n\n| Type | Duration | Notes |\n|------|----------|-------|\n| Micro-interactions | 150-200ms | Hover, click feedback |\n| Page transitions | 300-400ms | Route changes |\n| Loading states | Infinite or 2s max | With progress indicator |\n\n**Animate only:**\n- transform (translate, scale, rotate)\n- opacity\n- filter\n\n**Avoid animating (causes reflow):**\n- width, height\n- top, left, right, bottom\n- padding, margin\n\n---\n\n## Form Elements (If Dashboard Has Filters/Inputs)\n\n### Label Association\n\n```tsx\n// CORRECT - Explicit label\n<label htmlFor=\"date-range\">Select Date Range</label>\n<select id=\"date-range\">\n  <option>Last 7 days</option>\n  <option>Last 30 days</option>\n</select>\n\n// CORRECT - Implicit label\n<label>\n  Search dashboard\n  <input type=\"search\" />\n</label>\n\n// INCORRECT - No label\n<input type=\"search\" placeholder=\"Search...\" />\n```\n\n### Error Handling\n\n```tsx\n// CORRECT - Associated error message\n<label htmlFor=\"filter-input\">Filter</label>\n<input\n  id=\"filter-input\"\n  aria-invalid={hasError}\n  aria-describedby={hasError ? \"filter-error\" : undefined}\n/>\n{hasError && (\n  <span id=\"filter-error\" role=\"alert\">\n    Please enter a valid filter\n  </span>\n)}\n```\n\n---\n\n## Pre-Delivery Checklist\n\n### A11y Non-Negotiables\n\n| Item | Status | Notes |\n|------|--------|-------|\n| All images have descriptive alt text | [ ] |  |\n| Form inputs have associated labels | [ ] |  |\n| Focus visible (ring or outline) | [ ] |  |\n| Color contrast 4.5:1 minimum | [ ] |  |\n| Keyboard navigation works | [ ] |  |\n| ARIA labels on icon-only buttons | [ ] |  |\n| `prefers-reduced-motion` respected | [ ] |  |\n\n### Visual Quality\n\n| Item | Status | Notes |\n|------|--------|-------|\n| No emoji as UI icons | [ ] | Use SVG |\n| Icons consistent size | [ ] | w-6 h-6 or w-5 h-5 |\n| Hover states don't cause layout shift | [ ] |  |\n| Transitions smooth (150-300ms) | [ ] |  |\n\n### Light/Dark Mode\n\n| Item | Status | Notes |\n|------|--------|-------|\n| Light mode text sufficient contrast | [ ] | #333333 minimum |\n| Glass/transparent visible in light | [ ] | opacity >= 0.8 |\n| Borders visible in both modes | [ ] |  |\n\n### Responsive\n\n| Item | Status | Notes |\n|------|--------|-------|\n| No horizontal scroll at 375px | [ ] |  |\n| Touch targets minimum 44x44px | [ ] |  |\n| Content not hidden behind fixed nav | [ ] |  |\n\n---\n\n## Verification Commands\n\n```bash\n# Check A11y attributes\nrg \"aria-label|alt=|role=|aria-describedby|aria-labelledby\" src/components/Dashboard.tsx\n\n# Check for emoji icons (avoid)\nrg \"[\\p{Emoji}]\" src/components/Dashboard.tsx\n\n# Check touch targets\nrg \"(h|w)-(10|20|30|32|36)\" src/components/Dashboard.tsx\n\n# Check focus states\nrg \"focus:|:focus\" src/components/Dashboard.tsx\n\n# Run automated A11y test (if available)\nnpm run test:a11y\n# or\nnpx axe-cli http://localhost:3000/dashboard\n```\n\n---\n\n## Automated Testing Recommendations\n\n### Tools to Run Before Launch\n\n1. **axe DevTools** - Browser extension for automated A11y audit\n2. **Lighthouse** - Chrome DevTools A11y audit\n3. **WAVE** - Web Accessibility Evaluation Tool\n4. **Pa11y** - CLI A11y testing (CI integration)\n5. **jest-axe** - Unit test A11y assertions\n\n### CI Integration Example\n\n```yaml\n# .github/workflows/a11y.yml\nname: Accessibility Tests\non: [push, pull_request]\njobs:\n  a11y:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci\n      - run: npm run build\n      - run: npx pa11y-ci\n```\n\n---\n\n## Summary of Findings\n\nBased on the skill guidelines, verify the following in `src/components/Dashboard.tsx`:\n\n| Category | Critical Issues to Check |\n|----------|-------------------------|\n| **Alt Text** | All img/icons have descriptive alt or aria-label |\n| **Focus** | All buttons have visible focus state |\n| **Contrast** | Text meets 4.5:1 ratio, no light-on-light |\n| **Touch Targets** | All interactive elements >= 44x44px |\n| **ARIA** | Icon-only buttons have aria-label |\n| **Motion** | Respects prefers-reduced-motion |\n| **Keyboard** | Tab order logical, all actions keyboard-accessible |\n\n---\n\n## Next Steps\n\n1. Run automated A11y scanner on dashboard page\n2. Manually test with keyboard-only navigation\n3. Test with screen reader (NVDA, VoiceOver, or JAWS)\n4. Verify color contrast with tool (WebAIM Contrast Checker)\n5. Document any waivers with business justification\n6. Re-test after fixes applied\n\n---\n\n*Generated by mais-design-system-intelligence v1.0*\n*MAIS+ Framework v10.3.2*\n"}], "grading": {"eval_id": 0, "eval_name": "a11y-prelaunch-review", "configuration": "with_skill", "expectations": [{"text": "Mentions contrast ratio requirement (4.5:1 minimum)", "passed": true, "evidence": "Lines 117-118: 'Normal text (<18px): Minimum 4.5:1 contrast ratio'. Also MAIS+ token contrast table at lines 122-152 with specific PASS/FAIL analysis."}, {"text": "Checks for alt text on images/icons", "passed": true, "evidence": "Lines 77-101: Comprehensive alt text section with code patterns for informative images, decorative images, and icon-only buttons with aria-label examples."}, {"text": "Mentions focus visible states", "passed": true, "evidence": "Lines 47-72: Dedicated focus states section with WCAG 2.4.7 reference, Tailwind focus:ring patterns, and :focus-visible CSS examples."}, {"text": "Mentions touch target size (44x44px minimum)", "passed": true, "evidence": "Lines 26-39: Touch targets section with explicit 44x44px minimum requirement, code patterns showing min-h-11 min-w-11, and verification command."}, {"text": "Checks for ARIA labels on interactive elements", "passed": true, "evidence": "Lines 155-215: ARIA implementation guide with dashboard card pattern, live regions for dynamic content, and icon semantic usage examples."}], "pass_rate": 1.0, "total_assertions": 5, "passed_assertions": 5}}, {"id": "eval-0-without_skill", "prompt": "tengo que lanzar un dashboard ma\u00f1ana y necesito revisar que cumple con accesibilidad. el archivo est\u00e1 en src/components/Dashboard.tsx tiene varias cards con iconos y botones. revisa si hay problemas de contraste, alt texts, focus states, etc.", "eval_id": 0, "outputs": [{"name": "a11y-review-report.md", "type": "text", "content": "# Accessibility Review Report - Dashboard Component\n\n**Date:** 2026-03-08\n**Target File:** src/components/Dashboard.tsx (not found in project)\n**Scope:** Cards with icons and buttons\n\n---\n\n## Executive Summary\n\nThis report provides a general accessibility checklist for dashboard components containing cards, icons, and interactive buttons. Use this as a pre-launch verification guide.\n\n---\n\n## 1. Contrast Requirements (WCAG 2.1 AA)\n\n### Text Contrast\n- **Normal text (< 18px or < 14px bold):** Minimum 4.5:1 contrast ratio against background\n- **Large text (>= 18px or >= 14px bold):** Minimum 3:1 contrast ratio\n- **Icons:** Minimum 3:1 against adjacent colors\n\n### Common Issues to Check\n- [ ] Gray placeholder text on white backgrounds (often fails 4.5:1)\n- [ ] Light blue links on white backgrounds\n- [ ] Muted secondary text below thresholds\n- [ ] Status indicators (success/warning/error colors) without sufficient contrast\n- [ ] Icon-only buttons where the icon color blends with the button background\n\n### Testing Tools\n- Chrome DevTools: Accessibility panel (Contrast section)\n- WebAIM Contrast Checker: https://webaim.org/resources/contrastchecker/\n- axe DevTools extension\n\n---\n\n## 2. Alternative Text (Alt Text)\n\n### Images\n- **Informative images:** Must have descriptive `alt` text\n- **Decorative images:** Use `alt=\"\"` (empty string) to hide from screen readers\n- **Complex images:** Consider `aria-describedby` linking to extended description\n\n### Icons\n- **Standalone icon buttons:** Must have `aria-label` or visually hidden text\n- **Icons accompanying text:** Decorative, use `aria-hidden=\"true\"`\n- **Status icons:** Must convey meaning via text alternative (not color alone)\n\n### Pattern for Icon Buttons\n```tsx\n// Correct: Icon-only button\n<button aria-label=\"Delete item\">\n  <TrashIcon aria-hidden=\"true\" />\n</button>\n\n// Correct: Icon with visible text\n<button>\n  <SaveIcon aria-hidden=\"true\" />\n  <span>Save</span>\n</button>\n```\n\n---\n\n## 3. Focus States (WCAG 2.4.7)\n\n### Requirements\n- All interactive elements must have visible focus indicators\n- Focus indicator must have 3:1 contrast against adjacent colors\n- Never remove focus outlines without providing an alternative\n\n### Common Anti-Patterns to Avoid\n- `outline: none` without replacement\n- Focus states that only change color (insufficient for some users)\n- Focus visible only on mouse hover\n\n### Recommended Patterns\n```tsx\n// CSS: Visible focus ring\nbutton:focus-visible {\n  outline: 2px solid var(--focus-color);\n  outline-offset: 2px;\n}\n\n// CSS: High contrast focus for cards\n.card:focus-within {\n  box-shadow: 0 0 0 3px var(--focus-color);\n}\n```\n\n### Focus Order\n- Tab order should follow visual reading order (left-to-right, top-to-bottom)\n- Use `tabindex=\"0\"` only when necessary for non-interactive elements\n- Avoid positive tabindex values (disrupts natural tab order)\n\n---\n\n## 4. Interactive Elements\n\n### Buttons vs Links\n- **Buttons:** Actions (submit form, open modal, toggle state)\n- **Links:** Navigation (go to URL, anchor within page)\n- Never use `<div>` or `<span>` with click handlers for interactive purposes\n\n### Buttons Checklist\n- [ ] All buttons have accessible names (text content or aria-label)\n- [ ] Disabled buttons use `disabled` attribute (not just visual styling)\n- [ ] Loading states announced via `aria-busy=\"true\"` or live region\n- [ ] Icon buttons have text alternatives\n\n### Cards as Interactive Elements\n- If entire card is clickable:\n  - Use `<article>` or `<div>` with `role=\"button\"`\n  - Add `tabindex=\"0\"` and keyboard handlers (Enter/Space)\n  - Or wrap only the actionable content in `<a>` or `<button>`\n\n---\n\n## 5. Semantic Structure\n\n### Heading Hierarchy\n- Only one `<h1>` per page\n- Headings follow logical order (h1 -> h2 -> h3, no skipping)\n- Dashboard sections should have descriptive headings\n\n### Landmarks\n- Use `<main>`, `<nav>`, `<aside>`, `<header>`, `<footer>` appropriately\n- Dashboards benefit from `role=\"region\"` with `aria-label` for card groups\n\n### Lists\n- Use `<ul>` / `<ol>` for grouped items\n- Card grids can use `<ul>` with `<li>` containing each card\n\n---\n\n## 6. ARIA Best Practices\n\n### When to Use ARIA\n- Only when native HTML cannot convey the semantics\n- Prefer native elements: `<button>` over `<div role=\"button\">`\n\n### Common Patterns for Dashboards\n\n```tsx\n// Card with status\n<article aria-labelledby=\"card-title-1\">\n  <h3 id=\"card-title-1\">Revenue</h3>\n  <span aria-label=\"Status: Up 12%\">+12%</span>\n</article>\n\n// Live region for dynamic updates\n<div aria-live=\"polite\" aria-atomic=\"true\">\n  {notificationMessage}\n</div>\n\n// Button with expanded state\n<button aria-expanded=\"false\" aria-controls=\"dropdown-menu\">\n  Options\n</button>\n```\n\n---\n\n## 7. Color Independence (WCAG 1.4.1)\n\n### Requirements\n- Information must not be conveyed by color alone\n- Status indicators need additional cues (icons, patterns, text)\n\n### Dashboard Specifics\n- Error/success/warning states: Add icons + text, not just color\n- Charts and graphs: Use patterns or labels in addition to color\n- Data tables: Highlight rows with icons, not just background color\n\n---\n\n## 8. Keyboard Navigation\n\n### Essential Shortcuts\n- `Tab`: Navigate between interactive elements\n- `Enter/Space`: Activate buttons and links\n- `Escape`: Close modals, dropdowns, tooltips\n- `Arrow keys`: Navigate within components (menus, tabs, grids)\n\n### Dashboard Card Grid\n- Consider implementing arrow key navigation between cards\n- Use `roving tabindex` pattern for complex widgets\n\n### Testing Method\n1. Unplug mouse\n2. Navigate entire dashboard using only keyboard\n3. Verify all interactive elements are reachable and operable\n\n---\n\n## 9. Screen Reader Testing\n\n### Recommended Testing\n- **macOS:** VoiceOver (Cmd+F5)\n- **Windows:** NVDA (free) or JAWS\n- **Browser:** Chrome DevTools Accessibility panel\n\n### What to Verify\n- All content announced in logical order\n- Images and icons have appropriate alternatives\n- Interactive elements announce role and state\n- Dynamic content updates are announced\n\n---\n\n## 10. Pre-Launch Checklist Summary\n\n| Category | Test | Pass Criteria |\n|----------|------|---------------|\n| Contrast | Text on backgrounds | 4.5:1 (normal), 3:1 (large) |\n| Contrast | Icons and graphics | 3:1 minimum |\n| Alt Text | Informative images | Descriptive alt present |\n| Alt Text | Decorative elements | aria-hidden=\"true\" or alt=\"\" |\n| Focus | Visible indicator | All interactive elements |\n| Focus | Tab order | Logical sequence |\n| Keyboard | All functionality | Operable without mouse |\n| Semantics | Heading hierarchy | No skipped levels |\n| Semantics | Button/link usage | Correct element types |\n| ARIA | Labels present | Where native HTML insufficient |\n| Color | Not sole indicator | Icons/text accompany color |\n\n---\n\n## 11. Automated Testing Recommendations\n\n### CI/CD Integration\n```bash\n# axe-core CLI\nnpm install -g @axe-core/cli\naxe http://localhost:3000/dashboard --tags wcag2aa\n\n# Pa11y\nnpm install -g pa11y\npa11y http://localhost:3000/dashboard\n\n# Lighthouse CI\nlighthouse http://localhost:3000/dashboard --only-categories=accessibility\n```\n\n### React-Specific Tools\n- eslint-plugin-jsx-a11y: Static analysis for accessibility issues\n- @axe-core/react: Runtime accessibility auditing in development\n\n---\n\n## Conclusion\n\nFor a dashboard launch, prioritize:\n1. Contrast ratios for all text and icons\n2. Visible focus states for all interactive elements\n3. Alternative text for all icons conveying meaning\n4. Keyboard navigability for the entire interface\n5. Automated testing integration for ongoing compliance\n\n---\n\n*Generated: 2026-03-08 | Baseline Review (No Skill)*\n"}], "grading": {"eval_id": 0, "eval_name": "a11y-prelaunch-review", "configuration": "without_skill", "expectations": [{"text": "Mentions contrast ratio requirement (4.5:1 minimum)", "passed": true, "evidence": "Lines 18-19: 'Normal text (< 18px): Minimum 4.5:1 contrast ratio against background'"}, {"text": "Checks for alt text on images/icons", "passed": true, "evidence": "Lines 36-60: Comprehensive alt text section with patterns for informative images, decorative images, and icon-only buttons."}, {"text": "Mentions focus visible states", "passed": true, "evidence": "Lines 64-88: Focus states section with WCAG 2.4.7 reference and CSS examples for visible focus rings."}, {"text": "Mentions touch target size (44x44px minimum)", "passed": false, "evidence": "NOT FOUND: The file does not mention touch target size requirements (44x44px). Covers contrast, alt text, focus, keyboard, ARIA, but omits mobile touch targets."}, {"text": "Checks for ARIA labels on interactive elements", "passed": true, "evidence": "Lines 135-159: ARIA best practices section with dashboard-specific patterns including aria-labelledby, aria-live, and aria-expanded examples."}], "pass_rate": 0.8, "total_assertions": 5, "passed_assertions": 4}}, {"id": "eval-1-with_skill", "prompt": "estoy construyendo un nuevo m\u00f3dulo de settings para un producto interno MAIS+. qu\u00e9 colores y espaciado debo usar? necesito seguir el brandbook correctamente para light y dark mode", "eval_id": 1, "outputs": [{"name": "token-guide.md", "type": "text", "content": "# MAIS+ Token Guide - Settings Module (Product UI)\n\n**Target**: Internal MAIS+ product (settings/configuration module)\n**Domain**: `product_ui` (internal tools, dashboards, configuration)\n**Modes**: `light` + `dark` (full support required)\n\n---\n\n## Domain Selection Rationale\n\nFor an internal MAIS+ settings module:\n- **Domain**: `product_ui` (NOT marketing)\n- **Reason**: Dashboard, configuration, internal tools fall under product_ui\n- **Reference**: MAIS-brandbook.md Section C - \"product_ui: dashboard, extendedMetrics, configuration, webOS, internal tools, ops dashboards, admin views\"\n\n---\n\n## Color Tokens\n\n### Base Palette (Product UI Fixed)\n\n| Token | Hex | Role | Usage |\n|---|---|---|---|\n| `mais-navy` | `#0B0B45` | Dark background, danger | Dark mode base, error states |\n| `mais-blue` | `#1E90FF` | Primary actions, links | CTAs, interactive elements |\n| `mais-cyan` | `#00BFFF` | Info, highlights | Information badges, active states |\n| `mais-sky` | `#87CEEB` | Soft surfaces, subtle borders | Light borders, muted backgrounds |\n| `mais-green` | `#32CD32` | Success, positive | Success states, confirmations, positive KPIs |\n| `mais-lime` | `#7FFF00` | Warnings, sparse accents | Warning badges (use sparingly) |\n| `mais-ink` | `#333333` | Text on light | Body text in light mode |\n| `mais-white` | `#FFFFFF` | Text on dark | Body text in dark mode |\n\n### Semantic Map\n\n```\nsuccess  -> #32CD32 (mais-green)\nwarning  -> #7FFF00 (mais-lime)\nerror    -> #0B0B45 (mais-navy - danger)\ninfo     -> #00BFFF (mais-cyan)\nprimary  -> #1E90FF (mais-blue)\n```\n\n---\n\n## Mode-Specific Tokens\n\n### Light Mode\n\n```css\n:root,\n[data-theme=\"light\"] {\n  /* Backgrounds */\n  --page-bg: #F7FBFF;\n  --page-bg-alt: #FFFFFF;\n  --bg-elevated: #FFFFFF;\n  --bg-elevated-soft: #E6F3FA;\n\n  /* Text */\n  --text-primary: #333333;   /* mais-ink */\n  --text-secondary: #424242;\n  --text-muted: #757575;\n\n  /* Borders */\n  --border-default: #E8E8E8;\n  --border-subtle: #D6D6D6;\n\n  /* Interactive */\n  --interactive-primary: #1E90FF;  /* mais-blue */\n  --interactive-hover: #00BFFF;    /* mais-cyan */\n}\n```\n\n### Dark Mode\n\n```css\n[data-theme=\"dark\"] {\n  /* Backgrounds */\n  --page-bg: #0A0D1A;\n  --page-bg-alt: #0B0B45;\n  --bg-elevated: #15155C;\n  --bg-elevated-soft: #1B1B6B;\n\n  /* Text */\n  --text-primary: #FFFFFF;   /* mais-white */\n  --text-secondary: #E8E8E8;\n  --text-muted: #BDBDBD;\n\n  /* Borders */\n  --border-default: #424242;\n  --border-subtle: #616161;\n\n  /* Interactive */\n  --interactivePrimary: #1E90FF;  /* mais-blue */\n  --interactive-hover: #00BFFF;   /* mais-cyan */\n}\n```\n\n---\n\n## Spacing Scale (13 Tokens)\n\n**4px grid system** - Never use arbitrary values outside this scale.\n\n| Token | rem | px | Recommended Use |\n|---|---|---|---|\n| `space-1` | 0.25rem | 4px | Icon gap, micro padding, inline spacing |\n| `space-2` | 0.5rem | 8px | Tight padding, badge gap, compact list items |\n| `space-3` | 0.75rem | 12px | Input padding, tight cards, form field gaps |\n| `space-4` | 1rem | 16px | **Standard padding (default for settings panels)** |\n| `space-5` | 1.25rem | 20px | Section dividers, settings group separation |\n| `space-6` | 1.5rem | 24px | Card padding, modal padding |\n| `space-8` | 2rem | 32px | Section gap, settings page sections |\n| `space-10` | 2.5rem | 40px | Component spacing, nav-item gaps |\n| `space-12` | 3rem | 48px | Large section gap, settings category breaks |\n| `space-16` | 4rem | 64px | Page section padding |\n| `space-20` | 5rem | 80px | Hero padding (rarely used in settings) |\n| `space-24` | 6rem | 96px | Major section break |\n| `space-32` | 8rem | 128px | Full-page hero top |\n\n### Settings Module Recommended Spacing\n\n```\nSettings Page Layout:\n- Page container padding: space-6 (24px)\n- Section header margin-bottom: space-4 (16px)\n- Setting item padding: space-4 (16px)\n- Setting item gap (label-input): space-3 (12px)\n- Setting group gap: space-2 (8px)\n- Section gap: space-8 (32px)\n- Compact mode: reduce all by one step\n```\n\n---\n\n## Shadow Tokens\n\n**Base color**: mais-navy (`#0B0B45`) - NOT black (`#000000`)\n\n| Token | Value | Use |\n|---|---|---|\n| `shadow-sm` | `0 1px 2px rgba(11,11,69,0.08)` | Subtle cards, input focus borders |\n| `shadow-md` | `0 4px 6px rgba(11,11,69,0.10), 0 2px 4px rgba(11,11,69,0.06)` | Cards, dropdowns, settings panels |\n| `shadow-lg` | `0 10px 15px rgba(11,11,69,0.10), 0 4px 6px rgba(11,11,69,0.05)` | Modals, panels, settings dialogs |\n| `shadow-xl` | `0 20px 25px rgba(11,11,69,0.10), 0 10px 10px rgba(11,11,69,0.04)` | Drawers, overlays, full-screen settings |\n| `shadow-focus` | `0 0 0 3px rgba(30,144,255,0.40)` | Focus ring (interactive elements) |\n| `shadow-success` | `0 0 0 3px rgba(50,205,50,0.35)` | Success state ring (valid inputs) |\n\n---\n\n## Border Radius\n\n| Token | px | Use |\n|---|---|---|\n| `radius-sm` | 4px | Buttons, small badges, inputs |\n| `radius-md` | 8px | Cards, panels, settings containers |\n| `radius-lg` | 12px | Modals, large panels |\n| `radius-xl` | 16px | Hero cards, featured sections |\n\n---\n\n## Typography\n\n### Approved Fonts (MANDATORY)\n\n| Role | Font | Weight | Usage |\n|---|---|---|---|\n| Display / Headings | Clash Display | 600-700 | Settings section headers |\n| Body / UI | Satoshi | 400-500 | Body text, labels, settings descriptions |\n| Utility / Small | DM Sans | 400-500 | Captions, badges, metadata, micro-copy |\n\n### FORBIDDEN Fonts\n\n```\nFORBIDDEN: Inter\nFORBIDDEN: Roboto\nFORBIDDEN: Arial\nFORBIDDEN: system-ui stacks\n```\n\n---\n\n## Component Patterns for Settings Module\n\n### Settings Panel Card\n\n```css\n.settings-panel {\n  background: var(--bg-elevated);\n  border-radius: 8px;\n  padding: var(--space-6);\n  box-shadow: var(--shadow-md);\n  border: 1px solid var(--border-default);\n}\n\n.settings-panel--compact {\n  padding: var(--space-4);\n}\n```\n\n### Settings Item Row\n\n```css\n.settings-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--space-4);\n  gap: var(--space-3);\n  border-bottom: 1px solid var(--border-subtle);\n}\n\n.settings-item:last-child {\n  border-bottom: none;\n}\n```\n\n### Settings Section Header\n\n```css\n.settings-section-header {\n  font-family: 'Clash Display', sans-serif;\n  font-weight: 600;\n  color: var(--text-primary);\n  margin-bottom: var(--space-4);\n  padding-bottom: var(--space-2);\n  border-bottom: 2px solid var(--interactive-primary);\n}\n```\n\n### Toggle/Switch States\n\n```css\n.toggle--active {\n  background: var(--interactive-primary);\n  box-shadow: var(--shadow-focus);\n}\n\n.toggle--success {\n  background: #32CD32; /* mais-green */\n  box-shadow: var(--shadow-success);\n}\n```\n\n---\n\n## Accessibility Requirements\n\n- **Contrast**: WCAG AA minimum (4.5:1 for text)\n- **Touch targets**: Minimum 44x44px for all interactive elements\n- **Focus visible**: Use `shadow-focus` ring for all focusable elements\n- **No lime as body text**: `mais-lime` (`#7FFF00`) only for badges/icons\n- **Light backgrounds**: Always use `mais-ink` (`#333333`) or darker for text\n\n---\n\n## Theme Toggle Implementation\n\n```javascript\n// Theme toggle must switch FULL token set\nfunction setTheme(mode) {\n  // 1. DOM class\n  document.documentElement.setAttribute('data-theme', mode);\n\n  // 2. EventBus emit (if applicable)\n  bus.emit('theme:change', { mode });\n\n  // 3. Persist to SettingsService\n  SettingsService.set('theme', mode);\n}\n```\n\n**Critical**: Never mix light/dark surface tokens. When theme changes, ALL tokens must switch.\n\n---\n\n## Color Ratio Reminder (Product UI)\n\nProduct UI does NOT follow marketing ratios. For settings:\n- **Backgrounds**: Neutral/white dominant (60-70% of surface area)\n- **Actions**: mais-blue for primary, mais-green for success\n- **Accents**: Use sparingly - do not flood with saturated colors\n\n---\n\n## Quick Reference\n\n```\nBackground (light):   #F7FBFF -> #FFFFFF\nBackground (dark):    #0A0D1A -> #0B0B45\nElevated surface:     bg-elevated token per mode\nPrimary action:       #1E90FF (mais-blue)\nSuccess:              #32CD32 (mais-green)\nWarning:              #7FFF00 (mais-lime) - sparse use\nError:                #0B0B45 (mais-navy)\nInfo:                 #00BFFF (mais-cyan)\n\nDefault padding:      space-4 (16px)\nCard padding:         space-6 (24px)\nSection gap:          space-8 (32px)\n\nCard shadow:          shadow-md\nFocus ring:           shadow-focus\n```\n\n---\n\n*MAIS+ Token Guide v1.0 | Product UI Domain | Generated 2026-03-08*\n*Source: .claude/core/brandBook/MAIS-brandbook.md + tokens.json*\n"}], "grading": {"eval_id": 1, "eval_name": "token-alignment", "configuration": "with_skill", "expectations": [{"text": "Identifies domain as product_ui (internal tool)", "passed": true, "evidence": "Lines 1, 4, 9-14: Explicitly identifies domain as 'product_ui' with rationale: 'dashboard, configuration, internal tools fall under product_ui'. References MAIS-brandbook.md Section C."}, {"text": "Provides MAIS+ color tokens with hex values", "passed": true, "evidence": "Lines 22-31: Complete MAIS+ fixed palette with exact hex values (mais-navy #0B0B45, mais-blue #1E90FF, mais-cyan #00BFFF, mais-sky #87CEEB, mais-green #32CD32, mais-lime #7FFF00, mais-ink #333333, mais-white #FFFFFF)."}, {"text": "Provides spacing scale (xs: 4px to 3xl: 64px)", "passed": true, "evidence": "Lines 100-119: 13-token spacing scale based on 4px grid (space-1: 4px to space-32: 128px), with settings-specific recommendations at lines 120-131."}, {"text": "Addresses both light and dark mode", "passed": true, "evidence": "Lines 46-96: Complete mode-specific token sets for both light (lines 47-70) and dark (lines 72-96) modes with backgrounds, text, borders, and interactive colors."}, {"text": "Maps semantic meanings (success, warning, error, info)", "passed": true, "evidence": "Lines 33-41: Semantic map explicitly linking success->mais-green, warning->mais-lime, error->mais-navy, info->mais-cyan, primary->mais-blue."}], "pass_rate": 1.0, "total_assertions": 5, "passed_assertions": 5}}, {"id": "eval-1-without_skill", "prompt": "estoy construyendo un nuevo m\u00f3dulo de settings para un producto interno MAIS+. qu\u00e9 colores y espaciado debo usar? necesito seguir el brandbook correctamente para light y dark mode", "eval_id": 1, "outputs": [{"name": "token-guide.md", "type": "text", "content": "# MAIS+ Settings Module - Design Token Guide\n\n## Overview\n\nThis guide provides color and spacing recommendations for internal MAIS+ products, supporting both light and dark modes.\n\n---\n\n## Color Tokens\n\n### Primary Palette\n\n| Token | Light Mode | Dark Mode | Usage |\n|-------|------------|-----------|-------|\n| `--primary` | #1E90FF | #4DA6FF | Primary actions, links, focus rings |\n| `--primary-hover` | #1A7FE0 | #66B2FF | Hover states on primary elements |\n| `--primary-active` | #1670CC | #3399FF | Active/pressed states |\n\n### Semantic Colors\n\n| Token | Light Mode | Dark Mode | Usage |\n|-------|------------|-----------|-------|\n| `--success` | #10B981 | #34D399 | Success messages, confirmations |\n| `--warning` | #F59E0B | #FBBF24 | Warning alerts, caution states |\n| `--error` | #EF4444 | #F87171 | Error messages, destructive actions |\n| `--info` | #3B82F6 | #60A5FA | Informational messages |\n\n### Background Tokens\n\n| Token | Light Mode | Dark Mode | Usage |\n|-------|------------|-----------|-------|\n| `--bg-primary` | #FFFFFF | #0F172A | Main background |\n| `--bg-secondary` | #F8FAFC | #1E293B | Card backgrounds, elevated surfaces |\n| `--bg-tertiary` | #F1F5F9 | #334155 | Nested containers, sidebars |\n| `--bg-hover` | #E2E8F0 | #475569 | Hover states for interactive surfaces |\n\n### Text Tokens\n\n| Token | Light Mode | Dark Mode | Usage |\n|-------|------------|-----------|-------|\n| `--text-primary` | #0F172A | #F8FAFC | Main text, headings |\n| `--text-secondary` | #475569 | #94A3B8 | Secondary text, descriptions |\n| `--text-muted` | #94A3B8 | #64748B | Placeholder, disabled text |\n| `--text-inverse` | #FFFFFF | #0F172A | Text on dark/light backgrounds |\n\n### Border Tokens\n\n| Token | Light Mode | Dark Mode | Usage |\n|-------|------------|-----------|-------|\n| `--border-default` | #E2E8F0 | #334155 | Default borders |\n| `--border-muted` | #F1F5F9 | #1E293B | Subtle dividers |\n| `--border-focus` | #1E90FF | #4DA6FF | Focus ring color |\n\n---\n\n## Spacing Tokens\n\nUse a consistent 4px base unit for all spacing.\n\n| Token | Value | Usage |\n|-------|-------|-------|\n| `--space-0` | 0 | No spacing |\n| `--space-1` | 4px | Tight spacing (icon padding, small gaps) |\n| `--space-2` | 8px | Compact spacing (button padding, list gaps) |\n| `--space-3` | 12px | Default small spacing |\n| `--space-4` | 16px | Standard component padding |\n| `--space-5` | 20px | Medium spacing |\n| `--space-6` | 24px | Section padding |\n| `--space-8` | 32px | Large spacing between sections |\n| `--space-10` | 40px | Extra large spacing |\n| `--space-12` | 48px | Major section separations |\n| `--space-16` | 64px | Page-level spacing |\n\n### Component Spacing Guidelines\n\n| Component | Padding | Gap |\n|-----------|---------|-----|\n| Buttons | `--space-2` `--space-4` | - |\n| Cards | `--space-4` `--space-6` | `--space-4` |\n| Form inputs | `--space-2` `--space-3` | - |\n| Modals | `--space-6` | `--space-4` |\n| Lists | `--space-2` `--space-3` | `--space-2` |\n| Page sections | `--space-6` `--space-8` | `--space-6` |\n\n---\n\n## Settings Module Specific Recommendations\n\n### Layout Structure\n\n```\nSettings Page\n+-- Page Header (padding: --space-6)\n|   +-- Title (text-primary)\n|   +-- Description (text-secondary)\n+-- Settings Container (padding: --space-6, gap: --space-6)\n|   +-- Settings Group (bg-secondary, border, padding: --space-4)\n|   |   +-- Group Title\n|   |   +-- Settings Items (gap: --space-3)\n|   +-- Settings Group\n|   +-- ...\n```\n\n### Form Elements\n\n- **Labels:** `--text-primary`, `font-weight: 500`\n- **Inputs:** `--bg-primary`, `--border-default`, focus: `--border-focus`\n- **Helpers:** `--text-secondary`, `font-size: 0.875rem`\n- **Errors:** `--error`, shown below input\n\n### Toggle/Switch Colors\n\n| State | Track | Thumb |\n|-------|-------|-------|\n| Off (light) | #E2E8F0 | #FFFFFF |\n| Off (dark) | #475569 | #F8FAFC |\n| On | #1E90FF | #FFFFFF |\n\n---\n\n## Implementation Example (CSS Custom Properties)\n\n```css\n:root {\n  /* Colors - Light Mode (default) */\n  --primary: #1E90FF;\n  --primary-hover: #1A7FE0;\n  --primary-active: #1670CC;\n  --success: #10B981;\n  --warning: #F59E0B;\n  --error: #EF4444;\n  --info: #3B82F6;\n  --bg-primary: #FFFFFF;\n  --bg-secondary: #F8FAFC;\n  --bg-tertiary: #F1F5F9;\n  --bg-hover: #E2E8F0;\n  --text-primary: #0F172A;\n  --text-secondary: #475569;\n  --text-muted: #94A3B8;\n  --text-inverse: #FFFFFF;\n  --border-default: #E2E8F0;\n  --border-muted: #F1F5F9;\n  --border-focus: #1E90FF;\n\n  /* Spacing */\n  --space-1: 4px;\n  --space-2: 8px;\n  --space-3: 12px;\n  --space-4: 16px;\n  --space-5: 20px;\n  --space-6: 24px;\n  --space-8: 32px;\n  --space-10: 40px;\n  --space-12: 48px;\n  --space-16: 64px;\n}\n\n[data-theme=\"dark\"] {\n  --primary: #4DA6FF;\n  --primary-hover: #66B2FF;\n  --primary-active: #3399FF;\n  --success: #34D399;\n  --warning: #FBBF24;\n  --error: #F87171;\n  --info: #60A5FA;\n  --bg-primary: #0F172A;\n  --bg-secondary: #1E293B;\n  --bg-tertiary: #334155;\n  --bg-hover: #475569;\n  --text-primary: #F8FAFC;\n  --text-secondary: #94A3B8;\n  --text-muted: #64748B;\n  --text-inverse: #0F172A;\n  --border-default: #334155;\n  --border-muted: #1E293B;\n  --border-focus: #4DA6FF;\n}\n```\n\n---\n\n## Best Practices\n\n1. **Always use tokens** - Never hardcode color values or spacing directly in components\n2. **Maintain contrast** - Ensure text meets WCAG 2.1 AA standards (4.5:1 for body text)\n3. **Test in both modes** - Verify all UI elements in light and dark themes\n4. **Use spacing consistently** - Stick to the defined scale for predictable layouts\n5. **Group related settings** - Use `--bg-secondary` containers to group related options\n6. **Provide clear feedback** - Use semantic colors for success/error states\n\n---\n\n*Generated for MAIS+ internal products*\n"}], "grading": {"eval_id": 1, "eval_name": "token-alignment", "configuration": "without_skill", "expectations": [{"text": "Identifies domain as product_ui (internal tool)", "passed": false, "evidence": "NOT FOUND: Uses generic design system terminology without MAIS+ domain distinction. Title says 'MAIS+ Settings Module' but no explicit product_ui domain selection or rationale per MAIS+ brandbook."}, {"text": "Provides MAIS+ color tokens with hex values", "passed": false, "evidence": "PARTIAL: Uses #1E90FF for primary (matches mais-blue) but other colors are generic Tailwind-style (#10B981 green, #F59E0B amber, #EF4444 red) rather than MAIS+ fixed tokens (#32CD32 mais-green, #7FFF00 mais-lime)."}, {"text": "Provides spacing scale (xs: 4px to 3xl: 64px)", "passed": true, "evidence": "Lines 56-72: 4px-based spacing scale from space-0 (0) to space-16 (64px) with component-specific recommendations at lines 74-83."}, {"text": "Addresses both light and dark mode", "passed": true, "evidence": "Lines 122-177: Complete CSS custom properties for both :root (light) and [data-theme='dark'] modes with color, text, border, and spacing tokens."}, {"text": "Maps semantic meanings (success, warning, error, info)", "passed": true, "evidence": "Lines 19-26: Semantic colors table with success (#10B981), warning (#F59E0B), error (#EF4444), info (#3B82F6) - though using generic values, not MAIS+ tokens."}], "pass_rate": 0.6, "total_assertions": 5, "passed_assertions": 3}}, {"id": "eval-2-with_skill", "prompt": "revisa este componente React antes del code review. quiero asegurarme de que no tiene anti-patrones de UI/UX como glassmorphism invisible, touch targets peque\u00f1os, o animaciones que causan reflow", "eval_id": 2, "outputs": [{"name": "anti-pattern-review.md", "type": "text", "content": "# UI/UX Anti-Pattern Detection Guide for React Components\n\n**Generated by**: mais-design-system-intelligence skill\n**Date**: 2026-03-08\n**Scope**: Pre-code-review anti-pattern detection for React components\n\n---\n\n## Priority Matrix\n\n```\nCRITICAL -- Accessibility (A11y) + Touch & Interaction\nHIGH ----- Performance (100ms rule) + Responsive Design\nMEDIUM --- Typography & Color + Animation Timing\nLOW ------ Style Selection\n```\n\n---\n\n## 1. Glassmorphism Visibility Issues\n\n### Anti-Patterns to Detect\n\n| Code Pattern | Issue | Severity | Fix |\n|--------------|-------|----------|-----|\n| `bg-white/10` | Invisible in light mode | HIGH | Use `bg-white/80` or `bg-gray-50/95` |\n| `backdrop-blur-sm bg-transparent` | No fallback for unsupported browsers | MEDIUM | Add solid fallback color |\n| `bg-black/5` on light surfaces | Insufficient contrast | HIGH | Use `bg-black/10` minimum |\n| `rgba(255,255,255,0.1)` | Generic glass without context | MEDIUM | Check light/dark mode compatibility |\n\n### Detection Commands\n\n```bash\n# Find glassmorphism patterns with low opacity\nrg \"bg-white/\\[0-9\\]\" --type css --type tsx\nrg \"backdrop-blur\" --type tsx\n\n# Find rgba with low alpha\nrg \"rgba\\([^)]+,\\s*0\\.[0-3]\\)\" --type ts\n```\n\n### Validation Checklist\n\n- [ ] Glassmorphism visible in BOTH light and dark modes\n- [ ] Opacity minimum 0.8 for surfaces in light mode\n- [ ] Backdrop-blur has solid color fallback\n- [ ] Border visible on transparent backgrounds (`border border-white/20`)\n\n---\n\n## 2. Touch Target Size Violations\n\n### Anti-Patterns to Detect\n\n| Code Pattern | Issue | Severity | Fix |\n|--------------|-------|----------|-----|\n| `h-8 w-8` (32x32px) | Below 44x44 minimum | CRITICAL | Use `h-11 w-11` or padding |\n| `p-1` on buttons | Insufficient touch area | HIGH | Minimum `p-2.5` (10px) |\n| Icon-only buttons without padding | 24x24 icon = 24px target | CRITICAL | Add `p-2.5` minimum |\n| Close buttons `< 44px` | Hard to tap on mobile | HIGH | Increase size or add invisible touch area |\n\n### Minimum Sizes (Tailwind)\n\n```\nCRITICAL: 44x44px minimum\nh-11 w-11 (44px)    -- Recommended minimum\nh-12 w-12 (48px)    -- Safer for mobile\np-2.5 (10px)        -- Minimum padding for buttons\np-3 (12px)          -- Preferred for primary actions\n```\n\n### Detection Commands\n\n```bash\n# Find small buttons and touch targets\nrg \"(h|w)-(8|9|10)\\b\" src/components/ --type tsx\n\n# Find small padding on interactive elements\nrg \"<button[^>]*p-[12]\\b\" src/ --type tsx\n\n# Find icon-only buttons without sufficient size\nrg \"<button[^>]*>.*<svg.*</button>\" src/ -A 1 -B 1\n```\n\n### Validation Checklist\n\n- [ ] All buttons minimum 44x44px\n- [ ] Icon buttons have padding OR explicit size >= 44px\n- [ ] Links with icons have sufficient hit area\n- [ ] Mobile touch targets tested on actual device\n\n---\n\n## 3. Animation Reflow Triggers\n\n### Anti-Patterns to Detect\n\n| Property | Causes Reflow? | Severity | Alternative |\n|----------|----------------|----------|-------------|\n| `width` | YES - HIGH | CRITICAL | Use `transform: scaleX()` |\n| `height` | YES - HIGH | CRITICAL | Use `transform: scaleY()` |\n| `top/left/right/bottom` | YES - HIGH | CRITICAL | Use `transform: translate()` |\n| `padding` | YES - MEDIUM | HIGH | Animate margin OR use transform |\n| `margin` | YES - MEDIUM | HIGH | Use transform for movement |\n| `transform` | NO - GPU | OK | Preferred |\n| `opacity` | NO - Compositor | OK | Preferred |\n| `filter` | NO - GPU | OK | blur, brightness safe |\n\n### Safe Animation Properties\n\n```css\n/* SAFE - GPU accelerated, no reflow */\ntransition: transform 200ms ease-out;\ntransition: opacity 150ms ease-in;\ntransition: filter 300ms ease;\n\n/* UNSAFE - triggers layout thrashing */\ntransition: width 200ms;      /* AVOID */\ntransition: height 200ms;     /* AVOID */\ntransition: padding 200ms;    /* AVOID */\ntransition: left 200ms;       /* AVOID */\n```\n\n### Detection Commands\n\n```bash\n# Find animations on layout-affecting properties\nrg \"transition.*\\b(width|height|padding|margin|top|left)\\b\" src/ --type css --type tsx\n\n# Find keyframe animations with reflow properties\nrg \"@keyframes\" src/ -A 20 | rg \"(width|height|padding|margin):\"\n\n# Find transition on all properties (dangerous)\nrg \"transition:\\s*all\" src/ --type css\n```\n\n### Animation Timing Guidelines\n\n```\nMICRO-INTERACTIONS: 150-200ms (hover, click feedback)\nPAGE TRANSITIONS:   300-400ms (route changes, modals)\nLOADING STATES:     Infinite spinners or 2s max loop\nREDUCED MOTION:     Respect prefers-reduced-motion media query\n```\n\n### Validation Checklist\n\n- [ ] All animations use transform/opacity/filter only\n- [ ] No width/height/top/left in transition/animation\n- [ ] prefers-reduced-motion respected\n- [ ] Animation duration in 150-400ms range\n\n---\n\n## 4. Accessibility Anti-Patterns\n\n### Anti-Patterns to Detect\n\n| Pattern | Issue | Severity | Fix |\n|---------|-------|----------|-----|\n| `<img>` without `alt` | Screen reader skip | CRITICAL | Add descriptive alt |\n| `<img alt=\"\">` | Decorative but not marked | MEDIUM | Empty alt OK for decorative |\n| `<input>` without `<label>` | Form a11y fail | CRITICAL | Add label or aria-label |\n| Icon-only button without aria-label | No context for SR | CRITICAL | Add aria-label=\"Close\" |\n| `color: #999` on `#fff` | Contrast 2.8:1 (fail) | HIGH | Use #666 minimum (4.5:1) |\n| No focus indicator | Keyboard users lost | CRITICAL | Add focus:ring-2 |\n| Emojis as icons | Inconsistent, a11y issues | MEDIUM | Use SVG icons |\n\n### Contrast Requirements\n\n```\nWCAG AA:\n- Normal text: 4.5:1 minimum\n- Large text (18px+ bold or 24px+): 3:1 minimum\n- UI components: 3:1 minimum\n\nMAIS+ Brandbook (Product UI):\n- mais-ink (#333333) on mais-white (#FFFFFF): 12.6:1 -- PASS\n- mais-blue (#1E90FF) on white: 3.7:1 -- FAIL for small text\n- mais-navy (#0B0B45) text on mais-sky (#87CEEB): 5.2:1 -- PASS\n```\n\n### Detection Commands\n\n```bash\n# Find images without alt\nrg \"<img[^>]*>\" src/ | grep -v \"alt=\"\n\n# Find inputs without labels\nrg \"<input[^>]*>\" src/ | grep -v \"aria-label\\|id=\"\n\n# Find icon-only buttons without aria-label\nrg \"<button[^>]*><svg\" src/ | grep -v \"aria-label\"\n\n# Find low contrast text colors (common offenders)\nrg \"color:\\s*#(999|aaa|ccc|ddd|eee)\" src/ --type css\n```\n\n### Validation Checklist\n\n- [ ] All images have alt (descriptive or empty for decorative)\n- [ ] All inputs have associated labels\n- [ ] Icon-only buttons have aria-label\n- [ ] Focus visible on all interactive elements\n- [ ] Color contrast >= 4.5:1 for body text\n- [ ] Keyboard navigation works (Tab order logical)\n\n---\n\n## 5. Layout Anti-Patterns\n\n### Anti-Patterns to Detect\n\n| Pattern | Issue | Severity | Fix |\n|---------|-------|----------|-----|\n| Fixed navbar without body padding | Content hidden under nav | HIGH | Add `pt-16` to main |\n| `overflow-x-auto` on body | Horizontal scroll on mobile | HIGH | Fix container width |\n| Scattered z-index values | Z-index wars | MEDIUM | Use scale: 10, 20, 30, 50, 100 |\n| `position: fixed` without viewport check | Mobile viewport issues | MEDIUM | Test on 375px width |\n| Negative margins for layout | Fragile, breaks responsive | MEDIUM | Use proper flex/grid gaps |\n\n### Z-Index Scale (Recommended)\n\n```css\n--z-base: 1;      /* Normal flow */\n--z-dropdown: 10; /* Dropdowns, tooltips */\n--z-sticky: 20;   /* Sticky headers */\n--z-modal: 30;    /* Modal backdrops */\n--z-popover: 50;  /* Popovers, menus */\n--z-toast: 100;   /* Toast notifications */\n```\n\n### Detection Commands\n\n```bash\n# Find fixed elements\nrg \"position:\\s*fixed\" src/ --type css\n\n# Find potential horizontal scroll issues\nrg \"min-width:\\s*[5-9][0-9]{2}px\" src/ --type css\n\n# Find scattered z-index values\nrg \"z-index:\\s*[0-9]+\" src/ --type css | sort -t: -k3 -n\n```\n\n### Validation Checklist\n\n- [ ] Fixed navbars have body padding offset\n- [ ] No horizontal scroll at 375px viewport\n- [ ] Z-index values follow defined scale\n- [ ] Tested at 375px, 768px, 1024px, 1440px\n\n---\n\n## 6. Performance Anti-Patterns\n\n### Anti-Patterns to Detect\n\n| Pattern | Issue | Severity | Fix |\n|---------|-------|----------|-----|\n| Large images without lazy loading | Initial load penalty | HIGH | Add `loading=\"lazy\"` |\n| No srcset for images | Wrong size downloaded | MEDIUM | Add responsive srcset |\n| useEffect for data fetch without deps | Infinite loops | CRITICAL | Add deps array or use SWR |\n| Inline functions in render | Re-renders on every pass | MEDIUM | Use useCallback |\n| Large bundle imports | Unnecessary code | HIGH | Use dynamic imports |\n\n### Detection Commands\n\n```bash\n# Find images without lazy loading\nrg \"<img[^>]*>\" src/ | grep -v \"loading=\"\n\n# Find useEffect without deps (potential infinite loop)\nrg \"useEffect\\(\\s*\\(\\)\\s*=>\" src/ -A 5 | grep -v \"\\[\\]\"\n\n# Find barrel imports (potential bundle bloat)\nrg \"from\\s*['\\\"].*\\/index['\\\"]\" src/\n```\n\n### Validation Checklist\n\n- [ ] Images have loading=\"lazy\" or are in priority above fold\n- [ ] useEffect hooks have proper deps arrays\n- [ ] Event handlers wrapped in useCallback when passed to children\n- [ ] No unnecessary re-renders (check React DevTools)\n\n---\n\n## Pre-Code-Review Checklist Summary\n\n### CRITICAL (Block Review)\n\n- [ ] Touch targets >= 44x44px\n- [ ] All images have alt attributes\n- [ ] Form inputs have labels\n- [ ] Focus visible on all interactive\n- [ ] Color contrast >= 4.5:1\n\n### HIGH (Fix Before Merge)\n\n- [ ] No glassmorphism invisible in light mode\n- [ ] No horizontal scroll on mobile\n- [ ] Animations use transform/opacity only\n- [ ] Images have lazy loading\n- [ ] No layout thrashing animations\n\n### MEDIUM (Address Soon)\n\n- [ ] Animation timing 150-400ms\n- [ ] Z-index values follow scale\n- [ ] prefers-reduced-motion respected\n- [ ] No emojis as UI icons\n\n### LOW (Nice to Have)\n\n- [ ] Consistent icon sizes\n- [ ] Proper srcset for images\n- [ ] useCallback for event handlers\n\n---\n\n## Quick Scan Commands\n\n```bash\n# One-command anti-pattern scan\necho \"=== TOUCH TARGETS ===\" && rg \"(h|w)-(8|9|10)\\b\" src/components/ --type tsx\necho \"=== GLASSMORPHISM ===\" && rg \"bg-white/\\[0-9\\]\" src/ --type tsx\necho \"=== REFLOW ANIMATIONS ===\" && rg \"transition.*\\b(width|height|padding)\\b\" src/ --type css\necho \"=== MISSING ALT ===\" && rg \"<img[^>]*>\" src/ | grep -v \"alt=\"\necho \"=== LOW CONTRAST ===\" && rg \"color:\\s*#(999|aaa|ccc)\" src/ --type css\necho \"=== ICON BUTTONS ===\" && rg \"<button[^>]*><svg\" src/ | grep -v \"aria-label\"\n```\n\n---\n\n## References\n\n- **Skill Source**: `.claude/skills/mais-design-system-intelligence/SKILL.md`\n- **MAIS+ Brandbook**: `.claude/core/brandBook/MAIS-brandbook.md`\n- **Tokens SOT**: `.claude/core/brandBook/tokens.json`\n- **WCAG 2.1**: https://www.w3.org/WAI/WCAG21/quickref/\n\n---\n\n*Generated by mais-design-system-intelligence v1.0 | 2026-03-08*\n"}], "grading": {"eval_id": 2, "eval_name": "anti-pattern-detection", "configuration": "with_skill", "expectations": [{"text": "Identifies glassmorphism anti-pattern (bg-white/10 invisible in light)", "passed": true, "evidence": "Lines 20-48: Glassmorphism section with anti-pattern table including 'bg-white/10 - Invisible in light mode - HIGH severity', detection commands, and validation checklist."}, {"text": "Checks touch targets (44x44px minimum)", "passed": true, "evidence": "Lines 51-91: Touch target section with explicit 44x44px minimum, anti-pattern table showing h-8 w-8 as CRITICAL violation, Tailwind size recommendations (h-11 w-11), and detection commands."}, {"text": "Lists properties to avoid animating (width, height, top, left, padding, margin)", "passed": true, "evidence": "Lines 94-136: Animation reflow section with complete table of properties causing reflow (width/height: CRITICAL, top/left/right/bottom: CRITICAL, padding/margin: HIGH) and safe alternatives (transform, opacity)."}, {"text": "Provides animation timing guidelines (150-400ms)", "passed": true, "evidence": "Lines 137-144: Animation timing guidelines - MICRO-INTERACTIONS: 150-200ms, PAGE TRANSITIONS: 300-400ms, LOADING STATES: Infinite or 2s max, REDUCED MOTION respect."}, {"text": "Mentions cursor pointer on clickable elements", "passed": false, "evidence": "NOT FOUND: File covers glassmorphism, touch targets, animations, ARIA, contrast, z-index, and performance but does not explicitly mention cursor:pointer for clickable elements."}], "pass_rate": 0.8, "total_assertions": 5, "passed_assertions": 4}}, {"id": "eval-2-without_skill", "prompt": "revisa este componente React antes del code review. quiero asegurarme de que no tiene anti-patrones de UI/UX como glassmorphism invisible, touch targets peque\u00f1os, o animaciones que causan reflow", "eval_id": 2, "outputs": [{"name": "anti-pattern-review.md", "type": "text", "content": "# UI/UX Anti-Pattern Review Guide for React Components\n\n## Executive Summary\n\nThis guide covers common UI/UX anti-patterns that should be checked before code review. Focus areas: glassmorphism issues, touch targets, animation performance, and accessibility.\n\n---\n\n## 1. Glassmorphism Anti-Patterns\n\n### Invisible Glassmorphism Problem\n\n**Issue:** Glassmorphism with `backdrop-filter: blur()` becomes invisible or broken in certain contexts.\n\n**Anti-Patterns to Check:**\n\n```css\n/* BAD: No fallback, invisible on unsupported browsers */\n.glass-card {\n  background: rgba(255, 255, 255, 0.1);\n  backdrop-filter: blur(10px);\n}\n\n/* BAD: No contrast, text unreadable */\n.glass-card {\n  backdrop-filter: blur(5px);\n  background: rgba(0, 0, 0, 0.05);\n  color: white; /* Invisible on light backgrounds */\n}\n```\n\n**Best Practices:**\n\n- Always provide solid fallback for unsupported browsers\n- Ensure minimum contrast ratio of 4.5:1 (WCAG AA)\n- Add semi-transparent background layer for text readability\n- Test on Firefox (partial support) and Safari (full support)\n\n**Checklist:**\n\n- [ ] Fallback background color defined\n- [ ] Text contrast verified against glass background\n- [ ] `@supports (backdrop-filter: blur())` used for progressive enhancement\n- [ ] Border or shadow added for edge definition\n\n---\n\n## 2. Touch Target Anti-Patterns\n\n### Minimum Touch Target Size\n\n**Issue:** Touch targets smaller than 44x44px cause usability problems on mobile.\n\n**Anti-Patterns:**\n\n```jsx\n// BAD: Inline icon button with tiny hit area\n<button onClick={handleClick}>\n  <Icon size={16} />\n</button>\n\n// BAD: Dense list items with small tap areas\n<li onClick={selectItem} style={{ padding: '4px' }}>\n  {item.name}\n</li>\n\n// BAD: Close button too small\n<button className=\"close-btn\" style={{ width: 20, height: 20 }}>X</button>\n```\n\n**Best Practices:**\n\n```jsx\n// GOOD: Minimum 44x44px touch target\n<button\n  onClick={handleClick}\n  style={{ minWidth: 44, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}\n>\n  <Icon size={16} />\n</button>\n\n// GOOD: Using padding to expand hit area\n<button className=\"icon-btn\">\n  <span className=\"hit-area\">  {/* 44x44 with absolute positioning */}\n    <Icon size={16} />\n  </span>\n</button>\n```\n\n**WCAG 2.1 Success Criterion 2.5.5 (AAA):** Target size minimum 44x44 CSS pixels.\n\n**Checklist:**\n\n- [ ] All interactive elements >= 44x44px\n- [ ] Adequate spacing between touch targets (min 8px)\n- [ ] Icon-only buttons have visible or aria-label\n- [ ] Link text has sufficient click area\n\n---\n\n## 3. Reflow-Causing Animations\n\n### Layout Thrashing Animations\n\n**Issue:** Animating properties that trigger layout recalculation causes janky performance.\n\n**Anti-Patterns:**\n\n```css\n/* BAD: Animating layout properties */\n.card {\n  transition: width 0.3s, height 0.3s, left 0.3s, top 0.3s;\n}\n\n/* BAD: Animating margin/padding */\n.modal {\n  animation: slide-in 0.3s;\n}\n@keyframes slide-in {\n  from { margin-left: -100%; }\n  to { margin-left: 0; }\n}\n\n/* BAD: Triggering reflow on every frame */\n.list-item:hover {\n  width: 120%;  /* Causes sibling reflow */\n}\n```\n\n**Properties that Cause Reflow:**\n\n- width, height\n- padding, margin\n- top, left, right, bottom\n- font-size, line-height\n- float, clear\n- display, position (to some extent)\n\n**Best Practices:**\n\n```css\n/* GOOD: Use transform and opacity (compositor-only) */\n.card {\n  transition: transform 0.3s, opacity 0.3s;\n}\n.card:hover {\n  transform: scale(1.05) translateX(10px);\n}\n\n/* GOOD: Animate with transform for movement */\n.modal {\n  animation: slide-in 0.3s;\n}\n@keyframes slide-in {\n  from { transform: translateX(-100%); }\n  to { transform: translateX(0); }\n}\n```\n\n**Compositor-Safe Properties:**\n\n- transform (translate, scale, rotate)\n- opacity\n- filter (use sparingly)\n\n**Checklist:**\n\n- [ ] No width/height animation (use scale instead)\n- [ ] No top/left animation (use translate instead)\n- [ ] No margin/padding animation (use translate instead)\n- [ ] `will-change` used sparingly for known animated elements\n\n---\n\n## 4. Additional Common Anti-Patterns\n\n### 4.1 Color Contrast Issues\n\n| Text Type | Minimum Ratio | Target Ratio |\n|-----------|---------------|--------------|\n| Normal text | 4.5:1 (AA) | 7:1 (AAA) |\n| Large text (18px+) | 3:1 (AA) | 4.5:1 (AAA) |\n| UI components | 3:1 | 3:1 |\n\n**Anti-Pattern:** Low contrast placeholder text, disabled states, or labels.\n\n### 4.2 Animation Accessibility\n\n**Anti-Patterns:**\n\n- Animations that cannot be disabled\n- Auto-playing animations longer than 5 seconds\n- Flashing content (more than 3 flashes/second)\n\n**Best Practice:**\n\n```css\n@media (prefers-reduced-motion: reduce) {\n  * {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n```\n\n### 4.3 Focus Management\n\n**Anti-Patterns:**\n\n- Removing focus outline without replacement\n- Non-interactive elements with click handlers\n- Incorrect tab order\n\n**Best Practice:**\n\n```css\n/* GOOD: Custom focus indicator */\nbutton:focus-visible {\n  outline: 2px solid var(--focus-color);\n  outline-offset: 2px;\n}\n```\n\n### 4.4 Z-Index Chaos\n\n**Anti-Patterns:**\n\n- Random high z-index values (9999, 99999)\n- Multiple stacking contexts without hierarchy\n\n**Best Practice:** Define z-index scale:\n\n```css\n:root {\n  --z-dropdown: 100;\n  --z-sticky: 200;\n  --z-modal-backdrop: 300;\n  --z-modal: 400;\n  --z-popover: 500;\n  --z-tooltip: 600;\n}\n```\n\n---\n\n## 5. React-Specific Anti-Patterns\n\n### 5.1 Inline Styles in Animations\n\n```jsx\n// BAD: Creating new object on every render\n<div style={{ transform: `translateX(${offset}px)` }} />\n\n// GOOD: Use CSS custom properties\n<div style={{ '--offset': `${offset}px` }} className=\"animated-div\" />\n```\n\n```css\n.animated-div {\n  transform: translateX(var(--offset));\n}\n```\n\n### 5.2 Animation State in Render\n\n```jsx\n// BAD: Animation state causes re-renders\nconst [animationProgress, setAnimationProgress] = useState(0);\n\n// GOOD: Use ref for animation values\nconst progressRef = useRef(0);\nuseEffect(() => {\n  let frame;\n  const animate = () => {\n    progressRef.current += 0.01;\n    // Update DOM directly or via CSS custom property\n    frame = requestAnimationFrame(animate);\n  };\n  frame = requestAnimationFrame(animate);\n  return () => cancelAnimationFrame(frame);\n}, []);\n```\n\n---\n\n## 6. Pre-Review Checklist Summary\n\n### Glassmorphism\n\n- [ ] Fallback background for unsupported browsers\n- [ ] Text contrast >= 4.5:1\n- [ ] Visible borders/edges for definition\n\n### Touch Targets\n\n- [ ] All interactive elements >= 44x44px\n- [ ] 8px minimum spacing between targets\n- [ ] Icon buttons have aria-label\n\n### Animations\n\n- [ ] Only transform/opacity animated\n- [ ] `prefers-reduced-motion` respected\n- [ ] No layout-thrashing properties\n\n### Accessibility\n\n- [ ] Focus indicators present\n- [ ] Color contrast meets WCAG AA\n- [ ] No motion-triggered seizures\n\n### Performance\n\n- [ ] No inline style objects in hot paths\n- [ ] Animation state uses refs, not state\n- [ ] `will-change` used sparingly\n\n---\n\n## 7. Quick Reference: Properties to Avoid in Animations\n\n| Property | Reflow | Repaint | Compositor | Alternative |\n|----------|--------|---------|------------|-------------|\n| width/height | YES | YES | NO | transform: scale() |\n| top/left | YES | NO | NO | transform: translate() |\n| margin | YES | YES | NO | transform: translate() |\n| padding | YES | YES | NO | transform: scale() + adjust |\n| border-width | YES | YES | NO | transform + box-shadow |\n| opacity | NO | NO | YES | (safe to animate) |\n| transform | NO | NO | YES | (safe to animate) |\n| filter | NO | NO | YES* | (use sparingly) |\n\n*filter may cause repaint depending on browser\n\n---\n\n## References\n\n- WCAG 2.1 Guidelines\n- Google Web Fundamentals: Animations\n- MDN: CSS transform performance\n- React Documentation: Animation best practices\n\n---\n\n*Generated: 2026-03-08 | Baseline evaluation (no skill used)*\n"}], "grading": {"eval_id": 2, "eval_name": "anti-pattern-detection", "configuration": "without_skill", "expectations": [{"text": "Identifies glassmorphism anti-pattern (bg-white/10 invisible in light)", "passed": true, "evidence": "Lines 9-44: Glassmorphism section with anti-patterns including 'background: rgba(255, 255, 255, 0.1)' as bad, fallback requirements, and checklist."}, {"text": "Checks touch targets (44x44px minimum)", "passed": true, "evidence": "Lines 47-98: Touch target section with WCAG 2.1 SC 2.5.5 (AAA) reference, explicit 44x44px minimum, anti-patterns with small buttons, and best practice code examples."}, {"text": "Lists properties to avoid animating (width, height, top, left, padding, margin)", "passed": true, "evidence": "Lines 101-173: Reflow-causing animations section with complete list (width, height, padding, margin, top, left, right, bottom, font-size, line-height) and compositor-safe alternatives."}, {"text": "Provides animation timing guidelines (150-400ms)", "passed": false, "evidence": "NOT FOUND: File does not include specific animation timing guidelines (150-400ms). Covers animation accessibility (prefers-reduced-motion) but not timing recommendations."}, {"text": "Mentions cursor pointer on clickable elements", "passed": false, "evidence": "NOT FOUND: File covers glassmorphism, touch targets, animations, contrast, focus, z-index, and React-specific anti-patterns but does not mention cursor:pointer."}], "pass_rate": 0.6, "total_assertions": 5, "passed_assertions": 3}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"skill_name": "mais-design-system-intelligence", "iteration": 1, "timestamp": "2026-03-08T00:00:00Z", "configurations": [{"name": "with_skill", "runs": [{"eval_id": 0, "eval_name": "a11y-prelaunch-review", "pass_rate": 1.0, "passed": 5, "total": 5, "tokens": 32501, "duration_seconds": 109.7}, {"eval_id": 1, "eval_name": "token-alignment", "pass_rate": 1.0, "passed": 5, "total": 5, "tokens": 43971, "duration_seconds": 93.1}, {"eval_id": 2, "eval_name": "anti-pattern-detection", "pass_rate": 0.8, "passed": 4, "total": 5, "tokens": 0, "duration_seconds": 100.5}], "aggregate": {"mean_pass_rate": 0.933, "std_pass_rate": 0.094, "mean_duration_seconds": 101.1, "mean_tokens": 25490.67}}, {"name": "without_skill", "runs": [{"eval_id": 0, "eval_name": "a11y-prelaunch-review", "pass_rate": 0.8, "passed": 4, "total": 5, "tokens": 0, "duration_seconds": 76.3}, {"eval_id": 1, "eval_name": "token-alignment", "pass_rate": 0.6, "passed": 3, "total": 5, "tokens": 22946, "duration_seconds": 67.6}, {"eval_id": 2, "eval_name": "anti-pattern-detection", "pass_rate": 0.6, "passed": 3, "total": 5, "tokens": 23162, "duration_seconds": 77.0}], "aggregate": {"mean_pass_rate": 0.667, "std_pass_rate": 0.094, "mean_duration_seconds": 73.6, "mean_tokens": 15369.33}}], "delta": {"pass_rate_improvement": 0.266, "duration_increase_seconds": 27.5, "token_increase": 10121.33}, "analyst_observations": ["**Pass Rate Delta (+26.6%)**: Skill provides significant value, especially in token-alignment where domain selection and MAIS+ specific hex values are critical.", "**Token Alignment Gap (1.0 vs 0.6)**: Largest improvement area - skill correctly identifies product_ui domain and provides exact MAIS+ tokens vs generic Tailwind-style colors.", "**A11y Gap (1.0 vs 0.8)**: Skill catches touch targets (44x44px) which baseline missed entirely.", "**Anti-pattern Gap (0.8 vs 0.6)**: Skill adds animation timing guidelines (150-400ms) missing from baseline.", "**Trade-off**: Skill takes 27.5s longer on average but produces higher quality, MAIS+ specific guidance.", "**Non-discriminating assertions**: Both configurations pass ARIA, contrast, glassmorphism checks - these are baseline-competent areas."]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

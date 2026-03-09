@@ -1,0 +1,35 @@
+{
+  "eval_id": 1,
+  "eval_name": "token-alignment",
+  "configuration": "without_skill",
+  "expectations": [
+    {
+      "text": "Identifies domain as product_ui (internal tool)",
+      "passed": false,
+      "evidence": "NOT FOUND: Uses generic design system terminology without MAIS+ domain distinction. Title says 'MAIS+ Settings Module' but no explicit product_ui domain selection or rationale per MAIS+ brandbook."
+    },
+    {
+      "text": "Provides MAIS+ color tokens with hex values",
+      "passed": false,
+      "evidence": "PARTIAL: Uses #1E90FF for primary (matches mais-blue) but other colors are generic Tailwind-style (#10B981 green, #F59E0B amber, #EF4444 red) rather than MAIS+ fixed tokens (#32CD32 mais-green, #7FFF00 mais-lime)."
+    },
+    {
+      "text": "Provides spacing scale (xs: 4px to 3xl: 64px)",
+      "passed": true,
+      "evidence": "Lines 56-72: 4px-based spacing scale from space-0 (0) to space-16 (64px) with component-specific recommendations at lines 74-83."
+    },
+    {
+      "text": "Addresses both light and dark mode",
+      "passed": true,
+      "evidence": "Lines 122-177: Complete CSS custom properties for both :root (light) and [data-theme='dark'] modes with color, text, border, and spacing tokens."
+    },
+    {
+      "text": "Maps semantic meanings (success, warning, error, info)",
+      "passed": true,
+      "evidence": "Lines 19-26: Semantic colors table with success (#10B981), warning (#F59E0B), error (#EF4444), info (#3B82F6) - though using generic values, not MAIS+ tokens."
+    }
+  ],
+  "pass_rate": 0.6,
+  "total_assertions": 5,
+  "passed_assertions": 3
+}

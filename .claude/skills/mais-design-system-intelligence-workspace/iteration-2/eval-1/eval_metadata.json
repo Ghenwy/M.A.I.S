@@ -1,0 +1,12 @@
+{
+  "eval_id": 1,
+  "eval_name": "token-alignment",
+  "prompt": "estoy construyendo un nuevo módulo de settings para un producto interno MAIS+. qué colores y espaciado debo usar? necesito seguir el brandbook correctamente para light y dark mode",
+  "assertions": [
+    {"text": "Identifies domain selection (product_ui for internal tools)"},
+    {"text": "Provides MAIS+ specific hex values (#0B0B45, #1E90FF, etc.)"},
+    {"text": "Discusses spacing scale (4, 8, 12, 16, 24, 32, 48px)"},
+    {"text": "Mentions mode selection (light/dark)"},
+    {"text": "References brandbook or token source"}
+  ]
+}

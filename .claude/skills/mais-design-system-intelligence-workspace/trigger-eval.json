@@ -1,0 +1,22 @@
+[
+  {"query": "review this dashboard before launch for accessibility issues", "should_trigger": true},
+  {"query": "help me set up the color system for a new module following brand guidelines", "should_trigger": true},
+  {"query": "check my React component for UI anti-patterns like small touch targets", "should_trigger": true},
+  {"query": "necesito revisar accesibilidad antes de lanzar el panel de configuracion", "should_trigger": true},
+  {"query": "que colores debo usar para un producto interno MAIS+ en light y dark mode", "should_trigger": true},
+  {"query": "detect glassmorphism issues in my cards that might be invisible in light mode", "should_trigger": true},
+  {"query": "validate contrast ratios meet WCAG AA for my dashboard", "should_trigger": true},
+  {"query": "review animation performance and check for reflow-causing properties", "should_trigger": true},
+  {"query": "set up design tokens for a settings module following MAIS+ brandbook", "should_trigger": true},
+  {"query": "pre-release UI QA check for accessibility and visual consistency", "should_trigger": true},
+  {"query": "write a unit test for my authentication service", "should_trigger": false},
+  {"query": "optimize this SQL query for better performance", "should_trigger": false},
+  {"query": "help me refactor this backend API endpoint", "should_trigger": false},
+  {"query": "create a new React component with state management", "should_trigger": false},
+  {"query": "debug why my server is returning 500 errors", "should_trigger": false},
+  {"query": "configure webpack for code splitting", "should_trigger": false},
+  {"query": "implement OAuth2 login flow with JWT tokens", "should_trigger": false},
+  {"query": "fix this memory leak in my Node.js application", "should_trigger": false},
+  {"query": "write documentation for this API endpoint", "should_trigger": false},
+  {"query": "set up CI/CD pipeline with GitHub Actions", "should_trigger": false}
+]

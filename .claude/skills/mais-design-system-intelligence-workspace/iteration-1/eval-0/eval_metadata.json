@@ -1,0 +1,27 @@
+{
+  "eval_id": 0,
+  "eval_name": "a11y-prelaunch-review",
+  "prompt": "tengo que lanzar un dashboard mañana y necesito revisar que cumple con accesibilidad. el archivo está en src/components/Dashboard.tsx tiene varias cards con iconos y botones. revisa si hay problemas de contraste, alt texts, focus states, etc.",
+  "assertions": [
+    {
+      "id": "a11y-contrast",
+      "description": "Mentions contrast ratio requirement (4.5:1 minimum)"
+    },
+    {
+      "id": "a11y-alt-text",
+      "description": "Checks for alt text on images/icons"
+    },
+    {
+      "id": "a11y-focus",
+      "description": "Mentions focus visible states"
+    },
+    {
+      "id": "a11y-touch-targets",
+      "description": "Mentions touch target size (44x44px minimum)"
+    },
+    {
+      "id": "a11y-aria",
+      "description": "Checks for ARIA labels on interactive elements"
+    }
+  ]
+}

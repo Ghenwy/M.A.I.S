@@ -1,0 +1,96 @@
+{
+  "skill_name": "mais-design-system-intelligence",
+  "iteration": 1,
+  "timestamp": "2026-03-08T00:00:00Z",
+  "configurations": [
+    {
+      "name": "with_skill",
+      "runs": [
+        {
+          "eval_id": 0,
+          "eval_name": "a11y-prelaunch-review",
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 32501,
+          "duration_seconds": 109.7
+        },
+        {
+          "eval_id": 1,
+          "eval_name": "token-alignment",
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 43971,
+          "duration_seconds": 93.1
+        },
+        {
+          "eval_id": 2,
+          "eval_name": "anti-pattern-detection",
+          "pass_rate": 0.8,
+          "passed": 4,
+          "total": 5,
+          "tokens": 0,
+          "duration_seconds": 100.5
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 0.933,
+        "std_pass_rate": 0.094,
+        "mean_duration_seconds": 101.1,
+        "mean_tokens": 25490.67
+      }
+    },
+    {
+      "name": "without_skill",
+      "runs": [
+        {
+          "eval_id": 0,
+          "eval_name": "a11y-prelaunch-review",
+          "pass_rate": 0.8,
+          "passed": 4,
+          "total": 5,
+          "tokens": 0,
+          "duration_seconds": 76.3
+        },
+        {
+          "eval_id": 1,
+          "eval_name": "token-alignment",
+          "pass_rate": 0.6,
+          "passed": 3,
+          "total": 5,
+          "tokens": 22946,
+          "duration_seconds": 67.6
+        },
+        {
+          "eval_id": 2,
+          "eval_name": "anti-pattern-detection",
+          "pass_rate": 0.6,
+          "passed": 3,
+          "total": 5,
+          "tokens": 23162,
+          "duration_seconds": 77.0
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 0.667,
+        "std_pass_rate": 0.094,
+        "mean_duration_seconds": 73.6,
+        "mean_tokens": 15369.33
+      }
+    }
+  ],
+  "delta": {
+    "pass_rate_improvement": 0.266,
+    "duration_increase_seconds": 27.5,
+    "token_increase": 10121.33
+  },
+  "analyst_observations": [
+    "**Pass Rate Delta (+26.6%)**: Skill provides significant value, especially in token-alignment where domain selection and MAIS+ specific hex values are critical.",
+    "**Token Alignment Gap (1.0 vs 0.6)**: Largest improvement area - skill correctly identifies product_ui domain and provides exact MAIS+ tokens vs generic Tailwind-style colors.",
+    "**A11y Gap (1.0 vs 0.8)**: Skill catches touch targets (44x44px) which baseline missed entirely.",
+    "**Anti-pattern Gap (0.8 vs 0.6)**: Skill adds animation timing guidelines (150-400ms) missing from baseline.",
+    "**Trade-off**: Skill takes 27.5s longer on average but produces higher quality, MAIS+ specific guidance.",
+    "**Non-discriminating assertions**: Both configurations pass ARIA, contrast, glassmorphism checks - these are baseline-competent areas."
+  ]
+}
