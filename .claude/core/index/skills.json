@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-09T00:04:15.855Z",
+  "generated": "2026-03-09T00:42:49.146Z",
   "version": "1.0.0",
   "totalSkills": 40,
   "summary": {
@@ -545,24 +545,12 @@
       "name": "mais-deepresearch",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Deep web research skill with sources, citations, consensus building, and structured findings. Use when needing comprehensive research with evidence, multiple source verification, contradiction resolution, and traceable citations. Typical cases: technology comparison, best practices research, competitive analysis, framework evaluation. Use by invoking skill with topic and optional seed URLs. Capabi...",
-      "purpose": "Deep web research skill with sources, citations, consensus building, and structured findings",
+      "description": "Deep web research with evidence, citations, contradictions, and actionable recommendations. ALWAYS use this skill whenever the user asks to: research a topic, investigate X, compare technologies/frameworks/tools/libraries, find best practices, analyze options for a decision, gather competitive intelligence, verify claims with sources, understand consensus on controversial topics, or needs data-dri...",
+      "purpose": "Deep web research with evidence, citations, contradictions, and actionable recommendations",
       "useCases": [
-        "needing comprehensive research with evidence",
-        "multiple source verification",
-        "contradiction resolution",
-        "traceable citations",
-        "technology comparison",
-        "best practices research",
-        "competitive analysis",
-        "framework evaluation"
+        "'Should I use Next"
       ],
-      "capabilities": [
-        "parallel agent research",
-        "consensus detection",
-        "source credibility scoring",
-        "research-bible generation."
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-deepresearch",
         "tool": "Skill",
