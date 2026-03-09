@@ -1,5 +1,6 @@
 import type { EventBus } from '../ipc/types';
 import type { AppManifest } from '../apps/types';
+import { sanitizeSvg } from '../services/SanitizerService';
 
 export const BUILT_IN_APPS: AppManifest[] = [
   {
@@ -308,7 +309,7 @@ export class ShellDock {
     wrapper.setAttribute('tabindex', isFirst ? '0' : '-1');
 
     const iconEl = document.createElement('div');
-    iconEl.innerHTML = ICON_SVG[app.icon] ?? ICON_SVG['terminal'];
+    iconEl.innerHTML = sanitizeSvg(ICON_SVG[app.icon] ?? ICON_SVG['terminal']);
     iconEl.style.cssText = [
       'width: var(--os-icon-dock)',
       'height: var(--os-icon-dock)',

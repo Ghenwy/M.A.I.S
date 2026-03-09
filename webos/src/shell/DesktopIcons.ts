@@ -1,4 +1,5 @@
 import type { EventBus } from '../ipc/types';
+import { sanitizeSvg } from '../services/SanitizerService';
 
 interface DesktopShortcut {
   appId: string;
@@ -38,6 +39,8 @@ const GRID_LEFT = 24;
 export class DesktopIcons {
   private el: HTMLElement;
   private selectedId: string | null = null;
+  private boundHandlers: Map<string, { target: EventTarget; event: string; handler: EventListener }> = new Map();
+  private handlerIdCounter = 0;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
     this.el = document.createElement('div');
@@ -54,6 +57,13 @@ export class DesktopIcons {
     });
 
     parent.appendChild(this.el);
+  }
+
+  private addTrackedListener(target: EventTarget, event: string, handler: EventListener): string {
+    const id = `${event}_${this.handlerIdCounter++}`;
+    target.addEventListener(event, handler);
+    this.boundHandlers.set(id, { target, event, handler });
+    return id;
   }
 
   private renderIcon(shortcut: DesktopShortcut, index: number): void {
@@ -87,7 +97,7 @@ export class DesktopIcons {
     ].join(';');
 
     const iconWrap = document.createElement('div');
-    iconWrap.innerHTML = ICON_SVG[shortcut.icon] ?? ICON_SVG['folder'];
+    iconWrap.innerHTML = sanitizeSvg(ICON_SVG[shortcut.icon] ?? ICON_SVG['folder']);
     iconWrap.style.cssText = [
       `width: ${ICON_SIZE}px`,
       `height: ${ICON_SIZE}px`,
@@ -118,22 +128,25 @@ export class DesktopIcons {
       'text-shadow: 0 1px 3px var(--os-shadow-base)',
     ].join(';');
 
-    cell.addEventListener('click', (e) => {
+    const clickHandler = (e: Event) => {
       e.stopPropagation();
       this.select(shortcut.appId, cell);
-    });
-
-    cell.addEventListener('dblclick', (e) => {
+    };
+    const dblClickHandler = (e: Event) => {
       e.stopPropagation();
       this.bus.emit('app:launch', { appId: shortcut.appId });
-    });
-
-    cell.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+    };
+    const keydownHandler = (e: Event) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Enter') {
         e.preventDefault();
         this.bus.emit('app:launch', { appId: shortcut.appId });
       }
-    });
+    };
+
+    this.addTrackedListener(cell, 'click', clickHandler);
+    this.addTrackedListener(cell, 'dblclick', dblClickHandler);
+    this.addTrackedListener(cell, 'keydown', keydownHandler);
 
     cell.appendChild(iconWrap);
     cell.appendChild(label);
@@ -150,7 +163,16 @@ export class DesktopIcons {
   }
 
   destroy(): void {
+    // Remove all tracked event listeners
+    this.boundHandlers.forEach(({ target, event, handler }) => {
+      target.removeEventListener(event, handler);
+    });
+    this.boundHandlers.clear();
+
+    // Clear DOM references
     this.el.remove();
+    this.el = null as unknown as HTMLElement;
+    this.selectedId = null;
   }
 }
 

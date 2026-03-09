@@ -2,6 +2,7 @@ import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
 import { MetricsService } from '../services/MetricsService';
 import { applyGlobalTheme } from '../services/ThemeService';
+import { sanitizeSvg, sanitizeHtml } from '../services/SanitizerService';
 import { buildWifiPopover, buildVolumePopover, buildNotificationsPopover, buildUserPopover, wireVolumePopover } from './TopPanelPopovers';
 
 type ThemeMode = 'light' | 'dark';
@@ -88,7 +89,7 @@ export class TopPanel {
     left.style.cssText = 'display:flex;align-items:center;gap:var(--os-space-2);min-width:180px';
 
     const launcherBtn = document.createElement('button');
-    launcherBtn.innerHTML = this.getLauncherIcon();
+    launcherBtn.innerHTML = sanitizeSvg(this.getLauncherIcon());
     launcherBtn.style.cssText = [
       'background: transparent',
       'border: none',
@@ -239,7 +240,7 @@ export class TopPanel {
 
   private createIconButton(icon: string, label: string, onClick?: () => void): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.innerHTML = icon;
+    btn.innerHTML = sanitizeSvg(icon);
     btn.style.cssText = [
       'background: transparent',
       'border: none',
@@ -325,7 +326,7 @@ export class TopPanel {
 
     const pop = document.createElement('div');
     pop.className = 'os-glass-overlay';
-    pop.innerHTML = html;
+    pop.innerHTML = sanitizeHtml(html);
     pop.style.cssText = [
       'position: fixed',
       'top: calc(var(--os-height-top-panel) + 4px)',
