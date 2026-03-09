@@ -1,6 +1,6 @@
 # MAIS+ Prompts Library
 
-**184 prompts** en 2 dominios: **generation** (147 HTML/CSS) y **operational** (37 MAIS-PROMPTS framework).
+**185 prompts** en 2 dominios: **generation** (147 HTML/CSS) y **operational** (38 MAIS-PROMPTS framework).
 
 Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance criteria: [_standard.md](_standard.md) / [_standard-advanced.md](_standard-advanced.md) | Validation: `node validate-prompts.js`
 
@@ -14,7 +14,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance cr
 | audit | 18 | Security, schema, pipeline, code, dependency audits |
 | testing | 6 | Test suites, mutation testing, performance profiling |
 | documentation | 12 | Onboarding, context trees, technical docs, playbooks |
-| architecture | 6 | Project audit, API design, cloud infra, feature plans |
+| architecture | 7 | Project audit, API design, cloud infra, feature plans, hardening |
 | security | 4 | OWASP audit, CI/CD, cost optimization, dependency audit |
 | database | 3 | Schema audit, migration plan, pipeline audit |
 | design | 4 | Dashboards, brand book, WebOS specification |
@@ -32,7 +32,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance cr
 
 ---
 
-## OPERATIONAL - MAIS-PROMPTS (37 prompts)
+## OPERATIONAL - MAIS-PROMPTS (38 prompts)
 
 All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chaining compatibility.
 
@@ -46,7 +46,7 @@ All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chai
 | 23 | [Performance & Load Profiling](operational/quality/23-performance-load-profiling/prompt.md) | Plan Mode | Identifica cuellos de botella con baselines medidos y targets por capa. |
 | 33 | [Mutation Testing Plan](operational/quality/33-mutation-testing-plan/prompt.md) | Plan Mode | Estrategia mutation testing: targets, operadores por lenguaje, thresholds, plan de rollout. |
 
-### Architecture (6)
+### Architecture (7)
 
 | # | Prompt | Modo | Resumen |
 |---|--------|------|---------|
@@ -56,6 +56,7 @@ All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chai
 | 08 | [Feature Implementation Plan](operational/architecture/08-feature-implementation-plan/prompt.md) | Plan Mode | Planifica features respetando arquitectura existente con analisis de impacto. |
 | 14 | [Cloud Infrastructure Review](operational/architecture/14-cloud-infrastructure-review/prompt.md) | Plan Mode | Audita drift de IaC, misconfiguraciones de seguridad, ineficiencias de coste. |
 | 22 | [Universal Plan Execution v2](operational/architecture/22-universal-plan-execution/prompt.md) | Direct | Ejecuta cualquier plan MAIS-PROMPTS con loop de verificacion obligatorio. |
+| 35 | [Project Polishing & Hardening DEEP](operational/architecture/35-project-polishing-hardening-deep/prompt.md) | Multi-Mode | Prompt maestro generico: 8 fases hardening paralelas, 9 artefactos concretos, 3 paths (Emergency/Production/Enterprise). |
 
 ### Security (4)
 

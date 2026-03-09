@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "schema_version": "2.0.0",
   "generated": "2026-03-03",
-  "total_prompts": 184,
+  "total_prompts": 185,
   "domains": [
     {
       "id": "generation",
@@ -15,7 +15,7 @@
       "id": "operational",
       "name": "Operational Prompts (MAIS-PROMPTS)",
       "path": "operational/",
-      "count": 37,
+      "count": 38,
       "description": "Framework operations: audits, planning, security, orchestration, documentation, database"
     }
   ],
@@ -2802,6 +2802,25 @@
       "quality_score": 100,
       "loc": 234,
       "last_updated": "2026-03-03",
+      "complexity": "complex"
+    },
+    {
+      "id": "op-arch-35",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Project Polishing & Hardening DEEP",
+      "file": "operational/architecture/35-project-polishing-hardening-deep/prompt.md",
+      "format": "folder",
+      "tags": [
+        "polishing",
+        "hardening",
+        "enterprise-grade",
+        "security",
+        "performance"
+      ],
+      "quality_score": 100,
+      "loc": 379,
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
