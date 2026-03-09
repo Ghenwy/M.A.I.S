@@ -53,13 +53,14 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
     let memory = loadMemory(root, config.memoryPath);
     if (!memory) {
         memory = template ? JSON.parse(JSON.stringify(template)) : {
-            memory_bank: { version: '1.0', entries: [] }
+            memory_bank: { version: '1.0', compact_count: 0, last_compressed: null, entries: [] }
         };
     }
 
     // Ensure entries array exists
-    if (!memory.memory_bank) memory.memory_bank = { version: '1.0', entries: [] };
+    if (!memory.memory_bank) memory.memory_bank = { version: '1.0', compact_count: 0, last_compressed: null, entries: [] };
     if (!memory.memory_bank.entries) memory.memory_bank.entries = [];
+    if (typeof memory.memory_bank.compact_count !== 'number') memory.memory_bank.compact_count = 0;
 
     // Normalize inputs
     const normalizedScope = normalizeScope(scope);
