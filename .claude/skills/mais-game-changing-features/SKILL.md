@@ -1,9 +1,9 @@
 ---
 name: mais-game-changing-features
-description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed).
+description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed). DEFAULT=efficiency: gap analysis of X + exponential improvement proposals. Focus: what features could improve X exponentially, complemented by velocity/precision/quality optimization.
 ---
 
-# 10x Mode v4.1 - MAIS+ Edition
+# 10x Mode v4.2 - MAIS+ Edition
 
 Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
 
@@ -11,9 +11,11 @@ Strategic product thinking. Find moves that 10x product value with **guaranteed 
 
 ### HR-001: Input Validation
 BEFORE any analysis:
-- MANDATORY: <product> argument provided
-- MANDATORY: [objective] specified (growth/retention/revenue/efficiency)
-- IF missing: ERROR 10X-NO-GOAL, HALT execution, ask user
+- MANDATORY: <product> argument provided (X to analyze)
+- DEFAULT: objective=efficiency (NO HALT, NO ask user)
+- OPTIONAL: --growth | --retention | --revenue to override default
+- EFFICIENCY MODE: Gap analysis into X -> features for exponential improvement
+- IF product missing: ERROR 10X-NO-PRODUCT, HALT execution, ask user
 
 ### HR-002: Phase Execution Order
 MANDATORY sequential execution. NO phase may start until previous complete:
@@ -96,6 +98,21 @@ ARTEFACT: Context Matrix
 **Step 2: Competitive Intel (F4) - OPTIONAL**
 IF `--ci`: EXECUTE `modules/ci-injector.md`
 
+**Step 2.5: Gap Analysis Core (DEFAULT MODE)**
+WHEN objective=efficiency (default):
+FOR each area of X:
+  - VELOCITY GAP: What's slow? Time cost?
+  - PRECISION GAP: What's imprecise? Error rate?
+  - QUALITY GAP: What's low quality? Debt cost?
+  - FEATURE GAP: What's missing? Capability gap?
+ARTEFACT: Gap Matrix
+| # | Gap Type | Current State | Target State | Delta | Feature Type |
+|---|---------|---------------|--------------|-------|-------------|
+| 1 | Velocity | X takes Y min | Y/2 min | -50% | [GC/MR/Gem] |
+| 2 | Precision | Z% accuracy | Z+20% | +20pp | [GC/MR/Gem] |
+| 3 | Quality | N bugs/month | N/4 | -75% | [GC/MR/Gem] |
+| 4 | Feature | missing X | full X | +100% | [GC/MR/Gem] |
+
 **Step 3: Chain-of-Thought (F7)**
 THOUGHT-CHAIN (5): 1.Intent 2.Context 3.Constraints 4.Risks 5.Strategy
 ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
@@ -107,6 +124,17 @@ ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
 ### P1: Current Value - MANDATORY
 
 **CHECKPOINT P1-IN**: P0-OUT passed
+
+**WHEN objective=efficiency (default):**
+
+| Dimension | Question | Answer |
+|-----------|----------|--------|
+| X Purpose | What does X do? | [REQUIRED] |
+| X Users | Who uses X and why? | [REQUIRED] |
+| X Gaps | What's slow/imprecise/low-quality? | [REQUIRED] |
+| X Impact | If X improved 10x, what changes? | [REQUIRED] |
+
+**WHEN override objective (growth/retention/revenue):**
 
 | Dimension | Question | Answer |
 |-----------|----------|--------|
