@@ -1,0 +1,58 @@
+# ===========================================
+# MAIS+ Framework - Claude Code Ignore File
+# ===========================================
+# Only excludes GENERATED content, never source files.
+# Created by /mais_token_audit command.
+
+# Dependencies (installed via npm, not source)
+node_modules/
+.claude/core/node_modules/
+
+# Build outputs (fully regenerable)
+dist/
+build/
+coverage/
+webos/dist/
+webos/coverage/
+*.tsbuildinfo
+
+# Framework generated files (fully regenerable)
+.claude/Framework/cache/
+.claude/Framework/metrics/
+.claude/Framework/logs/
+.claude/Framework/temp/
+.claude/Framework/preflight/
+.claude/Framework/certifications/
+
+# TOON files (auto-generated from JSON, 30-60% token savings)
+*.toon
+
+# Lock files (regenerable from package.json)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Logs (transient data)
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===========================================
+# NEVER EXCLUDE (framework source - must stay accessible):
+# .claude/agents/
+# .claude/commands/
+# .claude/skills/
+# .claude/core/ (except node_modules, cache)
+# .claude/rules/
+# .claude/templates/
+# .claude/Memory/CLAUDE.md
+# CLAUDE.md (all)
+# ===========================================
