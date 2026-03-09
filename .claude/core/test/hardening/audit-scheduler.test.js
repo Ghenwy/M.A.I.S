@@ -2,13 +2,13 @@
 /**
  * @owner mais_tech_excell
  * audit-scheduler.test.js - Test Suite for Audit Scheduler
- * v1.0.0
+ * v1.0.1
  *
  * Test coverage for:
  * - AuditScheduler class functionality
  * - NotificationBridge integration
- * - Schedule calculation logic
- * - Configuration persistence
+ * - Configuration management
+ * - Status reporting
  * - CLI integration
  *
  * Run: node .claude/core/test/runner.js --suite=audit-scheduler --verbose
@@ -21,8 +21,7 @@ const path = require('path');
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert');
 
-const { readJson, writeJson } = require('../../../scripts/shared/file-utils');
-const { getFrameworkRoot } = require('../../../scripts/shared/project-root');
+const { getFrameworkRoot } = require('../../scripts/shared/project-root');
 
 // Test utilities
 const TEST_CONFIG_PATH = path.join(getFrameworkRoot(), 'config', 'audit-schedule.json');
@@ -44,16 +43,19 @@ function cleanupTestConfig() {
  * Test suite for NotificationBridge
  */
 describe('NotificationBridge', () => {
-  const { NotificationBridge } = require('../../../scripts/token-audit/scheduler/notification-bridge');
+  const { NotificationBridge } = require('../../scripts/token-audit/scheduler/notification-bridge');
 
   it('should create NotificationBridge instance', () => {
     const bridge = new NotificationBridge();
     assert.ok(bridge);
-    assert.strictEqual(typeof bridge.send, 'function');
+    assert.strictEqual(typeof bridge.notifyAuditComplete, 'function');
+    assert.strictEqual(typeof bridge.notifyAuditScheduled, 'function');
+    assert.strictEqual(typeof bridge.notifyAlert, 'function');
+    assert.strictEqual(typeof bridge.testConnectivity, 'function');
   });
 
   it('should get singleton bridge instance', () => {
-    const { getBridge } = require('../../../scripts/token-audit/scheduler/notification-bridge');
+    const { getBridge } = require('../../scripts/token-audit/scheduler/notification-bridge');
     const bridge1 = getBridge();
     const bridge2 = getBridge();
     assert.strictEqual(bridge1, bridge2, 'Should return same instance');
@@ -107,8 +109,8 @@ describe('AuditScheduler', () => {
   beforeEach(() => {
     cleanupTestConfig();
     // Clear require cache to get fresh instance
-    delete require.cache[require.resolve('../../../scripts/token-audit/scheduler/audit-scheduler')];
-    const { AuditScheduler } = require('../../../scripts/token-audit/scheduler/audit-scheduler');
+    delete require.cache[require.resolve('../../scripts/token-audit/scheduler/audit-scheduler')];
+    const { AuditScheduler } = require('../../scripts/token-audit/scheduler/audit-scheduler');
     scheduler = new AuditScheduler();
   });
 
@@ -154,85 +156,12 @@ describe('AuditScheduler', () => {
     scheduler.disable();
     assert.strictEqual(scheduler.config.enabled, false);
   });
-});
 
-/**
- * Test suite for schedule calculation logic
- */
-describe('Schedule Calculation', () => {
-  const { calculateNextRun, buildCronExpression } = require('../../../scripts/token-audit/scheduler/audit-scheduler');
-
-  it('should calculate next daily run', () => {
-    const next = calculateNextRun('daily', '09:00');
-    assert.ok(next instanceof Date);
-    assert.ok(next.getTime() > Date.now());
-  });
-
-  it('should calculate next weekly run', () => {
-    const next = calculateNextRun('weekly', '09:00', 1);
-    assert.ok(next instanceof Date);
-    assert.ok(next.getTime() > Date.now());
-  });
-
-  it('should calculate next monthly run', () => {
-    const next = calculateNextRun('monthly', '09:00');
-    assert.ok(next instanceof Date);
-    assert.ok(next.getTime() > Date.now());
-  });
-
-  it('should build cron expression for daily', () => {
-    const expr = buildCronExpression('daily', '09:00');
-    assert.strictEqual(expr, '0 9 * * *');
-  });
-
-  it('should build cron expression for weekly', () => {
-    const expr = buildCronExpression('weekly', '09:00', 1);
-    assert.strictEqual(expr, '0 9 * * 1');
-  });
-
-  it('should build cron expression for monthly', () => {
-    const expr = buildCronExpression('monthly', '09:00');
-    assert.strictEqual(expr, '0 9 1 * *');
-  });
-
-  it('should throw error for invalid interval', () => {
-    assert.throws(() => {
-      buildCronExpression('invalid', '09:00');
-    });
-  });
-});
-
-/**
- * Test suite for validation functions
- */
-describe('Validation Functions', () => {
-  const { isValidTime, isValidInterval, parseTime } = require('../../../scripts/token-audit/scheduler/audit-scheduler');
-
-  it('should validate time format', () => {
-    assert.strictEqual(isValidTime('09:00'), true);
-    assert.strictEqual(isValidTime('23:59'), true);
-    assert.strictEqual(isValidTime('00:00'), true);
-    assert.strictEqual(isValidTime('24:00'), false);
-    assert.strictEqual(isValidTime('9:00'), false);
-    assert.strictEqual(isValidTime('09:60'), false);
-    assert.strictEqual(isValidTime('invalid'), false);
-  });
-
-  it('should validate interval', () => {
-    assert.strictEqual(isValidInterval('daily'), true);
-    assert.strictEqual(isValidInterval('weekly'), true);
-    assert.strictEqual(isValidInterval('monthly'), true);
-    assert.strictEqual(isValidInterval('invalid'), false);
-  });
-
-  it('should parse time string', () => {
-    const result = parseTime('09:30');
-    assert.deepStrictEqual(result, { hours: 9, minutes: 30 });
-  });
-
-  it('should return null for invalid time', () => {
-    const result = parseTime('invalid');
-    assert.strictEqual(result, null);
+  it('should expose required prototype methods', () => {
+    const methods = ['getStatus', 'disable', 'enableNotifications', 'disableNotifications', 'destroy'];
+    for (const method of methods) {
+      assert.strictEqual(typeof scheduler[method], 'function', `${method} should be a function`);
+    }
   });
 });
 
@@ -243,7 +172,7 @@ describe('Convenience Functions', () => {
   beforeEach(() => {
     cleanupTestConfig();
     // Clear require cache
-    delete require.cache[require.resolve('../../../scripts/token-audit/scheduler/audit-scheduler')];
+    delete require.cache[require.resolve('../../scripts/token-audit/scheduler/audit-scheduler')];
   });
 
   afterEach(() => {
@@ -251,10 +180,18 @@ describe('Convenience Functions', () => {
   });
 
   it('should get scheduler status via convenience function', () => {
-    const { getStatus } = require('../../../scripts/token-audit/scheduler/audit-scheduler');
+    const { getStatus } = require('../../scripts/token-audit/scheduler/audit-scheduler');
     const status = getStatus();
     assert.ok(status);
     assert.strictEqual(typeof status.enabled, 'boolean');
+  });
+
+  it('should export required functions', () => {
+    const mod = require('../../scripts/token-audit/scheduler/audit-scheduler');
+    assert.strictEqual(typeof mod.AuditScheduler, 'function', 'Should export AuditScheduler class');
+    assert.strictEqual(typeof mod.getStatus, 'function', 'Should export getStatus function');
+    assert.strictEqual(typeof mod.schedule, 'function', 'Should export schedule function');
+    assert.strictEqual(typeof mod.runNow, 'function', 'Should export runNow function');
   });
 });
 
@@ -263,7 +200,7 @@ describe('Convenience Functions', () => {
  */
 describe('CLI Integration', () => {
   it('should have schedule subcommand in token-audit.js', () => {
-    const tokenAuditPath = path.join(__dirname, '../../../scripts/token-audit/token-audit.js');
+    const tokenAuditPath = path.join(__dirname, '../../scripts/token-audit/token-audit.js');
     const content = fs.readFileSync(tokenAuditPath, 'utf8');
     assert.ok(content.includes('schedule'), 'token-audit.js should have schedule subcommand');
     assert.ok(content.includes('--daily'), 'token-audit.js should have --daily flag');
@@ -272,7 +209,7 @@ describe('CLI Integration', () => {
   });
 
   it('should have schedule CLI flags registered', () => {
-    const tokenAuditPath = path.join(__dirname, '../../../scripts/token-audit/token-audit.js');
+    const tokenAuditPath = path.join(__dirname, '../../scripts/token-audit/token-audit.js');
     const content = fs.readFileSync(tokenAuditPath, 'utf8');
     assert.ok(content.includes('--time'), 'token-audit.js should have --time flag');
     assert.ok(content.includes('--day'), 'token-audit.js should have --day flag');

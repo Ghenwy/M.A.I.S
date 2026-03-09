@@ -339,7 +339,7 @@ function generate(patterns = [], options = {}) {
       } else if (item.type === 'pattern') {
         // Skip low priority unless aggressive
         if (!aggressive && item.priority === 'low') {
-          content += '# ' + item.pattern + ' # ' + item.description + '\n';
+          // omit low-priority patterns in non-aggressive mode
         } else {
           content += item.pattern + '\n';
         }

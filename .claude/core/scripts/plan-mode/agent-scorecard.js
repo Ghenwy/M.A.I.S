@@ -15,14 +15,16 @@ const { readJson, writeJson } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
 const path = require('path');
 
-const EXECUTOR_MEMORY_PATH = path.join(
-    getProjectRoot(),
-    '.claude',
-    'Framework',
-    'commands',
-    'mais_executor',
-    'executor_memory.json'
-);
+function getMemoryPath() {
+    return process.env.EFFORT_TEST_MEMORY_PATH || path.join(
+        getProjectRoot(),
+        '.claude',
+        'Framework',
+        'commands',
+        'mais_executor',
+        'executor_memory.json'
+    );
+}
 
 const KNOWN_AGENTS = [
     'mais_cto',
@@ -77,7 +79,7 @@ function updatePerformance(agentId, result) {
         throw new Error('SCORE-002: result must have intent, domain, duration');
     }
 
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
 
     if (!memory.agent_performance) {
         memory.agent_performance = {};
@@ -125,7 +127,7 @@ function updatePerformance(agentId, result) {
     perf.last_updated = new Date().toISOString();
 
     memory.agent_performance[agentId] = perf;
-    writeJson(EXECUTOR_MEMORY_PATH, memory);
+    writeJson(getMemoryPath(), memory);
 
     return perf;
 }
@@ -153,7 +155,7 @@ function updateBestWorstTypes(perf) {
  */
 function getAgentStats(agentId) {
     if (!agentId) throw new Error('SCORE-003: agentId required');
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
     return memory.agent_performance?.[agentId] || null;
 }
 
@@ -162,7 +164,7 @@ function getAgentStats(agentId) {
  */
 function getBestAgentFor(intentType, domain) {
     if (!intentType || !domain) throw new Error('SCORE-004: intentType and domain required');
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
     if (!memory.agent_performance) return null;
 
     let bestAgent = null;
@@ -208,7 +210,7 @@ function getBestAgentFor(intentType, domain) {
  * Get all agent performances
  */
 function getAllPerformances() {
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
     return memory.agent_performance || {};
 }
 
@@ -216,7 +218,7 @@ function getAllPerformances() {
  * Initialize all known agents
  */
 function initializeAllAgents() {
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
     if (!memory.agent_performance) memory.agent_performance = {};
     let initialized = 0;
     for (const agentId of KNOWN_AGENTS) {
@@ -225,7 +227,7 @@ function initializeAllAgents() {
             initialized++;
         }
     }
-    writeJson(EXECUTOR_MEMORY_PATH, memory);
+    writeJson(getMemoryPath(), memory);
     return { success: true, initialized, total_agents: KNOWN_AGENTS.length };
 }
 
