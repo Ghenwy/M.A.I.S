@@ -11,12 +11,15 @@
  *   node mais-start.js --fix                # Fix missing items
  *   node mais-start.js --repair <component> # Repair specific component
  *   node mais-start.js --wizard             # Interactive first-run wizard
+ *
+ * Extracted modules (LOC gate compliance AP-TECH-002):
+ *   mais-installer.js  -- npm/dirs/memory/settings/self-heal methods
+ *   mais-validator.js  -- preflight checks, health scoring, validation tests
  */
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
 
 const VERSION = '10.3.2';
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
@@ -92,6 +95,12 @@ const SETTINGS_TEMPLATE = {
   autoUpdatesChannel: 'stable', minimumVersion: '2.1.0'
 };
 
+// Dependency bundle for installer/validator mixins
+const MIXIN_DEPS = {
+  CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR,
+  REQUIRED_DIRS, REQUIRED_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
+};
+
 class MaisInitializer {
   static COLORS = {
     reset: '\x1b[0m', green: '\x1b[32m', yellow: '\x1b[33m',
@@ -105,6 +114,9 @@ class MaisInitializer {
       files: { created: [], existing: [], failed: [] },
       checks: { passed: [], warnings: [], errors: [] }
     };
+    // Mix in installer and validator methods
+    require('./mais-installer').applyTo(this, MIXIN_DEPS);
+    require('./mais-validator').applyTo(this, MIXIN_DEPS);
   }
 
   get errors() { return this.results.checks.errors; }
@@ -151,321 +163,6 @@ class MaisInitializer {
     return null;
   }
 
-  /**
-   * PASO 0: Ensure npm dependencies in .claude/core/ (NOT PROJECT_ROOT).
-   * Fixes GH-020: never touch host project's package-lock.json.
-   */
-  ensureNpmDependencies() {
-    this.log('step', 'Checking npm dependencies...');
-    const pkgJsonPath = path.join(FRAMEWORK_DEPS_DIR, 'package.json');
-    const nodeModulesPath = path.join(FRAMEWORK_DEPS_DIR, 'node_modules');
-
-    if (!fs.existsSync(pkgJsonPath)) {
-      this.log('create', 'Creating package.json for framework dependencies...');
-      try {
-        fs.writeFileSync(pkgJsonPath, JSON.stringify({
-          name: 'mais-framework-deps', version: '1.0.0', private: true,
-          description: 'MAIS+ Framework internal dependencies. Do not edit manually.'
-        }, null, 2));
-      } catch (error) {
-        this.results.npm.failed.push({ pkg: 'package.json', error: error.message });
-        this.errors.push(`Failed to create package.json: ${error.message}`);
-        this.diagnose(error.message);
-        return false;
-      }
-    }
-
-    const missingPackages = REQUIRED_PACKAGES.filter(pkg =>
-      !fs.existsSync(path.join(nodeModulesPath, pkg))
-    );
-
-    if (missingPackages.length > 0) {
-      this.log('warn', `Missing packages: ${missingPackages.join(', ')} - installing...`);
-      const timer = this.showProgress('Installing npm dependencies');
-      try {
-        execSync(`npm install ${missingPackages.join(' ')}`, {
-          encoding: 'utf8', stdio: 'pipe', cwd: FRAMEWORK_DEPS_DIR, timeout: 60000
-        });
-        this.clearProgress(timer);
-        this.log('ok', 'Framework dependencies installed');
-        this.results.npm.installed.push(...missingPackages);
-        this.results.checks.passed.push(`npm deps: INSTALLED (${missingPackages.join(', ')})`);
-      } catch (error) {
-        this.clearProgress(timer);
-        this.results.npm.failed.push({ pkg: missingPackages.join(','), error: error.message });
-        this.errors.push(`npm install failed: ${error.message}`);
-        this.diagnose(error.message);
-        return false;
-      }
-    } else {
-      this.results.npm.skipped.push('all (already installed)');
-      this.results.checks.passed.push('npm dependencies: OK');
-    }
-
-    this.log('ok', `npm: ${this.results.npm.installed.length} installed, ${this.results.npm.skipped.length} skipped`);
-    return true;
-  }
-
-  /** PASO 0b: WebOS dependencies (conditional on webos/ presence). */
-  ensureWebOSDependencies() {
-    const webosPath = path.join(PROJECT_ROOT, 'webos');
-    if (!fs.existsSync(webosPath)) return;
-
-    this.log('step', 'Checking WebOS dependencies...');
-    const nodeMajor = parseInt(process.version.replace('v', '').split('.')[0], 10);
-    if (nodeMajor < 18) {
-      this.errors.push(`WebOS: Node.js >= 18 required (found ${process.version})`);
-    } else {
-      this.results.checks.passed.push(`WebOS: Node.js ${process.version} OK`);
-    }
-
-    if (process.platform === 'linux') {
-      const tools = ['make', 'gcc', 'g++'];
-      const missing = tools.filter(t => {
-        try { execSync(`which ${t}`, { ...EXEC_STDIO_PIPE, timeout: 30000 }); return false; }
-        catch { return true; }
-      });
-      if (missing.length > 0) {
-        this.errors.push(`WebOS: build-essential missing (${missing.join(', ')}). Run: sudo apt-get install -y build-essential`);
-      } else {
-        this.results.checks.passed.push('WebOS: build-essential OK');
-      }
-    }
-
-    const webosModules = path.join(webosPath, 'node_modules');
-    if (!fs.existsSync(webosModules)) {
-      this.log('warn', 'webos/node_modules not found - installing...');
-      const timer = this.showProgress('Installing WebOS dependencies');
-      try {
-        execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: webosPath, timeout: 60000 });
-        this.clearProgress(timer);
-        this.log('ok', 'WebOS npm install completed');
-        this.results.checks.passed.push('WebOS: npm install OK');
-      } catch (error) {
-        this.clearProgress(timer);
-        this.errors.push(`WebOS: npm install failed: ${error.message}`);
-        this.diagnose(error.message);
-      }
-    } else {
-      this.results.checks.passed.push('WebOS: node_modules OK');
-    }
-  }
-
-  ensureDirectories() {
-    this.log('step', 'Checking directories...');
-    for (const dir of REQUIRED_DIRS) {
-      const fullPath = path.join(PROJECT_ROOT, dir);
-      try {
-        if (fs.existsSync(fullPath)) {
-          this.results.dirs.existing.push(dir);
-        } else {
-          fs.mkdirSync(fullPath, { recursive: true });
-          this.results.dirs.created.push(dir);
-          this.log('create', `Created: ${dir}`);
-        }
-      } catch (error) {
-        this.results.dirs.failed.push({ dir, error: error.message });
-        this.log('error', `Failed: ${dir} - ${error.message}`);
-        this.diagnose(error.message);
-      }
-    }
-    this.log('ok', `Directories: ${this.results.dirs.created.length} created, ${this.results.dirs.existing.length} existing`);
-  }
-
-  _ensureMemoryFile(filePath, filename, template) {
-    if (!fs.existsSync(filePath)) {
-      fs.writeFileSync(filePath, JSON.stringify(template, null, 2));
-      this.results.files.created.push(filename);
-      this.log('create', `Created: ${filename}`);
-      return;
-    }
-    const content = readJson(filePath);
-    if (content.knowledge_base || content.behaviors || content.memory_bank) {
-      this.results.files.existing.push(filename);
-      return;
-    }
-    const backupPath = `${filePath}.backup.${Date.now()}`;
-    fs.copyFileSync(filePath, backupPath);
-    fs.writeFileSync(filePath, JSON.stringify(template, null, 2));
-    this.results.files.created.push(filename);
-    this.log('create', `Recreated (backed up): ${filename}`);
-  }
-
-  ensureMemoryFiles() {
-    this.log('step', 'Checking memory files...');
-    const memoryDir = path.join(CLAUDE_DIR, 'Memory');
-    for (const [filename, template] of Object.entries(MEMORY_TEMPLATES)) {
-      const filePath = path.join(memoryDir, filename);
-      try {
-        this._ensureMemoryFile(filePath, filename, template);
-      } catch (error) {
-        this.results.files.failed.push({ file: filename, error: error.message });
-        this.log('error', `Failed: ${filename} - ${error.message}`);
-        this.diagnose(error.message);
-      }
-    }
-    this.log('ok', `Memory: ${this.results.files.created.length} created, ${this.results.files.existing.length} existing`);
-  }
-
-  ensureSettingsFile() {
-    this.log('step', 'Checking settings files...');
-    const templatePath = path.join(CLAUDE_DIR, 'settings.template.json');
-    const localPath = path.join(CLAUDE_DIR, 'settings.local.json');
-
-    try {
-      if (!fs.existsSync(templatePath)) {
-        fs.writeFileSync(templatePath, JSON.stringify(SETTINGS_TEMPLATE, null, 2));
-        this.log('create', 'Created: settings.template.json');
-      }
-      if (!fs.existsSync(localPath)) {
-        this.log('warn', 'settings.local.json not found - creating from template');
-        fs.writeFileSync(localPath, JSON.stringify(SETTINGS_TEMPLATE, null, 2));
-        this.log('info', 'Created settings.local.json (credentials are optional if using claude login)');
-      } else {
-        const local = readJson(localPath);
-        if (local.env?.ANTHROPIC_BASE_URL?.includes('__'))
-          this.warnings.push('ANTHROPIC_BASE_URL has placeholder (optional -- only needed for enterprise/proxy setups)');
-        if (local.env?.ANTHROPIC_AUTH_TOKEN?.includes('__'))
-          this.warnings.push('ANTHROPIC_AUTH_TOKEN has placeholder (optional -- only needed for enterprise/proxy setups)');
-      }
-    } catch (error) {
-      this.results.files.failed.push({ file: 'settings', error: error.message });
-      this.diagnose(error.message);
-    }
-
-    // .gitignore guard for settings.local.json
-    const gitignorePath = path.join(PROJECT_ROOT, '.gitignore');
-    if (fs.existsSync(gitignorePath)) {
-      const content = fs.readFileSync(gitignorePath, 'utf8');
-      if (!content.includes('settings.local.json')) {
-        fs.appendFileSync(gitignorePath, '\n# MAIS+ secrets\nsettings.local.json\n');
-        this.log('ok', '.gitignore: added settings.local.json entry');
-      }
-    }
-  }
-
-  runPreflightChecks() {
-    this.log('step', 'Running preflight validation...');
-
-    // Memory health check
-    try {
-      const mcPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', 'memory-check.js');
-      if (fs.existsSync(mcPath)) {
-        const mcOutput = execSync(`node "${mcPath}"`, { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
-        this.log('ok', 'Memory health check completed');
-        const statusMatch = mcOutput.match(/Status: (\w+)/i);
-        if (statusMatch) {
-          const memStatus = statusMatch[1].toUpperCase();
-          if (memStatus === 'HEALTHY') this.results.checks.passed.push('Memory: HEALTHY');
-          else if (memStatus === 'DEGRADED') this.warnings.push('Memory: DEGRADED');
-          else this.errors.push(`Memory: ${memStatus}`);
-        }
-      }
-    } catch (error) {
-      this.warnings.push(`Memory check failed: ${error.message}`);
-    }
-
-    this.results.checks.passed.push(`Node.js ${process.version}`);
-
-    try {
-      const gitVersion = execSync('git --version', { encoding: 'utf8', timeout: 30000 }).trim();
-      this.results.checks.passed.push(gitVersion);
-    } catch { this.warnings.push('Git not found (recommended)'); }
-
-    const sotPath = path.join(CLAUDE_DIR, 'CLAUDE.md');
-    if (fs.existsSync(sotPath)) {
-      this.results.checks.passed.push('SOT CLAUDE.md exists');
-    } else {
-      this.errors.push('SOT CLAUDE.md missing');
-    }
-
-    // Version mismatch check
-    const sotVersion = this.getFrameworkVersion();
-    if (sotVersion !== VERSION) {
-      this.log('warn', `Version mismatch: SOT=${sotVersion}, script=${VERSION}`);
-      this.warnings.push(`Version mismatch SOT=${sotVersion} vs script=${VERSION}`);
-    }
-
-    const preflightDir = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight');
-    for (const script of ['ucp.js', 'mws.js', 'memory-check.js', 'preflight-cert.js']) {
-      if (fs.existsSync(path.join(preflightDir, script)))
-        this.results.checks.passed.push(`Preflight: ${script}`);
-      else this.warnings.push(`Preflight missing: ${script}`);
-    }
-  }
-
-  runValidationTests() {
-    this.log('step', 'Running validation tests...');
-    const tests = [
-      { name: 'UCP', file: 'ucp.js', args: '--print' },
-      { name: 'MWS', file: 'mws.js', args: '--status' },
-      { name: 'Memory', file: 'memory-check.js', args: '' }
-    ];
-    for (const t of tests) {
-      try {
-        const p = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', t.file);
-        if (fs.existsSync(p)) {
-          execSync(`node "${p}" ${t.args}`.trim(), { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
-          this.results.checks.passed.push(`${t.name} validation: PASS`);
-        }
-      } catch { this.warnings.push(`${t.name} validation: FAILED`); }
-    }
-  }
-
-  generateStartupCertificate() {
-    this.log('step', 'Generating startup certificate...');
-    try {
-      const certPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', 'preflight-cert.js');
-      if (fs.existsSync(certPath)) {
-        const result = execSync(
-          `node "${certPath}" mais_start --scope "framework-initialization"`,
-          { encoding: 'utf8', stdio: 'pipe', timeout: 30000 }
-        );
-        const match = result.match(/ID: (CERT-[A-Z0-9-]+)/);
-        if (match) {
-          this.log('ok', `Certificate: ${match[1]}`);
-          this.results.checks.passed.push(`Certificate: ${match[1]}`);
-        }
-      }
-    } catch { this.warnings.push('Certificate generation failed'); }
-  }
-
-  calculateHealthScore() {
-    const weights = { npm: 15, dirs: 15, memory: 25, settings: 20, preflight: 15, webos: 10 };
-    const scores = {};
-
-    scores.npm = fs.existsSync(path.join(FRAMEWORK_DEPS_DIR, 'node_modules')) ? 100 : 0;
-
-    const existing = REQUIRED_DIRS.filter(d => fs.existsSync(path.join(PROJECT_ROOT, d)));
-    scores.dirs = Math.round((existing.length / REQUIRED_DIRS.length) * 100);
-
-    let memScore = 0;
-    for (const f of ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json']) {
-      const fp = path.join(CLAUDE_DIR, 'Memory', f);
-      if (fs.existsSync(fp)) {
-        try { JSON.parse(fs.readFileSync(fp, 'utf8')); memScore += 33.3; }
-        catch { memScore += 10; }
-      }
-    }
-    scores.memory = Math.min(100, Math.round(memScore));
-
-    const sp = path.join(CLAUDE_DIR, 'settings.local.json');
-    if (fs.existsSync(sp)) {
-      try {
-        const s = JSON.parse(fs.readFileSync(sp, 'utf8'));
-        scores.settings = s.secrets ? 100 : 60;
-      } catch { scores.settings = 20; }
-    } else { scores.settings = 0; }
-
-    scores.preflight = this.errors.length === 0
-      ? (this.warnings.length === 0 ? 100 : 70) : 30;
-    scores.webos = fs.existsSync(path.join(PROJECT_ROOT, 'webos', 'node_modules')) ? 100 : 0;
-
-    let total = 0;
-    for (const [k, w] of Object.entries(weights)) total += (scores[k] / 100) * w;
-    return { total: Math.round(total), components: scores };
-  }
-
   printSummary() {
     const c = MaisInitializer.COLORS;
     const health = this.calculateHealthScore();
@@ -473,22 +170,15 @@ class MaisInitializer {
     const grade = health.total >= 90 ? 'A' : health.total >= 75 ? 'B'
       : health.total >= 50 ? 'C' : 'F';
 
-
-
-
-
-
-
     const labels = {
       npm: 'NPM Deps   ', dirs: 'Directories ', memory: 'Memory     ',
       settings: 'Settings   ', preflight: 'Preflight  ', webos: 'WebOS      '
     };
     for (const [k, label] of Object.entries(labels)) {
       const s = health.components[k];
-      const color = s >= 80 ? c.green : s >= 50 ? c.yellow : c.red;
+      const col = s >= 80 ? c.green : s >= 50 ? c.yellow : c.red;
 
     }
-
 
     if (this.errors.length > 0) {
 
@@ -505,54 +195,13 @@ class MaisInitializer {
     const statusLabel = ['READY', 'DEGRADED', 'BLOCKED', 'FAILED'][exitCode];
     const statusColor = [c.green, c.yellow, c.red, c.red][exitCode];
 
-
-    // Next steps guidance (especially for first-time users)
     if (exitCode === 0 || exitCode === 1) {
+      if (exitCode === 1) {
 
-
-
-
-      if (exitCode === 1)
-
-
+      }
     }
 
     return { exitCode, health };
-  }
-
-  healIssues() {
-    const healed = [];
-    for (const dir of REQUIRED_DIRS) {
-      const fullPath = path.join(PROJECT_ROOT, dir);
-      if (!fs.existsSync(fullPath)) {
-        fs.mkdirSync(fullPath, { recursive: true });
-        healed.push(`Created missing dir: ${dir}`);
-      }
-    }
-    for (const [file, template] of Object.entries(MEMORY_TEMPLATES)) {
-      const fp = path.join(CLAUDE_DIR, 'Memory', file);
-      if (!fs.existsSync(fp)) {
-        fs.writeFileSync(fp, JSON.stringify(template, null, 2));
-        healed.push(`Restored memory file: ${file}`);
-      }
-    }
-    for (const file of ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json']) {
-      const fp = path.join(CLAUDE_DIR, 'Memory', file);
-      if (fs.existsSync(fp)) {
-        try { JSON.parse(fs.readFileSync(fp, 'utf8')); }
-        catch {
-          fs.copyFileSync(fp, fp + '.bak');
-          fs.writeFileSync(fp, JSON.stringify(MEMORY_TEMPLATES[file] || {}, null, 2));
-          healed.push(`Healed corrupt ${file} (backup: ${file}.bak)`);
-        }
-      }
-    }
-    const settingsPath = path.join(CLAUDE_DIR, 'settings.local.json');
-    if (!fs.existsSync(settingsPath)) {
-      fs.writeFileSync(settingsPath, JSON.stringify(SETTINGS_TEMPLATE, null, 2));
-      healed.push('Created settings.local.json from template');
-    }
-    return healed;
   }
 
   async repair(component) {
@@ -580,8 +229,6 @@ class MaisInitializer {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const ask = (q) => new Promise(r => rl.question(q, r));
 
-
-
     this.log('step', 'Checking project structure...');
     this.ensureDirectories();
     this.ensureMemoryFiles();
@@ -589,7 +236,6 @@ class MaisInitializer {
     if (!fs.existsSync(path.join(CLAUDE_DIR, 'settings.local.json'))) {
       this.log('info', 'Creating settings.local.json...');
       this.ensureSettingsFile();
-
     }
 
     this.log('step', 'Installing framework dependencies...');
@@ -627,14 +273,9 @@ class MaisInitializer {
     }
   }
 
-  async run(mode = 'full') {
+  async run(mode) {
+    mode = mode || 'full';
     const startTime = Date.now();
-    const c = MaisInitializer.COLORS;
-
-
-
-
-
 
     const healed = this.healIssues();
     if (healed.length > 0) {
