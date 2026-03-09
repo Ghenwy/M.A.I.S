@@ -16,7 +16,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
-|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 18 utils, see below
+|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 35 utils, see below
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
 |   |-- github/          # github-actions.js (CLI helper)
