@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 12:05 UTC                                                                   Total Commits: 369  
+|  Generated: 2026-03-09 14:52 UTC                                                                   Total Commits: 374  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 369 commits | 127 features | 86 fixes | Last: 9 mar 2026
+[R] 374 commits | 132 features | 86 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   261 commits  (37.3/day)
-|     Last 30d:  369 commits  (12.3/day)
-|     Last 90d:  369 commits  (4.1/day)
+|     Last 7d:   266 commits  (38.0/day)
+|     Last 30d:  374 commits  (12.5/day)
+|     Last 90d:  374 commits  (4.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (86)
+|   [*] NEW (91)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -114,6 +114,11 @@
 |   [3a440f31] 09/03 - feat(game-changing): add HARD RULES for mandatory workflow execution
 |   [fd0a4d32] 09/03 - feat(brainstorming): v3.3 with bundled scripts + context optimization
 |   [847be382] 09/03 - feat(plan-mode): add autonomy engine + evaluation benchmarks
+|   [eea7a636] 09/03 - feat(plan-mode): implement 8 features v2.1 (G-6, G-2, MR-4, MR-1, MR-2, G-8, GC-4, GC-2)
+|   [edf7116c] 09/03 - feat(evals): add evaluation structure for game-changing features
+|   [54d360b1] 09/03 - feat(game-changing-features): default=efficiency with gap analysis
+|   [88629bc6] 09/03 - feat(prompts): add 37-scripts-forensic-audit (12 dimensions, 166+ scripts)
+|   [233fdb2e] 09/03 - feat: Add strategic features analysis and retention analysis for notification system
 |
 |   [!] FIX (72)
 |   ------------------------------------------------------------------------
@@ -358,7 +363,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 365/1000
+|                                   Auto-generated from git log | Lines: 370/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
