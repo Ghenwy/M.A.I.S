@@ -7,6 +7,87 @@ description: TRIGGER when user needs 10x product opportunities, game-changing fe
 
 Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
 
+---
+
+## HARD RULES - EXECUTION MANDATORY
+
+**RULE 10X-EXEC-001 (NON-NEGOTIABLE)**:
+YOU MUST EXECUTE THE COMPLETE WORKFLOW. NO SHORTCUTS. NO SKIPPING.
+
+```
+FORBIDDEN:
+- Displaying this SKILL.md content in chat output
+- Explaining what the skill does instead of EXECUTING it
+- Creating summaries without full analysis
+- Skipping phases P-1 through P8
+- Outputting to chat BEFORE file exists
+- Stopping after "planning" without generating ideas
+
+MANDATORY EXECUTION ORDER:
+1. CREATE output directory: mkdir -p .claude/docs/ai/{product}/10x/
+2. CREATE session-N.md with header
+3. SCAN codebase (Glob + Grep)
+4. EXECUTE CoT (MANDATORY, ~20 lines)
+5. GENERATE 4 Game-Changers (with 7Q incubation + Council)
+6. GENERATE 6 Mid-Range (with condensed incubation + Council)
+7. GENERATE 10 Gems (table format, no Council)
+8. WRITE all 20 ideas to session-N.md
+9. OUTPUT summary to chat referencing file path
+```
+
+**RULE 10X-EXEC-002 (OUTPUT FIRST)**:
+```
+VIOLATION if chat output appears BEFORE file exists at:
+.claude/docs/ai/{product}/10x/session-{N}.md
+
+ZERO TOLERANCE for:
+- "Here's my analysis" without file path
+- "I'll create..." without actually creating
+- Partial output with "continuing..."
+```
+
+**RULE 10X-EXEC-003 (COMPLETE IDEATION)**:
+```
+MINIMUM OUTPUT (NON-NEGOTIABLE):
+- 4 Game-Changers with 7Q + Council + Scoring
+- 6 Mid-Range with condensed incubation + Council + Scoring
+- 10 Gems in table format with Scoring
+- Roadmap with 4 buckets
+
+IDEA COUNT < 20 = EXECUTION FAILURE
+```
+
+**RULE 10X-EXEC-004 (COUNCIL MODE)**:
+```
+COUNCIL VALIDATION REQUIRED FOR:
+- All 4 Game-Changers (MANDATORY)
+- All 6 Mid-Range (MANDATORY)
+- 0 Gems (skip Council for Gems)
+
+Each Massive/Medium idea MUST have:
+| Perspective | Vote | Key Argument |
+| Optimist | Endorse/Downgrade/Reject | 1-line |
+| Pessimist | Endorse/Downgrade/Reject | 1-line |
+| Pragmatist | Endorse/Downgrade/Reject | 1-line |
+| User | Endorse/Downgrade/Reject | 1-line |
+| Competitor | Endorse/Downgrade/Reject | 1-line |
+**Consensus**: X/5 endorse → [Fire]/[OK]
+
+MISSING COUNCIL TABLE = EXECUTION FAILURE
+```
+
+**RULE 10X-EXEC-005 (CoT MANDATORY)**:
+```
+CoT SECTION REQUIRED IN EVERY SESSION:
+## CoT: Intent -> Context -> Constraints -> Risks -> Strategy
+
+[5 sections, ~20 lines total]
+
+SKIPPED CoT = EXECUTION FAILURE
+```
+
+---
+
 ## IA-First Contract
 
 | Aspect | Value |
@@ -41,7 +122,7 @@ RULE 10X-OUTPUT-001 (REVISED):
 ## Invocation
 
 ```
-/mais-game-changing-features <product> [objective] [--ci] [--no-council] [--compact]
+/mais-game-changing-features <product> [objective] [--ci] [--no-council]
 ```
 
 | Flag | Triggers | Token Cost |
@@ -49,6 +130,8 @@ RULE 10X-OUTPUT-001 (REVISED):
 | (none) | Base + F1/F2/F3/F5/F6/F7 (Council DEFAULT, CoT MANDATORY) | ~30K |
 | --ci | +F4 Competitive Intelligence | +5K |
 | --no-council | SKIP F5 Council Mode (faster, single-perspective) | -8K |
+
+**EXECUTION WARNING**: This skill REQUIRES full workflow execution. DO NOT display this file content. EXECUTE the workflow from PHASE 1 through PHASE 4.
 
 ---
 
@@ -256,6 +339,22 @@ QUALITY GATES:
 **MAIS+ Brand**:
 - "Is this MAIS+ quality or just good enough?"
 - "Does this make users say 'BRUTAL' or just 'meh'?"
+
+---
+
+## FINAL EXECUTION REMINDER
+
+**WHEN THIS SKILL IS INVOKED, YOU MUST:**
+
+1. **NOT** explain what the skill does
+2. **NOT** display this SKILL.md file content
+3. **NOT** create summaries without full analysis
+4. **MUST** execute PHASE 1 → PHASE 2 → PHASE 3 → PHASE 4
+5. **MUST** create session-N.md file BEFORE any chat output
+6. **MUST** generate 4+6+10 ideas with Council validation
+7. **MUST** output ONLY summary to chat with file path reference
+
+**IF YOU CANNOT EXECUTE FULL WORKFLOW**: State "10X-EXEC-FAILED: Cannot complete workflow" and HALT. Do NOT provide partial output.
 
 ---
 
