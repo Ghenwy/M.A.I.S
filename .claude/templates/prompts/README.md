@@ -14,7 +14,7 @@ Machine-readable index: [prompts-index.json](prompts-index.json) | Acceptance cr
 | audit | 18 | Security, schema, pipeline, code, dependency audits |
 | testing | 6 | Test suites, mutation testing, performance profiling |
 | documentation | 12 | Onboarding, context trees, technical docs, playbooks |
-| architecture | 7 | Project audit, API design, cloud infra, feature plans, hardening |
+| architecture | 8 | Project audit, API design, cloud infra, feature plans, hardening, forensic |
 | security | 4 | OWASP audit, CI/CD, cost optimization, dependency audit |
 | database | 3 | Schema audit, migration plan, pipeline audit |
 | design | 4 | Dashboards, brand book, WebOS specification |
@@ -46,7 +46,7 @@ All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chai
 | 23 | [Performance & Load Profiling](operational/quality/23-performance-load-profiling/prompt.md) | Plan Mode | Identifica cuellos de botella con baselines medidos y targets por capa. |
 | 33 | [Mutation Testing Plan](operational/quality/33-mutation-testing-plan/prompt.md) | Plan Mode | Estrategia mutation testing: targets, operadores por lenguaje, thresholds, plan de rollout. |
 
-### Architecture (7)
+### Architecture (9)
 
 | # | Prompt | Modo | Resumen |
 |---|--------|------|---------|
@@ -57,6 +57,7 @@ All operational prompts include INPUT_SCHEMA and OUTPUT_SCHEMA sections for chai
 | 14 | [Cloud Infrastructure Review](operational/architecture/14-cloud-infrastructure-review/prompt.md) | Plan Mode | Audita drift de IaC, misconfiguraciones de seguridad, ineficiencias de coste. |
 | 22 | [Universal Plan Execution v2](operational/architecture/22-universal-plan-execution/prompt.md) | Direct | Ejecuta cualquier plan MAIS-PROMPTS con loop de verificacion obligatorio. |
 | 35 | [Project Polishing & Hardening DEEP](operational/architecture/35-project-polishing-hardening-deep/prompt.md) | Multi-Mode | Prompt maestro generico: 8 fases hardening paralelas, 9 artefactos concretos, 3 paths (Emergency/Production/Enterprise). |
+| 36 | [Full Forensic Analysis](operational/architecture/36-full-forensic/prompt.md) | Plan Mode | Forense ENTERPRISE: unifica 5 audits (Project/Security/Dependency/Inventory/Cascade) en 12 fases, 15 artefactos. Auditoria completa sin auto-fix. |
 
 ### Security (4)
 
@@ -329,9 +330,9 @@ Predefined prompt chains connecting multiple operational prompts in sequence. Se
 
 | Metric | Value |
 |--------|-------|
-| Total prompts | 184 |
+| Total prompts | 185 |
 | Generation domain | 147 |
-| Operational domain | 37 |
+| Operational domain | 38 |
 | Webpage verticals (basic) | 22 |
 | Webpage verticals (advanced) | 25 |
 | Webpage verticals (ultra) | 16 |
@@ -340,10 +341,10 @@ Predefined prompt chains connecting multiple operational prompts in sequence. Se
 | Component types (ultra) | 28 |
 | Operational categories | 7 (quality, architecture, security, database, ai-agents, documentation, design) |
 | Predefined chains | 5 |
-| I/O schemas (operational) | 37/37 |
+| I/O schemas (operational) | 38/38 |
 | Validation script | validate-prompts.js (--enrich for metadata) |
 | Schema version | 2.0.0 |
 
 ---
 
-*MAIS+ Framework v10.3.2 / 184 prompts / 2 dominios / 5 chains / 2026-03-03*
+*MAIS+ Framework v10.3.2 / 185 prompts / 2 dominios / 5 chains / 2026-03-09*
