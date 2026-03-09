@@ -2,11 +2,10 @@
   // F-MR-09: Usage Economics — skill usage bar chart from agentMemory.json + skills.json
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
-
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
 
   interface SkillUsage {
     name: string;
@@ -25,7 +24,7 @@
   ];
 
   async function readMaisFile(path: string): Promise<{ ok: boolean; data?: string }> {
-    const absPath = `${MAIS_ROOT}/${path}`;
+    const absPath = `${getMaisRoot()}/${path}`;
     const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
     return res.json() as Promise<{ ok: boolean; data?: string }>;
   }
@@ -144,7 +143,7 @@
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
-  .badge-lime { background: rgba(127, 255, 0, 0.12); color: var(--mais-lime); }
+  .badge-lime { background: rgba(34, 197, 94, 0.15); color: var(--mais-green); }
   .source-chip { font-size: 10px; color: var(--db-text-faint); }
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-2); }

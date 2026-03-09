@@ -117,6 +117,8 @@ export class ShellDock {
   private hoverZone: HTMLElement | null = null;
   private unsubOpen: (() => void) | null = null;
   private unsubClose: (() => void) | null = null;
+  private unsubPosition: (() => void) | null = null;
+
   constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
     this.apps = apps ?? BUILT_IN_APPS;
     this.el = document.createElement('div');
@@ -150,6 +152,64 @@ export class ShellDock {
       this.activeWindows.delete(appId);
       this.refreshIndicators();
     });
+    this.unsubPosition = this.bus.on('dock:position:change', ({ position }) => {
+      this.applyPosition(position);
+    });
+  }
+
+  private applyPosition(pos: 'bottom' | 'left' | 'right'): void {
+    switch (pos) {
+      case 'bottom':
+        this.el.style.bottom = 'var(--os-space-3)';
+        this.el.style.left = '50%';
+        this.el.style.right = 'auto';
+        this.el.style.top = 'auto';
+        this.el.style.transform = 'translateX(-50%)';
+        this.el.style.flexDirection = 'row';
+        if (this.hoverZone) {
+          this.hoverZone.style.bottom = '0';
+          this.hoverZone.style.left = '0';
+          this.hoverZone.style.right = '0';
+          this.hoverZone.style.top = 'auto';
+          this.hoverZone.style.width = 'auto';
+          this.hoverZone.style.height = '8px';
+        }
+        break;
+      case 'left':
+        this.el.style.left = 'var(--os-space-3)';
+        this.el.style.bottom = '50%';
+        this.el.style.right = 'auto';
+        this.el.style.top = 'auto';
+        this.el.style.transform = 'translateY(50%)';
+        this.el.style.flexDirection = 'column';
+        if (this.hoverZone) {
+          this.hoverZone.style.left = '0';
+          this.hoverZone.style.bottom = '0';
+          this.hoverZone.style.right = 'auto';
+          this.hoverZone.style.top = '0';
+          this.hoverZone.style.width = '8px';
+          this.hoverZone.style.height = 'auto';
+        }
+        break;
+      case 'right':
+        this.el.style.right = 'var(--os-space-3)';
+        this.el.style.bottom = '50%';
+        this.el.style.left = 'auto';
+        this.el.style.top = 'auto';
+        this.el.style.transform = 'translateY(50%)';
+        this.el.style.flexDirection = 'column';
+        if (this.hoverZone) {
+          this.hoverZone.style.right = '0';
+          this.hoverZone.style.bottom = '0';
+          this.hoverZone.style.left = 'auto';
+          this.hoverZone.style.top = '0';
+          this.hoverZone.style.width = '8px';
+          this.hoverZone.style.height = 'auto';
+        }
+        break;
+    }
+
+    this.hideDock();
   }
 
   private setupAutohide(parent: HTMLElement): void {
@@ -343,6 +403,7 @@ export class ShellDock {
     }
     this.unsubOpen?.();
     this.unsubClose?.();
+    this.unsubPosition?.();
     this.hoverZone?.remove();
     this.el.remove();
   }

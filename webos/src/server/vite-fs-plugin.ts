@@ -20,12 +20,52 @@ import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';
+import * as crypto from 'node:crypto';
+import { z } from 'zod';
 
 const ALLOWED_ROOTS = ['/home', '/etc', '/var', '/tmp', '/usr', '/opt', '/root'];
+
+// SEC-001: Command injection protection via allowlist
+const ALLOWED_SHELL_COMMANDS = ['ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc'];
+
+// AP-SEC-010: Zod input validation schemas for all POST endpoints
+const writeSchema = z.object({
+  path: z.string().min(1, 'path is required').max(4096, 'path too long'),
+  content: z.string().max(1048576, 'content too large (max 1MB)').optional(),
+});
+
+const mkdirSchema = z.object({
+  path: z.string().min(1, 'path is required').max(4096, 'path too long'),
+});
+
+const deleteSchema = z.object({
+  path: z.string().min(1, 'path is required').max(4096, 'path too long'),
+});
+
+const shellExecSchema = z.object({
+  cmd: z.string()
+    .min(1, 'cmd is required')
+    .max(32, 'cmd too long')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'cmd must contain only alphanumeric, underscore, or hyphen'),
+  args: z.string().max(4096, 'args too long').optional(),
+  cwd: z.string().max(4096, 'cwd too long').optional(),
+});
 
 const rateLimitMap = new Map<string, { count: number; reset: number }>();
 const RATE_LIMIT = 500;
 const RATE_WINDOW = 60_000;
+
+// CSRF protection: single token for session (dev environment)
+const CSRF_TOKEN = crypto.randomBytes(32).toString('hex');
+const CSRF_HEADER = 'x-csrf-token';
+
+function validateCsrfToken(req: import('http').IncomingMessage): boolean {
+  const headerToken = req.headers[CSRF_HEADER];
+  if (Array.isArray(headerToken)) {
+    return headerToken.some(t => t === CSRF_TOKEN);
+  }
+  return headerToken === CSRF_TOKEN;
+}
 
 function isPathAllowed(targetPath: string): boolean {
   const resolved = path.resolve(targetPath);
@@ -78,7 +118,7 @@ export function viteFilesystemPlugin(): Plugin {
         const matchedOrigin = allowedOrigins.find(o => origin.startsWith(o));
         res.setHeader('Access-Control-Allow-Origin', matchedOrigin || 'http://localhost:5173');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
 
         if (req.method === 'OPTIONS') {
           res.writeHead(204);
@@ -206,54 +246,108 @@ export function viteFilesystemPlugin(): Plugin {
             return sendJSON(res, { ok: true, data: exists });
           }
 
+          // CSRF token endpoint (GET only - for frontend to fetch token)
+          if (url.pathname === '/api/csrf-token' && req.method === 'GET') {
+            return sendJSON(res, { ok: true, token: CSRF_TOKEN });
+          }
+
           if (req.method === 'POST' && url.pathname === '/api/fs/write') {
-            const body = await parseBody(req);
-            if (!isPathAllowed(body.path)) {
-              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed', path: body.path } }, 403);
+            // AP-SEC-006: CSRF validation
+            if (!validateCsrfToken(req)) {
+              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
             }
-            const dir = path.dirname(body.path);
+            // AP-SEC-010: Zod validation
+            const body = await parseBody(req);
+            const validated = writeSchema.safeParse(body);
+            if (!validated.success) {
+              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.errors }, 400);
+            }
+            const { path: filePath, content = '' } = validated.data;
+            if (!isPathAllowed(filePath)) {
+              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed', path: filePath } }, 403);
+            }
+            const dir = path.dirname(filePath);
             await fsp.mkdir(dir, { recursive: true });
-            await fsp.writeFile(body.path, body.content || '');
+            await fsp.writeFile(filePath, content);
             return sendJSON(res, { ok: true });
           }
 
           if (req.method === 'POST' && url.pathname === '/api/fs/mkdir') {
-            const body = await parseBody(req);
-            if (!isPathAllowed(body.path)) {
-              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed', path: body.path } }, 403);
+            // AP-SEC-006: CSRF validation
+            if (!validateCsrfToken(req)) {
+              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
             }
-            await fsp.mkdir(body.path, { recursive: true });
+            // AP-SEC-010: Zod validation
+            const body = await parseBody(req);
+            const validated = mkdirSchema.safeParse(body);
+            if (!validated.success) {
+              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.errors }, 400);
+            }
+            const { path: dirPath } = validated.data;
+            if (!isPathAllowed(dirPath)) {
+              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed', path: dirPath } }, 403);
+            }
+            await fsp.mkdir(dirPath, { recursive: true });
             return sendJSON(res, { ok: true });
           }
 
           if (req.method === 'POST' && url.pathname === '/api/fs/delete') {
-            const body = await parseBody(req);
-            if (!isPathAllowed(body.path)) {
-              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed', path: body.path } }, 403);
+            // AP-SEC-006: CSRF validation
+            if (!validateCsrfToken(req)) {
+              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
             }
-            await fsp.rm(body.path, { recursive: true, force: true });
+            // AP-SEC-010: Zod validation
+            const body = await parseBody(req);
+            const validated = deleteSchema.safeParse(body);
+            if (!validated.success) {
+              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.errors }, 400);
+            }
+            const { path: filePath } = validated.data;
+            if (!isPathAllowed(filePath)) {
+              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Path not allowed', path: filePath } }, 403);
+            }
+            await fsp.rm(filePath, { recursive: true, force: true });
             return sendJSON(res, { ok: true });
           }
 
           // ========== SHELL EXEC ENDPOINT ==========
+          // SEC-001: Command injection protection (allowlist + schema validation)
 
           if (req.method === 'POST' && url.pathname === '/api/shell/exec') {
-            const body = await parseBody(req);
-            const cmd = (body.cmd || '').trim();
-            const cwd = body.cwd || os.homedir();
-
-            if (!cmd) {
-              return sendJSON(res, { ok: false, error: 'Missing cmd' }, 400);
+            if (!validateCsrfToken(req)) {
+              return sendJSON(res, { ok: false, error: { code: 'CSRF_INVALID', message: 'Invalid CSRF token' } }, 403);
             }
 
+            const body = await parseBody(req);
+
+            // Schema validation with zod
+            const parseResult = shellExecSchema.safeParse(body);
+            if (!parseResult.success) {
+              return sendJSON(res, {
+                ok: false,
+                error: { code: 'INVALID_INPUT', message: parseResult.error.issues[0]?.message || 'Invalid input' }
+              }, 400);
+            }
+
+            const { cmd, args: rawArgs, cwd: rawCwd } = parseResult.data;
+
+            // Allowlist enforcement (zero-tolerance for non-allowed commands)
+            if (!ALLOWED_SHELL_COMMANDS.includes(cmd)) {
+              return sendJSON(res, {
+                ok: false,
+                error: { code: 'COMMAND_NOT_ALLOWED', message: `Command '${cmd}' is not in allowlist`, allowed: ALLOWED_SHELL_COMMANDS }
+              }, 403);
+            }
+
+            const cwd = rawCwd || os.homedir();
             if (!isPathAllowed(cwd)) {
-              return sendJSON(res, { ok: false, error: 'Working directory not allowed' }, 403);
+              return sendJSON(res, { ok: false, error: { code: 'PERMISSION_DENIED', message: 'Working directory not allowed' } }, 403);
             }
 
             try {
               const { execFile } = await import('node:child_process');
               const result = await new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
-                const args = (body.args || '').split('\x00').filter(Boolean);
+                const args = (rawArgs || '').split('\x00').filter(Boolean);
                 const { CLAUDECODE, ...cleanEnv } = process.env;
                 execFile(cmd, args, {
                   cwd,
@@ -332,6 +426,17 @@ export function viteFilesystemPlugin(): Plugin {
                 cpuCores: os.cpus().length,
                 totalMemory: os.totalmem(),
                 userDataDir: path.join(process.cwd(), 'user-data'),
+                maisRoot: path.resolve('..'),
+              },
+            });
+          }
+
+          // NEW: MAIS root path endpoint
+          if (url.pathname === '/api/system/mais-root') {
+            return sendJSON(res, {
+              ok: true,
+              data: {
+                maisRoot: path.resolve('..'),
               },
             });
           }

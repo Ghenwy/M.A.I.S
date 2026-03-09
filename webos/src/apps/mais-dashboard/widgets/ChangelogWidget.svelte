@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
@@ -17,8 +18,7 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
-  const CHANGELOG_PATH = `${MAIS_ROOT}/.claude/CHANGELOG.md`;
+  const CHANGELOG_PATH = `${getMaisRoot()}/.claude/CHANGELOG.md`;
 
   const TYPE_COLOR: Record<string, string> = {
     feat: 'var(--mais-green)',

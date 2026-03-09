@@ -8,12 +8,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Source of Truth**: `.claude/CLAUDE.md` (primary reference for MAIS+ Framework operations)
 
+## Critical Rules
+
+**Developments & Implementations**: ALL code implementations MUST follow `.claude/rules/develop_basics.md` (CleanCode gates, architecture patterns, error handling, encoding).
+
 ## Claude Cascade - Priority order for reference:
 1. `.claude/CLAUDE.md` (Primary SOT)
 
 | Component | Path |
 |-----------|------|
-| **SOT** | `.claude/CLAUDE.md` |
+| **SOT** | `.claude/CLAUDE.md` | MUST READ (MANDATORY)
 | Agents | `.claude/agents/CLAUDE.md` |
 | Commands | `.claude/commands/CLAUDE.md` |
 | Core | `.claude/core/CLAUDE.md` |
@@ -27,18 +31,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## MAIS+ Framework
 
-AI-first development system: **Skills** (38), **Agents** (34), **Commands** (12), **Memory** (3-tier).
+AI-first development system: **Skills** (37), **Agents** (34), **Commands** (12), **Memory** (3-tier).
 
 **Structure**: `.claude/` -> SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | templates/ | Framework/
 
 ---
 
 ## Design System
-
-From `.claude/core/brandBook/MAIS-brandbook.md`:
-- `product_ui`: mais-navy #0B0B45, mais-blue #1E90FF
-- `marketing`: variants for public pages
-- **Typography**: Clash Display, Satoshi, Cormorant Garamond, DM Sans (NOT Inter/Roboto/Arial)
+`.claude/core/brandBook/MAIS-brandbook.md`:
 
 ---
 

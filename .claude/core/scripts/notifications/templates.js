@@ -93,7 +93,7 @@ const TEMPLATES = {
     let msg = `<b>[AGENT] Agente finalizo</b>`;
     msg += `\n<code>${esc(p.agent)}</code> | Status: ${esc(p.status, 'OK')}`;
     msg += line('Duracion', p.duration);
-    if (p.task) msg += `\n<i>${escapeHtml(String(p.task).substring(0, 320))}</i>`;
+    if (p.task) msg += `\n<i>${escapeHtml(String(p.task).substring(0, 2000))}</i>`;
     return msg;
   },
 

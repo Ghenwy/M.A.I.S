@@ -1,0 +1,9 @@
+{
+  "text": "Eval 2 - Dashboard Performance without_skill grading",
+  "expectations": [
+    {"text": "Uses 5 Whys or similar method to find root cause", "passed": true, "evidence": "Root Cause Analysis with RCA-1.1 through RCA-4.2, categorized by impact"},
+    {"text": "Generates at least 2 solutions", "passed": true, "evidence": "6 alternatives (A through F) with implementation details"},
+    {"text": "Each solution has implementation steps", "passed": true, "evidence": "Each alternative has numbered implementation steps with code examples"},
+    {"text": "Ranks solutions by feasibility/impact", "passed": true, "evidence": "Recommended Implementation Order table with P0/P1/P2 priorities and estimated reduction"}
+  ]
+}

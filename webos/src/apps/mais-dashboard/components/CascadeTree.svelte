@@ -2,11 +2,10 @@
   // F-MR-08: Cascade Tree — expandable knowledge tree from frameworkMemory.json
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
-
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
 
   interface KnowledgeEntry {
     id: string;
@@ -30,7 +29,7 @@
   onMount(async () => {
     try {
       const res = await fetch(
-        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Memory/frameworkMemory.json`)}`,
+        `/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/frameworkMemory.json`)}`,
       );
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('unreadable');

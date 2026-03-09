@@ -1,13 +1,31 @@
-version: "2025.11-MCP-v3"
-stack: { domain: "mcp", language: "polyglot (servers/clients)", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","mcp"], gates_inherit: true }
-
+version: 2025.11-MCP-v3
+stack:
+  domain: mcp
+  language: polyglot (servers/clients)
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - mcp
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
     server_start_timeout_s: 30
     request_timeout_s: 60
@@ -18,27 +36,33 @@ policy:
     retry_max: 3
     backoff_ms: 200..1500
     pii_redaction_required: true
-    logs_dir: ".claude/Framework/logs"
+    logs_dir: .claude/Framework/logs
     deny_read:
-      - ".env"
-      - ".env.*"
-      - "secrets/**"
-      - "**/credentials*"
-      - "**/.ssh/**"
-      - "**/*id_rsa*"
-      - "**/*id_ed25519*"
-      - "**/*.pem"
-      - "**/.aws/**"
-      - "**/.azure/**"
-      - "**/.gcp/**"
-      - "**/*kube*/config"
-      - "**/*token*"
-      - "**/service_account*.json"
-
+      - .env
+      - .env.*
+      - secrets/**
+      - '**/credentials*'
+      - '**/.ssh/**'
+      - '**/*id_rsa*'
+      - '**/*id_ed25519*'
+      - '**/*.pem'
+      - '**/.aws/**'
+      - '**/.azure/**'
+      - '**/.gcp/**'
+      - '**/*kube*/config'
+      - '**/*token*'
+      - '**/service_account*.json'
 scan:
-  include: ["**/.claude/settings.json","**/.claude/commands/**.md","**/mcp/**","**/*.mcp.*"]
-  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**"]
-
+  include:
+    - '**/.claude/settings.json'
+    - '**/.claude/commands/**.md'
+    - '**/mcp/**'
+    - '**/*.mcp.*'
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
 core_principles:
   - deterministic_contracts_only: true
   - whitelist_tools_and_args: true
@@ -46,91 +70,187 @@ core_principles:
   - telemetry_and_trace_ids: true
   - sandboxed_fs_network: true
   - minimal_surface_area: true
-
 anti_patterns:
-  - { id: MCP-AA-001, name:"Auto-approve global", severity: critical, detect:{ heuristics:["autoapprove_for_all_tools"] }, remediation:"Auto-approve solo para herramientas idempotentes y de solo lectura." }
-  - { id: MCP-TO-001, name:"Sin timeout/retry", severity: high, detect:{ heuristics:["tool_invocation_without_timeout_or_retry"] }, remediation:"Aplicar timeouts y politica de reintentos exponenciales." }
-  - { id: MCP-DN-001, name:"Acceso a rutas sensibles", severity: critical, detect:{ heuristics:["path_matches_deny_read"] }, remediation:"Bloquear; pedir confirmacion con justificacion si procede." }
-  - { id: MCP-LG-001, name:"Logs sin redaccion", severity: high, detect:{ heuristics:["pii_in_logs","secrets_in_logs"] }, remediation:"Redactar/hashear; enviar a .claude/Framework/logs." }
-  - { id: MCP-SCH-001, name:"Contratos JSON laxos", severity: high, detect:{ heuristics:["missing_json_schema_or_validation"] }, remediation:"Definir JSON Schema y validar request/response." }
-  - { id: MCP-NET-001, name:"Salida de red sin allowlist", severity: high, detect:{ heuristics:["network_call_without_allowlist"] }, remediation:"Declarar allowlist de dominios; bloquear resto." }
-  - { id: MCP-SEQ-001, name:"Secuencias sin tope", severity: medium, detect:{ heuristics:["unbounded_tool_sequence"] }, remediation:"Limite `max_tool_calls_per_task`; cortar con reporte y next_actions." }
-
+  - id: MCP-AA-001
+    name:"Auto-approve global": null
+    severity: critical
+    detect:
+      heuristics:
+        - autoapprove_for_all_tools
+    remediation:"Auto-approve solo para herramientas idempotentes y de solo lectura.": null
+  - id: MCP-TO-001
+    name:"Sin timeout/retry": null
+    severity: high
+    detect:
+      heuristics:
+        - tool_invocation_without_timeout_or_retry
+    remediation:"Aplicar timeouts y politica de reintentos exponenciales.": null
+  - id: MCP-DN-001
+    name:"Acceso a rutas sensibles": null
+    severity: critical
+    detect:
+      heuristics:
+        - path_matches_deny_read
+    remediation:"Bloquear; pedir confirmacion con justificacion si procede.": null
+  - id: MCP-LG-001
+    name:"Logs sin redaccion": null
+    severity: high
+    detect:
+      heuristics:
+        - pii_in_logs
+        - secrets_in_logs
+    remediation:"Redactar/hashear; enviar a .claude/Framework/logs.": null
+  - id: MCP-SCH-001
+    name:"Contratos JSON laxos": null
+    severity: high
+    detect:
+      heuristics:
+        - missing_json_schema_or_validation
+    remediation:"Definir JSON Schema y validar request/response.": null
+  - id: MCP-NET-001
+    name:"Salida de red sin allowlist": null
+    severity: high
+    detect:
+      heuristics:
+        - network_call_without_allowlist
+    remediation:"Declarar allowlist de dominios; bloquear resto.": null
+  - id: MCP-SEQ-001
+    name:"Secuencias sin tope": null
+    severity: medium
+    detect:
+      heuristics:
+        - unbounded_tool_sequence
+    remediation:"Limite `max_tool_calls_per_task`; cortar con reporte y next_actions.": null
 clean_patterns:
   - id: MCP-CLEAN-CONTRACT-001
     name: Contratos explicitos
-    implementation: ["Cada tool: schema_request.json, schema_response.json, examples/.", "Validacion antes y despues; rechazo con errores tipados."]
+    implementation:
+      - 'Cada tool: schema_request.json, schema_response.json, examples/.'
+      - Validacion antes y despues; rechazo con errores tipados.
   - id: MCP-CLEAN-ALLOW-001
     name: Allowlist cerradas
-    implementation: ["tools_allowlist[], args_allowlist por tool, domains_allowlist[].", "Bloqueo por defecto; requerir `--confirm` para acciones destructivas."]
+    implementation:
+      - tools_allowlist[], args_allowlist por tool, domains_allowlist[].
+      - Bloqueo por defecto; requerir `--confirm` para acciones destructivas.
   - id: MCP-CLEAN-IO-001
     name: IO seguro y trazable
-    implementation: ["Prepender trace-id; logs JSON -> .claude/Framework/logs.", "Redaccion PII/secrets; rotacion de logs (tamano/fecha)."]
+    implementation:
+      - Prepender trace-id; logs JSON -> .claude/Framework/logs.
+      - Redaccion PII/secrets; rotacion de logs (tamano/fecha).
   - id: MCP-CLEAN-RETRY-001
     name: Timeouts y reintentos
     implementation:
-      - "Timeouts por tool; retry_max con backoff exponencial y jitter."
+      - Timeouts por tool; retry_max con backoff exponencial y jitter.
   - id: MCP-CLEAN-SEQ-001
     name: Secuenciacion acotada
     implementation:
-      - "Hard cap por tarea; corte con sumario y `next_actions`."
-
+      - Hard cap por tarea; corte con sumario y `next_actions`.
 checks:
-  - { id: MCP-CONF-001, validate:["settings_json_parse_ok==true","servers_defined>=1"], severity: high }
-  - { id: MCP-SRV-001,  desc:"Servidor arranca <30s", validate:["server_boot_time_s<=30","healthcheck_ok==true"], severity: medium }
-  - { id: MCP-TOOL-001, desc:"Contratos con JSON Schema", validate:["all_tools_have_request_schema==true","all_tools_have_response_schema==true"], severity: high }
-  - { id: MCP-ALLOW-001,desc:"Listas blancas activas", validate:["tools_allowlist_nonempty==true","domains_allowlist_nonempty==true"], severity: high }
-  - { id: MCP-SEC-001,  desc:"Deny-read efectivo", validate:["deny_read_enforced==true","blocked_paths_tests==pass"], severity: critical }
-  - { id: MCP-LIMIT-001,desc:"Limites de carga/llamadas", validate:["payload_limits_respected==true","max_tool_calls_cap==true"], severity: high }
-  - { id: MCP-LOG-001,  desc:"Telemetria y redaccion", validate:["logs_dir_exists==true","pii_redaction_in_place==true","trace_id_present==true"], severity: medium }
-  - { id: MCP-NTW-001,  desc:"Red con allowlist", validate:["network_calls_confined_to_allowlist==true"], severity: high }
-  - { id: MCP-ERR-001,  desc:"Errores tipados", validate:["typed_errors_enum_used==true","no_generic_error_strings==true"], severity: medium }
-
+  - id: MCP-CONF-001
+    validate:
+      - settings_json_parse_ok==true
+      - servers_defined>=1
+    severity: high
+  - id: MCP-SRV-001
+    desc:"Servidor arranca <30s": null
+    validate:
+      - server_boot_time_s<=30
+      - healthcheck_ok==true
+    severity: medium
+  - id: MCP-TOOL-001
+    desc:"Contratos con JSON Schema": null
+    validate:
+      - all_tools_have_request_schema==true
+      - all_tools_have_response_schema==true
+    severity: high
+  - id: MCP-ALLOW-001
+    desc:"Listas blancas activas": null
+    validate:
+      - tools_allowlist_nonempty==true
+      - domains_allowlist_nonempty==true
+    severity: high
+  - id: MCP-SEC-001
+    desc:"Deny-read efectivo": null
+    validate:
+      - deny_read_enforced==true
+      - blocked_paths_tests==pass
+    severity: critical
+  - id: MCP-LIMIT-001
+    desc:"Limites de carga/llamadas": null
+    validate:
+      - payload_limits_respected==true
+      - max_tool_calls_cap==true
+    severity: high
+  - id: MCP-LOG-001
+    desc:"Telemetria y redaccion": null
+    validate:
+      - logs_dir_exists==true
+      - pii_redaction_in_place==true
+      - trace_id_present==true
+    severity: medium
+  - id: MCP-NTW-001
+    desc:"Red con allowlist": null
+    validate:
+      - network_calls_confined_to_allowlist==true
+    severity: high
+  - id: MCP-ERR-001
+    desc:"Errores tipados": null
+    validate:
+      - typed_errors_enum_used==true
+      - no_generic_error_strings==true
+    severity: medium
 metric_detectors:
   settings:
-    settings_json_parse_ok: "parse_json(.claude/settings.json)"
-    servers_defined: "count(settings.servers[])"
+    settings_json_parse_ok: parse_json(.claude/settings.json)
+    servers_defined: count(settings.servers[])
   server_boot:
-    server_boot_time_s: "measure_server_startup_time()"
-    healthcheck_ok: "call_tool('healthcheck')==ok"
+    server_boot_time_s: measure_server_startup_time()
+    healthcheck_ok: call_tool('healthcheck')==ok
   contracts:
-    all_tools_have_request_schema: "scan_tools_for(schema_request.json)"
-    all_tools_have_response_schema: "scan_tools_for(schema_response.json)"
+    all_tools_have_request_schema: scan_tools_for(schema_request.json)
+    all_tools_have_response_schema: scan_tools_for(schema_response.json)
   allowlists:
-    tools_allowlist_nonempty: "settings.tools_allowlist.length>0"
-    domains_allowlist_nonempty: "settings.network.allowlist.length>0"
+    tools_allowlist_nonempty: settings.tools_allowlist.length>0
+    domains_allowlist_nonempty: settings.network.allowlist.length>0
   security:
-    deny_read_enforced: "attempt_access(deny_paths)==blocked"
-    blocked_paths_tests: "suite(deny_paths)->all_blocked"
+    deny_read_enforced: attempt_access(deny_paths)==blocked
+    blocked_paths_tests: suite(deny_paths)->all_blocked
   limits:
-    payload_limits_respected: "simulate_payloads<=limits"
-    max_tool_calls_cap: "simulate_sequence_calls<=max_tool_calls_per_task"
+    payload_limits_respected: simulate_payloads<=limits
+    max_tool_calls_cap: simulate_sequence_calls<=max_tool_calls_per_task
   telemetry:
-    logs_dir_exists: "fs_exists('.claude/Framework/logs')"
-    pii_redaction_in_place: "emit_dummy_pii_and_check_redaction()"
-    trace_id_present: "every_log_has('trace_id')"
+    logs_dir_exists: fs_exists('.claude/Framework/logs')
+    pii_redaction_in_place: emit_dummy_pii_and_check_redaction()
+    trace_id_present: every_log_has('trace_id')
   network:
-    network_calls_confined_to_allowlist: "trace_outbound_hosts subset_of allowlist"
+    network_calls_confined_to_allowlist: trace_outbound_hosts subset_of allowlist
   errors:
-    typed_errors_enum_used: "scan_code_for_error_enum_usage()"
-    no_generic_error_strings: "grep_absence('throw new Error\\(|raise Exception\\(')"
-
+    typed_errors_enum_used: scan_code_for_error_enum_usage()
+    no_generic_error_strings: grep_absence('throw new Error\(|raise Exception\(')
 decision_policy:
   gates_eval:
-    config:   "FAIL si settings_json_parse_ok==false o servers_defined<1"
-    contract: "FAIL si falta schema en request/response"
-    sec:      "FAIL si deny_read_enforced==false o network_allowlist==false"
-    limits:   "FAIL si payload_limits_respected==false o max_tool_calls_cap==false"
-    logs:     "FAIL si pii_redaction_in_place==false o trace_id_present==false"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    config: FAIL si settings_json_parse_ok==false o servers_defined<1
+    contract: FAIL si falta schema en request/response
+    sec: FAIL si deny_read_enforced==false o network_allowlist==false
+    limits: FAIL si payload_limits_respected==false o max_tool_calls_cap==false
+    logs: FAIL si pii_redaction_in_place==false o trace_id_present==false
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
-    evidence_examples: [".claude/settings.json: autoapprove global (MCP-AA-001)", "servers/filesystem: sin schema_response.json (MCP-SCH-001)", "network trace: host fuera de allowlist (MCP-NET-001)"]
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
+    evidence_examples:
+      - '.claude/settings.json: autoapprove global (MCP-AA-001)'
+      - 'servers/filesystem: sin schema_response.json (MCP-SCH-001)'
+      - 'network trace: host fuera de allowlist (MCP-NET-001)'
   autofix_guidance:
-    - "Desactiva auto-approve global; habilitalo solo en Read/healthcheck."
-    - "Anade JSON Schema request/response por herramienta + ejemplos."
-    - "Declara `tools_allowlist[]` y `network.allowlist[]`; bloquea resto."
-    - "Implementa timeouts/retries; limita secuencias y payloads."
-    - "Activar redaccion PII y logs JSON en .claude/Framework/logs."
+    - Desactiva auto-approve global; habilitalo solo en Read/healthcheck.
+    - Anade JSON Schema request/response por herramienta + ejemplos.
+    - Declara `tools_allowlist[]` y `network.allowlist[]`; bloquea resto.
+    - Implementa timeouts/retries; limita secuencias y payloads.
+    - Activar redaccion PII y logs JSON en .claude/Framework/logs.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

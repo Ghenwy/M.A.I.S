@@ -220,7 +220,7 @@ function buildSubagentStopPayload(hookData) {
   const aType = (hookData && hookData.agent_type) || '';
   return {
     agent: friendlyAgentType(aType) || aType || 'subagent',
-    task: truncate((hookData && hookData.last_assistant_message) || '', 320),
+    task: truncate((hookData && hookData.last_assistant_message) || '', 2000),
     status: 'completed',
     agent_id: (hookData && hookData.agent_id) || ''
   };
@@ -252,6 +252,79 @@ function buildIdlePayload(hookData) {
     prompt: (hookData && hookData.message) || 'Claude Code espera tu respuesta',
     context: (hookData && hookData.notification_type) || 'idle'
   };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Write subagent execution to agentMemory.json for Agent Observatory.
+ * Called on subagent-stop to record agent activity in the dashboard.
+ */
+function writeSubagentToMemory(hookData) {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+
+    const aType = (hookData && hookData.agent_type) || 'general-purpose';
+    const agentName = friendlyAgentType(aType) || aType || 'subagent';
+    const scope = (hookData && hookData.task_description) || 'Agent execution';
+    const agentId = (hookData && hookData.agent_id) || '';
+
+    // Build entry
+    const entry = {
+      id: `MB-${Date.now().toString(36).toUpperCase()}`,
+      timestamp: new Date().toISOString(),
+      agent: agentName.toLowerCase().replace(/\s+/g, '_'),
+      scope: scope.slice(0, 120),
+      metrics: {
+        status: 'completed',
+        agent_type: aType,
+        duration_sec: hookData?.duration_ms ? Math.round(hookData.duration_ms / 1000) : 0
+      },
+      notes: hookData?.task_subject || '',
+      agent_id: agentId
+    };
+
+    // Path to agentMemory.json
+    const frameworkRoot = process.env.FRAMEWORK_ROOT || path.resolve(__dirname, '../../../..');
+    const memoryPath = path.join(frameworkRoot, '.claude', 'Memory', 'agentMemory.json');
+
+    // Load existing memory
+    let memory = { memory_bank: { version: '1.0', entries: [] } };
+    if (fs.existsSync(memoryPath)) {
+      try {
+        const raw = fs.readFileSync(memoryPath, 'utf8');
+        memory = JSON.parse(raw);
+        if (!memory.memory_bank) memory.memory_bank = { version: '1.0', entries: [] };
+        if (!memory.memory_bank.entries) memory.memory_bank.entries = [];
+      } catch (_e) { /* use defaults */ }
+    }
+
+    // Check for duplicate (by agent_id if present, or by scope+timestamp within 60s)
+    const now = Date.now();
+    const recentThreshold = 60000; // 60 seconds
+    const isDuplicate = memory.memory_bank.entries.some(e => {
+      if (e.agent_id && e.agent_id === agentId && agentId) return true;
+      if (e.scope === entry.scope && e.agent === entry.agent) {
+        const entryTime = new Date(e.timestamp).getTime();
+        if (now - entryTime < recentThreshold) return true;
+      }
+      return false;
+    });
+
+    if (!isDuplicate) {
+      // Add entry (keep last 100)
+      memory.memory_bank.entries.unshift(entry);
+      if (memory.memory_bank.entries.length > 100) {
+        memory.memory_bank.entries = memory.memory_bank.entries.slice(0, 100);
+      }
+      memory.memory_bank.last_modified = new Date().toISOString();
+
+      // Write back
+      fs.writeFileSync(memoryPath, JSON.stringify(memory, null, 2));
+    }
+  } catch (_e) {
+    // Silent: hooks must never block Claude Code
+  }
 }
 
 /**
@@ -358,8 +431,17 @@ function extractLastResponse(transcriptPath) {
     const { TelegramAdapter } = require('./telegram-adapter');
 
     const adapter = new TelegramAdapter(cfg);
-    const message = renderTemplate(notifType, payload);
-    await adapter.send(message);
+
+    // Skip [WAIT] notification for idle event - only send [MARVIS] response
+    if (event !== 'idle') {
+      const message = renderTemplate(notifType, payload);
+      await adapter.send(message);
+    }
+
+    // Write subagent executions to agentMemory for Agent Observatory dashboard
+    if (event === 'subagent-stop' && hookData) {
+      writeSubagentToMemory(hookData);
+    }
 
     // Bidirectional bridge: send last Claude response to Telegram on idle.
     if (event === 'idle' && hookData && hookData.transcript_path) {

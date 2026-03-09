@@ -25,6 +25,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
+import * as crypto from 'node:crypto';
+import { z } from 'zod';
 
 // Use createRequire so TypeScript ESM can load CJS github modules.
 const require = createRequire(import.meta.url);
@@ -124,6 +126,28 @@ function parseBody(req: import('http').IncomingMessage): Promise<Record<string, 
     });
     req.on('error', reject);
   });
+}
+
+// CSRF protection: same token as fs-plugin for consistency
+const CSRF_TOKEN_GITHUB = crypto.randomBytes(32).toString('hex');
+const CSRF_HEADER = 'x-csrf-token';
+
+// AP-SEC-010: Zod input validation schemas for POST endpoints
+const createIssueSchema = z.object({
+  title: z.string().min(1, 'title is required').max(256, 'title too long'),
+  body: z.string().max(65536, 'body too long').optional(),
+  labels: z.union([
+    z.array(z.string().max(64)),
+    z.string().max(256)
+  ]).optional(),
+});
+
+function validateCsrfToken(req: import('http').IncomingMessage): boolean {
+  const headerToken = req.headers[CSRF_HEADER];
+  if (Array.isArray(headerToken)) {
+    return headerToken.some(t => t === CSRF_TOKEN_GITHUB);
+  }
+  return headerToken === CSRF_TOKEN_GITHUB;
 }
 
 /**
@@ -264,6 +288,16 @@ export function viteGithubPlugin(): Plugin {
           }, 500);
         }
 
+        // CORS headers for CSRF support
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+
+        if (req.method === 'OPTIONS') {
+          res.writeHead(204);
+          res.end();
+          return;
+        }
+
         // Token guard — SEC-TOKEN-001: never expose the token value itself
         if (!checkToken()) {
           return sendJSON(res, {
@@ -278,19 +312,23 @@ export function viteGithubPlugin(): Plugin {
         try {
           // ===== POST: Create issue =====
           if (req.method === 'POST' && url.pathname === '/api/github/issues') {
+            // AP-SEC-006: CSRF validation
+            if (!validateCsrfToken(req)) {
+              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
+            }
+            // AP-SEC-010: Zod validation
             const body = await parseBody(req);
-            const title = String(body.title || '');
-            const bodyText = String(body.body || '');
-            const labelInput = body.labels;
-            const labelArr = Array.isArray(labelInput)
-              ? labelInput.map(String)
-              : (typeof labelInput === 'string' ? labelInput.split(',').map(l => l.trim()) : []);
-
-            if (!title) {
-              return sendJSON(res, { ok: false, error: 'Missing title' }, 400);
+            const validated = createIssueSchema.safeParse(body);
+            if (!validated.success) {
+              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.errors }, 400);
             }
 
-            const created = await issues.createIssue(owner, repo, title, bodyText, {
+            const { title, body: bodyText, labels: labelInput } = validated.data;
+            const labelArr = Array.isArray(labelInput)
+              ? labelInput
+              : (typeof labelInput === 'string' ? labelInput.split(',').map(l => l.trim()) : []);
+
+            const created = await issues.createIssue(owner, repo, title, bodyText || '', {
               labels: labelArr.length ? labelArr : undefined
             });
             return sendJSON(res, { ok: true, data: created }, 201);
@@ -299,6 +337,9 @@ export function viteGithubPlugin(): Plugin {
           // ===== POST: Rerun workflow run =====
           const rerunMatch = url.pathname.match(/^\/api\/github\/ci\/([^/]+)\/rerun$/);
           if (req.method === 'POST' && rerunMatch) {
+            if (!validateCsrfToken(req)) {
+              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
+            }
             const runId = rerunMatch[1];
             const success = await workflows.rerunWorkflow(owner, repo, runId);
             return sendJSON(res, { ok: success }, success ? 202 : 500);

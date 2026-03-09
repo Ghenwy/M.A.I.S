@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
+  import { fetchWithCsrf } from '../../../services/CsrfService';
   import CiStatusBadge from './CiStatusBadge.svelte';
   import DoraDashboard from './DoraDashboard.svelte';
   import IssueVelocity from './IssueVelocity.svelte';
@@ -102,7 +103,7 @@
 
   function rerunWorkflow(runId: number): void {
     ciRerunLoading = runId;
-    fetch(`/api/github/ci/${runId}/rerun`, { method: 'POST' })
+    fetchWithCsrf(`/api/github/ci/${runId}/rerun`, { method: 'POST' })
       .then(r => r.json())
       .then((d: { ok?: boolean }) => {
         if (d.ok) { ciLoading = true; fetchCi(); }
@@ -124,7 +125,7 @@
     if (!issueFormTitle.trim()) { issueFormError = 'Title is required'; return; }
     issueFormLoading = true;
     issueFormError = null;
-    fetch('/api/github/issues', {
+    fetchWithCsrf('/api/github/issues', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -475,10 +476,12 @@
                     <td>
                       <span class="state-pill state-{issue.state}">{issue.state}</span>
                     </td>
-                    <td class="td-labels">
-                      {#each issue.labels as lbl}
-                        <span class="lbl-chip" style="background: #{lbl.color}22; color: {ensureContrast(lbl.color)};">{lbl.name}</span>
-                      {/each}
+                    <td>
+                      <div class="td-labels">
+                        {#each issue.labels as lbl}
+                          <span class="lbl-chip" style="background: #{lbl.color}22; color: {ensureContrast(lbl.color)};">{lbl.name}</span>
+                        {/each}
+                      </div>
                     </td>
                     <td class="td-date">{formatDate(issue.created_at)}</td>
                     <td>
@@ -875,7 +878,7 @@
   .td-name { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .td-branch, .td-date { white-space: nowrap; }
   .td-num { color: var(--db-text-dim, rgba(255, 255, 255, 0.70)); text-align: right; font-variant-numeric: tabular-nums; }
-  .td-labels { display: flex; flex-wrap: wrap; gap: 4px; }
+  .td-labels { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
   .mono {
     font-family: 'Courier New', monospace;

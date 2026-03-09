@@ -1,0 +1,10 @@
+{
+  "text": "Eval 0 - Onboarding without_skill grading",
+  "expectations": [
+    {"text": "Generates at least 5 ideas", "passed": true, "evidence": "7 ideas generated"},
+    {"text": "Each idea has implementation bullets", "passed": true, "evidence": "Each idea has 'Implementacion' section with bullets"},
+    {"text": "Each idea has feasibility score", "passed": true, "evidence": "Each idea has 'Feasibility: X/10' score"},
+    {"text": "Includes ranking table comparing ideas", "passed": true, "evidence": "Ranking table with scores (8.4, 8.0, 7.8, 7.6, 7.0, 7.0, 6.6)"},
+    {"text": "Each idea has risks with mitigation", "passed": true, "evidence": "Each idea has 'Riesgos|Mitigacion' section"}
+  ]
+}

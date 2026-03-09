@@ -1,103 +1,130 @@
-# .claude/CORE/cleanCodeRules/cleanCode/astro.yaml
-version: "2025.12-Astro-v1"
+version: 2025.12-Astro-v1
 stack:
-  domain: "frontend_ssg_islands"
-  language: "Astro + TypeScript/JavaScript"
-  philosophy: "islands_min_js_ssg_first"
+  domain: frontend_ssg_islands
+  language: Astro + TypeScript/JavaScript
+  philosophy: islands_min_js_ssg_first
 relation_to_general:
-  load_order: ["general","html5","styles","typescript","astro"]
+  load_order:
+    - general
+    - html5
+    - styles
+    - typescript
+    - astro
   gates_inherit: true
-
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
-
-# Gates especificos para Astro, complementando General + TS + HTML5 + Styles
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
-    max_loc_per_component: 300              # por .astro (template + script + style)
-    max_frontmatter_loc: 100                 # script de frontmatter compacto
-    max_template_depth: 6                   # anidamiento de layout/slots razonable
-    max_islands_per_page: 10                 # num maximo de componentes interactivos por pagina P0
-    max_client_directives_per_page: 12      # client:load / client:visible / client:only
-    max_js_bundle_per_route_kb: 400         # budget de JS por ruta P0
+    max_loc_per_component: 300
+    max_frontmatter_loc: 100
+    max_template_depth: 6
+    max_islands_per_page: 10
+    max_client_directives_per_page: 12
+    max_js_bundle_per_route_kb: 400
     prefer_markdown_for_static_content: true
-    enforce_src_structure: true             # src/pages, src/layouts, src/components, src/content
-
+    enforce_src_structure: true
 astro_structure:
-  required_dirs: ["src/pages", "src/layouts", "src/components"]
-  optional_dirs: ["src/content", "src/styles"]
-  pages_must_live_in: "src/pages"
-  layouts_recommended_in: "src/layouts"
-  components_recommended_in: "src/components"
-
+  required_dirs:
+    - src/pages
+    - src/layouts
+    - src/components
+  optional_dirs:
+    - src/content
+    - src/styles
+  pages_must_live_in: src/pages
+  layouts_recommended_in: src/layouts
+  components_recommended_in: src/components
 scan:
-  include: ["**/*.astro", "src/pages/**/*.astro", "src/layouts/**/*.astro", "src/components/**/*.astro"]
-  exclude: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.git/**", "**/coverage/**"]
-
+  include:
+    - '**/*.astro'
+    - src/pages/**/*.astro
+    - src/layouts/**/*.astro
+    - src/components/**/*.astro
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/coverage/**'
 ts_integration:
-# Estas reglas se apoyan en typescript.yaml, pero afinan el comportamiento dentro de .astro
-  relax_any_ratio_for_astro_files: 0.08      # permitir hasta ~5% de any en frontmatter .astro
-  allow_explicit_todo_any_comment: true      # se permite `// TODO-TS:` documentado
+  relax_any_ratio_for_astro_files: 0.08
+  allow_explicit_todo_any_comment: true
   require_props_interfaces_for_components: true
-  require_strict_ts_in_src_components: true  # en src/components/*.{ts,tsx} sigue mandando typescript.yaml
-  avoid_mixed_js_ts_in_same_folder: true     # preferible separar JS legacy y TS nuevo
-
+  require_strict_ts_in_src_components: true
+  avoid_mixed_js_ts_in_same_folder: true
 core_principles:
-  - astro_islands_over_spa: true          # evitar convertir Astro en una SPA gigante
-  - html_first_markdown_friendly: true    # contenido estatico en MD/MDX siempre que tenga sentido
-  - minimal_client_js: true               # JS en cliente solo para interacciones reales
+  - astro_islands_over_spa: true
+  - html_first_markdown_friendly: true
+  - minimal_client_js: true
   - co_located_components_and_styles: true
-  - explicit_routes_and_layouts: true     # rutas claras, layouts bien definidos, nada "magico"
-
+  - explicit_routes_and_layouts: true
 anti_patterns:
   - id: ASTRO-OVER-SPA-001
-    name: "Pagina Astro convertida en SPA gigante"
+    name: Pagina Astro convertida en SPA gigante
     severity: high
     detect:
-      heuristics: ["client_directives_gt_threshold", "single_root_component_controls_entire_page"]
-    remediation: "Dividir en varias paginas/plantillas; usar islands para las partes interactivas, no para todo."
-
+      heuristics:
+        - client_directives_gt_threshold
+        - single_root_component_controls_entire_page
+    remediation: Dividir en varias paginas/plantillas; usar islands para las partes interactivas, no para todo.
   - id: ASTRO-TOO-MUCH-CLIENT-002
-    name: "Uso abusivo de client:only/client:load en componentes triviales"
+    name: Uso abusivo de client:only/client:load en componentes triviales
     severity: high
     detect:
       heuristics:
-        - "client_directives_on_static_content"
-    remediation: "Eliminar client:* cuando el contenido pueda renderizarse estaticamente; dejar JS solo donde haya interaccion."
-
+        - client_directives_on_static_content
+    remediation: Eliminar client:* cuando el contenido pueda renderizarse estaticamente; dejar JS solo donde haya interaccion.
   - id: ASTRO-UNSTRUCTURED-SRC-003
-    name: "Ficheros .astro fuera de src/pages|layouts|components"
+    name: Ficheros .astro fuera de src/pages|layouts|components
     severity: medium
     detect:
       heuristics:
-        - "astro_files_outside_recommended_dirs"
-    remediation: "Mover paginas a src/pages, layouts a src/layouts y componentes reutilizables a src/components."
-
+        - astro_files_outside_recommended_dirs
+    remediation: Mover paginas a src/pages, layouts a src/layouts y componentes reutilizables a src/components.
   - id: ASTRO-TS-ANY-004
-    name: "`any` agresivo en frontmatter .astro"
+    name: '`any` agresivo en frontmatter .astro'
     severity: medium
     detect:
       heuristics:
-        - "astro_frontmatter_any_usage_gt_relaxed_threshold"
-    remediation: "Usar tipos de dominio o `unknown` + type guards; reservar `any` solo para transicion con codigo legacy bien comentado."
-
+        - astro_frontmatter_any_usage_gt_relaxed_threshold
+    remediation: Usar tipos de dominio o `unknown` + type guards; reservar `any` solo para transicion con codigo legacy bien comentado.
   - id: ASTRO-CLIENT-API-SERVER-005
-    name: "Uso de APIs solo de navegador en contexto de servidor"
+    name: Uso de APIs solo de navegador en contexto de servidor
     severity: critical
     detect:
-      patterns: ["window.", "document.", "localStorage"]
-    remediation: "Encapsular llamadas en islands/client components; usar guards de `typeof window !== 'undefined'` y mover logica a cliente."
-
+      patterns:
+        - window.
+        - document.
+        - localStorage
+    remediation: Encapsular llamadas en islands/client components; usar guards de `typeof window !== 'undefined'` y mover logica a cliente.
 clean_patterns:
   - id: ASTRO-LAYOUT-SLOTS-001
-    name: "Layouts con slots claros y tipados"
-    description: "Layouts en src/layouts con props bien tipadas, slots documentados y sin logica de negocio."
+    name: Layouts con slots claros y tipados
+    description: Layouts en src/layouts con props bien tipadas, slots documentados y sin logica de negocio.
   - id: ASTRO-CONTENT-COLLECTIONS-002
-    name: "Content collections para contenido estructurado"
-    description: "Usar collections de Astro para blogs, docs, etc., evitando hardcodear datos en componentes."
+    name: Content collections para contenido estructurado
+    description: Usar collections de Astro para blogs, docs, etc., evitando hardcodear datos en componentes.
   - id: ASTRO-ISLANDS-FOCUSED-003
-    name: "Islas enfocadas a interaccion"
-    description: "Islas pequenas, centradas en una interaccion concreta, con props tipadas y sin depender de estado global si no es imprescindible."
+    name: Islas enfocadas a interaccion
+    description: Islas pequenas, centradas en una interaccion concreta, con props tipadas y sin depender de estado global si no es imprescindible.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

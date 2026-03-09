@@ -1,8 +1,8 @@
 {
   "chain_id": "chain-security-hardening",
   "name": "Security Hardening Pipeline",
-  "description": "Comprehensive security hardening: security audit -> dependency audit -> CI/CD audit -> cost optimization. Covers OWASP, supply chain, pipeline, and infrastructure.",
-  "version": "1.0.0",
+  "description": "End-to-end security hardening: app & infra security, dependencies, CI/CD. Optional cost lens.",
+  "version": "1.1.0",
   "tags": ["security", "hardening", "dependencies", "cicd", "cost"],
   "estimated_duration": "3-5h",
   "steps": [
@@ -12,7 +12,7 @@
       "name": "Security Audit",
       "input_mapping": {},
       "output_mapping": {
-        "security_findings": "findings",
+        "security_findings": "security_findings",
         "attack_surface": "attack_surface_map"
       }
     },
@@ -24,7 +24,7 @@
         "focus_areas": "step-1.security_findings[category=dependencies].package"
       },
       "output_mapping": {
-        "dependency_findings": "cve_findings",
+        "dependency_findings": "dependency_findings",
         "license_matrix": "license_matrix"
       }
     },
@@ -36,7 +36,7 @@
         "focus_areas": "step-1.security_findings[category=pipeline].location"
       },
       "output_mapping": {
-        "cicd_findings": "findings"
+        "cicd_findings": "cicd_findings"
       }
     },
     {
@@ -45,15 +45,33 @@
       "name": "Cost Optimization Audit",
       "input_mapping": {},
       "output_mapping": {
-        "cost_findings": "findings",
-        "savings_estimate": "score"
+        "cost_findings": "cost_findings",
+        "savings_estimate": "savings_estimate"
       },
       "optional": true
+    },
+    {
+      "step_id": "step-5",
+      "prompt_id": "op-sec-99",
+      "name": "Security Hardening Summary",
+      "input_mapping": {
+        "security_findings": "step-1.security_findings",
+        "dependency_findings": "step-2.dependency_findings",
+        "cicd_findings": "step-3.cicd_findings",
+        "cost_findings": "step-4.cost_findings"
+      },
+      "output_mapping": {
+        "hardening_plan": "hardening_plan",
+        "security_scorecard": "security_scorecard"
+      }
     }
   ],
   "transitions": [
     { "from": "step-1", "to": "step-2" },
-    { "from": "step-1", "to": "step-3", "condition": "parallel with step-2" },
-    { "from": "step-3", "to": "step-4" }
+    { "from": "step-1", "to": "step-3", "condition": "parallel_with_step_2_if_step_1_not_critical" },
+    { "from": "step-3", "to": "step-4", "condition": "optional" },
+    { "from": "step-2", "to": "step-5" },
+    { "from": "step-3", "to": "step-5" },
+    { "from": "step-4", "to": "step-5", "condition": "if_executed" }
   ]
 }

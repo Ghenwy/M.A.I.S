@@ -2,12 +2,12 @@
   // F-MR-04: Timeline Gantt — plan execution from DS-04 or fixture sprints
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
-  const TOON_PATH = `${MAIS_ROOT}/.claude/Framework/commands/mais_executor/progress_executor.toon`;
+  const TOON_PATH = `${getMaisRoot()}/.claude/Framework/commands/mais_executor/progress_executor.toon`;
 
   interface GanttRow {
     id: string;

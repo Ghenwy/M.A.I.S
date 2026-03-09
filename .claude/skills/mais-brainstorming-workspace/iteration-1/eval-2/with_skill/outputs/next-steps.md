@@ -1,0 +1,184 @@
+# Next Steps - Dashboard Performance Optimization
+
+## Executive Summary
+
+**Problem**: Dashboard loads in 8 seconds due to synchronous reading of ~500KB memory files.
+
+**Recommended Solution**: Implement Metrics Caching Layer (Score: 88/100)
+
+**Expected Outcome**: Reduce load time to 3-4 seconds in Phase 1, <500ms in Phase 3.
+
+---
+
+## Immediate Actions (Do Now)
+
+### 1. Implement MetricsCache Class
+- **File**: `.claude/core/scripts/executor/dashboard/dashboard-metrics.js`
+- **Effort**: 1 hour
+- **Code Addition**: ~30 lines
+
+```javascript
+// Add to dashboard-metrics.js
+class MetricsCache {
+  constructor(ttlMs = 5000) {
+    this.cache = new Map();
+    this.ttl = ttlMs;
+  }
+
+  get(key) {
+    const entry = this.cache.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.expiry) {
+      this.cache.delete(key);
+      return null;
+    }
+    return entry.value;
+  }
+
+  set(key, value) {
+    this.cache.set(key, {
+      value,
+      expiry: Date.now() + this.ttl
+    });
+  }
+
+  invalidate(key) {
+    this.cache.delete(key);
+  }
+
+  invalidateAll() {
+    this.cache.clear();
+  }
+}
+```
+
+### 2. Add File Watcher for Cache Invalidation
+- **File**: `.claude/core/scripts/executor/dashboard/dashboard-server.js`
+- **Effort**: 30 minutes
+
+```javascript
+// Add to dashboard-server.js
+const fs = require('fs');
+const memoryDir = path.join(PROJECT_ROOT, '.claude/Memory');
+
+fs.watch(memoryDir, (eventType, filename) => {
+  if (filename.endsWith('.json') || filename.endsWith('.toon')) {
+    console.log(`[Dashboard] Memory file changed: ${filename}`);
+    collector.invalidateCache();
+  }
+});
+```
+
+### 3. Measure Baseline
+- **Action**: Add timing logs before and after implementation
+- **Effort**: 15 minutes
+
+```javascript
+// Add timing to handleMetricsAPI
+const start = Date.now();
+const metrics = collector.collect();
+console.log(`[Perf] collect() took ${Date.now() - start}ms`);
+```
+
+---
+
+## Research Required (Do Next)
+
+### 1. Profile Actual Metrics Usage
+- **Question**: Which metrics are displayed vs collected?
+- **Method**: Add counters to track which fields are accessed
+- **Duration**: 1-2 hours analysis
+
+### 2. Benchmark .toon vs JSON
+- **Question**: Is decompression overhead acceptable?
+- **Method**: Compare load times with toon-manager.js
+- **Duration**: 30 minutes benchmarking
+
+### 3. Design Streaming Protocol
+- **Question**: What SSE event types for incremental updates?
+- **Proposal**:
+  - `init:skeleton` - Empty metrics with type hints
+  - `metrics:memory` - Memory tier metrics
+  - `metrics:agents` - Agent activity metrics
+  - `metrics:performance` - Process/system metrics
+- **Duration**: 1 hour design + documentation
+
+---
+
+## Pending Decisions (Ask)
+
+### 1. Acceptable Load Time Target
+| Option | User Experience | Implementation Effort |
+|--------|-----------------|----------------------|
+| 2 seconds | Acceptable | Phase 1 only |
+| 1 second | Good | Phases 1 + 2 |
+| <500ms | Excellent | All phases |
+
+**Recommendation**: Target 1 second (Phases 1 + 2)
+
+### 2. Stale Data Tolerance
+| Option | Use Case | TTL Setting |
+|--------|----------|-------------|
+| Real-time | Production monitoring | 1 second |
+| Near-real-time | Development | 5 seconds |
+| Relaxed | Historical analysis | 30 seconds |
+
+**Recommendation**: 5 seconds (default), configurable
+
+### 3. Progressive Enhancement
+| Option | UX | Complexity |
+|--------|-----|-----------|
+| Wait for complete | All or nothing | Simple |
+| Show partial | Immediate feedback | Medium |
+| Optimistic skeleton | Perceived speed | Higher |
+
+**Recommendation**: Show partial (Idea 7)
+
+---
+
+## Implementation Checklist
+
+### Phase 1: Quick Win (1.5 hours)
+- [ ] Add MetricsCache class to dashboard-metrics.js
+- [ ] Wrap collect() with cache checks
+- [ ] Add file watcher for invalidation
+- [ ] Test with concurrent clients
+- [ ] Verify <4 second load time
+
+### Phase 2: Medium Effort (4 hours)
+- [ ] Split collect() into parallel collectors
+- [ ] Implement streaming init event
+- [ ] Add progressive SSE events
+- [ ] Add loading placeholders to frontend
+- [ ] Verify <1 second perceived load
+
+### Phase 3: Long Term (7 hours)
+- [ ] Design index file format
+- [ ] Generate indexes on memory writes
+- [ ] Audit unused metrics
+- [ ] Implement selective collection
+- [ ] Verify <500ms actual load
+
+---
+
+## Success Metrics
+
+| Metric | Before | Phase 1 | Phase 2 | Phase 3 |
+|--------|--------|---------|---------|---------|
+| Load Time | 8s | 3-4s | 1s | 0.5s |
+| Perceived Load | 8s | 3-4s | 0.5s | 0.3s |
+| Data Freshness | Real-time | 5s TTL | 5s TTL | 5s TTL |
+| Memory Usage | Baseline | +1MB | +2MB | +3MB |
+
+---
+
+## Files to Modify
+
+1. `.claude/core/scripts/executor/dashboard/dashboard-metrics.js` - Add caching
+2. `.claude/core/scripts/executor/dashboard/dashboard-server.js` - Add file watcher
+3. `.claude/core/scripts/executor/dashboard/dashboard-web.html` - Add loading states
+
+---
+
+*Generated by mais-brainstorming skill v3.1*
+*Date: 2026-03-09*

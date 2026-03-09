@@ -1,0 +1,9 @@
+{
+  "text": "Eval 1 - REST vs GraphQL with_skill grading",
+  "expectations": [
+    {"text": "Compares REST and GraphQL approaches", "passed": true, "evidence": "6 ideas including Keep REST, Full GraphQL, Hybrid, tRPC, gRPC, OpenAPI"},
+    {"text": "Lists pros and cons for each approach", "passed": true, "evidence": "Each idea has Advantages and 'Risks | Mitigation' sections"},
+    {"text": "Provides recommendation with rationale", "passed": true, "evidence": "Winner: Hybrid REST + GraphQL Gateway (85/100) with justification"},
+    {"text": "Considers data complexity and flexibility needs", "passed": true, "evidence": "Context Matrix considers 15 endpoints, moderate complexity"}
+  ]
+}

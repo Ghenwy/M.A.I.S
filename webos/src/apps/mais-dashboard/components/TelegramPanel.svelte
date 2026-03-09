@@ -2,11 +2,12 @@
   // F-MR-05: Telegram Panel — auto-start if credentials present (DS-10)
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
+  import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
   const START_CMD = 'CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &';
 
   type TgState = 'checking' | 'no_credentials' | 'bot_running' | 'bot_stopped' | 'starting' | 'error';
@@ -17,7 +18,7 @@
 
   async function checkCredentials(): Promise<string | null> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/settings.local.json`)}`);
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/settings.local.json`)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) return null;
       const settings = JSON.parse(json.data) as { secrets?: { telegram_bot_token?: { value?: string } } };
@@ -27,7 +28,7 @@
 
   async function checkBotRunning(): Promise<boolean> {
     try {
-      const res = await fetch(`/api/fs/exists?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Framework/logs/bot-audit.jsonl`)}`);
+      const res = await fetch(`/api/fs/exists?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Framework/logs/bot-audit.jsonl`)}`);
       const json = await res.json() as { ok: boolean; exists?: boolean };
       return json.ok && (json.exists ?? false);
     } catch { return false; }
@@ -36,13 +37,13 @@
   async function startBot(): Promise<void> {
     tgState = 'starting';
     try {
-      await fetch('/api/shell/exec', {
+      await fetchWithCsrf('/api/shell/exec', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cmd: 'bash',
           args: ['-c', 'CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &'],
-          cwd: MAIS_ROOT,
+          cwd: getMaisRoot(),
         }),
       });
       // Allow daemon time to create audit log
@@ -309,14 +310,14 @@
   /* Gap notice */
   .gap-notice {
     font-size: var(--mais-text-xs);
-    color: rgba(255, 200, 0, 0.80);
-    background: rgba(255, 170, 0, 0.07);
+    color: var(--db-text);
+    background: rgba(180, 140, 60, 0.10);
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2) var(--mais-space-3);
     line-height: 1.5;
   }
-  .gap-notice strong { color: #FFAA00; }
-  .gap-notice code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
+  .gap-notice strong { color: #E0C060; }
+  .gap-notice code { font-family: 'Courier New', monospace; color: var(--db-text-dim); }
 
   /* Buttons */
   .btn-start {
@@ -368,7 +369,7 @@
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2) var(--mais-space-3);
   }
-  .cmd-text { flex: 1; font-family: 'Courier New', monospace; font-size: 10px; color: var(--mais-lime); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmd-text { flex: 1; font-family: 'Courier New', monospace; font-size: 10px; color: var(--db-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .copy-btn {
     background: transparent;
     border: none;

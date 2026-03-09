@@ -1,70 +1,132 @@
-# .claude/CORE/cleanCodeRules/cleanCode/dart.yaml
-version: "2025.12-Dart-v1"
-stack: { domain: "frontend_mobile_dart", language: "Dart 3+", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","dart"], gates_inherit: true }
-
+version: 2025.12-Dart-v1
+stack:
+  domain: frontend_mobile_dart
+  language: Dart 3+
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - dart
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
     max_params_per_fn: 6
     forbid_dynamic: true
     forbid_global_mutation: true
     require_strong_mode: true
     require_timeouts_for_http: true
-
 scan:
-  include: ["**/*.dart"]
-  exclude: ["**/.dart_tool/**","**/build/**","**/.git/**","**/.cache/**","**/coverage/**","**/*.g.dart"]
-
+  include:
+    - '**/*.dart'
+  exclude:
+    - '**/.dart_tool/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/.cache/**'
+    - '**/coverage/**'
+    - '**/*.g.dart'
 core_principles:
   - strong_typing_first: true
   - async_is_structured: true
   - errors_are_mapped: true
   - no_global_state: true
-
 anti_patterns:
-  - { id: DART-DYN-001, name: "dynamic excesivo", severity: high, detect: { patterns: ["\\bdynamic\\b"] }, remediation: "Usar tipos concretos o generics; evitar dynamic." }
-  - { id: DART-ASYNC-001, name: "Futures sin await", severity: high, detect: { heuristics: ["unawaited_futures"] }, remediation: "Usar await o unawaited() con justificacion." }
-  - { id: DART-DBG-001, name: "print en prod", severity: low, detect: { patterns: ["\\bprint\\("] }, remediation: "Usar logger estructurado." }
-  - { id: DART-HTTP-001, name: "HTTP sin timeout", severity: medium, detect: { heuristics: ["http_call_without_timeout"] }, remediation: "Configurar timeout y retry/backoff." }
-
+  - id: DART-DYN-001
+    name: dynamic excesivo
+    severity: high
+    detect:
+      patterns:
+        - \bdynamic\b
+    remediation: Usar tipos concretos o generics; evitar dynamic.
+  - id: DART-ASYNC-001
+    name: Futures sin await
+    severity: high
+    detect:
+      heuristics:
+        - unawaited_futures
+    remediation: Usar await o unawaited() con justificacion.
+  - id: DART-DBG-001
+    name: print en prod
+    severity: low
+    detect:
+      patterns:
+        - \bprint\(
+    remediation: Usar logger estructurado.
+  - id: DART-HTTP-001
+    name: HTTP sin timeout
+    severity: medium
+    detect:
+      heuristics:
+        - http_call_without_timeout
+    remediation: Configurar timeout y retry/backoff.
 clean_patterns:
   - id: DART-CLEAN-ASYNC-001
     name: Async seguro
     implementation:
-      - "Siempre await o return Future; manejar errores con try/catch."
+      - Siempre await o return Future; manejar errores con try/catch.
   - id: DART-CLEAN-TYPES-001
     name: Tipos fuertes
     implementation:
-      - "Evitar dynamic; usar sealed classes y generics."
-
+      - Evitar dynamic; usar sealed classes y generics.
 checks:
-  - { id: DART-FMT-001, desc: "dart format limpio", validate: ["dartfmt_ok==true"], severity: medium }
-  - { id: DART-ANL-001, desc: "dart analyze sin errores", validate: ["dart_analyze_errors==0"], severity: high }
-  - { id: DART-ASYNC-001, desc: "Async correcto", validate: ["unawaited_futures==0"], severity: high }
-
+  - id: DART-FMT-001
+    desc: dart format limpio
+    validate:
+      - dartfmt_ok==true
+    severity: medium
+  - id: DART-ANL-001
+    desc: dart analyze sin errores
+    validate:
+      - dart_analyze_errors==0
+    severity: high
+  - id: DART-ASYNC-001
+    desc: Async correcto
+    validate:
+      - unawaited_futures==0
+    severity: high
 metric_detectors:
   dartfmt:
-    dartfmt_ok: "dart format --output=none --set-exit-if-changed ."
+    dartfmt_ok: dart format --output=none --set-exit-if-changed .
   analyze:
-    dart_analyze_errors: "dart analyze && parse"
+    dart_analyze_errors: dart analyze && parse
   async:
-    unawaited_futures: "detect_unawaited_futures()"
+    unawaited_futures: detect_unawaited_futures()
   http:
-    http_call_without_timeout: "scan_http_calls_for_timeout()"
-
+    http_call_without_timeout: scan_http_calls_for_timeout()
 decision_policy:
   gates_eval:
-    analysis: "FAIL si dart_analyze_errors>0"
-    async: "FAIL si unawaited_futures>0"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    analysis: FAIL si dart_analyze_errors>0
+    async: FAIL si unawaited_futures>0
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
-    evidence_examples: ["lib/api/client.dart: http sin timeout (DART-HTTP-001)", "lib/core/usecase.dart: dynamic (DART-DYN-001)"]
-  autofix_guidance: ["Anadir timeout y retry.", "Sustituir dynamic por tipos concretos."]
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
+    evidence_examples:
+      - 'lib/api/client.dart: http sin timeout (DART-HTTP-001)'
+      - 'lib/core/usecase.dart: dynamic (DART-DYN-001)'
+  autofix_guidance:
+    - Anadir timeout y retry.
+    - Sustituir dynamic por tipos concretos.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

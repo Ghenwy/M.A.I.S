@@ -1,8 +1,8 @@
 <script lang="ts">
   // G-XX: Agent Usage Donut — top-5 agents by execution count from agentMemory.json
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
   const CX = 54;
   const CY = 54;
   const R = 38;
@@ -21,7 +21,7 @@
 
   onMount(async () => {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/Memory/agentMemory.json`)}`);
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/agentMemory.json`)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
         const mem = JSON.parse(json.data) as {

@@ -4,9 +4,10 @@ import { resolve } from 'path';
 import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
 import { vitePtyPlugin } from './src/server/vite-pty-plugin';
 import { viteGithubPlugin } from './src/server/vite-github-plugin';
+import { viteCleanCodePlugin } from './src/server/vite-cleancode-plugin';
 
 export default defineConfig({
-  plugins: [svelte(), viteFilesystemPlugin(), vitePtyPlugin(), viteGithubPlugin()],
+  plugins: [svelte(), viteFilesystemPlugin(), vitePtyPlugin(), viteGithubPlugin(), viteCleanCodePlugin()],
   optimizeDeps: {
     exclude: ['node-pty'],
   },

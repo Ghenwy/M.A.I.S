@@ -15,7 +15,7 @@
       --mais-cyan: #00BFFF;
       --mais-sky: #87CEEB;
       --mais-green: #32CD32;
-      --mais-lime: #7FFF00;
+      --mais-lime: #2b4b0b;
       --mais-ink: #333333;
       --mais-white: #FFFFFF;
       --mais-bg-elevated: #15155C;
@@ -186,7 +186,7 @@
     .badge-green  { background: rgba(50,205,50,.15);   color: var(--mais-green); }
     .badge-cyan   { background: rgba(0,191,255,.12);   color: var(--mais-cyan);  }
     .badge-sky    { background: rgba(135,206,235,.12); color: var(--mais-sky);   }
-    .badge-lime   { background: rgba(127,255,0,.10);   color: var(--mais-lime);  }
+    .badge-lime   { background: rgba(38, 70, 6, 0.1);   color: var(--mais-lime);  }
     .badge-warn   { background: rgba(255,170,0,.15);   color: #FFAA00;           }
     .badge-webos  { background: rgba(30,144,255,.10);  color: var(--mais-blue);  }
 
@@ -218,14 +218,14 @@
     /* RUNNABILITY_GAP */
     .gap-notice {
       font-size: var(--mais-text-xs);
-      background: rgba(255,170,0,.07);
-      border: 1px solid rgba(255,170,0,.20);
+      background: rgba(180,140,60,.10);
+      border: 1px solid rgba(180,140,60,.20);
       border-radius: var(--mais-radius-sm);
       padding: var(--mais-space-2) var(--mais-space-3);
-      color: rgba(255,200,0,.80);
+      color: var(--db-text);
     }
-    .gap-notice strong { color: #FFAA00; }
-    .gap-notice code { font-family: 'Courier New', monospace; color: var(--mais-sky); }
+    .gap-notice strong { color: #E0C060; }
+    .gap-notice code { font-family: 'Courier New', monospace; color: var(--db-text-dim); }
 
     /* Tier donut */
     .donut-row { display: flex; align-items: center; gap: var(--mais-space-4); }
@@ -427,13 +427,13 @@
                   <circle cx="48" cy="48" r="34" fill="none" stroke="#FFD700" stroke-width="12"
                     stroke-dasharray="5.9 208.1" stroke-dashoffset="0" transform="rotate(-90 48 48)" opacity=".9"/>
                   <!-- Master 7/34 -->
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#00BFFF" stroke-width="12"
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#C41E3A" stroke-width="12"
                     stroke-dasharray="41.5 172.5" stroke-dashoffset="-5.9" transform="rotate(-90 48 48)" opacity=".85"/>
                   <!-- Diamond 12/34 -->
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#32CD32" stroke-width="12"
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#B8C8D8" stroke-width="12"
                     stroke-dasharray="71.1 142.9" stroke-dashoffset="-47.4" transform="rotate(-90 48 48)" opacity=".85"/>
                   <!-- Emerald 14/34 -->
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#87CEEB" stroke-width="12"
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#50C878" stroke-width="12"
                     stroke-dasharray="83.0 131.0" stroke-dashoffset="-118.5" transform="rotate(-90 48 48)" opacity=".80"/>
                   <text x="48" y="44" text-anchor="middle" font-size="18" font-weight="700" fill="white" font-family="'DM Sans',sans-serif">34</text>
                   <text x="48" y="57" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.40)" font-family="'DM Sans',sans-serif">agents</text>
@@ -446,21 +446,21 @@
                     <span class="tier-model">opus</span>
                   </li>
                   <li class="tier-row">
-                    <span class="tier-dot" style="background:var(--mais-cyan)"></span>
+                    <span class="tier-dot" style="background:#C41E3A"></span>
                     <span class="tier-name">Master</span>
-                    <span class="tier-count" style="color:var(--mais-cyan)">7</span>
+                    <span class="tier-count" style="color:#C41E3A">7</span>
                     <span class="tier-model">opus</span>
                   </li>
                   <li class="tier-row">
-                    <span class="tier-dot" style="background:var(--mais-green)"></span>
+                    <span class="tier-dot" style="background:#B8C8D8"></span>
                     <span class="tier-name">Diamond</span>
-                    <span class="tier-count" style="color:var(--mais-green)">12</span>
+                    <span class="tier-count" style="color:#B8C8D8">12</span>
                     <span class="tier-model">sonnet</span>
                   </li>
                   <li class="tier-row">
-                    <span class="tier-dot" style="background:var(--mais-sky)"></span>
+                    <span class="tier-dot" style="background:#50C878"></span>
                     <span class="tier-name">Emerald</span>
-                    <span class="tier-count" style="color:var(--mais-sky)">14</span>
+                    <span class="tier-count" style="color:#50C878">14</span>
                     <span class="tier-model">haiku</span>
                   </li>
                 </ul>

@@ -6,6 +6,7 @@ import { mountWallpaper } from './Wallpaper';
 import { mountTopPanel } from './TopPanel';
 import { mountDock, BUILT_IN_APPS } from './Dock';
 import { mountDesktopIcons } from './DesktopIcons';
+import { getMaisRoot } from '../services/MaisPathService';
 import SearchOverlay from '../components/SearchOverlay.svelte';
 import Toast from '../components/Toast.svelte';
 import { NotificationService } from '../services/NotificationService';
@@ -97,7 +98,7 @@ export async function initShell(
 
   // Telegram auto-start on boot — if credentials present and bot not running
   bus.on('os:boot', async () => {
-    const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
+    const MAIS_ROOT = getMaisRoot();
     try {
       const settingsRes = await fetch(
         `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/settings.local.json`)}`

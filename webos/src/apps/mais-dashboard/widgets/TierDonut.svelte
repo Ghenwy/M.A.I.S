@@ -11,10 +11,10 @@
   }
 
   const TIERS: Tier[] = [
-    { label: 'Challenger', count: 1,  color: '#FFD700', model: 'opus' },
-    { label: 'Master',     count: 7,  color: '#00BFFF', model: 'opus' },
-    { label: 'Diamond',    count: 12, color: '#32CD32', model: 'sonnet' },
-    { label: 'Emerald',    count: 14, color: '#87CEEB', model: 'haiku' },
+    { label: 'Challenger', count: 1,  color: '#FFD700', model: 'opus' },    // Gold
+    { label: 'Master',     count: 7,  color: '#C41E3A', model: 'opus' },    // Burgundy
+    { label: 'Diamond',    count: 12, color: '#B8C8D8', model: 'sonnet' },  // Diamond silver
+    { label: 'Emerald',    count: 14, color: '#50C878', model: 'haiku' },   // Emerald green
   ];
 
   const TOTAL = TIERS.reduce((s, t) => s + t.count, 0);

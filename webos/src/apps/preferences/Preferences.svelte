@@ -84,7 +84,7 @@
   // ── Dock position ────────────────────────────────────────────────────────
   async function setDockPosition(pos: 'bottom' | 'left' | 'right') {
     await SettingsService.set('dockPosition', pos);
-    // TODO: requires Dock.ts refactor to respond to dockPosition changes at runtime
+    bus.emit('dock:position:change', { position: pos });
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────

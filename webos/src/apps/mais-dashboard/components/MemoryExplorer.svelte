@@ -2,11 +2,10 @@
   // F-MR-01 (Metric Unification: 14 sources table) + F-MR-02 (Memory Explorer: 3-tier tree)
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
+  import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
-
-  const MAIS_ROOT = '/home/eco-user/projects/M.A.I.S';
 
   interface MemoryTier {
     key: string;
@@ -58,7 +57,7 @@
   let dataSources = $state(DATA_SOURCES);
 
   async function readMaisFile(relativePath: string): Promise<{ ok: boolean; data: string }> {
-    const absPath = relativePath.startsWith('http') ? relativePath : `${MAIS_ROOT}/${relativePath}`;
+    const absPath = relativePath.startsWith('http') ? relativePath : `${getMaisRoot()}/${relativePath}`;
     const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
     return res.json() as Promise<{ ok: boolean; data: string }>;
   }
@@ -91,7 +90,7 @@
         const res = await fetch(path, { signal: AbortSignal.timeout(2000) });
         dataSources[idx] = { ...dataSources[idx], status: res.ok ? 'available' : 'gap' };
       } else {
-        const absPath = `${MAIS_ROOT}/${path}`;
+        const absPath = `${getMaisRoot()}/${path}`;
         const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
         const json = await res.json() as { ok: boolean };
         dataSources[idx] = { ...dataSources[idx], status: json.ok ? 'available' : 'gap' };
