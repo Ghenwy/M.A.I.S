@@ -16,6 +16,7 @@
  *   node token-audit.js claudeignore [--output json|text]
  *   node token-audit.js score [--output json|text]
  *   node token-audit.js full [--output json|text]
+ *   node token-audit.js autonomous [--dry-run] [--timeout <ms>]
  *
  * Exit codes:
  *   0 - Success
@@ -74,7 +75,22 @@ const AGE_CATEGORIES = {
 const ARG_DEFS = [
   { flag: '--output', type: 'string', default: 'json', aliases: ['-o'] },
   { flag: '--help', type: 'boolean', default: false, aliases: ['-h'] },
-  { flag: '--verbose', type: 'boolean', default: false, aliases: ['-v'] }
+  { flag: '--verbose', type: 'boolean', default: false, aliases: ['-v'] },
+  { flag: '--preview', type: 'boolean', default: false },
+  { flag: '--dry-run', type: 'boolean', default: false },
+  { flag: '--policy', type: 'string', default: 'balanced' },
+  { flag: '--apply', type: 'boolean', default: false },
+  { flag: '--append', type: 'boolean', default: false },
+  { flag: '--aggressive', type: 'boolean', default: false },
+  // Schedule options
+  { flag: '--daily', type: 'boolean', default: false },
+  { flag: '--weekly', type: 'boolean', default: false },
+  { flag: '--monthly', type: 'boolean', default: false },
+  { flag: '--time', type: 'string', default: '09:00' },
+  { flag: '--day', type: 'string', default: '1' },
+  { flag: '--run-now', type: 'boolean', default: false },
+  { flag: '--status', type: 'boolean', default: false },
+  { flag: '--test-notif', type: 'boolean', default: false }
 ];
 
 /**
@@ -516,24 +532,51 @@ function full() {
  */
 function showHelp() {
   console.log(`
-MAIS+ Token Audit v1.0.0
+MAIS+ Token Audit v1.1.0
 
 Usage:
   node token-audit.js <subcommand> [options]
 
 Subcommands:
-  preflight    Check if this is a MAIS+ project
-  cascade      Inventory CLAUDE.md cascade files
-  memory       Analyze memory files (size, tokens, issues)
-  sessions     Detect session documents by age
-  claudeignore Check .claudeignore status
-  score        Calculate hygiene score (0-100)
-  full         Complete audit with all subcommands
+  preflight       Check if this is a MAIS+ project
+  cascade         Inventory CLAUDE.md cascade files
+  memory          Analyze memory files (size, tokens, issues)
+  sessions        Detect session documents by age
+  claudeignore    Check .claudeignore status
+  score           Calculate hygiene score (0-100)
+  full            Complete audit with all subcommands
+  schedule        Configure scheduled audits
+  autonomous      Run autonomous audit engine (with smart defaults & rollback)
+
+  Archive Management:
+  archive         Archive sessions based on retention policy
+  restore         Restore a session from archive
+  archive-list    List all archived sessions
+  archive-stats   Get archive statistics
 
 Options:
   --output, -o <format>   Output format: json (default) | text
   --verbose, -v           Verbose output
   --help, -h              Show this help
+
+Schedule Options:
+  --daily                 Schedule daily audit
+  --weekly                Schedule weekly audit (default: Monday 9am)
+  --monthly               Schedule monthly audit (1st of month)
+  --time <HH:MM>          Set execution time (default: 09:00)
+  --day <0-6>             Set day of week for weekly (0=Sunday, default: 1)
+  --run-now               Run audit immediately
+  --status                Show schedule status
+  --test-notif            Test notification connectivity
+
+Archive Options:
+  --policy <name>         Retention policy: conservative (90d) | balanced (30d, default) | aggressive (7d)
+  --preview               Preview what would be archived without executing
+  --dry-run               Execute without making changes
+
+Autonomous Options:
+  --dry-run              Execute without saving results
+  --timeout <MS>         Timeout in milliseconds (default: 60000)
 
 Exit Codes:
   0  Success
@@ -544,13 +587,19 @@ Exit Codes:
 Examples:
   node token-audit.js preflight --output json
   node token-audit.js full --output text
+  node token-audit.js archive --preview --policy=balanced
+  node token-audit.js archive --policy=conservative
+  node token-audit.js restore session-20250101-120000
+  node token-audit.js archive-list
+  node token-audit.js archive-stats
+  node token-audit.js autonomous --dry-run --timeout 30000
 `);
 }
 
 /**
  * Main entry point
  */
-function main() {
+async function main() {
   const args = parseCliArgs(ARG_DEFS, process.argv.slice(2));
   const subcommand = args._positional[0];
   const outputFormat = args.output;
@@ -607,6 +656,94 @@ function main() {
         result = full();
         if (!result.is_mais_project) exitCode = 1;
         break;
+
+      case 'archive':
+        // Import archival modules
+        const sessionArchiver = require('./archival/session-archiver');
+        const restoreManager = require('./archival/restore-manager');
+
+        const policy = args.policy || 'balanced';
+        const previewMode = args.preview || args['dry-run'];
+
+        if (args.preview) {
+          result = sessionArchiver.preview(policy);
+        } else {
+          result = sessionArchiver.archive(policy, args['dry-run']);
+        }
+        break;
+
+      case 'restore':
+        // Import restore manager
+        const restoreMgr = require('./archival/restore-manager');
+        const sessionId = args._positional[1];
+
+        if (!sessionId) {
+          console.error('Error: restore requires session ID');
+          console.error('Usage: node token-audit.js restore <session-id>');
+          process.exit(2);
+        }
+
+        result = restoreMgr.restore(sessionId, args['dry-run']);
+        break;
+
+      case 'archive-list':
+        // List archived sessions
+        const restoreMgrList = require('./archival/restore-manager');
+        result = restoreMgrList.listArchived();
+        break;
+
+      case 'archive-stats':
+        // Get archive statistics
+        const restoreMgrStats = require('./archival/restore-manager');
+        result = restoreMgrStats.getArchiveStats();
+        break;
+
+      case 'schedule': {
+        // Handle scheduler subcommands
+        const scheduler = require('./scheduler/audit-scheduler');
+
+        if (args.test_notif) {
+          // Test notification
+          const { getBridge } = require('./scheduler/notification-bridge');
+          const bridge = getBridge();
+          const success = await bridge.testConnectivity();
+          result = {
+            test: 'notification',
+            success: success,
+            message: success ? 'Notification test successful' : 'Notification test failed'
+          };
+        } else if (args.status) {
+          // Show schedule status
+          result = scheduler.getStatus();
+        } else if (args.run_now) {
+          // Run audit immediately
+          result = await scheduler.runNow();
+        } else {
+          // Schedule audit
+          let interval = null;
+          if (args.daily) interval = 'daily';
+          else if (args.weekly) interval = 'weekly';
+          else if (args.monthly) interval = 'monthly';
+
+          if (!interval) {
+            result = {
+              error: 'SCHEDULE-ERROR-001: No interval specified',
+              message: 'Use --daily, --weekly, or --monthly to schedule',
+              hint: 'Example: node token-audit.js schedule --weekly --time "09:00"'
+            };
+            exitCode = 2;
+          } else {
+            const dayOfWeek = parseInt(args.day, 10);
+            const success = await scheduler.schedule(interval, args.time, dayOfWeek);
+            result = {
+              success: success,
+              message: success ? `Audit scheduled: ${interval} at ${args.time}` : 'Failed to schedule audit',
+              config: scheduler.getStatus()
+            };
+          }
+        }
+        break;
+      }
 
       default:
         console.error(`Error: Unknown subcommand '${subcommand}'`);
