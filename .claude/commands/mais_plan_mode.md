@@ -161,6 +161,23 @@ IF optimization.was_optimized == true:
     UPDATE state.optimization: { applied: false, user_approved: false }
   DISPLAY optimization result
 
+# GC-2 SELF-OPTIMIZING GRAPHS (Learned Patterns)
+EXECUTE: node .claude/core/scripts/plan-mode/graph-optimizer.js --optimize state.json
+IF graph_optimization.optimizations_applied.length > 0:
+  DISPLAY:
+    "----------------------------------------"
+    "GC-2: SELF-OPTIMIZING EXECUTION GRAPHS"
+    "----------------------------------------"
+    "Hidden dependencies detected: {hidden_dependencies_considered}"
+    "Patterns analyzed: {patterns_analyzed}"
+    "Optimizations: {optimizations_applied.length}"
+    "Estimated improvement: {estimated_improvement_percent}%"
+    "----------------------------------------"
+  FOR each opt IN optimizations_applied:
+    DISPLAY: "  - {opt.type}: {opt.tasks.join(', ')}"
+    DISPLAY: "    Reason: {opt.reason} (confidence: {opt.confidence}%)"
+  UPDATE state.graph_optimization: graph_optimization
+
 execution_mode = (intent_sequence.length>=3 OR deliverables>=3 OR domains>=2) ? "parallel" : "sequential"
 UPDATE state.json: phase_designs, execution_mode, phase: "review"
 ```
@@ -410,4 +427,4 @@ CODE: outputs/ (if implemented)
 
 ---
 
-*MAIS+ Framework - Plan Mode v2.1 | Claude Code Plan Mode Pattern + Haiku Validation + Execution Graph*
+*MAIS+ Framework - Plan Mode v2.2 | Claude Code Plan Mode Pattern + Haiku Validation + Execution Graph + GC-4 Autonomous Synthesis*

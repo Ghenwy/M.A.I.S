@@ -1,19 +1,28 @@
-# Output Template - 10x Analysis v4.0
+# Output Template - 10x Analysis v4.1
 
 ## Session Header
 
 ```markdown
 # 10x: <Product> | Session N | YYYY-MM-DD | Obj: [growth/retention/revenue/efficiency]
-Flags: [--ci] [--no-council]
+Flags: [--ci]
 ```
 
 ---
 
-## Reasoning Chain (--compact skips)
+## Reasoning Chain (MANDATORY)
 
 ```markdown
-## Reasoning
-Intent: [decoded] | Context: [sources] | Constraints: [limits] | Risks: [identified] | Strategy: [chosen]
+## M.A.R.V.I.S Reasoning Chain
+### Thought 1: Intent Analysis
+[Decoded user intent]
+### Thought 2: Context Inventory
+[Available context sources]
+### Thought 3: Constraint Mapping
+[Active constraints]
+### Thought 4: Risk Assessment
+[Identified risks + mitigations]
+### Thought 5: Strategy Selection
+[Chosen approach + rationale]
 ```
 
 ---
@@ -55,7 +64,7 @@ Problem: [desc] | Users: [personas] | Pains: [quantified] | MAIS+: [diff]
 
 **Incubation**: Problem[quantified] | For[persona] | Now[timing] | Must-True[assumptions] | Delta[before->after%] | MAIS+[fit] | Fallback[pivot]
 
-**Council** (unless --no-council):
+**Council** (MANDATORY):
 | Persona | Position | Key Arg |
 | Optimist | [E/C/R] | [1-line] |
 | Pessimist | [E/C/R] | [1-line] |
@@ -149,4 +158,43 @@ Fixes: [list]
 
 ---
 
-*v4.0 | MAIS+*
+## Session Validation Checklist
+
+### Pre-Output Verification (AI Self-Check)
+
+Before marking session complete, verify:
+
+**Structure Check**
+- [ ] Session Header present (product, date, objective)
+- [ ] Reasoning Chain section present (5 thoughts)
+- [ ] Codebase Context section present
+- [ ] Current Value section present (4 dimensions)
+- [ ] 4 Game-Changer sections present (GC1-GC4)
+- [ ] 6 Mid-Range sections present (MR1-MR6)
+- [ ] 10 Gems table present
+- [ ] Roadmap section present (Do Now/Do Next/Explore/Backlog)
+- [ ] Brand Check section present (5 criteria)
+
+**Content Check**
+- [ ] Each GC has: Concept + Incubation (7Q) + Council (5 perspectives) + Scoring
+- [ ] Each MR has: What + Incubation (condensed) + Council + Score
+- [ ] Each Gem has: Name + What (1 line) + Impact + Effort + Score + Band
+- [ ] Roadmap has all 4 timeframes populated
+- [ ] Brand Check has 5 criteria with PASS/FAIL status
+
+**File Check**
+- [ ] Directory exists: `.claude/docs/ai/<product>/10x/`
+- [ ] File exists: `session-N.md`
+- [ ] File size > 0
+- [ ] File is valid markdown (no syntax errors)
+
+### If Validation Fails
+
+Report: "Session INCOMPLETE - Missing items:"
+- List all unchecked items
+- Provide remediation steps
+- HALT until fixed
+
+---
+
+*v4.1 | MAIS+*

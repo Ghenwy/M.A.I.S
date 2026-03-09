@@ -2,6 +2,19 @@
 
 Post-process validation against MAIS+ brand guidelines.
 
+## HARD RULES
+
+### BE-001: Mandatory Execution
+This module MUST execute after P6.
+- NO skip allowed
+- 5 criteria check REQUIRED
+
+### BE-002: Auto-Fix Required
+IF any criterion FAILS:
+- MANDATORY: Apply auto-fix
+- MANDATORY: Re-validate
+- IF still FAILS after 3 attempts: WARN but continue (soft fail)
+
 ---
 
 ## Purpose
