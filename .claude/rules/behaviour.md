@@ -1,9 +1,5 @@
 ---
-id: RULE-ALL-003
-domain: all
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: AI-first behaviour rules for contracts/lists/decisions, mandatory evidence, response format, subagent dispatch (+3 steps mandatory), chain-of-thought (+4 steps mandatory), and error memory protocol (save immediately to frameworkMemory.json)
 ---
 # Behaviour Rules -- MAIS+ v10.3.2
 

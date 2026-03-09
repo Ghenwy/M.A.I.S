@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-008
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Actualization rules for context sync (framework-context-sync.md playbook after entity changes), framework health check (framework-health.js), release gate (release-gate.js), changelog generation, and memory updates (/mais-learn)
 ---
 # Actualization Rules -- MAIS+ v10.3.2
 

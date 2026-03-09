@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-007
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Playbooks rules for canonical location (.claude/core/playBooks/), minimum structure (header + STEP-NNN steps + verification), three ways (prevention/detection/recovery), and maintenance (90-day re-verification)
 ---
 # Playbooks Rules -- MAIS+ v10.3.2
 

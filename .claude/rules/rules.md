@@ -1,9 +1,5 @@
 ---
-id: RULE-ALL-001
-domain: all
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: MAIS+ base rules (non-negotiable) for no simulation, contract integrity, context reading (Memory/ files at session start), root garbage prevention (.claude/Framework/temp/), ASCII 7-bit encoding, portable paths, and MCP infrastructure requirements
 ---
 # MAIS+ Framework - Base Rules (AI-first)
 

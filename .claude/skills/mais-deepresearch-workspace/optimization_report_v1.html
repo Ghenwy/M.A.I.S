@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>mais-deepresearch — Skill Description Optimization</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lora', Georgia, serif;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            background: #faf9f5;
+            color: #141413;
+        }
+        h1 { font-family: 'Poppins', sans-serif; color: #141413; }
+        .explainer {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #e8e6dc;
+            color: #b0aea5;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        .summary {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #e8e6dc;
+        }
+        .summary p { margin: 5px 0; }
+        .best { color: #788c5d; font-weight: bold; }
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+        table {
+            border-collapse: collapse;
+            background: white;
+            border: 1px solid #e8e6dc;
+            border-radius: 6px;
+            font-size: 12px;
+            min-width: 100%;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border: 1px solid #e8e6dc;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        th {
+            font-family: 'Poppins', sans-serif;
+            background: #141413;
+            color: #faf9f5;
+            font-weight: 500;
+        }
+        th.test-col {
+            background: #6a9bcc;
+        }
+        th.query-col { min-width: 200px; }
+        td.description {
+            font-family: monospace;
+            font-size: 11px;
+            word-wrap: break-word;
+            max-width: 400px;
+        }
+        td.result {
+            text-align: center;
+            font-size: 16px;
+            min-width: 40px;
+        }
+        td.test-result {
+            background: #f0f6fc;
+        }
+        .pass { color: #788c5d; }
+        .fail { color: #c44; }
+        .rate {
+            font-size: 9px;
+            color: #b0aea5;
+            display: block;
+        }
+        tr:hover { background: #faf9f5; }
+        .score {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        .score-good { background: #eef2e8; color: #788c5d; }
+        .score-ok { background: #fef3c7; color: #d97706; }
+        .score-bad { background: #fceaea; color: #c44; }
+        .train-label { color: #b0aea5; font-size: 10px; }
+        .test-label { color: #6a9bcc; font-size: 10px; font-weight: bold; }
+        .best-row { background: #f5f8f2; }
+        th.positive-col { border-bottom: 3px solid #788c5d; }
+        th.negative-col { border-bottom: 3px solid #c44; }
+        th.test-col.positive-col { border-bottom: 3px solid #788c5d; }
+        th.test-col.negative-col { border-bottom: 3px solid #c44; }
+        .legend { font-family: 'Poppins', sans-serif; display: flex; gap: 20px; margin-bottom: 10px; font-size: 13px; align-items: center; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-swatch { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
+        .swatch-positive { background: #141413; border-bottom: 3px solid #788c5d; }
+        .swatch-negative { background: #141413; border-bottom: 3px solid #c44; }
+        .swatch-test { background: #6a9bcc; }
+        .swatch-train { background: #141413; }
+    </style>
+</head>
+<body>
+    <h1>mais-deepresearch — Skill Description Optimization</h1>
+    <div class="explainer">
+        <strong>Optimizing your skill's description.</strong> This page updates automatically as Claude tests different versions of your skill's description. Each row is an iteration — a new description attempt. The columns show test queries: green checkmarks mean the skill triggered correctly (or correctly didn't trigger), red crosses mean it got it wrong. The "Train" score shows performance on queries used to improve the description; the "Test" score shows performance on held-out queries the optimizer hasn't seen. When it's done, Claude will apply the best-performing description to your skill.
+    </div>
+
+    <div class="summary">
+        <p><strong>Original:</strong> Deep web research with evidence, citations, contradictions, and actionable recommendations. ALWAYS use this skill whenever the user asks to: research a topic, investigate X, compare technologies/frameworks/tools/libraries, find best practices, analyze options for a decision, gather competitive intelligence, verify claims with sources, understand consensus on controversial topics, or needs data-driven recommendations with credible sources. This skill goes beyond simple search - it builds consensus from multiple source types (official docs, expert blogs, community discussions, academic papers), identifies contradictions explicitly, scores source credibility (A-D tiers), and delivers prioritized recommendations (P0-NOW, P1-SOON). TRIGGER on these phrases: &#x27;which framework should I use&#x27;, &#x27;is X better than Y&#x27;, &#x27;what are the best practices for&#x27;, &#x27;research X&#x27;, &#x27;investigate Y&#x27;, &#x27;compare A vs B&#x27;, &#x27;should I use X&#x27;, &#x27;is X production-ready&#x27;, &#x27;what does the community say about&#x27;. Typical cases: &#x27;Should I use Next.js 14 or Remix v2 for SaaS?&#x27;, &#x27;What are JWT auth best practices?&#x27;, &#x27;Compare AWS vs Azure vs GCP for startups&#x27;, &#x27;Is TypeScript actually worth it in 2025?&#x27;, &#x27;Research WebAssembly production readiness&#x27;, &#x27;Is Redis better than PostgreSQL for caching&#x27;, &#x27;What&#x27;s the best state management for React&#x27;, &#x27;Investigate GraphQL vs REST APIs&#x27;. If the user mentions: research, investigation, comparison, analysis, benchmark, evaluate, or &#x27;what&#x27;s the best X&#x27; - ALWAYS use this skill even if they don&#x27;t explicitly say &#x27;deep research&#x27;.</p>
+        <p class="best"><strong>Best:</strong> Deep web research with evidence, citations, contradictions, and actionable recommendations. ALWAYS use this skill whenever the user asks to: research a topic, investigate X, compare technologies/frameworks/tools/libraries, find best practices, analyze options for a decision, gather competitive intelligence, verify claims with sources, understand consensus on controversial topics, or needs data-driven recommendations with credible sources. This skill goes beyond simple search - it builds consensus from multiple source types (official docs, expert blogs, community discussions, academic papers), identifies contradictions explicitly, scores source credibility (A-D tiers), and delivers prioritized recommendations (P0-NOW, P1-SOON). TRIGGER on these phrases: &#x27;which framework should I use&#x27;, &#x27;is X better than Y&#x27;, &#x27;what are the best practices for&#x27;, &#x27;research X&#x27;, &#x27;investigate Y&#x27;, &#x27;compare A vs B&#x27;, &#x27;should I use X&#x27;, &#x27;is X production-ready&#x27;, &#x27;what does the community say about&#x27;. Typical cases: &#x27;Should I use Next.js 14 or Remix v2 for SaaS?&#x27;, &#x27;What are JWT auth best practices?&#x27;, &#x27;Compare AWS vs Azure vs GCP for startups&#x27;, &#x27;Is TypeScript actually worth it in 2025?&#x27;, &#x27;Research WebAssembly production readiness&#x27;, &#x27;Is Redis better than PostgreSQL for caching&#x27;, &#x27;What&#x27;s the best state management for React&#x27;, &#x27;Investigate GraphQL vs REST APIs&#x27;. If the user mentions: research, investigation, comparison, analysis, benchmark, evaluate, or &#x27;what&#x27;s the best X&#x27; - ALWAYS use this skill even if they don&#x27;t explicitly say &#x27;deep research&#x27;.</p>
+        <p><strong>Best Score:</strong> 4/8 (test)</p>
+        <p><strong>Iterations:</strong> 5 | <strong>Train:</strong> 12 | <strong>Test:</strong> 8</p>
+    </div>
+
+    <div class="legend">
+        <span style="font-weight:600">Query columns:</span>
+        <span class="legend-item"><span class="legend-swatch swatch-positive"></span> Should trigger</span>
+        <span class="legend-item"><span class="legend-swatch swatch-negative"></span> Should NOT trigger</span>
+        <span class="legend-item"><span class="legend-swatch swatch-train"></span> Train</span>
+        <span class="legend-item"><span class="legend-swatch swatch-test"></span> Test</span>
+    </div>
+
+    <div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Iter</th>
+                <th>Train</th>
+                <th>Test</th>
+                <th class="query-col">Description</th>
+                <th class="positive-col">should i use next.js app router or pages router for a new saas? what are the tradeoffs in 2025</th>
+                <th class="positive-col">tailwind v4 vs v3, vale la pena el upgrade? que breaking changes hay</th>
+                <th class="positive-col">investigar que opcion es mejor para caching: redis memorystore o upstash, necesito datos de performance y coste</th>
+                <th class="positive-col">cual es el estado actual de bun vs node.js? merece la pena migrar o es muy pronto</th>
+                <th class="positive-col">que opina la comunidad sobre tRPC vs server actions para type safety? estoy indeciso para mi proyecto</th>
+                <th class="positive-col">investiga si prisma esta listo para produccion en proyectos grandes, he visto issues de performance en github</th>
+                <th class="negative-col">crear un pull request para esta rama</th>
+                <th class="negative-col">instalar las dependencias del proyecto</th>
+                <th class="negative-col">que es typescript y por que deberia usarlo</th>
+                <th class="negative-col">git push origin main</th>
+                <th class="negative-col">arregla este bug en mi componente: el useState no se actualiza correctamente</th>
+                <th class="negative-col">como hago un commit con git</th>
+                <th class="test-col positive-col">necesito entender las diferencias entre supabase y planetscale para una app con mucho trafico, que recomiendan</th>
+                <th class="test-col positive-col">hay consenso sobre cual es la mejor forma de hacer state management en react en 2025? zustand jotai redux signals?</th>
+                <th class="test-col positive-col">comparar drizzle orm vs prisma vs kysely para typescript, necesito decidir para un proyecto enterprise</th>
+                <th class="test-col positive-col">is vitest actually better than jest in 2025? what does the community say about migration effort</th>
+                <th class="test-col negative-col">refactorizar este componente para que sea mas limpio</th>
+                <th class="test-col negative-col">escribir tests unitarios para esta funcion helper</th>
+                <th class="test-col negative-col">configurar eslint para mi proyecto react</th>
+                <th class="test-col negative-col">como se usa el hook useEffect en react?</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="best-row">
+                <td>1</td>
+                <td><span class="score score-ok">20/36</span></td>
+                <td><span class="score score-ok">13/24</span></td>
+                <td class="description">Deep web research with evidence, citations, contradictions, and actionable recommendations. ALWAYS use this skill whenever the user asks to: research a topic, investigate X, compare technologies/frameworks/tools/libraries, find best practices, analyze options for a decision, gather competitive intelligence, verify claims with sources, understand consensus on controversial topics, or needs data-driven recommendations with credible sources. This skill goes beyond simple search - it builds consensus from multiple source types (official docs, expert blogs, community discussions, academic papers), identifies contradictions explicitly, scores source credibility (A-D tiers), and delivers prioritized recommendations (P0-NOW, P1-SOON). TRIGGER on these phrases: &#x27;which framework should I use&#x27;, &#x27;is X better than Y&#x27;, &#x27;what are the best practices for&#x27;, &#x27;research X&#x27;, &#x27;investigate Y&#x27;, &#x27;compare A vs B&#x27;, &#x27;should I use X&#x27;, &#x27;is X production-ready&#x27;, &#x27;what does the community say about&#x27;. Typical cases: &#x27;Should I use Next.js 14 or Remix v2 for SaaS?&#x27;, &#x27;What are JWT auth best practices?&#x27;, &#x27;Compare AWS vs Azure vs GCP for startups&#x27;, &#x27;Is TypeScript actually worth it in 2025?&#x27;, &#x27;Research WebAssembly production readiness&#x27;, &#x27;Is Redis better than PostgreSQL for caching&#x27;, &#x27;What&#x27;s the best state management for React&#x27;, &#x27;Investigate GraphQL vs REST APIs&#x27;. If the user mentions: research, investigation, comparison, analysis, benchmark, evaluate, or &#x27;what&#x27;s the best X&#x27; - ALWAYS use this skill even if they don&#x27;t explicitly say &#x27;deep research&#x27;.</td>
+                <td class="result fail">✗<span class="rate">1/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">1/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">1/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td><span class="score score-ok">19/36</span></td>
+                <td><span class="score score-ok">12/24</span></td>
+                <td class="description">Use for technology research requiring evidence, comparison, and recommendations. Invoke when users need to: choose between options (X vs Y, which should I use), evaluate readiness (is X production-ready, is it worth upgrading), understand tradeoffs, investigate claims, find best practices, or get community consensus. Key patterns: comparisons, evaluations, investigations, decision-making support. Works in any language — detect intent, not just keywords. Do NOT trigger for simple definitions, basic how-tos, code fixes, git commands, or installation tasks.</td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">1/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+            </tr>
+            <tr class="">
+                <td>3</td>
+                <td><span class="score score-ok">20/36</span></td>
+                <td><span class="score score-ok">12/24</span></td>
+                <td class="description">Use when the user needs to make a technology decision and wants evidence-based analysis. Always trigger for: comparisons between tools/frameworks/libraries (X vs Y, which is better), readiness evaluations (is X production-ready, should I upgrade), tradeoff questions, community consensus questions, and explicit research/investigation requests. Key phrase patterns: &quot;should I use&quot;, &quot;which is better&quot;, &quot;vs&quot;, &quot;production-ready&quot;, &quot;worth it&quot;, &quot;tradeoffs&quot;, &quot;community opinion&quot;, &quot;investigate&quot;, &quot;research&quot;. Detects intent in any language — Spanish triggers include &quot;cual es mejor&quot;, &quot;merece la pena&quot;, &quot;investigar&quot;, &quot;que opina la comunidad&quot;. Do NOT trigger for: definitions, tutorials, code debugging, git commands, installation steps.</td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">2/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td><span class="score score-ok">19/36</span></td>
+                <td><span class="score score-ok">13/24</span></td>
+                <td class="description">Invoke for technology research requiring evidence-based analysis to inform decisions. Use when user wants to: compare options (X vs Y, which is better, should I choose), evaluate readiness (production-ready, stable enough, mature), assess value (worth upgrading, worth switching, worth the effort), understand tradeoffs, gauge community sentiment, or investigate before committing. Triggers on decision-oriented questions about tools, frameworks, libraries, versions, or architectural choices. Key patterns: &quot;vs&quot; comparisons, &quot;should I use/choose/pick&quot;, &quot;worth it&quot; variants, &quot;is X ready&quot;, &quot;investigate/research&quot;, &quot;what do you think about&quot;, &quot;tradeoffs&quot;. Multilingual detection — Spanish patterns: &quot;vs&quot;, &quot;cual elegir&quot;, &quot;merece/vale la pena&quot;, &quot;investiga&quot;, &quot;que opina la comunidad&quot;, &quot;compensa&quot;. Do NOT trigger for: definitions, tutorials, syntax help, debugging, git operations, installations.</td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">1/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">1/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+            </tr>
+            <tr class="">
+                <td>5</td>
+                <td><span class="score score-ok">21/36</span></td>
+                <td><span class="score score-ok">15/24</span></td>
+                <td class="description">Use for research-backed technology decisions. Invoke when user needs to: compare frameworks/tools/libraries (X vs Y, which is better), evaluate maturity (production-ready, stable), decide on upgrades/switches, or investigate before committing. ALWAYS trigger on: &quot;vs&quot; comparisons, &quot;should I use/choose&quot;, &quot;worth it/upgrading&quot;, &quot;investigate/research&quot;, &quot;tradeoffs&quot;, &quot;is X ready&quot;, &quot;what does community think&quot;. Spanish patterns: &quot;investiga/r&quot;, &quot;cual es mejor&quot;, &quot;vale/merece la pena&quot;, &quot;que opina&quot;. Do NOT use for: tutorials, debugging, git operations, definitions, installations, syntax help.</td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">1/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result fail">✗<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">2/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">1/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">0/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">1/3</span></td>
+                <td class="result test-result fail">✗<span class="rate">1/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+                <td class="result test-result pass">✓<span class="rate">0/3</span></td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+
+</body>
+</html>
