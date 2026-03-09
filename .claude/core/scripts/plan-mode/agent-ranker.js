@@ -282,53 +282,157 @@ function getDomainAgents(domain) {
     return DOMAIN_AGENT_MAP[domain] || DOMAIN_AGENT_MAP.general;
 }
 
+// ============================================================================
+// CLI Refactoring - Command Pattern Implementation
+// ============================================================================
+
+/**
+ * Parse command line arguments
+ */
+function parseArguments(args) {
+    const parsed = {
+        command: null,
+        intentType: null,
+        domain: null,
+        topN: 3,
+        agent1: null,
+        agent2: null
+    };
+
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (isCommandFlag(arg)) {
+            parsed.command = getCommandFromFlag(arg);
+        } else if (isParameterFlag(arg)) {
+            handleParameter(arg, args, i, parsed);
+            // Skip next argument if it's a parameter value
+            if (args[i + 1] && !args[i + 1].startsWith('--')) {
+                i++;
+            }
+        }
+    }
+
+    return parsed;
+}
+
+function isCommandFlag(arg) {
+    return ['--rank', '--top', '--recommend', '--compare', '--domain-agents'].includes(arg);
+}
+
+function getCommandFromFlag(arg) {
+    const commandMap = {
+        '--rank': 'rank',
+        '--top': 'top',
+        '--recommend': 'recommend',
+        '--compare': 'compare',
+        '--domain-agents': 'domain'
+    };
+    return commandMap[arg];
+}
+
+function isParameterFlag(arg) {
+    return ['--intent', '--domain', '--top-n', '--agent1', '--agent2'].includes(arg);
+}
+
+function handleParameter(arg, args, index, parsed) {
+    const nextArg = args[index + 1];
+    switch (arg) {
+        case '--intent':
+            parsed.intentType = nextArg;
+            break;
+        case '--domain':
+            parsed.domain = nextArg;
+            break;
+        case '--top-n':
+            parsed.topN = parseInt(nextArg, 10);
+            break;
+        case '--agent1':
+            parsed.agent1 = nextArg;
+            break;
+        case '--agent2':
+            parsed.agent2 = nextArg;
+            break;
+    }
+}
+
+/**
+ * Validate command requirements
+ */
+function validateCommand(command, parsed) {
+    const validator = getCommandValidator(command);
+    if (validator) {
+        validator(parsed);
+    }
+}
+
+function getCommandValidator(command) {
+    const validators = {
+        'rank': validateIntentDomainRequired,
+        'top': validateIntentDomainRequired,
+        'recommend': validateIntentDomainRequired,
+        'compare': validateCompareCommand,
+        'domain': validateDomainRequired
+    };
+    return validators[command];
+}
+
+function validateIntentDomainRequired(parsed) {
+    if (!parsed.intentType || !parsed.domain) {
+        console.error('Error: --intent and --domain required');
+        process.exit(1);
+    }
+}
+
+function validateCompareCommand(parsed) {
+    if (!parsed.agent1 || !parsed.agent2 || !parsed.intentType || !parsed.domain) {
+        console.error('Error: --agent1, --agent2, --intent, --domain required');
+        process.exit(1);
+    }
+}
+
+function validateDomainRequired(parsed) {
+    if (!parsed.domain) {
+        console.error('Error: --domain required');
+        process.exit(1);
+    }
+}
+
+/**
+ * Execute command with parsed arguments
+ */
+function executeCommand(command, parsed) {
+    const executor = getCommandExecutor(command);
+    if (executor) {
+        return executor(parsed);
+    } else {
+        console.error('Error: Specify --rank, --top, --recommend, --compare, or --domain-agents');
+        process.exit(1);
+    }
+}
+
+function getCommandExecutor(command) {
+    const executors = {
+        'rank': (p) => rankAgentsFor(p.intentType, p.domain),
+        'top': (p) => getTopAgents(p.intentType, p.domain, p.topN),
+        'recommend': (p) => getRecommendation(p.intentType, p.domain),
+        'compare': (p) => compareAgents(p.agent1, p.agent2, p.intentType, p.domain),
+        'domain': (p) => ({ domain: p.domain, agents: getDomainAgents(p.domain) })
+    };
+    return executors[command];
+}
+
 // CLI
 function main() {
     const args = process.argv.slice(2);
-    let command = null, intentType = null, domain = null, topN = 3, agent1 = null, agent2 = null;
+    const parsed = parseArguments(args);
 
-    for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--rank') command = 'rank';
-        else if (args[i] === '--top') command = 'top';
-        else if (args[i] === '--recommend') command = 'recommend';
-        else if (args[i] === '--compare') command = 'compare';
-        else if (args[i] === '--domain-agents') command = 'domain';
-        else if (args[i] === '--intent') intentType = args[++i];
-        else if (args[i] === '--domain') domain = args[++i];
-        else if (args[i] === '--top-n') topN = parseInt(args[++i], 10);
-        else if (args[i] === '--agent1') agent1 = args[++i];
-        else if (args[i] === '--agent2') agent2 = args[++i];
+    if (!parsed.command) {
+        console.error('Error: Specify --rank, --top, --recommend, --compare, or --domain-agents');
+        process.exit(1);
     }
 
-    let result;
-    switch (command) {
-        case 'rank':
-            if (!intentType || !domain) { console.error('Error: --intent and --domain required'); process.exit(1); }
-            result = rankAgentsFor(intentType, domain);
-            break;
-        case 'top':
-            if (!intentType || !domain) { console.error('Error: --intent and --domain required'); process.exit(1); }
-            result = getTopAgents(intentType, domain, topN);
-            break;
-        case 'recommend':
-            if (!intentType || !domain) { console.error('Error: --intent and --domain required'); process.exit(1); }
-            result = getRecommendation(intentType, domain);
-            break;
-        case 'compare':
-            if (!agent1 || !agent2 || !intentType || !domain) {
-                console.error('Error: --agent1, --agent2, --intent, --domain required'); process.exit(1);
-            }
-            result = compareAgents(agent1, agent2, intentType, domain);
-            break;
-        case 'domain':
-            if (!domain) { console.error('Error: --domain required'); process.exit(1); }
-            result = { domain, agents: getDomainAgents(domain) };
-            break;
-        default:
-            console.error('Error: Specify --rank, --top, --recommend, --compare, or --domain-agents');
-            process.exit(1);
-    }
-
+    validateCommand(parsed.command, parsed);
+    const result = executeCommand(parsed.command, parsed);
 }
 
 if (require.main === module) main();
