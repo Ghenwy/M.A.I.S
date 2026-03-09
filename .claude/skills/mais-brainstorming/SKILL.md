@@ -1,9 +1,9 @@
 ---
 name: mais-brainstorming
-description: Structured ideation with deep thinking and 5-7 contrasted options. TRIGGER whenever: brainstorming, ideation, decision options, alternatives needed, strategic thinking, problem solving, feature ideas, how to approach, what options, compare approaches, need ideas, multiple solutions, pros and cons, trade-offs analysis, decision matrix, evaluate options, weigh alternatives. Typical cases: brainstorm features, generate alternatives, compare approaches, strategic decisions, solve problems with multiple solutions, need structured options.
+description: Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys. TRIGGER: brainstorming, ideation, alternatives, strategic decisions, problem solving, feature ideas, "what options", "how to approach", trade-offs, decision matrix. Typical: compare approaches, generate alternatives, evaluate options, strategic choices.
 ---
 
-# Brainstorming v3.1 - MAIS+ Edition
+# Brainstorming v3.3 - MAIS+ Edition
 
 Structured ideation with deep thinking, 5-7 contrasted options, and actionable output.
 
@@ -43,6 +43,11 @@ Before ideating, analyze:
 | Constraints | Technical/time/team limits, dependencies |
 | MAIS+ Lens | Roadmap fit? Incremental or transformational? |
 
+**Use bundled script** (v3.3+):
+```bash
+node scripts/context-sniffer.js /project/root "topic keywords" context.json
+```
+
 **Output**: Context Matrix with deep insights.
 
 ---
@@ -59,6 +64,24 @@ Before ideating, analyze:
 **SCAMPER Letters**: Substitute / Combine / Adapt / Modify / Put to other use / Eliminate / Reverse
 
 **Six Hats**: White (facts) / Red (feelings) / Black (risks) / Yellow (benefits) / Green (creativity) / Blue (process)
+
+**Decision Tree** (use this to select method):
+```
+IF problem=symptom AND unknown_root_cause:
+  → 5 Whys (diagnose first)
+
+ELSE IF requires_redesign OR improvement OR "make better":
+  → SCAMPER (7 letters = 7 ideas)
+
+ELSE IF strategy_decision AND multiple_stakeholders OR architecture_choice:
+  → Six Hats (6 perspectives)
+
+ELSE IF blocker OR "impossible" OR "can't do" OR obstacle:
+  → Reverse (invert the problem)
+
+ELSE:
+  → Default to SCAMPER (most versatile)
+```
 
 ---
 
@@ -111,6 +134,11 @@ Each idea follows this structure:
 - Unique (15%): Differentiation / copiability
 - MAIS+ Fit (15%): Alignment with quality standards
 
+**Use bundled script** (v3.3+):
+```bash
+node scripts/score-calculator.js ideas.json ranked-output.json
+```
+
 ---
 
 ### PHASE 4: Visualization (Mind Map)
@@ -132,6 +160,18 @@ mindmap
 
     classDef idea fill:#1E90FF,stroke:#0B0B45,color:#fff
     classDef cluster fill:#0B0B45,stroke:#fff,color:#1E90FF
+```
+
+**Use bundled script** (v3.3+):
+```bash
+# Visual Mermaid format
+node scripts/mindmap-gen.js ranked.json visual mindmap.json
+
+# Compact JSON format (machine-readable)
+node scripts/mindmap-gen.js ranked.json compact mindmap.json
+
+# ASCII format (terminal-friendly)
+node scripts/mindmap-gen.js ranked.json ascii mindmap.txt
 ```
 
 ---
@@ -216,5 +256,56 @@ Max 10 files read per session (context cap).
 
 ---
 
-*Brainstorming v3.1 - MAIS+ Framework*
-*Deep Thinking + 5-7 Contrasted Options + Actionable Output*
+## Bundled Scripts (v3.3+)
+
+This skill includes three utility scripts for deterministic, reusable operations:
+
+### scripts/score-calculator.js
+Calculates weighted scores for ideas using MAIS+ formula.
+
+**Usage**:
+```bash
+node scripts/score-calculator.js ideas.json ranked-output.json
+```
+
+**Input format** (JSON array):
+```json
+[
+  {"name": "Idea 1", "feasibility": 7, "impact": 8, "unique": 6, "maisFit": 9},
+  {"name": "Idea 2", "feasibility": 5, "impact": 9, "unique": 7, "maisFit": 6}
+]
+```
+
+**Output**: Ranked ideas with totalScore (0-100), winner identified, average score.
+
+### scripts/context-sniffer.js
+Detects project domain and finds relevant files using Grep, reducing context load.
+
+**Usage**:
+```bash
+node scripts/context-sniffer.js /project/root "dashboard performance" context.json
+```
+
+**Output**: Domain detected (auth/dashboard/api/database/testing/perf/security), relevant files list (max 5), or git commits if generic.
+
+### scripts/mindmap-gen.js
+Generates Mermaid mindmap from ranked ideas JSON.
+
+**Usage**:
+```bash
+# Visual format (default)
+node scripts/mindmap-gen.js ranked.json visual output.json
+
+# Compact format (machine-readable)
+node scripts/mindmap-gen.js ranked.json compact output.json
+
+# ASCII format (terminal-friendly)
+node scripts/mindmap-gen.js ranked.json ascii output.txt
+```
+
+**Output**: Mermaid diagram with ideas, scores, advantages, and risks.
+
+---
+
+*Brainstorming v3.3 - MAIS+ Framework*
+*Deep Thinking + 5-7 Contrasted Options + Actionable Output + Bundled Scripts*
