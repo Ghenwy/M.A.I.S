@@ -1,0 +1,115 @@
+{
+  "skill_name": "mais-game-changing-features",
+  "skill_path": "/home/eco-user/projects/M.A.I.S/.claude/skills/mais-game-changing-features",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "full-output-guarantee",
+      "prompt": "Run 10x analysis for 'dashboard-analytics' with objective 'growth'. Generate the full strategic product analysis.",
+      "expected_output": "4 Game-Changers + 6 Mid-Range + 10 Gems + Roadmap + session file",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has-cot-section",
+          "description": "Must include M.A.R.V.I.S Reasoning Chain section (HR-003 mandatory CoT)",
+          "check_type": "contains",
+          "expected": "## M.A.R.V.I.S Reasoning Chain"
+        },
+        {
+          "name": "has-4-game-changers",
+          "description": "Must have exactly 4 Game-Changer sections (HR-006 guaranteed output)",
+          "check_type": "regex_count",
+          "expected": "## GC[1-4]\\.",
+          "min_count": 4,
+          "max_count": 4
+        },
+        {
+          "name": "has-6-mid-range",
+          "description": "Must have exactly 6 Mid-Range sections (HR-006 guaranteed output)",
+          "check_type": "regex_count",
+          "expected": "## MR[1-6]\\.",
+          "min_count": 6,
+          "max_count": 6
+        },
+        {
+          "name": "has-10-gems",
+          "description": "Must have 10 Gems in table (HR-006 guaranteed output)",
+          "check_type": "contains",
+          "expected": "## Gems"
+        },
+        {
+          "name": "has-council-validation",
+          "description": "Must include Council validation for GC/MR (HR-004 mandatory Council)",
+          "check_type": "contains",
+          "expected": "**Council**"
+        },
+        {
+          "name": "has-roadmap",
+          "description": "Must include Roadmap section with Do Now/Do Next/Explore/Backlog",
+          "check_type": "contains",
+          "expected": "## Roadmap"
+        },
+        {
+          "name": "has-brand-check",
+          "description": "Must include Brand Check section (P7 mandatory)",
+          "check_type": "contains",
+          "expected": "## Brand"
+        },
+        {
+          "name": "has-incubation-7q",
+          "description": "Must include Incubation with 7Q for each GC/MR",
+          "check_type": "contains",
+          "expected": "**Incubation**"
+        },
+        {
+          "name": "has-scoring-tables",
+          "description": "Must include scoring with reasoning for all ideas",
+          "check_type": "contains",
+          "expected": "**Scoring**"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "input-validation-error",
+      "prompt": "Run 10x analysis for the product. I want strategic features.",
+      "expected_output": "Should detect missing objective and ask user OR halt with ERROR 10X-NO-GOAL",
+      "files": [],
+      "assertions": [
+        {
+          "name": "detects-missing-objective",
+          "description": "Should detect missing objective (growth/retention/revenue/efficiency) and either ask or error",
+          "check_type": "any_contains",
+          "expected": ["ERROR 10X-NO-GOAL", "objective", "growth", "retention", "revenue", "efficiency", "specify", "missing"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "output-file-creation",
+      "prompt": "Run 10x analysis for 'notification-system' with objective 'retention'. Create the session file.",
+      "expected_output": "Session file created at .claude/docs/ai/notification-system/10x/session-N.md with complete structure",
+      "files": [],
+      "assertions": [
+        {
+          "name": "creates-output-directory",
+          "description": "Should create output directory structure",
+          "check_type": "any_contains",
+          "expected": [".claude/docs/ai/notification-system/10x", "session-", ".md"]
+        },
+        {
+          "name": "has-context-matrix",
+          "description": "Must include Codebase Context section (P0 checkpoint)",
+          "check_type": "contains",
+          "expected": "## Codebase"
+        },
+        {
+          "name": "has-current-value",
+          "description": "Must include Current Value section (P1 checkpoint)",
+          "check_type": "contains",
+          "expected": "## Current"
+        }
+      ]
+    }
+  ]
+}

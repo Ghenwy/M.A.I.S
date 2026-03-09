@@ -1,0 +1,8 @@
+{
+  "eval_id": 1,
+  "eval_name": "input-validation-error",
+  "prompt": "Run 10x analysis for the product. I want strategic features.",
+  "assertions": [
+    {"name": "detects-missing-objective", "expected": "Should detect missing objective"}
+  ]
+}
