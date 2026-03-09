@@ -107,7 +107,7 @@
 | changelog | 10 |
 | context | 2 |
 | executor | 2 |
-| github | 1 |
+| github | 26 |
 | hardening | 6 |
 | learning | 3 |
 | legion | 1 |
