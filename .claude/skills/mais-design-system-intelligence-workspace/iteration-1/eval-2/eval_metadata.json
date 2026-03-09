@@ -1,0 +1,27 @@
+{
+  "eval_id": 2,
+  "eval_name": "anti-pattern-detection",
+  "prompt": "revisa este componente React antes del code review. quiero asegurarme de que no tiene anti-patrones de UI/UX como glassmorphism invisible, touch targets pequeños, o animaciones que causan reflow",
+  "assertions": [
+    {
+      "id": "anti-glass",
+      "description": "Identifies glassmorphism anti-pattern (bg-white/10 invisible in light)"
+    },
+    {
+      "id": "anti-touch",
+      "description": "Checks touch targets (44x44px minimum)"
+    },
+    {
+      "id": "anti-reflow",
+      "description": "Lists properties to avoid animating (width, height, top, left, padding, margin)"
+    },
+    {
+      "id": "anti-timing",
+      "description": "Provides animation timing guidelines (150-400ms)"
+    },
+    {
+      "id": "anti-cursor",
+      "description": "Mentions cursor pointer on clickable elements"
+    }
+  ]
+}

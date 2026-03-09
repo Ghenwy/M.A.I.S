@@ -1,0 +1,35 @@
+{
+  "eval_id": 0,
+  "eval_name": "a11y-prelaunch-review",
+  "configuration": "without_skill",
+  "expectations": [
+    {
+      "text": "Mentions contrast ratio requirement (4.5:1 minimum)",
+      "passed": true,
+      "evidence": "Lines 18-19: 'Normal text (< 18px): Minimum 4.5:1 contrast ratio against background'"
+    },
+    {
+      "text": "Checks for alt text on images/icons",
+      "passed": true,
+      "evidence": "Lines 36-60: Comprehensive alt text section with patterns for informative images, decorative images, and icon-only buttons."
+    },
+    {
+      "text": "Mentions focus visible states",
+      "passed": true,
+      "evidence": "Lines 64-88: Focus states section with WCAG 2.4.7 reference and CSS examples for visible focus rings."
+    },
+    {
+      "text": "Mentions touch target size (44x44px minimum)",
+      "passed": false,
+      "evidence": "NOT FOUND: The file does not mention touch target size requirements (44x44px). Covers contrast, alt text, focus, keyboard, ARIA, but omits mobile touch targets."
+    },
+    {
+      "text": "Checks for ARIA labels on interactive elements",
+      "passed": true,
+      "evidence": "Lines 135-159: ARIA best practices section with dashboard-specific patterns including aria-labelledby, aria-live, and aria-expanded examples."
+    }
+  ],
+  "pass_rate": 0.8,
+  "total_assertions": 5,
+  "passed_assertions": 4
+}

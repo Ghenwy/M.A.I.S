@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-08 23:25 UTC                                                                   Total Commits: 342  
+|  Generated: 2026-03-09 00:22 UTC                                                                   Total Commits: 347  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 342 commits | 112 features | 80 fixes | Last: 6 mar 2026
+[R] 347 commits | 114 features | 81 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   234 commits  (33.4/day)
-|     Last 30d:  342 commits  (11.4/day)
-|     Last 90d:  342 commits  (3.8/day)
+|     Last 7d:   239 commits  (34.1/day)
+|     Last 30d:  347 commits  (11.6/day)
+|     Last 90d:  347 commits  (3.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (71)
+|   [*] NEW (73)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -99,8 +99,10 @@
 |   [4024a26a] 06/03 - feat(e2e): implement comprehensive GitHub panel testing suite (Phases 2-6)
 |   [73989384] 06/03 - feat(skills): optimize mais-skill-creator to v2.0
 |   [1601e2ba] 06/03 - feat(mais-council): v2.1 skill + full eval cycle iterations 1-2
+|   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
+|   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
 |
-|   [!] FIX (66)
+|   [!] FIX (67)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -168,8 +170,9 @@
 |   [5291db10] 06/03 - fix(github): correct release update-readme and playbook verify/list handlers (G-10, G-14)
 |   [d5024a23] 06/03 - fix(e2e): update dashboard test to expect 6 tabs including GitHub
 |   [aaaf56da] 06/03 - fix(dashboard): audit remediation -- 35 findings across 4 sprints
+|   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |
-|   [?] REFACTOR (14)
+|   [?] REFACTOR (16)
 |   ------------------------------------------------------------------------
 |   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
 |   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
@@ -185,6 +188,8 @@
 |   [1a29c54c] 06/03 - refactor(cleancode): extract helpers in dashboard-state.js, complete executor suite
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
 |   [f15fffcf] 06/03 - refactor(scripts): CCN compliance pass + add pipeline-context-sync shared util
+|   [0241c01c] 09/03 - refactor(skills): restructure mais-github-actions with progressive disclosure
+|   [4ee3ca13] 09/03 - refactor(skills): consolidate mais-deepresearch v3.1 with optimized triggering
 |
 |   [#] DOCS (17)
 |   ------------------------------------------------------------------------
@@ -331,7 +336,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 338/1000
+|                                   Auto-generated from git log | Lines: 343/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
