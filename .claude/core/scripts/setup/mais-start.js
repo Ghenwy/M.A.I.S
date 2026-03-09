@@ -184,7 +184,7 @@ class MaisInitializer {
       const timer = this.showProgress('Installing npm dependencies');
       try {
         execSync(`npm install ${missingPackages.join(' ')}`, {
-          encoding: 'utf8', stdio: 'pipe', cwd: FRAMEWORK_DEPS_DIR
+          encoding: 'utf8', stdio: 'pipe', cwd: FRAMEWORK_DEPS_DIR, timeout: 60000
         });
         this.clearProgress(timer);
         this.log('ok', 'Framework dependencies installed');
@@ -222,7 +222,7 @@ class MaisInitializer {
     if (process.platform === 'linux') {
       const tools = ['make', 'gcc', 'g++'];
       const missing = tools.filter(t => {
-        try { execSync(`which ${t}`, EXEC_STDIO_PIPE); return false; }
+        try { execSync(`which ${t}`, { ...EXEC_STDIO_PIPE, timeout: 30000 }); return false; }
         catch { return true; }
       });
       if (missing.length > 0) {
@@ -237,7 +237,7 @@ class MaisInitializer {
       this.log('warn', 'webos/node_modules not found - installing...');
       const timer = this.showProgress('Installing WebOS dependencies');
       try {
-        execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: webosPath });
+        execSync('npm install', { encoding: 'utf8', stdio: 'pipe', cwd: webosPath, timeout: 60000 });
         this.clearProgress(timer);
         this.log('ok', 'WebOS npm install completed');
         this.results.checks.passed.push('WebOS: npm install OK');
@@ -351,7 +351,7 @@ class MaisInitializer {
     try {
       const mcPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', 'memory-check.js');
       if (fs.existsSync(mcPath)) {
-        const mcOutput = execSync(`node "${mcPath}"`, { encoding: 'utf8', stdio: 'pipe' });
+        const mcOutput = execSync(`node "${mcPath}"`, { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
         this.log('ok', 'Memory health check completed');
         const statusMatch = mcOutput.match(/Status: (\w+)/i);
         if (statusMatch) {
@@ -368,7 +368,7 @@ class MaisInitializer {
     this.results.checks.passed.push(`Node.js ${process.version}`);
 
     try {
-      const gitVersion = execSync('git --version', { encoding: 'utf8' }).trim();
+      const gitVersion = execSync('git --version', { encoding: 'utf8', timeout: 30000 }).trim();
       this.results.checks.passed.push(gitVersion);
     } catch { this.warnings.push('Git not found (recommended)'); }
 
@@ -405,7 +405,7 @@ class MaisInitializer {
       try {
         const p = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', t.file);
         if (fs.existsSync(p)) {
-          execSync(`node "${p}" ${t.args}`.trim(), { encoding: 'utf8', stdio: 'pipe' });
+          execSync(`node "${p}" ${t.args}`.trim(), { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
           this.results.checks.passed.push(`${t.name} validation: PASS`);
         }
       } catch { this.warnings.push(`${t.name} validation: FAILED`); }
@@ -419,7 +419,7 @@ class MaisInitializer {
       if (fs.existsSync(certPath)) {
         const result = execSync(
           `node "${certPath}" mais_start --scope "framework-initialization"`,
-          { encoding: 'utf8', stdio: 'pipe' }
+          { encoding: 'utf8', stdio: 'pipe', timeout: 30000 }
         );
         const match = result.match(/ID: (CERT-[A-Z0-9-]+)/);
         if (match) {
@@ -671,7 +671,7 @@ async function main() {
     process.exit(3);
   }
   // Gate: npm available
-  try { execSync('npm --version', { stdio: 'pipe' }); }
+  try { execSync('npm --version', { stdio: 'pipe', timeout: 30000 }); }
   catch { console.error('\n  [ERROR] npm not found. Install Node.js (includes npm): https://nodejs.org\n'); process.exit(3); }
 
   const args = process.argv.slice(2);

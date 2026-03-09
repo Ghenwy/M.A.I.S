@@ -37,7 +37,8 @@ function runNpmAudit() {
     const output = execSync('npm audit --json', {
       cwd: PROJECT_ROOT,
       encoding: 'utf8',
-      stdio: 'pipe'
+      stdio: 'pipe',
+      timeout: 60000
     });
     return JSON.parse(output);
   } catch (e) {
