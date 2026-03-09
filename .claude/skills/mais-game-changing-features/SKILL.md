@@ -3,7 +3,7 @@ name: mais-game-changing-features
 description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed).
 ---
 
-# 10x Mode v4.0-v4.1-hybrid - MAIS+ Edition
+# 10x Mode v4.0 - MAIS+ Edition
 
 Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
 
@@ -22,14 +22,16 @@ Strategic product thinking. Find moves that 10x product value with **guaranteed 
 ## Invocation
 
 ```
-/mais-game-changing-features <product> [objective] [--ci] [--no-council]
+/mais-game-changing-features <product> [objective] [--ci] [--no-council] [--compact]
 ```
 
 | Flag | Triggers | Token Cost |
 |------|----------|------------|
-| (none) | Base + F1/F2/F3/F5/F6/F7 (Council DEFAULT, CoT MANDATORY) | ~30K |
+| (none) | Base + F1/F2/F3/F5/F6/F7 (Council DEFAULT) | ~35K |
 | --ci | +F4 Competitive Intelligence | +5K |
-| --no-council | SKIP P5 Council Mode (faster, single-perspective) | -8K |
+| --no-council | SKIP F5 Council Mode (faster, single-perspective) | -20K |
+| --compact | Skip CoT verbose output | -3K |
+
 ---
 
 ## Workflow MAIS+ v4.0
@@ -53,7 +55,7 @@ IF `--ci` flag: Execute `modules/ci-injector.md`
 - Credibility scoring (A-D tiers)
 - Feature gap analysis
 
-**Step 3: Chain-of-Thought (F7) -- MANDATORY**
+**Step 3: Chain-of-Thought (F7) -- SKIP if --compact**
 
 THOUGHT-CHAIN execution:
 1. What is the user REALLY asking? (Decode intent)
@@ -165,9 +167,9 @@ User can OVERRIDE any score with tracked justification.
 
 **Trigger**: DEFAULT - Always runs unless `--no-council`
 
-Execute `modules/council-validator.md` v2.0 (single-pass synthesis):
+Execute `modules/council-validator.md`:
 
-**Personas** (generated inline):
+**Personas (Parallel)**:
 | Persona | Role |
 |---------|------|
 | Optimist | Best case analysis |
@@ -176,24 +178,27 @@ Execute `modules/council-validator.md` v2.0 (single-pass synthesis):
 | User | Value lens |
 | Competitor | Market lens |
 
-**Protocol**: Single-pass synthesis, generate all 5 perspectives inline
+**Debate Protocol**: 3 rounds max
 
-**Consensus Algorithm**: If 3+ endorse → maintain [Fire]; else downgrade to [OK]
+**Consensus**: 3/5 must AGREE for [Fire] rating
 
 **Output**:
 ```markdown
 ## Council Validation: [Idea Name]
 | Persona | Position | Key Argument |
 |---------|----------|--------------|
-| Optimist | Endorse/Downgrade/Reject | [1-line] |
-| Pessimist | Endorse/Downgrade/Reject | [1-line] |
-| Pragmatist | Endorse/Downgrade/Reject | [1-line] |
-| User | Endorse/Downgrade/Reject | [1-line] |
-| Competitor | Endorse/Downgrade/Reject | [1-line] |
+| Optimist | Endorse/Concern/Reject | [1-line] |
+| Pessimist | Endorse/Concern/Reject | [1-line] |
+| Pragmatist | Endorse/Concern/Reject | [1-line] |
+| User | Endorse/Concern/Reject | [1-line] |
+| Competitor | Endorse/Concern/Reject | [1-line] |
 
-**Consensus**: X/5 endorse → [Fire]/[OK]
-**Final**: [Endorse/Downgrade/Reject]
+**Consensus**: [Achieved/Divided]
+**Final Recommendation**: [Endorse/Downgrade/Reject]
+**Confidence Adjustment**: [Original] -> [Post-Council]
 ```
+
+**Graceful Degradation**: IF timeout (5 min) OR max rounds without consensus, output summary, let user decide.
 
 ---
 

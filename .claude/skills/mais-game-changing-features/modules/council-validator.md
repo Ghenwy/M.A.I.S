@@ -1,6 +1,6 @@
-# Council Validator Module v2.0
+# Council Validator Module
 
-Multi-perspective validation for idea quality assessment.
+Multi-Agent Council Validation for idea quality assessment.
 
 ---
 
@@ -12,63 +12,104 @@ Multi-perspective validation for idea quality assessment.
 
 ## Rationale
 
-Single-perspective ideation has 40% pivot rate. Multi-perspective council reduces to 10%.
+Single-perspective ideation has 40% pivot rate. Multi-agent council reduces to 10%.
 
 ---
 
-## Execution Model: Single-Pass Synthesis
+## Personas (Spawn in Parallel)
 
-**NO spawn required**. Generate all 5 perspectives inline in one pass.
-
-**Personas to synthesize**:
-
-| Persona | Role | Lens |
-|---------|------|------|
-| Optimist | Best case | Why this succeeds |
-| Pessimist | Worst case | How this fails |
-| Pragmatist | Reality | What it really takes |
-| User | Value | Would I use this |
-| Competitor | Market | Competitor response |
+| Persona | Role | Question |
+|---------|------|----------|
+| Optimist | Best case analyst | "Why this will succeed?" |
+| Pessimist | Worst case analyst | "How this will fail?" |
+| Pragmatist | Reality checker | "What it really takes?" |
+| User | Value lens | "Would I actually use this?" |
+| Competitor | Market lens | "How would competitors respond?" |
 
 ---
 
-## Consensus Algorithm
+## Debate Protocol
+
+**MAX ROUNDS**: 3
 
 ```
-FOR each idea:
-  1. Generate 5 perspectives inline
-  2. Count endorsements (Endorse votes)
-  3. IF endorsements >= 3: MAINTAIN [Fire] band
-  4. ELSE: DOWNGRADE to [OK] + note "Council divided: X/5"
+Round 1: Each persona writes 1 position paragraph (independent)
+Round 2: Each persona responds to others' positions (cross-examination)
+Round 3: Synthesis - find consensus OR flag irreconcilable differences
 ```
 
-**Vote types**: Endorse | Downgrade | Reject
+**Time Limit**: 5 minutes total. Graceful degradation on timeout.
+
+---
+
+## Consensus Rules
+
+| Rating | Requirement |
+|--------|-------------|
+| [Fire] | 3/5 personas must AGREE |
+| No consensus | DOWNGRADE to [OK] with note "Council divided" |
 
 ---
 
 ## Output Format
 
 ```markdown
-### Council: [Idea Name]
+## Council Validation: [Idea Name]
 
-| Perspective | Vote | Key Argument |
-|-------------|------|--------------|
-| Optimist | Endorse/Downgrade/Reject | 1-line |
-| Pessimist | Endorse/Downgrade/Reject | 1-line |
-| Pragmatist | Endorse/Downgrade/Reject | 1-line |
-| User | Endorse/Downgrade/Reject | 1-line |
-| Competitor | Endorse/Downgrade/Reject | 1-line |
+### Persona Positions
 
-**Consensus**: X/5 endorse → [Fire]/[OK] maintained/downgraded
+| Persona | Position | Key Argument |
+|---------|----------|--------------|
+| Optimist | Endorse/Downgrade/Reject | ... |
+| Pessimist | Endorse/Downgrade/Reject | ... |
+| Pragmatist | Endorse/Downgrade/Reject | ... |
+| User | Endorse/Downgrade/Reject | ... |
+| Competitor | Endorse/Downgrade/Reject | ... |
+
+### Consensus: [Achieved/Divided]
+
+### Final Recommendation: [Endorse/Downgrade/Reject]
+
+### Confidence Adjustment: [Original Rating] -> [Post-Council Rating]
+
+### Key Insights
+- [Top insight from debate]
+- [Critical concern raised]
+- [Actionable improvement]
 ```
 
 ---
 
-## Quality Gate
+## Graceful Degradation
 
-**MANDATORY**: Every Massive/Medium idea MUST have council table.
-**Gems skip** council (low effort justifies lighter validation).
+```
+IF timeout (5 min) OR max rounds without consensus:
+  1. Output current summary
+  2. List irreconcilable differences
+  3. Present to user for final decision
+  4. Do NOT force artificial consensus
+```
 
 ---
 
-*Module v2.0 | MAIS+ Game-Changing Features*
+## Implementation Notes
+
+- Spawn personas as parallel agents for efficiency
+- Use structured output format for parseability
+- Track debate rounds to enforce MAX ROUNDS limit
+- Log consensus score for metrics collection
+- Preserve dissenting opinions in final output
+
+---
+
+## Error Codes
+
+| Code | Description |
+|------|-------------|
+| COUNCIL-TIMEOUT | Debate exceeded 5 minute limit |
+| COUNCIL-NOQUORUM | Fewer than 3 personas responded |
+| COUNCIL-DEADLOCK | 3+ rounds with 0 consensus movement |
+
+---
+
+*Module v1.0 | MAIS+ Game-Changing Features*
