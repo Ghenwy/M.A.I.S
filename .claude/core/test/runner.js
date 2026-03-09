@@ -278,6 +278,11 @@ const TEST_SUITES = {
     path: 'notifications/notifications-contracts.test.js',
     critical: true
   },
+  notificationsTemplates: {
+    name: 'Notifications Templates',
+    path: 'notifications/templates.test.js',
+    critical: true
+  },
   maisStart: {
     name: 'MAIS Start (GH-020)',
     path: 'setup/mais-start.test.js',
