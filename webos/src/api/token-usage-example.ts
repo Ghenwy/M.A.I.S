@@ -17,8 +17,7 @@ import {
   fetchFileAges,
   triggerAuditNow,
   formatTokenCount,
-  getTrendIndicator,
-  getRiskColorClass
+  getTrendIndicator
 } from './token-client';
 
 /**
@@ -234,10 +233,3 @@ describe('Token Audit API', () => {
 });
 */
 
-export {
-  displayUsageTrends,
-  checkAuditStatus,
-  saveCurrentSnapshot,
-  analyzeFileRisk,
-  runAuditNow
-};

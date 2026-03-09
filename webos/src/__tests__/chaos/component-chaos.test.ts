@@ -21,13 +21,13 @@ describe('Component Chaos Tests', () => {
       const originalMemory = process.memoryUsage;
 
       // Act - mock high memory usage
-      process.memoryUsage = () => ({
+      process.memoryUsage = (() => ({
         rss: 500000000,
         heapTotal: 400000000,
         heapUsed: 380000000, // 95% usage
         external: 10000000,
         arrayBuffers: 5000000
-      } as NodeJS.MemoryUsage);
+      })) as typeof process.memoryUsage;
 
       const usedMB = process.memoryUsage().heapUsed / 1024 / 1024;
       const totalMB = process.memoryUsage().heapTotal / 1024 / 1024;

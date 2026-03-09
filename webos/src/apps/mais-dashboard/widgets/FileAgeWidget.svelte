@@ -32,7 +32,6 @@
   };
 
   const TOTAL_W = 400;
-  const BAR_H = 24;
   const PAD_L = 80;
 
   const maxCount = $derived(

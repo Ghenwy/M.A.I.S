@@ -5,7 +5,7 @@
   import { onMount, onDestroy } from 'svelte';
 
   interface Props { bus: EventBus; windowId?: string; }
-  const { bus, windowId }: Props = $props();
+  const { bus: _bus, windowId: _windowId }: Props = $props();
 
   type ConnState = 'disconnected' | 'connecting' | 'connected' | 'error';
 
@@ -162,7 +162,7 @@
       aria-live="polite"
       aria-relevant="additions"
     >
-      {#each outputLines as line, i}
+      {#each outputLines as line}
         <div class="output-line" class:prompt-line={line.startsWith('$')}>{line}</div>
       {/each}
       {#if outputLines.length === 0}

@@ -7,7 +7,7 @@
   import AnalyticsExport from './AnalyticsExport.svelte';
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   type SubTab = 'ci' | 'issues' | 'prs' | 'branches' | 'milestones' | 'dora' | 'velocity' | 'analytics';
   let activeSubTab = $state<SubTab>('ci');

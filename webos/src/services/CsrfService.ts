@@ -21,7 +21,7 @@ export async function getCsrfToken(): Promise<string> {
     .then(res => res.json())
     .then(data => {
       if (data.ok && data.token) {
-        cachedToken = data.token;
+        cachedToken = data.token as string;
         return cachedToken;
       }
       throw new Error('Failed to get CSRF token');

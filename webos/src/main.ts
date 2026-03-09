@@ -23,8 +23,8 @@ async function boot(): Promise<void> {
 
   // Phase 1: VFS probe
   const { VFSInstance } = await import('./vfs/VirtualFileSystem');
-  const vfsReady = await VFSInstance.probe();
-  const backendLevel = VFSInstance.getBackendLevel();
+  await VFSInstance.probe();
+  VFSInstance.getBackendLevel();
 
   const { bus } = await import('./ipc/EventBus');
 

@@ -6,7 +6,7 @@
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; windowId?: string; theme: 'light' | 'dark'; }
-  const { bus, windowId, theme }: Props = $props();
+  const { bus: _bus, windowId: _windowId, theme }: Props = $props();
 
   function toggleTheme(): void {
     const next: 'light' | 'dark' = theme === 'dark' ? 'light' : 'dark';

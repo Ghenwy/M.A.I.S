@@ -5,7 +5,7 @@
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   const TOON_PATH = `${getMaisRoot()}/.claude/Framework/commands/mais_executor/progress_executor.toon`;
 

@@ -97,7 +97,7 @@
   function getPath(points: number[], key: keyof TrendDataPoint): string {
     if (points.length === 0) return '';
     return points
-      .map((idx, i) => `${i === 0 ? 'M' : 'L'} ${x(idx)} ${y(data[idx][key])}`)
+      .map((idx, i) => `${i === 0 ? 'M' : 'L'} ${x(idx)} ${y(data[idx][key] as number)}`)
       .join(' ');
   }
 
@@ -179,7 +179,7 @@
         {/each}
 
         <!-- X-axis labels -->
-        {#each data.filter((_, i) => i % Math.ceil(data.length / 5) === 0) as point, idx}
+        {#each data.filter((_, i) => i % Math.ceil(data.length / 5) === 0) as point}
           {@const i = data.indexOf(point)}
           <text
             x={x(i)}

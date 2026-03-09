@@ -5,7 +5,7 @@
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
-  const { bus }: Props = $props();
+  const { bus: _bus }: Props = $props();
 
   // Dynamic path to session_metrics.jsonl
   function getMetricsPath(): string {

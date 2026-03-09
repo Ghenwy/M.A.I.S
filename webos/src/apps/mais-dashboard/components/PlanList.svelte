@@ -1,6 +1,5 @@
 <script lang="ts">
   // G-8: Plan List — table view with status filter
-  import { onMount } from 'svelte';
 
   interface PlanSummary {
     plan_id: string;
