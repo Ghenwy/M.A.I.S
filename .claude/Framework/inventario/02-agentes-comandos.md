@@ -86,7 +86,7 @@
 
 ---
 
-## Comandos (12)
+## Comandos (14)
 
 ### Lista de Comandos
 
@@ -102,6 +102,8 @@
 | /mais_fixer | Fixes | Findings | Codigo corregido |
 | /mais_dev_team | Full pipeline | Requisitos | Codigo + Tests |
 | /mais_council | Multi-agent council | Topic/decision | Consensus report |
+| /mais_token_audit | Token hygiene audit | Ninguno | Audit report |
+| /mais_change | Switch AI provider | Provider | Config actualizado |
 | /mais_webOS | Launch WebOS dev env | Ninguno | Dev server activo |
 | /tui | Dashboard | Ninguno | TUI monitoring |
 
@@ -157,4 +159,4 @@ Comandos se invocan via slash commands:
 
 *Generado por: mais_cto*
 *Actualizado: 2026-03-04*
-*Refleja jerarquia v2.1.1 — 34 agentes / 12 comandos*
+*Refleja jerarquia v2.1.1 — 34 agentes / 14 comandos*

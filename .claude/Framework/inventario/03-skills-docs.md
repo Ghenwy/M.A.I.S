@@ -4,7 +4,7 @@
 
 ---
 
-## Skills (38)
+## Skills (37)
 
 ### Frontend (4)
 
@@ -40,12 +40,11 @@
 | mais-design-system-intelligence | Design system, tokens | - |
 | mais-ui-a11y-tools | A11y tools, WCAG compliance | - |
 
-### Ops (3)
+### Ops (2)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-ops-reliability | SRE, SLO/SLI, incident management | - |
-| mais-ops-tools | Ops automation | - |
 | mais-playwright | E2E testing, browser automation | REFERENCES.md |
 
 ### Research & Planning (5)
@@ -58,7 +57,7 @@
 | mais-brainstorming | Ideation, creative sessions | README.md |
 | mais-planning-tools | Plan tracking, complexity analysis | - |
 
-### Automation & Tooling (13)
+### Automation & Tooling (14)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
@@ -73,15 +72,15 @@
 | mais-enhance | Prompt enhancement MAIS-PROMPTS | - |
 | mais-learn | Extract learnings to memory | - |
 | mais-context | Context management orchestrator | - |
-| mais-dashboard | Dashboard launcher (Web/TUI) | - |
+| mais-council | Multi-agent council debates | SKILL.md |
+| mais-skill-creator | Create new skills from spec | SKILL.md |
 | remote-sync | Remote sync operations | SKILL.md |
 
-### Other (3)
+### Other (2)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-astro | Astro framework, islands architecture | components.md, client-directives.md, content-collections.md, routing.md, ssr-adapters.md |
-| **remote-monitor** | **Remote monitoring operations** | **SKILL.md** |
 | senior-frontend | Senior frontend review and patterns | - |
 
 ---
@@ -235,5 +234,5 @@
 
 ---
 
-*Generado por: mais_master_orchestrator*
-*Actualizado: 2026-03-04*
+*Generado por: mais_cto*
+*Actualizado: 2026-03-09*

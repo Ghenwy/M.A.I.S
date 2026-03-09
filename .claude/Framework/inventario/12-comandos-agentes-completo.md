@@ -1,7 +1,7 @@
 # INVENTARIO COMPLETO: Comandos y Agentes MAIS+ Framework v10.3.2
 
 Actualizado: 2026-03-04
-Total: 12 Comandos | 34 Agentes
+Total: 14 Comandos | 34 Agentes
 
 =====================================================================
 
@@ -31,8 +31,8 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   F0: Pre-Flight -> F1: Gap Analysis -> F1.5: Stack Compatibility -> F2: Scope Matrix Validation -> F2.3: QA Gates Mapping -> F2.5: Learning Engine -> F3: CleanCode Integration -> F3.5: Template Matching -> F4: Brainstorming -> F5: Naming & ID -> F6: Spec Generation -> F6.5: Multi-Modal Output -> F7: Validation -> F8: Output
 **Agentes**:
-  - mais_ops_guardian (agente asignado)
-  - mais_deep_researcher (learning engine)
+  - mais_ops_docs_one (agente asignado)
+  - mais_researcher (learning engine)
 **Skills invocadas**: mais-brainstorming
 **Uso**:
 ```
@@ -48,15 +48,14 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   F0: Pre-Flight -> F1: Complexity Analysis -> F2: CleanCode Rules -> F3: Phase & Subphase Definition -> F4: Dependency Graph -> F5: Agent Assignment -> F6: Plan Generation -> F7: Progress Tracking -> F8: Validation & Output
 **Agentes**:
-  - mais_technical_excellence (agente asignado)
+  - mais_tech_excell (agente asignado)
   - Agentes segun dominio en subfases:
-    - mais_frontend_ui_platform (frontend)
-    - mais_back_api_platform (backend)
-    - mais_mobile_platform (mobile)
-    - mais_quality_assurance (qa)
-    - mais_security_specialist (security)
-    - mais_ops_guardian (sre/docs)
-    - mais_master_orchestrator (multi-dominio 3+)
+    - mais_front_one (frontend)
+    - mais_back_one (backend)
+    - mais_qa_one (qa)
+    - mais_sec_one (security)
+    - mais_ops_docs_one (ops/docs)
+    - mais_cto (multi-dominio 3+)
 **Uso**:
 ```
 /mais_plan_creator
@@ -72,10 +71,10 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   F0: Pre-Flight -> F1: Complexity Analysis -> F2: Acceptance Criteria Extraction (Given-When-Then) -> F3: Test Scaffolding (RED) -> F4: Core Implementation (GREEN) -> F5: Refactoring -> F6: Enhancement -> F7: Acceptance Validation -> F8: Plan Generation
 **Agentes**:
-  - mais_technical_excellence (agente asignado)
-  - mais_frontend_ui_platform (frontend)
-  - mais_back_api_platform (backend)
-  - mais_quality_assurance (qa)
+  - mais_tech_one (agente asignado)
+  - mais_front_one (frontend)
+  - mais_back_one (backend)
+  - mais_qa_one (qa)
 **Uso**:
 ```
 /mais_plan_creator_atdd
@@ -90,7 +89,7 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   Analyze request -> Generate mini PRD -> Create plan with agent selection -> Survey user -> Implement
 **Agentes**:
-  - mais_master_orchestrator (orchestration)
+  - mais_cto (orchestration)
   - Dispatch a especialistas segun dominio
 **Uso**:
 ```
@@ -107,9 +106,8 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   E0: Pre-Flight & Reentry -> E1: Progress Init -> E2: Execution Loop -> E3: Execute Subphase -> E4: Snapshot -> E5: Checkpoint Validation -> E6: Handle Blocker -> E7: Final Validation -> E8: Reentry Recovery -> E9: Mark Plan Subphase
 **Agentes**:
-  - mais_master_orchestrator (agente asignado)
+  - mais_cto (agente asignado)
   - Dispatch a especialistas segun dominio de subfase
-  - Legion swarm (mais_z_legion1-10) para tareas paralelas
 **Hooks**:
   - Telegram: notification-hook.js subagent-start/stop (notifica progreso)
 **Opciones**:
@@ -131,7 +129,7 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   P0: Pre-Flight -> P1: Structure & Dependencies -> P2: Bug Detection -> P3: Code Smells -> P4: Security -> P5: Performance -> P6: Architecture -> P7: Documentation -> P8: Configuration -> P9: Synthesis & Recommendations
 **Agentes**:
-  - mais_technical_excellence (agente asignado)
+  - mais_tech_excell (agente asignado)
 **Opciones**:
   - `--deep`: Analisis profundo
   - `--quick`: Analisis rapido
@@ -154,7 +152,7 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   F0: Pre-Fix & Load -> F1: Critical Fixes -> F2: High Priority Fixes -> F3: Medium Priority Fixes -> F4: Low Priority Fixes -> F5: Verification & Testing -> F6: Metrics & Progress -> F7: Synthesis & Reentry
 **Agentes**:
-  - mais_technical_excellence (agente asignado)
+  - mais_tech_excell (agente asignado)
 **Opciones**:
   - `--auto`: Auto-detectar ultimo analisis
   - `--priority=P0|P1|P2|P3`: Prioridad minima
@@ -177,7 +175,7 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   D0: Pre-Flight & Context Init -> D1: PRD Generation -> D2: Plan Creation -> D3: Executor -> D4: Analyst -> D5: Fixer -> D6: Pipeline Complete -> D7: Error Recovery -> D8: Pause/Resume -> D9: Abort
 **Agentes**:
-  - mais_master_orchestrator (agente asignado)
+  - mais_cto (agente asignado)
   - Invoca TODOS los comandos en secuencia
   - Dispatch a especialistas segun fase
 **Hooks**:
@@ -208,12 +206,37 @@ Total: 12 Comandos | 34 Agentes
 **Workflow**:
   Debate (3-15 rounds) -> Consensus building -> Parallel implementation -> Review loop
 **Agentes**:
-  - mais_master_orchestrator (moderador)
+  - mais_cto (moderador)
   - Agentes participantes segun dominio del topic
 **Uso**:
 ```
 /mais_council "Should we use GraphQL or REST for the new API?"
 /mais_council "Architecture review for microservices migration"
+```
+
+---
+
+## /mais_token_audit
+**Proposito**: Token hygiene audit con interactive survey. Detecta uso excesivo de tokens y propone optimizaciones.
+**Input**: Ninguno (opcional: --report)
+**Output**: Audit report con metricas de uso
+**Agentes**: Ninguno (script autonomo)
+**Uso**:
+```
+/mais_token_audit
+```
+
+---
+
+## /mais_change
+**Proposito**: Switch AI provider (Claude/GLM). Configura el proveedor de IA activo del framework.
+**Input**: provider (claude|glm)
+**Output**: Config actualizado en settings.local.json
+**Agentes**: Ninguno (script autonomo)
+**Uso**:
+```
+/mais_change claude
+/mais_change glm
 ```
 
 ---
@@ -468,6 +491,8 @@ MAIS_TUI_INLINE=1 /tui
 | /mais_fixer | mais_tech_one | - |
 | /mais_dev_team | mais_cto | Pipeline completo cross-domain |
 | /mais_council | mais_cto | Masters segun dominio topic |
+| /mais_token_audit | N/A (script) | - |
+| /mais_change | N/A (script) | - |
 | /mais_webOS | N/A (script) | - |
 | /tui | N/A (script) | - |
 
@@ -545,7 +570,7 @@ DEBATE MULTI-AGENTE:
 | Master | mais_back_master | mais-backend-mastery, senior-backend, mais-security-tools |
 | Master | mais_qa_master | mais-quality-tools, mais-playwright, mais-security-tools |
 | Master | mais_security_master | mais-security-tools, senior-backend, senior-architect |
-| Master | mais_ops_docs_master | mais-ops-reliability, mais-ops-tools, changelog |
+| Master | mais_ops_docs_master | mais-ops-reliability, changelog |
 | Master | mais_styles_master | mais-tailwind-complete, mais-design-system-intelligence, mais-ui-a11y-tools |
 | Master | mais_tech_excell | mais-code-analysis, mais-quality-tools, senior-architect |
 | Diamond | mais_front_one | mais-frontend-design-patterns, mais-ui-a11y-tools, mais-tailwind-complete |
@@ -556,7 +581,7 @@ DEBATE MULTI-AGENTE:
 | Diamond | mais_qa_two | mais-quality-tools, mais-security-tools, mais-planning-tools |
 | Diamond | mais_sec_one | mais-security-tools, senior-backend, senior-architect |
 | Diamond | mais_sec_two | mais-security-tools, mais-code-analysis |
-| Diamond | mais_ops_docs_one | mais-ops-reliability, changelog, mais-ops-tools |
+| Diamond | mais_ops_docs_one | mais-ops-reliability, changelog |
 | Diamond | mais_styles_one | mais-tailwind-complete, mais-design-system-intelligence, mais-ui-a11y-tools |
 | Diamond | mais_tech_one | mais-code-analysis, mais-quality-tools, senior-architect |
 | Diamond | mais_researcher | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features |
@@ -605,4 +630,4 @@ DEBATE MULTI-AGENTE:
 
 *MAIS+ Framework v10.3.2 | Inventario Completo*
 *Actualizado: 2026-03-04*
-*Refleja jerarquia v2.1.1 — 34 agentes / 12 comandos / 38 skills*
+*Refleja jerarquia v2.1.1 — 34 agentes / 14 comandos / 37 skills*

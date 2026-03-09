@@ -20,10 +20,11 @@
  * v2.19: Added githubIntelligence test suite -- Phase 4 agents + safety guards (36 suites)
  * v2.20: Added githubAgentsCli test suite -- Phase 4 CLI wiring (37 suites)
  * v2.21: Added planMode test suite -- Foundation G-6 + G-2 (38 suites)
+ * v2.22: Added 16 orphan tests (hardening x8, plan-mode x7, pipeline x1) (54 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.21.0
+ * @version 2.22.0
  */
 
 const fs = require('fs');
@@ -113,7 +114,7 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.20: 37 suites
+// v2.22: 54 suites
 // - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
 // - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {
@@ -305,6 +306,86 @@ const TEST_SUITES = {
   planMode: {
     name: 'Plan Mode (Foundation G-6 + G-2)',
     path: 'plan-mode/plan-mode.test.js',
+    critical: true
+  },
+  hardening_audit_scheduler: {
+    name: 'Hardening: Audit Scheduler',
+    path: 'hardening/audit-scheduler.test.js',
+    critical: true
+  },
+  hardening_autonomous_audit: {
+    name: 'Hardening: Autonomous Audit',
+    path: 'hardening/autonomous-audit.test.js',
+    critical: true
+  },
+  hardening_claudeignore: {
+    name: 'Hardening: Claudeignore Generator',
+    path: 'hardening/claudeignore-generator.test.js',
+    critical: true
+  },
+  hardening_file_age: {
+    name: 'Hardening: File Age Analyzer',
+    path: 'hardening/file-age-analyzer.test.js',
+    critical: true
+  },
+  hardening_parallel_scanner: {
+    name: 'Hardening: Parallel Scanner',
+    path: 'hardening/parallel-scanner.test.js',
+    critical: true
+  },
+  hardening_session_archival: {
+    name: 'Hardening: Session Archival',
+    path: 'hardening/session-archival.test.js',
+    critical: true
+  },
+  hardening_token_audit: {
+    name: 'Hardening: Token Audit',
+    path: 'hardening/token-audit.test.js',
+    critical: true
+  },
+  hardening_trends_store: {
+    name: 'Hardening: Trends Store',
+    path: 'hardening/trends-store.test.js',
+    critical: true
+  },
+  plan_mode_scorecard: {
+    name: 'Plan Mode: Agent Scorecard',
+    path: 'plan-mode/agent-scorecard.test.js',
+    critical: true
+  },
+  plan_mode_automation: {
+    name: 'Plan Mode: Automation',
+    path: 'plan-mode/automation.test.js',
+    critical: true
+  },
+  plan_mode_confidence: {
+    name: 'Plan Mode: Confidence Scorer',
+    path: 'plan-mode/confidence-scorer.test.js',
+    critical: true
+  },
+  plan_mode_data_collection: {
+    name: 'Plan Mode: Data Collection',
+    path: 'plan-mode/data-collection.test.js',
+    critical: true
+  },
+  plan_mode_effort_tracker: {
+    name: 'Plan Mode: Effort Tracker',
+    path: 'plan-mode/effort-tracker.test.js',
+    critical: true
+  },
+  plan_mode_intent: {
+    name: 'Plan Mode: Intent Analyzer',
+    path: 'plan-mode/intent-analyzer.test.js',
+    critical: true
+  },
+  plan_mode_progress_emitter: {
+    name: 'Plan Mode: Progress Emitter',
+    path: 'plan-mode/progress-emitter.test.js',
+    critical: true
+  },
+  pipeline_verify_loop: {
+    name: 'Pipeline: Verify Loop',
+    path: 'pipeline/verify-loop.test.js',
     critical: true
   }
 };

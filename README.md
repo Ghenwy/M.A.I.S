@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>37 Specialized Skills + 20 Expert Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>37 Specialized Skills + 34 Specialist Agents + 14 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -100,20 +100,20 @@ Frontend, Backend, Mobile, Architecture, Ops, Research, Automation
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg" width="48">
 
-### 20 Specialist Agents
+### 34 Specialist Agents
 
 Autonomous agents with **F0-F8 Protocol**
 
-Multi-domain, Frontend, Backend, Mobile, Security, QA, Research
+1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds
 
 </td>
 <td width="33%" align="center" valign="top">
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg" width="48">
 
-### 11 Workflow Commands
+### 14 Workflow Commands
 
-Init - PRD - Plan - Execute - Council - Analyze - Fix
+Init - PRD - Plan - Execute - Plan Mode - Council - Analyze - Fix - Dev Team - Token Audit - Change - WebOS - TUI - Start
 
 Full development lifecycle automation
 
@@ -180,7 +180,7 @@ Learning patterns, preferences
 # 1. Clone
 
 <!-- LATEST_RELEASE -->
-**Latest Release**: [v10.2.1](https://github.com/Ghenwy/M.A.I.S/releases/tag/v10.2.1) (2026-02-27)
+**Latest Release**: [v10.3.2](https://github.com/Ghenwy/M.A.I.S/releases/tag/v10.3.2) (2026-03-09)
 git clone https://github.com/Ghenwy/M.A.I.S.git && cd M.A.I.S
 
 # 2. Setup MCP (optional but recommended)
@@ -292,41 +292,61 @@ Full development lifecycle automation:
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg" width="48">
 </p>
 
-### Orchestrator
+### Challenger (F0)
 
 | Agent | Expertise |
 |-------|-----------|
-| `mais_master_orchestrator` | CTO-level orchestration, parallel dispatch (7 agents), conflict resolution |
+| `mais_cto` (Vicente) | CTO-level orchestration, strategy, cross-domain decisions |
 
-### Platform Agents
+### Masters (F1-F2, 7 agents)
 
-| Agent | Expertise |
-|-------|-----------|
-| `mais_back_api_platform` | Backend + API + DB + Migrations + Feature Flags |
-| `mais_frontend_ui_platform` | Architecture + Design System + Tokens + A11y + Performance |
-| `mais_mobile_platform` | React Native, Flutter, PWA, mobile-first patterns |
+| Agent | Domain | Expertise |
+|-------|--------|-----------|
+| `mais_front_master` | Frontend | React/Next.js, design systems, A11y |
+| `mais_back_master` | Backend | Scalable systems, APIs, databases |
+| `mais_qa_master` | QA | Testing strategy, observability, SRE |
+| `mais_security_master` | Security | Pentesting, hardening, compliance |
+| `mais_ops_docs_master` | Ops & Docs | Runbooks, incidents, operational docs |
+| `mais_styles_master` | Styles | Design tokens, brand consistency |
+| `mais_tech_excell` | Technical Excellence | Code review, architecture, simplification |
 
-### Quality & Security
+### Diamonds (F3-F5, 12 agents)
 
-| Agent | Expertise |
-|-------|-----------|
-| `mais_technical_excellence` | Code review, simplification, architecture, incidents |
-| `mais_quality_assurance` | QA strategy, SRE/observability, security red-team |
-| `mais_security_specialist` | Pentesting, hardening, compliance, secrets management |
-| `mais_ops_guardian` | SRE + Observability + Documentation + API Integrity |
+| Agent | Domain | Expertise |
+|-------|--------|-----------|
+| `mais_front_one` | Frontend | Feature implementation, optimization |
+| `mais_front_two` | Frontend | Advanced patterns, state management |
+| `mais_back_one` | Backend | Core systems, migrations |
+| `mais_back_two` | Backend | Feature APIs, integrations |
+| `mais_qa_one` | QA | Test automation, strategy |
+| `mais_qa_two` | QA | E2E testing, performance |
+| `mais_sec_one` | Security | Vulnerability assessment, hardening |
+| `mais_sec_two` | Security | Compliance, secrets management |
+| `mais_ops_docs_one` | Ops & Docs | Runbooks, playbooks |
+| `mais_styles_one` | Styles | Component design, tokens |
+| `mais_tech_one` | Tech | Code analysis, refactoring |
+| `mais_researcher` | Research | Deep investigation, synthesis |
 
-### Research & Design
+### Emeralds (F6-F8, 14 agents)
 
-| Agent | Expertise |
-|-------|-----------|
-| `mais_deep_researcher` | Deep research, synthesis, recommendations |
-| `mais_ui_ux_visual` | UI/UX + Design System + A11y + i18n |
+| Agent | Domain | Expertise |
+|-------|--------|-----------|
+| `mais_front_worker_one` | Frontend | Component builds, UI implementation |
+| `mais_front_worker_two` | Frontend | Style integration, responsive design |
+| `mais_front_worker_three` | Frontend | Testing, accessibility validation |
+| `mais_back_worker_one` | Backend | Endpoint implementation, data access |
+| `mais_back_worker_two` | Backend | Query optimization, caching |
+| `mais_back_worker_three` | Backend | Integration, deployment automation |
+| `mais_qa_worker_one` | QA | Unit test execution, coverage |
+| `mais_qa_worker_two` | QA | Integration testing, test data |
+| `mais_qa_worker_three` | QA | Smoke testing, validation |
+| `mais_sec_worker_one` | Security | Basic scanning, log analysis |
+| `mais_sec_worker_two` | Security | Configuration hardening |
+| `mais_ops_docs_worker_one` | Ops & Docs | Documentation, commit validation |
+| `mais_styles_worker_one` | Styles | CSS implementation, responsive fixes |
+| `mais_tech_worker_one` | Tech | Script execution, minor fixes |
 
-### Legion Swarm (Parallel Execution)
-
-| Agent | Role |
-|-------|------|
-| `mais_z_legion[1-10]` | Multi-skill executors for parallel task delegation |
+**Hierarchy Protocol**: F0 (strategic) -> F1-F2 (master-level analysis) -> F3-F5 (implementation) -> F6-F8 (execution)
 
 **All agents use F0-F8 Protocol**: F0 Precondition -> F1 Discovery -> F2-F6 Analysis -> F7 Decision -> F8 Fix Plan
 
@@ -342,9 +362,9 @@ Full development lifecycle automation:
 .claude/
 ├── CLAUDE.md            # Source of Truth (SOT) - Index
 ├── CHANGELOG.md         # Framework change history
-├── agents/              # 20 Specialist agents (F0-F8 protocols)
+├── agents/              # 34 Specialist agents (F0-F8 protocols)
 │   └── CLAUDE.md        # Claude Cascade - Agents module
-├── commands/            # 11 Workflow commands
+├── commands/            # 14 Workflow commands
 │   └── CLAUDE.md        # Claude Cascade - Commands module
 ├── templates/           # Schemas, prompts, shared patterns
 │   └── CLAUDE.md        # Claude Cascade - Templates module
@@ -386,7 +406,7 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 |--------|-----------|---------|
 | SOT | `.claude/CLAUDE.md` | Index, routing, critical rules |
 | Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 protocol |
-| Commands | `.claude/commands/CLAUDE.md` | 11 commands, workflow |
+| Commands | `.claude/commands/CLAUDE.md` | 14 commands, workflow |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
 | Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier memory |
@@ -483,8 +503,8 @@ MAIS+ Framework is proprietary software. See [LICENSE](LICENSE) for terms. Educa
 - **Claude Cascade**: Native RAG-like system for efficient token usage
 - **Persistent Memory**: 3-tier system remembers across sessions
 - **Specialized Skills**: 37 domain-specific capabilities, not generic coding
-- **Specialist Agents**: 20 autonomous agents with F0-F8 protocols
-- **Workflow Commands**: 11 commands for full development lifecycle
+- **Specialist Agents**: 34 autonomous agents with F0-F8 protocols
+- **Workflow Commands**: 14 commands for full development lifecycle
 - **Quality Gates**: Built-in validation from PoC to Enterprise
 - **Zero Dependencies**: Pure Node.js/Python, no external services
 </details>

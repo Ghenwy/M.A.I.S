@@ -3,6 +3,7 @@
 **Generado**: 2026-02-27
 **Version Framework**: v10.3.2
 **Total Skills**: 37
+**Nota**: mais-ops-tools, mais-dashboard, remote-monitor no existen en disco — removidos del inventario.
 
 ---
 
@@ -192,16 +193,6 @@
 - Observability gaps analysis
 **Output**: reliability-decision.json, gap-analysis.json, action-plan.md
 
-### mais-ops-tools
-**Tipo**: Ops
-**Invocacion**: /mais-ops-tools
-**Proposito**: Ops tooling: Predictive Quota Intelligence, Memory Entry Deduplication.
-**Archivos**: SKILL.md
-**Casos de uso**:
-- Predict quota exhaustion
-- Deduplicate memory entries
-**Output**: JSON reports with predictions
-
 ### mais-playwright
 **Tipo**: Ops
 **Invocacion**: /mais-playwright
@@ -372,15 +363,25 @@
 - CVE prioritization, compliance checking
 **Output**: JSON reports with security findings
 
-### mais-dashboard
-**Tipo**: Tooling
-**Invocacion**: /mais-dashboard
-**Proposito**: Dashboard launcher with dynamic mode selection (Web/TUI) for real-time executor monitoring.
-**Archivos**: mais-dashboard.md
+### mais-council
+**Tipo**: Automation
+**Invocacion**: /mais-council
+**Proposito**: Multi-agent council debates with consensus building. 3-15 debate rounds, autonomous execution.
+**Archivos**: SKILL.md
 **Casos de uso**:
-- Real-time executor monitoring
-- Web dashboard (SSE :3333) or TUI
-**Output**: Dashboard UI with metrics, state, events
+- Architecture decisions via debate
+- Multi-perspective consensus building
+**Output**: Consensus report with implementation
+
+### mais-skill-creator
+**Tipo**: Automation
+**Invocacion**: /mais-skill-creator
+**Proposito**: Create new MAIS+ skills from spec. Generates SKILL.md, references, contracts.
+**Archivos**: SKILL.md
+**Casos de uso**:
+- Define and scaffold new domain skills
+- Generate skill contracts and quality gates
+**Output**: New skill directory with complete spec
 
 ### remote-sync (NUEVO v10.3.2)
 **Tipo**: Automation
@@ -405,16 +406,6 @@
 - Content sites, blogs, documentation
 - Marketing pages, zero-JS-by-default
 **Output**: Configured Astro project with content collections
-
-### remote-monitor (NUEVO v10.3.2)
-**Tipo**: Other
-**Invocacion**: /remote-monitor
-**Proposito**: Remote monitoring operations for distributed framework usage.
-**Archivos**: SKILL.md
-**Casos de uso**:
-- Remote monitoring
-- Health check operations
-**Output**: Monitoring status reports
 
 ### senior-frontend
 **Tipo**: Other
@@ -448,7 +439,6 @@
 | mais-design-system-intelligence | Architecture | /mais-design-system-intelligence | Design guidelines |
 | mais-ui-a11y-tools | Architecture | /mais-ui-a11y-tools | A11y reports |
 | mais-ops-reliability | Ops | /mais-ops-reliability | reliability-decision.json |
-| mais-ops-tools | Ops | /mais-ops-tools | Quota reports |
 | mais-playwright | Ops | /mais-playwright | E2E reports |
 | mais-deepresearch | Research | /mais-deepresearch | research-bible.md |
 | mais-deepresearchmicro | Research | /mais-deepresearchmicro | research-micro.json |
@@ -465,10 +455,10 @@
 | mais-code-analysis | Tooling | /mais-code-analysis | Code analysis |
 | mais-quality-tools | Tooling | /mais-quality-tools | QA reports |
 | mais-security-tools | Tooling | /mais-security-tools | Security findings |
-| mais-dashboard | Tooling | /mais-dashboard | Dashboard UI |
 | **remote-sync** | **Automation** | **/remote-sync** | **Sync reports** |
+| **mais-council** | **Automation** | **/mais-council** | **Consensus report** |
+| **mais-skill-creator** | **Automation** | **/mais-skill-creator** | **Skill spec** |
 | mais-astro | Other | /mais-astro | Astro project |
-| **remote-monitor** | **Other** | **/remote-monitor** | **Monitor reports** |
 | **senior-frontend** | **Other** | **/senior-frontend** | **Review reports** |
 
 ---
@@ -481,10 +471,10 @@
 | Backend | mais-backend-mastery, senior-backend | 2 |
 | Languages | mais-typescript, mais-python, mais-java, mais-js, mais-telegram | 5 |
 | Architecture | senior-architect, mais-design-system-intelligence, mais-ui-a11y-tools | 3 |
-| Ops/SRE | mais-ops-reliability, mais-ops-tools, mais-playwright | 3 |
+| Ops/SRE | mais-ops-reliability, mais-playwright | 2 |
 | Research/Planning | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features, mais-brainstorming, mais-planning-tools | 5 |
-| Automation/Tooling | mais-dispatching-parallel-agents, mais-git-sync, mais-github-actions, changelog, mais-enhance, mais-learn, mais-context, mais-code-analysis, mais-quality-tools, mais-security-tools, mais-dashboard, remote-sync | 12 |
-| Other | mais-astro, remote-monitor, senior-frontend | 3 |
+| Automation/Tooling | mais-dispatching-parallel-agents, mais-git-sync, mais-github-actions, changelog, mais-enhance, mais-learn, mais-context, mais-code-analysis, mais-quality-tools, mais-security-tools, remote-sync, mais-council, mais-skill-creator | 13 |
+| Other | mais-astro, senior-frontend | 2 |
 | **Total** | | **37** |
 
 ---
@@ -499,7 +489,7 @@
 | Con IA-First Contract | 33 |
 | Con Quality Gates | 33 |
 | Con Error Codes | 33 |
-| Nuevos en v10.3.2 | 5 (mais-telegram, mais-github-actions, remote-sync, remote-monitor, senior-frontend) |
+| Nuevos en v10.3.2 | 5 (mais-telegram, mais-github-actions, remote-sync, mais-council, mais-skill-creator) |
 
 ---
 
