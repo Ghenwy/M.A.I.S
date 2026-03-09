@@ -1,10 +1,5 @@
 ---
-id: RULE-TECH-001
-domain: tech
-tier: all
-enforcement: automated
-error_codes: [GEN-CONFIG-001, GEN-ERRORS-001]
-last_verified: 2026-03-05
+description: Development basics for CleanCode gates (CCN <=15, function <=125 LOC, module <=650 LOC, nesting <=5), architecture patterns (Hexagonal/ATDD/Clean), error handling (typed errors, no silent catch), and file/path rules
 ---
 # Develop Basics Rules -- MAIS+ v10.3.2
 

@@ -1,9 +1,5 @@
 ---
-id: RULE-ALL-002
-domain: all
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Rules module index and structural guide listing all 16 rule files with their categories, rule-to-agent matrix, and key concepts (RUNNABILITY_GAP, ASCII 7-bit, canonical paths, evidence required, DevFamily trio)
 ---
 # RULES - MAIS+ Framework v10.3.2
 

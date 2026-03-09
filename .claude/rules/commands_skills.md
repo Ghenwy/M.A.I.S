@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-005
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Commands and skills rules for contracts (inputs/outputs/error_codes), invocation (Skill tool mandatory), output routing (<10K tokens Skill, >=10K Agent tool), evidence storage (.claude/Framework/), and simulation prohibition
 ---
 # Commands and Skills Rules -- MAIS+ v10.3.2
 

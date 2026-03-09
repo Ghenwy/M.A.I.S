@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-09T02:21:45.954Z",
+  "generated": "2026-03-09T03:18:17.418Z",
   "version": "1.0.0",
   "totalSkills": 37,
   "summary": {
@@ -534,11 +534,9 @@
       "name": "mais-deepresearch",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Deep web research with evidence, citations, contradictions, and actionable recommendations. ALWAYS use this skill whenever the user asks to: research a topic, investigate X, compare technologies/frameworks/tools/libraries, find best practices, analyze options for a decision, gather competitive intelligence, verify claims with sources, understand consensus on controversial topics, or needs data-dri...",
-      "purpose": "Deep web research with evidence, citations, contradictions, and actionable recommendations",
-      "useCases": [
-        "'Should I use Next"
-      ],
+      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, vale la pena), investigates before committing, or asks about community consensus. Key patterns: 'vs' comparison, 'should I use/choose', 'worth it', 'inv...",
+      "purpose": "Deep research for technology decisions with evidence, citations, and recommendations",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-deepresearch",
