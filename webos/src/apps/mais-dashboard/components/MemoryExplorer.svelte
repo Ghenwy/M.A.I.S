@@ -17,6 +17,7 @@
     entryCount: number;
     status: 'loading' | 'loaded' | 'error';
     error?: string;
+    markdownContent?: string;
   }
 
   interface DataSource {
@@ -32,9 +33,10 @@
   let searchQuery = $state('');
 
   let tiers = $state<MemoryTier[]>([
-    { key: 'agent',     label: 'Agent Memory',     path: '.claude/Memory/agentMemory.json',     color: 'var(--mais-green)', badge: 'MB-*',    entries: [], entryCount: 0, status: 'loading' },
-    { key: 'framework', label: 'Framework Memory',  path: '.claude/Memory/frameworkMemory.json', color: 'var(--mais-cyan)',  badge: 'K-*',     entries: [], entryCount: 0, status: 'loading' },
-    { key: 'mais',      label: 'MAIS Memory',       path: '.claude/Memory/maisMemory.json',      color: 'var(--mais-sky)',   badge: 'P/N-*',   entries: [], entryCount: 0, status: 'loading' },
+    { key: 'agent',     label: 'Agent Memory',     path: '.claude/Memory/agentMemory.json',     color: 'var(--mais-green)',          badge: 'MB-*',      entries: [], entryCount: 0, status: 'loading' },
+    { key: 'framework', label: 'Framework Memory',  path: '.claude/Memory/frameworkMemory.json', color: 'var(--mais-cyan)',           badge: 'K-*',       entries: [], entryCount: 0, status: 'loading' },
+    { key: 'mais',      label: 'MAIS Memory',       path: '.claude/Memory/maisMemory.json',      color: 'var(--mais-sky)',            badge: 'P/N-*',     entries: [], entryCount: 0, status: 'loading' },
+    { key: 'agentKb',   label: 'Agent KB',          path: '.claude/agent-memory',               color: 'var(--mais-purple, #a78bfa)', badge: 'MEMORY.md', entries: [], entryCount: 0, status: 'loading' },
   ]);
 
   const DATA_SOURCES: DataSource[] = [
@@ -56,10 +58,42 @@
 
   let dataSources = $state(DATA_SOURCES);
 
+  let selectedAgentMd = $state<{ agentName: string; content: string; loading: boolean } | null>(null);
+
   async function readMaisFile(relativePath: string): Promise<{ ok: boolean; data: string }> {
     const absPath = relativePath.startsWith('http') ? relativePath : `${getMaisRoot()}/${relativePath}`;
     const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
     return res.json() as Promise<{ ok: boolean; data: string }>;
+  }
+
+  async function loadAgentKbTier(): Promise<void> {
+    const tierIdx = tiers.findIndex(t => t.key === 'agentKb');
+    if (tierIdx < 0) return;
+    try {
+      const absPath = `${getMaisRoot()}/.claude/agent-memory`;
+      const res = await fetch(`/api/fs/list?path=${encodeURIComponent(absPath)}`);
+      const json = await res.json() as { ok: boolean; data: Array<{ name: string; type: string; path: string }> };
+      if (!json.ok) throw new Error('list failed');
+      const agents = json.data.filter((e: { type: string }) => e.type === 'directory');
+      const entries = agents.map((a: { name: string; path: string }) => ({
+        key: a.name,
+        value: { agentName: a.name, memPath: `${a.path}/MEMORY.md` }
+      }));
+      tiers[tierIdx] = { ...tiers[tierIdx], entries, entryCount: entries.length, status: 'loaded' };
+    } catch (e) {
+      tiers[tierIdx] = { ...tiers[tierIdx], status: 'error', error: e instanceof Error ? e.message : 'list error' };
+    }
+  }
+
+  async function loadAgentMarkdown(agentName: string, memPath: string): Promise<void> {
+    selectedAgentMd = { agentName, content: '', loading: true };
+    try {
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(memPath)}`);
+      const json = await res.json() as { ok: boolean; data: string };
+      selectedAgentMd = { agentName, content: json.ok ? json.data : '(no content)', loading: false };
+    } catch {
+      selectedAgentMd = { agentName, content: '(read error)', loading: false };
+    }
   }
 
   async function loadTier(key: string): Promise<void> {
@@ -101,7 +135,7 @@
   }
 
   onMount(async () => {
-    await Promise.all(tiers.map(t => loadTier(t.key)));
+    await Promise.all([...tiers.filter(t => t.key !== 'agentKb').map(t => loadTier(t.key)), loadAgentKbTier()]);
     // Check data sources in parallel (non-blocking)
     Promise.all(dataSources.filter(s => s.status === 'checking').map(s => checkDataSource(s.id)));
   });
@@ -119,6 +153,12 @@
 
   function selectEntry(e: unknown): void {
     const entry = e as { key: string; value: unknown };
+    if (selectedTier === 'agentKb') {
+      const val = entry.value as { agentName: string; memPath: string };
+      selectedEntry = { key: entry.key, value: entry.value };
+      loadAgentMarkdown(val.agentName, val.memPath);
+      return;
+    }
     selectedEntry = selectedEntry?.key === entry.key ? null : { key: entry.key, value: entry.value };
   }
 
@@ -166,7 +206,7 @@
           <button
             class="tier-btn"
             class:active={selectedTier === tier.key}
-            onclick={() => { selectedTier = tier.key; selectedEntry = null; }}
+            onclick={() => { selectedTier = tier.key; selectedEntry = null; selectedAgentMd = null; }}
             aria-pressed={selectedTier === tier.key}
           >
             <span class="tier-dot" style="background:{tier.color}"></span>
@@ -228,7 +268,14 @@
 
       <!-- Detail panel -->
       <aside class="entry-detail" aria-label="Entry detail">
-        {#if selectedEntry}
+        {#if selectedTier === 'agentKb' && selectedAgentMd}
+          <h4 class="detail-id" style="color:var(--mais-purple, #a78bfa)">{selectedAgentMd.agentName}</h4>
+          {#if selectedAgentMd.loading}
+            <p class="state-msg">Loading&hellip;</p>
+          {:else}
+            <pre class="detail-md">{selectedAgentMd.content}</pre>
+          {/if}
+        {:else if selectedEntry}
           <h4 class="detail-id" style="color:{activeTier?.color}">{selectedEntry.key}</h4>
           <pre class="detail-json" aria-label="Entry JSON">{JSON.stringify(selectedEntry.value, null, 2)}</pre>
         {:else}
@@ -448,6 +495,20 @@
     overflow-y: auto;
     max-height: 300px;
     margin: 0;
+  }
+  .detail-md {
+    font-family: 'DM Sans', 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--db-text-dim);
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--db-sunken);
+    border-radius: var(--mais-radius-sm);
+    padding: var(--mais-space-2);
+    overflow-y: auto;
+    max-height: 400px;
+    margin: 0;
+    line-height: 1.5;
   }
 
   /* Sources table */
