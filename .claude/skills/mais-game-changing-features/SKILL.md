@@ -3,9 +3,9 @@ name: mais-game-changing-features
 description: TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed). DEFAULT=efficiency: gap analysis of X + exponential improvement proposals. Focus: what features could improve X exponentially, complemented by velocity/precision/quality optimization.
 ---
 
-# 10x Mode v4.2 - MAIS+ Edition
+# 10x Mode v4.3 - MAIS+ Edition (Autopilot)
 
-Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**.
+Strategic product thinking. Find moves that 10x product value with **guaranteed output** and **MAIS+ Identity**. **FULL AUTOPILOT by default (HR-007).**
 
 ## HARD RULES (Non-Negotiable)
 
@@ -20,7 +20,7 @@ BEFORE any analysis:
 ### HR-002: Phase Execution Order
 MANDATORY sequential execution. NO phase may start until previous complete:
 P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6 -> P7 -> P8
-Each phase HALTs on incomplete checkpoint.
+Each phase: WARN on incomplete checkpoint, CONTINUE execution (HR-007 autopilot).
 
 ### HR-003: CoT Mandatory
 Chain-of-Thought is MANDATORY for ALL sessions. NO skip flag exists. OUTPUT section "## M.A.R.V.I.S Reasoning Chain" MUST exist.
@@ -33,6 +33,15 @@ Session is NOT complete until: Directory exists `.claude/docs/ai/<product>/10x/`
 
 ### HR-006: Guaranteed Output
 EVERY session MUST produce: 4 Game-Changers + 6 Mid-Range + 10 Gems. IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE.
+
+### HR-007: Autopilot Mode (DEFAULT)
+BEFORE any phase execution:
+- DEFAULT: --autopilot enabled (zero user interaction)
+- OPTIONAL: --interactive to enable confirmations/surveys
+- Survey bypassed: use smart defaults
+- Council auto-proceeds: consensus calculated, not approved
+- All checkpoints: WARN + continue (no HALT except critical errors)
+- Only HALT on: missing product (10X-NO-PRODUCT)
 
 ---
 
@@ -67,13 +76,21 @@ EVERY session MUST produce: 4 Game-Changers + 6 Mid-Range + 10 Gems. IF count mi
 ## Invocation
 
 ```
-/mais-game-changing-features <product> [objective] [--ci]
+/mais-game-changing-features <product> [objective] [--ci] [--interactive]
 ```
 
 | Flag | Triggers | Token Cost |
 |------|----------|------------|
-| (none) | Full workflow (CoT + Council MANDATORY) | ~35K |
+| (none) | Full autopilot workflow (zero interaction) | ~35K |
 | --ci | + Competitive Intelligence | +5K |
+| --interactive | Enable confirmations at P5/P6 | ~35K |
+
+**BEHAVIOR**:
+- Default: P0-P8 executes without ANY user interaction
+- Checkpoints: WARN on incomplete, continue execution
+- Council: auto-generate consensus, no approval needed
+- Refinement: auto-refine [Fire] ideas
+- Output: auto-create directory + file
 
 **REMOVED**: `--no-council` (HR-004), `--compact` (HR-003)
 
@@ -117,7 +134,7 @@ ARTEFACT: Gap Matrix
 THOUGHT-CHAIN (5): 1.Intent 2.Context 3.Constraints 4.Risks 5.Strategy
 ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
 
-**CHECKPOINT P0-OUT**: [ ] Context Matrix [ ] CoT 5-thoughts | IF unchecked: ERROR 10X-P0-INCOMPLETE
+**CHECKPOINT P0-OUT**: [ ] Context Matrix [ ] CoT 5-thoughts | WARN if incomplete, CONTINUE
 
 ---
 
@@ -143,7 +160,7 @@ ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
 | Core Action | What action? | [REQUIRED] |
 | Pain Points | What hurts (quantified)? | [REQUIRED] |
 
-**CHECKPOINT P1-OUT**: [ ] All 4 dimensions | IF unchecked: ERROR 10X-P1-INCOMPLETE
+**CHECKPOINT P1-OUT**: [ ] All 4 dimensions | WARN if incomplete, CONTINUE
 
 ---
 
@@ -157,7 +174,7 @@ ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
 | Medium | 10x faster core? Unused data? Automation? | 6 |
 | Small | Single button saves minutes? Hidden info? | 10 |
 
-**CHECKPOINT P2-OUT**: [ ] 4 Massive [ ] 6 Medium [ ] 10 Small | IF unchecked: ERROR 10X-P2-INCOMPLETE
+**CHECKPOINT P2-OUT**: [ ] 4 Massive [ ] 6 Medium [ ] 10 Small | WARN if incomplete, CONTINUE
 
 ---
 
@@ -174,7 +191,7 @@ ARTEFACT: "## M.A.R.V.I.S Reasoning Chain"
 6. MAIS+ Alignment?
 7. Fallback Plan?
 
-**CHECKPOINT P3-OUT**: [ ] 4 Massive incubated [ ] 6 Medium incubated | IF unchecked: ERROR 10X-P3-INCOMPLETE
+**CHECKPOINT P3-OUT**: [ ] 4 Massive incubated [ ] 6 Medium incubated | WARN if incomplete, CONTINUE
 
 ---
 
@@ -195,11 +212,11 @@ THOUGHT-CHAIN per idea: 1.Reach 2.Impact 3.Effort 4.Differentiation 5.MAIS+ Fit
 
 **Confidence**: High/Med/Low + Data quality + Assumption risk + Validation path
 
-**CHECKPOINT P4-OUT**: [ ] 20 ideas scored [ ] Confidence each | IF unchecked: ERROR 10X-P4-INCOMPLETE
+**CHECKPOINT P4-OUT**: [ ] 20 ideas scored [ ] Confidence each | WARN if incomplete, CONTINUE
 
 ---
 
-### P5: Council Mode (F5) - MANDATORY
+### P5: Council Mode (F5) - MANDATORY BUT AUTO
 
 **CHECKPOINT P5-IN**: P4-OUT passed
 
@@ -213,24 +230,37 @@ EXECUTE `modules/council-validator.md` for ALL GC (4) + MR (6):
 | User | Value | "Would I use?" |
 | Competitor | Market | "Competitor response?" |
 
+**AUTO-CONSENSUS PROTOCOL (HR-007)**:
+- Auto-generate 5 perspectives per idea
+- Auto-calculate consensus (majority vote: 3+ agree)
+- Auto-endorse if score >= 70 | Auto-downgrade if score < 50
+- NO user approval required in --autopilot mode
+- IF --interactive: pause for user review
+
 **Consensus**: [Achieved/Divided] | **Final**: [Endorse/Downgrade/Reject] | **Confidence**: [Original]->[Post-Council]
 
-**CHECKPOINT P5-OUT**: [ ] 4 GC council [ ] 6 MR council [ ] Consensus each | IF unchecked: ERROR 10X-P5-INCOMPLETE
+**CHECKPOINT P5-OUT**: [ ] 4 GC council [ ] 6 MR council [ ] Consensus each | WARN if incomplete, CONTINUE
 
 ---
 
-### P6: Refinement - MANDATORY
+### P6: Refinement - MANDATORY (AUTO IN --autopilot)
 
 **CHECKPOINT P6-IN**: P5-OUT passed
 
 R1 (Raw) -> R2 (Mitigate) -> R3 (Mature) for [Fire] ideas only.
 First Principles Drill (5 Whys) for Massive [Fire].
 
-**CHECKPOINT P6-OUT**: [ ] [Fire] refined R1-R3 [ ] First Principles | IF unchecked: ERROR 10X-P6-INCOMPLETE
+**AUTO-REFINEMENT (HR-007)**:
+- Auto-apply R1-R3 transformation for all [Fire] ideas
+- Auto-execute 5 Whys for each Massive [Fire]
+- NO confirmation required in --autopilot mode
+- IF --interactive: pause for user approval
+
+**CHECKPOINT P6-OUT**: [ ] [Fire] refined R1-R3 [ ] First Principles | WARN if incomplete, CONTINUE
 
 ---
 
-### P7: Brand Enforcer (F6) - MANDATORY
+### P7: Brand Enforcer (F6) - MANDATORY (AUTO-FIX)
 
 **CHECKPOINT P7-IN**: P6-OUT passed
 
@@ -244,13 +274,16 @@ EXECUTE `modules/brand-enforcer.md`:
 | Encoding | PASS |
 | Scoring | PASS |
 
-Auto-Fix: 3 attempts then soft-fail
+**AUTO-FIX PROTOCOL (HR-007)**:
+- Auto-fix violations (3 attempts max)
+- Soft-fail: continue with WARN if unfixable
+- NO halt on non-critical violations
 
-**CHECKPOINT P7-OUT**: [ ] 5 criteria checked [ ] PASS or soft-fail | IF critical: ERROR 10X-P7-CRITICAL
+**CHECKPOINT P7-OUT**: [ ] 5 criteria checked [ ] PASS or soft-fail | WARN + CONTINUE
 
 ---
 
-### P8: Output - MANDATORY
+### P8: Output - MANDATORY (AUTO-CREATE)
 
 **CHECKPOINT P8-IN**: P7-OUT passed
 
@@ -258,9 +291,15 @@ Auto-Fix: 3 attempts then soft-fail
 **File**: `.claude/docs/ai/<product>/10x/session-N.md`
 **Contents**: Header + CoT + Context + Value + 4GC + 6MR + 10Gems + Roadmap + Brand
 
-**CHECKPOINT P8-OUT**: [ ] Dir created [ ] File created [ ] All sections | IF unchecked: ERROR 10X-P8-OUTPUT-FAILED
+**AUTO-CREATE PROTOCOL (HR-007)**:
+- Auto-create directory if not exists
+- Auto-increment session-N.md number
+- Auto-write all sections
+- NO confirmation required
 
-**SESSION COMPLETE**: All checkpoints passed
+**CHECKPOINT P8-OUT**: [ ] Dir created [ ] File created [ ] All sections | WARN if incomplete, LOG result
+
+**SESSION COMPLETE**: Output file created at `.claude/docs/ai/<product>/10x/session-N.md`
 
 ---
 
