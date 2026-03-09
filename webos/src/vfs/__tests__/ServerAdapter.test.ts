@@ -1,7 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ServerAdapter } from '../ServerAdapter';
+import * as CsrfService from '../../services/CsrfService';
 
 function mockFetch(response: unknown, ok = true): ReturnType<typeof vi.fn> {
+  return vi.fn().mockResolvedValue({
+    ok,
+    json: vi.fn().mockResolvedValue(response),
+  });
+}
+
+function mockFetchWithCsrf(response: unknown, ok = true): ReturnType<typeof vi.fn> {
   return vi.fn().mockResolvedValue({
     ok,
     json: vi.fn().mockResolvedValue(response),
@@ -42,7 +50,10 @@ describe('ServerAdapter', () => {
       vi.stubGlobal('fetch', mockFetch(payload));
       const result = await adapter.read('/file.txt');
       expect(result.ok).toBe(true);
-      expect(result.data).toBeInstanceOf(Uint8Array);
+      // Use constructor check instead of toBeInstanceOf for Vitest compatibility
+      expect(result.data).toBeTruthy();
+      expect(result.data?.constructor.name).toBe('Uint8Array');
+      expect(Array.from(result.data!)).toEqual(Array.from(new TextEncoder().encode('hello')));
     });
 
     it('should return error result when json.ok is false', async () => {
@@ -62,19 +73,19 @@ describe('ServerAdapter', () => {
   describe('write', () => {
     it('should POST to /api/fs/write with json body', async () => {
       const payload = { ok: true };
-      const fetchMock = mockFetch(payload);
-      vi.stubGlobal('fetch', fetchMock);
+      const fetchWithCsrfMock = mockFetchWithCsrf(payload);
+      vi.spyOn(CsrfService, 'fetchWithCsrf').mockImplementation(fetchWithCsrfMock);
       const data = new TextEncoder().encode('content');
       const result = await adapter.write('/file.txt', data);
       expect(result.ok).toBe(true);
-      const [url, opts] = fetchMock.mock.calls[0] as [string, RequestInit];
+      const [url, opts] = fetchWithCsrfMock.mock.calls[0] as [string, RequestInit];
       expect(url).toBe('/api/fs/write');
       expect(opts.method).toBe('POST');
       expect(opts.headers).toMatchObject({ 'Content-Type': 'application/json' });
     });
 
     it('should return error result when fetch throws', async () => {
-      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network fail')));
+      vi.spyOn(CsrfService, 'fetchWithCsrf').mockRejectedValue(new Error('network fail'));
       const result = await adapter.write('/file.txt', new Uint8Array());
       expect(result.ok).toBe(false);
     });
@@ -83,16 +94,16 @@ describe('ServerAdapter', () => {
   describe('delete', () => {
     it('should POST to /api/fs/delete', async () => {
       const payload = { ok: true };
-      const fetchMock = mockFetch(payload);
-      vi.stubGlobal('fetch', fetchMock);
+      const fetchWithCsrfMock = mockFetchWithCsrf(payload);
+      vi.spyOn(CsrfService, 'fetchWithCsrf').mockImplementation(fetchWithCsrfMock);
       const result = await adapter.delete('/file.txt');
       expect(result.ok).toBe(true);
-      const [url] = fetchMock.mock.calls[0] as [string];
+      const [url] = fetchWithCsrfMock.mock.calls[0] as [string];
       expect(url).toBe('/api/fs/delete');
     });
 
     it('should return error result when fetch throws', async () => {
-      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network fail')));
+      vi.spyOn(CsrfService, 'fetchWithCsrf').mockRejectedValue(new Error('network fail'));
       const result = await adapter.delete('/file.txt');
       expect(result.ok).toBe(false);
     });
@@ -136,11 +147,11 @@ describe('ServerAdapter', () => {
 
   describe('mkdir', () => {
     it('should POST to /api/fs/mkdir', async () => {
-      const fetchMock = mockFetch({ ok: true });
-      vi.stubGlobal('fetch', fetchMock);
+      const fetchWithCsrfMock = mockFetchWithCsrf({ ok: true });
+      vi.spyOn(CsrfService, 'fetchWithCsrf').mockImplementation(fetchWithCsrfMock);
       const result = await adapter.mkdir('/new/dir');
       expect(result.ok).toBe(true);
-      const [url] = fetchMock.mock.calls[0] as [string];
+      const [url] = fetchWithCsrfMock.mock.calls[0] as [string];
       expect(url).toBe('/api/fs/mkdir');
     });
   });
