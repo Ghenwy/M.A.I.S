@@ -63,7 +63,7 @@ const DIRECTORY_PATTERNS = {
 function detectFramework(projectRoot) {
   const detected = [];
 
-  for (const [framework, patterns] of Object.entries(FRamework_PATTERNS)) {
+  for (const [framework, patterns] of Object.entries(FRAMEWORK_PATTERNS)) {
     for (const pattern of patterns) {
       if (pattern.includes(' ')) {
         // Special case: check package.json for dependencies

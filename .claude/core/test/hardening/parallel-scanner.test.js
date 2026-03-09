@@ -15,6 +15,7 @@ const fs = require('fs');
 
 const { ParallelScanner, parallelScan, DEFAULT_CONFIG } = require('../../scripts/token-audit/scanner/parallel-scanner');
 const { distributeFiles, getChunkStats, validateDistribution } = require('../../scripts/token-audit/scanner/chunk-distributor');
+const { getProjectRoot } = require('../../scripts/shared/project-root');
 
 describe('Parallel Context Scanner', () => {
   let testDir;
@@ -22,7 +23,7 @@ describe('Parallel Context Scanner', () => {
 
   beforeEach(() => {
     // Create temporary test directory
-    testDir = path.join(process.cwd(), '.claude', 'Framework', 'temp', 'scanner-test');
+    testDir = path.join(getProjectRoot(), '.claude', 'Framework', 'temp', 'scanner-test');
     fs.mkdirSync(testDir, { recursive: true });
   });
 
@@ -345,7 +346,7 @@ describe('Parallel Context Scanner', () => {
 
   describe('Integration', () => {
     it('should scan .claude directory structure', async () => {
-      const claudeDir = path.join(process.cwd(), '.claude');
+      const claudeDir = path.join(getProjectRoot(), '.claude');
 
       // Skip if directory doesn't exist
       if (!fs.existsSync(claudeDir)) {

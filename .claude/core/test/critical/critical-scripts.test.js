@@ -507,14 +507,14 @@ if (fs.existsSync(agentMemoryPath)) {
     const memory = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
 
     // Test 10.1: Memory has compact_count
-    if (typeof memory.memory_bank.compact_count === 'number') {
+    if (memory.memory_bank && typeof memory.memory_bank.compact_count === 'number') {
       pass(`agentMemory has compact_count: ${memory.memory_bank.compact_count}`);
     } else {
       warn('agentMemory missing compact_count field');
     }
 
     // Test 10.2: Entries have required fields
-    const entries = memory.memory_bank.entries || [];
+    const entries = (memory.memory_bank && memory.memory_bank.entries) || [];
     if (entries.length > 0) {
       const firstEntry = entries[0];
       const requiredFields = ['id', 'timestamp', 'agent', 'scope', 'metrics', 'notes'];

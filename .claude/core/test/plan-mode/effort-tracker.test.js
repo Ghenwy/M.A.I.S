@@ -35,8 +35,11 @@ const ORIGINAL_MEMORY_PATH = path.join(
 let originalContent = null;
 
 function setup() {
-    if (fs.existsSync(ORIGINAL_MEMORY_PATH)) {
-        originalContent = fs.readFileSync(ORIGINAL_MEMORY_PATH, 'utf8');
+    process.env.EFFORT_TEST_MEMORY_PATH = TEST_MEMORY_PATH;
+
+    const tempDir = path.dirname(TEST_MEMORY_PATH);
+    if (!fs.existsSync(tempDir)) {
+        fs.mkdirSync(tempDir, { recursive: true });
     }
 
     const testMemory = {
@@ -46,17 +49,13 @@ function setup() {
     };
 
     fs.writeFileSync(TEST_MEMORY_PATH, JSON.stringify(testMemory, null, 2));
-
-    require.cache[require.resolve('../../scripts/plan-mode/effort-tracker')].exports.__MEMORY_PATH = TEST_MEMORY_PATH;
 }
 
 function teardown() {
+    delete process.env.EFFORT_TEST_MEMORY_PATH;
+
     if (fs.existsSync(TEST_MEMORY_PATH)) {
         fs.unlinkSync(TEST_MEMORY_PATH);
-    }
-
-    if (originalContent !== null && fs.existsSync(ORIGINAL_MEMORY_PATH)) {
-        fs.writeFileSync(ORIGINAL_MEMORY_PATH, originalContent);
     }
 }
 

@@ -35,9 +35,6 @@ const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates');
 const EXECUTOR_TEMPLATES = path.join(TEMPLATES_DIR, 'executor');
 const PIPELINE_TEMPLATES = path.join(TEMPLATES_DIR, 'pipeline');
 const SHARED_TEMPLATES = path.join(TEMPLATES_DIR, 'shared');
-const EXECUTOR_TEMPLATES = path.join(TEMPLATES_DIR, 'executor');
-const PIPELINE_TEMPLATES = path.join(TEMPLATES_DIR, 'pipeline');
-const SHARED_TEMPLATES = path.join(TEMPLATES_DIR, 'shared');
 
 
 

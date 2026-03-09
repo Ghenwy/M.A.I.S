@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { describe, it, before, after } = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -51,11 +52,9 @@ function createMockFile(name, content) {
 // HAPPY PATH - Normal Operation
 // ============================================================================
 
-describe('Token Audit - Happy Path', function() {
-  this.timeout(10000);
-
-  describe('preflight()', function() {
-    it('should detect MAIS+ project correctly', function() {
+describe('Token Audit - Happy Path', { timeout: 10000 }, () => {
+  describe('preflight()', () => {
+    it('should detect MAIS+ project correctly', () => {
       const result = tokenAudit.preflight();
 
       assert.strictEqual(result.is_mais_project, true, 'Should detect MAIS+ project');
@@ -64,7 +63,7 @@ describe('Token Audit - Happy Path', function() {
       assert.strictEqual(result.claude_md_exists, true, 'CLAUDE.md should exist');
     });
 
-    it('should return valid JSON structure', function() {
+    it('should return valid JSON structure', () => {
       const result = tokenAudit.preflight();
 
       assert.ok(typeof result === 'object', 'Result should be an object');
@@ -73,8 +72,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('cascade()', function() {
-    it('should inventory CLAUDE.md cascade files', function() {
+  describe('cascade()', () => {
+    it('should inventory CLAUDE.md cascade files', () => {
       const result = tokenAudit.cascade();
 
       assert.ok(Array.isArray(result.files), 'files should be an array');
@@ -83,7 +82,7 @@ describe('Token Audit - Happy Path', function() {
       assert.ok(result.total_tokens > 0, 'Should have some tokens');
     });
 
-    it('should include file metrics', function() {
+    it('should include file metrics', () => {
       const result = tokenAudit.cascade();
       const firstFile = result.files.find(f => !f.error);
 
@@ -94,8 +93,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('memory()', function() {
-    it('should analyze memory files', function() {
+  describe('memory()', () => {
+    it('should analyze memory files', () => {
       const result = tokenAudit.memory();
 
       assert.ok(Array.isArray(result.files), 'files should be an array');
@@ -104,7 +103,7 @@ describe('Token Audit - Happy Path', function() {
       assert.ok(Array.isArray(result.issues), 'issues should be an array');
     });
 
-    it('should not have critical issues in healthy project', function() {
+    it('should not have critical issues in healthy project', () => {
       const result = tokenAudit.memory();
       const criticalIssues = result.issues.filter(i => i.severity === 'CRITICAL');
 
@@ -112,8 +111,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('sessions()', function() {
-    it('should detect session files', function() {
+  describe('sessions()', () => {
+    it('should detect session files', () => {
       const result = tokenAudit.sessions();
 
       assert.ok(typeof result.total_count === 'number', 'total_count should be a number');
@@ -121,7 +120,7 @@ describe('Token Audit - Happy Path', function() {
       assert.ok(typeof result.by_directory === 'object', 'by_directory should be an object');
     });
 
-    it('should categorize sessions by age', function() {
+    it('should categorize sessions by age', () => {
       const result = tokenAudit.sessions();
 
       assert.ok(typeof result.by_age.recent_7d === 'number', 'Should have recent_7d count');
@@ -131,8 +130,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('claudeignore()', function() {
-    it('should check .claudeignore status', function() {
+  describe('claudeignore()', () => {
+    it('should check .claudeignore status', () => {
       const result = tokenAudit.claudeignore();
 
       assert.ok(typeof result.exists === 'boolean', 'exists should be boolean');
@@ -141,8 +140,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('calculateScore()', function() {
-    it('should calculate score between 0-100', function() {
+  describe('calculateScore()', () => {
+    it('should calculate score between 0-100', () => {
       const mockResults = {
         cascade: { total_tokens: 5000 },
         memory: { total_size: 100000, issues: [] },
@@ -156,7 +155,7 @@ describe('Token Audit - Happy Path', function() {
       assert.ok(['A', 'B', 'C', 'D', 'F'].includes(result.grade), 'Grade should be valid');
     });
 
-    it('should penalize missing .claudeignore', function() {
+    it('should penalize missing .claudeignore', () => {
       const withoutIgnore = {
         cascade: { total_tokens: 5000 },
         memory: { total_size: 100000, issues: [] },
@@ -178,8 +177,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('full()', function() {
-    it('should run complete audit', function() {
+  describe('full()', () => {
+    it('should run complete audit', () => {
       const result = tokenAudit.full();
 
       assert.strictEqual(result.is_mais_project, true, 'Should be MAIS+ project');
@@ -192,8 +191,8 @@ describe('Token Audit - Happy Path', function() {
     });
   });
 
-  describe('estimateTokens()', function() {
-    it('should estimate tokens from content', function() {
+  describe('estimateTokens()', () => {
+    it('should estimate tokens from content', () => {
       const content = 'This is a test string with some content';
       const tokens = tokenAudit.estimateTokens(content);
 
@@ -201,15 +200,15 @@ describe('Token Audit - Happy Path', function() {
       assert.ok(tokens > 0, 'Should have positive tokens');
     });
 
-    it('should return 0 for empty content', function() {
+    it('should return 0 for empty content', () => {
       assert.strictEqual(tokenAudit.estimateTokens(''), 0);
       assert.strictEqual(tokenAudit.estimateTokens(null), 0);
       assert.strictEqual(tokenAudit.estimateTokens(undefined), 0);
     });
   });
 
-  describe('getFileAge()', function() {
-    it('should return age in days', function() {
+  describe('getFileAge()', () => {
+    it('should return age in days', () => {
       // Test with a known file
       const testFile = path.join(PROJECT_ROOT, '.claude', 'CLAUDE.md');
       if (fs.existsSync(testFile)) {
@@ -219,7 +218,7 @@ describe('Token Audit - Happy Path', function() {
       }
     });
 
-    it('should return -1 for non-existent file', function() {
+    it('should return -1 for non-existent file', () => {
       const age = tokenAudit.getFileAge('/nonexistent/file/path');
       assert.strictEqual(age, -1, 'Should return -1 for non-existent file');
     });
@@ -230,11 +229,9 @@ describe('Token Audit - Happy Path', function() {
 // CRAPPY PATH - Invalid Args and Edge Cases
 // ============================================================================
 
-describe('Token Audit - Crappy Path', function() {
-  this.timeout(10000);
-
-  describe('CLI Arguments', function() {
-    it('should handle unknown subcommand', function() {
+describe('Token Audit - Crappy Path', { timeout: 10000 }, () => {
+  describe('CLI Arguments', () => {
+    it('should handle unknown subcommand', () => {
       try {
         execSync('node .claude/core/scripts/token-audit/token-audit.js unknown_command', {
           encoding: 'utf8',
@@ -246,7 +243,7 @@ describe('Token Audit - Crappy Path', function() {
       }
     });
 
-    it('should handle missing subcommand', function() {
+    it('should handle missing subcommand', () => {
       try {
         execSync('node .claude/core/scripts/token-audit/token-audit.js', {
           encoding: 'utf8',
@@ -258,7 +255,7 @@ describe('Token Audit - Crappy Path', function() {
       }
     });
 
-    it('should handle invalid output format', function() {
+    it('should handle invalid output format', () => {
       const result = execSync(
         'node .claude/core/scripts/token-audit/token-audit.js preflight --output invalid',
         { encoding: 'utf8', cwd: PROJECT_ROOT }
@@ -268,8 +265,8 @@ describe('Token Audit - Crappy Path', function() {
     });
   });
 
-  describe('Edge Cases', function() {
-    it('should handle empty memory files', function() {
+  describe('Edge Cases', () => {
+    it('should handle empty memory files', () => {
       const mockResults = {
         cascade: { total_tokens: 5000 },
         memory: { total_size: 0, files: [], issues: [] },
@@ -281,7 +278,7 @@ describe('Token Audit - Crappy Path', function() {
       assert.ok(result.score >= 75, 'Should still have decent score with empty memory');
     });
 
-    it('should handle very large token counts', function() {
+    it('should handle very large token counts', () => {
       const mockResults = {
         cascade: { total_tokens: 100000 },
         memory: { total_size: 5000000, issues: [] },
@@ -294,7 +291,7 @@ describe('Token Audit - Crappy Path', function() {
       assert.ok(result.issues.length > 0, 'Should have multiple issues');
     });
 
-    it('should handle zero sessions', function() {
+    it('should handle zero sessions', () => {
       const mockResults = {
         cascade: { total_tokens: 5000 },
         memory: { total_size: 100000, issues: [] },
@@ -312,14 +309,12 @@ describe('Token Audit - Crappy Path', function() {
 // RAINY PATH - Corrupted Data and Errors
 // ============================================================================
 
-describe('Token Audit - Rainy Path', function() {
-  this.timeout(10000);
-
+describe('Token Audit - Rainy Path', { timeout: 10000 }, () => {
   before(setupTempDir);
   after(cleanupTempDir);
 
-  describe('Error Handling', function() {
-    it('should handle malformed JSON gracefully', function() {
+  describe('Error Handling', () => {
+    it('should handle malformed JSON gracefully', () => {
       // Create a corrupted JSON file for testing
       const corruptFile = createMockFile('corrupt.json', '{ invalid json }');
       let errorCaught = false;
@@ -333,7 +328,7 @@ describe('Token Audit - Rainy Path', function() {
       assert.ok(errorCaught, 'Should catch JSON parse error');
     });
 
-    it('should handle permission denied gracefully', function() {
+    it('should handle permission denied gracefully', () => {
       // This test is platform-dependent
       if (process.platform === 'linux') {
         const restrictedFile = createMockFile('restricted.json', '{}');
@@ -355,14 +350,14 @@ describe('Token Audit - Rainy Path', function() {
     });
   });
 
-  describe('Stress Conditions', function() {
-    it('should handle very large file listings', function() {
+  describe('Stress Conditions', () => {
+    it('should handle very large file listings', () => {
       // Test that sessions() doesn't crash on large directories
       const result = tokenAudit.sessions();
       assert.ok(typeof result.total_count === 'number', 'Should handle directory scan');
     });
 
-    it('should handle memory pressure', function() {
+    it('should handle memory pressure', () => {
       // Run multiple audits in sequence
       for (let i = 0; i < 5; i++) {
         const result = tokenAudit.full();
@@ -376,10 +371,8 @@ describe('Token Audit - Rainy Path', function() {
 // CLI Integration Tests
 // ============================================================================
 
-describe('Token Audit - CLI Integration', function() {
-  this.timeout(15000);
-
-  it('should output valid JSON for preflight', function() {
+describe('Token Audit - CLI Integration', { timeout: 15000 }, () => {
+  it('should output valid JSON for preflight', () => {
     const result = execSync(
       'node .claude/core/scripts/token-audit/token-audit.js preflight --output json',
       { encoding: 'utf8', cwd: PROJECT_ROOT }
@@ -389,7 +382,7 @@ describe('Token Audit - CLI Integration', function() {
     assert.ok(parsed.is_mais_project === true, 'Should output valid JSON with correct data');
   });
 
-  it('should output valid JSON for full audit', function() {
+  it('should output valid JSON for full audit', () => {
     const result = execSync(
       'node .claude/core/scripts/token-audit/token-audit.js full --output json',
       { encoding: 'utf8', cwd: PROJECT_ROOT }
@@ -400,7 +393,7 @@ describe('Token Audit - CLI Integration', function() {
     assert.ok(['A', 'B', 'C', 'D', 'F'].includes(parsed.grade), 'Should include valid grade');
   });
 
-  it('should support text output', function() {
+  it('should support text output', () => {
     const result = execSync(
       'node .claude/core/scripts/token-audit/token-audit.js preflight --output text',
       { encoding: 'utf8', cwd: PROJECT_ROOT }
@@ -409,7 +402,7 @@ describe('Token Audit - CLI Integration', function() {
     assert.ok(result.includes('is_mais_project'), 'Should include field name in text output');
   });
 
-  it('should show help with --help flag', function() {
+  it('should show help with --help flag', () => {
     const result = execSync(
       'node .claude/core/scripts/token-audit/token-audit.js --help',
       { encoding: 'utf8', cwd: PROJECT_ROOT }
@@ -420,7 +413,7 @@ describe('Token Audit - CLI Integration', function() {
     assert.ok(result.includes('full'), 'Should list full subcommand');
   });
 
-  it('should exit 0 for successful preflight', function() {
+  it('should exit 0 for successful preflight', () => {
     try {
       execSync(
         'node .claude/core/scripts/token-audit/token-audit.js preflight',

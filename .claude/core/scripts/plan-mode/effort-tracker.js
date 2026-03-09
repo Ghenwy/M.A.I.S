@@ -15,14 +15,16 @@ const { readJson, writeJson } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
 const path = require('path');
 
-const EXECUTOR_MEMORY_PATH = path.join(
-    getProjectRoot(),
-    '.claude',
-    'Framework',
-    'commands',
-    'mais_executor',
-    'executor_memory.json'
-);
+function getMemoryPath() {
+    return process.env.EFFORT_TEST_MEMORY_PATH || path.join(
+        getProjectRoot(),
+        '.claude',
+        'Framework',
+        'commands',
+        'mais_executor',
+        'executor_memory.json'
+    );
+}
 
 /**
  * @owner mais_back_worker_one
@@ -44,7 +46,7 @@ function recordEstimation(planId, intentType, domain, agent, estimatedHours) {
         throw new Error('EFFORT-002: estimatedHours must be positive number');
     }
 
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
 
     if (!memory.effort_tracking) {
         memory.effort_tracking = [];
@@ -68,7 +70,7 @@ function recordEstimation(planId, intentType, domain, agent, estimatedHours) {
     };
 
     memory.effort_tracking.push(record);
-    writeJson(EXECUTOR_MEMORY_PATH, memory);
+    writeJson(getMemoryPath(), memory);
 
     return { success: true, record_id: `${planId}-${Date.now()}` };
 }
@@ -91,7 +93,7 @@ function recordActual(planId, actualHours, phaseTimings = {}) {
         throw new Error('EFFORT-004: actualHours must be non-negative number');
     }
 
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
 
     if (!memory.effort_tracking || !Array.isArray(memory.effort_tracking)) {
         throw new Error('EFFORT-005: No effort tracking data found');
@@ -119,7 +121,7 @@ function recordActual(planId, actualHours, phaseTimings = {}) {
         record.phase_timings.execution = phaseTimings.execution;
     }
 
-    writeJson(EXECUTOR_MEMORY_PATH, memory);
+    writeJson(getMemoryPath(), memory);
 
     return {
         success: true,
@@ -141,7 +143,7 @@ function getVariance(planId) {
         throw new Error('EFFORT-007: planId required');
     }
 
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
 
     if (!memory.effort_tracking) {
         return null;
@@ -172,7 +174,7 @@ function getVariance(planId) {
  * @returns {array} Filtered effort records
  */
 function getEffortRecords(filters = {}) {
-    const memory = readJson(EXECUTOR_MEMORY_PATH, {});
+    const memory = readJson(getMemoryPath(), {});
 
     if (!memory.effort_tracking) {
         return [];

@@ -14,12 +14,12 @@
  * @license MIT
  */
 
+const { describe, it } = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
 // Test utilities
-const testUtils = require('../../test/utils/test-utils');
 const { getProjectRoot } = require('../../scripts/shared/project-root');
 
 // Modules under test
@@ -206,11 +206,11 @@ describe('Ignore Generator', () => {
 
   it('should append without overwriting', () => {
     const tempDir = path.join(getProjectRoot(), '.claude', 'Framework', 'temp');
-    const testFile = path.join(tempDir, 'test-ignore-append.tmp');
+    const ignorePath = path.join(tempDir, '.claudeignore');
 
     try {
-      // Create initial file
-      fs.writeFileSync(testFile, '# Initial content\nnode_modules/\n', 'utf8');
+      // Create initial file (apply() always writes to .claudeignore in the given dir)
+      fs.writeFileSync(ignorePath, '# Initial content\nnode_modules/\n', 'utf8');
 
       const patterns = ['dist/'];
       const result = ignoreGenerator.generateAndApply(patterns, tempDir, {
@@ -222,17 +222,17 @@ describe('Ignore Generator', () => {
       assert(result.mode === 'append', 'Should be in append mode');
 
       // Verify original content preserved
-      const content = fs.readFileSync(testFile, 'utf8');
+      const content = fs.readFileSync(ignorePath, 'utf8');
       assert(content.includes('# Initial content'), 'Should preserve original content');
       assert(content.includes('node_modules/'), 'Should preserve original patterns');
       assert(content.includes('dist/'), 'Should include new patterns');
 
       // Clean up
-      fs.unlinkSync(testFile);
+      fs.unlinkSync(ignorePath);
     } catch (e) {
       // Clean up on error
-      if (fs.existsSync(testFile)) {
-        fs.unlinkSync(testFile);
+      if (fs.existsSync(ignorePath)) {
+        fs.unlinkSync(ignorePath);
       }
       throw e;
     }
