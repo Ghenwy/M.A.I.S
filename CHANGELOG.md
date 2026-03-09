@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 23:24 UTC                                                                   Total Commits: 410  
+|  Generated: 2026-03-09 23:51 UTC                                                                   Total Commits: 416  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 410 commits | 136 features | 100 fixes | Last: 9 mar 2026
+[R] 416 commits | 137 features | 103 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   302 commits  (43.1/day)
-|     Last 30d:  410 commits  (13.7/day)
-|     Last 90d:  410 commits  (4.6/day)
+|     Last 7d:   308 commits  (44.0/day)
+|     Last 30d:  416 commits  (13.9/day)
+|     Last 90d:  416 commits  (4.6/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (95)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
 |   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
 |   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
@@ -123,8 +123,9 @@
 |   [cfa5b305] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
+|   [ce0465fc] 09/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
 |
-|   [!] FIX (86)
+|   [!] FIX (89)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -212,6 +213,9 @@
 |   [08dcf7af] 09/03 - fix(hooks): remove orphan toon-sync hook + restore context_tree root/auxiliary
 |   [f5aab0da] 09/03 - fix(scripts): repair empty JSON output blocks + create 12 missing scripts
 |   [dee29f03] 09/03 - fix(memory): correct agentMemory.json schema + init guard in memory-writers
+|   [acf86bd6] 09/03 - fix(tests): repair 8 failing test suites — root causes fixed, not patched
+|   [735cb8b4] 09/03 - fix(notification-hook): move memory writes before Telegram config guard (GAP-1)
+|   [de468caf] 09/03 - fix(notifications): resolve 3 issues from mais_sec_one B-04 audit
 |
 |   [?] REFACTOR (23)
 |   ------------------------------------------------------------------------
@@ -259,7 +263,7 @@
 |   [78e092bc] 06/03 - docs(e2e): update findings document with Phase 2 test results and implementation status
 |   [1d4f7c74] 06/03 - docs(cleancode): add definitive roadmap consolidating 8 analysis sessions
 |
-|   [+] TEST (10)
+|   [+] TEST (11)
 |   ------------------------------------------------------------------------
 |   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
 |   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
@@ -271,12 +275,13 @@
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
 |   [488d82e2] 06/03 - test(dashboard): harden N-02 WCAG assertions post-audit-remediation
 |   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
+|   [aea83f3a] 09/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (56)
+|   [~] CHORE (57)
 |   ------------------------------------------------------------------------
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
@@ -334,6 +339,7 @@
 |   [14b547d2] 09/03 - chore(gitignore): untrack cache/memory-deltas.jsonl (already gitignored, was pre-tracked)
 |   [403b1b1a] 09/03 - chore(audit): council deprecated cleanup — 13 scripts + 6 workspace dirs + 11 phantom refs
 |   [e02e4b6d] 09/03 - chore(state): update changelogs and indexes post-council cleanup
+|   [a7fa3121] 09/03 - chore(framework): cleanup stale artifacts + fix agent frontmatters + extend MemoryExplorer
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -399,7 +405,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 406/1000
+|                                   Auto-generated from git log | Lines: 412/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
