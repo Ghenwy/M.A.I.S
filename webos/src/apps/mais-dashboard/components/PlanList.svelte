@@ -1,10 +1,10 @@
 <script lang="ts">
-  // G-8: Plan List — table view with status filter
+  // G-8: Plan List — table view with status filter + manual status override + archive stale
 
   interface PlanSummary {
     plan_id: string;
     request: string;
-    status: 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
+    status: 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled' | 'archived';
     phase: string;
     intent_count: number;
     agents: string[];
@@ -18,20 +18,31 @@
 
   interface Props {
     plans: PlanSummary[];
+    onRefresh?: () => void;
   }
-  const { plans }: Props = $props();
+  const { plans, onRefresh }: Props = $props();
 
   type StatusFilter = 'all' | 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
 
   let filterStatus = $state<StatusFilter>('all');
   let selectedPlan = $state<PlanSummary | null>(null);
   let searchQuery = $state('');
+  let openDropdownId = $state<string | null>(null);
+  let updatingId = $state<string | null>(null);
+  let staleThreshold = $state(90);
+  let archiving = $state(false);
+  let archiveResult = $state<string | null>(null);
+
+  // Mutable local copy for optimistic updates
+  let localPlans = $state<PlanSummary[]>([...plans]);
+  $effect(() => { localPlans = [...plans]; });
 
   const statusColors: Record<string, string> = {
     completed: 'var(--mais-green)',
     in_progress: 'var(--mais-blue)',
     awaiting_approval: 'var(--mais-gold, #FFD700)',
     cancelled: 'var(--mais-red, #ef4444)',
+    archived: 'var(--db-text-faint, #6b7280)',
   };
 
   const statusLabels: Record<string, string> = {
@@ -39,10 +50,13 @@
     in_progress: 'In Progress',
     awaiting_approval: 'Awaiting',
     cancelled: 'Cancelled',
+    archived: 'Archived',
   };
 
+  const ALL_STATUSES = ['in_progress', 'awaiting_approval', 'completed', 'cancelled', 'archived'] as const;
+
   const filteredPlans = $derived(() => {
-    let result = plans;
+    let result = localPlans.filter(p => p.status !== 'archived');
     if (filterStatus !== 'all') {
       result = result.filter(p => p.status === filterStatus);
     }
@@ -74,10 +88,56 @@
   function truncate(str: string, max: number): string {
     return str.length > max ? str.slice(0, max) + '...' : str;
   }
+
+  async function changeStatus(planId: string, status: string): Promise<void> {
+    updatingId = planId;
+    openDropdownId = null;
+    try {
+      const res = await fetch('/api/plan/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId, status }),
+      });
+      if (res.ok) {
+        localPlans = localPlans.map(p =>
+          p.plan_id === planId ? { ...p, status: status as PlanSummary['status'] } : p
+        );
+        // Sync detail panel if open
+        if (selectedPlan?.plan_id === planId) {
+          selectedPlan = { ...selectedPlan, status: status as PlanSummary['status'] };
+        }
+        onRefresh?.();
+      }
+    } finally {
+      updatingId = null;
+    }
+  }
+
+  async function archiveStale(): Promise<void> {
+    archiving = true;
+    archiveResult = null;
+    try {
+      const res = await fetch('/api/plan/archive-stale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ thresholdDays: staleThreshold }),
+      });
+      const json = await res.json() as { ok: boolean; archived?: number };
+      if (json.ok) {
+        archiveResult = `${json.archived ?? 0} archived`;
+        onRefresh?.();
+      }
+    } finally {
+      archiving = false;
+      setTimeout(() => { archiveResult = null; }, 3000);
+    }
+  }
 </script>
 
+<svelte:window onclick={() => { openDropdownId = null; }} />
+
 <div class="plan-list-container">
-  <!-- Filters -->
+  <!-- Filters + Stale Controls -->
   <div class="list-controls">
     <div class="search-wrap">
       <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -105,6 +165,20 @@
           onclick={() => { filterStatus = status as StatusFilter; }}
         >{statusLabels[status]}</button>
       {/each}
+    </div>
+    <div class="stale-controls">
+      {#if archiveResult}
+        <span class="archive-result">{archiveResult}</span>
+      {/if}
+      <select class="threshold-select" bind:value={staleThreshold} aria-label="Stale threshold">
+        <option value={30}>30d</option>
+        <option value={60}>60d</option>
+        <option value={90}>90d</option>
+        <option value={180}>180d</option>
+      </select>
+      <button class="archive-btn" onclick={archiveStale} disabled={archiving}>
+        {archiving ? 'Archiving...' : 'Archive Stale'}
+      </button>
     </div>
   </div>
 
@@ -136,10 +210,47 @@
             >
               <td class="td-id" title={plan.plan_id}>{truncate(plan.plan_id.replace('mais-plan-', ''), 16)}</td>
               <td class="td-request" title={plan.request}>{truncate(plan.request, 40)}</td>
-              <td>
-                <span class="status-badge" style="background: {statusColors[plan.status]}20; color: {statusColors[plan.status]}">
-                  {statusLabels[plan.status] || plan.status}
-                </span>
+              <td class="td-status">
+                <div class="status-cell">
+                  <span class="status-badge" style="background: {statusColors[plan.status]}20; color: {statusColors[plan.status]}">
+                    {statusLabels[plan.status] || plan.status}
+                  </span>
+                  <button
+                    class="status-edit-btn"
+                    class:updating={updatingId === plan.plan_id}
+                    onclick={(e) => { e.stopPropagation(); openDropdownId = openDropdownId === plan.plan_id ? null : plan.plan_id; }}
+                    aria-label="Change status"
+                    aria-expanded={openDropdownId === plan.plan_id}
+                    title="Change status"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  {#if openDropdownId === plan.plan_id}
+                    <div class="status-dropdown" role="listbox" aria-label="Select status">
+                      <div class="dropdown-header">Set status</div>
+                      {#each ALL_STATUSES as s}
+                        <button
+                          class="dropdown-option"
+                          class:current={plan.status === s}
+                          role="option"
+                          aria-selected={plan.status === s}
+                          onclick={(e) => { e.stopPropagation(); void changeStatus(plan.plan_id, s); }}
+                        >
+                          <span class="dot" style="background: {statusColors[s]}"></span>
+                          {statusLabels[s]}
+                          {#if plan.status === s}
+                            <svg class="check-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                          {/if}
+                        </button>
+                      {/each}
+                    </div>
+                  {/if}
+                </div>
               </td>
               <td class="td-phase">{plan.phase}</td>
               <td class="td-agents">
@@ -303,6 +414,50 @@
     border-color: #a855f7;
   }
 
+  /* Stale controls */
+  .stale-controls {
+    display: flex;
+    gap: var(--mais-space-1);
+    align-items: center;
+    margin-left: auto;
+  }
+  .archive-result {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mais-green);
+    white-space: nowrap;
+  }
+  .threshold-select {
+    background: var(--mais-bg-elevated);
+    border: 1px solid var(--db-border-sub);
+    border-radius: var(--mais-radius-sm);
+    color: var(--db-text-mute);
+    font-size: 10px;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .threshold-select:focus { outline: none; border-color: #f97316; }
+  .archive-btn {
+    background: rgba(249, 115, 22, 0.12);
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    color: #f97316;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: var(--mais-radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .archive-btn:hover:not(:disabled) {
+    background: rgba(249, 115, 22, 0.2);
+    border-color: #f97316;
+    color: #fb923c;
+  }
+  .archive-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
   .empty-msg {
     font-size: var(--mais-text-xs);
     color: var(--db-text-mute);
@@ -355,6 +510,15 @@
   .td-agents { max-width: 140px; }
   .td-date { white-space: nowrap; color: var(--db-text-dim); }
 
+  /* Status cell + dropdown */
+  .td-status { position: relative; }
+  .status-cell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+
   .status-badge {
     display: inline-block;
     padding: 2px 6px;
@@ -362,6 +526,96 @@
     font-size: 10px;
     font-weight: 600;
     text-transform: capitalize;
+    white-space: nowrap;
+  }
+
+  .status-edit-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    border: none;
+    background: transparent;
+    color: var(--db-text-faint);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.15s, background 0.15s, color 0.15s;
+  }
+  .status-cell:hover .status-edit-btn,
+  .status-edit-btn:focus-visible { opacity: 1; }
+  .status-edit-btn:hover {
+    background: rgba(147, 51, 234, 0.15);
+    color: #a855f7;
+  }
+  .status-edit-btn.updating {
+    opacity: 1;
+    color: var(--mais-blue);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .status-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 50;
+    background: var(--mais-bg-elevated, #1a1a2e);
+    border: 1px solid var(--db-card-border, rgba(255,255,255,0.1));
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.3);
+    min-width: 170px;
+    overflow: hidden;
+    animation: dropdown-in 0.12s ease;
+  }
+  @keyframes dropdown-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .dropdown-header {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--db-text-faint);
+    padding: 8px 10px 4px;
+  }
+  .dropdown-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    background: transparent;
+    border: none;
+    color: var(--db-text);
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.1s;
+  }
+  .dropdown-option:hover { background: var(--db-hover); }
+  .dropdown-option.current {
+    color: #a855f7;
+    font-weight: 600;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .check-icon {
+    margin-left: auto;
+    color: #a855f7;
+    flex-shrink: 0;
   }
 
   .agent-tag {
