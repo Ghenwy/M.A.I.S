@@ -79,8 +79,12 @@
   if (!MetricsService.isOnline) metricsOffline = true;
   checkMemoryHealth();
 
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  const memHealthTimer = setInterval(() => { void checkMemoryHealth(); }, POLL_INTERVAL_MS);
+
   onDestroy(() => {
     unsubMetrics();
+    clearInterval(memHealthTimer);
   });
 </script>
 

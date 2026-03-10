@@ -1,7 +1,7 @@
 <script lang="ts">
   // F-MR-08: Cascade Tree — expandable knowledge tree from frameworkMemory.json
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -26,7 +26,10 @@
   let errorMsg = $state<string | null>(null);
   let selectedEntry = $state<KnowledgeEntry | null>(null);
 
-  onMount(async () => {
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  async function loadData(): Promise<void> {
     try {
       const res = await fetch(
         `/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/frameworkMemory.json`)}`,
@@ -72,6 +75,15 @@
     } finally {
       loading = false;
     }
+  }
+
+  onMount(async () => {
+    await loadData();
+    pollTimer = setInterval(() => { void loadData(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 
   function toggleNode(category: string): void {

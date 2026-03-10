@@ -1,7 +1,7 @@
 <script lang="ts">
   // F-MR-01 (Metric Unification: 14 sources table) + F-MR-02 (Memory Explorer: 3-tier tree)
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -134,10 +134,21 @@
     }
   }
 
-  onMount(async () => {
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  async function loadAllTiers(): Promise<void> {
     await Promise.all([...tiers.filter(t => t.key !== 'agentKb').map(t => loadTier(t.key)), loadAgentKbTier()]);
-    // Check data sources in parallel (non-blocking)
     Promise.all(dataSources.filter(s => s.status === 'checking').map(s => checkDataSource(s.id)));
+  }
+
+  onMount(async () => {
+    await loadAllTiers();
+    pollTimer = setInterval(() => { void loadAllTiers(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 
   const activeTier = $derived(tiers.find(t => t.key === selectedTier));
