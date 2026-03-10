@@ -884,6 +884,7 @@
   .pagination {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 3px;
     flex-shrink: 0;
     padding: 2px 0;
