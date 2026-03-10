@@ -300,7 +300,9 @@ app.get('/api/rsi/diagnosis', (_req, res) => {
   const dataStatic = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis.json'));
   const data = dataAi ?? dataStatic;
   if (!data) return res.status(404).json({ error: 'Diagnosis not found' });
-  res.json(data);
+  // Normalize: source files use key 'diagnoses'; DiagnosePanel.svelte expects key 'agents'
+  const normalized = { ...data, agents: data.agents ?? data.diagnoses ?? [] };
+  res.json(normalized);
 });
 
 app.post('/api/eval/run', async (req, res) => {
@@ -362,7 +364,7 @@ app.post('/api/rsi/run', async (req, res) => {
 
     const child = spawn(CLAUDE_BIN, [
       '-p', fullPrompt,
-      '--allowed-tools', 'Read',
+      '--allowed-tools', 'Read,Write',
       '--output-format', 'stream-json', '--verbose',
     ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 

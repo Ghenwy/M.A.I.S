@@ -36,5 +36,5 @@
   }
   .lab-sidebar { grid-area: sidebar; overflow-y: auto; background: var(--crt-bg); padding: var(--space-sm); }
   .lab-main { grid-area: main; overflow-y: auto; background: var(--crt-bg); padding: var(--space-sm); }
-  .lab-bottom { grid-area: bottom; background: var(--crt-bg); padding: var(--space-sm); }
+  .lab-bottom { grid-area: bottom; background: var(--crt-bg); padding: 0; overflow: hidden; }
 </style>
