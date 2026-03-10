@@ -1,7 +1,7 @@
 <script lang="ts">
   // F-GC-03: Remediation Co-Pilot — queued issues from analyst/fixer loop
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -26,7 +26,10 @@
     LOW: 'var(--mais-sky)',
   };
 
-  onMount(async () => {
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  async function loadData(): Promise<void> {
     try {
       // Try to read latest analyst report for issues
       const reportPath = `${getMaisRoot()}/.claude/Framework/reports/hardening/latest/framework_health_report.json`;
@@ -38,6 +41,15 @@
       }
     } catch { /* no issues file */ }
     loading = false;
+  }
+
+  onMount(async () => {
+    await loadData();
+    pollTimer = setInterval(() => { void loadData(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 
   function launchFixer(): void {

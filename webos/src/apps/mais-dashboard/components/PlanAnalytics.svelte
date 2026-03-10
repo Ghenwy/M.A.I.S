@@ -1,7 +1,7 @@
 <script lang="ts">
   // G-8: Plan Analytics Dashboard — main component with sub-tabs
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import PlanMetrics from './PlanMetrics.svelte';
   import PlanList from './PlanList.svelte';
   import AgentWorkload from './AgentWorkload.svelte';
@@ -58,8 +58,16 @@
     { id: 'workload', label: 'Agent Workload' },
   ];
 
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
   onMount(async () => {
     await loadData();
+    pollTimer = setInterval(() => { void loadData(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 
   async function loadData(): Promise<void> {

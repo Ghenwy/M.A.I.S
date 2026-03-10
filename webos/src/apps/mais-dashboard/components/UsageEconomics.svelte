@@ -1,7 +1,7 @@
 <script lang="ts">
   // F-MR-09: Usage Economics — skill usage bar chart from agentMemory.json + skills.json
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -41,7 +41,10 @@
     { name: 'mais-quality-tools',     count: 9,  color: 'rgba(127,255,0,.7)' },
   ];
 
-  onMount(async () => {
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  async function loadData(): Promise<void> {
     try {
       // Try to extract skill usage from agentMemory
       const memJson = await readMaisFile('.claude/Memory/agentMemory.json');
@@ -72,6 +75,15 @@
     }
     maxCount = Math.max(1, ...skills.map(s => s.count));
     loading = false;
+  }
+
+  onMount(async () => {
+    await loadData();
+    pollTimer = setInterval(() => { void loadData(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 
   function barWidth(count: number): string {

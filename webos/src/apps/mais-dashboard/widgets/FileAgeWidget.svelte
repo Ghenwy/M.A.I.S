@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
 
   interface FileAgeData {
     risk: 'low' | 'medium' | 'high' | 'critical';
@@ -118,8 +118,16 @@
     ];
   }
 
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
   onMount(() => {
     fetchData();
+    pollTimer = setInterval(() => { void fetchData(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 </script>
 

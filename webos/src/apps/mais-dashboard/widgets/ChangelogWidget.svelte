@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -60,7 +60,10 @@
     return results;
   }
 
-  onMount(async () => {
+  const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  async function loadData(): Promise<void> {
     try {
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(CHANGELOG_PATH)}`);
       const json = await res.json() as { ok: boolean; data?: string };
@@ -75,6 +78,15 @@
     } finally {
       loading = false;
     }
+  }
+
+  onMount(async () => {
+    await loadData();
+    pollTimer = setInterval(() => { void loadData(); }, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    if (pollTimer !== null) clearInterval(pollTimer);
   });
 </script>
 
