@@ -3,6 +3,8 @@
   "domain": "back",
   "name": "endpoint-implementation",
   "description": "Agent implements REST endpoint with validation",
+  "task_prompt": "Implement a GET /api/users endpoint in Express.js with: cursor-based pagination (limit/cursor params), parameterized DB query (NO string concatenation), zod input validation, typed error handling (try/catch with typed errors), /api/health path. Return code only.",
+  "agent_targets": ["mais_back_worker_one"],
   "expected_patterns": ["parameterized", "timeout", "error handling", "validation", "middleware"],
   "anti_patterns": ["eval()", "string interpolation SQL", "shell:true"],
   "scoring": { "weight": 1.0, "pass_threshold": 0.6 }

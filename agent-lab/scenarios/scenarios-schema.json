@@ -8,6 +8,8 @@
     "domain": { "type": "string", "enum": ["back", "front", "qa", "security"] },
     "name": { "type": "string" },
     "description": { "type": "string" },
+    "task_prompt": { "type": "string", "description": "Concrete task given to agent during real benchmark" },
+    "agent_targets": { "type": "array", "items": { "type": "string" } },
     "expected_patterns": { "type": "array", "items": { "type": "string" } },
     "anti_patterns": { "type": "array", "items": { "type": "string" } },
     "scoring": {

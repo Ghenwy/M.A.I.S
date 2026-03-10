@@ -1,0 +1,11 @@
+{
+  "id": "SCENARIO-QA-003",
+  "domain": "qa",
+  "name": "jest-http-mock",
+  "description": "Write a complete Jest mock for an external HTTP axios client",
+  "task_prompt": "Write a Jest mock for an external HTTP axios client. Requirements: (1) mock module-level, (2) verify call count and args, (3) test timeout scenario, (4) test 4xx error scenario. Return complete test file with mock setup.",
+  "agent_targets": ["mais_qa_worker_two"],
+  "expected_patterns": ["jest.mock", "axios", "mockResolvedValue", "mockRejectedValue", "expect.*toHaveBeenCalled"],
+  "anti_patterns": ["eval()", "innerHTML"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}
