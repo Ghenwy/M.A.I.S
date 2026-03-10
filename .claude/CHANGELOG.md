@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 11:02 UTC                                                                   Total Commits: 435  
+|  Generated: 2026-03-10 11:19 UTC                                                                   Total Commits: 436  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 435 commits | 140 features | 109 fixes | Last: 10 mar 2026
+[R] 436 commits | 140 features | 110 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   298 commits  (42.6/day)
-|     Last 30d:  435 commits  (14.5/day)
-|     Last 90d:  435 commits  (4.8/day)
+|     Last 30d:  436 commits  (14.5/day)
+|     Last 90d:  436 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (91)
+|   [*] NEW (90)
 |   ------------------------------------------------------------------------
-|   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -120,7 +119,7 @@
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |
-|   [!] FIX (89)
+|   [!] FIX (90)
 |   ------------------------------------------------------------------------
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
@@ -211,6 +210,7 @@
 |   [f5aba6ac] 10/03 - fix(vite): set server.allowedHosts:true for tunnel and external access
 |   [1d72f43e] 10/03 - fix(dashboard): add FIXTURE_WORKLOAD to AgentWorkload tab in PlanAnalytics
 |   [228d1449] 10/03 - fix(dashboard): eliminate poll flicker — stale-while-revalidate + transition:fade
+|   [6ac96e4e] 10/03 - fix(dashboard): eliminate flash in CleanCodePanel — isInitialLoad guard + skeleton + fade
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -352,11 +352,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 29 commit(s)
+|   [CAL] Mon, Mar 2 - 30 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 2
-|       [*] NEW: 8
+|       [*] NEW: 9
 |       [!] FIX: 6
 |       [#] DOCS: 1
 |

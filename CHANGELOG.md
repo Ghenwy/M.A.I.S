@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 10:41 UTC                                                                   Total Commits: 434  
+|  Generated: 2026-03-10 11:19 UTC                                                                   Total Commits: 436  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 434 commits | 140 features | 109 fixes | Last: 10 mar 2026
+[R] 436 commits | 140 features | 110 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   299 commits  (42.7/day)
-|     Last 30d:  434 commits  (14.5/day)
-|     Last 90d:  434 commits  (4.8/day)
+|     Last 7d:   298 commits  (42.6/day)
+|     Last 30d:  436 commits  (14.5/day)
+|     Last 90d:  436 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (91)
+|   [*] NEW (90)
 |   ------------------------------------------------------------------------
-|   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -122,7 +121,6 @@
 |
 |   [!] FIX (90)
 |   ------------------------------------------------------------------------
-|   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
 |   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
@@ -212,6 +210,7 @@
 |   [f5aba6ac] 10/03 - fix(vite): set server.allowedHosts:true for tunnel and external access
 |   [1d72f43e] 10/03 - fix(dashboard): add FIXTURE_WORKLOAD to AgentWorkload tab in PlanAnalytics
 |   [228d1449] 10/03 - fix(dashboard): eliminate poll flicker — stale-while-revalidate + transition:fade
+|   [6ac96e4e] 10/03 - fix(dashboard): eliminate flash in CleanCodePanel — isInitialLoad guard + skeleton + fade
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -240,7 +239,7 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (18)
+|   [#] DOCS (19)
 |   ------------------------------------------------------------------------
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
@@ -260,6 +259,7 @@
 |   [1d4f7c74] 06/03 - docs(cleancode): add definitive roadmap consolidating 8 analysis sessions
 |   [8bcb1a80] 10/03 - docs(root): expand CLAUDE.md with anti-patterns, agent routing table, and WebOS context
 |   [433728fc] 10/03 - docs(dashboard): add DASHBOARD-DATA-STATUS.md — data sources, polling map, fixture transi...
+|   [ce072f37] 10/03 - docs(prd): add Enterprise PRD for Agent Lab + RSI Loop (cli-agent-lab-0025)
 |
 |   [+] TEST (5)
 |   ------------------------------------------------------------------------
@@ -273,9 +273,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (57)
+|   [~] CHORE (56)
 |   ------------------------------------------------------------------------
-|   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
 |   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
@@ -353,12 +352,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 27 commit(s)
+|   [CAL] Mon, Mar 2 - 30 commit(s)
 |       [+] TEST: 6
-|       [~] CHORE: 5
+|       [~] CHORE: 6
 |       [=] OTHER: 2
-|       [*] NEW: 8
-|       [!] FIX: 5
+|       [*] NEW: 9
+|       [!] FIX: 6
 |       [#] DOCS: 1
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
@@ -404,7 +403,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 411/1000
+|                                   Auto-generated from git log | Lines: 410/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

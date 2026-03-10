@@ -582,54 +582,117 @@ function countPlanIntents(data: Record<string, unknown>): number {
   return 0;
 }
 
+// ---- plan_creator JSON helpers ----
+
+async function readPlanJson(filePath: string): Promise<Record<string, unknown> | null> {
+  try {
+    const raw = await fsp.readFile(filePath, 'utf-8');
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch { return null; }
+}
+
+function extractAgentsFromPlanJson(data: Record<string, unknown>): string[] {
+  if (data.agent_assignment_summary && typeof data.agent_assignment_summary === 'object') {
+    return Object.keys(data.agent_assignment_summary as Record<string, unknown>);
+  }
+  const phases = (data.phases as Record<string, unknown>[]) || [];
+  const agentSet = new Set<string>();
+  for (const phase of phases) {
+    const subphases = (phase.subphases as Record<string, unknown>[]) || [];
+    for (const sp of subphases) {
+      if (sp.agent && typeof sp.agent === 'string') agentSet.add(sp.agent);
+    }
+  }
+  return Array.from(agentSet);
+}
+
+function countSubphases(data: Record<string, unknown>): number {
+  const phases = (data.phases as Record<string, unknown>[]) || [];
+  return phases.reduce((sum, p) => sum + ((p.subphases as unknown[]) || []).length, 0);
+}
+
+function determinePlanStatusFromJson(data: Record<string, unknown>): 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled' {
+  const status = String(data.status || '').toLowerCase();
+  if (status === 'completed' || status === 'done') return 'completed';
+  if (status === 'cancelled') return 'cancelled';
+  if (status === 'awaiting_approval') return 'awaiting_approval';
+  if (status === 'in_progress' || status === 'active') return 'in_progress';
+  const phases = (data.phases as Record<string, unknown>[]) || [];
+  const subphases = phases.flatMap(p => (p.subphases as Record<string, unknown>[]) || []);
+  if (subphases.length > 0 && subphases.every(s => {
+    const st = String(s.status || '').toLowerCase();
+    return st === 'completed' || st === 'done';
+  })) return 'completed';
+  return 'in_progress';
+}
+
+interface NormalizedPlan {
+  planId: string;
+  projectName: string;
+  scope: string;
+  createdAt: string;
+  estMinutes: number;
+  status: 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
+  agents: string[];
+  intentCount: number;
+}
+
+function normalizePlanData(data: Record<string, unknown>, dirName: string): NormalizedPlan {
+  const meta = (data.metadata as Record<string, unknown>) || {};
+  const planId = String(data.plan_id || meta.project_id || dirName);
+  const projectName = String(data.project_name || meta.project_name || dirName);
+  const scope = String(data.scope || meta.scope || 'unknown');
+  const createdAt = String(data.created_at || data.generated_at || meta.created || '');
+  const estMinutes = Number(
+    data.estimated_total_minutes ||
+    meta.estimated_minutes ||
+    (Number(meta.estimated_total_time_hours || 0) * 60) ||
+    0
+  );
+  const status = determinePlanStatusFromJson(data);
+  const agents = extractAgentsFromPlanJson(data);
+  const intentCount = countSubphases(data);
+  return { planId, projectName, scope, createdAt, estMinutes, status, agents, intentCount };
+}
+
+async function loadPlanCreatorPlans(maisRoot: string): Promise<NormalizedPlan[]> {
+  const planCreatorDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_creator');
+  let entries: import('fs').Dirent[];
+  try {
+    entries = await fsp.readdir(planCreatorDir, { withFileTypes: true });
+  } catch { return []; }
+
+  const plans: NormalizedPlan[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const jsonPath = path.join(planCreatorDir, entry.name, 'implementation_plan.json');
+    const data = await readPlanJson(jsonPath);
+    if (!data) continue;
+    plans.push(normalizePlanData(data, entry.name));
+  }
+  return plans;
+}
+
+// ---- updated handlers ----
+
 async function handlePlanList(ctx: RequestContext): Promise<void> {
   try {
     const maisRoot = path.resolve('..');
-    const planModeDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_mode');
-    const entries = await fsp.readdir(planModeDir, { withFileTypes: true });
+    const plans = await loadPlanCreatorPlans(maisRoot);
 
-    const plans: Array<{
-      plan_id: string;
-      request: string;
-      status: string;
-      phase: string;
-      intent_count: number;
-      agents: string[];
-      created_at: string;
-      approved_at?: string;
-      completed_at?: string;
-      confidence: number;
-      estimated_hours?: number;
-      actual_hours?: number;
-    }> = [];
+    const result = plans.map(p => ({
+      plan_id: p.planId,
+      request: p.projectName,
+      status: p.status,
+      phase: p.scope,
+      intent_count: p.intentCount,
+      agents: p.agents,
+      created_at: p.createdAt,
+      confidence: 0.85,
+      estimated_hours: p.estMinutes > 0 ? Math.round((p.estMinutes / 60) * 10) / 10 : undefined,
+    }));
 
-    for (const entry of entries) {
-      if (!entry.isDirectory() || !entry.name.startsWith('mais-plan-')) continue;
-      const stateFile = path.join(planModeDir, entry.name, 'state.toon');
-      const data = await parseToonStateFile(stateFile);
-      if (!data) continue;
-
-      const status = determinePlanStatus(data);
-      const intentCount = countPlanIntents(data);
-      const agents = extractPlanAgents(data);
-
-      plans.push({
-        plan_id: entry.name,
-        request: String(data.request || ''),
-        status,
-        phase: String(data.phase || 'unknown'),
-        intent_count: intentCount,
-        agents,
-        created_at: String(data.started_at || ''),
-        approved_at: data.approved_at ? String(data.approved_at) : undefined,
-        completed_at: data.completed_at ? String(data.completed_at) : undefined,
-        confidence: 0.85,
-        estimated_hours: data.estimated_hours ? Number(data.estimated_hours) : undefined,
-        actual_hours: data.actual_hours ? Number(data.actual_hours) : undefined,
-      });
-    }
-
-    sendJSON(ctx.res, { ok: true, data: plans });
+    sendJSON(ctx.res, { ok: true, data: result });
   } catch (err) {
     sendJSON(ctx.res, { ok: false, error: String(err) }, 500);
   }
@@ -638,28 +701,7 @@ async function handlePlanList(ctx: RequestContext): Promise<void> {
 async function handlePlanAnalytics(ctx: RequestContext): Promise<void> {
   try {
     const maisRoot = path.resolve('..');
-    const planModeDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_mode');
-    const entries = await fsp.readdir(planModeDir, { withFileTypes: true });
-
-    const plans: Array<{ status: string; phase: string; agents: string[]; created_at: string; approved_at?: string }> = [];
-
-    for (const entry of entries) {
-      if (!entry.isDirectory() || !entry.name.startsWith('mais-plan-')) continue;
-      const stateFile = path.join(planModeDir, entry.name, 'state.toon');
-      const data = await parseToonStateFile(stateFile);
-      if (!data) continue;
-
-      const status = determinePlanStatus(data);
-      const agents = extractPlanAgents(data);
-
-      plans.push({
-        status,
-        phase: String(data.phase || 'unknown'),
-        agents,
-        created_at: String(data.started_at || ''),
-        approved_at: data.approved_at ? String(data.approved_at) : undefined,
-      });
-    }
+    const plans = await loadPlanCreatorPlans(maisRoot);
 
     const total_plans = plans.length;
     const by_status: Record<string, number> = {};
@@ -668,19 +710,19 @@ async function handlePlanAnalytics(ctx: RequestContext): Promise<void> {
 
     for (const p of plans) {
       by_status[p.status] = (by_status[p.status] || 0) + 1;
-      by_scope[p.phase] = (by_scope[p.phase] || 0) + 1;
+      by_scope[p.scope] = (by_scope[p.scope] || 0) + 1;
       for (const a of p.agents) {
         agentCounts[a] = (agentCounts[a] || 0) + 1;
       }
     }
 
-    const approvedCount = plans.filter(p => p.approved_at).length;
-    const approval_rate = total_plans > 0 ? approvedCount / total_plans : 0;
-
     const top_agents = Object.entries(agentCounts)
       .map(([agent, count]) => ({ agent, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
+
+    const completedCount = plans.filter(p => p.status === 'completed').length;
+    const approval_rate = total_plans > 0 ? completedCount / total_plans : 0;
 
     sendJSON(ctx.res, {
       ok: true,
@@ -703,27 +745,16 @@ async function handlePlanAnalytics(ctx: RequestContext): Promise<void> {
 async function handlePlanWorkload(ctx: RequestContext): Promise<void> {
   try {
     const maisRoot = path.resolve('..');
-    const planModeDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_mode');
-    const entries = await fsp.readdir(planModeDir, { withFileTypes: true });
+    const plans = await loadPlanCreatorPlans(maisRoot);
 
-    const agentWorkload: Record<string, { active: number; completed: number; durations: number[] }> = {};
+    const agentWorkload: Record<string, { active: number; completed: number }> = {};
 
-    for (const entry of entries) {
-      if (!entry.isDirectory() || !entry.name.startsWith('mais-plan-')) continue;
-      const stateFile = path.join(planModeDir, entry.name, 'state.toon');
-      const data = await parseToonStateFile(stateFile);
-      if (!data) continue;
-
-      const status = determinePlanStatus(data);
-      const agents = extractPlanAgents(data);
-
-      for (const agent of agents) {
-        if (!agentWorkload[agent]) {
-          agentWorkload[agent] = { active: 0, completed: 0, durations: [] };
-        }
-        if (status === 'completed') {
+    for (const p of plans) {
+      for (const agent of p.agents) {
+        if (!agentWorkload[agent]) agentWorkload[agent] = { active: 0, completed: 0 };
+        if (p.status === 'completed') {
           agentWorkload[agent].completed++;
-        } else if (status === 'in_progress' || status === 'awaiting_approval') {
+        } else if (p.status === 'in_progress' || p.status === 'awaiting_approval') {
           agentWorkload[agent].active++;
         }
       }
