@@ -312,7 +312,7 @@ app.post('/api/eval/run', async (req, res) => {
   const child = spawn(CLAUDE_BIN, [
     '-p', fullPrompt,
     '--allowed-tools', 'Read,Edit,Write',
-    '--output-format', 'stream-json',
+    '--output-format', 'stream-json', '--verbose',
   ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 
   broadcastTerminal('\r\n[EVAL] Claude evaluation started...\r\n');
@@ -346,7 +346,7 @@ app.post('/api/rsi/run', async (req, res) => {
     const child = spawn(CLAUDE_BIN, [
       '-p', fullPrompt,
       '--allowed-tools', 'Read',
-      '--output-format', 'stream-json',
+      '--output-format', 'stream-json', '--verbose',
     ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 
     broadcastTerminal('\r\n[DIAGNOSE] Claude diagnosis started...\r\n');
@@ -368,7 +368,7 @@ app.post('/api/rsi/run', async (req, res) => {
     const child = spawn(CLAUDE_BIN, [
       '-p', fullPrompt,
       '--allowed-tools', 'Read,Edit,Write,Bash',
-      '--output-format', 'stream-json',
+      '--output-format', 'stream-json', '--verbose',
     ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 
     broadcastTerminal('\r\n[RSI] Claude RSI cycle started...\r\n');
