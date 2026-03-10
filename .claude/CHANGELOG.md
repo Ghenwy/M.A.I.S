@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:44 UTC                                                                   Total Commits: 447  
+|  Generated: 2026-03-10 12:58 UTC                                                                   Total Commits: 451  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 447 commits | 146 features | 115 fixes | Last: 10 mar 2026
+[R] 451 commits | 147 features | 118 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   307 commits  (43.9/day)
-|     Last 30d:  447 commits  (14.9/day)
-|     Last 90d:  447 commits  (5.0/day)
+|     Last 7d:   311 commits  (44.4/day)
+|     Last 30d:  451 commits  (15.0/day)
+|     Last 90d:  451 commits  (5.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (95)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -123,8 +123,9 @@
 |   [c0a842d4] 10/03 - feat(dashboard): add sortable columns to Plan List
 |   [3a0b6475] 10/03 - feat(dashboard): replace hardcoded confidence=0.85 with structural formula
 |   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
+|   [8ea03e7a] 10/03 - feat(rsi): implement UC-08/09/10/11 — P2/P3 missing UCs
 |
-|   [!] FIX (94)
+|   [!] FIX (97)
 |   ------------------------------------------------------------------------
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
 |   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
@@ -220,6 +221,9 @@
 |   [d49b1ed9] 10/03 - fix(dashboard): show status-edit-btn on row hover with slide-in animation
 |   [aa862ed2] 10/03 - fix(dashboard): add micro pulse-glow to status-edit-btn on row hover
 |   [71cde912] 10/03 - fix(rsi): critical fixes + post-implementation validation
+|   [90b0b124] 10/03 - fix(dashboard): send archived plans to frontend so Archived tab works
+|   [1c435e65] 10/03 - fix(dashboard): fix dropdown clipping + form field a11y in Plan List
+|   [4c27c071] 10/03 - fix(agent-lab): serve SPA from port 4175 + fix onMount async cleanup
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -412,7 +416,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 419/1000
+|                                   Auto-generated from git log | Lines: 423/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
