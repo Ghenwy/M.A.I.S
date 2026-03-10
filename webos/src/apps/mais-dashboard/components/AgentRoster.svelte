@@ -231,6 +231,8 @@
     border: 1px solid var(--db-card-border);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
+    /* Prevent flex parent from squishing this card below natural height */
+    flex-shrink: 0;
   }
   .card-header {
     display: flex;
