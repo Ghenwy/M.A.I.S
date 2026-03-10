@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 10:26 UTC                                                                   Total Commits: 433  
+|  Generated: 2026-03-10 10:41 UTC                                                                   Total Commits: 434  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 433 commits | 140 features | 109 fixes | Last: 10 mar 2026
+[R] 434 commits | 140 features | 109 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   302 commits  (43.1/day)
-|     Last 30d:  433 commits  (14.4/day)
-|     Last 90d:  433 commits  (4.8/day)
+|     Last 7d:   299 commits  (42.7/day)
+|     Last 30d:  434 commits  (14.5/day)
+|     Last 90d:  434 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -120,10 +120,8 @@
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |
-|   [!] FIX (92)
+|   [!] FIX (90)
 |   ------------------------------------------------------------------------
-|   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
-|   [0e5640fc] 02/03 - fix(test): replace hardcoded /tmp/ with os.tmpdir() in fixer-scripts test
 |   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
@@ -242,9 +240,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (19)
+|   [#] DOCS (18)
 |   ------------------------------------------------------------------------
-|   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
@@ -276,7 +273,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (56)
+|   [~] CHORE (57)
 |   ------------------------------------------------------------------------
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
@@ -334,10 +331,10 @@
 |   [0e25708c] 09/03 - chore(changelog): update post-session fixes (416 commits, 103 fixes)
 |   [e605e6a0] 10/03 - chore(changelog): update post-session — agent-eval grade refactor + benchmark panel
 |   [60fb2645] 10/03 - chore(agents): expand MEMORY section with heartbeat and domain-health protocol
+|   [0eaea77c] 10/03 - chore(changelog): sync changelogs post grade-refactor + RSI documentation
 |
-|   [=] OTHER (14)
+|   [=] OTHER (13)
 |   ------------------------------------------------------------------------
-|   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
 |   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
 |   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
 |   [9356d9ea] 03/03 - Refactor code structure for improved readability and maintainability
@@ -356,12 +353,13 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 23 commit(s)
+|   [CAL] Mon, Mar 2 - 27 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 5
-|       [=] OTHER: 1
+|       [=] OTHER: 2
 |       [*] NEW: 8
-|       [!] FIX: 3
+|       [!] FIX: 5
+|       [#] DOCS: 1
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
 |       [#] DOCS: 8
@@ -406,7 +404,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 413/1000
+|                                   Auto-generated from git log | Lines: 411/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
