@@ -21,10 +21,11 @@
  * v2.20: Added githubAgentsCli test suite -- Phase 4 CLI wiring (37 suites)
  * v2.21: Added planMode test suite -- Foundation G-6 + G-2 (38 suites)
  * v2.22: Added 16 orphan tests (hardening x8, plan-mode x7, pipeline x1) (54 suites)
+ * v2.23: Added 4 agent-eval suites (static, contracts, quality, benchmark) (58 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.22.0
+ * @version 2.23.0
  */
 
 const fs = require('fs');
@@ -392,6 +393,26 @@ const TEST_SUITES = {
     name: 'Pipeline: Verify Loop',
     path: 'pipeline/verify-loop.test.js',
     critical: true
+  },
+  agentEvalStatic: {
+    name: 'Agent Eval: Static Analysis',
+    path: 'agents/agent-eval-static.test.js',
+    critical: true
+  },
+  agentEvalContracts: {
+    name: 'Agent Eval: Contract Compliance',
+    path: 'agents/agent-eval-contracts.test.js',
+    critical: true
+  },
+  agentEvalQuality: {
+    name: 'Agent Eval: Content Quality',
+    path: 'agents/agent-eval-quality.test.js',
+    critical: true
+  },
+  agentEvalBenchmark: {
+    name: 'Agent Eval: Benchmark',
+    path: 'agents/agent-eval-benchmark.test.js',
+    critical: true
   }
 };
 
@@ -472,8 +493,12 @@ function runTestFile(testPath) {
 /**
  * Run all test suites
  */
+const GROUP_PRESETS = {
+  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark']
+};
+
 function runAllTests(options = {}) {
-  const { suite: specificSuite, verbose = false, html = false } = options;
+  const { suite: specificSuite, suitesFilter = null, verbose = false, html = false } = options;
 
 
 
@@ -491,9 +516,9 @@ function runAllTests(options = {}) {
   // Run each test suite
   for (const [key, config] of Object.entries(TEST_SUITES)) {
     // Skip if specific suite requested and this isn't it
-    if (specificSuite && specificSuite !== key) {
-      continue;
-    }
+    if (specificSuite && specificSuite !== key) continue;
+    // Skip if group filter active and this suite not in the group
+    if (suitesFilter && !suitesFilter.includes(key)) continue;
 
     section(`Running: ${config.name}`);
     info(`Path: ${config.path}`);
@@ -645,8 +670,13 @@ if (require.main === module) {
   const verbose = args.includes('--verbose') || args.includes('-v');
   const html = args.includes('--html') || args.includes('--all') || args.includes('-a');
 
+  const groupIdx = args.findIndex(a => a.startsWith('--group='));
+  const groupFilter = groupIdx >= 0 ? args[groupIdx].split('=')[1] : null;
+  const suitesFilter = groupFilter && GROUP_PRESETS[groupFilter] ? GROUP_PRESETS[groupFilter] : null;
+
   const { success, results } = runAllTests({
     suite: specificSuite,
+    suitesFilter,
     verbose,
     html
   });
