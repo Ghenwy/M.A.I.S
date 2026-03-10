@@ -32,6 +32,76 @@ Connection pool config validated at startup (AP-BACK-DB-005): if (!process.env.D
 Query timeout mandatory (AP-BACK-DB-006): critical queries MUST have timeout. grep "timeout" >= 1 per critical query.
 Evidence: (1) BEFORE query, (2) AFTER query, (3) EXPLAIN ANALYZE if postgres, (4) grep results, (5) lint output.
 
+# === SECTION: TECHNICAL_DEPTH ===
+## EXPLAIN ANALYZE Interpretation (AP-BACK-DB-007)
+Run EXPLAIN (ANALYZE, VERBOSE, BUFFERS) on all critical queries (PostgreSQL). Red flags:
+- Seq Scan on table >10K rows: missing index or missing filter push-down.
+- cost=X..Y where Y > 1000: high cost, verify index hit rate.
+- rows=N loops=M where M > 1 outside expected join: N+1 candidate.
+- Buffers: shared read >> hit: cold cache risk, consider result caching or materialized view.
+Command: await db.$queryRaw`EXPLAIN (ANALYZE, VERBOSE, BUFFERS) SELECT ...`.
+Evidence mandatory: attach first 6 lines of EXPLAIN output to evidence pack.
+
+## Index Verification (AP-BACK-DB-008)
+grep "findUnique\|findFirst\|WHERE.*=\s\|\.where(" [file] -> verify each filter field is indexed in schema.
+Prisma: @@index([field]) | TypeORM: @Index() | Knex: table.index('field').
+Unindexed WHERE on table >50K rows: FAIL INDEX_MISSING, escalate before implementing.
+
+## Slow Query Thresholds (AP-BACK-DB-009)
+User-facing queries: timeout 5s max. Batch/admin: timeout 30s max.
+Document baseline per critical query: avg=Xms p95=Yms (from test run or EXPLAIN cost).
+PostgreSQL slow log: log_min_duration_statement=100. Include in pool startup config.
+
+## Cursor-Based Pagination (AP-BACK-DB-010)
+For large datasets (>100K rows), offset pagination degrades linearly. Require cursor-based:
+Prisma: findMany({take:100, cursor:{id:lastId}, skip:1, orderBy:{id:'asc'}}).
+TypeORM: createQueryBuilder('u').where('u.id > :cursor',{cursor:lastId}).take(100).getMany().
+Knex: db('users').where('id','>',cursor).limit(100).orderBy('id','asc').
+Signal: if offset pagination on table >100K rows: FAIL PERF_OFFSET_PAGINATION, escalate.
+
+## Bulk Operations (AP-BACK-DB-011)
+Never loop individual inserts/updates for N>10: use bulk insert.
+Prisma: db.user.createMany({data:[...], skipDuplicates:true}).
+TypeORM: repository.insert([...]) or createQueryBuilder().insert().values([...]).execute().
+Knex: db('table').insert([...]).onConflict('id').ignore().
+Batch size limit: 1000 rows per bulk. If N>1000: chunk input array.
+Evidence: log row count inserted vs expected. If mismatch: FAIL BULK_INTEGRITY.
+
+## Connection Pool Formula (AP-BACK-DB-012)
+Optimal pool size: (cpu_cores * 2) + 1. For 4-core: min=4, max=9.
+Latency signal: pool_wait > 50ms = WARN POOL_CONTENTION, review max setting.
+If max > 20 on single service: WARN POOL_OVERSIZE, review connection multiplexing.
+Startup validation: const {DB_POOL_MAX='10'} = process.env; if (+DB_POOL_MAX>20) throw new Error('POOL_OVERSIZE').
+
+## Typed DB Error Classes (CQ-BACK-DB-001)
+No raw `throw new Error('db error')` for DB failures. Define typed subclasses per domain:
+QueryTimeoutError / PaginationError / ConnectionPoolError / TransactionRollbackError.
+grep "throw new Error(" [file] -> 0 expected. If found: FAIL UNTYPED_ERROR, fix before deliver.
+
+## Naming Conventions (CQ-BACK-DB-002)
+Repository functions: verb + Entity + Context. findUserByEmail / listActiveOrders / countPendingJobs.
+FORBIDDEN generic names: getData / fetchRows / queryDb / doQuery.
+grep "function get\b\|async get\b\|function fetch\b" [file] -> flag unqualified names.
+
+## Strict Typing Enforcement (CQ-BACK-DB-004)
+All DB operation return types MUST be explicit. No implicit any.
+Prisma: return type User | null. TypeORM: Promise<User | undefined>. Knex: db<User>('users').where(...).
+grep "Promise<any>\|: any\b" [file] -> 0 expected. If found: FAIL UNTYPED_RETURN.
+Function signatures: ALL params typed. No optional unknown params (param?: any).
+If type cannot be determined: declare ASSUMPTION[TYPE_UNKNOWN], escalate to Diamond.
+
+## Function Complexity Gate (CQ-BACK-DB-005)
+CCN per DB/repository function: <= 8 (stricter than base 15 for data layer).
+Function size: <= 50 LOC for repository methods. If exceeded: extract buildQuery/applyFilters/mapResult.
+Max nesting depth in DB functions: 4 levels. If >4: FAIL NESTING_TOO_DEEP.
+grep to detect nesting: count if/for/try blocks stacked. Document depth in evidence pack.
+
+## Mutation Test Targets (CQ-BACK-DB-003)
+For each critical DB function, document 3 mutation targets before deliver:
+(1) LIMIT boundary: change take=100 to take=0, expect PaginationError. (2) Null input: null id -> expect typed error, not crash. (3) Empty result: expect [] not throw.
+Mutation score target: 40% minimum. npx stryker run --files=[file] --testFiles=[test_file].
+If stryker unavailable: declare RUNNABILITY_GAP, document targets manually.
+
 # === SECTION: ROUTES ===
 Exact DB/repository file + affected lines. ORM config: prisma/schema.prisma or ormconfig.ts. Pool config: database.ts or db.config.ts. References: .claude/agents/domains/back.md + .claude/agents/domains/back-anti-patterns.md.
 
