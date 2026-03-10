@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
 
   interface FileAgeData {
     risk: 'low' | 'medium' | 'high' | 'critical';
@@ -16,6 +17,7 @@
   let oldestFiles = $state<OldFile[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let isInitialLoad = $state(true);
 
   const RISK_COLORS: Record<string, string> = {
     low: 'var(--mais-green)',
@@ -58,7 +60,7 @@
   }
 
   async function fetchData() {
-    loading = true;
+    if (isInitialLoad) loading = true;
     error = null;
     try {
       const res = await fetch('/api/token/file-ages');
@@ -76,6 +78,7 @@
       generateMockData();
     } finally {
       loading = false;
+      isInitialLoad = false;
     }
   }
 
@@ -153,6 +156,7 @@
     {:else if error && distribution.length === 0}
       <p class="state-msg state-err">{error}</p>
     {:else}
+      <div transition:fade={{ duration: 150 }}>
       <!-- Distribution Bar Chart -->
       <div class="distribution-section" aria-label="File age distribution by risk level">
         <h4 class="section-title">By Risk Level</h4>
@@ -200,6 +204,7 @@
           <span class="risk-dot"></span>
           <span class="risk-text">{distribution.find(d => d.risk === 'high')?.count || 0} High Risk</span>
         </div>
+      </div>
       </div>
     {/if}
   </div>

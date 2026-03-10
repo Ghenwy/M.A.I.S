@@ -2,6 +2,7 @@
   // F-GC-02: Agent Activity Feed — live data from agentMemory.json + SSE /events
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -191,7 +192,7 @@
         <code class="hint">Run /mais_executor to populate agentMemory.json</code>
       </div>
     {:else}
-      <div class="obs-split">
+      <div class="obs-split" transition:fade={{ duration: 150 }}>
         <!-- Feed list -->
         <ol class="feed-list" aria-label="Agent execution feed">
           {#each entries as entry}

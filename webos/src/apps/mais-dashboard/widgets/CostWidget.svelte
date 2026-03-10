@@ -1,6 +1,7 @@
 <script lang="ts">
   // G-09: Cost tracking — reads real cost from status-line-state.json
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   const STATE_PATH = `${getMaisRoot()}/.claude/Framework/temp/status-line-state.json`;
@@ -53,6 +54,7 @@
     {#if loading}
       <p class="state-msg" aria-busy="true">Loading&hellip;</p>
     {:else}
+      <div transition:fade={{ duration: 150 }}>
       <div class="cost-row">
         <span class="cost-label">Session cost</span>
         <span class="cost-value" style="color:var(--mais-green)">${sessionCost.toFixed(3)}</span>
@@ -71,6 +73,7 @@
           <span class="cost-value cost-dim">{lastRefresh.toLocaleTimeString()}</span>
         </div>
       {/if}
+      </div>
     {/if}
   </div>
 </section>

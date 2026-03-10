@@ -2,6 +2,7 @@
   // F-MR-01 (Metric Unification: 14 sources table) + F-MR-02 (Memory Explorer: 3-tier tree)
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -210,7 +211,7 @@
   </header>
 
   {#if activeView === 'memory'}
-    <div class="mem-layout">
+    <div class="mem-layout" transition:fade={{ duration: 150 }}>
       <!-- Tier sidebar -->
       <nav class="tier-nav" aria-label="Memory tiers">
         {#each tiers as tier}

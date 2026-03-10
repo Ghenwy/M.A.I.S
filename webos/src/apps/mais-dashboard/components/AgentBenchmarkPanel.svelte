@@ -3,6 +3,7 @@
   // Agent evaluation benchmark: tier cards, grade distribution, scoreboard, regression badge
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
   import BenchmarkScoreboard from './BenchmarkScoreboard.svelte';
 
@@ -30,6 +31,7 @@
   let error = $state<string | null>(null);
   let lastRefresh = $state<string>('');
   let pollTimer: ReturnType<typeof setInterval> | null = null;
+  let isInitialLoad = $state(true);
 
   const GRADE_COLORS: Record<string, string> = {
     'S+': '#ffd700', S: '#c084fc', A: '#22c55e', B: '#3b82f6',
@@ -53,7 +55,7 @@
   }
 
   async function fetchData(): Promise<void> {
-    loadState = 'loading';
+    if (isInitialLoad) loadState = 'loading';
     error = null;
     try {
       const path = `${getMaisRoot()}/.claude/Framework/reports/agent-eval/eval-benchmark.json`;
@@ -68,6 +70,8 @@
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to load benchmark data';
       loadState = 'error';
+    } finally {
+      isInitialLoad = false;
     }
   }
 
@@ -129,7 +133,7 @@
     </div>
 
   {:else if data}
-    <div class="panel-body">
+    <div class="panel-body" transition:fade={{ duration: 150 }}>
 
       <!-- Tier Cards Row -->
       <section aria-labelledby="tier-title">

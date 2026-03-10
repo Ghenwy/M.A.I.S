@@ -3,6 +3,7 @@
   // Fix: COLS=5 weeks, ROWS=7 days; grid-based layout (no absolute labels); top-agents panel
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -161,7 +162,7 @@
     {#if loading}
       <p class="state-msg" aria-busy="true">Building heatmap&hellip;</p>
     {:else}
-      <div class="hm-outer" role="img" aria-label="Agent execution heatmap — {totalExecutions} executions over 35 days">
+      <div class="hm-outer" role="img" aria-label="Agent execution heatmap — {totalExecutions} executions over 35 days" transition:fade={{ duration: 150 }}>
         <!-- Row: day labels + grid content -->
         <div class="hm-row">
           <!-- Day labels — in-flow, no absolute positioning -->

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
 
   interface TrendDataPoint {
     date: string;
@@ -11,6 +12,7 @@
   let data = $state<TrendDataPoint[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let isInitialLoad = $state(true);
   let selectedPeriod = $state<'7d' | '30d' | '90d'>('30d');
   let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -50,7 +52,7 @@
   }
 
   async function fetchData(period: '7d' | '30d' | '90d') {
-    loading = true;
+    if (isInitialLoad) loading = true;
     error = null;
     try {
       const res = await fetch(`/api/token/usage-trends?period=${period}`);
@@ -67,6 +69,7 @@
       generateMockData(period);
     } finally {
       loading = false;
+      isInitialLoad = false;
     }
   }
 
@@ -140,6 +143,7 @@
     {:else if error}
       <p class="state-msg state-err">{error}</p>
     {:else}
+      <div transition:fade={{ duration: 150 }}>
       <div class="legend" aria-label="Chart legend">
         <span class="legend-item">
           <span class="legend-dot dot-blue" aria-hidden="true"></span>
@@ -242,6 +246,7 @@
           <span class="summary-label">Peak Total</span>
           <span class="summary-value">{data.length > 0 ? formatNumber(Math.max(...data.map(d => d.total))) : '-'}</span>
         </div>
+      </div>
       </div>
     {/if}
   </div>

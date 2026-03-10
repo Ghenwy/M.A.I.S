@@ -2,6 +2,7 @@
   // F-GC-03: Remediation Co-Pilot — queued issues from analyst/fixer loop
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -86,7 +87,7 @@
         </button>
       </div>
     {:else}
-      <ol class="issue-list" aria-label="Remediation queue">
+      <ol class="issue-list" aria-label="Remediation queue" transition:fade={{ duration: 150 }}>
         {#each issues as issue}
           <li class="issue-item" class:resolved={issue.status === 'resolved'}>
             <span class="sev-badge" style="background:{SEV_COLOR[issue.severity]}22;color:{SEV_COLOR[issue.severity]}">{issue.severity}</span>

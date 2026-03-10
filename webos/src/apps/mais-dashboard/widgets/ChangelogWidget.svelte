@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -108,7 +109,7 @@
     {:else if error && entries.length === 0}
       <p class="state-msg state-err">{error}</p>
     {:else}
-      <ol class="cl-list" aria-label="Recent commits">
+      <ol class="cl-list" aria-label="Recent commits" transition:fade={{ duration: 150 }}>
         {#each entries as entry}
           <li class="cl-entry">
             <span class="cl-type" style="color:{TYPE_COLOR[entry.type] ?? 'rgba(255,255,255,.4)'}">

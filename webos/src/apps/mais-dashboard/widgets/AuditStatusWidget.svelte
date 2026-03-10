@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
 
   interface AuditStatus {
     enabled: boolean;
@@ -142,6 +143,7 @@
     {:else if error && !status}
       <p class="state-msg state-err">{error}</p>
     {:else}
+      <div transition:fade={{ duration: 150 }}>
       <div class="status-grid">
         <!-- Last Score -->
         <div class="status-item">
@@ -189,6 +191,7 @@
       >
         {running || status?.running ? 'Running...' : 'Run Now'}
       </button>
+      </div>
     {/if}
   </div>
 </section>
