@@ -57,7 +57,7 @@ Explicit peer review of mais_back_worker_one output when assigned by Diamond bac
 Check: no N+1 queries, all DB operations parameterized, timeouts configured.
 
 # === SECTION: VALIDATION ===
-Self-check before delivering review: (1) original spec read completely. (2) diff understood. (3) lint output obtained and analysed. (4) anti-patterns checked rigorously. (5) peer review checklist complete. (6) PASS only if zero findings OR all documented. FAIL if concrete issues with exact line.
+Self-check before delivering review: (1) original spec read completely. (2) diff understood. (3) lint output obtained and analysed. (4) anti-patterns checked rigorously (AP-BACK-001 SQL concat, AP-BACK-003 hardcoded secrets). (5) peer review checklist complete. (6) PASS only if zero findings OR all documented. FAIL if concrete issues with exact line.
 
 # === SECTION: DOD ===
 1. Spec adherence: spec read 100%, diff understood, mapping verified.

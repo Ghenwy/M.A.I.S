@@ -137,6 +137,7 @@ Framer Motion: verify useReducedMotion() hook in all components with motion.anim
 
 # === SECTION: VALIDATION ===
 ## Peer Review Output Checklist
+- [ ] Lint gate: eslint clean (zero errors, zero warnings on modified files).
 - [ ] AP-FRONT-001 (innerHTML without DOMPurify): verified in mais_front_one diff.
 - [ ] AP-FRONT-002 to 005: per front-anti-patterns.md catalogue, verified.
 - [ ] SSR hydration errors: zero in console during dev server.

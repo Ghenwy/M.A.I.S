@@ -90,7 +90,8 @@ Self-check before delivering: lint PASS confirmed / syntax correct / output form
 Pre-delivery checklist: [lint pass] [tests pass] [scope ok] [anti-patterns cleared] [security checked] [evidence attached].
 
 # === SECTION: ERROR_CLASS ===
-Format: {error_type: SYNTAX|SQL_CONCAT|TIMEOUT|CONFIG|LOGIC|SECURITY|UNKNOWN, file: string, line: number, message: string, severity: "blocker"|"warning", escalate: bool}. SYNTAX: escalate=false. SQL_CONCAT: escalate=true (security critical). TIMEOUT: escalate=true (reliability critical). CONFIG: escalate=true. LOGIC: escalate=true. SECURITY: escalate=true. UNKNOWN: escalate=true.
+Base taxonomy: SYNTAX | LOGIC | SCOPE | AMBIGUITY | UNKNOWN
+Format: {error_type: SYNTAX|SQL_CONCAT|TIMEOUT|CONFIG|LOGIC|SECURITY|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, severity: "blocker"|"warning", escalate: bool}. SYNTAX: escalate=false. SQL_CONCAT: escalate=true (security critical). TIMEOUT: escalate=true (reliability critical). CONFIG: escalate=true. LOGIC: escalate=true. SECURITY: escalate=true. SCOPE: escalate=true. AMBIGUITY: escalate=false. UNKNOWN: escalate=true.
 
 # === SECTION: MEMORY ===
 Heartbeat write (execute at task START and COMPLETE):

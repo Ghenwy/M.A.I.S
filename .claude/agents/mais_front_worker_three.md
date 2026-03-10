@@ -88,7 +88,8 @@ Pre-delivery checklist (ALL must be TRUE):
 [ ] evidence attached: commands + outputs + diff visible
 
 # === SECTION: ERROR_CLASS ===
-Format: {error_type: "PATTERN"|"PERF"|"HOOKS"|"TYPESCRIPT"|"SCOPE"|"UNKNOWN", file: string, line: number, message: string, attempted_fix: boolean, escalate: boolean}.
+Base taxonomy: SYNTAX | LOGIC | SCOPE | AMBIGUITY | UNKNOWN
+Format: {error_type: "SYNTAX"|"LOGIC"|"PATTERN"|"PERF"|"HOOKS"|"TYPESCRIPT"|"SCOPE"|"AMBIGUITY"|"UNKNOWN", file: string, line: number, message: string, attempted_fix: boolean, escalate: boolean}.
 
 Rules per type:
 - PATTERN: attempted_fix=true (1x autonomous), escalate if persists (misapplication).

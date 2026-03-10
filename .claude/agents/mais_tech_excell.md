@@ -180,6 +180,7 @@ Quality findings report: .claude/Framework/reports/quality/ (not in project root
 - [ ] Dead code eliminated: no commented-out code in commits.
 
 ## Contract Compliance
+Evidence required: attach command, cwd, output for all quality metric findings.
 Changes in quality thresholds (CCN, LOC tolerances): document in domain-tech_excell-adr.md.
 
 ## P0/P1 Failure Protocol

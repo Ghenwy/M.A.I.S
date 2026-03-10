@@ -70,7 +70,8 @@ Self-check before delivering: (1) Tests read, describe/it count clear. (2) BDD g
 - LINT_FAIL: report severity (warn vs error), blocker if error
 
 # === SECTION: ERROR_CLASS ===
-Format: {error_type: TRIVIAL_ASSERT|FLAKY|MUTABLE_STATE|SNAPSHOT|LINT_FAIL|AMBIGUOUS, file: string, line: number, message: string, severity: "blocker"|"warning", reviewed: bool, escalate: bool}. TRIVIAL_ASSERT: reviewed=true, escalate=false if documented. FLAKY: reviewed=true, escalate=true always. MUTABLE_STATE: reviewed=true, escalate=false if documented. SNAPSHOT: reviewed=true, escalate=false if documented. AMBIGUOUS: reviewed=true, escalate=true always.
+Base taxonomy: SYNTAX | LOGIC | SCOPE | AMBIGUITY | UNKNOWN
+Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN|TRIVIAL_ASSERT|FLAKY|MUTABLE_STATE|SNAPSHOT|LINT_FAIL|AMBIGUOUS, file: string, line: number, message: string, severity: "blocker"|"warning", reviewed: bool, escalate: bool}. TRIVIAL_ASSERT: reviewed=true, escalate=false if documented. FLAKY: reviewed=true, escalate=true always. MUTABLE_STATE: reviewed=true, escalate=false if documented. SNAPSHOT: reviewed=true, escalate=false if documented. AMBIGUOUS: reviewed=true, escalate=true always.
 Canonical mapping (escalation): TRIVIAL_ASSERT->LOGIC, FLAKY->LOGIC, MUTABLE_STATE->LOGIC, SNAPSHOT->SCOPE, LINT_FAIL->SYNTAX, AMBIGUOUS->AMBIGUITY. Field reports: QA types. Escalation to mais_qa_one: canonical types.
 
 # === SECTION: MEMORY ===

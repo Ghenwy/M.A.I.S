@@ -202,6 +202,7 @@ Cross-domain conflict: front/back hardcoded style token -> AP-STYLES-* report + 
 - [ ] Stylelint clean on modified CSS/SCSS files.
 
 ## Contract Compliance
+Evidence required: attach command, cwd, output for all design system findings.
 Changes in token system: document in domain-styles-adr.md + notify mais_front_master.
 
 ## P0/P1 Failure Protocol
