@@ -1,0 +1,84 @@
+{
+  "entries": [
+    {
+      "agent": "mais_back_one",
+      "timestamp": "2026-03-10T08:00:00.000Z",
+      "status": "IMPROVED",
+      "delta": 3,
+      "grade": "A",
+      "utility": 0.87,
+      "reward": 0.72,
+      "uses": 14
+    },
+    {
+      "agent": "mais_front_two",
+      "timestamp": "2026-03-10T08:05:00.000Z",
+      "status": "STABLE",
+      "delta": 0,
+      "grade": "B",
+      "utility": 0.61,
+      "reward": 0.00,
+      "uses": 8
+    },
+    {
+      "agent": "mais_qa_master",
+      "timestamp": "2026-03-10T08:10:00.000Z",
+      "status": "IMPROVED",
+      "delta": 2,
+      "grade": "S",
+      "utility": 0.92,
+      "reward": 0.65,
+      "uses": 22
+    },
+    {
+      "agent": "mais_sec_worker_two",
+      "timestamp": "2026-03-10T08:15:00.000Z",
+      "status": "REVERT",
+      "delta": -2,
+      "grade": "D",
+      "utility": 0.33,
+      "reward": -0.40,
+      "uses": 5
+    },
+    {
+      "agent": "mais_tech_one",
+      "timestamp": "2026-03-10T08:20:00.000Z",
+      "status": "SKIP",
+      "delta": 0,
+      "grade": "A",
+      "utility": 0.78,
+      "reward": 0.00,
+      "uses": 11
+    },
+    {
+      "agent": "mais_ops_docs_one",
+      "timestamp": "2026-03-10T08:25:00.000Z",
+      "status": "IMPROVED",
+      "delta": 1,
+      "grade": "B",
+      "utility": 0.69,
+      "reward": 0.38,
+      "uses": 9
+    },
+    {
+      "agent": "mais_researcher",
+      "timestamp": "2026-03-10T08:30:00.000Z",
+      "status": "STABLE",
+      "delta": 0,
+      "grade": "A",
+      "utility": 0.74,
+      "reward": 0.00,
+      "uses": 17
+    },
+    {
+      "agent": "mais_styles_worker_one",
+      "timestamp": "2026-03-10T08:35:00.000Z",
+      "status": "REVERT",
+      "delta": -1,
+      "grade": "C",
+      "utility": 0.44,
+      "reward": -0.20,
+      "uses": 6
+    }
+  ]
+}

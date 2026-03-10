@@ -20,7 +20,7 @@
   }
 </script>
 
-<div class="panel detail-pane">
+<div class="panel detail-pane" data-testid="agent-detail">
   <div class="panel-header">AGENT DETAIL</div>
   {#if agent}
     <div class="detail-header">
@@ -49,7 +49,7 @@
       <span class="total-value crt-glow">{agent.total}</span>
     </div>
   {:else}
-    <div class="empty">Select an agent from the matrix</div>
+    <div class="empty" data-testid="agent-detail-empty">Select an agent from the matrix</div>
   {/if}
 </div>
 

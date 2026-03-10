@@ -14,7 +14,7 @@
 </script>
 
 {#if regressions.length > 0}
-  <div class="panel alert-panel">
+  <div class="panel alert-panel" data-testid="regression-alert">
     <div class="panel-header" style="color: var(--crt-error)">REGRESSION ALERT</div>
     {#each regressions as reg}
       <div class="alert-item">

@@ -15,11 +15,11 @@
   }
 </script>
 
-<div class="panel iter-bar">
+<div class="panel iter-bar" data-testid="iter-status-bar">
   <div class="panel-header">ITERATION STATUS</div>
   <div class="iter-grid">
     {#each iterations as iter}
-      <div class="iter-item" style="border-color: {statusColor(iter.status)}">
+      <div class="iter-item" data-testid="iter-item-{iter.iteration}" style="border-color: {statusColor(iter.status)}">
         <span class="iter-num">ITER-{iter.iteration}</span>
         <span class="iter-status" style="color: {statusColor(iter.status)}">{iter.status.toUpperCase()}</span>
         {#if iter.progress > 0}

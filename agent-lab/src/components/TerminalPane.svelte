@@ -22,9 +22,9 @@
   }
 </script>
 
-<div class="panel terminal-pane">
+<div class="panel terminal-pane" data-testid="terminal-pane">
   <div class="panel-header">TERMINAL</div>
-  <div class="terminal-content" bind:this={terminalEl}>
+  <div class="terminal-content" data-testid="terminal-content" bind:this={terminalEl}>
     {#each lines as line}
       <div class="terminal-line">{line}</div>
     {/each}
