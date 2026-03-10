@@ -268,6 +268,18 @@ app.get('/api/events', (req, res) => {
   req.on('close', () => sseClients.delete(res));
 });
 
+// --- Static Frontend (SPA) ---
+// Serve built Vite dist/ so that port 4175 delivers both API and UI.
+// Must come AFTER all /api routes.
+const DIST_DIR = resolve(__dirname, 'dist');
+if (existsSync(DIST_DIR)) {
+  app.use(express.static(DIST_DIR));
+  // SPA catch-all: unknown routes return index.html
+  app.get('*', (_req, res) => {
+    res.sendFile(resolve(DIST_DIR, 'index.html'));
+  });
+}
+
 // --- HTTP + WebSocket Server ---
 
 const server = createServer(app);

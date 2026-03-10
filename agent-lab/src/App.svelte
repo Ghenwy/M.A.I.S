@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import type { AgentScore, EvalBenchmarkResult, IterStatus, RsiHistoryEntry } from './types/eval';
   import { fetchBenchmark, subscribeSSE } from './services/EvalBridge';
   import { getHistory } from './services/RsiClient';
@@ -29,6 +29,7 @@
   ]);
   let rsiHistory: RsiHistoryEntry[] = $state([]);
   let terminalRef: TerminalPane;
+  let _sseUnsub: (() => void) | undefined;
   // UC-10: trend data for sparklines
   let agentTrends: Record<string, AgentHistoryPoint[]> = $state({});
   let agentImprovements: Record<string, ImprovementMap> = $state({});
@@ -54,13 +55,12 @@
     agentImprovements = trendsData.improvements;
 
     // Subscribe to SSE for live updates
-    const unsub = subscribeSSE((event) => {
+    _sseUnsub = subscribeSSE((event) => {
       if (event.type === 'progress') {
         terminalRef?.appendLine(String(event.data));
       }
       if (event.type === 'done') {
         running = false;
-        // Refresh data
         fetchBenchmark().then(bm => {
           if (bm) {
             agents = bm.agents || [];
@@ -69,9 +69,9 @@
         });
       }
     });
-
-    return unsub;
   });
+
+  onDestroy(() => { _sseUnsub?.(); });
 
   async function handleRunEval() {
     running = true;
