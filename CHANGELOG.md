@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 11:44 UTC                                                                   Total Commits: 439  
+|  Generated: 2026-03-10 12:04 UTC                                                                   Total Commits: 441  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 439 commits | 141 features | 112 fixes | Last: 10 mar 2026
+[R] 441 commits | 143 features | 112 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   301 commits  (43.0/day)
-|     Last 30d:  439 commits  (14.6/day)
-|     Last 90d:  439 commits  (4.9/day)
+|     Last 7d:   303 commits  (43.3/day)
+|     Last 30d:  441 commits  (14.7/day)
+|     Last 90d:  441 commits  (4.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (91)
+|   [*] NEW (93)
 |   ------------------------------------------------------------------------
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
@@ -119,6 +119,8 @@
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |   [456a7f1f] 10/03 - feat(dashboard): add 4-tier git-based status inference for markdown plans
+|   [8ab18fe8] 10/03 - feat(agent-lab): implement RSI Loop v2.0 + Agent Lab Dashboard + Enhanced Eval Engine
+|   [9f3cebad] 10/03 - feat(dashboard): manual status dropdown + archive-stale in Plan List
 |
 |   [!] FIX (92)
 |   ------------------------------------------------------------------------
@@ -406,7 +408,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 413/1000
+|                                   Auto-generated from git log | Lines: 415/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -543,10 +543,11 @@
     padding: 0;
     flex-shrink: 0;
     opacity: 0;
-    transition: opacity 0.15s, background 0.15s, color 0.15s;
+    transform: translateX(5px);
+    transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s, color 0.15s;
   }
-  .status-cell:hover .status-edit-btn,
-  .status-edit-btn:focus-visible { opacity: 1; }
+  :global(tr:hover) .status-edit-btn,
+  .status-edit-btn:focus-visible { opacity: 1; transform: translateX(0); }
   .status-edit-btn:hover {
     background: rgba(147, 51, 234, 0.15);
     color: #a855f7;
