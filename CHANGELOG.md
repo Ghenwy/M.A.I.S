@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 13:58 UTC                                                                   Total Commits: 457  
+|  Generated: 2026-03-10 14:43 UTC                                                                   Total Commits: 462  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 457 commits | 148 features | 121 fixes | Last: 10 mar 2026
+[R] 462 commits | 151 features | 123 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   314 commits  (44.9/day)
-|     Last 30d:  457 commits  (15.2/day)
-|     Last 90d:  457 commits  (5.1/day)
+|     Last 7d:   318 commits  (45.4/day)
+|     Last 30d:  462 commits  (15.4/day)
+|     Last 90d:  462 commits  (5.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (100)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -125,10 +125,12 @@
 |   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
 |   [8ea03e7a] 10/03 - feat(rsi): implement UC-08/09/10/11 — P2/P3 missing UCs
 |   [3d2f10ea] 10/03 - feat(dashboard): add pagination to PlanList (10 per page)
+|   [0a3fd515] 10/03 - feat(dashboard): replace TimelineGantt with ActivityTriPanel (3 real-data cards)
+|   [a700898c] 10/03 - feat(dashboard): add AgentInsightsPanel — 4 real-data agent cards (A/B/C/E)
+|   [9717d5b3] 10/03 - feat(dashboard): replace AgentHeatmap with AgentRoster — full 34-agent tier grid
 |
-|   [!] FIX (98)
+|   [!] FIX (99)
 |   ------------------------------------------------------------------------
-|   [3a85b47d] 02/03 - fix(webos): resolve 5 bugs from Issue #16 + dark theme wallpaper
 |   [47573ae4] 02/03 - fix(webos): enable terminal text selection + strip CLAUDECODE from shell env
 |   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
 |   [41e9d51e] 02/03 - fix(webos): context menu in File Explorer (list + grid modes)
@@ -226,6 +228,8 @@
 |   [7f4acb3f] 10/03 - fix(dashboard): resolve status dropdown clipping in PlanList
 |   [ae2d69cd] 10/03 - fix(dashboard): center pagination controls
 |   [401e01d5] 10/03 - fix(dashboard): move page-info below pagination controls, centered
+|   [f4f6d921] 10/03 - fix(agent-lab): wire iter status, batch RSI output, and fix eval terminal
+|   [8b4249f3] 10/03 - fix(dashboard): improve agent data quality + honest coverage indicator
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -368,12 +372,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 35 commit(s)
+|   [CAL] Mon, Mar 2 - 36 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 3
 |       [*] NEW: 10
-|       [!] FIX: 9
+|       [!] FIX: 10
 |       [#] DOCS: 1
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
@@ -419,7 +423,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 426/1000
+|                                   Auto-generated from git log | Lines: 430/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

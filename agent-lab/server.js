@@ -7,25 +7,26 @@
  *   GET  /api/eval/baseline    => eval-baseline.json
  *   GET  /api/eval/report      => eval-report.md
  *   GET  /api/rsi/history      => rsi-history.json
- *   GET  /api/rsi/diagnosis    => rsi-diagnosis.json
- *   POST /api/eval/run         => spawn autopilot, SSE
- *   POST /api/rsi/run          => spawn rsi-loop, SSE
+ *   GET  /api/rsi/diagnosis    => rsi-diagnosis-ai.json (fallback: rsi-diagnosis.json)
+ *   POST /api/eval/run         => spawn claude -p eval, SSE + PTY stream
+ *   POST /api/rsi/run          => spawn claude -p rsi/diagnose, SSE + PTY stream
  *   GET  /api/events           => SSE stream
- *   WS   /ws/terminal          => PTY bridge
+ *   WS   /ws/terminal          => real PTY bridge (node-pty, bash)
  *
  * Security: child_process.spawn with array args, NOT shell:true
  *
- * @version 1.0.0
+ * @version 2.0.0
  * @created 2026-03-10
  */
 
 import express from 'express';
 import { createServer } from 'http';
 import { WebSocketServer } from 'ws';
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import os from 'os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -38,6 +39,8 @@ while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {
 
 const REPORTS_DIR = resolve(projectRoot, '.claude', 'Framework', 'reports', 'agent-eval');
 const HARDENING_DIR = resolve(projectRoot, '.claude', 'core', 'scripts', 'hardening');
+const CLAUDE_BIN = '/home/eco-user/.local/bin/claude';
+const PROMPTS_DIR = resolve(__dirname, 'prompts');
 
 // UC-10: Append-only history for trend visualization
 const HISTORY_PATH = resolve(REPORTS_DIR, 'history.jsonl');
@@ -101,6 +104,98 @@ function broadcastSSE(event) {
   for (const res of sseClients) {
     res.write(`data: ${data}\n\n`);
   }
+}
+
+// --- WS terminal clients ---
+
+const wsTerminalClients = new Set();
+
+function broadcastTerminal(data) {
+  for (const wsClient of wsTerminalClients) {
+    if (wsClient.readyState === wsClient.OPEN) {
+      wsClient.send(data);
+    }
+  }
+}
+
+// --- Claude stream-json parser ---
+
+/**
+ * Parses a single line of claude --output-format stream-json output.
+ * Returns human-readable text string, or null if nothing to display.
+ */
+function parseClaudeStreamLine(line) {
+  if (!line.trim()) return null;
+  try {
+    const obj = JSON.parse(line);
+    if (obj.type === 'assistant' && obj.message?.content) {
+      return obj.message.content
+        .filter(b => b.type === 'text')
+        .map(b => b.text)
+        .join('');
+    }
+    if (obj.type === 'tool_use') {
+      return `\r\n[TOOL:${obj.name}] ${JSON.stringify(obj.input).slice(0, 120)}\r\n`;
+    }
+    if (obj.type === 'result' && obj.subtype === 'success') {
+      const cost = obj.cost_usd != null ? ` ($${Number(obj.cost_usd).toFixed(4)})` : '';
+      return `\r\n[CLAUDE DONE]${cost}\r\n`;
+    }
+  } catch {
+    return line + '\r\n';
+  }
+  return null;
+}
+
+/**
+ * Wires a spawned claude child process to PTY broadcast and SSE events.
+ * @param {import('child_process').ChildProcess} child
+ * @param {boolean} evalMode - parse [ITER:N/4] markers when true
+ */
+function streamToTerminalAndParseIter(child, evalMode = false) {
+  let buffer = '';
+
+  child.stdout.on('data', (chunk) => {
+    buffer += chunk.toString();
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+
+    for (const line of lines) {
+      const text = parseClaudeStreamLine(line);
+      if (!text) continue;
+
+      broadcastTerminal(text);
+
+      // Eval mode: detect [ITER:N/4] markers
+      if (evalMode) {
+        const mStart = text.match(/\[ITER:(\d+)\/4\]/);
+        if (mStart) {
+          const n = parseInt(mStart[1], 10);
+          broadcastSSE({ type: 'iter:start', data: { iteration: n }, timestamp: new Date().toISOString() });
+        }
+        const mDone = text.match(/\[ITER:(\d+)\/4\s+complete\]/i);
+        if (mDone) {
+          const n = parseInt(mDone[1], 10);
+          broadcastSSE({ type: 'iter:done', data: { iteration: n, status: 'done' }, timestamp: new Date().toISOString() });
+        }
+      }
+
+      // RSI phases
+      const mRsi = text.match(/\[RSI:([A-Z]+)\]/);
+      if (mRsi) {
+        broadcastSSE({ type: 'progress', data: text.trim(), timestamp: new Date().toISOString() });
+      }
+    }
+  });
+
+  child.stderr.on('data', (chunk) => {
+    broadcastTerminal(`\r\n[STDERR] ${chunk.toString().trim()}\r\n`);
+  });
+
+  child.on('close', (code) => {
+    broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
+    broadcastTerminal(`\r\n[PROCESS EXITED: ${code ?? 0}]\r\n`);
+  });
 }
 
 // --- API Routes ---
@@ -177,91 +272,102 @@ app.get('/api/rsi/history', (_req, res) => {
 });
 
 app.get('/api/rsi/diagnosis', (_req, res) => {
-  const data = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis.json'));
+  // Prefer AI-generated diagnosis, fall back to static
+  const dataAi = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis-ai.json'));
+  const dataStatic = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis.json'));
+  const data = dataAi ?? dataStatic;
   if (!data) return res.status(404).json({ error: 'Diagnosis not found' });
   res.json(data);
 });
 
-app.post('/api/eval/run', (req, res) => {
+app.post('/api/eval/run', async (req, res) => {
   const scriptPath = resolve(HARDENING_DIR, 'agent-eval-autopilot.js');
-  const ITER_LABELS = ['Static Analysis', 'Contract Compliance', 'Content Quality', 'Benchmark + Regression'];
-  let iterNum = 0;
+  const promptPath = resolve(PROMPTS_DIR, 'eval-prompt.md');
 
-  function runNext() {
-    if (iterNum >= 4) {
-      broadcastSSE({ type: 'done', data: { exitCode: 0 }, timestamp: new Date().toISOString() });
-      return res.json({ ok: true, data: { iterations: 4 } });
-    }
-    iterNum++;
-    const n = iterNum;
-    const label = ITER_LABELS[n - 1];
-
-    broadcastSSE({ type: 'iter:start', data: { iteration: n, label, status: 'running' }, timestamp: new Date().toISOString() });
-    broadcastSSE({ type: 'progress', data: `[EVAL] Iteration ${n}/4: ${label}...`, timestamp: new Date().toISOString() });
-
-    const child = spawn('node', [scriptPath, '--iteration', String(n)], {
+  // 1. Run static analysis (synchronous, typically <3s)
+  let staticData = '{}';
+  try {
+    staticData = execSync(`node ${scriptPath} --output json`, {
       cwd: projectRoot,
-      stdio: ['ignore', 'pipe', 'pipe']
+      encoding: 'utf8',
+      timeout: 30000,
     });
-
-    child.stdout.on('data', (chunk) => {
-      broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
-    });
-
-    child.stderr.on('data', (chunk) => {
-      broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
-    });
-
-    child.on('close', (code) => {
-      if (code !== 0) {
-        broadcastSSE({ type: 'iter:done', data: { iteration: n, status: 'error' }, timestamp: new Date().toISOString() });
-        broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
-        return res.json({ ok: false, data: { error: `Iteration ${n} failed (exit ${code})` } });
-      }
-      broadcastSSE({ type: 'iter:done', data: { iteration: n, status: 'done', label }, timestamp: new Date().toISOString() });
-      broadcastSSE({ type: 'progress', data: `[EVAL] Iteration ${n}/4 complete: ${label}`, timestamp: new Date().toISOString() });
-      runNext();
-    });
+  } catch (err) {
+    broadcastTerminal(`\r\n[WARN] Static analysis failed: ${err.message}\r\n`);
   }
 
-  runNext();
+  // 2. Build prompt
+  const promptTemplate = readTextFile(promptPath) ?? 'Evaluate MAIS+ agents.';
+  const fullPrompt = promptTemplate + '\n\nSTATIC DATA:\n' + staticData;
+
+  // 3. Spawn claude (responds immediately; streaming in background)
+  res.json({ ok: true, data: { started: true } });
+
+  const child = spawn(CLAUDE_BIN, [
+    '-p', fullPrompt,
+    '--allowed-tools', 'Read,Edit,Write',
+    '--output-format', 'stream-json',
+  ], { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+
+  broadcastTerminal('\r\n[EVAL] Claude evaluation started...\r\n');
+  streamToTerminalAndParseIter(child, true);
 });
 
-app.post('/api/rsi/run', (req, res) => {
-  const { mode, agent } = req.body || {};
+app.post('/api/rsi/run', async (req, res) => {
+  const { mode } = req.body || {};
   const scriptPath = resolve(HARDENING_DIR, 'rsi-loop.js');
-  const args = [];
 
   if (mode === 'diagnose') {
-    args.push('--diagnose-only');
-    if (agent) args.push('--agent', agent);
-    else args.push('--all-eligible');
+    // Diagnose mode
+    const promptPath = resolve(PROMPTS_DIR, 'diagnose-prompt.md');
+
+    let staticDiag = '{}';
+    try {
+      staticDiag = execSync(`node ${scriptPath} --diagnose-only --all-eligible`, {
+        cwd: projectRoot,
+        encoding: 'utf8',
+        timeout: 30000,
+      });
+    } catch (err) {
+      broadcastTerminal(`\r\n[WARN] Static diagnosis failed: ${err.message}\r\n`);
+    }
+
+    const promptTemplate = readTextFile(promptPath) ?? 'Diagnose MAIS+ agents.';
+    const fullPrompt = promptTemplate + '\n\nSTATIC DIAGNOSIS:\n' + staticDiag;
+
+    res.json({ ok: true, data: { started: true, mode: 'diagnose' } });
+
+    const child = spawn(CLAUDE_BIN, [
+      '-p', fullPrompt,
+      '--allowed-tools', 'Read',
+      '--output-format', 'stream-json',
+    ], { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+
+    broadcastTerminal('\r\n[DIAGNOSE] Claude diagnosis started...\r\n');
+    streamToTerminalAndParseIter(child, false);
+
   } else {
-    // Batch mode emits per-agent progress: [BATCH] [N/N] Processing mais_xxx...
-    args.push('--batch');
-    if (agent) args.push('--agent', agent);
-    // batch mode handles all-eligible by default
+    // RSI cycle mode
+    const promptPath = resolve(PROMPTS_DIR, 'rsi-prompt.md');
+    const benchmark = readJsonFile(resolve(REPORTS_DIR, 'eval-benchmark.json'));
+    const diagnosisAi = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis-ai.json'));
+    const diagnosisStatic = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis.json'));
+    const diagnosis = diagnosisAi ?? diagnosisStatic ?? {};
+
+    const promptTemplate = readTextFile(promptPath) ?? 'Run RSI cycle on MAIS+ agents.';
+    const fullPrompt = promptTemplate + '\n\nDATA:\n' + JSON.stringify({ benchmark, diagnosis });
+
+    res.json({ ok: true, data: { started: true, mode: 'rsi' } });
+
+    const child = spawn(CLAUDE_BIN, [
+      '-p', fullPrompt,
+      '--allowed-tools', 'Read,Edit,Write,Bash',
+      '--output-format', 'stream-json',
+    ], { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+
+    broadcastTerminal('\r\n[RSI] Claude RSI cycle started...\r\n');
+    streamToTerminalAndParseIter(child, false);
   }
-
-  const child = spawn('node', [scriptPath, ...args], {
-    cwd: projectRoot,
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-
-  let output = '';
-  child.stdout.on('data', (chunk) => {
-    output += chunk.toString();
-    broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
-  });
-
-  child.stderr.on('data', (chunk) => {
-    broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
-  });
-
-  child.on('close', (code) => {
-    broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
-    res.json({ ok: code === 0, data: output });
-  });
 });
 
 app.post('/api/rsi/patch/review', async (req, res) => {
@@ -307,21 +413,64 @@ if (existsSync(DIST_DIR)) {
 const server = createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws/terminal' });
 
-wss.on('connection', (ws) => {
-  // PTY bridge placeholder - requires node-pty
-  ws.on('message', (msg) => {
-    try {
-      const parsed = JSON.parse(msg.toString());
-      if (parsed.type === 'input') {
-        // In production, forward to pty
-        ws.send(JSON.stringify({ type: 'output', data: parsed.data }));
-      }
-    } catch {
-      // Ignore malformed messages
-    }
-  });
+wss.on('connection', async (ws) => {
+  wsTerminalClients.add(ws);
 
-  ws.send(JSON.stringify({ type: 'output', data: 'Agent Lab Terminal connected.\r\n' }));
+  // Send initial banner immediately (before PTY spawns)
+  ws.send('\r\n[Agent Lab Terminal]\r\nType commands or view eval output here.\r\n\r\n');
+
+  let pty = null;
+  try {
+    const nodePty = await import('node-pty');
+    const { CLAUDECODE, ...cleanEnv } = process.env;
+    void CLAUDECODE;
+
+    pty = nodePty.spawn('bash', ['--norc', '--noprofile'], {
+      name: 'xterm-256color',
+      cols: 80,
+      rows: 24,
+      cwd: os.homedir(),
+      env: {
+        ...cleanEnv,
+        TERM: 'xterm-256color',
+        COLORTERM: 'truecolor',
+      },
+    });
+
+    pty.onData((data) => {
+      if (ws.readyState === ws.OPEN) ws.send(data);
+    });
+
+    pty.onExit(() => {
+      wsTerminalClients.delete(ws);
+      if (ws.readyState === ws.OPEN) ws.close();
+    });
+
+    ws.on('message', (raw) => {
+      if (!pty) return;
+      try {
+        const msg = JSON.parse(raw.toString());
+        if (msg.type === 'input' && typeof msg.data === 'string') {
+          pty.write(msg.data);
+        } else if (msg.type === 'resize' && typeof msg.cols === 'number' && typeof msg.rows === 'number') {
+          pty.resize(Math.max(1, msg.cols), Math.max(1, msg.rows));
+        }
+      } catch {
+        // Non-JSON: raw input fallback
+        pty.write(raw.toString());
+      }
+    });
+
+  } catch (err) {
+    // PTY not available: fallback to limited mode
+    ws.send(`\r\n[PTY unavailable: ${err}]\r\nRead-only mode active.\r\n`);
+  }
+
+  ws.on('close', () => {
+    wsTerminalClients.delete(ws);
+    pty?.kill();
+    pty = null;
+  });
 });
 
 server.listen(PORT, () => {

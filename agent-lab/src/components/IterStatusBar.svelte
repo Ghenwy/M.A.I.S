@@ -3,9 +3,20 @@
 
   interface Props {
     iterations: IterStatus[];
+    mode?: 'eval' | 'rsi' | 'diagnose';
   }
 
-  let { iterations = [] }: Props = $props();
+  let { iterations = [], mode = 'rsi' }: Props = $props();
+
+  const LABELS: Record<string, string[]> = {
+    eval: ['Static Analysis', 'Contract Compliance', 'Content Quality', 'Benchmark'],
+    rsi: ['OBSERVE', 'REFLECT', 'JUDGE', 'WRITE', 'VERIFY', 'LEARN'],
+    diagnose: ['OBSERVE', 'REFLECT', 'JUDGE'],
+  };
+
+  function getLabel(m: string, idx: number): string {
+    return (LABELS[m] ?? LABELS.rsi)[idx] ?? `ITER-${idx + 1}`;
+  }
 
   function statusColor(status: string): string {
     if (status === 'done') return 'var(--crt-green-bright)';
@@ -15,12 +26,12 @@
   }
 </script>
 
-<div class="panel iter-bar" data-testid="iter-status-bar">
+<div class="panel iter-bar mode-{mode}" data-testid="iter-status-bar">
   <div class="panel-header">ITERATION STATUS</div>
   <div class="iter-grid">
     {#each iterations as iter}
       <div class="iter-item" data-testid="iter-item-{iter.iteration}" style="border-color: {statusColor(iter.status)}">
-        <span class="iter-num">ITER-{iter.iteration}</span>
+        <span class="iter-num">{getLabel(mode, iter.iteration - 1)}</span>
         <span class="iter-status" style="color: {statusColor(iter.status)}">{iter.status.toUpperCase()}</span>
         {#if iter.progress > 0}
           <div class="progress-bar">

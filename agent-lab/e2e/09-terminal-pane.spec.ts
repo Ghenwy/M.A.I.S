@@ -19,36 +19,40 @@ test.describe('09 - TerminalPane', () => {
   });
 
   test('should display the initial header line "[Agent Lab Terminal]"', async ({ page }) => {
-    // Arrange: TerminalPane initialises lines with '[Agent Lab Terminal]' as first entry
-    // Act: locate the terminal content region
+    // Arrange: TerminalPane writes '[Agent Lab Terminal]' to xterm on mount (before WS connects)
+    // Act: locate the xterm container and wait for text to appear
     const content = page.locator(SEL.terminalContent);
-    // Assert: the initial header line is rendered inside the content div
-    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible();
+    // Assert: xterm DOM renderer renders the text in its row spans
+    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
   });
 
   test('should display the initial instruction line', async ({ page }) => {
-    // Arrange: second initial line is the usage hint
+    // Arrange: second initial line is the usage hint, written to xterm on mount
     // Act: locate the terminal content region
     const content = page.locator(SEL.terminalContent);
-    // Assert: the hint text is rendered as a terminal line
-    await expect(content.getByText('Type commands or view eval output here.')).toBeVisible();
+    // Assert: the hint text is rendered in xterm row spans
+    await expect(content.getByText('Type commands or view eval output here.')).toBeVisible({ timeout: 5_000 });
   });
 
-  test('should have scrollable overflow on the terminal content element', async ({ page }) => {
-    // Arrange: terminal-content has overflow-y:auto in the component stylesheet
-    // Act: evaluate the computed style for the content container
-    const overflowY = await page.locator(SEL.terminalContent).evaluate(
+  test('should have scrollable overflow on the xterm viewport element', async ({ page }) => {
+    // Arrange: xterm.js injects .xterm-viewport with overflow-y:scroll inside terminal-content
+    // Wait for xterm to mount
+    await page.locator('[data-testid="terminal-content"] .xterm-viewport').waitFor({ timeout: 5_000 });
+    // Act: evaluate the computed style for the xterm viewport
+    const overflowY = await page.locator('[data-testid="terminal-content"] .xterm-viewport').evaluate(
       (el) => getComputedStyle(el).overflowY
     );
-    // Assert: the element is configured to scroll when content overflows
+    // Assert: the viewport is configured to scroll when content overflows
     expect(['auto', 'scroll']).toContain(overflowY);
   });
 
-  test('should render at least 2 terminal-line elements on initial load', async ({ page }) => {
-    // Arrange: initial state has 3 lines including an empty trailing line
-    // Act: count all .terminal-line children inside terminal-content
-    const lineCount = await page.locator(`${SEL.terminalContent} .terminal-line`).count();
-    // Assert: minimum 2 meaningful initial lines are present
+  test('should render at least 2 row elements inside xterm-rows on initial load', async ({ page }) => {
+    // Arrange: xterm renders rows as div children of .xterm-rows (default 24 rows minimum)
+    // Wait for xterm to mount and rows to render
+    await page.locator('[data-testid="terminal-content"] .xterm-rows').waitFor({ timeout: 5_000 });
+    // Act: count all div children of .xterm-rows (one per terminal row)
+    const lineCount = await page.locator(`${SEL.terminalContent} .xterm-rows > div`).count();
+    // Assert: minimum 2 rows are present (xterm fills the viewport height)
     expect(lineCount).toBeGreaterThanOrEqual(2);
   });
 });

@@ -110,6 +110,28 @@ export interface TrendsResponse {
   improvements: Record<string, ImprovementMap>;
 }
 
+/** Diagnose gap entry from rsi-diagnosis-ai.json */
+export interface DiagnoseGap {
+  field: string;
+  issue: string;
+  recommendation: string;
+  priority: 'IMMEDIATE' | 'QUEUE' | 'LOW';
+}
+
+/** Diagnose entry per agent */
+export interface DiagnoseEntry {
+  agent: string;
+  score: number;
+  grade?: string;
+  gaps: DiagnoseGap[];
+}
+
+/** Full diagnosis result from rsi-diagnosis-ai.json */
+export interface DiagnoseResult {
+  generated?: string;
+  agents?: DiagnoseEntry[];
+}
+
 /** Generic API response wrapper */
 export interface ApiResponse<T> {
   ok: boolean;

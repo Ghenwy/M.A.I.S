@@ -14,6 +14,7 @@
   import AgentDetailPane from './components/AgentDetailPane.svelte';
   import RsiHistoryPanel from './components/RsiHistoryPanel.svelte';
   import TerminalPane from './components/TerminalPane.svelte';
+  import DiagnosePanel from './components/DiagnosePanel.svelte';
 
   let agents: AgentScore[] = $state([]);
   let regressions: Array<{ agent: string; current: number; baseline: number; delta: number }> = $state([]);
@@ -33,6 +34,8 @@
   // UC-10: trend data for sparklines
   let agentTrends: Record<string, AgentHistoryPoint[]> = $state({});
   let agentImprovements: Record<string, ImprovementMap> = $state({});
+  let currentMode: 'eval' | 'rsi' | 'diagnose' = $state('rsi');
+  let diagnoseTrigger: number = $state(0);
 
   let selectedAgentData = $derived(
     agents.find(a => a.agent === selectedAgent) || null
@@ -75,6 +78,7 @@
       }
       if (event.type === 'done') {
         running = false;
+        diagnoseTrigger += 1;
         fetchBenchmark().then(bm => {
           if (bm) {
             agents = bm.agents || [];
@@ -89,7 +93,8 @@
 
   async function handleRunEval() {
     running = true;
-    iterations = iterations.map(it => ({ ...it, status: 'pending', progress: 0 }));
+    currentMode = 'eval';
+    iterations = [1,2,3,4].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[EVAL] Starting full evaluation...');
     try {
       await fetch('/api/eval/run', { method: 'POST' });
@@ -100,6 +105,8 @@
 
   async function handleRunRsi() {
     running = true;
+    currentMode = 'rsi';
+    iterations = [1,2,3,4,5,6].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[RSI] Starting RSI cycle...');
     try {
       await fetch('/api/rsi/run', {
@@ -114,6 +121,8 @@
 
   async function handleDiagnoseOnly() {
     running = true;
+    currentMode = 'diagnose';
+    iterations = [1,2,3].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[RSI] Running diagnosis only...');
     try {
       await fetch('/api/rsi/run', {
@@ -137,9 +146,10 @@
         onRunRsi={handleRunRsi}
         onDiagnoseOnly={handleDiagnoseOnly}
       />
-      <IterStatusBar {iterations} />
+      <IterStatusBar {iterations} mode={currentMode} />
       <RegressionAlert {regressions} />
       <RsiHistoryPanel entries={rsiHistory} />
+      <DiagnosePanel refreshTrigger={diagnoseTrigger} />
     </div>
   {/snippet}
 
