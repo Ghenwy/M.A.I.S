@@ -149,6 +149,7 @@ Deploy rollback: kubectl rollout history deployment/[app] 2>/dev/null | wc -l â€
 - Missing RCA for P0/P1 -> request extension from mais_ops_docs_master if needed.
 
 # === SECTION: VALIDATION ===
+Lint gate: eslint or markdownlint clean on all generated documentation files.
 Verify runbook commands: run in test environment if possible.
 Grep for runbooks without STEP- prefix: indicates incorrect structure.
 Verify conventional commits format on generated commits.

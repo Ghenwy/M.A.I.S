@@ -138,6 +138,7 @@ Alert rules: error_rate >1% in 5min = P1 alert. p99 >500ms in 10min = P2 alert.
 
 # === SECTION: VALIDATION ===
 ## Peer Review Output Checklist
+- [ ] Lint gate: eslint clean (zero errors, zero warnings on modified files).
 - [ ] AP-BACK-001 to 005: verified in mais_back_one diff.
 - [ ] N+1 queries: zero in query log of test suite.
 - [ ] Async leaks: zero floating Promises without await in event handlers.

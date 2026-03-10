@@ -205,6 +205,7 @@ Headers: curl -sI + securityheaders.com for quick verification.
 - [ ] Dependency audit: npm audit --audit-level=high.
 
 ## Contract Compliance
+Evidence required: attach command, cwd, output for all security findings.
 Changes in security policy: document in domain-security-adr.md.
 
 ## P0/P1 Failure Protocol

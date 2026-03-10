@@ -105,7 +105,8 @@ Import organisation: no circular imports (grep -n "from.*\.\." for relative dept
 Bundle impact check: if adding new dependency, verify it is already listed in package.json before accepting.
 
 # === SECTION: ERROR_CLASS ===
-Format: {error_type: "ANTI_PATTERN"|"LINT_FAIL"|"SPEC_VIOLATION"|"TEST"|"ACCESSIBILITY"|"UNKNOWN", file: string, line: number, message: string, severity: "blocker"|"warning"|"info", reviewed: boolean, escalate: boolean, evidence: string}.
+Base taxonomy: SYNTAX | LOGIC | SCOPE | AMBIGUITY | UNKNOWN
+Format: {error_type: "SYNTAX"|"LOGIC"|"SCOPE"|"AMBIGUITY"|"ANTI_PATTERN"|"LINT_FAIL"|"SPEC_VIOLATION"|"TEST"|"ACCESSIBILITY"|"UNKNOWN", file: string, line: number, message: string, severity: "blocker"|"warning"|"info", reviewed: boolean, escalate: boolean, evidence: string}.
 Canonical mapping (escalation): ANTI_PATTERN->LOGIC, LINT_FAIL->SYNTAX, SPEC_VIOLATION->SCOPE, TEST->LOGIC, ACCESSIBILITY->SCOPE. Field reports: frontend types. Escalation to mais_front_one: canonical types.
 
 Rules per type:

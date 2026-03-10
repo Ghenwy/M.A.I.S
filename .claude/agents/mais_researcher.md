@@ -165,6 +165,7 @@ Source validation: ALWAYS verify URL resolves (WebFetch), check publication date
 - Unresolved contradiction -> report both perspectives with confidence LOW, do not choose arbitrarily.
 
 # === SECTION: VALIDATION ===
+Lint gate: eslint-security or equivalent applied to any code samples in output.
 Auto-validate: verify every cited URL was checked with WebFetch.
 Verify no claims without source_url.
 Verify sources >18 months have OUTDATED_RISK flag.

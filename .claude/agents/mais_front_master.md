@@ -90,7 +90,12 @@ Extended: front_master_ext.md — Catalogue reference, update protocol, action l
 Extended: front_master_ext.md — DoD checklist (3-5 iterations, domain-health update, adr update, contracts clean).
 
 # === SECTION: MEMORY ===
-Extended: front_master_ext.md — Heartbeat write commands, domain health JSON schema.
+Heartbeat write (execute at session START and END):
+echo "{\"agent\":\"mais_front_master\",\"domain\":\"front\",\"status\":\"active\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
+Tool: node .claude/core/scripts/operativa/memory-bank-writer.js
+Trigger: PRE-OUTPUT if session has >2 tasks or any P0/P1 task.
+Domain health write (.claude/agents/domain-health.json): domain=front, status, diamonds_status, emeralds_status, avg_exec_time_ms, failure_modes.
+Write at strategic close: always at session end with >3 tasks or any P0/P1 task.
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Master | SupervisorF | mais_front_master
