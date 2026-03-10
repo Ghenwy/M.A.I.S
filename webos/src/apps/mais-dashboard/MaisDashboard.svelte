@@ -22,6 +22,7 @@
   import UsageEconomics from './components/UsageEconomics.svelte';
   import GithubPanel from './components/GithubPanel.svelte';
   import CleanCodePanel from './components/CleanCodePanel.svelte';
+  import AgentBenchmarkPanel from './components/AgentBenchmarkPanel.svelte';
   import PlanAnalytics from './components/PlanAnalytics.svelte';
 
   interface Props { bus: EventBus; windowId?: string; }
@@ -132,6 +133,7 @@
       <div class="panel-grid panel-quality">
         <div class="col-full">
           <CleanCodePanel {bus} />
+          <AgentBenchmarkPanel {bus} />
         </div>
       </div>
 
