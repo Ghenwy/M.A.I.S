@@ -86,6 +86,11 @@
           }
         });
         getHistory().then(h => { rsiHistory = h; });
+        // Auto-trigger eval after RSI to measure improvement delta
+        if (currentMode === 'rsi') {
+          terminalRef?.appendLine('[PIPELINE] RSI complete. Auto-triggering eval to measure delta...');
+          handleRunEval();
+        }
       }
     });
   });
@@ -141,6 +146,7 @@
   {#snippet sidebar()}
     <div class="sidebar-content">
       <div class="logo crt-glow">MAIS+ AGENT LAB</div>
+      <div class="pipeline-guide">PIPELINE: Eval &rarr; Diagnose &rarr; RSI &rarr; Eval (auto)</div>
       <EvalControlPanel
         {running}
         onRunEval={handleRunEval}
@@ -174,6 +180,7 @@
 
 <style>
   .sidebar-content { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .pipeline-guide { font-size: var(--font-size-sm); color: var(--crt-text-dim); text-align: center; padding: var(--space-xs) 0; letter-spacing: 1px; }
   .main-content { display: flex; flex-direction: column; gap: var(--space-sm); }
   .logo { font-size: var(--font-size-xl); padding: var(--space-md) 0; text-align: center; letter-spacing: 2px; }
 </style>

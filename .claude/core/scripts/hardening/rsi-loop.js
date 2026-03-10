@@ -212,8 +212,15 @@ function phaseVerify(patchResults, preScores) {
       // If re-eval fails, mark as unverifiable
     }
 
+    // Guard: if post-score unavailable, mark SKIP instead of computing delta=0-pre=-83
+    if (postScore === null) {
+      verifications.push({ agent: pr.agent, status: 'SKIP',
+        reason: 'post-eval unavailable, delta not computable' });
+      continue;
+    }
+
     var pre = preScores ? preScores.find(function(s) { return s.agent === pr.agent; }) : null;
-    var effect = domain.verifyPatchEffect(pre || { total: 0 }, postScore || { total: 0 });
+    var effect = domain.verifyPatchEffect(pre || { total: 0 }, postScore);
 
     // AP-RSI-008: Revert if delta < 0
     if (effect.regressed) {

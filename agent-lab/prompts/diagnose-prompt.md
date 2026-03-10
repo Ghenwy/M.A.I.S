@@ -21,3 +21,16 @@ Progress markers:
 [RSI:OBSERVE] Scanning benchmark for weakest agents
 [RSI:REFLECT] Reading agent files
 [RSI:JUDGE] Analyzing gaps
+
+CRITICAL WRITE INSTRUCTION:
+Use the Write tool to save output to:
+  .claude/Framework/reports/agent-eval/rsi-diagnosis-ai.json
+Required structure:
+{
+  "meta": { "generated": "<ISO timestamp>", "generator": "rsi-diagnosis-ai", "agents_diagnosed": N },
+  "diagnoses": [
+    { "agent": "<name>", "grade": "<letter>", "total": N, "urgency": "QUEUE|IMMEDIATE",
+      "gaps": [{ "field": "<f>", "issue": "<i>", "recommendation": "<r>", "priority": "HIGH|MEDIUM|LOW" }] }
+  ]
+}
+The Write tool call is MANDATORY before outputting the terminal summary.

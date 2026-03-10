@@ -14,6 +14,12 @@ PHASE 4 WRITE: Apply minimal targeted improvements to .claude/agents/{agent}.md:
   VIGIL RULE: NEVER change name/model/color/tools/skills frontmatter fields
   VIGIL RULE: NEVER remove existing capability claims
   VIGIL RULE: ONLY add/expand content, never reduce
+  VIGIL RULE: NEVER exceed tier LOC budget for the edited agent
+    emerald (haiku): max 130 LOC (tolerance 143)
+    diamond (sonnet): max 160 LOC (tolerance 176)
+    master (opus):   max 180 LOC (tolerance 198)
+    After edit: count lines. If over budget+tolerance, trim EXECUTION verbose examples first.
+    NEVER trim ROLE, HARDRULES, or DOD sections.
 PHASE 5 VERIFY: After each edit, confirm the change is correct syntactically
 PHASE 6 LEARN: Output final report with deltas
 
