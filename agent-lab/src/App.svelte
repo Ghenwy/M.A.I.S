@@ -59,6 +59,20 @@
       if (event.type === 'progress') {
         terminalRef?.appendLine(String(event.data));
       }
+      if (event.type === 'iter:start') {
+        const { iteration } = event.data as { iteration: number };
+        iterations = iterations.map(it =>
+          it.iteration === iteration ? { ...it, status: 'running', progress: 0 } : it
+        );
+      }
+      if (event.type === 'iter:done') {
+        const { iteration, status } = event.data as { iteration: number; status: string };
+        iterations = iterations.map(it =>
+          it.iteration === iteration
+            ? { ...it, status: (status === 'error' ? 'error' : 'done') as IterStatus['status'], progress: 100 }
+            : it
+        );
+      }
       if (event.type === 'done') {
         running = false;
         fetchBenchmark().then(bm => {
@@ -75,28 +89,41 @@
 
   async function handleRunEval() {
     running = true;
+    iterations = iterations.map(it => ({ ...it, status: 'pending', progress: 0 }));
     terminalRef?.appendLine('[EVAL] Starting full evaluation...');
-    await fetch('/api/eval/run', { method: 'POST' });
+    try {
+      await fetch('/api/eval/run', { method: 'POST' });
+    } finally {
+      running = false;
+    }
   }
 
   async function handleRunRsi() {
     running = true;
     terminalRef?.appendLine('[RSI] Starting RSI cycle...');
-    await fetch('/api/rsi/run', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'full', allEligible: true })
-    });
+    try {
+      await fetch('/api/rsi/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'full', allEligible: true })
+      });
+    } finally {
+      running = false;
+    }
   }
 
   async function handleDiagnoseOnly() {
     running = true;
     terminalRef?.appendLine('[RSI] Running diagnosis only...');
-    await fetch('/api/rsi/run', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'diagnose', allEligible: true })
-    });
+    try {
+      await fetch('/api/rsi/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'diagnose', allEligible: true })
+      });
+    } finally {
+      running = false;
+    }
   }
 </script>
 
