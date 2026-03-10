@@ -15,7 +15,6 @@
   }
 
   let workload = $state<WorkloadEntry[]>([]);
-  let coverage = $state<{ plansWithAgents: number; totalPlans: number } | null>(null);
   let loading = $state(true);
   let pollTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -23,9 +22,8 @@
   async function loadData(): Promise<void> {
     try {
       const res = await fetch('/api/plan/workload');
-      const json = await res.json() as { ok: boolean; data?: WorkloadEntry[]; coverage?: { plansWithAgents: number; totalPlans: number } };
+      const json = await res.json() as { ok: boolean; data?: WorkloadEntry[] };
       if (json.ok && Array.isArray(json.data)) workload = json.data;
-      if (json.ok && json.coverage) coverage = json.coverage;
     } catch {
       // graceful degradation — keep previous state
     }
@@ -97,12 +95,6 @@
 
 <section class="insights-panel" aria-labelledby="ip-title">
   <h3 id="ip-title" class="sr-only">Agent Insights</h3>
-  {#if coverage && coverage.plansWithAgents < coverage.totalPlans}
-    <div class="coverage-note" aria-live="polite">
-      Agent data available on {coverage.plansWithAgents} of {coverage.totalPlans} plans
-      ({Math.round(coverage.plansWithAgents / coverage.totalPlans * 100)}% coverage)
-    </div>
-  {/if}
 
   {#if loading}
     <div class="insights-grid" aria-busy="true">
@@ -408,14 +400,4 @@
     .sk-block { animation: none; }
   }
 
-  .coverage-note {
-    font-size: 10px;
-    color: var(--db-text-faint);
-    background: rgba(168, 85, 247, 0.06);
-    border: 1px solid rgba(168, 85, 247, 0.15);
-    border-radius: var(--mais-radius-sm);
-    padding: 3px 8px;
-    margin-bottom: var(--mais-space-2);
-    text-align: center;
-  }
 </style>
