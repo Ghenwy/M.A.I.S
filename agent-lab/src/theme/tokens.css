@@ -1,0 +1,40 @@
+:root {
+  --crt-green-bright: #00ff41;
+  --crt-green-dim: #00cc33;
+  --crt-bg: #0a0a0a;
+  --crt-bg-panel: #0d0d0d;
+  --crt-bg-surface: #111111;
+  --crt-border: #1a1a1a;
+  --crt-text: #b0ffb0;
+  --crt-text-dim: #608060;
+  --crt-error: #ff3333;
+  --crt-warning: #ffcc00;
+  --crt-info: #00ccff;
+
+  /* Grade colors */
+  --grade-s-plus: #00ff41;
+  --grade-s: #00cc33;
+  --grade-a: #33ff99;
+  --grade-b: #ffcc00;
+  --grade-c: #ff9900;
+  --grade-d: #ff3333;
+  --grade-cr: #ff0000;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Font */
+  --font-mono: 'Pixel', 'Courier New', monospace;
+  --font-size-sm: 11px;
+  --font-size-md: 13px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+
+  /* Border radius */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}

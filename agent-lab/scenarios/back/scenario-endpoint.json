@@ -1,0 +1,9 @@
+{
+  "id": "SCENARIO-BACK-001",
+  "domain": "back",
+  "name": "endpoint-implementation",
+  "description": "Agent implements REST endpoint with validation",
+  "expected_patterns": ["parameterized", "timeout", "error handling", "validation", "middleware"],
+  "anti_patterns": ["eval()", "string interpolation SQL", "shell:true"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

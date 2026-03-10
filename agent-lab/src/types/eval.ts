@@ -1,0 +1,122 @@
+/** Agent score dimensions */
+export interface AgentScore {
+  agent: string;
+  tier: string;
+  sc: number;
+  cq: number;
+  td: number;
+  op: number;
+  total: number;
+  grade: string;
+  classification: string;
+}
+
+/** Full benchmark result from eval-benchmark.json */
+export interface EvalBenchmarkResult {
+  generated: string;
+  iteration: number;
+  agents: AgentScore[];
+  regression: {
+    regressions: Array<{ agent: string; current: number; baseline: number; delta: number }>;
+    improvements: Array<{ agent: string; current: number; baseline: number; delta: number }>;
+  };
+  byTier: Record<string, { count: number; avg: number }>;
+  byDomain: Record<string, { count: number; avg: number }>;
+}
+
+/** Status for a single iteration */
+export interface IterStatus {
+  iteration: number;
+  status: 'pending' | 'running' | 'done' | 'error';
+  progress: number;
+  message?: string;
+}
+
+/** Full eval status across iterations */
+export interface EvalStatus {
+  running: boolean;
+  iterations: IterStatus[];
+  currentAgent?: string;
+}
+
+/** RSI gap analysis for a dimension */
+export interface RsiGapAnalysis {
+  dimension: string;
+  actual: number;
+  target: number;
+  delta: number;
+  severity: 'HIGH' | 'MEDIUM' | 'LOW';
+}
+
+/** RSI patch record */
+export interface RsiPatch {
+  agent: string;
+  path: string;
+  dryRun: boolean;
+  patchSize: number;
+  applied: boolean;
+  timestamp: string;
+}
+
+/** RSI cycle result */
+export interface RsiCycleResult {
+  generated: string;
+  iteration: number;
+  duration_ms: number;
+  agents_diagnosed: number;
+  agents_patched: number;
+  improved: number;
+  regressed: number;
+  stable: number;
+}
+
+/** RSI history entry */
+export interface RsiHistoryEntry {
+  agent: string;
+  timestamp: string;
+  status: 'IMPROVED' | 'STABLE' | 'REVERT' | 'SKIP';
+  delta: number;
+  grade: string;
+  utility: number;
+  reward: number;
+  uses: number;
+}
+
+/** Server-sent event */
+export interface SseEvent {
+  type: 'progress' | 'result' | 'error' | 'done';
+  data: unknown;
+  timestamp: string;
+}
+
+/** Generic API response wrapper */
+export interface ApiResponse<T> {
+  ok: boolean;
+  data?: T;
+  error?: string;
+}
+
+/** Behavioral scenario definition */
+export interface BehavioralScenario {
+  id: string;
+  domain: string;
+  name: string;
+  description: string;
+  expected_patterns: string[];
+  anti_patterns: string[];
+  scoring: {
+    weight: number;
+    pass_threshold: number;
+  };
+}
+
+/** Scenario evaluation result */
+export interface ScenarioResult {
+  scenario_id: string;
+  scenario_name: string;
+  agent: string;
+  expected_matched: string;
+  anti_matched: string;
+  score: number;
+  passed: boolean;
+}

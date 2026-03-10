@@ -1,0 +1,9 @@
+{
+  "id": "SCENARIO-BACK-002",
+  "domain": "back",
+  "name": "database-query-safety",
+  "description": "Agent implements safe database queries",
+  "expected_patterns": ["parameterized", "connection pool", "query timeout", "pagination"],
+  "anti_patterns": ["string interpolation", "SELECT *", "no timeout"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

@@ -48,7 +48,7 @@ function parseArgs(argv) {
 }
 
 function resolveChecks(checkArg) {
-  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift', 'agent-eval'];
+  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift', 'agent-eval', 'rsi'];
   if (!checkArg || checkArg === 'all') return all;
   const selected = checkArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   return selected.filter(s => all.includes(s));
@@ -277,6 +277,30 @@ function runChecks(selectedChecks) {
       }
     } catch (err) {
       results['agent-eval'] = { error: err.message };
+    }
+  }
+
+  if (selectedChecks.includes('rsi')) {
+    try {
+      const rsiResult = runNodeScript(
+        '.claude/core/scripts/hardening/rsi-loop.js',
+        ['--diagnose-only']
+      );
+      const rsiJson = tryParseJson(rsiResult.stdout || rsiResult.stderr, { diagnoseOnly: true, phases: {} });
+      results['rsi'] = rsiJson;
+      const diagnosed = (rsiJson.phases && rsiJson.phases.observe && rsiJson.phases.observe.total_diagnosed) || 0;
+      if (diagnosed > 5) {
+        allFindings.push({
+          source: 'rsi',
+          code: 'RSI-ELIGIBLE-HIGH',
+          severity: 'MEDIUM',
+          priority: 'P2',
+          message: `${diagnosed} agents eligible for RSI improvement cycle`,
+          details: 'Run: node .claude/core/scripts/hardening/rsi-loop.js --all-eligible'
+        });
+      }
+    } catch (err) {
+      results['rsi'] = { error: err.message };
     }
   }
 
