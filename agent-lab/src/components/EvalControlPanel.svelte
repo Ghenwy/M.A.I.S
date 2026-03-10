@@ -9,16 +9,16 @@
   let { running = false, onRunEval, onRunRsi, onDiagnoseOnly }: Props = $props();
 </script>
 
-<div class="panel control-panel">
+<div class="panel control-panel" data-testid="control-panel">
   <div class="panel-header">CONTROL</div>
   <div class="controls">
-    <button class="btn btn-primary" disabled={running} onclick={() => onRunEval?.()}>
+    <button class="btn btn-primary" data-testid="btn-run-eval" disabled={running} onclick={() => onRunEval?.()}>
       {running ? 'RUNNING...' : 'RUN EVAL'}
     </button>
-    <button class="btn btn-secondary" disabled={running} onclick={() => onRunRsi?.()}>
+    <button class="btn btn-secondary" data-testid="btn-rsi-cycle" disabled={running} onclick={() => onRunRsi?.()}>
       RSI CYCLE
     </button>
-    <button class="btn btn-tertiary" disabled={running} onclick={() => onDiagnoseOnly?.()}>
+    <button class="btn btn-tertiary" data-testid="btn-diagnose" disabled={running} onclick={() => onDiagnoseOnly?.()}>
       DIAGNOSE
     </button>
   </div>

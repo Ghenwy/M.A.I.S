@@ -30,7 +30,7 @@
   );
 </script>
 
-<div class="panel score-matrix">
+<div class="panel score-matrix" data-testid="score-matrix">
   <div class="panel-header">AGENT SCORE MATRIX</div>
   <div class="matrix-scroll">
     <table>
@@ -51,6 +51,7 @@
         {#each sorted as agent}
           <tr
             class:selected={agent.agent === selectedAgent}
+            data-testid="agent-row-{agent.agent}"
             onclick={() => handleClick(agent.agent)}
           >
             <td class="agent-name">{agent.agent.replace('mais_', '')}</td>

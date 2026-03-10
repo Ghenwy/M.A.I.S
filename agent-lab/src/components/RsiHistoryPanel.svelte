@@ -19,11 +19,11 @@
   }
 </script>
 
-<div class="panel history-panel">
+<div class="panel history-panel" data-testid="rsi-history-panel">
   <div class="panel-header">RSI HISTORY ({entries.length} entries)</div>
   <div class="history-scroll">
     {#each recent as entry}
-      <div class="history-item">
+      <div class="history-item" data-testid="history-item">
         <span class="agent">{entry.agent.replace('mais_', '')}</span>
         <span class="status" style="color: {statusColor(entry.status)}">{entry.status}</span>
         <span class="delta">{entry.delta > 0 ? '+' : ''}{entry.delta}</span>

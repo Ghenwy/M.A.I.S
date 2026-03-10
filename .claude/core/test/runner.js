@@ -527,7 +527,8 @@ function runTestFile(testPath) {
 const GROUP_PRESETS = {
   'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
-  'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline']
+  'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
+  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
 };
 
 function runAllTests(options = {}) {
@@ -705,7 +706,19 @@ if (require.main === module) {
 
   const groupIdx = args.findIndex(a => a.startsWith('--group='));
   const groupFilter = groupIdx >= 0 ? args[groupIdx].split('=')[1] : null;
-  const suitesFilter = groupFilter && GROUP_PRESETS[groupFilter] ? GROUP_PRESETS[groupFilter] : null;
+  const groupPreset = groupFilter ? GROUP_PRESETS[groupFilter] : null;
+
+  // Handle external command groups (e.g. playwright)
+  if (groupPreset && typeof groupPreset === 'object' && !Array.isArray(groupPreset) && groupPreset.command) {
+    try {
+      execSync(groupPreset.command, { cwd: groupPreset.cwd, stdio: 'inherit', timeout: 120000 });
+      process.exit(0);
+    } catch (e) {
+      process.exit(e.status || 1);
+    }
+  }
+
+  const suitesFilter = groupPreset && Array.isArray(groupPreset) ? groupPreset : null;
 
   const { success, results } = runAllTests({
     suite: specificSuite,
