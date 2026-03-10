@@ -191,3 +191,20 @@ export interface RealBenchmarkResult {
   mode: 'REAL';
   agents: AgentTaskScore[];
 }
+
+/** One pipeline run entry (from rsi-history.json, written by POST /api/pipeline/run) */
+export interface PipelineRunEntry {
+  timestamp: string;
+  agent: string;
+  loop: number;
+  baselineScore: number;
+  finalScore: number;
+  delta: number;
+  status: 'IMPROVED' | 'NO_IMPROVEMENT';
+  task_evidence?: TaskEvidence | null;
+}
+
+/** Response from GET /api/pipeline/history */
+export interface PipelineHistoryResponse {
+  entries: PipelineRunEntry[];
+}

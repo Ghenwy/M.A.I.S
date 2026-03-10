@@ -6,7 +6,6 @@
     agents: AgentScore[];
     selectedAgent?: string;
     onSelect?: (agent: string) => void;
-    // UC-10: historical trend data keyed by agent name
     trends?: Record<string, AgentHistoryPoint[]>;
     improvements?: Record<string, ImprovementMap>;
     taskScores?: Record<string, AgentTaskScore>;
@@ -22,8 +21,20 @@
     return map[grade] || '';
   }
 
-  function handleClick(agent: string) {
-    onSelect?.(agent);
+  function tierBadgeClass(tier: string): string {
+    const t = (tier || '').toLowerCase();
+    if (t === 'challenger') return 'tier-c';
+    if (t === 'master')     return 'tier-m';
+    if (t === 'diamond')    return 'tier-d';
+    return 'tier-e';
+  }
+
+  function tierShort(tier: string): string {
+    const t = (tier || '').toLowerCase();
+    if (t === 'challenger') return 'CHL';
+    if (t === 'master')     return 'MST';
+    if (t === 'diamond')    return 'DIA';
+    return 'EMR';
   }
 
   let sorted = $derived(
@@ -32,77 +43,131 @@
 </script>
 
 <div class="panel score-matrix" data-testid="score-matrix">
-  <div class="panel-header">AGENT SCORE MATRIX</div>
-  <div class="matrix-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Agent</th>
-          <th>Tier</th>
-          <th>SC</th>
-          <th>CQ</th>
-          <th>TD</th>
-          <th>OP</th>
-          <th>Total</th>
-          <th>Grade</th>
-          <th>Task</th>
-          <th class="trend-col" title="Score history (last sessions)">Trend</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each sorted as agent}
-          <tr
-            class:selected={agent.agent === selectedAgent}
-            data-testid="agent-row-{agent.agent}"
-            onclick={() => handleClick(agent.agent)}
-          >
-            <td class="agent-name">{agent.agent.replace('mais_', '')}</td>
-            <td class="tier">{agent.tier}</td>
-            <td>{agent.sc}</td>
-            <td>{agent.cq}</td>
-            <td>{agent.td}</td>
-            <td>{agent.op}</td>
-            <td class="total">{agent.total}</td>
-            <td class="grade {gradeClass(agent.grade)}">{agent.grade}</td>
-            <td class="task">
-              {#if taskScores[agent.agent]}
-                <span class="task-score" style="color: var(--crt-warning)">{taskScores[agent.agent].task_score}</span>
-              {:else}
-                <span class="no-task">--</span>
-              {/if}
-            </td>
-            <td class="trend-col">
-              {#if trends[agent.agent] && trends[agent.agent].length >= 2}
-                <SparklineChart
-                  data={trends[agent.agent].map(h => h.total)}
-                  highlightImprovement={improvements[agent.agent]?.total ?? false}
-                />
-              {:else}
-                <span class="no-trend">--</span>
-              {/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+  <div class="panel-header">AGENTS</div>
+  <div class="agent-list">
+    {#each sorted as agent}
+      <div
+        class="agent-row"
+        class:selected={agent.agent === selectedAgent}
+        data-testid="agent-row-{agent.agent}"
+        role="button"
+        tabindex="0"
+        onclick={() => onSelect?.(agent.agent)}
+        onkeydown={(e) => e.key === 'Enter' && onSelect?.(agent.agent)}
+      >
+        <span class="agent-name">{agent.agent.replace('mais_', '')}</span>
+        <span class="tier-badge {tierBadgeClass(agent.tier)}">{tierShort(agent.tier)}</span>
+        <span class="score-num">{agent.total}</span>
+        <span class="grade-letter {gradeClass(agent.grade)}">{agent.grade}</span>
+        <span class="task-score">
+          {#if taskScores[agent.agent]}
+            <span style="color: var(--crt-warning)">{taskScores[agent.agent].task_score}</span>
+          {:else}
+            <span class="dim">--</span>
+          {/if}
+        </span>
+        <span class="trend-col">
+          {#if trends[agent.agent] && trends[agent.agent].length >= 2}
+            <SparklineChart
+              data={trends[agent.agent].map(h => h.total)}
+              highlightImprovement={improvements[agent.agent]?.total ?? false}
+            />
+          {:else}
+            <span class="dim">--</span>
+          {/if}
+        </span>
+      </div>
+    {/each}
   </div>
 </div>
 
 <style>
-  .score-matrix { overflow: hidden; }
-  .matrix-scroll { overflow-y: auto; max-height: calc(100vh - 200px); }
-  table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
-  th { text-align: left; color: var(--crt-text-dim); padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--crt-border); }
-  td { padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid rgba(255,255,255,0.03); }
-  tr:hover { background: rgba(0, 255, 65, 0.05); cursor: pointer; }
-  tr.selected { background: rgba(0, 255, 65, 0.1); }
-  .agent-name { color: var(--crt-green-bright); }
-  .tier { color: var(--crt-text-dim); }
-  .total { font-weight: bold; }
-  .grade { font-weight: bold; }
-  .task { text-align: center; }
-  .task-score { font-weight: bold; }
-  .no-task { color: var(--crt-text-dim); font-size: 10px; }
-  .trend-col { padding-left: var(--space-xs); white-space: nowrap; }
-  .no-trend { color: var(--crt-text-dim); font-size: 10px; }
+  .score-matrix { overflow: hidden; display: flex; flex-direction: column; }
+
+  .agent-list {
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .agent-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 6px var(--space-sm);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s, border-left-color 0.15s;
+    font-size: var(--font-size-sm);
+  }
+
+  .agent-row:hover { background: rgba(0, 255, 65, 0.05); }
+  .agent-row.selected {
+    background: rgba(0, 255, 65, 0.08);
+    border-left-color: var(--crt-success);
+  }
+
+  .agent-name {
+    flex: 1;
+    color: var(--crt-green-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    font-family: var(--font-mono);
+  }
+
+  .tier-badge {
+    font-size: 9px;
+    font-weight: bold;
+    padding: 1px 4px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tier-c { background: rgba(255,180,0,0.2); color: #ffb400; }
+  .tier-m { background: rgba(0,204,255,0.2); color: var(--crt-info); }
+  .tier-d { background: rgba(0,255,65,0.15); color: var(--crt-green-bright); }
+  .tier-e { background: rgba(255,255,255,0.08); color: var(--crt-text-dim); }
+
+  .score-num {
+    font-weight: bold;
+    min-width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .grade-letter {
+    font-weight: bold;
+    min-width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .task-score {
+    min-width: 26px;
+    text-align: right;
+    font-size: var(--font-size-sm);
+    flex-shrink: 0;
+  }
+
+  .trend-col {
+    flex-shrink: 0;
+    width: 62px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .dim { color: var(--crt-text-dim); font-size: 10px; }
+
+  /* Grade colors */
+  :global(.grade-s-plus) { color: #ffd700; }
+  :global(.grade-s)      { color: var(--crt-green-bright); }
+  :global(.grade-a)      { color: var(--crt-success); }
+  :global(.grade-b)      { color: var(--crt-info); }
+  :global(.grade-c)      { color: var(--crt-warning); }
+  :global(.grade-d)      { color: var(--crt-text-dim); }
+  :global(.grade-cr)     { color: var(--crt-error); }
 </style>

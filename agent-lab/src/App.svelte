@@ -16,6 +16,11 @@
   import RsiHistoryPanel from './components/RsiHistoryPanel.svelte';
   import TerminalPane from './components/TerminalPane.svelte';
   import DiagnosePanel from './components/DiagnosePanel.svelte';
+  import PipelineProgress from './components/PipelineProgress.svelte';
+  import ScoreDelta from './components/ScoreDelta.svelte';
+  import PipelineRunHistory from './components/PipelineRunHistory.svelte';
+  import { fetchPipelineHistory } from './services/PipelineHistoryClient';
+  import type { PipelineRunEntry } from './types/eval';
 
   let agents: AgentScore[] = $state([]);
   let regressions: Array<{ agent: string; current: number; baseline: number; delta: number }> = $state([]);
@@ -39,6 +44,15 @@
   let diagnoseTrigger: number = $state(0);
   let realBenchmark: RealBenchmarkResult | null = $state(null);
 
+  // Pipeline progress state
+  let pipelineStep: number = $state(0);
+  let pipelineStepStatus: 'idle' | 'running' | 'done' | 'failed' = $state('idle');
+  let pipelineStatusMsg: string = $state('');
+  let pipelineElapsed: number = $state(0);
+  let scoreBefore: number | null = $state(null);
+  let scoreAfter: number | null = $state(null);
+  let pipelineElapsedTimer: ReturnType<typeof setInterval> | null = null;
+
   let selectedAgentData = $derived(
     agents.find(a => a.agent === selectedAgent) || null
   );
@@ -53,6 +67,8 @@
 
     const history = await getHistory();
     rsiHistory = history;
+
+    pipelineHistory = await fetchPipelineHistory();
 
     // UC-10: load sparkline trend data
     const trendsData = await fetchTrends();
@@ -95,20 +111,55 @@
         }
         getHistory().then(h => { rsiHistory = h; });
       }
+
+      // Pipeline-specific events
+      if (event.type === 'pipeline:step') {
+        const d = event.data as { step: number; loop?: number };
+        pipelineStep = d.step;
+        pipelineStepStatus = 'running';
+        pipelineElapsed = 0;
+        if (pipelineElapsedTimer) clearInterval(pipelineElapsedTimer);
+        pipelineElapsedTimer = setInterval(() => { pipelineElapsed += 100; }, 100);
+        const names = ['', 'ANALYZE', 'DIAGNOSE', 'RSI', 'RE-EVAL', 'GATE'];
+        pipelineStatusMsg = `${names[d.step]} — loop ${d.loop ?? 1}`;
+      }
+      if (event.type === 'pipeline:analyze') {
+        const d = event.data as { result?: { task_score?: number } };
+        scoreBefore = d.result?.task_score ?? null;
+        pipelineStepStatus = 'done';
+      }
+      if (event.type === 'pipeline:reeval') {
+        const d = event.data as { result?: { task_score?: number } };
+        scoreAfter = d.result?.task_score ?? null;
+        pipelineStepStatus = 'done';
+      }
       if (event.type === 'pipeline:gate') {
-        const { scoreBefore, scoreAfter, delta, passed } = event.data as { scoreBefore: number; scoreAfter: number; delta: number; passed: boolean };
-        terminalRef?.appendLine(`[GATE] ${scoreBefore}→${scoreAfter} (${delta > 0 ? '+' : ''}${delta}) ${passed ? 'PASS' : 'FAIL'}`);
+        const d = event.data as { scoreBefore: number; scoreAfter: number; delta: number; passed: boolean };
+        terminalRef?.appendLine(`[GATE] ${d.scoreBefore}->${d.scoreAfter} (${d.delta > 0 ? '+' : ''}${d.delta}) ${d.passed ? 'PASS' : 'FAIL'}`);
+        pipelineStepStatus = d.passed ? 'done' : 'failed';
+        pipelineStatusMsg = d.passed ? `PASS +${d.delta}` : `FAIL — looping back`;
       }
       if (event.type === 'pipeline:done') {
+        const d = event.data as { status: string; delta?: number; loops?: number };
+        pipelineStep = d.status === 'IMPROVED' ? 5 : 0;
+        pipelineStepStatus = d.status === 'IMPROVED' ? 'done' : 'idle';
+        pipelineStatusMsg = d.status === 'IMPROVED'
+          ? `Done — improved +${d.delta} in ${d.loops} loop(s)`
+          : `No improvement after ${d.loops} loop(s)`;
+        if (pipelineElapsedTimer) { clearInterval(pipelineElapsedTimer); pipelineElapsedTimer = null; }
         running = false;
         fetch('/api/benchmark/real').then(r => r.json()).then(bm => {
           if (bm) realBenchmark = bm;
         }).catch(() => null);
+        fetchPipelineHistory().then(h => { pipelineHistory = h; });
       }
     });
   });
 
-  onDestroy(() => { _sseUnsub?.(); });
+  onDestroy(() => {
+    _sseUnsub?.();
+    if (pipelineElapsedTimer) clearInterval(pipelineElapsedTimer);
+  });
 
   async function handleRunEval() {
     running = true;
@@ -174,6 +225,12 @@
     if (!selectedAgent) return;
     running = true;
     currentMode = 'pipeline';
+    pipelineStep = 0;
+    pipelineStepStatus = 'idle';
+    pipelineStatusMsg = '';
+    pipelineElapsed = 0;
+    scoreBefore = null;
+    scoreAfter = null;
     iterations = [1,2,3,4,5].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine(`[PIPELINE] Starting for ${selectedAgent}...`);
     try {
@@ -190,40 +247,56 @@
   let taskScores = $derived(
     realBenchmark ? Object.fromEntries(realBenchmark.agents.map(a => [a.agent, a])) : {}
   );
+
+  let pipelineHistory: PipelineRunEntry[] = $state([]);
 </script>
 
 <LabLayout>
-  {#snippet sidebar()}
-    <div class="sidebar-content">
-      <div class="logo crt-glow">MAIS+ AGENT LAB</div>
-      <div class="pipeline-guide">PIPELINE: Analyze &rarr; Diagnose &rarr; RSI &rarr; Re-Eval &rarr; Gate</div>
+  {#snippet header()}
+    <div class="header-bar">
+      <span class="logo crt-glow">MAIS+ AGENT LAB</span>
       <EvalControlPanel
         {running}
+        {selectedAgent}
+        onRunPipeline={handleRunPipeline}
         onRunEval={handleRunEval}
         onRunRsi={handleRunRsi}
         onDiagnoseOnly={handleDiagnoseOnly}
         onRunBenchmark={handleRunBenchmark}
-        onRunPipeline={handleRunPipeline}
       />
-      <IterStatusBar {iterations} mode={currentMode} />
-      <RegressionAlert {regressions} />
-      <RsiHistoryPanel entries={rsiHistory} />
-      <DiagnosePanel refreshTrigger={diagnoseTrigger} />
     </div>
+    <PipelineProgress
+      currentStep={pipelineStep}
+      stepStatus={pipelineStepStatus}
+      statusMessage={pipelineStatusMsg}
+      elapsedMs={pipelineElapsed}
+    />
   {/snippet}
 
   {#snippet main()}
-    <div class="main-content">
-      <ScoreMatrix
-        {agents}
-        {selectedAgent}
-        onSelect={(a) => selectedAgent = a}
-        trends={agentTrends}
-        improvements={agentImprovements}
-        {taskScores}
-      />
-      <AgentDetailPane agent={selectedAgentData} />
-      <TaskEvidencePane taskScore={taskScores[selectedAgent] ?? null} />
+    <div class="main-layout">
+      <div class="agent-list-col">
+        <ScoreMatrix
+          {agents}
+          {selectedAgent}
+          onSelect={(a) => { selectedAgent = a; scoreBefore = null; scoreAfter = null; }}
+          trends={agentTrends}
+          improvements={agentImprovements}
+          {taskScores}
+        />
+        <RegressionAlert {regressions} />
+        <RsiHistoryPanel entries={rsiHistory} />
+      </div>
+      <div class="agent-detail-col">
+        <ScoreDelta before={scoreBefore} after={scoreAfter} agent={selectedAgent} />
+        <PipelineRunHistory entries={pipelineHistory} agent={selectedAgent} />
+        <TaskEvidencePane taskScore={taskScores[selectedAgent] ?? null} />
+        <AgentDetailPane agent={selectedAgentData} />
+        <DiagnosePanel refreshTrigger={diagnoseTrigger} />
+        {#if currentMode !== 'pipeline'}
+          <IterStatusBar {iterations} mode={currentMode} />
+        {/if}
+      </div>
     </div>
   {/snippet}
 
@@ -233,8 +306,41 @@
 </LabLayout>
 
 <style>
-  .sidebar-content { display: flex; flex-direction: column; gap: var(--space-sm); }
-  .pipeline-guide { font-size: var(--font-size-sm); color: var(--crt-text-dim); text-align: center; padding: var(--space-xs) 0; letter-spacing: 1px; }
-  .main-content { display: flex; flex-direction: column; gap: var(--space-sm); }
-  .logo { font-size: var(--font-size-xl); padding: var(--space-md) 0; text-align: center; letter-spacing: 2px; }
+  .header-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-size: var(--font-size-lg);
+    letter-spacing: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .main-layout {
+    display: grid;
+    grid-template-columns: 365px 1fr;
+    gap: var(--space-sm);
+    height: 100%;
+  }
+
+  .agent-list-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    overflow-y: auto;
+    min-width: 0;
+  }
+
+  .agent-detail-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    overflow-y: auto;
+    min-width: 0;
+  }
 </style>
