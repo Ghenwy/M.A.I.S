@@ -9,9 +9,6 @@ import { viteHealthPlugin } from './src/server/vite-health-plugin';
 import { viteTokenRoutesPlugin } from './src/api/token-routes';
 
 export default defineConfig({
-  server: {
-    allowedHosts: true, // permit Cloudflare tunnel + any external hostname
-  },
   plugins: [
     svelte(),
     viteHealthPlugin(),
