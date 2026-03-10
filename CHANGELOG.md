@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 11:19 UTC                                                                   Total Commits: 436  
+|  Generated: 2026-03-10 11:27 UTC                                                                   Total Commits: 437  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 436 commits | 140 features | 110 fixes | Last: 10 mar 2026
+[R] 437 commits | 140 features | 111 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   298 commits  (42.6/day)
-|     Last 30d:  436 commits  (14.5/day)
-|     Last 90d:  436 commits  (4.8/day)
+|     Last 7d:   299 commits  (42.7/day)
+|     Last 30d:  437 commits  (14.6/day)
+|     Last 90d:  437 commits  (4.9/day)
 |
 +======================================================================================================================
 
@@ -119,7 +119,7 @@
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |
-|   [!] FIX (90)
+|   [!] FIX (91)
 |   ------------------------------------------------------------------------
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
@@ -211,6 +211,7 @@
 |   [1d72f43e] 10/03 - fix(dashboard): add FIXTURE_WORKLOAD to AgentWorkload tab in PlanAnalytics
 |   [228d1449] 10/03 - fix(dashboard): eliminate poll flicker — stale-while-revalidate + transition:fade
 |   [6ac96e4e] 10/03 - fix(dashboard): eliminate flash in CleanCodePanel — isInitialLoad guard + skeleton + fade
+|   [ac4faa44] 10/03 - fix(dashboard): repair plan list — correct mais_plan_creator dir, JSON fields, dual-forma...
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -403,7 +404,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 410/1000
+|                                   Auto-generated from git log | Lines: 411/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
