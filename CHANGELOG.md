@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 23:51 UTC                                                                   Total Commits: 416  
+|  Generated: 2026-03-10 09:24 UTC                                                                   Total Commits: 429  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 416 commits | 137 features | 103 fixes | Last: 9 mar 2026
+[R] 429 commits | 139 features | 108 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   308 commits  (44.0/day)
-|     Last 30d:  416 commits  (13.9/day)
-|     Last 90d:  416 commits  (4.6/day)
+|     Last 7d:   301 commits  (43.0/day)
+|     Last 30d:  429 commits  (14.3/day)
+|     Last 90d:  429 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -26,15 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (91)
 |   ------------------------------------------------------------------------
-|   [9392974a] 02/03 - feat(software): add WebOS complete design & architecture documents (29-webos)
-|   [af7a537a] 02/03 - feat(ipc,vfs): Implement EventBus IPC and complete VFS with storage adapters
-|   [d4a3f17c] 02/03 - feat(webos): implement Calculator and System Monitor applications
-|   [d8ad641c] 02/03 - feat(webos): apply MAIS branded wallpaper + add desktop icons
-|   [8b083f46] 02/03 - feat(webos): overhaul shell, snap zones, and wire OS services
-|   [7a0810d3] 02/03 - feat(webos): complete app features (terminal, editor, explorer, viewer, calc, monitor)
-|   [7ac15420] 02/03 - feat(webos): implement app mount pipeline + fix service bugs + E2E validation
 |   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
 |   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
@@ -124,10 +117,11 @@
 |   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
 |   [ce0465fc] 09/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
+|   [4e9c5b23] 10/03 - feat(dashboard): add 90s graceful degradation polling + fixture fallbacks (closes #70)
+|   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |
-|   [!] FIX (89)
+|   [!] FIX (93)
 |   ------------------------------------------------------------------------
-|   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
 |   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
 |   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
@@ -216,8 +210,13 @@
 |   [acf86bd6] 09/03 - fix(tests): repair 8 failing test suites — root causes fixed, not patched
 |   [735cb8b4] 09/03 - fix(notification-hook): move memory writes before Telegram config guard (GAP-1)
 |   [de468caf] 09/03 - fix(notifications): resolve 3 issues from mais_sec_one B-04 audit
+|   [bea6e59a] 09/03 - fix(dashboard): correct agent filter in AgentUsageDonut + AgentHeatmap
+|   [c25a20c2] 10/03 - fix(agent-eval): correct grade/classification bugs + add 9 new tests + framework integration
+|   [a0c471fc] 10/03 - fix(dashboard): resolve WEBOS_ROOT race + fixture fallbacks for Observatory/Cascade/Plans
+|   [f5aba6ac] 10/03 - fix(vite): set server.allowedHosts:true for tunnel and external access
+|   [1d72f43e] 10/03 - fix(dashboard): add FIXTURE_WORKLOAD to AgentWorkload tab in PlanAnalytics
 |
-|   [?] REFACTOR (23)
+|   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
 |   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
 |   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
@@ -242,8 +241,9 @@
 |   [601131e0] 09/03 - refactor(agent-scorecard): eliminate CCN violations from 33 to 0
 |   [3b7e12db] 09/03 - refactor(ccn): reduce CCN violations in 4 files (135 eliminated)
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
+|   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (17)
+|   [#] DOCS (19)
 |   ------------------------------------------------------------------------
 |   [cf23208d] 02/03 - docs(playbooks): update github.md with windows CI matrix and known issues
 |   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
@@ -262,15 +262,11 @@
 |   [8ebbccb4] 06/03 - docs(github): update playbook, SKILL.md, README, inventario, runner v2.20, suite count 37
 |   [78e092bc] 06/03 - docs(e2e): update findings document with Phase 2 test results and implementation status
 |   [1d4f7c74] 06/03 - docs(cleancode): add definitive roadmap consolidating 8 analysis sessions
+|   [8bcb1a80] 10/03 - docs(root): expand CLAUDE.md with anti-patterns, agent routing table, and WebOS context
+|   [433728fc] 10/03 - docs(dashboard): add DASHBOARD-DATA-STATUS.md — data sources, polling map, fixture transi...
 |
-|   [+] TEST (11)
+|   [+] TEST (5)
 |   ------------------------------------------------------------------------
-|   [d6efd8a7] 02/03 - test(audit): suite audit P0/P1 - test-utils, hardening, cascade, memory, structure
-|   [171c30e0] 02/03 - test(audit): suite audit P2 - notifications-contracts, analyst+fixer crappy/rainy paths
-|   [dbb4b91e] 02/03 - test(audit): FASE 1.2+1.4 - critical-scripts rainy paths + integration slim
-|   [6ff636dc] 02/03 - test(webos): Phase 8 validation — fix 5 TS errors, 28 Svelte warnings, add E2E suite
-|   [7e8ad1d1] 02/03 - test(webos): Phase 9 validation — fix 5 TS errors, 3 bugs, add E2E for new features
-|   [047133e3] 02/03 - test(webos): add complete test suite — 405 tests across unit, integration, and E2E layers
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
 |   [488d82e2] 06/03 - test(dashboard): harden N-02 WCAG assertions post-audit-remediation
@@ -281,13 +277,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (57)
+|   [~] CHORE (54)
 |   ------------------------------------------------------------------------
-|   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
-|   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
-|   [e58a0c8f] 02/03 - chore(rules): scaffold domain-specific rule stubs + sync runtime artifacts
-|   [b9c78ac9] 02/03 - chore(webos): add .gitignore, remove dist from tracking, fix ImageViewer a11y role
-|   [bbadf579] 02/03 - chore(webos): add Playwright artifacts to .gitignore
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
@@ -340,10 +331,11 @@
 |   [403b1b1a] 09/03 - chore(audit): council deprecated cleanup — 13 scripts + 6 workspace dirs + 11 phantom refs
 |   [e02e4b6d] 09/03 - chore(state): update changelogs and indexes post-council cleanup
 |   [a7fa3121] 09/03 - chore(framework): cleanup stale artifacts + fix agent frontmatters + extend MemoryExplorer
+|   [c60f1f8b] 09/03 - chore(audit): fix 7 remaining inventory drifts post-audit
+|   [0e25708c] 09/03 - chore(changelog): update post-session fixes (416 commits, 103 fixes)
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
-|   [6a1fbda3] 02/03 - Merge PR #15
 |   [580c63af] 02/03 - Update various JSON configuration and report files with new timestamps and sequence numbers
 |   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
 |   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
@@ -357,11 +349,19 @@
 |   [67173ec6] 05/03 - Add MAI+ Agent Analytics dashboard (m9) with tiered agent structure and visualizations
 |   [d702ee32] 09/03 - index on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 ...
 |   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
+|   [9e1160e9] 10/03 - revert(vite): remove allowedHosts:true — security concern with tunnel exposure
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Mon, Mar 2 - 20 commit(s)
+|       [+] TEST: 6
+|       [~] CHORE: 5
+|       [=] OTHER: 1
+|       [*] NEW: 7
+|       [!] FIX: 1
+|
 |   [CAL] Fri, Feb 27 - 34 commit(s)
 |       [#] DOCS: 8
 |       [*] NEW: 9
