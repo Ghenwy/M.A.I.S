@@ -61,6 +61,10 @@ const planArchiveStaleSchema = z.object({
   thresholdDays: z.number().int().min(1).max(3650),
 });
 
+const planDeleteSchema = z.object({
+  planId: z.string().min(1).max(256),
+});
+
 const rateLimitMap = new Map<string, { count: number; reset: number }>();
 const RATE_LIMIT = 500;
 const RATE_WINDOW = 60_000;
@@ -835,6 +839,30 @@ async function writeStatusOverride(maisRoot: string, planId: string, status: str
   await fsp.writeFile(p, JSON.stringify(overrides, null, 2), 'utf-8');
 }
 
+async function removeStatusOverride(maisRoot: string, planId: string): Promise<void> {
+  const overrides = await readStatusOverrides(maisRoot);
+  if (!(planId in overrides)) return;
+  delete overrides[planId];
+  await fsp.writeFile(statusOverridesPath(maisRoot), JSON.stringify(overrides, null, 2), 'utf-8');
+}
+
+// Returns the file path (or directory for JSON plans) to delete, or null if not found.
+async function findPlanFilePath(maisRoot: string, planId: string): Promise<string | null> {
+  const homeDir = process.env.HOME || path.join(maisRoot, '..', '..');
+  // Local markdown plan (idPrefix = 'local-')
+  if (planId.startsWith('local-')) {
+    const p = path.join(maisRoot, '.claude', 'plans', planId.slice(6) + '.md');
+    try { await fsp.access(p); return p; } catch {}
+  }
+  // Global markdown plan ($HOME/.claude/plans/)
+  const globalMd = path.join(homeDir, '.claude', 'plans', planId + '.md');
+  try { await fsp.access(globalMd); return globalMd; } catch {}
+  // JSON plan creator directory
+  const jsonDir = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_plan_creator', planId);
+  try { await fsp.access(jsonDir); return jsonDir; } catch {}
+  return null;
+}
+
 // ---- git context for status inference ----
 
 interface GitContext {
@@ -1099,6 +1127,35 @@ async function handlePlanArchiveStale(ctx: RequestContext): Promise<void> {
   }
 }
 
+async function handlePlanDelete(ctx: RequestContext): Promise<void> {
+  if (ctx.req.method !== 'DELETE') {
+    return sendJSON(ctx.res, { ok: false, error: 'DELETE required' }, 405);
+  }
+  try {
+    const body = await parseBody(ctx.req);
+    const v = planDeleteSchema.safeParse(body);
+    if (!v.success) {
+      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: v.error.errors }, 400);
+    }
+    const { planId } = v.data;
+    const maisRoot = path.resolve('..');
+    const filePath = await findPlanFilePath(maisRoot, planId);
+    if (!filePath) {
+      return sendJSON(ctx.res, { ok: false, error: 'Plan file not found', planId }, 404);
+    }
+    const stat = await fsp.stat(filePath);
+    if (stat.isDirectory()) {
+      await fsp.rm(filePath, { recursive: true, force: true });
+    } else {
+      await fsp.unlink(filePath);
+    }
+    await removeStatusOverride(maisRoot, planId);
+    sendJSON(ctx.res, { ok: true, planId });
+  } catch (err) {
+    sendJSON(ctx.res, { ok: false, error: String(err) }, 500);
+  }
+}
+
 // ============================================
 // ROUTER CONFIGURATION
 // ============================================
@@ -1132,6 +1189,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/workload', handlePlanWorkload],
   ['/api/plan/status', handlePlanStatusPatch],
   ['/api/plan/archive-stale', handlePlanArchiveStale],
+  ['/api/plan/delete', handlePlanDelete],
 ]);
 
 // ============================================
