@@ -14,7 +14,7 @@
   import ReportGenerator from './components/ReportGenerator.svelte';
   import MemoryExplorer from './components/MemoryExplorer.svelte';
   import AgentHeatmap from './components/AgentHeatmap.svelte';
-  import TimelineGantt from './components/TimelineGantt.svelte';
+  import ActivityTriPanel from './components/ActivityTriPanel.svelte';
   import TelegramPanel from './components/TelegramPanel.svelte';
   import TerminalOverlay from './components/TerminalOverlay.svelte';
   import AlertThresholds from './components/AlertThresholds.svelte';
@@ -107,7 +107,7 @@
     {:else if activePanel === 'agents'}
       <div class="panel-stack">
         <AgentHeatmap {bus} />
-        <TimelineGantt {bus} />
+        <ActivityTriPanel {bus} />
       </div>
 
     {:else if activePanel === 'plans'}
