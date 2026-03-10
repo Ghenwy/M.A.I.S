@@ -1126,6 +1126,40 @@ async function handlePlanArchiveStale(ctx: RequestContext): Promise<void> {
   }
 }
 
+async function handleExecutorStatus(ctx: RequestContext): Promise<void> {
+  try {
+    const maisRoot = path.resolve('..');
+    const toonPath = path.join(maisRoot, '.claude', 'Framework', 'commands', 'mais_executor', 'progress_executor.toon');
+    let stat: import('fs').Stats | null = null;
+    try { stat = await fsp.stat(toonPath); } catch { /* not found */ }
+
+    const plans = await loadAllPlans(maisRoot);
+    const lastCompleted = [...plans]
+      .filter(p => p.status === 'completed')
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0] ?? null;
+
+    const lastCompletedOut = lastCompleted ? {
+      plan_id: lastCompleted.planId,
+      request: lastCompleted.projectName,
+      status: lastCompleted.status,
+      created_at: lastCompleted.createdAt,
+    } : null;
+
+    if (!stat) {
+      return sendJSON(ctx.res, { ok: true, active: false, lastCompleted: lastCompletedOut });
+    }
+    const ageMs = Date.now() - stat.mtimeMs;
+    if (ageMs > 10 * 60 * 1000) {
+      return sendJSON(ctx.res, { ok: true, active: false, stale: true, lastCompleted: lastCompletedOut });
+    }
+    const content = await fsp.readFile(toonPath, 'utf8');
+    const plan = JSON.parse(content) as Record<string, unknown>;
+    return sendJSON(ctx.res, { ok: true, active: true, plan, ageMs });
+  } catch (err) {
+    sendJSON(ctx.res, { ok: false, error: String(err) }, 500);
+  }
+}
+
 async function handlePlanDelete(ctx: RequestContext): Promise<void> {
   if (ctx.req.method !== 'DELETE') {
     return sendJSON(ctx.res, { ok: false, error: 'DELETE required' }, 405);
@@ -1189,6 +1223,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/status', handlePlanStatusPatch],
   ['/api/plan/archive-stale', handlePlanArchiveStale],
   ['/api/plan/delete', handlePlanDelete],
+  ['/api/plan/executor-status', handleExecutorStatus],
 ]);
 
 // ============================================
