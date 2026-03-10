@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 10:24 UTC                                                                   Total Commits: 432  
+|  Generated: 2026-03-10 10:26 UTC                                                                   Total Commits: 433  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 432 commits | 139 features | 109 fixes | Last: 10 mar 2026
+[R] 433 commits | 140 features | 109 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   301 commits  (43.0/day)
-|     Last 30d:  432 commits  (14.4/day)
-|     Last 90d:  432 commits  (4.8/day)
+|     Last 7d:   302 commits  (43.1/day)
+|     Last 30d:  433 commits  (14.4/day)
+|     Last 90d:  433 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (90)
+|   [*] NEW (91)
 |   ------------------------------------------------------------------------
 |   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
@@ -118,6 +118,7 @@
 |   [ce0465fc] 09/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
 |   [4e9c5b23] 10/03 - feat(dashboard): add 90s graceful degradation polling + fixture fallbacks (closes #70)
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
+|   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |
 |   [!] FIX (92)
 |   ------------------------------------------------------------------------
@@ -405,7 +406,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 412/1000
+|                                   Auto-generated from git log | Lines: 413/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
