@@ -320,9 +320,9 @@ function generateMarkdownReport(iter4, agents, generated) {
   }
 
   md += '## Issues Summary\n\n';
-  const criticalCount = scores.filter(s => s.total < 60).length;
-  const warningCount = scores.filter(s => s.total >= 60 && s.total < 70).length;
-  md += `- Critical (F grade): ${criticalCount}\n`;
+  const criticalCount = scores.filter(s => s.total < 70).length;
+  const warningCount = scores.filter(s => s.total >= 70 && s.total < 75).length;
+  md += `- Critical (CR grade): ${criticalCount}\n`;
   md += `- Warning (D grade): ${warningCount}\n`;
   md += `- Regressions: ${regression.regressions.length}\n`;
   md += `- Improvements: ${regression.improvements.length}\n`;
@@ -451,7 +451,7 @@ function main() {
     }
 
     // Count critical issues
-    criticalCount = iter4.scores.filter(s => s.total < 60).length;
+    criticalCount = iter4.scores.filter(s => s.total < 70).length;
     criticalCount += iter4.regression.regressions.length;
   }
 

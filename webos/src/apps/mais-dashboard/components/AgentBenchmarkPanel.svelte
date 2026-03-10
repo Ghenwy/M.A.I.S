@@ -32,7 +32,8 @@
   let pollTimer: ReturnType<typeof setInterval> | null = null;
 
   const GRADE_COLORS: Record<string, string> = {
-    A: '#22c55e', B: '#3b82f6', C: '#eab308', D: '#f97316', F: '#ef4444',
+    'S+': '#ffd700', S: '#c084fc', A: '#22c55e', B: '#3b82f6',
+    C: '#eab308', D: '#f97316', CR: '#ef4444',
   };
 
   const TIER_COLORS: Record<string, string> = {
@@ -42,11 +43,13 @@
   const TIER_ORDER = ['challenger', 'master', 'diamond', 'emerald'];
 
   function gradeLetterForAvg(avg: number): string {
-    if (avg >= 90) return 'A';
+    if (avg >= 95) return 'S+';
+    if (avg >= 90) return 'S';
+    if (avg >= 85) return 'A';
     if (avg >= 80) return 'B';
-    if (avg >= 70) return 'C';
-    if (avg >= 60) return 'D';
-    return 'F';
+    if (avg >= 75) return 'C';
+    if (avg >= 70) return 'D';
+    return 'CR';
   }
 
   async function fetchData(): Promise<void> {
@@ -73,7 +76,7 @@
   );
 
   const gradeCounts = $derived((() => {
-    const counts: Record<string, number> = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+    const counts: Record<string, number> = { 'S+': 0, S: 0, A: 0, B: 0, C: 0, D: 0, CR: 0 };
     if (data) { for (const a of data.agents) { if (a.grade in counts) counts[a.grade]++; } }
     return counts;
   })());

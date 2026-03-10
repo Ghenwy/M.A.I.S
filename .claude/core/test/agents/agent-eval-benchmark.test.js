@@ -197,7 +197,7 @@ section('Score Computation');
 
 // Test 4: Grade assigned correctly (A/B/C/D/F) based on thresholds
 {
-  const VALID_GRADES = new Set(['A', 'B', 'C', 'D', 'F']);
+  const VALID_GRADES = new Set(['S+', 'S', 'A', 'B', 'C', 'D', 'CR']);
   let issues = 0;
   for (const agent of agents) {
     let scores;
@@ -208,7 +208,7 @@ section('Score Computation');
       issues++;
     }
   }
-  if (issues === 0) assertPass('All agents receive a valid grade (A/B/C/D/F)');
+  if (issues === 0) assertPass('All agents receive a valid grade (S+/S/A/B/C/D/CR)');
   else assertFail(`${issues} agents received an invalid grade`);
 }
 
@@ -217,9 +217,9 @@ section('Score Computation');
 // ============================================================
 section('Classification');
 
-// Test 5: Classification assigned correctly (ENTERPRISE >= 88, PROFESSIONAL >= 70, else AMATEUR)
+// Test 5: Classification assigned correctly (ENTERPRISE >= 90, PROFESSIONAL >= 75, AMATEUR >= 70, else CRITICAL)
 {
-  const VALID_CLASSIFICATIONS = new Set(['ENTERPRISE', 'PROFESSIONAL', 'AMATEUR']);
+  const VALID_CLASSIFICATIONS = new Set(['ENTERPRISE', 'PROFESSIONAL', 'AMATEUR', 'CRITICAL']);
   let issues = 0;
   for (const agent of agents) {
     let scores;
@@ -231,18 +231,21 @@ section('Classification');
       continue;
     }
     // Verify thresholds are respected
-    if (scores.total >= 88 && cls !== 'ENTERPRISE') {
+    if (scores.total >= 90 && cls !== 'ENTERPRISE') {
       assertWarn(`${agent.file}: total=${scores.total.toFixed(1)} should be ENTERPRISE but got ${cls}`);
       issues++;
-    } else if (scores.total >= 70 && scores.total < 88 && cls !== 'PROFESSIONAL') {
+    } else if (scores.total >= 75 && scores.total < 90 && cls !== 'PROFESSIONAL') {
       assertWarn(`${agent.file}: total=${scores.total.toFixed(1)} should be PROFESSIONAL but got ${cls}`);
       issues++;
-    } else if (scores.total < 70 && cls !== 'AMATEUR') {
+    } else if (scores.total >= 70 && scores.total < 75 && cls !== 'AMATEUR') {
       assertWarn(`${agent.file}: total=${scores.total.toFixed(1)} should be AMATEUR but got ${cls}`);
+      issues++;
+    } else if (scores.total < 70 && cls !== 'CRITICAL') {
+      assertWarn(`${agent.file}: total=${scores.total.toFixed(1)} should be CRITICAL but got ${cls}`);
       issues++;
     }
   }
-  if (issues === 0) assertPass('Classification thresholds (ENTERPRISE>=88, PROFESSIONAL>=70) applied correctly');
+  if (issues === 0) assertPass('Classification thresholds (ENTERPRISE>=90, PROFESSIONAL>=75, AMATEUR>=70, CRITICAL<70) applied correctly');
   else assertFail(`${issues} agents have incorrect classification`);
 }
 
@@ -377,16 +380,34 @@ section('Regression Detection');
 // ============================================================
 section('Grade Boundaries');
 
-// Test 12: computeGrade(90) === 'A'
+// Test 12: computeGrade(95) === 'S+'
+{
+  try {
+    const g = lib.computeGrade(95);
+    if (g === 'S+') assertPass('computeGrade(95) === "S+"');
+    else assertFail(`computeGrade(95) returned "${g}" expected "S+"`);
+  } catch (e) { assertFail(`computeGrade(95) threw: ${e.message}`); }
+}
+
+// Test 13: computeGrade(90) === 'S'
 {
   try {
     const g = lib.computeGrade(90);
-    if (g === 'A') assertPass('computeGrade(90) === "A"');
-    else assertFail(`computeGrade(90) returned "${g}" expected "A"`);
+    if (g === 'S') assertPass('computeGrade(90) === "S"');
+    else assertFail(`computeGrade(90) returned "${g}" expected "S"`);
   } catch (e) { assertFail(`computeGrade(90) threw: ${e.message}`); }
 }
 
-// Test 13: computeGrade(80) === 'B'
+// Test 14: computeGrade(85) === 'A'
+{
+  try {
+    const g = lib.computeGrade(85);
+    if (g === 'A') assertPass('computeGrade(85) === "A"');
+    else assertFail(`computeGrade(85) returned "${g}" expected "A"`);
+  } catch (e) { assertFail(`computeGrade(85) threw: ${e.message}`); }
+}
+
+// Test 15: computeGrade(80) === 'B'
 {
   try {
     const g = lib.computeGrade(80);
@@ -395,31 +416,13 @@ section('Grade Boundaries');
   } catch (e) { assertFail(`computeGrade(80) threw: ${e.message}`); }
 }
 
-// Test 14: computeGrade(70) === 'C'
+// Test 16: computeGrade(69) === 'CR'
 {
   try {
-    const g = lib.computeGrade(70);
-    if (g === 'C') assertPass('computeGrade(70) === "C"');
-    else assertFail(`computeGrade(70) returned "${g}" expected "C"`);
-  } catch (e) { assertFail(`computeGrade(70) threw: ${e.message}`); }
-}
-
-// Test 15: computeGrade(60) === 'D'
-{
-  try {
-    const g = lib.computeGrade(60);
-    if (g === 'D') assertPass('computeGrade(60) === "D"');
-    else assertFail(`computeGrade(60) returned "${g}" expected "D"`);
-  } catch (e) { assertFail(`computeGrade(60) threw: ${e.message}`); }
-}
-
-// Test 16: computeGrade(59) === 'F'
-{
-  try {
-    const g = lib.computeGrade(59);
-    if (g === 'F') assertPass('computeGrade(59) === "F"');
-    else assertFail(`computeGrade(59) returned "${g}" expected "F"`);
-  } catch (e) { assertFail(`computeGrade(59) threw: ${e.message}`); }
+    const g = lib.computeGrade(69);
+    if (g === 'CR') assertPass('computeGrade(69) === "CR"');
+    else assertFail(`computeGrade(69) returned "${g}" expected "CR"`);
+  } catch (e) { assertFail(`computeGrade(69) threw: ${e.message}`); }
 }
 
 // ============================================================
@@ -589,9 +592,10 @@ section('Aggregation Functions');
 // Test 22: classifyAgent boundaries (direct unit test)
 {
   const cases = [
-    { score: 88, expected: 'ENTERPRISE' },
-    { score: 70, expected: 'PROFESSIONAL' },
-    { score: 69, expected: 'AMATEUR' }
+    { score: 92, expected: 'ENTERPRISE' },
+    { score: 75, expected: 'PROFESSIONAL' },
+    { score: 74, expected: 'AMATEUR' },
+    { score: 69, expected: 'CRITICAL' }
   ];
   let issues = 0;
   for (const c of cases) {
@@ -603,7 +607,7 @@ section('Aggregation Functions');
       }
     } catch (e) { assertFail(`classifyAgent(${c.score}) threw: ${e.message}`); issues++; }
   }
-  if (issues === 0) assertPass('classifyAgent: all boundary cases correct (88=ENTERPRISE, 70=PROFESSIONAL, 69=AMATEUR)');
+  if (issues === 0) assertPass('classifyAgent: all boundary cases correct (92=ENTERPRISE, 75=PROFESSIONAL, 74=AMATEUR, 69=CRITICAL)');
   else assertFail(`${issues} classifyAgent boundary failures`);
 }
 

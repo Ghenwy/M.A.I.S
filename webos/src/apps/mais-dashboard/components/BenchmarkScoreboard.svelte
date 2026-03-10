@@ -19,7 +19,8 @@
   const { agents }: Props = $props();
 
   const GRADE_COLORS: Record<string, string> = {
-    A: '#22c55e', B: '#3b82f6', C: '#eab308', D: '#f97316', F: '#ef4444',
+    'S+': '#ffd700', S: '#c084fc', A: '#22c55e', B: '#3b82f6',
+    C: '#eab308', D: '#f97316', CR: '#ef4444',
   };
 
   const TIER_COLORS: Record<string, string> = {
