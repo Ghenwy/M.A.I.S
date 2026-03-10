@@ -1,0 +1,673 @@
+{
+  "metadata": {
+    "project_id": "cli-agent-lab-0025",
+    "title": "MAIS+ Agent Lab v1.0 -- Behavioral Evaluation + RSI Auto-Improvement Loop",
+    "scope": "enterprise",
+    "stack": ["Node.js 18+", "Vite 5", "Svelte 5", "xterm.js", "Express", "SSE", "WebSocket"],
+    "version": "1.0.0",
+    "generated": "2026-03-10T12:00:00Z",
+    "generator": "mais_prd_gen v3.1",
+    "agent": "mais_tech_excell",
+    "confidence_score": 0.92,
+    "quality_score": 91,
+    "branch": "feature/agent-lab",
+    "issue_ref": "https://github.com/Ghenwy/M.A.I.S/issues/74",
+    "summary_card": "Enterprise-grade system for behavioral evaluation, static analysis, and recursive self-improvement of 34 MAIS+ agents. Extends the existing 4-iteration eval pipeline (agent-eval-autopilot.js, 1067 LOC) with 2 new iterations: ITER-5 Behavioral Scenarios and ITER-6 RSI Improvement Cycle. Includes a standalone Agent Lab dashboard (Vite5+Svelte5, port 4174, CRT terminal aesthetic) providing full RSI control, while the existing WebOS dashboard retains read-only access to the same JSON source of truth. Novel contribution: behavioral gap metric (behavioral_score vs static_score) combined with Bellman utility scoring and VIGIL-pattern memory protection -- no existing framework combines all three in a hierarchical multi-agent system.",
+    "tech_badge": "[Node.js] [Vite5] [Svelte5] [xterm.js] [Express] [SSE]",
+    "competitive_advantage": "No existing open-source or academic framework combines behavioral scenario evaluation, static spec compliance, RSI-driven self-improvement with Bellman utility memory pruning, and VIGIL-pattern core identity protection within a hierarchical Challenger/Master/Diamond/Emerald agent architecture. This is a novel integration documented via 15 papers (VIGIL 2512.07094, MAR 2512.20845, Agent-as-Judge 2410.10934, MemRL 2601.03192, Evo-Memory 2511.20857, EvoAgentX 2507.03616, TT-SI Reflexion-Shinn, CRITIC/Self-Refine, AgentBench, SWE-bench, MAE-framework, MemGPT-2024, OpenAI-cookbook, cross-agent-learning-via-global-memory).",
+    "papers_base": [
+      {"id": "VIGIL-2512.07094", "contribution": "Core identity protection pattern -- MEMORY.md only, never agent.md"},
+      {"id": "MAR-2512.20845", "contribution": "Multi-agent reasoning for cross-agent learning"},
+      {"id": "Agent-as-Judge-2410.10934", "contribution": "Simple judge design -- avoid over-complex rubrics"},
+      {"id": "MemRL-2601.03192", "contribution": "Reinforcement learning for memory management"},
+      {"id": "Evo-Memory-2511.20857", "contribution": "Bellman utility scoring for memory pruning"},
+      {"id": "EvoAgentX-2507.03616", "contribution": "Evolutionary agent improvement pipelines"},
+      {"id": "TT-SI-Reflexion-Shinn", "contribution": "Self-improvement through reflection loops"},
+      {"id": "CRITIC-Self-Refine", "contribution": "Critique-and-refine pattern for output quality"},
+      {"id": "AgentBench", "contribution": "Multi-dimensional agent benchmarking methodology"},
+      {"id": "SWE-bench", "contribution": "Real-world software engineering task evaluation"},
+      {"id": "MAE-framework", "contribution": "Multi-agent evaluation framework patterns"},
+      {"id": "MemGPT-2024", "contribution": "Long-term memory management for agents"},
+      {"id": "OpenAI-cookbook", "contribution": "Practical agent evaluation patterns"},
+      {"id": "cross-agent-learning-via-global-memory", "contribution": "Shared memory for cross-agent knowledge transfer"}
+    ]
+  },
+  "objective": {
+    "what": "Build three interconnected systems: (1) Enhanced Eval Engine extending ITER-1..4 with ITER-5 Behavioral Scenarios and ITER-6 RSI Improvement Cycle, (2) RSI Loop v2.0 VIGILANT EMERALD with 6 phases (OBSERVE/REFLECT/JUDGE/WRITE/VERIFY/LEARN), (3) Agent Lab Dashboard as a standalone subproject (agent-lab/) with CRT terminal aesthetic providing full RSI control.",
+    "why": "The current eval pipeline (agent-eval-autopilot.js) measures only static compliance (sc=100 for most agents) but cannot detect behavioral gaps -- agents scoring high statically may perform poorly on real tasks. The universal Emerald bottleneck is Technical Depth (td=65/100 across all Emeralds). An RSI loop that can diagnose, patch MEMORY.md (never agent.md per VIGIL pattern), verify improvement, and learn from results will systematically close this gap. The Agent Lab dashboard provides operational visibility and manual override for the RSI pipeline.",
+    "scope": "enterprise",
+    "deliverables": [
+      "ITER-5: 9 behavioral scenario JSONs + scenario runner in rsi-eval-pipeline.js",
+      "ITER-6: RSI cycle integration into eval pipeline",
+      "rsi-diagnostician.js (150 LOC) -- OBSERVE phase, gap analysis per agent",
+      "rsi-patcher.js (120 LOC) -- WRITE phase, patches MEMORY.md ADAPTIVE section only",
+      "rsi-loop.js (150 LOC) -- orchestrator for 6-phase RSI cycle",
+      "rsi-memory-pruner.js (80 LOC) -- Bellman utility scoring, prune entries <0.3",
+      "rsi-eval-pipeline.js (100 LOC) -- orchestrator for ITER-1..6",
+      "agent-lab/server.js (300 LOC) -- Express+SSE+WS backend",
+      "agent-lab/ -- 8 Svelte components with CRT terminal aesthetic",
+      "9 behavioral scenario JSON files in .claude/core/test/scenarios/",
+      "Updated WebOS AgentBenchmarkPanel (read-only, same JSON source)",
+      "ADR documenting RSI approach and VIGIL pattern adoption"
+    ]
+  },
+  "constraints": {
+    "time": {
+      "ia_max_hours": 50,
+      "human_max_hours": 720,
+      "estimation_factor": "alto",
+      "duration_hours": 100
+    },
+    "qa_min": ["LINT", "BUILD", "SMOKE", "UNIT", "E2E", "MANUAL", "LOG", "SEC"],
+    "timeline_estimation": {
+      "phase_1_enhanced_eval": "15h IA -- ITER-5 scenarios + runner + behavioral scoring",
+      "phase_2_rsi_loop": "15h IA -- 4 RSI scripts + 6-phase orchestration + VIGIL guards",
+      "phase_3_agent_lab_dashboard": "12h IA -- standalone Vite5+Svelte5 app, 8 components, CRT aesthetic",
+      "phase_4_integration_verification": "8h IA -- WebOS sync, E2E tests, regression checks"
+    },
+    "hard_constraints": [
+      "RSI patches ONLY MEMORY.md ADAPTIVE section -- NEVER agent.md (VIGIL 2512.07094)",
+      "All new scripts <=125 LOC per function, <=650 LOC per module (CleanCode gates)",
+      "CCN <=15 per function (AP-TECH-001 zero-tolerance)",
+      "No npm dependencies in .claude/core/scripts/ -- Node.js stdlib only",
+      "Agent Lab port 4174 -- no conflict with WebOS 5173 or dashboard 3333",
+      "Behavioral scenarios must be deterministic and reproducible",
+      "RSI Loop CLI-only invocation -- NEVER in hooks (no hook has correct semantics)",
+      "Judge is ALWAYS mais_qa_* -- agent NEVER judges its own output (ICRH anti-pattern)",
+      "Bellman utility threshold 0.3 for memory pruning -- backed by Evo-Memory 2511.20857",
+      "Grade inflation prevention: second coherence judge pass on keyword-heavy patches",
+      "Uncertainty gates: S+/S/A=SKIP, B/C=QUEUE, D=IMMEDIATE, CR=IMMEDIATE_ALERT",
+      "TypeScript strict:true for all agent-lab/ source files",
+      "No @ts-ignore without documented justification"
+    ]
+  },
+  "cleanCode": {
+    "profiles": ["general", "typescript", "javascript", "nodejs"],
+    "gates": {
+      "complexity_limit": 15,
+      "function_size_limit": 125,
+      "module_size_limit": 650,
+      "nesting_depth_limit": 5
+    },
+    "enforcement": "eslint --rule complexity:['error',15] for all new scripts"
+  },
+  "useCases": {
+    "CORE": [
+      {
+        "id": "UC-01",
+        "title": "Enhanced Eval Pipeline ITER-1..6",
+        "description": "Extend agent-eval-autopilot.js to run 6 iterations instead of 4. ITER-1..4 unchanged. ITER-5 loads behavioral scenarios, executes them against agent specifications, and computes behavioral_score. ITER-6 feeds scores into RSI pipeline for improvement cycle.",
+        "acceptance_criteria": [
+          "node agent-eval-autopilot.js runs all 6 iterations without error",
+          "node agent-eval-autopilot.js --iteration 5 runs only behavioral scenarios",
+          "node agent-eval-autopilot.js --iteration 6 runs only RSI cycle",
+          "eval-benchmark.json includes behavioral_score and behavioral_gap fields per agent",
+          "behavioral_gap = abs(behavioral_score - static_score) for each agent",
+          "Grade computation uses weighted average: static 60% + behavioral 40%"
+        ],
+        "priority": "P0",
+        "effort": "XL"
+      },
+      {
+        "id": "UC-02",
+        "title": "9 Behavioral Scenarios",
+        "description": "Create 9 JSON scenario files that test real agent behaviors: task decomposition, error recovery, escalation judgment, memory usage, cross-reference accuracy, domain expertise depth, anti-pattern detection, peer review quality, preflight completeness. Each scenario defines inputs, expected outputs, scoring rubric.",
+        "acceptance_criteria": [
+          "9 scenario JSON files in .claude/core/test/scenarios/",
+          "Each scenario has: id, name, target_tiers[], inputs, expected_outputs, scoring_rubric, max_score",
+          "Scenarios are deterministic -- same input always produces same evaluation criteria",
+          "At least 3 scenarios specifically target Emerald td gap (technical depth)",
+          "Scenario runner validates all 9 parse correctly"
+        ],
+        "priority": "P0",
+        "effort": "L"
+      },
+      {
+        "id": "UC-03",
+        "title": "RSI Loop v2.0 VIGILANT EMERALD -- 6 Phases",
+        "description": "Implement the 6-phase RSI loop: OBSERVE (rsi-diagnostician.js analyzes eval results, identifies gaps per agent, computes improvement_priority), REFLECT (routes findings through mais_researcher for pattern matching against papers base), JUDGE (mais_qa_* evaluates proposed patches -- agent NEVER judges own output), WRITE (rsi-patcher.js writes ONLY to MEMORY.md ADAPTIVE section), VERIFY (re-runs agent-eval-autopilot iter3+4 to confirm improvement), LEARN (memory-bank-writer persists results + Bellman utility update).",
+        "acceptance_criteria": [
+          "node rsi-loop.js --agent mais_back_worker_three executes all 6 phases",
+          "OBSERVE outputs gap analysis JSON with per-dimension scores and improvement_priority",
+          "WRITE phase modifies ONLY .claude/agent-memory/{agent}/MEMORY.md ADAPTIVE section",
+          "WRITE phase NEVER modifies any .claude/agents/*.md file (VIGIL guard enforced in code)",
+          "VERIFY phase re-runs eval and confirms no regression (delta >= 0)",
+          "LEARN phase writes utility_score via memory-bank-writer",
+          "Uncertainty gates enforced: S+/S/A agents are SKIPPED, D/CR are IMMEDIATE"
+        ],
+        "priority": "P0",
+        "effort": "XL"
+      },
+      {
+        "id": "UC-04",
+        "title": "rsi-diagnostician.js -- OBSERVE Phase",
+        "description": "Pure function script that reads eval-benchmark.json + eval-quality.json + eval-contracts.json, computes per-agent gap analysis, identifies the weakest dimension (sc/cq/td/op), and outputs an improvement_plan with specific actions ranked by expected impact.",
+        "acceptance_criteria": [
+          "Script <=150 LOC, all functions <=125 LOC, CCN <=15",
+          "Reads existing eval JSON reports as input (no side effects)",
+          "Outputs JSON: {agent, tier, weakest_dimension, gap_analysis, improvement_plan[], priority}",
+          "Correctly identifies td=65 as universal Emerald bottleneck",
+          "priority field uses uncertainty gates: S+/S/A=SKIP, B/C=QUEUE, D=IMMEDIATE, CR=IMMEDIATE_ALERT"
+        ],
+        "priority": "P0",
+        "effort": "M"
+      },
+      {
+        "id": "UC-05",
+        "title": "rsi-patcher.js -- WRITE Phase with VIGIL Guards",
+        "description": "Script that generates and applies patches to agent MEMORY.md files. Hard-coded guard: will throw error and abort if target path does not match pattern agent-memory/*/MEMORY.md. Patches go into an ADAPTIVE section within MEMORY.md. Never overwrites existing content outside ADAPTIVE section.",
+        "acceptance_criteria": [
+          "Script <=120 LOC, all functions <=125 LOC, CCN <=15",
+          "Throws VIGIL_VIOLATION error if target path is not agent-memory/*/MEMORY.md",
+          "Creates or updates ## ADAPTIVE SECTION within MEMORY.md",
+          "Never deletes or modifies content outside ## ADAPTIVE SECTION",
+          "Generates patch from diagnostician output + judge approval",
+          "Patch includes: timestamp, source_eval_id, improvement_type, content",
+          "Second coherence judge pass rejects keyword-stuffed patches (anti reward hacking)"
+        ],
+        "priority": "P0",
+        "effort": "M"
+      },
+      {
+        "id": "UC-06",
+        "title": "rsi-memory-pruner.js -- Bellman Utility Scoring",
+        "description": "Script that computes utility scores for each entry in agent MEMORY.md ADAPTIVE section using Bellman-inspired value function. Prunes entries with utility < 0.3. Prevents naive memory accumulation (Evo-Memory 2511.20857 anti-pattern).",
+        "acceptance_criteria": [
+          "Script <=80 LOC, all functions <=125 LOC, CCN <=15",
+          "Utility formula: u(entry) = impact_weight * recency_decay * verification_bonus",
+          "impact_weight: derived from delta in agent score post-patch (0..1)",
+          "recency_decay: exponential decay based on age in days",
+          "verification_bonus: 1.5x if entry was verified by VERIFY phase, 0.8x otherwise",
+          "Entries with u < 0.3 are removed from ADAPTIVE section",
+          "Pruning logged with reason for each removal"
+        ],
+        "priority": "P1",
+        "effort": "S"
+      },
+      {
+        "id": "UC-07",
+        "title": "Agent Lab Dashboard -- Standalone Subproject",
+        "description": "Standalone Vite5+Svelte5+xterm.js application at agent-lab/ (following webos/ pattern). Port 4174. CRT terminal aesthetic with phosphor-green text on dark background. Express+SSE+WS backend serving eval data from the same JSON source of truth (.claude/Framework/reports/agent-eval/). Full RSI control: trigger cycles, view results, approve/reject patches, view behavioral scenarios.",
+        "acceptance_criteria": [
+          "agent-lab/ is a self-contained project with its own package.json, vite.config.ts, tsconfig.json",
+          "npm run dev starts on port 4174 in <3 seconds",
+          "CRT aesthetic: monospace font, phosphor-green (#33FF33) on #0a0a0a background, scan-line effect",
+          "8 Svelte components: AgentGrid, ScoreRadar, RSITimeline, BehavioralMatrix, MemoryInspector, PatchReview, ScenarioRunner, TerminalOutput",
+          "Express server.js <=300 LOC with SSE for real-time updates and WS for terminal streaming",
+          "Reads eval-benchmark.json, eval-static.json, eval-contracts.json, eval-quality.json as source of truth",
+          "WebOS AgentBenchmarkPanel reads same JSONs (read-only, no duplication)"
+        ],
+        "priority": "P0",
+        "effort": "XL"
+      }
+    ],
+    "NICE": [
+      {
+        "id": "UC-08",
+        "title": "Cross-Agent Learning via Global Memory",
+        "description": "When RSI discovers an improvement pattern for one agent (e.g., adding technical depth keywords), check if the same pattern applies to other agents in the same tier. If applicable, QUEUE those agents for RSI with the proven pattern. Implements cross-agent-learning-via-global-memory paper pattern.",
+        "acceptance_criteria": [
+          "Improvement patterns stored in .claude/Framework/reports/agent-eval/rsi-patterns.json",
+          "Pattern includes: type, target_dimension, delta_achieved, applicable_tiers[], confidence",
+          "Pattern application requires confidence >= 0.7 and matching tier",
+          "Cross-agent patches still go through JUDGE phase individually"
+        ],
+        "priority": "P2",
+        "effort": "L"
+      },
+      {
+        "id": "UC-09",
+        "title": "Behavioral Scenario Authoring Tool",
+        "description": "CLI tool to create new behavioral scenarios interactively. Validates JSON schema, checks for duplicate scenario IDs, generates scoring rubric template.",
+        "acceptance_criteria": [
+          "node create-scenario.js --name 'test-name' generates scaffold JSON",
+          "Validates against scenario JSON schema before saving",
+          "Prevents duplicate scenario IDs"
+        ],
+        "priority": "P3",
+        "effort": "S"
+      }
+    ],
+    "STRETCH": [
+      {
+        "id": "UC-10",
+        "title": "Historical Trend Visualization in Agent Lab",
+        "description": "Track eval scores over time (per session) and display trend charts in Agent Lab. Show whether RSI cycles are producing sustained improvement or regression.",
+        "acceptance_criteria": [
+          "Score history stored as append-only JSONL in .claude/Framework/reports/agent-eval/history.jsonl",
+          "Agent Lab shows sparkline per agent per dimension",
+          "Trend detection: sustained improvement (3+ sessions up) highlighted"
+        ],
+        "priority": "P3",
+        "effort": "M"
+      },
+      {
+        "id": "UC-11",
+        "title": "Automated RSI Scheduling",
+        "description": "CLI command to run RSI loop for all agents matching a grade filter (e.g., --grade B --grade C) in batch mode with configurable concurrency.",
+        "acceptance_criteria": [
+          "node rsi-loop.js --batch --grade B,C processes matching agents sequentially",
+          "Progress reported per agent",
+          "Summary report at end"
+        ],
+        "priority": "P3",
+        "effort": "M"
+      }
+    ]
+  },
+  "architecture": {
+    "pattern": "Hexagonal Architecture with Clean Architecture layers",
+    "justification": "The eval pipeline is a pure domain with clear ports (file I/O for eval data, CLI for invocation, SSE/WS for dashboard). Hexagonal ensures the RSI domain logic (scoring, gap analysis, patch generation) stays isolated from infrastructure (file system, HTTP server, dashboard UI).",
+    "modules": [
+      {
+        "name": "eval-engine",
+        "path": ".claude/core/scripts/hardening/",
+        "responsibility": "ITER-1..6 evaluation pipeline",
+        "files": [
+          "agent-eval-autopilot.js (existing, extended to ITER-5..6)",
+          "agent-eval-lib.js (existing, extended with behavioral scoring)",
+          "rsi-eval-pipeline.js (new, 100 LOC, orchestrates ITER-1..6)"
+        ]
+      },
+      {
+        "name": "rsi-engine",
+        "path": ".claude/core/scripts/hardening/",
+        "responsibility": "RSI Loop 6-phase orchestration",
+        "files": [
+          "rsi-diagnostician.js (new, 150 LOC, OBSERVE phase)",
+          "rsi-patcher.js (new, 120 LOC, WRITE phase with VIGIL guard)",
+          "rsi-loop.js (new, 150 LOC, 6-phase orchestrator)",
+          "rsi-memory-pruner.js (new, 80 LOC, Bellman utility pruning)"
+        ]
+      },
+      {
+        "name": "behavioral-scenarios",
+        "path": ".claude/core/test/scenarios/",
+        "responsibility": "9 deterministic behavioral scenario definitions",
+        "files": [
+          "scenario-task-decomposition.json",
+          "scenario-error-recovery.json",
+          "scenario-escalation-judgment.json",
+          "scenario-memory-usage.json",
+          "scenario-cross-reference.json",
+          "scenario-domain-expertise.json",
+          "scenario-anti-pattern-detection.json",
+          "scenario-peer-review.json",
+          "scenario-preflight-completeness.json"
+        ]
+      },
+      {
+        "name": "agent-lab-backend",
+        "path": "agent-lab/",
+        "responsibility": "Express+SSE+WS server for Agent Lab dashboard",
+        "files": [
+          "server.js (300 LOC, Express + SSE + WS)",
+          "package.json",
+          "vite.config.ts",
+          "tsconfig.json"
+        ]
+      },
+      {
+        "name": "agent-lab-frontend",
+        "path": "agent-lab/src/",
+        "responsibility": "8 Svelte 5 components with CRT terminal aesthetic",
+        "files": [
+          "components/AgentGrid.svelte",
+          "components/ScoreRadar.svelte",
+          "components/RSITimeline.svelte",
+          "components/BehavioralMatrix.svelte",
+          "components/MemoryInspector.svelte",
+          "components/PatchReview.svelte",
+          "components/ScenarioRunner.svelte",
+          "components/TerminalOutput.svelte",
+          "App.svelte",
+          "main.ts",
+          "styles/crt.css"
+        ]
+      }
+    ],
+    "mermaid_source": "graph TD\n  A[CLI: rsi-loop.js] -->|OBSERVE| B[rsi-diagnostician.js]\n  B -->|gap_analysis| C{Uncertainty Gate}\n  C -->|SKIP: S+/S/A| Z[No action]\n  C -->|QUEUE: B/C| D[REFLECT: mais_researcher]\n  C -->|IMMEDIATE: D/CR| D\n  D -->|improvement_plan| E[JUDGE: mais_qa_*]\n  E -->|approved| F[WRITE: rsi-patcher.js]\n  E -->|rejected| Z\n  F -->|patch MEMORY.md| G[VERIFY: agent-eval-autopilot iter3+4]\n  G -->|regression| H[Rollback patch]\n  G -->|improved| I[LEARN: memory-bank-writer + Bellman utility]\n  I -->|utility < 0.3| J[rsi-memory-pruner.js]\n\n  K[Agent Lab Dashboard :4174] -->|SSE| L[eval-benchmark.json]\n  K -->|WS| M[xterm.js terminal]\n  N[WebOS :5173] -->|read-only| L",
+    "data_flow": {
+      "source_of_truth": ".claude/Framework/reports/agent-eval/*.json",
+      "agent_memory": ".claude/agent-memory/{agent}/MEMORY.md",
+      "scenarios": ".claude/core/test/scenarios/*.json",
+      "rsi_patterns": ".claude/Framework/reports/agent-eval/rsi-patterns.json",
+      "dashboard_reads": "Agent Lab (read+write control) and WebOS (read-only) both read same JSON files"
+    }
+  },
+  "contracts": {
+    "api": [
+      {
+        "name": "Agent Lab SSE endpoint",
+        "method": "GET",
+        "path": "/api/eval/stream",
+        "description": "SSE stream of eval updates. Emits events when eval-benchmark.json changes.",
+        "response": {"type": "text/event-stream", "events": ["eval:update", "rsi:phase", "rsi:complete"]}
+      },
+      {
+        "name": "Agent Lab eval data",
+        "method": "GET",
+        "path": "/api/eval/benchmark",
+        "description": "Returns current eval-benchmark.json contents.",
+        "response": {"type": "application/json", "schema": "eval-benchmark.json format"}
+      },
+      {
+        "name": "Agent Lab RSI trigger",
+        "method": "POST",
+        "path": "/api/rsi/run",
+        "description": "Triggers RSI loop for specified agent.",
+        "request": {"body": {"agent": "string", "phases": "string[] (optional, defaults to all 6)"}},
+        "response": {"type": "application/json", "schema": {"run_id": "string", "status": "queued|running|completed|failed"}}
+      },
+      {
+        "name": "Agent Lab patch review",
+        "method": "POST",
+        "path": "/api/rsi/patch/review",
+        "description": "Approve or reject a pending RSI patch.",
+        "request": {"body": {"patch_id": "string", "action": "approve|reject", "reason": "string (optional)"}},
+        "response": {"type": "application/json", "schema": {"status": "approved|rejected"}}
+      },
+      {
+        "name": "Agent Lab WS terminal",
+        "path": "/api/terminal/ws",
+        "description": "WebSocket endpoint for xterm.js terminal streaming RSI script output.",
+        "protocol": "ws",
+        "messages": {"input": {"type": "input", "data": "string"}, "output": {"type": "output", "data": "string"}}
+      }
+    ],
+    "data": {
+      "behavioral_scenario_schema": {
+        "id": "string (unique)",
+        "name": "string",
+        "description": "string",
+        "target_tiers": ["challenger", "master", "diamond", "emerald"],
+        "inputs": {
+          "agent_body": "string (agent spec body text)",
+          "agent_frontmatter": "object",
+          "context": "object (additional context for scenario)"
+        },
+        "expected_outputs": {
+          "criteria": [{"id": "string", "description": "string", "weight": "number 0..1", "check_type": "contains|regex|function"}]
+        },
+        "scoring_rubric": {
+          "max_score": 100,
+          "passing_score": 70,
+          "dimensions": [{"name": "string", "weight": "number", "description": "string"}]
+        }
+      },
+      "rsi_gap_analysis_schema": {
+        "agent": "string",
+        "tier": "string",
+        "current_scores": {"sc": "number", "cq": "number", "td": "number", "op": "number", "total": "number"},
+        "behavioral_score": "number (0..100)",
+        "behavioral_gap": "number (abs difference)",
+        "weakest_dimension": "string (sc|cq|td|op)",
+        "improvement_plan": [{"action": "string", "target_dimension": "string", "expected_delta": "number", "confidence": "number"}],
+        "priority": "SKIP|QUEUE|IMMEDIATE|IMMEDIATE_ALERT"
+      },
+      "rsi_patch_schema": {
+        "patch_id": "string",
+        "agent": "string",
+        "timestamp": "ISO8601",
+        "source_eval_id": "string",
+        "improvement_type": "string",
+        "target_file": ".claude/agent-memory/{agent}/MEMORY.md",
+        "section": "ADAPTIVE",
+        "content": "string (markdown)",
+        "judge_approval": {"agent": "string (mais_qa_*)", "approved": "boolean", "coherence_pass": "boolean"},
+        "utility_score": "number (Bellman)",
+        "verified": "boolean"
+      }
+    },
+    "state": {
+      "eval_pipeline_state": {
+        "location": ".claude/Framework/reports/agent-eval/",
+        "files": ["eval-static.json", "eval-contracts.json", "eval-quality.json", "eval-benchmark.json", "eval-baseline.json", "eval-behavioral.json (new)", "rsi-patterns.json (new)", "history.jsonl (stretch)"]
+      },
+      "agent_memory_state": {
+        "location": ".claude/agent-memory/{agent}/MEMORY.md",
+        "section": "## ADAPTIVE SECTION -- managed by RSI Loop v2.0",
+        "format": "Markdown with structured entries including timestamp, source, utility_score"
+      }
+    }
+  },
+  "anti_patterns": {
+    "critical": [
+      {
+        "id": "AP-RSI-001",
+        "name": "ICRH (Inner-loop Critique by Role Holder)",
+        "description": "Agent judges its own output, leading to inflated scores and circular reasoning.",
+        "mitigation": "JUDGE phase ALWAYS routes to mais_qa_* -- the evaluated agent NEVER participates in judging its own patches.",
+        "source": "Agent-as-Judge 2410.10934"
+      },
+      {
+        "id": "AP-RSI-002",
+        "name": "Naive Memory Accumulation",
+        "description": "MEMORY.md grows unbounded, degrading context window utilization and introducing noise.",
+        "mitigation": "Bellman utility scoring via rsi-memory-pruner.js. Entries with utility < 0.3 are pruned. Prevents accumulation anti-pattern.",
+        "source": "Evo-Memory 2511.20857"
+      },
+      {
+        "id": "AP-RSI-003",
+        "name": "Judge Over-Complexity",
+        "description": "Complex multi-dimensional rubrics that the judge model cannot reliably apply, leading to inconsistent scoring.",
+        "mitigation": "Simple judge design: binary approve/reject + coherence check. No complex rubrics for the JUDGE phase.",
+        "source": "Agent-as-Judge 2410.10934"
+      },
+      {
+        "id": "AP-RSI-004",
+        "name": "CORE_IDENTITY Mutation",
+        "description": "RSI modifies the agent's core specification (.md file), leading to identity drift and unpredictable behavior changes.",
+        "mitigation": "VIGIL pattern: rsi-patcher.js has hard-coded guard that throws VIGIL_VIOLATION if target is not agent-memory/*/MEMORY.md. Agent .md files are IMMUTABLE to RSI.",
+        "source": "VIGIL 2512.07094"
+      },
+      {
+        "id": "AP-RSI-005",
+        "name": "RSI in Hooks",
+        "description": "Running RSI as part of lifecycle hooks (SubagentStart, TaskCompleted) where no hook has correct semantics for improvement cycles.",
+        "mitigation": "RSI is CLI-only. Never registered as a hook. Triggered manually or via Agent Lab dashboard.",
+        "source": "MAIS+ operational experience"
+      },
+      {
+        "id": "AP-RSI-006",
+        "name": "Grade Inflation via Baseline Reset",
+        "description": "Resetting the eval baseline after improvements masks actual progress and enables score inflation.",
+        "mitigation": "Baseline updates require explicit --update-baseline flag. Default behavior compares against original baseline.",
+        "source": "MAIS+ eval design"
+      },
+      {
+        "id": "AP-RSI-007",
+        "name": "Uncertainty Gating Omission",
+        "description": "Applying RSI to already-excellent agents wastes resources and risks regression.",
+        "mitigation": "Uncertainty gates: S+/S/A = SKIP (no RSI needed), B/C = QUEUE, D = IMMEDIATE, CR = IMMEDIATE_ALERT + escalate to Vicente.",
+        "source": "MAIS+ operational design"
+      },
+      {
+        "id": "AP-RSI-008",
+        "name": "Patch Without Verification",
+        "description": "Applying memory patches without re-running eval to confirm improvement.",
+        "mitigation": "VERIFY phase is mandatory. Re-runs agent-eval-autopilot iterations 3+4 post-patch. Regression = automatic rollback.",
+        "source": "TT-SI Reflexion-Shinn"
+      },
+      {
+        "id": "AP-RSI-009",
+        "name": "Reward Hacking (Keyword Stuffing)",
+        "description": "Patches that stuff domain keywords to inflate specialization scores without genuine improvement.",
+        "mitigation": "Second coherence judge pass. After JUDGE approval, a coherence check verifies the patch content is meaningful, not just keyword-dense.",
+        "source": "MAIS+ anti-gaming design"
+      }
+    ]
+  },
+  "qa": {
+    "gates": [
+      {"gate": "LINT", "required": true, "command": "npx eslint --rule 'complexity: [\"error\", 15]' .claude/core/scripts/hardening/rsi-*.js", "expected": "exit_code=0", "timeout_sec": 60},
+      {"gate": "BUILD", "required": true, "command": "cd agent-lab && npm run build", "expected": "exit_code=0", "timeout_sec": 120},
+      {"gate": "SMOKE", "required": true, "command": "node .claude/core/scripts/hardening/rsi-eval-pipeline.js --dry-run", "expected": "exit_code=0", "timeout_sec": 30},
+      {"gate": "UNIT", "required": true, "command": "node .claude/core/test/runner.js --suite=agent-eval --verbose", "expected": "exit_code=0", "timeout_sec": 120},
+      {"gate": "UNIT_RSI", "required": true, "command": "node .claude/core/test/runner.js --suite=rsi --verbose", "expected": "exit_code=0", "timeout_sec": 120},
+      {"gate": "UNIT_SCENARIOS", "required": true, "command": "node .claude/core/test/runner.js --suite=behavioral-scenarios --verbose", "expected": "exit_code=0", "timeout_sec": 120},
+      {"gate": "UNIT_DASHBOARD", "required": true, "command": "cd agent-lab && npm run test:run", "expected": "exit_code=0", "timeout_sec": 120},
+      {"gate": "E2E", "required": true, "command": "cd agent-lab && npx playwright test", "expected": "exit_code=0", "timeout_sec": 300},
+      {"gate": "TYPES", "required": true, "command": "cd agent-lab && npx svelte-check --tsconfig ./tsconfig.json", "expected": "exit_code=0", "timeout_sec": 60},
+      {"gate": "SEC", "required": true, "command": "cd agent-lab && npm audit --audit-level=critical", "expected": "exit_code=0", "timeout_sec": 30},
+      {"gate": "MANUAL", "required": true, "command": "Verify RSI loop produces meaningful MEMORY.md patches for a test agent", "expected": "Human approval", "timeout_sec": 0},
+      {"gate": "LOG", "required": true, "command": "Verify structured logging in RSI scripts (timestamp_utc, agent, phase, result)", "expected": "JSON-line format", "timeout_sec": 0}
+    ],
+    "success_criteria": [
+      "All 34 agents evaluate successfully through ITER-1..6 pipeline",
+      "Behavioral scenarios produce scores for all applicable tiers",
+      "RSI loop completes 6 phases for at least 1 test agent without error",
+      "VIGIL guard prevents any modification to .claude/agents/*.md files",
+      "Bellman pruner correctly removes entries with utility < 0.3",
+      "Agent Lab starts in <3s and displays live eval data via SSE",
+      "WebOS AgentBenchmarkPanel continues to work (read-only, no regression)",
+      "No regression in existing eval scores (delta >= 0 for all agents)",
+      "Zero CCN > 15 violations in new code",
+      "TypeScript strict compliance in agent-lab/ source"
+    ],
+    "coverage": {
+      "min_lines": 40,
+      "focus": 60,
+      "target_modules": ["rsi-diagnostician.js", "rsi-patcher.js", "rsi-loop.js", "rsi-memory-pruner.js", "rsi-eval-pipeline.js"]
+    }
+  },
+  "risks": {
+    "top_3": [
+      {
+        "id": "RISK-01",
+        "title": "Behavioral scenario scoring subjectivity",
+        "probability": "HIGH",
+        "impact": "HIGH",
+        "severity": "CRITICAL",
+        "description": "Behavioral scenarios evaluate agent specifications statically (not actual LLM execution), so scores may not perfectly reflect real behavioral quality. The behavioral_gap metric could be noisy.",
+        "mitigation": "Start with deterministic checks (keyword presence, section structure, cross-reference validity) rather than subjective quality judgments. Calibrate scoring rubrics against known-good agents (mais_back_two S+, mais_qa_one S+). Iterate rubrics based on first-run data."
+      },
+      {
+        "id": "RISK-02",
+        "title": "RSI patch quality degrades agent performance",
+        "probability": "MEDIUM",
+        "impact": "HIGH",
+        "severity": "HIGH",
+        "description": "Memory patches that add noise to MEMORY.md could degrade agent context utilization, making agents less effective despite improving their eval scores.",
+        "mitigation": "Bellman utility pruning (threshold 0.3) prevents accumulation. VERIFY phase catches regressions. Second coherence judge pass catches keyword stuffing. MEMORY.md ADAPTIVE section is clearly delimited so agents can ignore low-value entries."
+      },
+      {
+        "id": "RISK-03",
+        "title": "Agent Lab adds maintenance burden for limited audience",
+        "probability": "MEDIUM",
+        "impact": "MEDIUM",
+        "severity": "MEDIUM",
+        "description": "A standalone dashboard subproject requires ongoing maintenance (dependency updates, Svelte version bumps). If usage is low, the maintenance cost may exceed value.",
+        "mitigation": "Minimal dependency footprint (Vite+Svelte+xterm.js only). No server-side framework bloat -- Express is a single dependency. CRT aesthetic requires minimal CSS, no design system. Agent Lab can be deprecated without affecting core eval/RSI pipeline (clean separation)."
+      }
+    ],
+    "additional": [
+      {
+        "id": "RISK-04",
+        "title": "Port conflict with existing services",
+        "probability": "LOW",
+        "impact": "LOW",
+        "mitigation": "Port 4174 is not used by any existing MAIS+ service (WebOS=5173, dashboard=3333). Configurable via AGENT_LAB_PORT env var."
+      },
+      {
+        "id": "RISK-05",
+        "title": "Eval pipeline performance degradation with 6 iterations",
+        "probability": "LOW",
+        "impact": "MEDIUM",
+        "mitigation": "ITER-5 and ITER-6 are optional (--iteration flag). Behavioral scenarios are JSON-only checks, no LLM invocation. RSI loop is CLI-only, not part of CI."
+      }
+    ]
+  },
+  "kpis": {
+    "primary": [
+      {"metric": "Emerald average grade", "baseline": "B (83)", "target": "A (87+)", "measurement": "eval-benchmark.json byTier.emerald.avg"},
+      {"metric": "Emerald td (Technical Depth)", "baseline": 65, "target": "75+", "measurement": "eval-benchmark.json agents[tier=emerald].td average"},
+      {"metric": "Regressions after RSI", "baseline": 0, "target": 0, "measurement": "eval-benchmark.json regression.regressions.length"},
+      {"metric": "Memory utility average", "baseline": "N/A (new)", "target": ">0.65", "measurement": "rsi-patterns.json utility scores"},
+      {"metric": "Behavioral gap", "baseline": "N/A (new)", "target": "<10pts for 80%+ agents", "measurement": "eval-behavioral.json behavioral_gap per agent"},
+      {"metric": "Behavioral scenarios count", "baseline": 0, "target": 9, "measurement": ".claude/core/test/scenarios/*.json count"},
+      {"metric": "Agent Lab startup time", "baseline": "N/A (new)", "target": "<3s", "measurement": "Manual measurement of npm run dev cold start"}
+    ],
+    "secondary": [
+      {"metric": "RSI cycle completion rate", "target": ">90% (of initiated cycles complete all 6 phases)"},
+      {"metric": "Patch approval rate by judge", "target": ">60% (patches that pass JUDGE phase)"},
+      {"metric": "VIGIL violations caught", "target": "0 in production (guard never bypassed)"},
+      {"metric": "New script LOC compliance", "target": "100% functions <=125 LOC, 100% CCN <=15"}
+    ]
+  },
+  "checkpoints": [
+    {
+      "id": "CP-01",
+      "name": "Behavioral Scenarios Complete",
+      "phase": 1,
+      "criteria": "9 scenario JSONs validated, scenario runner parses all without error",
+      "deliverables": ["9 scenario JSON files", "scenario JSON schema", "scenario runner test"]
+    },
+    {
+      "id": "CP-02",
+      "name": "RSI Core Scripts Complete",
+      "phase": 2,
+      "criteria": "All 4 RSI scripts pass unit tests, VIGIL guard verified, Bellman pruner tested",
+      "deliverables": ["rsi-diagnostician.js", "rsi-patcher.js", "rsi-loop.js", "rsi-memory-pruner.js", "unit tests"]
+    },
+    {
+      "id": "CP-03",
+      "name": "Eval Pipeline Extended to ITER-6",
+      "phase": 2,
+      "criteria": "agent-eval-autopilot.js runs 6 iterations, eval-benchmark.json includes behavioral fields",
+      "deliverables": ["Updated agent-eval-autopilot.js", "Updated agent-eval-lib.js", "rsi-eval-pipeline.js"]
+    },
+    {
+      "id": "CP-04",
+      "name": "Agent Lab Dashboard MVP",
+      "phase": 3,
+      "criteria": "Agent Lab starts on port 4174, 8 components render, SSE stream works, CRT aesthetic applied",
+      "deliverables": ["agent-lab/ subproject", "8 Svelte components", "server.js", "CRT CSS"]
+    },
+    {
+      "id": "CP-05",
+      "name": "End-to-End RSI Cycle Verified",
+      "phase": 4,
+      "criteria": "RSI loop completes for 1 real agent, MEMORY.md patched, eval re-run shows improvement or stability",
+      "deliverables": ["E2E test evidence", "RSI cycle log", "Before/after eval comparison"]
+    },
+    {
+      "id": "CP-06",
+      "name": "Integration Complete",
+      "phase": 4,
+      "criteria": "WebOS reads same data, no regression in existing eval, all QA gates pass",
+      "deliverables": ["Integration test results", "WebOS verification", "Full eval report"]
+    }
+  ],
+  "learned_from": {
+    "historical_projects": [
+      {
+        "project": "agent-eval-autopilot.js (v1.0)",
+        "lesson": "4-iteration static pipeline successfully identifies structural gaps but misses behavioral quality. The td=65 universal Emerald bottleneck was detected but could not be resolved with static analysis alone.",
+        "applied": "ITER-5 adds behavioral dimension to close this gap."
+      },
+      {
+        "project": "WebOS dashboard",
+        "lesson": "Standalone Vite+Svelte subprojects work well in MAIS+ ecosystem. Server.js pattern with Express+WS is proven for real-time updates. Port separation prevents conflicts.",
+        "applied": "Agent Lab follows exact same pattern at agent-lab/ with its own package.json."
+      },
+      {
+        "project": "Agent v2.1 migration (34 agents)",
+        "lesson": "Modifying agent .md files is risky and labor-intensive. A single frontmatter field error broke all 34 agents. Memory-only patches (MEMORY.md) are far safer.",
+        "applied": "VIGIL pattern: RSI NEVER touches agent .md files. Only MEMORY.md ADAPTIVE section."
+      },
+      {
+        "project": "Memory three-tier system",
+        "lesson": "Unstructured memory accumulation reduces usefulness over time. Entries need relevance scoring and pruning.",
+        "applied": "Bellman utility scoring with 0.3 threshold for pruning stale entries."
+      }
+    ],
+    "papers_applied": [
+      "VIGIL 2512.07094: Core identity protection via immutable spec + mutable memory separation",
+      "Agent-as-Judge 2410.10934: Simple judge design, external judge (mais_qa_*) never self-judge",
+      "Evo-Memory 2511.20857: Bellman utility function for memory value assessment and pruning",
+      "MemRL 2601.03192: Reinforcement learning signal from eval score deltas",
+      "MAR 2512.20845: Cross-agent learning patterns via shared improvement repository"
+    ]
+  }
+}
