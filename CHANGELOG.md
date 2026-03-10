@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 15:04 UTC                                                                   Total Commits: 466  
+|  Generated: 2026-03-10 15:09 UTC                                                                   Total Commits: 469  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 466 commits | 152 features | 125 fixes | Last: 10 mar 2026
+[R] 469 commits | 153 features | 126 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   320 commits  (45.7/day)
-|     Last 30d:  466 commits  (15.5/day)
-|     Last 90d:  466 commits  (5.2/day)
+|     Last 7d:   322 commits  (46.0/day)
+|     Last 30d:  469 commits  (15.6/day)
+|     Last 90d:  469 commits  (5.2/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (101)
 |   ------------------------------------------------------------------------
-|   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
 |   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
@@ -129,8 +128,9 @@
 |   [a700898c] 10/03 - feat(dashboard): add AgentInsightsPanel — 4 real-data agent cards (A/B/C/E)
 |   [9717d5b3] 10/03 - feat(dashboard): replace AgentHeatmap with AgentRoster — full 34-agent tier grid
 |   [5a134265] 10/03 - feat(agent-lab): VIGILANT EMERALD — real AI eval + RSI loop + PTY terminal
+|   [f65bba81] 10/03 - feat(dashboard): enlarge AgentRoster chips + slim InsightsPanel to 2 cards
 |
-|   [!] FIX (100)
+|   [!] FIX (101)
 |   ------------------------------------------------------------------------
 |   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
 |   [41e9d51e] 02/03 - fix(webos): context menu in File Explorer (list + grid modes)
@@ -232,6 +232,7 @@
 |   [8b4249f3] 10/03 - fix(dashboard): improve agent data quality + honest coverage indicator
 |   [84490f8b] 10/03 - fix(dashboard): layout AgentRoster — 4-column horizontal tiers + in-flow info-bar
 |   [42d497e1] 10/03 - fix(dashboard): AgentRoster — horizontal tier columns + flex-shrink fix
+|   [577f025f] 10/03 - fix(agent-lab): strip CLAUDECODE env + fix tool_use parsing in stream-json
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -295,7 +296,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (58)
+|   [~] CHORE (59)
 |   ------------------------------------------------------------------------
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
@@ -355,6 +356,7 @@
 |   [0eaea77c] 10/03 - chore(changelog): sync changelogs post grade-refactor + RSI documentation
 |   [cddb0693] 10/03 - chore(changelog): regenerate after E2E suite addition
 |   [7b7da6bd] 10/03 - chore(cleanup): remove stale cli-telegram-control-0024 plan artifacts
+|   [d71bccb7] 10/03 - chore(changelog): regenerate for feat(dashboard) roster/insights changes
 |
 |   [=] OTHER (11)
 |   ------------------------------------------------------------------------
@@ -374,11 +376,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 38 commit(s)
+|   [CAL] Mon, Mar 2 - 39 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 4
-|       [*] NEW: 10
+|       [*] NEW: 11
 |       [!] FIX: 11
 |       [#] DOCS: 1
 |
@@ -425,7 +427,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 432/1000
+|                                   Auto-generated from git log | Lines: 434/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -339,7 +339,7 @@
     border: 1px solid rgba(255,255,255,.07);
     border-left: 2px solid var(--dc, #888);
     background: rgba(255,255,255,.03);
-    color: var(--db-text-dim);
+    color: var(--db-text);
     cursor: default;
     line-height: 1.5;
     transition: opacity .1s, background .1s, box-shadow .1s;
@@ -347,7 +347,6 @@
   }
   .agent-chip.used {
     background: rgba(255,255,255,.06);
-    color: var(--db-text);
     border-color: rgba(255,255,255,.10);
     border-left: 2px solid var(--dc, #888);
   }
