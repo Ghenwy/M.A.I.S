@@ -85,6 +85,7 @@
             regressions = bm.regression?.regressions || [];
           }
         });
+        getHistory().then(h => { rsiHistory = h; });
       }
     });
   });
