@@ -256,8 +256,7 @@
   .stat-pill { font-size: var(--mais-text-xs); color: var(--db-text-mute); }
 
   .card-body {
-    padding: var(--mais-space-4);
-    position: relative;
+    padding: var(--mais-space-3) var(--mais-space-4);
   }
 
   /* ── Skeleton ─────────────────────────────────────────────────────────── */
@@ -276,19 +275,22 @@
     animation: sk-shimmer 1.5s ease-in-out infinite;
     border-radius: 3px;
   }
-  .roster-skeleton { display: flex; flex-direction: column; gap: 10px; }
-  .sk-tier { display: flex; flex-direction: column; gap: 4px; }
+  .roster-skeleton { display: flex; flex-direction: row; gap: 10px; }
+  .sk-tier { flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .sk-chips { display: flex; flex-wrap: wrap; gap: 3px; }
   .sk-chip-ph { width: 44px; height: 18px; border-radius: 3px; }
 
-  /* ── Roster body ─────────────────────────────────────────────────────── */
+  /* ── Roster body — 4 tier columns side by side ───────────────────────── */
   .roster-body {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-direction: row;
+    gap: 10px;
+    align-items: flex-start;
   }
 
   .tier-section {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -358,12 +360,9 @@
     outline: none;
   }
 
-  /* ── Hover info bar ─────────────────────────────────────────────────── */
+  /* ── Hover info bar — in-flow, below the roster columns ────────────── */
   .info-bar {
-    position: absolute;
-    bottom: 10px;
-    left: var(--mais-space-4);
-    right: var(--mais-space-4);
+    margin-top: 8px;
     background: var(--mais-bg-elevated);
     border: 1px solid var(--db-card-border);
     border-radius: 4px;
