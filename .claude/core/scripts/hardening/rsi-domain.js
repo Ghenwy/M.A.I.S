@@ -197,6 +197,75 @@ function generateJudgement(reflection, acceptanceCriteria) {
   };
 }
 
+// --- AP-RSI-009: Coherence Check ---
+
+// Named constant for AP-RSI-009 guard identifier
+var AP_RSI_009 = 'AP-RSI-009';
+
+/**
+ * validateCoherence - AP-RSI-009 coherence check
+ *
+ * Verifies cross-dimension consistency before judging or patching.
+ * Catches contradictory gap signals (e.g., op above target while all
+ * other dimensions are failing) and missing/unparseable agent memory.
+ *
+ * @param {string} agentName - Agent identifier
+ * @param {object|null} memoryData - Parsed agent memory object (or null if missing)
+ * @param {object|null} metricsData - Benchmark/scores object for this agent (or null)
+ * @returns {{ pass: boolean, issues: string[] }}
+ */
+function validateCoherence(agentName, memoryData, metricsData) {
+  var issues = [];
+
+  // Check 1: agent memory must exist and be parseable
+  if (!memoryData) {
+    issues.push(AP_RSI_009 + ': Agent memory missing or unparseable for ' + agentName);
+  }
+
+  // Check 2: metricsData must be present
+  if (!metricsData) {
+    issues.push(AP_RSI_009 + ': No benchmark metrics found for ' + agentName);
+  }
+
+  if (metricsData && typeof metricsData === 'object') {
+    var dims = Object.keys(DIMENSION_TARGETS);
+    var belowCount = 0;
+    var aboveCount = 0;
+
+    for (var i = 0; i < dims.length; i++) {
+      var dim = dims[i];
+      var actual = typeof metricsData[dim] === 'number' ? metricsData[dim] : null;
+      if (actual === null) continue;
+      if (actual < DIMENSION_TARGETS[dim]) {
+        belowCount++;
+      } else {
+        aboveCount++;
+      }
+    }
+
+    // Check 3: contradictory signals -- one dimension above target while majority failing
+    if (aboveCount === 1 && belowCount >= 3) {
+      issues.push(
+        AP_RSI_009 + ': Contradictory gap signals for ' + agentName +
+        ' -- 1 dimension above target while ' + belowCount + ' are failing'
+      );
+    }
+
+    // Check 4: adaptive section reference consistency
+    if (memoryData && typeof memoryData === 'object' && memoryData.lastRsiCycle) {
+      var lastAgent = memoryData.lastAgent;
+      if (lastAgent && lastAgent !== agentName) {
+        issues.push(
+          AP_RSI_009 + ': Adaptive section agent mismatch -- memory references "' +
+          lastAgent + '" but current agent is "' + agentName + '"'
+        );
+      }
+    }
+  }
+
+  return { pass: issues.length === 0, issues: issues };
+}
+
 // --- Exports ---
 
 module.exports = {
@@ -205,6 +274,7 @@ module.exports = {
   URGENCY_MAP,
   DIMENSION_TARGETS,
   VIGIL_PATH_PATTERN,
+  AP_RSI_009,
   computeGapAnalysis,
   rankGapsBySeverity,
   classifyUrgency,
@@ -214,5 +284,6 @@ module.exports = {
   generatePatchContent,
   verifyPatchEffect,
   generateReflection,
-  generateJudgement
+  generateJudgement,
+  validateCoherence
 };

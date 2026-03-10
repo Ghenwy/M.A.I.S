@@ -87,14 +87,40 @@ function generatePatch(diagnosis, dryRun) {
     currentContent = fs.readFileSync(paths.absolutePath, 'utf8');
   }
 
-  // Preserve the header line, replace adaptive section
-  var headerLine = '# Agent Memory -- ' + agentName + '\n\n';
-  var headerMatch = currentContent.match(/^# Agent Memory[^\n]*\n\n?/);
-  if (headerMatch) {
-    headerLine = headerMatch[0];
+  // Preserve all non-adaptive content; replace only the adaptive section (C-001 fix)
+  var ADAPTIVE_HEADER = '## Adaptive Section (VIGIL';
+  var lines = currentContent.split('\n');
+  var adaptiveStart = -1;
+  for (var li = 0; li < lines.length; li++) {
+    if (lines[li].indexOf(ADAPTIVE_HEADER) === 0) { adaptiveStart = li; break; }
   }
 
-  var newContent = headerLine + patchContent;
+  var newContent;
+  if (adaptiveStart === -1) {
+    // No adaptive section yet -- append it after existing content
+    newContent = currentContent.trimEnd() + '\n\n' + patchContent;
+    if (currentContent.trim() === '') {
+      // Empty file -- use default header + patch
+      var defaultHeader = '# Agent Memory -- ' + agentName + '\n\n';
+      var hm = currentContent.match(/^# Agent Memory[^\n]*\n\n?/);
+      if (hm) { defaultHeader = hm[0]; }
+      newContent = defaultHeader + patchContent;
+    }
+  } else {
+    // Find next H2 after adaptive section to preserve content below it
+    var afterAdaptive = lines.slice(adaptiveStart + 1);
+    var nextSectionIdx = -1;
+    for (var ai = 0; ai < afterAdaptive.length; ai++) {
+      if (afterAdaptive[ai].indexOf('## ') === 0 &&
+          afterAdaptive[ai].indexOf(ADAPTIVE_HEADER) !== 0) {
+        nextSectionIdx = ai;
+        break;
+      }
+    }
+    var before = lines.slice(0, adaptiveStart).join('\n');
+    var after = nextSectionIdx === -1 ? '' : '\n' + afterAdaptive.slice(nextSectionIdx).join('\n');
+    newContent = before.trimEnd() + '\n\n' + patchContent + after;
+  }
 
   var patchRecord = {
     agent: agentName,

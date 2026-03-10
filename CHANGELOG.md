@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:20 UTC                                                                   Total Commits: 444  
+|  Generated: 2026-03-10 12:27 UTC                                                                   Total Commits: 445  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 444 commits | 144 features | 114 fixes | Last: 10 mar 2026
+[R] 445 commits | 145 features | 114 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   306 commits  (43.7/day)
-|     Last 30d:  444 commits  (14.8/day)
-|     Last 90d:  444 commits  (4.9/day)
+|     Last 30d:  445 commits  (14.8/day)
+|     Last 90d:  445 commits  (4.9/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (94)
 |   ------------------------------------------------------------------------
-|   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
@@ -122,6 +121,7 @@
 |   [8ab18fe8] 10/03 - feat(agent-lab): implement RSI Loop v2.0 + Agent Lab Dashboard + Enhanced Eval Engine
 |   [9f3cebad] 10/03 - feat(dashboard): manual status dropdown + archive-stale in Plan List
 |   [c0a842d4] 10/03 - feat(dashboard): add sortable columns to Plan List
+|   [3a0b6475] 10/03 - feat(dashboard): replace hardcoded confidence=0.85 with structural formula
 |
 |   [!] FIX (94)
 |   ------------------------------------------------------------------------
@@ -360,11 +360,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 30 commit(s)
+|   [CAL] Mon, Mar 2 - 31 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 2
-|       [*] NEW: 9
+|       [*] NEW: 10
 |       [!] FIX: 6
 |       [#] DOCS: 1
 |
