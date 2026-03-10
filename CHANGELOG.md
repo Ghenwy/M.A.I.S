@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 09:29 UTC                                                                   Total Commits: 430  
+|  Generated: 2026-03-10 10:26 UTC                                                                   Total Commits: 433  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 430 commits | 139 features | 108 fixes | Last: 10 mar 2026
+[R] 433 commits | 140 features | 109 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   302 commits  (43.1/day)
-|     Last 30d:  430 commits  (14.3/day)
-|     Last 90d:  430 commits  (4.8/day)
+|     Last 30d:  433 commits  (14.4/day)
+|     Last 90d:  433 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (91)
 |   ------------------------------------------------------------------------
-|   [cd06cc7c] 02/03 - feat(commands): add /mais_webOS launcher command
 |   [02fe6ba8] 02/03 - feat(status-line): v3.2 — progress bar + tokens + cache efficiency + git status
 |   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
@@ -119,11 +118,10 @@
 |   [ce0465fc] 09/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
 |   [4e9c5b23] 10/03 - feat(dashboard): add 90s graceful degradation polling + fixture fallbacks (closes #70)
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
+|   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |
-|   [!] FIX (93)
+|   [!] FIX (92)
 |   ------------------------------------------------------------------------
-|   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
-|   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
 |   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
 |   [0e5640fc] 02/03 - fix(test): replace hardcoded /tmp/ with os.tmpdir() in fixer-scripts test
 |   [e6be19e0] 02/03 - fix(status-line): rewrite v3.0 — native stdin API, remove ZhipuAI dependency
@@ -215,6 +213,7 @@
 |   [a0c471fc] 10/03 - fix(dashboard): resolve WEBOS_ROOT race + fixture fallbacks for Observatory/Cascade/Plans
 |   [f5aba6ac] 10/03 - fix(vite): set server.allowedHosts:true for tunnel and external access
 |   [1d72f43e] 10/03 - fix(dashboard): add FIXTURE_WORKLOAD to AgentWorkload tab in PlanAnalytics
+|   [228d1449] 10/03 - fix(dashboard): eliminate poll flicker — stale-while-revalidate + transition:fade
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -277,7 +276,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (55)
+|   [~] CHORE (56)
 |   ------------------------------------------------------------------------
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
@@ -334,6 +333,7 @@
 |   [c60f1f8b] 09/03 - chore(audit): fix 7 remaining inventory drifts post-audit
 |   [0e25708c] 09/03 - chore(changelog): update post-session fixes (416 commits, 103 fixes)
 |   [e605e6a0] 10/03 - chore(changelog): update post-session — agent-eval grade refactor + benchmark panel
+|   [60fb2645] 10/03 - chore(agents): expand MEMORY section with heartbeat and domain-health protocol
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -356,12 +356,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 20 commit(s)
+|   [CAL] Mon, Mar 2 - 23 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 5
 |       [=] OTHER: 1
-|       [*] NEW: 7
-|       [!] FIX: 1
+|       [*] NEW: 8
+|       [!] FIX: 3
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
 |       [#] DOCS: 8
