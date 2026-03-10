@@ -22,6 +22,7 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import * as crypto from 'node:crypto';
 import { z } from 'zod';
+import { exec as execCb } from 'node:child_process';
 
 const ALLOWED_ROOTS = ['/home', '/etc', '/var', '/tmp', '/usr', '/opt', '/root'];
 
@@ -635,6 +636,8 @@ interface NormalizedPlan {
   status: 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
   agents: string[];
   intentCount: number;
+  issueRefs?: string[];  // issue numbers extracted from content
+  branchRef?: string;    // branch name extracted from content
 }
 
 function normalizePlanData(data: Record<string, unknown>, dirName: string): NormalizedPlan {
@@ -697,7 +700,18 @@ function parsePlanMarkdownContent(content: string, fileId: string, mtime: Date):
   const scopeMatch = content.match(/\bScope:\s*(PoC|MVP\+|MVP|Production|Enterprise)\b/i);
   if (scopeMatch) scope = scopeMatch[1];
 
-  // Status: default in_progress; detect completion via explicit markers or file age > 14d
+  // Extract issue refs: "Closes #N", "Refs #N", "Issue #N", "Fixes #N"
+  const rawIssueMatches = content.match(/(?:Closes|Refs|Issue|Fixes)[:\s]+#(\d+)/gi) || [];
+  const issueRefs = [...new Set(
+    rawIssueMatches.map(m => { const n = m.match(/#(\d+)/); return n ? n[1] : null; }).filter(Boolean)
+  )] as string[];
+
+  // Extract branch ref: first feature/X or fix/X mention
+  const branchMatch = content.match(/\b(feature|fix|bugfix|hotfix)\/[\w\-]+\b/);
+  const branchRef = branchMatch ? branchMatch[0] : undefined;
+
+  // Status: default in_progress; detect completion via explicit markers only
+  // (git-based inference applied later in loadAllPlans)
   let status: NormalizedPlan['status'] = 'in_progress';
   const lower = content.toLowerCase();
   if (
@@ -705,9 +719,6 @@ function parsePlanMarkdownContent(content: string, fileId: string, mtime: Date):
     lower.includes('completado: true') ||
     lower.includes('estado: completado')
   ) {
-    status = 'completed';
-  } else if (Date.now() - mtime.getTime() > 14 * 86400_000) {
-    // Plans untouched for 14+ days are treated as completed
     status = 'completed';
   }
 
@@ -728,6 +739,8 @@ function parsePlanMarkdownContent(content: string, fileId: string, mtime: Date):
     status,
     agents,
     intentCount,
+    issueRefs: issueRefs.length > 0 ? issueRefs : undefined,
+    branchRef,
   };
 }
 
@@ -752,17 +765,106 @@ async function loadMarkdownPlans(dir: string, idPrefix = ''): Promise<Normalized
   return plans;
 }
 
+// ---- git context for status inference ----
+
+interface GitContext {
+  commitIssues: Set<string>;   // issue numbers found in git commit messages
+  activeBranches: Set<string>; // active branch names (short refs)
+  commitMessages: string[];    // commit subject lines (up to 300)
+}
+
+let gitContextCache: { ctx: GitContext; ts: number } | null = null;
+const GIT_CACHE_TTL_MS = 5 * 60_000; // 5 minutes
+
+function execAsync(cmd: string, cwd: string): Promise<string> {
+  return new Promise((resolve) => {
+    execCb(cmd, { cwd, timeout: 6000 }, (err, stdout) => {
+      resolve(err ? '' : stdout);
+    });
+  });
+}
+
+async function getGitContext(maisRoot: string): Promise<GitContext> {
+  const now = Date.now();
+  if (gitContextCache && now - gitContextCache.ts < GIT_CACHE_TTL_MS) {
+    return gitContextCache.ctx;
+  }
+  const [logOut, branchOut] = await Promise.all([
+    execAsync('git log --all --format=%s -300', maisRoot),
+    execAsync('git branch -a --format=%(refname:short)', maisRoot),
+  ]);
+  const commitMessages = logOut.split('\n').filter(Boolean);
+  const commitIssues = new Set<string>();
+  for (const line of commitMessages) {
+    for (const m of (line.match(/#(\d+)/g) || [])) commitIssues.add(m.slice(1));
+  }
+  const activeBranches = new Set<string>();
+  for (const ref of branchOut.split('\n').filter(Boolean)) {
+    const clean = ref.trim();
+    activeBranches.add(clean);
+    activeBranches.add(clean.replace(/^origin\//, ''));
+  }
+  const ctx: GitContext = { commitIssues, activeBranches, commitMessages };
+  gitContextCache = { ctx, ts: now };
+  return ctx;
+}
+
+function inferMarkdownPlanStatus(
+  plan: NormalizedPlan,
+  ctx: GitContext,
+): NormalizedPlan['status'] {
+  // Tier 1: any issue ref found in git commit history → completed
+  if (plan.issueRefs && plan.issueRefs.length > 0) {
+    for (const ref of plan.issueRefs) {
+      if (ctx.commitIssues.has(ref)) return 'completed';
+    }
+  }
+  // Tier 2: branch ref mentioned but no longer active → completed
+  if (plan.branchRef) {
+    const short = plan.branchRef.trim();
+    if (!ctx.activeBranches.has(short) && !ctx.activeBranches.has(short.replace(/^origin\//, ''))) {
+      return 'completed';
+    }
+  }
+  // Tier 3: 2+ title keywords found in the same commit line → completed
+  const titleWords = plan.projectName
+    .toLowerCase()
+    .split(/\W+/)
+    .filter(w => w.length > 3);
+  if (titleWords.length >= 2) {
+    for (const msg of ctx.commitMessages) {
+      const m = msg.toLowerCase();
+      if (titleWords.filter(w => m.includes(w)).length >= 2) return 'completed';
+    }
+  }
+  // Tier 4: mtime fallback — 21+ days untouched → completed
+  if (Date.now() - new Date(plan.createdAt).getTime() > 21 * 86400_000) {
+    return 'completed';
+  }
+  return 'in_progress';
+}
+
 async function loadAllPlans(maisRoot: string): Promise<NormalizedPlan[]> {
   const homeDir = process.env.HOME || path.join(maisRoot, '..', '..');
-  const [jsonPlans, globalMdPlans, localMdPlans] = await Promise.all([
+  const [jsonPlans, globalMdPlans, localMdPlans, gitCtx] = await Promise.all([
     loadPlanCreatorPlans(maisRoot),
     loadMarkdownPlans(path.join(homeDir, '.claude', 'plans')),
     loadMarkdownPlans(path.join(maisRoot, '.claude', 'plans'), 'local-'),
+    getGitContext(maisRoot),
   ]);
+  // Apply git-based status inference to markdown plans (JSON plans keep their own status)
+  const inferredGlobal = globalMdPlans.map(p => ({
+    ...p,
+    status: p.status === 'completed' ? p.status : inferMarkdownPlanStatus(p, gitCtx),
+  }));
+  const inferredLocal = localMdPlans.map(p => ({
+    ...p,
+    status: p.status === 'completed' ? p.status : inferMarkdownPlanStatus(p, gitCtx),
+  }));
   // Deduplicate by planId (JSON plans take precedence)
   const seen = new Set<string>();
   const all: NormalizedPlan[] = [];
-  for (const p of [...jsonPlans, ...globalMdPlans, ...localMdPlans]) {
+  for (const p of [...jsonPlans, ...inferredGlobal, ...inferredLocal]) {
     if (!seen.has(p.planId)) {
       seen.add(p.planId);
       all.push(p);
