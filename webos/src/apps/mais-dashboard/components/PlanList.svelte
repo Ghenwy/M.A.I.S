@@ -389,32 +389,34 @@
     {@const start = (currentPage - 1) * PAGE_SIZE + 1}
     {@const end = Math.min(currentPage * PAGE_SIZE, total)}
     <div class="pagination" role="navigation" aria-label="Plan list pagination">
+      <div class="pagination-controls">
+        <button
+          class="page-btn page-arrow"
+          disabled={currentPage === 1}
+          onclick={() => { currentPage--; }}
+          aria-label="Previous page"
+        >‹</button>
+        {#each pageRange() as p}
+          {#if p === -1}
+            <span class="page-ellipsis">…</span>
+          {:else}
+            <button
+              class="page-btn"
+              class:active={currentPage === p}
+              onclick={() => { currentPage = p; }}
+              aria-label="Page {p}"
+              aria-current={currentPage === p ? 'page' : undefined}
+            >{p}</button>
+          {/if}
+        {/each}
+        <button
+          class="page-btn page-arrow"
+          disabled={currentPage === totalPages()}
+          onclick={() => { currentPage++; }}
+          aria-label="Next page"
+        >›</button>
+      </div>
       <span class="page-info">{start}–{end} of {total}</span>
-      <button
-        class="page-btn page-arrow"
-        disabled={currentPage === 1}
-        onclick={() => { currentPage--; }}
-        aria-label="Previous page"
-      >‹</button>
-      {#each pageRange() as p}
-        {#if p === -1}
-          <span class="page-ellipsis">…</span>
-        {:else}
-          <button
-            class="page-btn"
-            class:active={currentPage === p}
-            onclick={() => { currentPage = p; }}
-            aria-label="Page {p}"
-            aria-current={currentPage === p ? 'page' : undefined}
-          >{p}</button>
-        {/if}
-      {/each}
-      <button
-        class="page-btn page-arrow"
-        disabled={currentPage === totalPages()}
-        onclick={() => { currentPage++; }}
-        aria-label="Next page"
-      >›</button>
     </div>
   {/if}
 
@@ -883,16 +885,20 @@
   /* Pagination */
   .pagination {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
+    gap: 4px;
     flex-shrink: 0;
     padding: 2px 0;
+  }
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
   }
   .page-info {
     font-size: 10px;
     color: var(--db-text-mute);
-    margin-right: 6px;
     white-space: nowrap;
   }
   .page-btn {
