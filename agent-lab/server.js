@@ -21,9 +21,10 @@
 
 import express from 'express';
 import { createServer } from 'http';
+import { usersRouter } from './routes/users.js';
 import { WebSocketServer } from 'ws';
 import { spawn, execSync } from 'child_process';
-import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import os from 'os';
@@ -76,6 +77,7 @@ function appendHistory(benchmarkData) {
 
 const app = express();
 app.use(express.json());
+app.use('/api', usersRouter);
 
 const PORT = process.env.PORT || 4175;
 
@@ -305,6 +307,11 @@ app.get('/api/rsi/history', (_req, res) => {
   res.json(data || { entries: [] });
 });
 
+app.get('/api/pipeline/history', (_req, res) => {
+  const data = readJsonFile(resolve(REPORTS_DIR, 'rsi-history.json'));
+  res.json(data || { entries: [] });
+});
+
 app.get('/api/rsi/diagnosis', (_req, res) => {
   // Prefer AI-generated diagnosis, fall back to static
   const dataAi = readJsonFile(resolve(REPORTS_DIR, 'rsi-diagnosis-ai.json'));
@@ -468,8 +475,21 @@ app.post('/api/pipeline/run', async (req, res) => {
       if (baselineScore === null) baselineScore = analyzeResult?.task_score ?? 0;
       broadcastTerminal(`[PIPELINE:1] task_score=${analyzeResult?.task_score} doc_score=${analyzeResult?.doc_score} elapsed=${analyzeResult?.task_evidence?.elapsed_ms}ms\r\n`);
       broadcastSSE({ type: 'pipeline:analyze', data: { agent, result: analyzeResult }, timestamp: new Date().toISOString() });
+      // Feed pre-RSI score into history for trend tracking
+      if (analyzeResult) {
+        appendHistory({
+          agents: [{ agent: analyzeResult.agent ?? agent, tier: analyzeResult.tier ?? 'unknown', sc: 0, cq: 0, td: 0, total: analyzeResult.task_score ?? 0, phase: 'pre-rsi', loop }]
+        });
+      }
     } catch (e) {
-      broadcastTerminal(`[PIPELINE:1] WARN: benchmark failed — ${e.message}\r\n`);
+      broadcastTerminal(`[PIPELINE:1] ERROR: benchmark failed — ${e.message}\r\n`);
+    }
+
+    // Abort if benchmark produced no result — nothing to diagnose or improve
+    if (!analyzeResult) {
+      broadcastTerminal('[PIPELINE] ABORT: no benchmark result — cannot proceed\r\n');
+      broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore: 0, finalScore: 0, delta: 0, loops: loop, status: 'NO_IMPROVEMENT' }, timestamp: new Date().toISOString() });
+      return;
     }
 
     // ── STEP 2: DIAGNOSE ──────────────────────────────────────────────
@@ -494,14 +514,28 @@ app.post('/api/pipeline/run', async (req, res) => {
     broadcastTerminal('\r\n[PIPELINE:3] RSI — patching agent based on diagnosis...\r\n');
     broadcastSSE({ type: 'pipeline:step', data: { step: 3, name: 'RSI', loop }, timestamp: new Date().toISOString() });
 
+    // Backup agent file BEFORE patching — enables revert on regression
+    const agentFilePath = resolve(projectRoot, '.claude', 'agents', `${agent}.md`);
+    let agentBackup = null;
+    try {
+      if (existsSync(agentFilePath)) {
+        agentBackup = readFileSync(agentFilePath, 'utf8');
+        broadcastTerminal(`[PIPELINE:3] Agent backup saved (${agentBackup.length} chars)\r\n`);
+      }
+    } catch { /* non-fatal */ }
+
     if (missed.length > 0 || antiFound.length > 0) {
-      const promptPath = resolve(PROMPTS_DIR, 'rsi-prompt.md');
-      const promptTemplate = readTextFile(promptPath) ?? 'Run RSI cycle.';
-      const rsiConstraint = `\n\nCONSTRAINT: Only process the agent "${agent}". Focus ONLY on fixing these missing patterns: ${missed.join(', ')}. Anti-patterns to remove: ${antiFound.join(', ') || 'none'}. Evidence from real execution: ${evidence.slice(0, 300)}`;
-      const fullPrompt = promptTemplate + rsiConstraint + '\n\nDATA:\n' + JSON.stringify({
+      // Use dedicated pipeline prompt (code-example focused), NOT the doc-quality rsi-prompt
+      const pipelinePromptPath = resolve(PROMPTS_DIR, 'rsi-pipeline-prompt.md');
+      const fallbackPromptPath = resolve(PROMPTS_DIR, 'rsi-prompt.md');
+      // Replace {target_agent} placeholder with real agent name before sending to claude
+      const rawTemplate = readTextFile(pipelinePromptPath) ?? readTextFile(fallbackPromptPath) ?? 'Run RSI cycle.';
+      const promptTemplate = rawTemplate.replace(/\{target_agent\}/g, agent);
+      const fullPrompt = promptTemplate + JSON.stringify({
         target_agent: agent,
         patterns_missed: missed,
-        anti_found: antiFound
+        anti_found: antiFound,
+        evidence: evidence.slice(0, 1200)
       });
 
       await new Promise((resolve_p) => {
@@ -531,6 +565,23 @@ app.post('/api/pipeline/run', async (req, res) => {
       reEvalResult = parsedRe.agents && parsedRe.agents[0];
       broadcastTerminal(`[PIPELINE:4] re-eval task_score=${reEvalResult?.task_score}\r\n`);
       broadcastSSE({ type: 'pipeline:reeval', data: { agent, result: reEvalResult }, timestamp: new Date().toISOString() });
+
+      // REGRESSION GUARD: if RSI degraded the agent, revert immediately
+      const reEvalScore = reEvalResult?.task_score ?? 0;
+      const analyzeScore = analyzeResult?.task_score ?? 0;
+      if (agentBackup && reEvalScore < analyzeScore) {
+        broadcastTerminal(`[PIPELINE:4] REGRESSION: ${analyzeScore} -> ${reEvalScore} — reverting agent to pre-RSI state\r\n`);
+        try {
+          writeFileSync(agentFilePath, agentBackup, 'utf8');
+          broadcastTerminal('[PIPELINE:4] Agent reverted OK\r\n');
+        } catch { /* non-fatal */ }
+      }
+
+      if (reEvalResult) {
+        appendHistory({
+          agents: [{ agent: reEvalResult.agent ?? agent, tier: reEvalResult.tier ?? 'unknown', sc: 0, cq: 0, td: 0, total: reEvalResult.task_score ?? 0, phase: 'post-rsi', loop }]
+        });
+      }
     } catch (e) {
       broadcastTerminal(`[PIPELINE:4] WARN: re-eval failed — ${e.message}\r\n`);
     }
@@ -543,7 +594,9 @@ app.post('/api/pipeline/run', async (req, res) => {
     const scoreAfter = reEvalResult?.task_score ?? 0;
     const delta = scoreAfter - scoreBefore;
     const newAnti = (reEvalResult?.task_evidence?.anti_found ?? []).length;
-    const passed = delta > 0 && newAnti === 0;
+    // Gate: must improve vs this loop's baseline AND no new anti-patterns AND not below original baseline
+    const degradedBelowBaseline = scoreAfter < (baselineScore ?? 0);
+    const passed = delta > 0 && newAnti === 0 && !degradedBelowBaseline;
 
     broadcastTerminal(`[PIPELINE:5] before=${scoreBefore} after=${scoreAfter} delta=${delta > 0 ? '+' : ''}${delta} anti=${newAnti} → ${passed ? 'PASS' : 'FAIL'}\r\n`);
     broadcastSSE({ type: 'pipeline:gate', data: { agent, scoreBefore, scoreAfter, delta, newAnti, passed, loop }, timestamp: new Date().toISOString() });
@@ -551,12 +604,46 @@ app.post('/api/pipeline/run', async (req, res) => {
     if (passed) {
       broadcastTerminal(`\r\n[PIPELINE] DONE — ${agent} improved +${delta} points after ${loop} loop(s)\r\n`);
       broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore, finalScore: scoreAfter, delta: scoreAfter - baselineScore, loops: loop, status: 'IMPROVED' }, timestamp: new Date().toISOString() });
+      // Persist pipeline run result to rsi-history.json for RSI History panel
+      const histPathImproved = resolve(REPORTS_DIR, 'rsi-history.json');
+      let histImproved = readJsonFile(histPathImproved) || { entries: [] };
+      histImproved.entries = histImproved.entries || [];
+      histImproved.entries.push({
+        timestamp: new Date().toISOString(),
+        agent,
+        loop,
+        baselineScore,
+        finalScore: scoreAfter,
+        delta: scoreAfter - (baselineScore ?? 0),
+        status: 'IMPROVED',
+        task_evidence: reEvalResult?.task_evidence ?? null
+      });
+      try {
+        writeFileSync(histPathImproved, JSON.stringify(histImproved, null, 2), 'utf8');
+      } catch { /* non-fatal */ }
       return;
     }
 
     if (loop >= MAX_LOOPS) {
       broadcastTerminal(`\r\n[PIPELINE] MAX LOOPS reached — no improvement after ${MAX_LOOPS} attempts\r\n`);
       broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore, finalScore: scoreAfter, delta: scoreAfter - (baselineScore ?? 0), loops: loop, status: 'NO_IMPROVEMENT' }, timestamp: new Date().toISOString() });
+      // Persist no-improvement result to rsi-history.json for RSI History panel
+      const histPathNoImprove = resolve(REPORTS_DIR, 'rsi-history.json');
+      let histNoImprove = readJsonFile(histPathNoImprove) || { entries: [] };
+      histNoImprove.entries = histNoImprove.entries || [];
+      histNoImprove.entries.push({
+        timestamp: new Date().toISOString(),
+        agent,
+        loop,
+        baselineScore,
+        finalScore: scoreAfter ?? baselineScore,
+        delta: (scoreAfter ?? baselineScore ?? 0) - (baselineScore ?? 0),
+        status: 'NO_IMPROVEMENT',
+        task_evidence: reEvalResult?.task_evidence ?? null
+      });
+      try {
+        writeFileSync(histPathNoImprove, JSON.stringify(histNoImprove, null, 2), 'utf8');
+      } catch { /* non-fatal */ }
       return;
     }
 

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 18:38 UTC                                                                   Total Commits: 477  
+|  Generated: 2026-03-10 20:12 UTC                                                                   Total Commits: 480  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 477 commits | 157 features | 129 fixes | Last: 10 mar 2026
+[R] 480 commits | 159 features | 129 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   316 commits  (45.1/day)
-|     Last 30d:  477 commits  (15.9/day)
-|     Last 90d:  477 commits  (5.3/day)
+|     Last 7d:   318 commits  (45.4/day)
+|     Last 30d:  480 commits  (16.0/day)
+|     Last 90d:  480 commits  (5.3/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (100)
+|   [*] NEW (101)
 |   ------------------------------------------------------------------------
-|   [820b3953] 02/03 - feat(webos): add AudioService, editor enhancements, and context menu integration
 |   [766b108d] 02/03 - feat(xss): eliminate XSS vulnerabilities in WindowManager, TopPanel, SearchOverlay
 |   [8c0fc845] 02/03 - feat(a11y): add keyboard navigation to Dock, focus return for popovers, aria-live for CPU...
 |   [0517583b] 02/03 - feat(webos): production hardening — LOC compliance, coverage, a11y, UX polish
@@ -128,6 +127,8 @@
 |   [cb937f43] 10/03 - feat(agent-lab): IterStatusBar — running state animation + indeterminate bar
 |   [b1342316] 10/03 - feat(agent-lab): redesign RsiHistoryPanel — per-agent summary + dot history
 |   [382efe84] 10/03 - feat(agent-lab): real RSI pipeline — task harness + benchmark runner
+|   [9cd2cc11] 10/03 - feat(agent-lab): extend server API, UI polish + sync agent specs
+|   [62c7ef58] 10/03 - feat(memory): add MEMORY.md for mais_back_one architecture and testing details
 |
 |   [!] FIX (97)
 |   ------------------------------------------------------------------------
@@ -352,7 +353,7 @@
 |   [d71bccb7] 10/03 - chore(changelog): regenerate for feat(dashboard) roster/insights changes
 |   [dd86a081] 10/03 - chore(infra): OOM guard + agent frontmatter sync + changelog
 |
-|   [=] OTHER (11)
+|   [=] OTHER (12)
 |   ------------------------------------------------------------------------
 |   [9356d9ea] 03/03 - Refactor code structure for improved readability and maintainability
 |   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
@@ -365,16 +366,17 @@
 |   [d702ee32] 09/03 - index on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 ...
 |   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
 |   [9e1160e9] 10/03 - revert(vite): remove allowedHosts:true — security concern with tunnel exposure
+|   [3e688d7a] 10/03 - Merge branch 'worktree-agent-a28db944' into feature/dashboard
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 53 commit(s)
+|   [CAL] Mon, Mar 2 - 54 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 4
-|       [*] NEW: 16
+|       [*] NEW: 17
 |       [!] FIX: 18
 |       [#] DOCS: 3
 |
@@ -421,7 +423,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 428/1000
+|                                   Auto-generated from git log | Lines: 430/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

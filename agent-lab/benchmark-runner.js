@@ -31,8 +31,8 @@ const REPORTS_DIR = resolve(projectRoot, '.claude', 'Framework', 'reports', 'age
 function detectTier(agentName) {
   if (agentName.includes('_cto')) return 'challenger';
   if (agentName.includes('_master')) return 'master';
+  if (agentName.includes('_worker_')) return 'emerald'; // must precede _one/_two check
   if (agentName.includes('_one') || agentName.includes('_two')) return 'diamond';
-  if (agentName.includes('_worker_')) return 'emerald';
   return 'unknown';
 }
 

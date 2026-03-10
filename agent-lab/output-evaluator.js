@@ -59,8 +59,8 @@ export function evaluate(output, scenario) {
 
   const task_score = Math.round(Math.max(0, Math.min(100, raw)));
 
-  // Build evidence string
-  const preview = output.length > 200 ? output.slice(0, 197) + '...' : output;
+  // Build evidence string — 1000 chars so RSI has enough context to reason about the code
+  const preview = output.length > 1000 ? output.slice(0, 997) + '...' : output;
   const evidence = `[${patterns_hit.length}/${total}]${anti_found.length ? ' [ANTI:' + anti_found.join(',') + ']' : ''} | ${preview}`;
 
   // Optional ESLint validation (silent fail if unavailable)
