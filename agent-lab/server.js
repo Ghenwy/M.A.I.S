@@ -23,7 +23,7 @@ import express from 'express';
 import { createServer } from 'http';
 import { WebSocketServer } from 'ws';
 import { spawn } from 'child_process';
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -38,6 +38,34 @@ while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {
 
 const REPORTS_DIR = resolve(projectRoot, '.claude', 'Framework', 'reports', 'agent-eval');
 const HARDENING_DIR = resolve(projectRoot, '.claude', 'core', 'scripts', 'hardening');
+
+// UC-10: Append-only history for trend visualization
+const HISTORY_PATH = resolve(REPORTS_DIR, 'history.jsonl');
+
+/** Appends one eval snapshot to history.jsonl (append-only, never overwrites). */
+function appendHistory(benchmarkData) {
+  if (!benchmarkData || !Array.isArray(benchmarkData.agents)) return;
+  const entry = {
+    timestamp: new Date().toISOString(),
+    session_id: Date.now().toString(36),
+    agents: benchmarkData.agents.map(a => ({
+      agent: a.agent,
+      tier: a.tier,
+      scores: {
+        sc: a.sc ?? 0,
+        cq: a.cq ?? 0,
+        td: a.td ?? 0,
+        total: a.total ?? (a.sc ?? 0) + (a.cq ?? 0) + (a.td ?? 0)
+      }
+    }))
+  };
+  try {
+    if (!existsSync(REPORTS_DIR)) mkdirSync(REPORTS_DIR, { recursive: true });
+    appendFileSync(HISTORY_PATH, JSON.stringify(entry) + '\n', 'utf8');
+  } catch {
+    // Non-fatal: history append failure must not break the benchmark endpoint
+  }
+}
 
 const app = express();
 app.use(express.json());
@@ -80,6 +108,8 @@ function broadcastSSE(event) {
 app.get('/api/eval/benchmark', (_req, res) => {
   const data = readJsonFile(resolve(REPORTS_DIR, 'eval-benchmark.json'));
   if (!data) return res.status(404).json({ error: 'Benchmark not found' });
+  // UC-10: persist snapshot for trend tracking
+  appendHistory(data);
   res.json(data);
 });
 
@@ -93,6 +123,52 @@ app.get('/api/eval/report', (_req, res) => {
   const text = readTextFile(resolve(REPORTS_DIR, 'eval-report.md'));
   if (!text) return res.status(404).json({ error: 'Report not found' });
   res.type('text/markdown').send(text);
+});
+
+// UC-10: Per-agent sparkline data + sustained improvement detection
+app.get('/api/rsi/history/trends', (_req, res) => {
+  try {
+    if (!existsSync(HISTORY_PATH)) return res.json({ sessions: 0, agents: {}, improvements: {} });
+
+    const raw = readFileSync(HISTORY_PATH, 'utf8').trim();
+    if (!raw) return res.json({ sessions: 0, agents: {}, improvements: {} });
+
+    const sessions = raw.split('\n').filter(Boolean).map(l => JSON.parse(l));
+
+    // Build per-agent history arrays keyed by dimension
+    const agentTrends = {};
+    for (const session of sessions) {
+      for (const a of session.agents) {
+        if (!agentTrends[a.agent]) agentTrends[a.agent] = [];
+        agentTrends[a.agent].push({
+          ts: session.timestamp,
+          sc: a.scores.sc,
+          cq: a.scores.cq,
+          td: a.scores.td,
+          total: a.scores.total
+        });
+      }
+    }
+
+    // Detect sustained improvement: 3+ consecutive sessions strictly ascending
+    const improvements = {};
+    for (const [agent, history] of Object.entries(agentTrends)) {
+      improvements[agent] = {};
+      for (const dim of ['sc', 'cq', 'td', 'total']) {
+        const vals = history.map(h => h[dim]).filter(v => v != null);
+        if (vals.length >= 3) {
+          const last3 = vals.slice(-3);
+          improvements[agent][dim] = last3[0] < last3[1] && last3[1] < last3[2];
+        } else {
+          improvements[agent][dim] = false;
+        }
+      }
+    }
+
+    res.json({ sessions: sessions.length, agents: agentTrends, improvements });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.get('/api/rsi/history', (_req, res) => {

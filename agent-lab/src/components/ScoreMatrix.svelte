@@ -1,13 +1,17 @@
 <script lang="ts">
-  import type { AgentScore } from '../types/eval';
+  import type { AgentScore, AgentHistoryPoint, ImprovementMap } from '../types/eval';
+  import SparklineChart from './SparklineChart.svelte';
 
   interface Props {
     agents: AgentScore[];
     selectedAgent?: string;
     onSelect?: (agent: string) => void;
+    // UC-10: historical trend data keyed by agent name
+    trends?: Record<string, AgentHistoryPoint[]>;
+    improvements?: Record<string, ImprovementMap>;
   }
 
-  let { agents = [], selectedAgent = '', onSelect }: Props = $props();
+  let { agents = [], selectedAgent = '', onSelect, trends = {}, improvements = {} }: Props = $props();
 
   function gradeClass(grade: string): string {
     const map: Record<string, string> = {
@@ -40,6 +44,7 @@
           <th>OP</th>
           <th>Total</th>
           <th>Grade</th>
+          <th class="trend-col" title="Score history (last sessions)">Trend</th>
         </tr>
       </thead>
       <tbody>
@@ -56,6 +61,16 @@
             <td>{agent.op}</td>
             <td class="total">{agent.total}</td>
             <td class="grade {gradeClass(agent.grade)}">{agent.grade}</td>
+            <td class="trend-col">
+              {#if trends[agent.agent] && trends[agent.agent].length >= 2}
+                <SparklineChart
+                  data={trends[agent.agent].map(h => h.total)}
+                  highlightImprovement={improvements[agent.agent]?.total ?? false}
+                />
+              {:else}
+                <span class="no-trend">--</span>
+              {/if}
+            </td>
           </tr>
         {/each}
       </tbody>
@@ -75,4 +90,6 @@
   .tier { color: var(--crt-text-dim); }
   .total { font-weight: bold; }
   .grade { font-weight: bold; }
+  .trend-col { padding-left: var(--space-xs); white-space: nowrap; }
+  .no-trend { color: var(--crt-text-dim); font-size: 10px; }
 </style>

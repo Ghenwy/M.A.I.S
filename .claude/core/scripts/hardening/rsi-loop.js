@@ -41,6 +41,7 @@ const pruner = require(path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'ha
 const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', 'agent-eval');
 const HISTORY_PATH = path.join(REPORTS_DIR, 'rsi-history.json');
 const REPORT_PATH = path.join(REPORTS_DIR, 'rsi-report.md');
+const PATTERNS_PATH = path.join(REPORTS_DIR, 'rsi-patterns.json');
 
 // --- Helpers ---
 
@@ -56,6 +57,59 @@ function writeJson(filePath, data) {
 }
 
 function nowIso() { return new Date().toISOString(); }
+
+// --- UC-08: Cross-Agent Pattern Store ---
+
+/**
+ * Load all stored improvement patterns.
+ * @returns {Array} Array of pattern objects
+ */
+function loadPatterns() {
+  try {
+    return JSON.parse(fs.readFileSync(PATTERNS_PATH, 'utf8'));
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
+ * Save a new improvement pattern discovered during a successful RSI cycle.
+ * Deduplicates: same type + target_dimension + agent_source within 24h is skipped.
+ * @param {Object} pattern - { type, target_dimension, delta_achieved, applicable_tiers, confidence, agent_source }
+ */
+function savePattern(pattern) {
+  var patterns = loadPatterns();
+  var now = Date.now();
+  var isDuplicate = patterns.some(function(p) {
+    return (
+      p.type === pattern.type &&
+      p.target_dimension === pattern.target_dimension &&
+      p.agent_source === pattern.agent_source &&
+      (now - new Date(p.timestamp).getTime()) < 86400000
+    );
+  });
+  if (!isDuplicate) {
+    patterns.push(Object.assign({}, pattern, { timestamp: new Date().toISOString() }));
+    var dir = path.dirname(PATTERNS_PATH);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(PATTERNS_PATH, JSON.stringify(patterns, null, 2), 'utf8');
+  }
+}
+
+/**
+ * Find applicable patterns for a given agent tier.
+ * @param {string} tier - Agent tier (e.g. 'emerald', 'diamond', 'master')
+ * @returns {Array} Patterns with confidence >= 0.7 matching the tier
+ */
+function findApplicablePatterns(tier) {
+  return loadPatterns().filter(function(p) {
+    return (
+      p.confidence >= 0.7 &&
+      Array.isArray(p.applicable_tiers) &&
+      p.applicable_tiers.indexOf(tier) >= 0
+    );
+  });
+}
 
 // AP-RSI-001 (ICRH): QA acceptance criteria, NOT self-eval
 var QA_ACCEPTANCE_CRITERIA = {
@@ -200,6 +254,19 @@ function phaseLearn(verifications, diagnoses) {
       reward: v.status === 'IMPROVED' ? 1.0 : v.status === 'STABLE' ? 0.3 : 0.0,
       uses: 1
     });
+
+    // UC-08: Store improvement pattern for cross-agent learning
+    if (v.status === 'IMPROVED' && v.delta > 0) {
+      var topGap = diag && diag.gaps && diag.gaps.length > 0 ? diag.gaps[0] : null;
+      savePattern({
+        type: 'memory_enhancement',
+        target_dimension: topGap ? topGap.dimension : 'overall',
+        delta_achieved: v.delta,
+        applicable_tiers: [diag ? diag.grade : 'unknown'],
+        confidence: Math.min(0.95, 0.7 + v.delta / 100),
+        agent_source: v.agent
+      });
+    }
   }
 
   writeJson(HISTORY_PATH, history);
@@ -315,10 +382,82 @@ function runRsiLoop(options) {
   return { completed: true, phases: phases };
 }
 
+// --- UC-11: Batch RSI Scheduling ---
+
+/**
+ * Run RSI loop sequentially over all diagnosed agents matching a grade filter.
+ * Reports per-agent progress and prints a summary at the end.
+ * @param {string[]} gradeFilter - Grades to include, e.g. ['B','C']. Empty = all eligible.
+ */
+function runBatchMode(gradeFilter) {
+  // Phase 1 only to get the full diagnosis list
+  var diagResult = phaseObserve({ allEligible: true });
+  if (diagResult.error) {
+    console.error('[BATCH] ERROR: ' + diagResult.message);
+    process.exit(1);
+  }
+
+  var allDiagnoses = diagResult.diagnoses || [];
+  var matching = gradeFilter.length === 0
+    ? allDiagnoses
+    : allDiagnoses.filter(function(d) { return gradeFilter.indexOf(d.grade) >= 0; });
+
+  console.log('[BATCH] Processing ' + matching.length + ' agents (grade filter: ' + (gradeFilter.join(',') || 'ALL') + ')');
+
+  var summary = { processed: 0, improved: 0, stable: 0, reverted: 0, errors: 0 };
+
+  for (var i = 0; i < matching.length; i++) {
+    var agentEntry = matching[i];
+    var seq = i + 1;
+    console.log('[BATCH] [' + seq + '/' + matching.length + '] Processing ' + agentEntry.agent + '...');
+    try {
+      var result = runRsiLoop({ agent: agentEntry.agent, allEligible: false });
+      var verifications = (result.phases && result.phases.verify) || [];
+      var agentVerify = verifications.find(function(v) { return v.agent === agentEntry.agent; });
+      var status = agentVerify ? agentVerify.status : (result.error ? 'ERROR' : 'STABLE');
+      var delta = agentVerify ? (agentVerify.delta || 0) : 0;
+
+      if (status === 'IMPROVED') summary.improved++;
+      else if (status === 'REVERT') summary.reverted++;
+      else if (status === 'ERROR') summary.errors++;
+      else summary.stable++;
+
+      console.log('[BATCH] ' + agentEntry.agent + ': ' + status + ' (delta: ' + delta + ')');
+    } catch (e) {
+      summary.errors++;
+      console.error('[BATCH] ' + agentEntry.agent + ': ERROR - ' + e.message);
+    }
+    summary.processed++;
+  }
+
+  console.log('');
+  console.log('[BATCH SUMMARY]');
+  console.log('Processed: ' + summary.processed + ' | Improved: ' + summary.improved + ' | Stable: ' + summary.stable + ' | Reverted: ' + summary.reverted + ' | Errors: ' + summary.errors);
+}
+
 // --- CLI ---
 
 if (require.main === module) {
   var args = process.argv.slice(2);
+
+  // UC-11: Batch mode flags
+  var batchMode = args.indexOf('--batch') >= 0;
+
+  if (batchMode) {
+    var gradeFilter = [];
+    var gradeArgIdx = args.indexOf('--grade');
+    if (gradeArgIdx >= 0 && args[gradeArgIdx + 1]) {
+      gradeFilter = args[gradeArgIdx + 1].split(',').map(function(g) { return g.trim().toUpperCase(); });
+    } else {
+      var gradeEqArg = args.find(function(a) { return a.indexOf('--grade=') === 0; });
+      if (gradeEqArg) {
+        gradeFilter = gradeEqArg.split('=')[1].split(',').map(function(g) { return g.trim().toUpperCase(); });
+      }
+    }
+    runBatchMode(gradeFilter);
+    process.exit(0);
+  }
+
   var agentIdx = args.indexOf('--agent');
   var agent = agentIdx >= 0 ? args[agentIdx + 1] : null;
   var allEligible = args.indexOf('--all-eligible') >= 0;
@@ -342,6 +481,8 @@ if (require.main === module) {
 
 module.exports = {
   runRsiLoop,
+  runBatchMode,
   phaseObserve, phaseReflect, phaseJudge, phaseWrite, phaseVerify, phaseLearn,
-  QA_ACCEPTANCE_CRITERIA
+  QA_ACCEPTANCE_CRITERIA,
+  loadPatterns, savePattern, findApplicablePatterns
 };
