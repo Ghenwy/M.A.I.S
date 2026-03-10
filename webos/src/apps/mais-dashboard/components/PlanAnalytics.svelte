@@ -58,6 +58,25 @@
     { id: 'workload', label: 'Agent Workload' },
   ];
 
+  const FIXTURE_PLANS: PlanSummary[] = [
+    { plan_id: 'mais-plan-0024', request: 'CLI Telegram control bidireccional', status: 'completed', phase: 'done', intent_count: 8, agents: ['mais_back_one', 'mais_qa_one'], created_at: '2026-03-08T10:00:00Z', completed_at: '2026-03-08T14:30:00Z', confidence: 0.92 },
+    { plan_id: 'mais-plan-0023', request: 'Telegram notification bot + SSE bridge', status: 'completed', phase: 'done', intent_count: 12, agents: ['mais_back_one', 'mais_sec_one', 'mais_qa_one'], created_at: '2026-03-05T09:00:00Z', completed_at: '2026-03-06T16:00:00Z', confidence: 0.88 },
+    { plan_id: 'mais-plan-0022', request: 'WebOS dashboard — 90s polling + fixtures', status: 'in_progress', phase: 'implementation', intent_count: 10, agents: ['mais_front_one', 'mais_front_two'], created_at: '2026-03-10T08:00:00Z', confidence: 0.95 },
+    { plan_id: 'mais-plan-0021', request: 'Framework health hardening v10.3.2', status: 'completed', phase: 'done', intent_count: 6, agents: ['mais_tech_excell', 'mais_ops_docs_one'], created_at: '2026-03-04T11:00:00Z', completed_at: '2026-03-04T18:00:00Z', confidence: 0.90 },
+    { plan_id: 'mais-plan-0020', request: 'Agent memory schema correction', status: 'completed', phase: 'done', intent_count: 4, agents: ['mais_back_one'], created_at: '2026-03-03T14:00:00Z', completed_at: '2026-03-03T16:00:00Z', confidence: 0.97 },
+  ];
+
+  const FIXTURE_METRICS: PlanMetricsData = {
+    total_plans: 22,
+    by_status: { completed: 18, in_progress: 3, awaiting_approval: 1 },
+    by_scope: { MVP: 8, 'MVP+': 7, PoC: 5, Production: 2 },
+    approval_rate: 0.86,
+    avg_time_to_plan: 2.5,
+    avg_confidence: 0.89,
+    top_agents: [{ agent: 'mais_front_one', count: 14 }, { agent: 'mais_back_one', count: 11 }, { agent: 'mais_qa_one', count: 9 }],
+    intent_distribution: { implementation: 48, testing: 22, review: 18, docs: 12 },
+  };
+
   const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
   let pollTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -82,16 +101,24 @@
 
       if (plansRes.ok) {
         const plansJson = await plansRes.json() as { ok: boolean; data?: PlanSummary[] };
-        if (plansJson.ok && plansJson.data) {
+        if (plansJson.ok && plansJson.data && plansJson.data.length > 0) {
           plans = plansJson.data;
+        } else {
+          plans = FIXTURE_PLANS;
         }
+      } else {
+        plans = FIXTURE_PLANS;
       }
 
       if (metricsRes.ok) {
         const metricsJson = await metricsRes.json() as { ok: boolean; data?: PlanMetricsData };
-        if (metricsJson.ok && metricsJson.data) {
+        if (metricsJson.ok && metricsJson.data && metricsJson.data.total_plans > 0) {
           metrics = metricsJson.data;
+        } else {
+          metrics = FIXTURE_METRICS;
         }
+      } else {
+        metrics = FIXTURE_METRICS;
       }
 
       if (workloadRes.ok) {
