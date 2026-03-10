@@ -673,12 +673,110 @@ async function loadPlanCreatorPlans(maisRoot: string): Promise<NormalizedPlan[]>
   return plans;
 }
 
+// ---- markdown plan helpers ----
+
+function parsePlanMarkdownContent(content: string, fileId: string, mtime: Date): NormalizedPlan {
+  const lines = content.split('\n');
+
+  // Extract title from first heading line
+  let projectName = fileId;
+  for (const line of lines.slice(0, 6)) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('#')) {
+      projectName = trimmed
+        .replace(/^#+\s*/, '')
+        .replace(/^(Plan Tecnico|Implementation Plan|PLAN)\s*[—:\-]\s*/i, '')
+        .replace(/^Plan:\s*/i, '')
+        .trim() || fileId;
+      break;
+    }
+  }
+
+  // Detect scope from title / content keywords
+  let scope = 'plan-mode';
+  const scopeMatch = content.match(/\bScope:\s*(PoC|MVP\+|MVP|Production|Enterprise)\b/i);
+  if (scopeMatch) scope = scopeMatch[1];
+
+  // Status: default in_progress; detect completion via explicit markers or file age > 14d
+  let status: NormalizedPlan['status'] = 'in_progress';
+  const lower = content.toLowerCase();
+  if (
+    lower.includes('status: completed') ||
+    lower.includes('completado: true') ||
+    lower.includes('estado: completado')
+  ) {
+    status = 'completed';
+  } else if (Date.now() - mtime.getTime() > 14 * 86400_000) {
+    // Plans untouched for 14+ days are treated as completed
+    status = 'completed';
+  }
+
+  // Extract agents: unique mais_* mentions
+  const agentMatches = content.match(/\bmais_[a-z_]+\b/g) || [];
+  const agents = [...new Set(agentMatches)];
+
+  // Intent count: count ## sections (steps/phases)
+  const h2Count = (content.match(/^## /gm) || []).length;
+  const intentCount = Math.max(h2Count, 1);
+
+  return {
+    planId: fileId,
+    projectName,
+    scope,
+    createdAt: mtime.toISOString(),
+    estMinutes: 0,
+    status,
+    agents,
+    intentCount,
+  };
+}
+
+async function loadMarkdownPlans(dir: string, idPrefix = ''): Promise<NormalizedPlan[]> {
+  let entries: import('fs').Dirent[];
+  try {
+    entries = await fsp.readdir(dir, { withFileTypes: true });
+  } catch { return []; }
+
+  const plans: NormalizedPlan[] = [];
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const filePath = path.join(dir, entry.name);
+    const [content, stat] = await Promise.all([
+      fsp.readFile(filePath, 'utf-8').catch(() => null),
+      fsp.stat(filePath).catch(() => null),
+    ]);
+    if (!content || !stat) continue;
+    const fileId = idPrefix + entry.name.replace(/\.md$/, '');
+    plans.push(parsePlanMarkdownContent(content, fileId, stat.mtime));
+  }
+  return plans;
+}
+
+async function loadAllPlans(maisRoot: string): Promise<NormalizedPlan[]> {
+  const homeDir = process.env.HOME || path.join(maisRoot, '..', '..');
+  const [jsonPlans, globalMdPlans, localMdPlans] = await Promise.all([
+    loadPlanCreatorPlans(maisRoot),
+    loadMarkdownPlans(path.join(homeDir, '.claude', 'plans')),
+    loadMarkdownPlans(path.join(maisRoot, '.claude', 'plans'), 'local-'),
+  ]);
+  // Deduplicate by planId (JSON plans take precedence)
+  const seen = new Set<string>();
+  const all: NormalizedPlan[] = [];
+  for (const p of [...jsonPlans, ...globalMdPlans, ...localMdPlans]) {
+    if (!seen.has(p.planId)) {
+      seen.add(p.planId);
+      all.push(p);
+    }
+  }
+  return all;
+}
+
 // ---- updated handlers ----
 
 async function handlePlanList(ctx: RequestContext): Promise<void> {
   try {
     const maisRoot = path.resolve('..');
-    const plans = await loadPlanCreatorPlans(maisRoot);
+    const plans = await loadAllPlans(maisRoot);
 
     const result = plans.map(p => ({
       plan_id: p.planId,
@@ -701,7 +799,7 @@ async function handlePlanList(ctx: RequestContext): Promise<void> {
 async function handlePlanAnalytics(ctx: RequestContext): Promise<void> {
   try {
     const maisRoot = path.resolve('..');
-    const plans = await loadPlanCreatorPlans(maisRoot);
+    const plans = await loadAllPlans(maisRoot);
 
     const total_plans = plans.length;
     const by_status: Record<string, number> = {};
@@ -745,7 +843,7 @@ async function handlePlanAnalytics(ctx: RequestContext): Promise<void> {
 async function handlePlanWorkload(ctx: RequestContext): Promise<void> {
   try {
     const maisRoot = path.resolve('..');
-    const plans = await loadPlanCreatorPlans(maisRoot);
+    const plans = await loadAllPlans(maisRoot);
 
     const agentWorkload: Record<string, { active: number; completed: number }> = {};
 
