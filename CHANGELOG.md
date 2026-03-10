@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:50 UTC                                                                   Total Commits: 449  
+|  Generated: 2026-03-10 13:47 UTC                                                                   Total Commits: 456  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 449 commits | 147 features | 116 fixes | Last: 10 mar 2026
+[R] 456 commits | 148 features | 121 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   309 commits  (44.1/day)
-|     Last 30d:  449 commits  (15.0/day)
-|     Last 90d:  449 commits  (5.0/day)
+|     Last 7d:   313 commits  (44.7/day)
+|     Last 30d:  456 commits  (15.2/day)
+|     Last 90d:  456 commits  (5.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (97)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -124,11 +124,10 @@
 |   [3a0b6475] 10/03 - feat(dashboard): replace hardcoded confidence=0.85 with structural formula
 |   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
 |   [8ea03e7a] 10/03 - feat(rsi): implement UC-08/09/10/11 — P2/P3 missing UCs
+|   [3d2f10ea] 10/03 - feat(dashboard): add pagination to PlanList (10 per page)
 |
-|   [!] FIX (95)
+|   [!] FIX (98)
 |   ------------------------------------------------------------------------
-|   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
-|   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
 |   [3a85b47d] 02/03 - fix(webos): resolve 5 bugs from Issue #16 + dark theme wallpaper
 |   [47573ae4] 02/03 - fix(webos): enable terminal text selection + strip CLAUDECODE from shell env
 |   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
@@ -222,6 +221,11 @@
 |   [aa862ed2] 10/03 - fix(dashboard): add micro pulse-glow to status-edit-btn on row hover
 |   [71cde912] 10/03 - fix(rsi): critical fixes + post-implementation validation
 |   [90b0b124] 10/03 - fix(dashboard): send archived plans to frontend so Archived tab works
+|   [1c435e65] 10/03 - fix(dashboard): fix dropdown clipping + form field a11y in Plan List
+|   [4c27c071] 10/03 - fix(agent-lab): serve SPA from port 4175 + fix onMount async cleanup
+|   [7f4acb3f] 10/03 - fix(dashboard): resolve status dropdown clipping in PlanList
+|   [ae2d69cd] 10/03 - fix(dashboard): center pagination controls
+|   [401e01d5] 10/03 - fix(dashboard): move page-info below pagination controls, centered
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -272,13 +276,14 @@
 |   [433728fc] 10/03 - docs(dashboard): add DASHBOARD-DATA-STATUS.md — data sources, polling map, fixture transi...
 |   [ce072f37] 10/03 - docs(prd): add Enterprise PRD for Agent Lab + RSI Loop (cli-agent-lab-0025)
 |
-|   [+] TEST (5)
+|   [+] TEST (6)
 |   ------------------------------------------------------------------------
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
 |   [488d82e2] 06/03 - test(dashboard): harden N-02 WCAG assertions post-audit-remediation
 |   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
 |   [aea83f3a] 09/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
+|   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
@@ -343,9 +348,8 @@
 |   [60fb2645] 10/03 - chore(agents): expand MEMORY section with heartbeat and domain-health protocol
 |   [0eaea77c] 10/03 - chore(changelog): sync changelogs post grade-refactor + RSI documentation
 |
-|   [=] OTHER (13)
+|   [=] OTHER (12)
 |   ------------------------------------------------------------------------
-|   [fd9e28d2] 02/03 - Add file associations for various file types in file-explorer
 |   [b116bf3c] 02/03 - Refactor code structure for improved readability and maintainability
 |   [9356d9ea] 03/03 - Refactor code structure for improved readability and maintainability
 |   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
@@ -363,12 +367,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 32 commit(s)
+|   [CAL] Mon, Mar 2 - 35 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
-|       [=] OTHER: 2
+|       [=] OTHER: 3
 |       [*] NEW: 10
-|       [!] FIX: 7
+|       [!] FIX: 9
 |       [#] DOCS: 1
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
@@ -414,7 +418,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 421/1000
+|                                   Auto-generated from git log | Lines: 425/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
