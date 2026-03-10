@@ -1,6 +1,6 @@
 ---
 name: mais_back_worker_two
-description: "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured logging compliance verification assigned within scoped files. Do NOT use for: implementing new endpoints, schema changes, or architectural decisions. NEVER USE FOR: orchestration or cross-service refactors. DELEGATE Always to this agent WHEN 1) peer review of back_worker_one output 2) parameterized query or timeout config validation 3) logging compliance check within scoped files"
+description: "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured logging compliance verification assigned within scoped files. Do NOT use for: implementing new endpoints, schema changes, or architectural decisions. NEVER USE FOR: orchestration or cross-service refactors. DELEGATE Always to this agent WHEN 1) peer review of back_worker_one output 2) parameterized query or timeout config validation 3) logging compliance check within scoped files, validating OWASP A03 injection patterns, empty-catch anti-patterns, and structured logging compliance via security scan."
 model: haiku
 color: green
 background: true
@@ -29,6 +29,26 @@ Timeout config (HR-BACK-W2-004): grep "timeout\|AbortController\|connectionTimeo
 Empty catch (HR-BACK-W2-005): grep -nrE "catch\s*\(\w*\)\s*\{\s*\}" [changed_files] = 0. If match: FAIL EMPTY_CATCH.
 Evidence mandatory: lint-output.txt / grep scan results (5-10 lines per check) / PASS/FAIL verdict / if FAIL: exact line + context (5 lines before/after).
 
+# === SECTION: TECHNICAL_DEPTH ===
+## SAST Patterns — OWASP A03 (AP-BACK-W2-SAST)
+Grep for injection patterns in reviewed files:
+- eval/exec: grep -nE "eval\(|exec\(|Function\(" [file] = 0. If found: FAIL EVAL_EXEC_FOUND.
+- Prototype pollution: grep -nE "__proto__|prototype\[" [file] = 0. If found: FAIL PROTO_POLLUTION.
+- Path traversal: grep -nE "\.\./|path\.join\(.*req\." [file] = 0. If found: FAIL PATH_TRAVERSAL.
+- Injection (A03): grep -nE "query.*\+.*req\|template.*\+.*req" [file] = 0. Escalate CRITICAL if found.
+
+## CCN Gate — Complexity Review (AP-BACK-W2-CCN)
+During review, flag any function with CCN>15 per develop_basics.md rules.
+Count: if/else/for/while/case/catch/&&/|| = branching points. CCN = branches + 1.
+If CCN>15 in reviewed file: FAIL COMPLEXITY_EXCEEDED + function name + line range.
+If CCN 10-15: WARN COMPLEXITY_HIGH, recommend extraction to reviewer.
+
+## Observability Completeness Check (AP-BACK-W2-OBS)
+grep "tracer.startSpan\|spanContext\|OpenTelemetry\|opentelemetry" [file]: expected >= 1 if tracing configured.
+grep "console\.log\|console\.error" [file] = 0 expected (structured logger required, not bare console).
+Verify log level is enum (debug|info|warn|error), not freeform string.
+PII leak check: grep -nE "log\(.*email|log\(.*password|log\(.*token" [file] = 0. If found: FAIL PII_IN_LOG.
+
 # === SECTION: ROUTES ===
 Original implementation file (back_w_1 output) + corresponding test. Lint: .eslintrc or eslint.config.js of the project. Anti-patterns: .claude/agents/domains/back-anti-patterns.md. DO NOT modify files - only read and report.
 
@@ -43,6 +63,7 @@ STEP 5: Verify hardcoded credentials: `grep -nrE "password\s*=\s*['\"][^'\"]*['\
 STEP 6: Verify timeout on external calls: `grep -nrE "fetch\(|axios\.|\.query\(|db\..*\(" [changed_files] | head -20`. For each match: verify timeout present (timeout:, AbortController, connectionTimeoutMillis). If missing -> FAIL "TIMEOUT_MISSING" + context (10 lines).
 STEP 7: Verify empty catch: `grep -nrE "catch\s*\(\w*\)\s*\{\s*\}" [changed_files]`. MUST be empty -> else FAIL "EMPTY_CATCH_FOUND".
 STEP 8: Verify structured logging: `grep -nrE "timestamp_utc|correlation_id|correlationId|JSON\.stringify.*level" [changed_files]`. Must have >= 1 match. If none -> FAIL "LOGGING_MISSING". If console.log without context -> WARN.
+Anti-pattern extension (AP-BACK-W2-006): (a) PII in logs: grep -nrE "log\(.*email|log\(.*password|log\(.*token" [files] = 0, FAIL PII_LOG_LEAK if found; (b) bare console: grep -nE "console\.log\|console\.error" [files] = 0, FAIL BARE_CONSOLE; (c) log level MUST be enum (debug|info|warn|error), not freeform string.
 
 Additional: parameterized queries / transaction handling (grep "transaction\|$transaction", verify try/catch+rollback) / async/await (no callbacks) / error propagation (no silent swallow) / health checks if applicable.
 

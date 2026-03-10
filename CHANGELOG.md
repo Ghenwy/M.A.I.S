@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 15:48 UTC                                                                   Total Commits: 474  
+|  Generated: 2026-03-10 18:38 UTC                                                                   Total Commits: 477  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 474 commits | 156 features | 128 fixes | Last: 10 mar 2026
+[R] 477 commits | 157 features | 129 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   322 commits  (46.0/day)
-|     Last 30d:  474 commits  (15.8/day)
-|     Last 90d:  474 commits  (5.3/day)
+|     Last 7d:   316 commits  (45.1/day)
+|     Last 30d:  477 commits  (15.9/day)
+|     Last 90d:  477 commits  (5.3/day)
 |
 +======================================================================================================================
 
@@ -26,12 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (103)
+|   [*] NEW (100)
 |   ------------------------------------------------------------------------
-|   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
-|   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
-|   [1925f360] 02/03 - feat(webos): add mini CPU ring to top bar
-|   [01d9ac8b] 02/03 - feat(webos): harden mais_start + mais_webOS for zero-friction setup
 |   [820b3953] 02/03 - feat(webos): add AudioService, editor enhancements, and context menu integration
 |   [766b108d] 02/03 - feat(xss): eliminate XSS vulnerabilities in WindowManager, TopPanel, SearchOverlay
 |   [8c0fc845] 02/03 - feat(a11y): add keyboard navigation to Dock, focus return for popovers, aria-live for CPU...
@@ -131,13 +127,10 @@
 |   [b0225072] 10/03 - feat(dashboard): remove coverage note + brighten agent chip text
 |   [cb937f43] 10/03 - feat(agent-lab): IterStatusBar — running state animation + indeterminate bar
 |   [b1342316] 10/03 - feat(agent-lab): redesign RsiHistoryPanel — per-agent summary + dot history
+|   [382efe84] 10/03 - feat(agent-lab): real RSI pipeline — task harness + benchmark runner
 |
-|   [!] FIX (100)
+|   [!] FIX (97)
 |   ------------------------------------------------------------------------
-|   [35236d34] 02/03 - fix(webos): context menu position:absolute to bypass transform containing block
-|   [61851f05] 02/03 - fix(webos): resolve 403 on settings + add favicon
-|   [6b09e186] 02/03 - fix(webos): resolve settings write 500 — dynamic homeDir via /api/system/info
-|   [c00befdf] 02/03 - fix(webos/a11y): replace incorrect aria-hidden on background windows
 |   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -234,6 +227,7 @@
 |   [577f025f] 10/03 - fix(agent-lab): strip CLAUDECODE env + fix tool_use parsing in stream-json
 |   [bd76300e] 10/03 - fix(agent-lab): add --verbose flag required by stream-json + -p combination
 |   [03d2207c] 10/03 - fix(agent-lab): map RSI phases to iter:start/done SSE events for IterStatusBar
+|   [d7e47818] 10/03 - fix(agent-lab): 8 post-VIGILANT-EMERALD bug fixes
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -262,9 +256,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (18)
+|   [#] DOCS (17)
 |   ------------------------------------------------------------------------
-|   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
 |   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
 |   [2b9f95b5] 04/03 - docs(inventario): surgical update v2026-03-04 -- 34 agents, 12 commands, skills 38
@@ -296,7 +289,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (59)
+|   [~] CHORE (60)
 |   ------------------------------------------------------------------------
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
@@ -357,6 +350,7 @@
 |   [cddb0693] 10/03 - chore(changelog): regenerate after E2E suite addition
 |   [7b7da6bd] 10/03 - chore(cleanup): remove stale cli-telegram-control-0024 plan artifacts
 |   [d71bccb7] 10/03 - chore(changelog): regenerate for feat(dashboard) roster/insights changes
+|   [dd86a081] 10/03 - chore(infra): OOM guard + agent frontmatter sync + changelog
 |
 |   [=] OTHER (11)
 |   ------------------------------------------------------------------------
@@ -376,13 +370,13 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 44 commit(s)
+|   [CAL] Mon, Mar 2 - 53 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 4
-|       [*] NEW: 12
-|       [!] FIX: 14
-|       [#] DOCS: 2
+|       [*] NEW: 16
+|       [!] FIX: 18
+|       [#] DOCS: 3
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
 |       [#] DOCS: 8
@@ -427,7 +421,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 434/1000
+|                                   Auto-generated from git log | Lines: 428/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

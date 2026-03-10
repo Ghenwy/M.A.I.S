@@ -35,7 +35,7 @@
   // UC-10: trend data for sparklines
   let agentTrends: Record<string, AgentHistoryPoint[]> = $state({});
   let agentImprovements: Record<string, ImprovementMap> = $state({});
-  let currentMode: 'eval' | 'rsi' | 'diagnose' | 'benchmark' = $state('rsi');
+  let currentMode: 'eval' | 'rsi' | 'diagnose' | 'benchmark' | 'pipeline' = $state('rsi');
   let diagnoseTrigger: number = $state(0);
   let realBenchmark: RealBenchmarkResult | null = $state(null);
 
@@ -94,11 +94,16 @@
           });
         }
         getHistory().then(h => { rsiHistory = h; });
-        // Auto-trigger eval after RSI to measure improvement delta
-        if (currentMode === 'rsi') {
-          terminalRef?.appendLine('[PIPELINE] RSI complete. Auto-triggering eval to measure delta...');
-          handleRunEval();
-        }
+      }
+      if (event.type === 'pipeline:gate') {
+        const { scoreBefore, scoreAfter, delta, passed } = event.data as { scoreBefore: number; scoreAfter: number; delta: number; passed: boolean };
+        terminalRef?.appendLine(`[GATE] ${scoreBefore}→${scoreAfter} (${delta > 0 ? '+' : ''}${delta}) ${passed ? 'PASS' : 'FAIL'}`);
+      }
+      if (event.type === 'pipeline:done') {
+        running = false;
+        fetch('/api/benchmark/real').then(r => r.json()).then(bm => {
+          if (bm) realBenchmark = bm;
+        }).catch(() => null);
       }
     });
   });
@@ -126,7 +131,7 @@
       await fetch('/api/rsi/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'full', allEligible: true })
+        body: JSON.stringify(selectedAgent ? { mode: 'full', agent: selectedAgent } : { mode: 'full', allEligible: true })
       });
     } finally {
       running = false;
@@ -155,7 +160,28 @@
     iterations = [1].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[BENCHMARK] Starting real pipeline benchmark...');
     try {
-      await fetch('/api/benchmark/real', { method: 'POST' });
+      await fetch('/api/benchmark/real', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(selectedAgent ? { agent: selectedAgent } : {})
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  async function handleRunPipeline() {
+    if (!selectedAgent) return;
+    running = true;
+    currentMode = 'pipeline';
+    iterations = [1,2,3,4,5].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
+    terminalRef?.appendLine(`[PIPELINE] Starting for ${selectedAgent}...`);
+    try {
+      await fetch('/api/pipeline/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agent: selectedAgent })
+      });
     } finally {
       running = false;
     }
@@ -170,13 +196,14 @@
   {#snippet sidebar()}
     <div class="sidebar-content">
       <div class="logo crt-glow">MAIS+ AGENT LAB</div>
-      <div class="pipeline-guide">PIPELINE: Eval &rarr; Diagnose &rarr; RSI &rarr; Eval (auto)</div>
+      <div class="pipeline-guide">PIPELINE: Analyze &rarr; Diagnose &rarr; RSI &rarr; Re-Eval &rarr; Gate</div>
       <EvalControlPanel
         {running}
         onRunEval={handleRunEval}
         onRunRsi={handleRunRsi}
         onDiagnoseOnly={handleDiagnoseOnly}
         onRunBenchmark={handleRunBenchmark}
+        onRunPipeline={handleRunPipeline}
       />
       <IterStatusBar {iterations} mode={currentMode} />
       <RegressionAlert {regressions} />

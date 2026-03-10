@@ -3,7 +3,7 @@
 
   interface Props {
     iterations: IterStatus[];
-    mode?: 'eval' | 'rsi' | 'diagnose';
+    mode?: 'eval' | 'rsi' | 'diagnose' | 'benchmark' | 'pipeline';
   }
 
   let { iterations = [], mode = 'rsi' }: Props = $props();
@@ -12,6 +12,7 @@
     eval: ['Static Analysis', 'Contract Compliance', 'Content Quality', 'Benchmark'],
     rsi: ['OBSERVE', 'REFLECT', 'JUDGE', 'WRITE', 'VERIFY', 'LEARN'],
     diagnose: ['OBSERVE', 'REFLECT', 'JUDGE'],
+    pipeline: ['ANALYZE', 'DIAGNOSE', 'RSI', 'RE-EVAL', 'GATE'],
   };
 
   function getLabel(m: string, idx: number): string {

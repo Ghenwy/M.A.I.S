@@ -42,7 +42,11 @@ export function runTask(agentName, taskPrompt) {
     };
   }
 
-  const agentContent = readFileSync(agentPath, 'utf8');
+  const raw = readFileSync(agentPath, 'utf8');
+  // Strip YAML frontmatter (---...---) so claude CLI doesn't parse it as flags
+  const agentContent = raw.startsWith('---')
+    ? raw.replace(/^---[\s\S]*?---\n?/, '').trimStart()
+    : raw;
   const fullPrompt = `${agentContent}\n\nTASK:\n${taskPrompt}`;
 
   // Strip CLAUDECODE so child process can spawn
