@@ -89,6 +89,27 @@ export interface SseEvent {
   timestamp: string;
 }
 
+// UC-10: Historical trend types
+
+/** One data-point in an agent's history (per eval session). */
+export interface AgentHistoryPoint {
+  ts: string;
+  sc: number;
+  cq: number;
+  td: number;
+  total: number;
+}
+
+/** Map of dimension -> boolean (true = 3+ sessions of sustained improvement). */
+export type ImprovementMap = Record<'sc' | 'cq' | 'td' | 'total', boolean>;
+
+/** Response from /api/rsi/history/trends */
+export interface TrendsResponse {
+  sessions: number;
+  agents: Record<string, AgentHistoryPoint[]>;
+  improvements: Record<string, ImprovementMap>;
+}
+
 /** Generic API response wrapper */
 export interface ApiResponse<T> {
   ok: boolean;

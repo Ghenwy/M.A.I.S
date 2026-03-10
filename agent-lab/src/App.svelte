@@ -3,6 +3,8 @@
   import type { AgentScore, EvalBenchmarkResult, IterStatus, RsiHistoryEntry } from './types/eval';
   import { fetchBenchmark, subscribeSSE } from './services/EvalBridge';
   import { getHistory } from './services/RsiClient';
+  import { fetchTrends } from './services/TrendsClient';
+  import type { AgentHistoryPoint, ImprovementMap } from './types/eval';
 
   import LabLayout from './components/LabLayout.svelte';
   import ScoreMatrix from './components/ScoreMatrix.svelte';
@@ -27,6 +29,9 @@
   ]);
   let rsiHistory: RsiHistoryEntry[] = $state([]);
   let terminalRef: TerminalPane;
+  // UC-10: trend data for sparklines
+  let agentTrends: Record<string, AgentHistoryPoint[]> = $state({});
+  let agentImprovements: Record<string, ImprovementMap> = $state({});
 
   let selectedAgentData = $derived(
     agents.find(a => a.agent === selectedAgent) || null
@@ -42,6 +47,11 @@
 
     const history = await getHistory();
     rsiHistory = history;
+
+    // UC-10: load sparkline trend data
+    const trendsData = await fetchTrends();
+    agentTrends = trendsData.agents;
+    agentImprovements = trendsData.improvements;
 
     // Subscribe to SSE for live updates
     const unsub = subscribeSSE((event) => {
@@ -112,6 +122,8 @@
         {agents}
         {selectedAgent}
         onSelect={(a) => selectedAgent = a}
+        trends={agentTrends}
+        improvements={agentImprovements}
       />
       <AgentDetailPane agent={selectedAgentData} />
     </div>

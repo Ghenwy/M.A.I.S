@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:27 UTC                                                                   Total Commits: 445  
+|  Generated: 2026-03-10 12:44 UTC                                                                   Total Commits: 447  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 445 commits | 145 features | 114 fixes | Last: 10 mar 2026
+[R] 447 commits | 146 features | 115 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   306 commits  (43.7/day)
-|     Last 30d:  445 commits  (14.8/day)
-|     Last 90d:  445 commits  (4.9/day)
+|     Last 7d:   307 commits  (43.9/day)
+|     Last 30d:  447 commits  (14.9/day)
+|     Last 90d:  447 commits  (5.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (94)
+|   [*] NEW (95)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -122,10 +122,10 @@
 |   [9f3cebad] 10/03 - feat(dashboard): manual status dropdown + archive-stale in Plan List
 |   [c0a842d4] 10/03 - feat(dashboard): add sortable columns to Plan List
 |   [3a0b6475] 10/03 - feat(dashboard): replace hardcoded confidence=0.85 with structural formula
+|   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
 |
 |   [!] FIX (94)
 |   ------------------------------------------------------------------------
-|   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
 |   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
 |   [3a85b47d] 02/03 - fix(webos): resolve 5 bugs from Issue #16 + dark theme wallpaper
@@ -219,6 +219,7 @@
 |   [be934112] 10/03 - fix(dashboard): aggregate all plan sources — plan-mode MD + mais_plan_creator JSON
 |   [d49b1ed9] 10/03 - fix(dashboard): show status-edit-btn on row hover with slide-in animation
 |   [aa862ed2] 10/03 - fix(dashboard): add micro pulse-glow to status-edit-btn on row hover
+|   [71cde912] 10/03 - fix(rsi): critical fixes + post-implementation validation
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -360,12 +361,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 31 commit(s)
+|   [CAL] Mon, Mar 2 - 32 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 2
 |       [*] NEW: 10
-|       [!] FIX: 6
+|       [!] FIX: 7
 |       [#] DOCS: 1
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
@@ -411,7 +412,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 418/1000
+|                                   Auto-generated from git log | Lines: 419/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
