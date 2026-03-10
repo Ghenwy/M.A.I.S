@@ -13,7 +13,7 @@
   import SessionIntelligence from './components/SessionIntelligence.svelte';
   import ReportGenerator from './components/ReportGenerator.svelte';
   import MemoryExplorer from './components/MemoryExplorer.svelte';
-  import AgentHeatmap from './components/AgentHeatmap.svelte';
+  import AgentRoster from './components/AgentRoster.svelte';
   import AgentInsightsPanel from './components/AgentInsightsPanel.svelte';
   import ActivityTriPanel from './components/ActivityTriPanel.svelte';
   import TelegramPanel from './components/TelegramPanel.svelte';
@@ -107,7 +107,7 @@
 
     {:else if activePanel === 'agents'}
       <div class="panel-stack">
-        <AgentHeatmap {bus} />
+        <AgentRoster {bus} />
         <AgentInsightsPanel {bus} />
         <ActivityTriPanel {bus} />
       </div>

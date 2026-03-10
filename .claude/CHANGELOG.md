@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 13:47 UTC                                                                   Total Commits: 456  
+|  Generated: 2026-03-10 14:41 UTC                                                                   Total Commits: 461  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 456 commits | 148 features | 121 fixes | Last: 10 mar 2026
+[R] 461 commits | 150 features | 123 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   313 commits  (44.7/day)
-|     Last 30d:  456 commits  (15.2/day)
-|     Last 90d:  456 commits  (5.1/day)
+|     Last 7d:   317 commits  (45.3/day)
+|     Last 30d:  461 commits  (15.4/day)
+|     Last 90d:  461 commits  (5.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (99)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -125,10 +125,11 @@
 |   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
 |   [8ea03e7a] 10/03 - feat(rsi): implement UC-08/09/10/11 — P2/P3 missing UCs
 |   [3d2f10ea] 10/03 - feat(dashboard): add pagination to PlanList (10 per page)
+|   [0a3fd515] 10/03 - feat(dashboard): replace TimelineGantt with ActivityTriPanel (3 real-data cards)
+|   [a700898c] 10/03 - feat(dashboard): add AgentInsightsPanel — 4 real-data agent cards (A/B/C/E)
 |
-|   [!] FIX (98)
+|   [!] FIX (99)
 |   ------------------------------------------------------------------------
-|   [3a85b47d] 02/03 - fix(webos): resolve 5 bugs from Issue #16 + dark theme wallpaper
 |   [47573ae4] 02/03 - fix(webos): enable terminal text selection + strip CLAUDECODE from shell env
 |   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
 |   [41e9d51e] 02/03 - fix(webos): context menu in File Explorer (list + grid modes)
@@ -226,6 +227,8 @@
 |   [7f4acb3f] 10/03 - fix(dashboard): resolve status dropdown clipping in PlanList
 |   [ae2d69cd] 10/03 - fix(dashboard): center pagination controls
 |   [401e01d5] 10/03 - fix(dashboard): move page-info below pagination controls, centered
+|   [f4f6d921] 10/03 - fix(agent-lab): wire iter status, batch RSI output, and fix eval terminal
+|   [8b4249f3] 10/03 - fix(dashboard): improve agent data quality + honest coverage indicator
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -289,7 +292,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (56)
+|   [~] CHORE (57)
 |   ------------------------------------------------------------------------
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
 |   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
@@ -347,6 +350,7 @@
 |   [e605e6a0] 10/03 - chore(changelog): update post-session — agent-eval grade refactor + benchmark panel
 |   [60fb2645] 10/03 - chore(agents): expand MEMORY section with heartbeat and domain-health protocol
 |   [0eaea77c] 10/03 - chore(changelog): sync changelogs post grade-refactor + RSI documentation
+|   [cddb0693] 10/03 - chore(changelog): regenerate after E2E suite addition
 |
 |   [=] OTHER (12)
 |   ------------------------------------------------------------------------
@@ -367,12 +371,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 35 commit(s)
+|   [CAL] Mon, Mar 2 - 36 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 3
 |       [*] NEW: 10
-|       [!] FIX: 9
+|       [!] FIX: 10
 |       [#] DOCS: 1
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
@@ -418,7 +422,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 425/1000
+|                                   Auto-generated from git log | Lines: 429/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
