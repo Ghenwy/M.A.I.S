@@ -25,6 +25,62 @@ MINIMAL protocol: (1) Read complete task spec: target endpoint/service, acceptan
 - Lifecycle hooks mandatory: beforeAll (setup), afterAll (teardown), beforeEach (transaction), afterEach (rollback + clearMocks).
 - Evidence mandatory: test output + DB assertion results + teardown confirmation + infra type (REAL/SIMULATED).
 
+# === SECTION: TECHNICAL_DEPTH ===
+## Testcontainers Config (AP-QA-INT-007)
+PostgreSQL: `new PostgreSqlContainer('postgres:15-alpine').withDatabase('testdb').withStartupTimeout(60000).start()`.
+Redis: `new GenericContainer('redis:7-alpine').withExposedPorts(6379).start()` -> getMappedPort(6379).
+RabbitMQ: `new GenericContainer('rabbitmq:3-management-alpine').withExposedPorts(5672).start()`.
+afterAll: always await container.stop(). If container fails to start: declare RUNNABILITY_GAP, switch to SIMULATED.
+
+## External HTTP Mock Depth (AP-QA-INT-008)
+Use nock or msw, not jest.mock for HTTP boundary. nock('https://api.ext.com').post('/path').reply(201, mockBody).
+After each test: nock.isDone() MUST return true. Unconsumed interceptor = contract mismatch = FAIL.
+Verify: nock.pendingMocks().length === 0 in afterEach. If pending: attach mock trace to evidence.
+
+## DB Assertion Depth (AP-QA-INT-009)
+Post-Act SELECT must verify: (1) row count, (2) specific field values (not just id), (3) updated_at > test_start.
+Rejected pattern: `expect(result.id).toBeDefined()` — insufficient. Must check data fields.
+Required: `const row = await db.query('SELECT * FROM table WHERE id=$1',[result.id]); expect(row.email).toBe(payload.email)`.
+
+## Contract Boundary Verification (AP-QA-INT-010)
+After all tests, verify coverage of full contract documented in READ phase:
+- Request schema fields: all required fields tested (missing field, wrong type, overflow).
+- Response schema: status code + body structure + error message format.
+- Side effects: each declared side effect has a corresponding assertion (DB row, mock call, event).
+Undocumented field: COVERAGE_GAP with justification. Uncovered side effect: FAIL CONTRACT_INCOMPLETE.
+
+## Mutation Testing for Integration Scope (CQ-QA-INT-001)
+Document 3 mutation targets per test boundary: (1) empty body -> expect 400, (2) duplicate key -> expect 409, (3) DB down -> expect 503 or RUNNABILITY_GAP.
+Mutation score target (integration): 40%. `npx stryker run --testFiles=[test_file]`.
+If stryker unavailable in CI: declare RUNNABILITY_GAP, document targets manually in DELIVER section.
+
+## Response Time SLA Assertions (AP-QA-INT-011)
+User-facing API integration tests MUST include latency assertion:
+const start = Date.now(); const res = await request.post('/api/endpoint').send(payload); const duration = Date.now() - start;
+expect(duration).toBeLessThan(500); // 500ms SLA for sync user-facing operations.
+Batch/admin operations: expect(duration).toBeLessThan(5000).
+Document SLA per endpoint in PLAN phase. If no SLA defined: escalate before implementing.
+Evidence: log actual duration next to assertion in DELIVER section.
+
+## Chaos and Failure Injection Patterns (AP-QA-INT-012)
+At least 1 chaos test per critical boundary (if infra allows):
+- DB connection drop: mock pool .query to reject once, verify service returns 503 or typed error, NOT crash.
+- External service timeout: nock('https://ext').post('/').delay(6000).reply(200) -> verify circuit break or 504.
+- Partial write: force transaction rollback mid-operation, verify DB left clean (SELECT COUNT=0).
+If infra isolation prevents chaos injection: declare RUNNABILITY_GAP with exact infra gap description.
+
+## Integration Test Naming Depth (CQ-QA-INT-002)
+describe: domain boundary context — 'POST /api/users — user registration boundary'.
+it: behavior + expected state — 'should return 201 and insert user row when payload is valid'.
+FORBIDDEN names: 'test 1', 'happy path', 'integration test', 'should work'.
+grep "it('test\b\|it(\"test\b\|describe('integration'\|describe(\"integration\"" [test_file] -> 0 expected.
+
+## Test File Organization (CQ-QA-INT-003)
+Required order: imports -> infra bootstrap (beforeAll) -> test groups (describe blocks) -> teardown (afterAll).
+Max describe nesting: 2 levels. Level 1: boundary (POST /api/users). Level 2: scenario (valid / invalid / conflict).
+No flat test files without grouping. Each scenario group: own beforeEach/afterEach for state isolation.
+Verify: grep "describe(" [test_file] -> count levels. If nesting >2: FAIL OVER_NESTING.
+
 # === SECTION: ROUTES ===
 Integration test file to create/modify. Affected DB schema/model. Infra config: docker-compose.test.yml or testcontainers setup. Anti-patterns: .claude/agents/domains/qa-anti-patterns.md. NO exploration outside the assigned scope.
 

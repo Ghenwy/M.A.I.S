@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 15:09 UTC                                                                   Total Commits: 469  
+|  Generated: 2026-03-10 15:48 UTC                                                                   Total Commits: 474  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 469 commits | 153 features | 126 fixes | Last: 10 mar 2026
+[R] 474 commits | 156 features | 128 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   322 commits  (46.0/day)
-|     Last 30d:  469 commits  (15.6/day)
-|     Last 90d:  469 commits  (5.2/day)
+|     Last 30d:  474 commits  (15.8/day)
+|     Last 90d:  474 commits  (5.3/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (101)
+|   [*] NEW (103)
 |   ------------------------------------------------------------------------
-|   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
 |   [36fce2e1] 02/03 - feat(webos): add Preferences app — theme, font size, system info
 |   [1925f360] 02/03 - feat(webos): add mini CPU ring to top bar
@@ -129,12 +128,12 @@
 |   [9717d5b3] 10/03 - feat(dashboard): replace AgentHeatmap with AgentRoster — full 34-agent tier grid
 |   [5a134265] 10/03 - feat(agent-lab): VIGILANT EMERALD — real AI eval + RSI loop + PTY terminal
 |   [f65bba81] 10/03 - feat(dashboard): enlarge AgentRoster chips + slim InsightsPanel to 2 cards
+|   [b0225072] 10/03 - feat(dashboard): remove coverage note + brighten agent chip text
+|   [cb937f43] 10/03 - feat(agent-lab): IterStatusBar — running state animation + indeterminate bar
+|   [b1342316] 10/03 - feat(agent-lab): redesign RsiHistoryPanel — per-agent summary + dot history
 |
-|   [!] FIX (101)
+|   [!] FIX (100)
 |   ------------------------------------------------------------------------
-|   [5e957313] 02/03 - fix(webos): update E2E tests for xterm.js terminal DOM
-|   [41e9d51e] 02/03 - fix(webos): context menu in File Explorer (list + grid modes)
-|   [fd28127f] 02/03 - fix(webos): context menu via native event delegation in File Explorer
 |   [35236d34] 02/03 - fix(webos): context menu position:absolute to bypass transform containing block
 |   [61851f05] 02/03 - fix(webos): resolve 403 on settings + add favicon
 |   [6b09e186] 02/03 - fix(webos): resolve settings write 500 — dynamic homeDir via /api/system/info
@@ -233,6 +232,8 @@
 |   [84490f8b] 10/03 - fix(dashboard): layout AgentRoster — 4-column horizontal tiers + in-flow info-bar
 |   [42d497e1] 10/03 - fix(dashboard): AgentRoster — horizontal tier columns + flex-shrink fix
 |   [577f025f] 10/03 - fix(agent-lab): strip CLAUDECODE env + fix tool_use parsing in stream-json
+|   [bd76300e] 10/03 - fix(agent-lab): add --verbose flag required by stream-json + -p combination
+|   [03d2207c] 10/03 - fix(agent-lab): map RSI phases to iter:start/done SSE events for IterStatusBar
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -261,9 +262,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (19)
+|   [#] DOCS (18)
 |   ------------------------------------------------------------------------
-|   [aedb649b] 02/03 - docs(webos): update terminal spec, architecture, and command docs for PTY upgrade
 |   [68784dbf] 02/03 - docs(webos): update mais_webOS.md with apps, shell features, settings
 |   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
 |   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
@@ -376,13 +376,13 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 39 commit(s)
+|   [CAL] Mon, Mar 2 - 44 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 4
-|       [*] NEW: 11
-|       [!] FIX: 11
-|       [#] DOCS: 1
+|       [*] NEW: 12
+|       [!] FIX: 14
+|       [#] DOCS: 2
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
 |       [#] DOCS: 8
