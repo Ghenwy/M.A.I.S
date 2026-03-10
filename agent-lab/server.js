@@ -31,6 +31,10 @@ import os from 'os';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// Strip CLAUDECODE so child claude processes can spawn without the
+// "cannot be launched inside another Claude session" guard firing.
+const { CLAUDECODE: _CC, ...CLEAN_ENV } = process.env;
+
 // Find project root
 let projectRoot = __dirname;
 while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {
@@ -129,13 +133,15 @@ function parseClaudeStreamLine(line) {
   try {
     const obj = JSON.parse(line);
     if (obj.type === 'assistant' && obj.message?.content) {
-      return obj.message.content
-        .filter(b => b.type === 'text')
-        .map(b => b.text)
-        .join('');
-    }
-    if (obj.type === 'tool_use') {
-      return `\r\n[TOOL:${obj.name}] ${JSON.stringify(obj.input).slice(0, 120)}\r\n`;
+      const parts = [];
+      for (const block of obj.message.content) {
+        if (block.type === 'text' && block.text) {
+          parts.push(block.text);
+        } else if (block.type === 'tool_use') {
+          parts.push(`\r\n[TOOL:${block.name}] ${JSON.stringify(block.input).slice(0, 120)}\r\n`);
+        }
+      }
+      return parts.join('') || null;
     }
     if (obj.type === 'result' && obj.subtype === 'success') {
       const cost = obj.cost_usd != null ? ` ($${Number(obj.cost_usd).toFixed(4)})` : '';
@@ -307,7 +313,7 @@ app.post('/api/eval/run', async (req, res) => {
     '-p', fullPrompt,
     '--allowed-tools', 'Read,Edit,Write',
     '--output-format', 'stream-json',
-  ], { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+  ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 
   broadcastTerminal('\r\n[EVAL] Claude evaluation started...\r\n');
   streamToTerminalAndParseIter(child, true);
@@ -341,7 +347,7 @@ app.post('/api/rsi/run', async (req, res) => {
       '-p', fullPrompt,
       '--allowed-tools', 'Read',
       '--output-format', 'stream-json',
-    ], { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+    ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 
     broadcastTerminal('\r\n[DIAGNOSE] Claude diagnosis started...\r\n');
     streamToTerminalAndParseIter(child, false);
@@ -363,7 +369,7 @@ app.post('/api/rsi/run', async (req, res) => {
       '-p', fullPrompt,
       '--allowed-tools', 'Read,Edit,Write,Bash',
       '--output-format', 'stream-json',
-    ], { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+    ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 
     broadcastTerminal('\r\n[RSI] Claude RSI cycle started...\r\n');
     streamToTerminalAndParseIter(child, false);
@@ -422,8 +428,6 @@ wss.on('connection', async (ws) => {
   let pty = null;
   try {
     const nodePty = await import('node-pty');
-    const { CLAUDECODE, ...cleanEnv } = process.env;
-    void CLAUDECODE;
 
     pty = nodePty.spawn('bash', ['--norc', '--noprofile'], {
       name: 'xterm-256color',
@@ -431,7 +435,7 @@ wss.on('connection', async (ws) => {
       rows: 24,
       cwd: os.homedir(),
       env: {
-        ...cleanEnv,
+        ...CLEAN_ENV,
         TERM: 'xterm-256color',
         COLORTERM: 'truecolor',
       },
