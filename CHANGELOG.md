@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:46 UTC                                                                   Total Commits: 448  
+|  Generated: 2026-03-10 12:50 UTC                                                                   Total Commits: 449  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 448 commits | 147 features | 115 fixes | Last: 10 mar 2026
+[R] 449 commits | 147 features | 116 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   308 commits  (44.0/day)
-|     Last 30d:  448 commits  (14.9/day)
-|     Last 90d:  448 commits  (5.0/day)
+|     Last 7d:   309 commits  (44.1/day)
+|     Last 30d:  449 commits  (15.0/day)
+|     Last 90d:  449 commits  (5.0/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
 |   [8ea03e7a] 10/03 - feat(rsi): implement UC-08/09/10/11 — P2/P3 missing UCs
 |
-|   [!] FIX (94)
+|   [!] FIX (95)
 |   ------------------------------------------------------------------------
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
 |   [b08179fc] 02/03 - fix(webos): wallpaper position + opacity — visual polish
@@ -221,6 +221,7 @@
 |   [d49b1ed9] 10/03 - fix(dashboard): show status-edit-btn on row hover with slide-in animation
 |   [aa862ed2] 10/03 - fix(dashboard): add micro pulse-glow to status-edit-btn on row hover
 |   [71cde912] 10/03 - fix(rsi): critical fixes + post-implementation validation
+|   [90b0b124] 10/03 - fix(dashboard): send archived plans to frontend so Archived tab works
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -413,7 +414,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 420/1000
+|                                   Auto-generated from git log | Lines: 421/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
