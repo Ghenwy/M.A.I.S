@@ -105,7 +105,15 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Loading&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        {#each [1,2,3,4,5] as _}
+          <div class="sk-commit">
+            <div class="sk-block" style="height:12px;width:50px"></div>
+            <div class="sk-block" style="height:12px;flex:1"></div>
+            <div class="sk-block" style="height:12px;width:40px"></div>
+          </div>
+        {/each}
+      </div>
     {:else if error && entries.length === 0}
       <p class="state-msg state-err">{error}</p>
     {:else}
@@ -161,6 +169,24 @@
 
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
   .state-err { color: #FF6B6B; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); }
+  .sk-commit { display: grid; grid-template-columns: 50px 1fr 40px; gap: var(--mais-space-2); align-items: center; }
 
   .cl-list {
     list-style: none;

@@ -52,7 +52,14 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Loading&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        {#each [1,2,3] as _}
+          <div class="sk-row-pair">
+            <div class="sk-block" style="height:12px;width:80px"></div>
+            <div class="sk-block" style="height:12px;width:56px"></div>
+          </div>
+        {/each}
+      </div>
     {:else}
       <div transition:fade={{ duration: 150 }}>
       <div class="cost-row">
@@ -130,4 +137,22 @@
   .cost-value { font-weight: 600; color: var(--db-text); }
   .cost-dim { color: var(--db-text-faint) !important; }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); }
+  .sk-row-pair { display: flex; justify-content: space-between; align-items: center; }
 </style>

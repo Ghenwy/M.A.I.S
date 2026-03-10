@@ -136,7 +136,14 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Loading framework memory&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        {#each [1,2,3,4,5] as i}
+          <div class="sk-tree-row" style="padding-left:{(i % 3) * 12}px">
+            <div class="sk-block" style="height:11px;width:{60 + (i % 3) * 30}px"></div>
+            <div class="sk-block" style="height:11px;flex:1"></div>
+          </div>
+        {/each}
+      </div>
     {:else if errorMsg}
       <p class="state-msg state-err">{errorMsg}</p>
     {:else if totalEntries === 0}
@@ -253,6 +260,24 @@
   .card-body { flex: 1; overflow: hidden; }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); padding: var(--mais-space-4); margin: 0; }
   .state-err { color: #FF6B6B; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); padding: var(--mais-space-3) var(--mais-space-3); }
+  .sk-tree-row { display: flex; gap: var(--mais-space-2); align-items: center; }
   .empty-state { padding: var(--mais-space-6) var(--mais-space-4); text-align: center; }
   .empty-msg { font-size: var(--mais-text-sm); color: var(--db-text-mute); margin: 0 0 var(--mais-space-2); }
   .empty-hint { font-size: var(--mais-text-xs); color: var(--db-text-faint); margin: 0; }

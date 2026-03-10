@@ -74,7 +74,18 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Scanning for issues&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        {#each [1,2,3] as _}
+          <div class="sk-issue-row">
+            <div class="sk-block" style="height:18px;width:56px"></div>
+            <div class="sk-issue-info">
+              <div class="sk-block" style="height:10px;width:80px"></div>
+              <div class="sk-block" style="height:10px;flex:1"></div>
+            </div>
+            <div class="sk-block" style="height:10px;width:48px"></div>
+          </div>
+        {/each}
+      </div>
     {:else if issues.length === 0}
       <div class="empty-state" role="status">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="color:var(--mais-green);opacity:.6">
@@ -138,6 +149,25 @@
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); }
+  .sk-issue-row { display: grid; grid-template-columns: auto 1fr auto; gap: var(--mais-space-2); align-items: start; padding: var(--mais-space-2); background: rgba(255,255,255,0.03); border-radius: var(--mais-radius-sm); }
+  .sk-issue-info { display: flex; flex-direction: column; gap: 4px; }
 
   .empty-state {
     display: flex;

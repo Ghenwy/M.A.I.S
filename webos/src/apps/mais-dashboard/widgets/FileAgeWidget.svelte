@@ -152,7 +152,23 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Analyzing files&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        <div class="sk-section-label sk-block" style="height:11px;width:80px"></div>
+        {#each [1,2,3,4] as _}
+          <div class="sk-bar-row">
+            <div class="sk-block" style="height:11px;width:70px"></div>
+            <div class="sk-block" style="height:20px;flex:1"></div>
+            <div class="sk-block" style="height:11px;width:24px"></div>
+          </div>
+        {/each}
+        <div class="sk-section-label sk-block" style="height:11px;width:100px;margin-top:var(--mais-space-3)"></div>
+        {#each [1,2,3,4,5] as _}
+          <div class="sk-file-row">
+            <div class="sk-block" style="height:10px;flex:1"></div>
+            <div class="sk-block" style="height:10px;width:28px"></div>
+          </div>
+        {/each}
+      </div>
     {:else if error && distribution.length === 0}
       <p class="state-msg state-err">{error}</p>
     {:else}
@@ -258,6 +274,26 @@
   .state-err {
     color: #FF6B6B;
   }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); padding: var(--mais-space-1) 0; }
+  .sk-section-label { display: block; }
+  .sk-bar-row { display: grid; grid-template-columns: 70px 1fr 40px; align-items: center; gap: var(--mais-space-2); }
+  .sk-file-row { display: flex; justify-content: space-between; align-items: center; gap: var(--mais-space-2); padding: var(--mais-space-1) 0; border-bottom: 1px solid var(--db-border-sub); }
 
   .distribution-section,
   .oldest-section {

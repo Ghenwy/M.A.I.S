@@ -251,7 +251,14 @@
           <span class="entry-count">{filteredEntries.length} / {activeTier?.entryCount ?? 0}</span>
         </div>
         {#if activeTier?.status === 'loading'}
-          <p class="state-msg" aria-busy="true">Loading&hellip;</p>
+          <div class="sk-wrap" role="status" aria-label="Loading...">
+            {#each [1,2,3,4,5] as _}
+              <div class="sk-entry-row">
+                <div class="sk-block" style="height:10px;width:60px"></div>
+                <div class="sk-block" style="height:10px;flex:1"></div>
+              </div>
+            {/each}
+          </div>
         {:else if activeTier?.status === 'error'}
           <p class="state-msg state-err">{activeTier.error}</p>
         {:else if filteredEntries.length === 0}
@@ -456,6 +463,24 @@
 
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); padding: var(--mais-space-4); margin: 0; }
   .state-err { color: #FF6B6B; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); padding: var(--mais-space-2) 0; }
+  .sk-entry-row { display: flex; gap: var(--mais-space-2); align-items: center; padding: var(--mais-space-2) var(--mais-space-2); }
 
   .entry-list {
     list-style: none;

@@ -114,9 +114,26 @@
   </header>
 
   {#if loadState === 'loading'}
-    <div class="state-overlay" aria-busy="true">
-      <span class="spinner" aria-hidden="true"></span>
-      <span>Loading benchmark data...</span>
+    <div class="sk-bench-wrap" role="status" aria-label="Loading...">
+      <div class="sk-tier-cards">
+        {#each [1,2,3,4] as _}
+          <div class="sk-tier-card">
+            <div class="sk-block" style="height:10px;width:56px"></div>
+            <div class="sk-block" style="height:28px;width:48px;margin-top:4px"></div>
+            <div class="sk-block" style="height:10px;width:36px;margin-top:2px"></div>
+          </div>
+        {/each}
+      </div>
+      <div class="sk-block" style="height:12px;width:120px"></div>
+      <div class="sk-block sk-grade-bar"></div>
+      {#each [1,2,3,4,5] as _}
+        <div class="sk-score-row">
+          <div class="sk-block" style="height:11px;width:100px"></div>
+          <div class="sk-block" style="height:11px;width:32px"></div>
+          <div class="sk-block" style="height:11px;width:24px"></div>
+          <div class="sk-block" style="height:11px;width:24px"></div>
+        </div>
+      {/each}
     </div>
 
   {:else if loadState === 'error'}
@@ -208,6 +225,27 @@
   .refresh-btn { background: none; border: 1px solid var(--db-border, rgba(255,255,255,0.12)); border-radius: 4px; padding: 0.25rem; cursor: pointer; color: var(--db-text-dim, rgba(255,255,255,0.7)); display: flex; align-items: center; transition: background 0.12s, color 0.12s; }
   .refresh-btn:hover { background: var(--db-hover, rgba(255,255,255,0.05)); color: var(--mais-green, #22c55e); }
   .refresh-btn:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus, 0 0 0 3px rgba(30,144,255,0.4)); }
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-bench-wrap { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+  .sk-tier-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .sk-tier-card { display: flex; flex-direction: column; background: var(--mais-bg-elevated, rgba(16,16,40,0.95)); border: 1px solid var(--db-border-sub); border-radius: 8px; padding: 0.75rem; }
+  .sk-grade-bar { height: 12px; width: 100%; border-radius: 6px; }
+  .sk-score-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.5rem; align-items: center; }
+
   .state-overlay { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 2rem; gap: 0.75rem; font-size: 0.875rem; color: var(--db-text-mute, rgba(255,255,255,0.62)); text-align: center; }
   .state-err { color: #ef4444; }
   .state-icon { font-size: 1.5rem; font-weight: 700; }

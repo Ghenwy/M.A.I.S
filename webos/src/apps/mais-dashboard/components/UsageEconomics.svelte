@@ -107,7 +107,15 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Analysing skill usage&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        {#each [1,2,3,4,5] as _}
+          <div class="sk-bar-row">
+            <div class="sk-block" style="height:11px;width:120px"></div>
+            <div class="sk-block" style="height:10px;flex:1"></div>
+            <div class="sk-block" style="height:11px;width:24px"></div>
+          </div>
+        {/each}
+      </div>
     {:else if skills.length === 0}
       <p class="state-msg">No usage data available.</p>
     {:else}
@@ -161,6 +169,24 @@
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); display: flex; flex-direction: column; gap: var(--mais-space-2); }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); }
+  .sk-bar-row { display: grid; grid-template-columns: 120px 1fr 24px; gap: var(--mais-space-2); align-items: center; }
 
   .bar-chart { display: flex; flex-direction: column; gap: var(--mais-space-2); }
   .bar-row {

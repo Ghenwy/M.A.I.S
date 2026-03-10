@@ -177,9 +177,22 @@
 
   <div class="card-body obs-body">
     {#if loadState === 'loading'}
-      <div class="state-overlay" aria-busy="true">
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Loading agent memory&hellip;</span>
+      <div class="sk-obs-wrap" role="status" aria-label="Loading...">
+        <div class="sk-feed">
+          {#each [1,2,3,4,5,6] as _}
+            <div class="sk-feed-row">
+              <div class="sk-block" style="height:11px;width:90px"></div>
+              <div class="sk-block" style="height:11px;flex:1"></div>
+              <div class="sk-block" style="height:11px;width:48px"></div>
+            </div>
+          {/each}
+        </div>
+        <div class="sk-detail">
+          <div class="sk-block" style="height:12px;width:80px"></div>
+          {#each [1,2,3,4] as _}
+            <div class="sk-block" style="height:10px"></div>
+          {/each}
+        </div>
       </div>
     {:else if loadState === 'error'}
       <div class="state-overlay state-err" role="alert">
@@ -307,6 +320,26 @@
 
   .card-body { flex: 1; overflow: hidden; }
   .obs-body { display: flex; flex-direction: column; height: 100%; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-obs-wrap { display: grid; grid-template-columns: 1fr 280px; height: 100%; overflow: hidden; padding: var(--mais-space-2) 0; }
+  .sk-feed { display: flex; flex-direction: column; gap: var(--mais-space-3); padding: var(--mais-space-2) var(--mais-space-4); overflow: hidden; }
+  .sk-feed-row { display: grid; grid-template-columns: auto 1fr auto; gap: var(--mais-space-2); align-items: center; }
+  .sk-detail { display: flex; flex-direction: column; gap: var(--mais-space-3); padding: var(--mais-space-4); border-left: 1px solid var(--db-border-sub); }
 
   .state-overlay {
     display: flex;
