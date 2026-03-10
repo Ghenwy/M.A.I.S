@@ -647,6 +647,45 @@ interface NormalizedPlan {
   intentCount: number;
   issueRefs?: string[];  // issue numbers extracted from content
   branchRef?: string;    // branch name extracted from content
+  confidence: number;    // computed from structural signals (0-1)
+}
+
+// Confidence is derived from structural signals available in every plan.
+// Formula: base + scope + status + issue_tracking + branch + intent_size + agent_count.
+// Range: [0.28, 0.97]
+function computeConfidence(plan: Omit<NormalizedPlan, 'confidence'>): number {
+  let score = 0.60;
+
+  const scopeDelta: Record<string, number> = {
+    PoC: 0.12, MVP: 0.09, 'MVP+': 0.04, 'plan-mode': 0.06, Production: 0.00, Enterprise: -0.05,
+  };
+  score += scopeDelta[plan.scope] ?? 0.03;
+
+  const statusDelta: Record<string, number> = {
+    completed: 0.18, awaiting_approval: 0.10, in_progress: 0.04, cancelled: -0.05,
+  };
+  score += statusDelta[plan.status] ?? 0;
+
+  const refs = plan.issueRefs?.length ?? 0;
+  if (refs >= 1) score += 0.07;
+  if (refs >= 2) score += 0.03;
+
+  if (plan.branchRef) score += 0.04;
+
+  const ic = plan.intentCount;
+  if      (ic <= 2)  score -= 0.05;
+  else if (ic <= 6)  score += 0.05;
+  else if (ic <= 10) score += 0.02;
+  else if (ic <= 14) score -= 0.03;
+  else               score -= 0.07;
+
+  const ac = plan.agents.length;
+  if      (ac === 0) score -= 0.06;
+  else if (ac === 1) score += 0.03;
+  else if (ac <= 3)  score += 0.02;
+  else if (ac >= 6)  score -= 0.04;
+
+  return Math.min(0.97, Math.max(0.28, Math.round(score * 100) / 100));
 }
 
 function normalizePlanData(data: Record<string, unknown>, dirName: string): NormalizedPlan {
@@ -664,7 +703,7 @@ function normalizePlanData(data: Record<string, unknown>, dirName: string): Norm
   const status = determinePlanStatusFromJson(data);
   const agents = extractAgentsFromPlanJson(data);
   const intentCount = countSubphases(data);
-  return { planId, projectName, scope, createdAt, estMinutes, status, agents, intentCount };
+  return { planId, projectName, scope, createdAt, estMinutes, status, agents, intentCount, confidence: 0 };
 }
 
 async function loadPlanCreatorPlans(maisRoot: string): Promise<NormalizedPlan[]> {
@@ -750,6 +789,7 @@ function parsePlanMarkdownContent(content: string, fileId: string, mtime: Date):
     intentCount,
     issueRefs: issueRefs.length > 0 ? issueRefs : undefined,
     branchRef,
+    confidence: 0,  // computed in loadAllPlans after status overrides
   };
 }
 
@@ -907,7 +947,8 @@ async function loadAllPlans(maisRoot: string): Promise<NormalizedPlan[]> {
       all.push(p);
     }
   }
-  return all;
+  // Compute confidence after all status overrides are applied (status is an input to the formula)
+  return all.map(p => ({ ...p, confidence: computeConfidence(p) }));
 }
 
 // ---- updated handlers ----
@@ -927,7 +968,7 @@ async function handlePlanList(ctx: RequestContext): Promise<void> {
         intent_count: p.intentCount,
         agents: p.agents,
         created_at: p.createdAt,
-        confidence: 0.85,
+        confidence: p.confidence,
         estimated_hours: p.estMinutes > 0 ? Math.round((p.estMinutes / 60) * 10) / 10 : undefined,
       }));
 
@@ -971,7 +1012,9 @@ async function handlePlanAnalytics(ctx: RequestContext): Promise<void> {
         by_scope,
         approval_rate,
         avg_time_to_plan: 2.5,
-        avg_confidence: 0.85,
+        avg_confidence: total_plans > 0
+          ? Math.round((plans.reduce((s, p) => s + p.confidence, 0) / total_plans) * 100) / 100
+          : 0,
         top_agents,
         intent_distribution: {},
       },
