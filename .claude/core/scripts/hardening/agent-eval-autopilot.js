@@ -343,6 +343,7 @@ function main() {
       'Usage: node agent-eval-autopilot.js [OPTIONS]',
       '',
       'Options:',
+      '  --agent NAME       Filter evaluation to a single agent (H-001)',
       '  --iteration N      Run only iteration N (1-4)',
       '  --strict           Exit code 1 if any CRITICAL issues found',
       '  --output json|text Output format (default: json)',
@@ -359,10 +360,20 @@ function main() {
   // Parse --update-baseline
   const updateBaseline = argv.includes('--update-baseline');
 
+  // Parse --agent (H-001 fix: filter to single agent for targeted re-eval)
+  const agentIdx = argv.findIndex(a => a === '--agent');
+  const agentFilter = agentIdx >= 0 ? argv[agentIdx + 1] : null;
+
   ensureDir(REPORTS_DIR);
 
   // Load phase
-  const agents = loadAgents();
+  let agents = loadAgents();
+  if (agentFilter) {
+    agents = agents.filter(a => a.name === agentFilter);
+    if (agents.length === 0) {
+      console.warn('[WARN] Agent not found for filter: ' + agentFilter);
+    }
+  }
   if (agents.length === 0) {
     console.warn('[WARN] No agents found in ' + AGENTS_DIR);
   }

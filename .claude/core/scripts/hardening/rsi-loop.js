@@ -137,15 +137,18 @@ function phaseVerify(patchResults, preScores) {
       continue;
     }
 
-    // Re-run eval for patched agent (get post-scores)
+    // Re-run eval for patched agent only (H-001 fix: pass --agent to limit scope)
     var postScore = null;
     try {
       var autopilotPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'hardening', 'agent-eval-autopilot.js');
-      var output = execSync('node "' + autopilotPath + '" --output json', {
-        encoding: 'utf8',
-        timeout: 60000,
-        cwd: PROJECT_ROOT
-      });
+      var output = execSync(
+        'node "' + autopilotPath + '" --agent ' + pr.agent + ' --output json',
+        {
+          encoding: 'utf8',
+          timeout: 60000,
+          cwd: PROJECT_ROOT
+        }
+      );
       var benchData = JSON.parse(output);
       var agents = benchData.agents || benchData.scores || [];
       if (Array.isArray(agents)) {

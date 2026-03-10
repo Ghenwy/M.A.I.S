@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 11:58 UTC                                                                   Total Commits: 440  
+|  Generated: 2026-03-10 12:27 UTC                                                                   Total Commits: 445  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 440 commits | 142 features | 112 fixes | Last: 10 mar 2026
+[R] 445 commits | 145 features | 114 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   302 commits  (43.1/day)
-|     Last 30d:  440 commits  (14.7/day)
-|     Last 90d:  440 commits  (4.9/day)
+|     Last 7d:   306 commits  (43.7/day)
+|     Last 30d:  445 commits  (14.8/day)
+|     Last 90d:  445 commits  (4.9/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (92)
+|   [*] NEW (94)
 |   ------------------------------------------------------------------------
-|   [4040f223] 02/03 - feat(webos): UI polish + server-backed VFS + real system integration
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
 |   [6a68740f] 02/03 - feat(webos): centralize user-data inside project + migrate QA to server
@@ -120,8 +119,11 @@
 |   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
 |   [456a7f1f] 10/03 - feat(dashboard): add 4-tier git-based status inference for markdown plans
 |   [8ab18fe8] 10/03 - feat(agent-lab): implement RSI Loop v2.0 + Agent Lab Dashboard + Enhanced Eval Engine
+|   [9f3cebad] 10/03 - feat(dashboard): manual status dropdown + archive-stale in Plan List
+|   [c0a842d4] 10/03 - feat(dashboard): add sortable columns to Plan List
+|   [3a0b6475] 10/03 - feat(dashboard): replace hardcoded confidence=0.85 with structural formula
 |
-|   [!] FIX (92)
+|   [!] FIX (94)
 |   ------------------------------------------------------------------------
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
@@ -215,6 +217,8 @@
 |   [6ac96e4e] 10/03 - fix(dashboard): eliminate flash in CleanCodePanel — isInitialLoad guard + skeleton + fade
 |   [ac4faa44] 10/03 - fix(dashboard): repair plan list — correct mais_plan_creator dir, JSON fields, dual-forma...
 |   [be934112] 10/03 - fix(dashboard): aggregate all plan sources — plan-mode MD + mais_plan_creator JSON
+|   [d49b1ed9] 10/03 - fix(dashboard): show status-edit-btn on row hover with slide-in animation
+|   [aa862ed2] 10/03 - fix(dashboard): add micro pulse-glow to status-edit-btn on row hover
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -356,11 +360,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 30 commit(s)
+|   [CAL] Mon, Mar 2 - 31 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 2
-|       [*] NEW: 9
+|       [*] NEW: 10
 |       [!] FIX: 6
 |       [#] DOCS: 1
 |
@@ -407,7 +411,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 414/1000
+|                                   Auto-generated from git log | Lines: 418/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

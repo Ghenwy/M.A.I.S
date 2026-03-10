@@ -166,6 +166,21 @@ app.post('/api/rsi/run', (req, res) => {
   });
 });
 
+app.post('/api/rsi/patch/review', async (req, res) => {
+  // AP-RSI-REVIEW: Stub pending xterm.js integration
+  // Accepts: { agentName, proposedPatch, dryRun }
+  // Returns: { approved: false, reason, proposedPatch }
+  const { agentName, proposedPatch, dryRun = true } = req.body || {};
+  res.json({
+    approved: false,
+    reason: 'Manual review required -- automated approval not yet implemented',
+    agentName,
+    proposedPatch,
+    dryRun,
+    timestamp: new Date().toISOString()
+  });
+});
+
 app.get('/api/events', (req, res) => {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',

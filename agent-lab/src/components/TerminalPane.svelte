@@ -5,8 +5,8 @@
   let lines: string[] = $state(['[Agent Lab Terminal]', 'Type commands or view eval output here.', '']);
 
   onMount(() => {
-    // Terminal is a display-only log viewer for now
-    // Full xterm integration requires @xterm/xterm import
+    // Log viewer only -- PTY/xterm.js integration deferred (AP-RSI-PTY-001)
+    // @xterm/xterm and @xterm/addon-fit removed from package.json (M-003 fix)
     return () => {};
   });
 
