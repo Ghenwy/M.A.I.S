@@ -160,7 +160,35 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Building heatmap&hellip;</p>
+      <div class="sk-hm-outer" role="status" aria-label="Loading...">
+        <div class="sk-hm-row">
+          <div class="sk-day-labels" aria-hidden="true">
+            {#each [1,2,3,4,5,6,7] as _}
+              <div class="sk-block" style="height:14px;width:24px"></div>
+            {/each}
+          </div>
+          <div class="sk-hm-content">
+            <div class="sk-hm-grid">
+              {#each [1,2,3,4,5] as _}
+                <div class="sk-hm-col">
+                  {#each [1,2,3,4,5,6,7] as _}
+                    <div class="sk-block sk-cell"></div>
+                  {/each}
+                </div>
+              {/each}
+            </div>
+            <div class="sk-agents">
+              {#each [1,2,3,4,5] as _}
+                <div class="sk-agent-row">
+                  <div class="sk-block" style="height:10px;width:16px"></div>
+                  <div class="sk-block" style="height:10px;flex:1"></div>
+                  <div class="sk-block" style="height:10px;width:20px"></div>
+                </div>
+              {/each}
+            </div>
+          </div>
+        </div>
+      </div>
     {:else}
       <div class="hm-outer" role="img" aria-label="Agent execution heatmap — {totalExecutions} executions over 35 days" transition:fade={{ duration: 150 }}>
         <!-- Row: day labels + grid content -->
@@ -267,6 +295,31 @@
 
   .card-body { padding: var(--mais-space-4); }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-hm-outer { display: flex; flex-direction: column; gap: var(--mais-space-2); }
+  .sk-hm-row { display: grid; grid-template-columns: 28px 1fr; gap: 4px; align-items: flex-start; }
+  .sk-day-labels { display: flex; flex-direction: column; gap: 3px; }
+  .sk-hm-content { display: flex; gap: var(--mais-space-4); align-items: flex-start; }
+  .sk-hm-grid { display: flex; gap: 3px; }
+  .sk-hm-col { display: flex; flex-direction: column; gap: 3px; }
+  .sk-cell { width: 14px; height: 14px; border-radius: 2px; }
+  .sk-agents { display: flex; flex-direction: column; gap: var(--mais-space-1); min-width: 120px; }
+  .sk-agent-row { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 4px; }
 
   .hm-outer { display: flex; flex-direction: column; gap: var(--mais-space-2); position: relative; }
 

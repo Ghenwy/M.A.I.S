@@ -139,7 +139,22 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Loading trends&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        <div class="sk-legend-row">
+          {#each [1,2,3] as _}
+            <div class="sk-block" style="height:10px;width:48px"></div>
+          {/each}
+        </div>
+        <div class="sk-block sk-chart-area"></div>
+        <div class="sk-summary-row">
+          {#each [1,2,3] as _}
+            <div class="sk-summary-item">
+              <div class="sk-block" style="height:9px;width:60px"></div>
+              <div class="sk-block" style="height:13px;width:40px"></div>
+            </div>
+          {/each}
+        </div>
+      </div>
     {:else if error}
       <p class="state-msg state-err">{error}</p>
     {:else}
@@ -315,6 +330,27 @@
   .state-err {
     color: #FF6B6B;
   }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-3); }
+  .sk-legend-row { display: flex; gap: var(--mais-space-3); }
+  .sk-chart-area { height: 148px; width: 100%; }
+  .sk-summary-row { display: flex; justify-content: space-around; padding-top: var(--mais-space-3); border-top: 1px solid var(--db-border-sub); }
+  .sk-summary-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 
   .legend {
     display: flex;

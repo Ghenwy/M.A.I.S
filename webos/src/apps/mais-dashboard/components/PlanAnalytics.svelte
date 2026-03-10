@@ -188,7 +188,19 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Loading plan analytics...</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        <div class="sk-stat-row">
+          {#each [1,2,3] as _}
+            <div class="sk-stat-card">
+              <div class="sk-block" style="height:10px;width:60px"></div>
+              <div class="sk-block" style="height:24px;width:48px;margin-top:4px"></div>
+            </div>
+          {/each}
+        </div>
+        {#each [1,2,3,4,5] as _}
+          <div class="sk-block" style="height:14px"></div>
+        {/each}
+      </div>
     {:else if error}
       <p class="error-msg">{error}</p>
     {:else}
@@ -287,4 +299,23 @@
   }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
   .error-msg { font-size: var(--mais-text-xs); color: var(--mais-red, #ef4444); margin: 0; }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-3); }
+  .sk-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--mais-space-3); }
+  .sk-stat-card { display: flex; flex-direction: column; gap: 4px; padding: var(--mais-space-2); background: var(--mais-bg-elevated); border-radius: var(--mais-radius-sm); }
 </style>

@@ -139,7 +139,15 @@
 
   <div class="card-body">
     {#if loading}
-      <p class="state-msg" aria-busy="true">Loading status&hellip;</p>
+      <div class="sk-wrap" role="status" aria-label="Loading...">
+        <div class="sk-grid">
+          <div class="sk-block" style="height:40px"></div>
+          <div class="sk-block" style="height:40px"></div>
+          <div class="sk-block" style="height:28px; grid-column:1/-1"></div>
+          <div class="sk-block" style="height:28px; grid-column:1/-1"></div>
+        </div>
+        <div class="sk-block" style="height:34px; margin-top:var(--mais-space-3)"></div>
+      </div>
     {:else if error && !status}
       <p class="state-msg state-err">{error}</p>
     {:else}
@@ -255,6 +263,24 @@
   .state-err {
     color: #FF6B6B;
   }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(
+      90deg,
+      var(--db-border-sub) 25%,
+      rgba(255,255,255,0.06) 50%,
+      var(--db-border-sub) 75%
+    );
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-3); }
+  .sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mais-space-3); }
 
   .status-grid {
     display: grid;
