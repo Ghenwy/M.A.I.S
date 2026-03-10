@@ -36,17 +36,21 @@
   let updatingId = $state<string | null>(null);
   interface DropdownPos { top: number; left: number; openUp: boolean; }
   let dropdownPos = $state<DropdownPos | null>(null);
+  let containerRef = $state<HTMLElement | null>(null);
 
   function toggleDropdown(e: MouseEvent, planId: string): void {
     e.stopPropagation();
     if (openDropdownId === planId) { openDropdownId = null; dropdownPos = null; return; }
     const btn = e.currentTarget as HTMLElement;
-    const rect = btn.getBoundingClientRect();
-    const dropdownH = 258; // header + 5 options + divider + delete btn
-    const openUp = rect.bottom + dropdownH > window.innerHeight;
+    const btnRect = btn.getBoundingClientRect();
+    const cRect = containerRef?.getBoundingClientRect() ?? { top: 0, left: 0 };
+    const dropdownH = 258;
+    const openUp = btnRect.bottom + dropdownH > window.innerHeight;
     dropdownPos = {
-      top: openUp ? rect.top - dropdownH - 4 : rect.bottom + 4,
-      left: rect.left,
+      top: openUp
+        ? btnRect.top - cRect.top - dropdownH - 4
+        : btnRect.bottom - cRect.top + 4,
+      left: btnRect.left - cRect.left,
       openUp,
     };
     openDropdownId = planId;
@@ -211,7 +215,7 @@
   onscroll={() => { openDropdownId = null; dropdownPos = null; }}
 />
 
-<div class="plan-list-container">
+<div class="plan-list-container" bind:this={containerRef}>
   <!-- Filters + Stale Controls -->
   <div class="list-controls">
     <div class="search-wrap">
@@ -326,49 +330,6 @@
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                     </svg>
                   </button>
-                  {#if openDropdownId === plan.plan_id && dropdownPos}
-                    <div
-                      class="status-dropdown"
-                      class:open-up={dropdownPos.openUp}
-                      style="top:{dropdownPos.top}px;left:{dropdownPos.left}px"
-                      role="listbox"
-                      aria-label="Select status"
-                    >
-                      <div class="dropdown-header">Set status</div>
-                      {#each ALL_STATUSES as s}
-                        <button
-                          class="dropdown-option"
-                          class:current={plan.status === s}
-                          role="option"
-                          aria-selected={plan.status === s}
-                          onclick={(e) => { e.stopPropagation(); void changeStatus(plan.plan_id, s); }}
-                        >
-                          <span class="dot" style="background: {statusColors[s]}"></span>
-                          {statusLabels[s]}
-                          {#if plan.status === s}
-                            <svg class="check-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-                              <polyline points="20 6 9 17 4 12"/>
-                            </svg>
-                          {/if}
-                        </button>
-                      {/each}
-                      <div class="dropdown-divider"></div>
-                      <button
-                        class="dropdown-option dropdown-delete"
-                        class:deleting={deletingId === plan.plan_id}
-                        onclick={(e) => { e.stopPropagation(); void deletePlan(plan.plan_id, plan.request); }}
-                        aria-label="Delete plan"
-                      >
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                          <polyline points="3 6 5 6 21 6"/>
-                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                          <path d="M10 11v6M14 11v6"/>
-                          <path d="M9 6V4h6v2"/>
-                        </svg>
-                        {deletingId === plan.plan_id ? 'Deleting...' : 'Delete plan'}
-                      </button>
-                    </div>
-                  {/if}
                 </div>
               </td>
               <td class="td-phase">{plan.phase}</td>
@@ -391,6 +352,54 @@
         </tbody>
       </table>
     </div>
+  {/if}
+
+  <!-- Status Dropdown — rendered outside table-wrap to escape overflow:auto clipping -->
+  {#if openDropdownId && dropdownPos}
+    {@const activePlan = filteredPlans().find(p => p.plan_id === openDropdownId)}
+    {#if activePlan}
+      <div
+        class="status-dropdown"
+        class:open-up={dropdownPos.openUp}
+        style="top:{dropdownPos.top}px;left:{dropdownPos.left}px"
+        role="listbox"
+        aria-label="Select status"
+      >
+        <div class="dropdown-header">Set status</div>
+        {#each ALL_STATUSES as s}
+          <button
+            class="dropdown-option"
+            class:current={activePlan.status === s}
+            role="option"
+            aria-selected={activePlan.status === s}
+            onclick={(e) => { e.stopPropagation(); void changeStatus(activePlan.plan_id, s); }}
+          >
+            <span class="dot" style="background: {statusColors[s]}"></span>
+            {statusLabels[s]}
+            {#if activePlan.status === s}
+              <svg class="check-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            {/if}
+          </button>
+        {/each}
+        <div class="dropdown-divider"></div>
+        <button
+          class="dropdown-option dropdown-delete"
+          class:deleting={deletingId === activePlan.plan_id}
+          onclick={(e) => { e.stopPropagation(); void deletePlan(activePlan.plan_id, activePlan.request); }}
+          aria-label="Delete plan"
+        >
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+            <path d="M9 6V4h6v2"/>
+          </svg>
+          {deletingId === activePlan.plan_id ? 'Deleting...' : 'Delete plan'}
+        </button>
+      </div>
+    {/if}
   {/if}
 
   <!-- Detail Panel -->
@@ -467,6 +476,7 @@
 
 <style>
   .plan-list-container {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--mais-space-3);
@@ -718,8 +728,8 @@
   }
 
   .status-dropdown {
-    position: fixed;
-    z-index: 9999;
+    position: absolute;
+    z-index: 200;
     background: var(--mais-bg-elevated, #1a1a2e);
     border: 1px solid var(--db-card-border, rgba(255,255,255,0.1));
     border-radius: 8px;
