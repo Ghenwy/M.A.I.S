@@ -34,6 +34,23 @@
   let searchQuery = $state('');
   let openDropdownId = $state<string | null>(null);
   let updatingId = $state<string | null>(null);
+  interface DropdownPos { top: number; left: number; openUp: boolean; }
+  let dropdownPos = $state<DropdownPos | null>(null);
+
+  function toggleDropdown(e: MouseEvent, planId: string): void {
+    e.stopPropagation();
+    if (openDropdownId === planId) { openDropdownId = null; dropdownPos = null; return; }
+    const btn = e.currentTarget as HTMLElement;
+    const rect = btn.getBoundingClientRect();
+    const dropdownH = 258; // header + 5 options + divider + delete btn
+    const openUp = rect.bottom + dropdownH > window.innerHeight;
+    dropdownPos = {
+      top: openUp ? rect.top - dropdownH - 4 : rect.bottom + 4,
+      left: rect.left,
+      openUp,
+    };
+    openDropdownId = planId;
+  }
   let staleThreshold = $state(90);
   let archiving = $state(false);
   let archiveResult = $state<string | null>(null);
@@ -189,7 +206,10 @@
   }
 </script>
 
-<svelte:window onclick={() => { openDropdownId = null; }} />
+<svelte:window
+  onclick={() => { openDropdownId = null; dropdownPos = null; }}
+  onscroll={() => { openDropdownId = null; dropdownPos = null; }}
+/>
 
 <div class="plan-list-container">
   <!-- Filters + Stale Controls -->
@@ -201,10 +221,13 @@
       </svg>
       <input
         type="text"
+        id="plan-list-search"
+        name="plan-list-search"
         class="search-input"
         placeholder="Search plans..."
         bind:value={searchQuery}
         aria-label="Search plans"
+        autocomplete="off"
       />
     </div>
     <div class="status-filters" role="group" aria-label="Filter by status">
@@ -230,7 +253,7 @@
       {#if archiveResult}
         <span class="archive-result">{archiveResult}</span>
       {/if}
-      <select class="threshold-select" bind:value={staleThreshold} aria-label="Stale threshold">
+      <select id="stale-threshold" name="stale-threshold" class="threshold-select" bind:value={staleThreshold} aria-label="Stale threshold">
         <option value={30}>30d</option>
         <option value={60}>60d</option>
         <option value={90}>90d</option>
@@ -293,7 +316,7 @@
                   <button
                     class="status-edit-btn"
                     class:updating={updatingId === plan.plan_id}
-                    onclick={(e) => { e.stopPropagation(); openDropdownId = openDropdownId === plan.plan_id ? null : plan.plan_id; }}
+                    onclick={(e) => toggleDropdown(e, plan.plan_id)}
                     aria-label="Change status"
                     aria-expanded={openDropdownId === plan.plan_id}
                     title="Change status"
@@ -303,8 +326,14 @@
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                     </svg>
                   </button>
-                  {#if openDropdownId === plan.plan_id}
-                    <div class="status-dropdown" role="listbox" aria-label="Select status">
+                  {#if openDropdownId === plan.plan_id && dropdownPos}
+                    <div
+                      class="status-dropdown"
+                      class:open-up={dropdownPos.openUp}
+                      style="top:{dropdownPos.top}px;left:{dropdownPos.left}px"
+                      role="listbox"
+                      aria-label="Select status"
+                    >
                       <div class="dropdown-header">Set status</div>
                       {#each ALL_STATUSES as s}
                         <button
@@ -689,10 +718,8 @@
   }
 
   .status-dropdown {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    z-index: 50;
+    position: fixed;
+    z-index: 9999;
     background: var(--mais-bg-elevated, #1a1a2e);
     border: 1px solid var(--db-card-border, rgba(255,255,255,0.1));
     border-radius: 8px;
@@ -701,8 +728,13 @@
     overflow: hidden;
     animation: dropdown-in 0.12s ease;
   }
+  .status-dropdown.open-up { animation-name: dropdown-in-up; }
   @keyframes dropdown-in {
     from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes dropdown-in-up {
+    from { opacity: 0; transform: translateY(4px) scale(0.97); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
   .dropdown-header {
