@@ -546,8 +546,17 @@
     transform: translateX(5px);
     transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s, color 0.15s;
   }
-  :global(tr:hover) .status-edit-btn,
+  :global(tr:hover) .status-edit-btn {
+    opacity: 1;
+    transform: translateX(0);
+    animation: btn-glow 0.6s ease-out 0.14s both;
+  }
   .status-edit-btn:focus-visible { opacity: 1; transform: translateX(0); }
+  @keyframes btn-glow {
+    0%   { box-shadow: none; }
+    35%  { box-shadow: 0 0 7px 2px rgba(168, 85, 247, 0.5); }
+    100% { box-shadow: none; }
+  }
   .status-edit-btn:hover {
     background: rgba(147, 51, 234, 0.15);
     color: #a855f7;
