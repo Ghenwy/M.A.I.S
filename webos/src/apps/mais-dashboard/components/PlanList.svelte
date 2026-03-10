@@ -23,8 +23,12 @@
   const { plans, onRefresh }: Props = $props();
 
   type StatusFilter = 'all' | 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
+  type SortCol = 'status' | 'confidence' | 'created_at';
+  type SortDir = 'asc' | 'desc';
 
   let filterStatus = $state<StatusFilter>('all');
+  let sortCol = $state<SortCol>('created_at');
+  let sortDir = $state<SortDir>('desc');
   let selectedPlan = $state<PlanSummary | null>(null);
   let searchQuery = $state('');
   let openDropdownId = $state<string | null>(null);
@@ -55,6 +59,19 @@
 
   const ALL_STATUSES = ['in_progress', 'awaiting_approval', 'completed', 'cancelled', 'archived'] as const;
 
+  const STATUS_ORDER: Record<string, number> = {
+    in_progress: 0, awaiting_approval: 1, completed: 2, cancelled: 3, archived: 4,
+  };
+
+  function toggleSort(col: SortCol): void {
+    if (sortCol === col) {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortCol = col;
+      sortDir = col === 'created_at' ? 'desc' : 'asc';
+    }
+  }
+
   const filteredPlans = $derived(() => {
     let result = localPlans.filter(p => p.status !== 'archived');
     if (filterStatus !== 'all') {
@@ -68,6 +85,17 @@
         p.agents.some(a => a.toLowerCase().includes(q))
       );
     }
+    result = [...result].sort((a, b) => {
+      let cmp = 0;
+      if (sortCol === 'created_at') {
+        cmp = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      } else if (sortCol === 'confidence') {
+        cmp = a.confidence - b.confidence;
+      } else if (sortCol === 'status') {
+        cmp = (STATUS_ORDER[a.status] ?? 5) - (STATUS_ORDER[b.status] ?? 5);
+      }
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
     return result;
   });
 
@@ -192,11 +220,26 @@
           <tr>
             <th>ID</th>
             <th>Request</th>
-            <th>Status</th>
+            <th
+              class="th-sortable"
+              class:sort-active={sortCol === 'status'}
+              aria-sort={sortCol === 'status' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+              onclick={() => toggleSort('status')}
+            >Status<span class="sort-icon" class:flipped={sortCol === 'status' && sortDir === 'asc'}>▼</span></th>
             <th>Phase</th>
             <th>Agents</th>
-            <th>Confidence</th>
-            <th>Created</th>
+            <th
+              class="th-sortable"
+              class:sort-active={sortCol === 'confidence'}
+              aria-sort={sortCol === 'confidence' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+              onclick={() => toggleSort('confidence')}
+            >Conf.<span class="sort-icon" class:flipped={sortCol === 'confidence' && sortDir === 'asc'}>▼</span></th>
+            <th
+              class="th-sortable"
+              class:sort-active={sortCol === 'created_at'}
+              aria-sort={sortCol === 'created_at' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+              onclick={() => toggleSort('created_at')}
+            >Created<span class="sort-icon" class:flipped={sortCol === 'created_at' && sortDir === 'asc'}>▼</span></th>
           </tr>
         </thead>
         <tbody>
@@ -489,7 +532,26 @@
     position: sticky;
     top: 0;
     z-index: 1;
+    white-space: nowrap;
+    user-select: none;
   }
+  .th-sortable {
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .th-sortable:hover { color: var(--db-text); }
+  .th-sortable.sort-active { color: #a855f7; }
+  .sort-icon {
+    display: inline-block;
+    font-size: 8px;
+    margin-left: 3px;
+    opacity: 0.4;
+    vertical-align: middle;
+    transition: transform 0.18s ease, opacity 0.15s;
+  }
+  .th-sortable:hover .sort-icon { opacity: 0.7; }
+  .sort-active .sort-icon { opacity: 1; }
+  .sort-icon.flipped { transform: rotate(180deg); }
   .plan-table td {
     padding: var(--mais-space-2) var(--mais-space-3);
     border-bottom: 1px solid var(--db-border-sub);

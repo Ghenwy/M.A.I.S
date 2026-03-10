@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:08 UTC                                                                   Total Commits: 442  
+|  Generated: 2026-03-10 12:12 UTC                                                                   Total Commits: 443  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 442 commits | 143 features | 113 fixes | Last: 10 mar 2026
+[R] 443 commits | 143 features | 114 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   304 commits  (43.4/day)
-|     Last 30d:  442 commits  (14.7/day)
-|     Last 90d:  442 commits  (4.9/day)
+|     Last 7d:   305 commits  (43.6/day)
+|     Last 30d:  443 commits  (14.8/day)
+|     Last 90d:  443 commits  (4.9/day)
 |
 +======================================================================================================================
 
@@ -122,7 +122,7 @@
 |   [8ab18fe8] 10/03 - feat(agent-lab): implement RSI Loop v2.0 + Agent Lab Dashboard + Enhanced Eval Engine
 |   [9f3cebad] 10/03 - feat(dashboard): manual status dropdown + archive-stale in Plan List
 |
-|   [!] FIX (93)
+|   [!] FIX (94)
 |   ------------------------------------------------------------------------
 |   [47eaa1a2] 02/03 - fix(e2e): use relative baseURL in apps.spec.ts instead of hardcoded port
 |   [fd474fb0] 02/03 - fix(webos): HD wallpaper + zero svelte-check warnings
@@ -217,6 +217,7 @@
 |   [ac4faa44] 10/03 - fix(dashboard): repair plan list — correct mais_plan_creator dir, JSON fields, dual-forma...
 |   [be934112] 10/03 - fix(dashboard): aggregate all plan sources — plan-mode MD + mais_plan_creator JSON
 |   [d49b1ed9] 10/03 - fix(dashboard): show status-edit-btn on row hover with slide-in animation
+|   [aa862ed2] 10/03 - fix(dashboard): add micro pulse-glow to status-edit-btn on row hover
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -409,7 +410,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 416/1000
+|                                   Auto-generated from git log | Lines: 417/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
