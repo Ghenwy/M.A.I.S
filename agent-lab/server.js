@@ -184,7 +184,64 @@ app.get('/api/rsi/diagnosis', (_req, res) => {
 
 app.post('/api/eval/run', (req, res) => {
   const scriptPath = resolve(HARDENING_DIR, 'agent-eval-autopilot.js');
-  const args = ['--output', 'json'];
+  const ITER_LABELS = ['Static Analysis', 'Contract Compliance', 'Content Quality', 'Benchmark + Regression'];
+  let iterNum = 0;
+
+  function runNext() {
+    if (iterNum >= 4) {
+      broadcastSSE({ type: 'done', data: { exitCode: 0 }, timestamp: new Date().toISOString() });
+      return res.json({ ok: true, data: { iterations: 4 } });
+    }
+    iterNum++;
+    const n = iterNum;
+    const label = ITER_LABELS[n - 1];
+
+    broadcastSSE({ type: 'iter:start', data: { iteration: n, label, status: 'running' }, timestamp: new Date().toISOString() });
+    broadcastSSE({ type: 'progress', data: `[EVAL] Iteration ${n}/4: ${label}...`, timestamp: new Date().toISOString() });
+
+    const child = spawn('node', [scriptPath, '--iteration', String(n)], {
+      cwd: projectRoot,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+
+    child.stdout.on('data', (chunk) => {
+      broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
+    });
+
+    child.stderr.on('data', (chunk) => {
+      broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
+    });
+
+    child.on('close', (code) => {
+      if (code !== 0) {
+        broadcastSSE({ type: 'iter:done', data: { iteration: n, status: 'error' }, timestamp: new Date().toISOString() });
+        broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
+        return res.json({ ok: false, data: { error: `Iteration ${n} failed (exit ${code})` } });
+      }
+      broadcastSSE({ type: 'iter:done', data: { iteration: n, status: 'done', label }, timestamp: new Date().toISOString() });
+      broadcastSSE({ type: 'progress', data: `[EVAL] Iteration ${n}/4 complete: ${label}`, timestamp: new Date().toISOString() });
+      runNext();
+    });
+  }
+
+  runNext();
+});
+
+app.post('/api/rsi/run', (req, res) => {
+  const { mode, agent } = req.body || {};
+  const scriptPath = resolve(HARDENING_DIR, 'rsi-loop.js');
+  const args = [];
+
+  if (mode === 'diagnose') {
+    args.push('--diagnose-only');
+    if (agent) args.push('--agent', agent);
+    else args.push('--all-eligible');
+  } else {
+    // Batch mode emits per-agent progress: [BATCH] [N/N] Processing mais_xxx...
+    args.push('--batch');
+    if (agent) args.push('--agent', agent);
+    // batch mode handles all-eligible by default
+  }
 
   const child = spawn('node', [scriptPath, ...args], {
     cwd: projectRoot,
@@ -198,47 +255,12 @@ app.post('/api/eval/run', (req, res) => {
   });
 
   child.stderr.on('data', (chunk) => {
-    broadcastSSE({ type: 'error', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
-  });
-
-  child.on('close', (code) => {
-    broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
-    try {
-      res.json({ ok: code === 0, data: JSON.parse(output) });
-    } catch {
-      res.json({ ok: code === 0, data: output });
-    }
-  });
-});
-
-app.post('/api/rsi/run', (req, res) => {
-  const { mode, agent, allEligible } = req.body || {};
-  const scriptPath = resolve(HARDENING_DIR, 'rsi-loop.js');
-  const args = [];
-
-  if (mode === 'diagnose') args.push('--diagnose-only');
-  if (agent) args.push('--agent', agent);
-  else if (allEligible) args.push('--all-eligible');
-  else args.push('--all-eligible');
-
-  const child = spawn('node', [scriptPath, ...args], {
-    cwd: projectRoot,
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-
-  let output = '';
-  child.stdout.on('data', (chunk) => {
-    output += chunk.toString();
     broadcastSSE({ type: 'progress', data: chunk.toString().trim(), timestamp: new Date().toISOString() });
   });
 
   child.on('close', (code) => {
     broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
-    try {
-      res.json({ ok: code === 0, data: JSON.parse(output) });
-    } catch {
-      res.json({ ok: code === 0, data: output });
-    }
+    res.json({ ok: code === 0, data: output });
   });
 });
 
