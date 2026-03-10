@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 12:42 UTC                                                                   Total Commits: 446  
+|  Generated: 2026-03-10 12:46 UTC                                                                   Total Commits: 448  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 446 commits | 145 features | 115 fixes | Last: 10 mar 2026
+[R] 448 commits | 147 features | 115 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   306 commits  (43.7/day)
-|     Last 30d:  446 commits  (14.9/day)
-|     Last 90d:  446 commits  (5.0/day)
+|     Last 7d:   308 commits  (44.0/day)
+|     Last 30d:  448 commits  (14.9/day)
+|     Last 90d:  448 commits  (5.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (94)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -122,6 +122,8 @@
 |   [9f3cebad] 10/03 - feat(dashboard): manual status dropdown + archive-stale in Plan List
 |   [c0a842d4] 10/03 - feat(dashboard): add sortable columns to Plan List
 |   [3a0b6475] 10/03 - feat(dashboard): replace hardcoded confidence=0.85 with structural formula
+|   [d876a509] 10/03 - feat(dashboard): add plan delete + Archived filter section to Plan List
+|   [8ea03e7a] 10/03 - feat(rsi): implement UC-08/09/10/11 — P2/P3 missing UCs
 |
 |   [!] FIX (94)
 |   ------------------------------------------------------------------------
@@ -411,7 +413,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 418/1000
+|                                   Auto-generated from git log | Lines: 420/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

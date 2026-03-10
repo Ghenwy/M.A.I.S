@@ -987,7 +987,6 @@ async function handlePlanList(ctx: RequestContext): Promise<void> {
     const plans = await loadAllPlans(maisRoot);
 
     const result = plans
-      .filter(p => p.status !== 'archived')
       .map(p => ({
         plan_id: p.planId,
         request: p.projectName,
