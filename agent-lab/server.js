@@ -153,6 +153,9 @@ function parseClaudeStreamLine(line) {
   return null;
 }
 
+// Ordered RSI phases — index+1 maps to IterStatusBar iteration number.
+const RSI_PHASE_ORDER = ['OBSERVE', 'REFLECT', 'JUDGE', 'WRITE', 'VERIFY', 'LEARN'];
+
 /**
  * Wires a spawned claude child process to PTY broadcast and SSE events.
  * @param {import('child_process').ChildProcess} child
@@ -160,6 +163,7 @@ function parseClaudeStreamLine(line) {
  */
 function streamToTerminalAndParseIter(child, evalMode = false) {
   let buffer = '';
+  let currentRsiIter = 0; // tracks which RSI iteration is active
 
   child.stdout.on('data', (chunk) => {
     buffer += chunk.toString();
@@ -186,10 +190,19 @@ function streamToTerminalAndParseIter(child, evalMode = false) {
         }
       }
 
-      // RSI phases
+      // RSI phases: [RSI:PHASE] → advance IterStatusBar + emit progress
       const mRsi = text.match(/\[RSI:([A-Z]+)\]/);
       if (mRsi) {
         broadcastSSE({ type: 'progress', data: text.trim(), timestamp: new Date().toISOString() });
+        const phaseIdx = RSI_PHASE_ORDER.indexOf(mRsi[1]) + 1; // 1-6, or 0 if unknown
+        if (phaseIdx > 0) {
+          // Mark previous phase done before starting the new one
+          if (currentRsiIter > 0) {
+            broadcastSSE({ type: 'iter:done', data: { iteration: currentRsiIter, status: 'done' }, timestamp: new Date().toISOString() });
+          }
+          currentRsiIter = phaseIdx;
+          broadcastSSE({ type: 'iter:start', data: { iteration: phaseIdx }, timestamp: new Date().toISOString() });
+        }
       }
     }
   });
@@ -199,6 +212,10 @@ function streamToTerminalAndParseIter(child, evalMode = false) {
   });
 
   child.on('close', (code) => {
+    // Close out the last active RSI phase
+    if (currentRsiIter > 0) {
+      broadcastSSE({ type: 'iter:done', data: { iteration: currentRsiIter, status: code === 0 ? 'done' : 'error' }, timestamp: new Date().toISOString() });
+    }
     broadcastSSE({ type: 'done', data: { exitCode: code }, timestamp: new Date().toISOString() });
     broadcastTerminal(`\r\n[PROCESS EXITED: ${code ?? 0}]\r\n`);
   });
