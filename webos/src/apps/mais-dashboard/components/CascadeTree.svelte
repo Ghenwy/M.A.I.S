@@ -2,6 +2,7 @@
   // F-MR-08: Cascade Tree — expandable knowledge tree from frameworkMemory.json
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -144,7 +145,7 @@
         <p class="empty-hint">Run <code>/mais-learn</code> after a session to populate frameworkMemory.</p>
       </div>
     {:else}
-      <div class="tree-layout">
+      <div class="tree-layout" transition:fade={{ duration: 150 }}>
         <div class="tree-wrap" role="tree" aria-label="Framework knowledge tree">
           {#each nodes as node}
             <div class="tree-group" role="treeitem" aria-selected="false" aria-expanded={node.expanded}>

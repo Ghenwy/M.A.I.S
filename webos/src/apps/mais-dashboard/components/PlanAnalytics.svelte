@@ -2,6 +2,7 @@
   // G-8: Plan Analytics Dashboard — main component with sub-tabs
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import PlanMetrics from './PlanMetrics.svelte';
   import PlanList from './PlanList.svelte';
   import AgentWorkload from './AgentWorkload.svelte';
@@ -17,6 +18,7 @@
   let agentWorkload = $state<AgentWorkloadData[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let isInitialLoad = $state(true);
 
   interface PlanSummary {
     plan_id: string;
@@ -99,7 +101,7 @@
   });
 
   async function loadData(): Promise<void> {
-    loading = true;
+    if (isInitialLoad) loading = true;
     error = null;
     try {
       const [plansRes, metricsRes, workloadRes] = await Promise.all([
@@ -143,8 +145,10 @@
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to load plan data';
       agentWorkload = FIXTURE_WORKLOAD;
+    } finally {
+      loading = false;
+      isInitialLoad = false;
     }
-    loading = false;
   }
 </script>
 
@@ -188,6 +192,7 @@
     {:else if error}
       <p class="error-msg">{error}</p>
     {:else}
+      <div transition:fade={{ duration: 150 }}>
       {#if activeSubTab === 'overview'}
         <PlanMetrics {metrics} totalPlans={plans.length} />
       {:else if activeSubTab === 'list'}
@@ -195,6 +200,7 @@
       {:else if activeSubTab === 'workload'}
         <AgentWorkload data={agentWorkload} />
       {/if}
+      </div>
     {/if}
   </div>
 </section>

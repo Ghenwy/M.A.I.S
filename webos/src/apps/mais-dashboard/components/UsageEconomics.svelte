@@ -2,6 +2,7 @@
   // F-MR-09: Usage Economics — skill usage bar chart from agentMemory.json + skills.json
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   interface Props { bus: EventBus; }
@@ -110,7 +111,7 @@
     {:else if skills.length === 0}
       <p class="state-msg">No usage data available.</p>
     {:else}
-      <div class="bar-chart" role="list" aria-label="Skill usage bar chart">
+      <div class="bar-chart" role="list" aria-label="Skill usage bar chart" transition:fade={{ duration: 150 }}>
         {#each skills as skill}
           <div class="bar-row" role="listitem">
             <span class="skill-name" title={skill.name}>{skill.name}</span>

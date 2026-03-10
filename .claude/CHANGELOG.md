@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 09:29 UTC                                                                   Total Commits: 430  
+|  Generated: 2026-03-10 09:51 UTC                                                                   Total Commits: 431  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 430 commits | 139 features | 108 fixes | Last: 10 mar 2026
+[R] 431 commits | 139 features | 108 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   302 commits  (43.1/day)
-|     Last 30d:  430 commits  (14.3/day)
-|     Last 90d:  430 commits  (4.8/day)
+|     Last 30d:  431 commits  (14.4/day)
+|     Last 90d:  431 commits  (4.8/day)
 |
 +======================================================================================================================
 
@@ -120,9 +120,8 @@
 |   [4e9c5b23] 10/03 - feat(dashboard): add 90s graceful degradation polling + fixture fallbacks (closes #70)
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |
-|   [!] FIX (93)
+|   [!] FIX (92)
 |   ------------------------------------------------------------------------
-|   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
 |   [d970054b] 02/03 - fix(webos): resolve Svelte 5 reactivity warning + tsconfig composite emit conflict
 |   [fe013f56] 02/03 - fix(bot-ipc): ensure IPC dir exists before write ops to fix CI ENOENT
 |   [0e5640fc] 02/03 - fix(test): replace hardcoded /tmp/ with os.tmpdir() in fixer-scripts test
@@ -277,7 +276,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (55)
+|   [~] CHORE (56)
 |   ------------------------------------------------------------------------
 |   [af9bc02c] 02/03 - chore(framework): sync session state — webOS branch completion (2026-03-02)
 |   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
@@ -334,6 +333,7 @@
 |   [c60f1f8b] 09/03 - chore(audit): fix 7 remaining inventory drifts post-audit
 |   [0e25708c] 09/03 - chore(changelog): update post-session fixes (416 commits, 103 fixes)
 |   [e605e6a0] 10/03 - chore(changelog): update post-session — agent-eval grade refactor + benchmark panel
+|   [60fb2645] 10/03 - chore(agents): expand MEMORY section with heartbeat and domain-health protocol
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -356,12 +356,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 20 commit(s)
+|   [CAL] Mon, Mar 2 - 21 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 5
 |       [=] OTHER: 1
 |       [*] NEW: 7
-|       [!] FIX: 1
+|       [!] FIX: 2
 |
 |   [CAL] Fri, Feb 27 - 34 commit(s)
 |       [#] DOCS: 8

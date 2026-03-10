@@ -1,6 +1,7 @@
 <script lang="ts">
   // G-XX: Agent Usage Donut — top-5 agents by execution count from agentMemory.json
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
 
   const CX = 54;
@@ -106,7 +107,7 @@
     {:else if agents.length === 0}
       <p class="empty-msg">No agent executions yet.</p>
     {:else}
-      <div class="donut-wrap" role="img" aria-label="Agent usage donut: top {agents.length} agents">
+      <div class="donut-wrap" role="img" aria-label="Agent usage donut: top {agents.length} agents" transition:fade={{ duration: 150 }}>
         <svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
           <!-- Track -->
           <circle cx={CX} cy={CY} r={R} fill="none" style="stroke: var(--db-border-sub)" stroke-width="14"/>
