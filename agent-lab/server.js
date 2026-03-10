@@ -350,7 +350,7 @@ app.post('/api/eval/run', async (req, res) => {
 });
 
 app.post('/api/rsi/run', async (req, res) => {
-  const { mode } = req.body || {};
+  const { mode, agent } = req.body || {};
   const scriptPath = resolve(HARDENING_DIR, 'rsi-loop.js');
 
   if (mode === 'diagnose') {
@@ -391,7 +391,10 @@ app.post('/api/rsi/run', async (req, res) => {
     const diagnosis = diagnosisAi ?? diagnosisStatic ?? {};
 
     const promptTemplate = readTextFile(promptPath) ?? 'Run RSI cycle on MAIS+ agents.';
-    const fullPrompt = promptTemplate + '\n\nDATA:\n' + JSON.stringify({ benchmark, diagnosis });
+    const agentConstraint = agent
+      ? `\n\nCONSTRAINT: Only process the agent "${agent}". Ignore all other agents regardless of their scores.`
+      : '';
+    const fullPrompt = promptTemplate + agentConstraint + '\n\nDATA:\n' + JSON.stringify({ benchmark, diagnosis, target_agent: agent || null });
 
     res.json({ ok: true, data: { started: true, mode: 'rsi' } });
 
@@ -430,6 +433,135 @@ app.post('/api/benchmark/real', (_req, res) => {
     cwd: __dirname, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe']
   });
   streamToTerminalAndParseIter(child, false, 'benchmark');
+});
+
+// POST /api/pipeline/run  — strict 5-step pipeline for a single agent
+app.post('/api/pipeline/run', async (req, res) => {
+  const { agent } = req.body || {};
+  if (!agent) return res.status(400).json({ error: 'agent required' });
+
+  res.json({ ok: true, message: `Pipeline started for ${agent}` });
+
+  const MAX_LOOPS = 3;
+  let loop = 0;
+  let baselineScore = null;
+
+  broadcastTerminal(`\r\n[PIPELINE] Starting 5-step pipeline for ${agent}\r\n`);
+  broadcastSSE({ type: 'pipeline:start', data: { agent }, timestamp: new Date().toISOString() });
+
+  while (loop < MAX_LOOPS) {
+    loop++;
+    broadcastTerminal(`\r\n[PIPELINE] Loop ${loop}/${MAX_LOOPS}\r\n`);
+
+    // ── STEP 1: ANALYZE ──────────────────────────────────────────────
+    broadcastTerminal('\r\n[PIPELINE:1] ANALYZE — running real benchmark...\r\n');
+    broadcastSSE({ type: 'pipeline:step', data: { step: 1, name: 'ANALYZE', loop }, timestamp: new Date().toISOString() });
+
+    let analyzeResult = null;
+    try {
+      const rawBench = execSync(
+        `node benchmark-runner.js --agent ${agent} --output json`,
+        { cwd: __dirname, env: CLEAN_ENV, encoding: 'utf8', timeout: 120000 }
+      );
+      const parsed = JSON.parse(rawBench);
+      analyzeResult = parsed.agents && parsed.agents[0];
+      if (baselineScore === null) baselineScore = analyzeResult?.task_score ?? 0;
+      broadcastTerminal(`[PIPELINE:1] task_score=${analyzeResult?.task_score} doc_score=${analyzeResult?.doc_score} elapsed=${analyzeResult?.task_evidence?.elapsed_ms}ms\r\n`);
+      broadcastSSE({ type: 'pipeline:analyze', data: { agent, result: analyzeResult }, timestamp: new Date().toISOString() });
+    } catch (e) {
+      broadcastTerminal(`[PIPELINE:1] WARN: benchmark failed — ${e.message}\r\n`);
+    }
+
+    // ── STEP 2: DIAGNOSE ──────────────────────────────────────────────
+    broadcastTerminal('\r\n[PIPELINE:2] DIAGNOSE — root cause analysis...\r\n');
+    broadcastSSE({ type: 'pipeline:step', data: { step: 2, name: 'DIAGNOSE', loop }, timestamp: new Date().toISOString() });
+
+    const missed = analyzeResult?.task_evidence?.patterns_missed ?? [];
+    const antiFound = analyzeResult?.task_evidence?.anti_found ?? [];
+    const evidence = analyzeResult?.task_evidence?.evidence ?? '';
+
+    const diagnosis = {
+      agent,
+      patterns_missed: missed,
+      anti_found: antiFound,
+      evidence_preview: evidence.slice(0, 500),
+      root_causes: missed.map(p => `Pattern "${p}" not produced — agent .md may lack explicit instruction or example for this pattern`)
+    };
+    broadcastTerminal(`[PIPELINE:2] missed=${missed.length} patterns, anti=${antiFound.length}\r\n`);
+    broadcastSSE({ type: 'pipeline:diagnose', data: { agent, diagnosis }, timestamp: new Date().toISOString() });
+
+    // ── STEP 3: RSI LOOP ──────────────────────────────────────────────
+    broadcastTerminal('\r\n[PIPELINE:3] RSI — patching agent based on diagnosis...\r\n');
+    broadcastSSE({ type: 'pipeline:step', data: { step: 3, name: 'RSI', loop }, timestamp: new Date().toISOString() });
+
+    if (missed.length > 0 || antiFound.length > 0) {
+      const promptPath = resolve(PROMPTS_DIR, 'rsi-prompt.md');
+      const promptTemplate = readTextFile(promptPath) ?? 'Run RSI cycle.';
+      const rsiConstraint = `\n\nCONSTRAINT: Only process the agent "${agent}". Focus ONLY on fixing these missing patterns: ${missed.join(', ')}. Anti-patterns to remove: ${antiFound.join(', ') || 'none'}. Evidence from real execution: ${evidence.slice(0, 300)}`;
+      const fullPrompt = promptTemplate + rsiConstraint + '\n\nDATA:\n' + JSON.stringify({
+        target_agent: agent,
+        patterns_missed: missed,
+        anti_found: antiFound
+      });
+
+      await new Promise((resolve_p) => {
+        const child = spawn(CLAUDE_BIN, [
+          '-p', fullPrompt,
+          '--allowed-tools', 'Read,Edit,Write,Bash',
+          '--output-format', 'stream-json', '--verbose',
+        ], { cwd: projectRoot, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe'] });
+        child.on('close', resolve_p);
+        streamToTerminalAndParseIter(child, false, 'rsi');
+      });
+    } else {
+      broadcastTerminal('[PIPELINE:3] No patterns missed — skipping RSI patch\r\n');
+    }
+
+    // ── STEP 4: RE-EVAL ──────────────────────────────────────────────
+    broadcastTerminal('\r\n[PIPELINE:4] RE-EVAL — same benchmark suite...\r\n');
+    broadcastSSE({ type: 'pipeline:step', data: { step: 4, name: 'RE-EVAL', loop }, timestamp: new Date().toISOString() });
+
+    let reEvalResult = null;
+    try {
+      const rawReEval = execSync(
+        `node benchmark-runner.js --agent ${agent} --output json`,
+        { cwd: __dirname, env: CLEAN_ENV, encoding: 'utf8', timeout: 120000 }
+      );
+      const parsedRe = JSON.parse(rawReEval);
+      reEvalResult = parsedRe.agents && parsedRe.agents[0];
+      broadcastTerminal(`[PIPELINE:4] re-eval task_score=${reEvalResult?.task_score}\r\n`);
+      broadcastSSE({ type: 'pipeline:reeval', data: { agent, result: reEvalResult }, timestamp: new Date().toISOString() });
+    } catch (e) {
+      broadcastTerminal(`[PIPELINE:4] WARN: re-eval failed — ${e.message}\r\n`);
+    }
+
+    // ── STEP 5: GATE ──────────────────────────────────────────────────
+    broadcastTerminal('\r\n[PIPELINE:5] GATE — evaluating improvement...\r\n');
+    broadcastSSE({ type: 'pipeline:step', data: { step: 5, name: 'GATE', loop }, timestamp: new Date().toISOString() });
+
+    const scoreBefore = analyzeResult?.task_score ?? 0;
+    const scoreAfter = reEvalResult?.task_score ?? 0;
+    const delta = scoreAfter - scoreBefore;
+    const newAnti = (reEvalResult?.task_evidence?.anti_found ?? []).length;
+    const passed = delta > 0 && newAnti === 0;
+
+    broadcastTerminal(`[PIPELINE:5] before=${scoreBefore} after=${scoreAfter} delta=${delta > 0 ? '+' : ''}${delta} anti=${newAnti} → ${passed ? 'PASS' : 'FAIL'}\r\n`);
+    broadcastSSE({ type: 'pipeline:gate', data: { agent, scoreBefore, scoreAfter, delta, newAnti, passed, loop }, timestamp: new Date().toISOString() });
+
+    if (passed) {
+      broadcastTerminal(`\r\n[PIPELINE] DONE — ${agent} improved +${delta} points after ${loop} loop(s)\r\n`);
+      broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore, finalScore: scoreAfter, delta: scoreAfter - baselineScore, loops: loop, status: 'IMPROVED' }, timestamp: new Date().toISOString() });
+      return;
+    }
+
+    if (loop >= MAX_LOOPS) {
+      broadcastTerminal(`\r\n[PIPELINE] MAX LOOPS reached — no improvement after ${MAX_LOOPS} attempts\r\n`);
+      broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore, finalScore: scoreAfter, delta: scoreAfter - (baselineScore ?? 0), loops: loop, status: 'NO_IMPROVEMENT' }, timestamp: new Date().toISOString() });
+      return;
+    }
+
+    broadcastTerminal(`[PIPELINE:5] FAIL — looping back to DIAGNOSE (attempt ${loop + 1}/${MAX_LOOPS})\r\n`);
+  }
 });
 
 // GET /api/benchmark/real

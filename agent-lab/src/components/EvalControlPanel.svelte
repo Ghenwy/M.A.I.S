@@ -5,9 +5,10 @@
     onRunRsi?: () => void;
     onDiagnoseOnly?: () => void;
     onRunBenchmark?: () => void;
+    onRunPipeline?: () => void;
   }
 
-  let { running = false, onRunEval, onRunRsi, onDiagnoseOnly, onRunBenchmark }: Props = $props();
+  let { running = false, onRunEval, onRunRsi, onDiagnoseOnly, onRunBenchmark, onRunPipeline }: Props = $props();
 </script>
 
 <div class="panel control-panel" data-testid="control-panel">
@@ -25,6 +26,9 @@
     <button class="btn btn-warning" data-testid="btn-benchmark" disabled={running} onclick={() => onRunBenchmark?.()}>
       REAL BENCH
     </button>
+    <button class="btn btn-pipeline" data-testid="btn-pipeline" disabled={running} onclick={() => onRunPipeline?.()}>
+      PIPELINE
+    </button>
   </div>
 </div>
 
@@ -40,4 +44,6 @@
   .btn-tertiary:hover:not(:disabled) { background: rgba(255, 204, 0, 0.1); }
   .btn-warning { color: var(--crt-warning); border-color: var(--crt-warning); }
   .btn-warning:hover:not(:disabled) { background: rgba(255, 204, 0, 0.1); }
+  .btn-pipeline { color: var(--crt-success); border-color: var(--crt-success); }
+  .btn-pipeline:hover:not(:disabled) { background: rgba(0, 255, 100, 0.1); }
 </style>
