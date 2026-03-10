@@ -94,6 +94,15 @@
     }
   }
 
+  const PAGE_SIZE = 10;
+  let currentPage = $state(1);
+
+  // Reset to page 1 on any filter/search/sort change
+  $effect(() => {
+    void filterStatus; void searchQuery; void sortCol; void sortDir;
+    currentPage = 1;
+  });
+
   const filteredPlans = $derived(() => {
     let result: PlanSummary[];
     if (filterStatus === 'archived') {
@@ -124,6 +133,26 @@
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
+  });
+
+  const totalPages = $derived(() => Math.max(1, Math.ceil(filteredPlans().length / PAGE_SIZE)));
+
+  const paginatedPlans = $derived(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredPlans().slice(start, start + PAGE_SIZE);
+  });
+
+  // Page range with ellipsis for navigation
+  const pageRange = $derived((): (number | -1)[] => {
+    const total = totalPages();
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const cur = currentPage;
+    const pages: (number | -1)[] = [1];
+    if (cur > 3) pages.push(-1);
+    for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) pages.push(i);
+    if (cur < total - 2) pages.push(-1);
+    pages.push(total);
+    return pages;
   });
 
   function formatDate(iso: string | undefined): string {
@@ -302,7 +331,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each filteredPlans() as plan}
+          {#each paginatedPlans() as plan}
             <tr
               class:selected={selectedPlan?.plan_id === plan.plan_id}
               onclick={() => { selectedPlan = selectedPlan?.plan_id === plan.plan_id ? null : plan; }}
@@ -351,6 +380,41 @@
           {/each}
         </tbody>
       </table>
+    </div>
+  {/if}
+
+  <!-- Pagination -->
+  {#if totalPages() > 1}
+    {@const total = filteredPlans().length}
+    {@const start = (currentPage - 1) * PAGE_SIZE + 1}
+    {@const end = Math.min(currentPage * PAGE_SIZE, total)}
+    <div class="pagination" role="navigation" aria-label="Plan list pagination">
+      <span class="page-info">{start}–{end} of {total}</span>
+      <button
+        class="page-btn page-arrow"
+        disabled={currentPage === 1}
+        onclick={() => { currentPage--; }}
+        aria-label="Previous page"
+      >‹</button>
+      {#each pageRange() as p}
+        {#if p === -1}
+          <span class="page-ellipsis">…</span>
+        {:else}
+          <button
+            class="page-btn"
+            class:active={currentPage === p}
+            onclick={() => { currentPage = p; }}
+            aria-label="Page {p}"
+            aria-current={currentPage === p ? 'page' : undefined}
+          >{p}</button>
+        {/if}
+      {/each}
+      <button
+        class="page-btn page-arrow"
+        disabled={currentPage === totalPages()}
+        onclick={() => { currentPage++; }}
+        aria-label="Next page"
+      >›</button>
     </div>
   {/if}
 
@@ -815,6 +879,63 @@
   .confidence.high { color: var(--mais-green); }
   .confidence.mid { color: var(--mais-gold, #FFD700); }
   .confidence.low { color: var(--mais-red, #ef4444); }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 2px 0;
+  }
+  .page-info {
+    font-size: 10px;
+    color: var(--db-text-mute);
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+  .page-btn {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    background: transparent;
+    border: 1px solid var(--db-border-sub);
+    border-radius: var(--mais-radius-sm);
+    color: var(--db-text-mute);
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .page-btn:hover:not(:disabled):not(.active) {
+    background: var(--db-hover);
+    color: var(--db-text);
+    border-color: var(--db-text-faint);
+  }
+  .page-btn.active {
+    background: rgba(147, 51, 234, 0.15);
+    color: #a855f7;
+    border-color: #a855f7;
+    font-weight: 700;
+    cursor: default;
+  }
+  .page-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .page-arrow {
+    font-size: 14px;
+    line-height: 1;
+  }
+  .page-ellipsis {
+    font-size: 11px;
+    color: var(--db-text-faint);
+    padding: 0 2px;
+    user-select: none;
+  }
 
   .detail-panel {
     background: var(--mais-bg-elevated);
