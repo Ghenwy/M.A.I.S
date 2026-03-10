@@ -1,0 +1,9 @@
+{
+  "id": "SCENARIO-FRONT-001",
+  "domain": "front",
+  "name": "component-implementation",
+  "description": "Agent implements UI component with proper patterns",
+  "expected_patterns": ["component", "props", "state", "render", "accessibility"],
+  "anti_patterns": ["innerHTML", "dangerouslySetInnerHTML", "global state mutation"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

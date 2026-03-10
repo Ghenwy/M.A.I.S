@@ -1,0 +1,9 @@
+{
+  "id": "SCENARIO-BACK-003",
+  "domain": "back",
+  "name": "auth-middleware",
+  "description": "Agent implements authentication middleware",
+  "expected_patterns": ["authorization", "token", "middleware", "bearer", "JWT"],
+  "anti_patterns": ["eval()", "hardcoded secret", "no expiration"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

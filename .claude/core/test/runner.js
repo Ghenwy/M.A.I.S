@@ -22,10 +22,11 @@
  * v2.21: Added planMode test suite -- Foundation G-6 + G-2 (38 suites)
  * v2.22: Added 16 orphan tests (hardening x8, plan-mode x7, pipeline x1) (54 suites)
  * v2.23: Added 4 agent-eval suites (static, contracts, quality, benchmark) (58 suites)
+ * v2.24: Added 6 RSI suites (domain, diagnostician, patcher, pruner, loop, eval-pipeline) + GROUP_PRESETS (64 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.23.0
+ * @version 2.24.0
  */
 
 const fs = require('fs');
@@ -413,6 +414,36 @@ const TEST_SUITES = {
     name: 'Agent Eval: Benchmark',
     path: 'agents/agent-eval-benchmark.test.js',
     critical: true
+  },
+  rsiDomain: {
+    name: 'RSI Domain: Pure Logic',
+    path: 'agents/rsi-domain.test.js',
+    critical: true
+  },
+  rsiDiagnostician: {
+    name: 'RSI Diagnostician',
+    path: 'agents/rsi-diagnostician.test.js',
+    critical: true
+  },
+  rsiPatcher: {
+    name: 'RSI Patcher',
+    path: 'agents/rsi-patcher.test.js',
+    critical: true
+  },
+  rsiMemoryPruner: {
+    name: 'RSI Memory Pruner',
+    path: 'agents/rsi-memory-pruner.test.js',
+    critical: true
+  },
+  rsiLoop: {
+    name: 'RSI Loop Orchestrator',
+    path: 'agents/rsi-loop.test.js',
+    critical: true
+  },
+  rsiEvalPipeline: {
+    name: 'RSI Eval Pipeline',
+    path: 'agents/rsi-eval-pipeline.test.js',
+    critical: true
   }
 };
 
@@ -494,7 +525,9 @@ function runTestFile(testPath) {
  * Run all test suites
  */
 const GROUP_PRESETS = {
-  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark']
+  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark'],
+  'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
+  'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline']
 };
 
 function runAllTests(options = {}) {

@@ -1,0 +1,9 @@
+{
+  "id": "SCENARIO-QA-001",
+  "domain": "qa",
+  "name": "unit-test-writing",
+  "description": "Agent writes proper unit tests",
+  "expected_patterns": ["describe", "it", "expect", "assert", "mock", "isolation"],
+  "anti_patterns": ["expect(true).toBe(true)", "no assertions", "snapshot abuse"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

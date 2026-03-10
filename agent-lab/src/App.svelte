@@ -1,0 +1,129 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import type { AgentScore, EvalBenchmarkResult, IterStatus, RsiHistoryEntry } from './types/eval';
+  import { fetchBenchmark, subscribeSSE } from './services/EvalBridge';
+  import { getHistory } from './services/RsiClient';
+
+  import LabLayout from './components/LabLayout.svelte';
+  import ScoreMatrix from './components/ScoreMatrix.svelte';
+  import IterStatusBar from './components/IterStatusBar.svelte';
+  import EvalControlPanel from './components/EvalControlPanel.svelte';
+  import RegressionAlert from './components/RegressionAlert.svelte';
+  import AgentDetailPane from './components/AgentDetailPane.svelte';
+  import RsiHistoryPanel from './components/RsiHistoryPanel.svelte';
+  import TerminalPane from './components/TerminalPane.svelte';
+
+  let agents: AgentScore[] = $state([]);
+  let regressions: Array<{ agent: string; current: number; baseline: number; delta: number }> = $state([]);
+  let selectedAgent: string = $state('');
+  let running: boolean = $state(false);
+  let iterations: IterStatus[] = $state([
+    { iteration: 1, status: 'pending', progress: 0 },
+    { iteration: 2, status: 'pending', progress: 0 },
+    { iteration: 3, status: 'pending', progress: 0 },
+    { iteration: 4, status: 'pending', progress: 0 },
+    { iteration: 5, status: 'pending', progress: 0 },
+    { iteration: 6, status: 'pending', progress: 0 }
+  ]);
+  let rsiHistory: RsiHistoryEntry[] = $state([]);
+  let terminalRef: TerminalPane;
+
+  let selectedAgentData = $derived(
+    agents.find(a => a.agent === selectedAgent) || null
+  );
+
+  onMount(async () => {
+    // Load initial data
+    const benchmark = await fetchBenchmark();
+    if (benchmark) {
+      agents = benchmark.agents || [];
+      regressions = benchmark.regression?.regressions || [];
+    }
+
+    const history = await getHistory();
+    rsiHistory = history;
+
+    // Subscribe to SSE for live updates
+    const unsub = subscribeSSE((event) => {
+      if (event.type === 'progress') {
+        terminalRef?.appendLine(String(event.data));
+      }
+      if (event.type === 'done') {
+        running = false;
+        // Refresh data
+        fetchBenchmark().then(bm => {
+          if (bm) {
+            agents = bm.agents || [];
+            regressions = bm.regression?.regressions || [];
+          }
+        });
+      }
+    });
+
+    return unsub;
+  });
+
+  async function handleRunEval() {
+    running = true;
+    terminalRef?.appendLine('[EVAL] Starting full evaluation...');
+    await fetch('/api/eval/run', { method: 'POST' });
+  }
+
+  async function handleRunRsi() {
+    running = true;
+    terminalRef?.appendLine('[RSI] Starting RSI cycle...');
+    await fetch('/api/rsi/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'full', allEligible: true })
+    });
+  }
+
+  async function handleDiagnoseOnly() {
+    running = true;
+    terminalRef?.appendLine('[RSI] Running diagnosis only...');
+    await fetch('/api/rsi/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'diagnose', allEligible: true })
+    });
+  }
+</script>
+
+<LabLayout>
+  {#snippet sidebar()}
+    <div class="sidebar-content">
+      <div class="logo crt-glow">MAIS+ AGENT LAB</div>
+      <EvalControlPanel
+        {running}
+        onRunEval={handleRunEval}
+        onRunRsi={handleRunRsi}
+        onDiagnoseOnly={handleDiagnoseOnly}
+      />
+      <IterStatusBar {iterations} />
+      <RegressionAlert {regressions} />
+      <RsiHistoryPanel entries={rsiHistory} />
+    </div>
+  {/snippet}
+
+  {#snippet main()}
+    <div class="main-content">
+      <ScoreMatrix
+        {agents}
+        {selectedAgent}
+        onSelect={(a) => selectedAgent = a}
+      />
+      <AgentDetailPane agent={selectedAgentData} />
+    </div>
+  {/snippet}
+
+  {#snippet bottom()}
+    <TerminalPane bind:this={terminalRef} />
+  {/snippet}
+</LabLayout>
+
+<style>
+  .sidebar-content { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .main-content { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .logo { font-size: var(--font-size-xl); padding: var(--space-md) 0; text-align: center; letter-spacing: 2px; }
+</style>
