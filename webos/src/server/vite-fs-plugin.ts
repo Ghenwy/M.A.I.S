@@ -774,9 +774,10 @@ function parsePlanMarkdownContent(content: string, fileId: string, mtime: Date):
     status = 'completed';
   }
 
-  // Extract agents: unique mais_* mentions
-  const agentMatches = content.match(/\bmais_[a-z_]+\b/g) || [];
-  const agents = [...new Set(agentMatches)];
+  // Extract agents: canonical MAIS agent names only (exclude asset/brand tokens like mais_logo_*, mais_icon_*)
+  const CANONICAL_AGENT_PREFIX = /^mais_(?:front|back|qa|sec|security|ops_docs|ops|tech|styles|cto|researcher)/;
+  const rawAgentMatches = content.match(/\bmais_[a-z_]+\b/g) || [];
+  const agents = [...new Set(rawAgentMatches.filter(a => CANONICAL_AGENT_PREFIX.test(a)))];
 
   // Intent count: count ## sections (steps/phases)
   const h2Count = (content.match(/^## /gm) || []).length;
@@ -1056,28 +1057,35 @@ async function handlePlanWorkload(ctx: RequestContext): Promise<void> {
     const maisRoot = path.resolve('..');
     const plans = await loadAllPlans(maisRoot);
 
-    const agentWorkload: Record<string, { active: number; completed: number }> = {};
+    const agentWorkload: Record<string, { active: number; completed: number; cancelled: number }> = {};
 
     for (const p of plans) {
       for (const agent of p.agents) {
-        if (!agentWorkload[agent]) agentWorkload[agent] = { active: 0, completed: 0 };
+        if (!agentWorkload[agent]) agentWorkload[agent] = { active: 0, completed: 0, cancelled: 0 };
         if (p.status === 'completed') {
           agentWorkload[agent].completed++;
         } else if (p.status === 'in_progress' || p.status === 'awaiting_approval') {
           agentWorkload[agent].active++;
+        } else if (p.status === 'cancelled') {
+          agentWorkload[agent].cancelled++;
         }
       }
     }
+
+    const plansWithAgents = plans.filter(p => p.agents.length > 0).length;
 
     const workload = Object.entries(agentWorkload).map(([agent_id, stats]) => ({
       agent_id,
       active_plans: stats.active,
       completed_plans: stats.completed,
-      success_rate: stats.completed + stats.active > 0 ? stats.completed / (stats.completed + stats.active) : 0,
+      // success_rate: completed / (completed + active + cancelled) — cancelled counts as non-success
+      success_rate: stats.completed + stats.active + stats.cancelled > 0
+        ? Math.round((stats.completed / (stats.completed + stats.active + stats.cancelled)) * 100) / 100
+        : 0,
       avg_duration: 0,
     }));
 
-    sendJSON(ctx.res, { ok: true, data: workload });
+    sendJSON(ctx.res, { ok: true, data: workload, coverage: { plansWithAgents, totalPlans: plans.length } });
   } catch (err) {
     sendJSON(ctx.res, { ok: false, error: String(err) }, 500);
   }
