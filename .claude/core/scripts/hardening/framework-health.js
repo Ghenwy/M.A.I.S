@@ -25,7 +25,7 @@ Usage:
   node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 
 Options:
-  --check <set>        all|hooks,scripts,drift,security,tests,rules,cleancode,rules-drift (default: all)
+  --check <set>        all|hooks,scripts,drift,security,tests,rules,cleancode,rules-drift,agent-eval (default: all)
   --output json|text   Output format (default: json)
   --strict             Exit non-zero on blocking findings
   --help, -h           Show this help
@@ -48,7 +48,7 @@ function parseArgs(argv) {
 }
 
 function resolveChecks(checkArg) {
-  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift'];
+  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift', 'agent-eval'];
   if (!checkArg || checkArg === 'all') return all;
   const selected = checkArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   return selected.filter(s => all.includes(s));
@@ -252,6 +252,31 @@ function runChecks(selectedChecks) {
         message: `${(ccJson.violations || []).length} CleanCode violation(s) detected`,
         details: { violations_count: (ccJson.violations || []).length, files_scanned: ccJson.files_scanned }
       });
+    }
+  }
+
+  if (selectedChecks.includes('agent-eval')) {
+    try {
+      const result = runNodeScript(
+        '.claude/core/scripts/hardening/agent-eval-autopilot.js',
+        ['--output', 'json']
+      );
+      const json = tryParseJson(result.stdout || result.stderr, {
+        agents: 0, globalAvg: 0, criticalIssues: 0
+      });
+      results['agent-eval'] = json;
+      if (json.criticalIssues > 0) {
+        allFindings.push({
+          source: 'agent-eval',
+          code: 'AGENT-EVAL-001',
+          severity: 'HIGH',
+          priority: 'P1',
+          message: `${json.criticalIssues} critical agent quality issues detected (avg=${json.globalAvg})`,
+          details: 'Run: node .claude/core/scripts/hardening/agent-eval-autopilot.js --output text'
+        });
+      }
+    } catch (err) {
+      results['agent-eval'] = { error: err.message };
     }
   }
 
