@@ -781,8 +781,17 @@ const routes: Map<string, RouteHandler> = new Map([
 // ============================================
 
 export function viteFilesystemPlugin(): Plugin {
+  const maisRoot = path.resolve('..');
   return {
     name: 'mais-webos-fs-api',
+    // Inject WEBOS_ROOT synchronously into HTML — eliminates race condition
+    // where components mount before main.ts async fetch of /api/system/mais-root
+    transformIndexHtml(html) {
+      return html.replace(
+        '<head>',
+        `<head>\n  <script>window.WEBOS_ROOT=${JSON.stringify(maisRoot)};</script>`,
+      );
+    },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url || '/', `http://${req.headers.host}`);
