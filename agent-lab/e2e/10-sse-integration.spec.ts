@@ -18,9 +18,9 @@ test.describe('10 - SSE integration', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Assert: initial lines from TerminalPane.$state are rendered (confirms app mounted cleanly)
+    // Assert: TerminalPane writes initial banner to xterm on mount (confirms app mounted cleanly)
     const content = page.locator(SEL.terminalContent);
-    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible();
+    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
   });
 
   test('should append a progress event payload to the terminal', async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('10 - SSE integration', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Assert: the progress data string appears in the terminal content
+    // Assert: appendLine writes SSE progress data to xterm which renders it in DOM rows
     const content = page.locator(SEL.terminalContent);
     await expect(content.getByText('[EVAL] step 1')).toBeVisible({ timeout: 10_000 });
   });
@@ -48,7 +48,7 @@ test.describe('10 - SSE integration', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Assert: all 3 payloads are visible in the terminal
+    // Assert: all 3 payloads are visible in xterm rows
     const content = page.locator(SEL.terminalContent);
     await expect(content.getByText('[EVAL] step A')).toBeVisible({ timeout: 10_000 });
     await expect(content.getByText('[EVAL] step B')).toBeVisible({ timeout: 10_000 });
@@ -116,9 +116,9 @@ test.describe('10 - SSE integration', () => {
     await page.reload();
     await page.waitForLoadState('networkidle');
 
-    // Assert: terminal initial lines are present after reload (component re-mounted)
+    // Assert: terminal xterm banner is present after reload (component re-mounted)
     const content = page.locator(SEL.terminalContent);
-    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible();
+    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
     await expect(page.locator(SEL.scoreMatrix)).toBeVisible();
   });
 });

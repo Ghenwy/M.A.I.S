@@ -54,11 +54,26 @@ test.describe('02 - API contracts', () => {
   });
 
   test('should display the terminal initial welcome line after SSE connects', async ({ page }) => {
-    // Arrange: SSE mock emits a connected event; terminal initialises with seed lines
+    // Arrange: TerminalPane writes banner to xterm on mount (before WS connects)
     // Act: locate the terminal content element
     const terminal = page.locator(SEL.terminalContent);
-    // Assert: the first seed line is visible in the terminal
-    await expect(terminal).toContainText('[Agent Lab Terminal]');
+    // Assert: xterm DOM renderer exposes the text in row spans (accessible via innerText)
+    await expect(terminal.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
+  });
+
+  test('should expose WebSocket terminal endpoint at /ws/terminal', async ({ page }) => {
+    // Arrange: server is started by playwright webServer config
+    // Act: open a WebSocket connection to the terminal endpoint
+    const wsResult = await page.evaluate(async () => {
+      return new Promise<string>((resolve) => {
+        const ws = new WebSocket('ws://localhost:4175/ws/terminal');
+        ws.onopen = () => { ws.close(); resolve('connected'); };
+        ws.onerror = () => resolve('error');
+        setTimeout(() => resolve('timeout'), 3000);
+      });
+    });
+    // Assert: WS connection succeeds (server accepts upgrade on /ws/terminal)
+    expect(wsResult).toBe('connected');
   });
 
   test('should render 8 RSI history entries from the history fixture', async ({ page }) => {

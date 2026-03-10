@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 14:41 UTC                                                                   Total Commits: 461  
+|  Generated: 2026-03-10 14:43 UTC                                                                   Total Commits: 462  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 461 commits | 150 features | 123 fixes | Last: 10 mar 2026
+[R] 462 commits | 151 features | 123 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   317 commits  (45.3/day)
-|     Last 30d:  461 commits  (15.4/day)
-|     Last 90d:  461 commits  (5.1/day)
+|     Last 7d:   318 commits  (45.4/day)
+|     Last 30d:  462 commits  (15.4/day)
+|     Last 90d:  462 commits  (5.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (99)
+|   [*] NEW (100)
 |   ------------------------------------------------------------------------
 |   [ce646b3b] 02/03 - feat(webos): replace text terminal with xterm.js + node-pty PTY
 |   [521dde73] 02/03 - feat(webos): add Quick Access pinning + fix directory size display
@@ -127,6 +127,7 @@
 |   [3d2f10ea] 10/03 - feat(dashboard): add pagination to PlanList (10 per page)
 |   [0a3fd515] 10/03 - feat(dashboard): replace TimelineGantt with ActivityTriPanel (3 real-data cards)
 |   [a700898c] 10/03 - feat(dashboard): add AgentInsightsPanel — 4 real-data agent cards (A/B/C/E)
+|   [9717d5b3] 10/03 - feat(dashboard): replace AgentHeatmap with AgentRoster — full 34-agent tier grid
 |
 |   [!] FIX (99)
 |   ------------------------------------------------------------------------
@@ -422,7 +423,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 429/1000
+|                                   Auto-generated from git log | Lines: 430/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
