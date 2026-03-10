@@ -22,13 +22,14 @@
   }
   const { plans, onRefresh }: Props = $props();
 
-  type StatusFilter = 'all' | 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
+  type StatusFilter = 'all' | 'archived' | 'in_progress' | 'awaiting_approval' | 'completed' | 'cancelled';
   type SortCol = 'status' | 'confidence' | 'created_at';
   type SortDir = 'asc' | 'desc';
 
   let filterStatus = $state<StatusFilter>('all');
   let sortCol = $state<SortCol>('created_at');
   let sortDir = $state<SortDir>('desc');
+  let deletingId = $state<string | null>(null);
   let selectedPlan = $state<PlanSummary | null>(null);
   let searchQuery = $state('');
   let openDropdownId = $state<string | null>(null);
@@ -73,9 +74,14 @@
   }
 
   const filteredPlans = $derived(() => {
-    let result = localPlans.filter(p => p.status !== 'archived');
-    if (filterStatus !== 'all') {
-      result = result.filter(p => p.status === filterStatus);
+    let result: PlanSummary[];
+    if (filterStatus === 'archived') {
+      result = localPlans.filter(p => p.status === 'archived');
+    } else {
+      result = localPlans.filter(p => p.status !== 'archived');
+      if (filterStatus !== 'all') {
+        result = result.filter(p => p.status === filterStatus);
+      }
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -160,6 +166,27 @@
       setTimeout(() => { archiveResult = null; }, 3000);
     }
   }
+
+  async function deletePlan(planId: string, planName: string): Promise<void> {
+    openDropdownId = null;
+    const confirmed = window.confirm(`Delete plan "${planName}"?\n\nThis will permanently remove the plan file from disk. This cannot be undone.`);
+    if (!confirmed) return;
+    deletingId = planId;
+    try {
+      const res = await fetch('/api/plan/delete', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId }),
+      });
+      if (res.ok) {
+        localPlans = localPlans.filter(p => p.plan_id !== planId);
+        if (selectedPlan?.plan_id === planId) selectedPlan = null;
+        onRefresh?.();
+      }
+    } finally {
+      deletingId = null;
+    }
+  }
 </script>
 
 <svelte:window onclick={() => { openDropdownId = null; }} />
@@ -193,6 +220,11 @@
           onclick={() => { filterStatus = status as StatusFilter; }}
         >{statusLabels[status]}</button>
       {/each}
+      <button
+        class="filter-btn filter-btn-archived"
+        class:active={filterStatus === 'archived'}
+        onclick={() => { filterStatus = 'archived'; }}
+      >Archived</button>
     </div>
     <div class="stale-controls">
       {#if archiveResult}
@@ -291,6 +323,21 @@
                           {/if}
                         </button>
                       {/each}
+                      <div class="dropdown-divider"></div>
+                      <button
+                        class="dropdown-option dropdown-delete"
+                        class:deleting={deletingId === plan.plan_id}
+                        onclick={(e) => { e.stopPropagation(); void deletePlan(plan.plan_id, plan.request); }}
+                        aria-label="Delete plan"
+                      >
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                          <polyline points="3 6 5 6 21 6"/>
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                          <path d="M10 11v6M14 11v6"/>
+                          <path d="M9 6V4h6v2"/>
+                        </svg>
+                        {deletingId === plan.plan_id ? 'Deleting...' : 'Delete plan'}
+                      </button>
                     </div>
                   {/if}
                 </div>
@@ -455,6 +502,14 @@
     background: rgba(147, 51, 234, 0.15);
     color: #a855f7;
     border-color: #a855f7;
+  }
+  .filter-btn-archived { opacity: 0.7; }
+  .filter-btn-archived:hover { opacity: 1; }
+  .filter-btn-archived.active {
+    background: rgba(107, 114, 128, 0.15);
+    color: var(--db-text-mute);
+    border-color: var(--db-text-faint);
+    opacity: 1;
   }
 
   /* Stale controls */
@@ -678,6 +733,16 @@
     color: #a855f7;
     font-weight: 600;
   }
+  .dropdown-divider {
+    height: 1px;
+    background: var(--db-border-sub);
+    margin: 4px 0;
+  }
+  .dropdown-delete {
+    color: #ef4444;
+  }
+  .dropdown-delete:hover { background: rgba(239, 68, 68, 0.1); }
+  .dropdown-delete.deleting { opacity: 0.6; cursor: not-allowed; }
   .dot {
     width: 8px;
     height: 8px;
