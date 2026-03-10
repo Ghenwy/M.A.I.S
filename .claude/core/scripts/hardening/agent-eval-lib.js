@@ -34,8 +34,8 @@ const TIER_BACKGROUND = { challenger: false, master: false, diamond: false, emer
 const LOC_BUDGETS = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
 const LOC_TOLERANCE = 0.10;
 const SCORING_WEIGHTS = { sc: 0.30, cq: 0.25, td: 0.25, op: 0.20 };
-const GRADE_THRESHOLDS = { A: 90, B: 80, C: 70, D: 60 };
-const CLASSIFICATION_THRESHOLDS = { ENTERPRISE: 88, PROFESSIONAL: 70 };
+const GRADE_THRESHOLDS = { 'S+': 95, S: 90, A: 85, B: 80, C: 75, D: 70 };
+const CLASSIFICATION_THRESHOLDS = { ENTERPRISE: 90, PROFESSIONAL: 75 };
 const SPANISH_SECTION_NAMES = ['ROL', 'RUTAS', 'ORQUESTACION', 'EJECUCION', 'ESPECIALIZACION', 'VALIDACION', 'ANTIPATRONES'];
 
 const DOMAIN_AP_CODES = {
@@ -501,11 +501,20 @@ function computeDimensionScores(staticResult, contractResult, qualityResult) {
 }
 
 function computeGrade(score) {
-  return score >= GRADE_THRESHOLDS.A ? 'A' : score >= GRADE_THRESHOLDS.B ? 'B' : score >= GRADE_THRESHOLDS.C ? 'C' : score >= GRADE_THRESHOLDS.D ? 'D' : 'F';
+  if (score >= GRADE_THRESHOLDS['S+']) return 'S+';
+  if (score >= GRADE_THRESHOLDS.S) return 'S';
+  if (score >= GRADE_THRESHOLDS.A) return 'A';
+  if (score >= GRADE_THRESHOLDS.B) return 'B';
+  if (score >= GRADE_THRESHOLDS.C) return 'C';
+  if (score >= GRADE_THRESHOLDS.D) return 'D';
+  return 'CR';
 }
 
 function classifyAgent(score) {
-  return score >= CLASSIFICATION_THRESHOLDS.ENTERPRISE ? 'ENTERPRISE' : score >= CLASSIFICATION_THRESHOLDS.PROFESSIONAL ? 'PROFESSIONAL' : 'AMATEUR';
+  if (score >= CLASSIFICATION_THRESHOLDS.ENTERPRISE) return 'ENTERPRISE';
+  if (score >= CLASSIFICATION_THRESHOLDS.PROFESSIONAL) return 'PROFESSIONAL';
+  if (score >= 70) return 'AMATEUR';
+  return 'CRITICAL';
 }
 
 function detectRegression(currentScores, baselineScores) {

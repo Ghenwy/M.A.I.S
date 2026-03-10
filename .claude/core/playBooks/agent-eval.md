@@ -39,7 +39,7 @@ node agent-eval-autopilot.js --iteration 4 --update-baseline
 ```
 
 ## Grade Scale
-A=90+ ENTERPRISE | B=80+ PROFESSIONAL | C=70+ | D=60+ AMATEUR | F=<60
+S+=95+ ENTERPRISE | S=90+ ENTERPRISE | A=85+ PROFESSIONAL | B=80+ PROFESSIONAL | C=75+ | D=70+ AMATEUR | CR=<70 CRITICAL
 
 ## Integration
 - framework-health.js --check agent-eval (P1 finding if criticalIssues > 0)
