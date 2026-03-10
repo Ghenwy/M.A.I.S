@@ -12,6 +12,7 @@
    */
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
+  import { fade } from 'svelte/transition';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -48,6 +49,7 @@
 
   // State
   let loadState = $state<'loading' | 'loaded' | 'error'>('loading');
+  let isInitialLoad = $state(true);
   let health = $state<HealthScore | null>(null);
   let profiles = $state<ProfileSummary[]>([]);
   let topViolations = $state<ViolationRule[]>([]);
@@ -93,7 +95,7 @@
 
   // Fetch all data
   async function fetchData(): Promise<void> {
-    loadState = 'loading';
+    if (isInitialLoad) loadState = 'loading';
     error = null;
 
     try {
@@ -153,7 +155,9 @@
       lastRefresh = new Date().toLocaleTimeString();
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to load data';
-      loadState = 'error';
+      if (loadState !== 'loaded') loadState = 'error';
+    } finally {
+      isInitialLoad = false;
     }
   }
 
@@ -185,9 +189,28 @@
   </header>
 
   {#if loadState === 'loading'}
-    <div class="loading-state">
-      <div class="spinner"></div>
-      <span>Loading quality data...</span>
+    <div class="sk-panel-grid" role="status" aria-label="Loading...">
+      <div class="card sk-card">
+        <div class="sk-block" style="height:11px;width:80px;margin-bottom:1rem"></div>
+        <div class="sk-block sk-ring"></div>
+        {#each [1,2,3,4] as _}
+          <div class="sk-block" style="height:8px;margin-top:0.5rem"></div>
+        {/each}
+      </div>
+      <div class="card sk-card">
+        <div class="sk-block" style="height:11px;width:80px;margin-bottom:1rem"></div>
+        <div class="sk-block" style="height:48px;width:48px;border-radius:50%;margin:0 auto 1rem"></div>
+        {#each [1,2,3,4,5] as _}
+          <div class="sk-block" style="height:10px;margin-top:0.375rem"></div>
+        {/each}
+      </div>
+      <div class="card sk-card">
+        <div class="sk-block" style="height:11px;width:80px;margin-bottom:1rem"></div>
+        <div class="sk-block" style="height:22px;width:90px;margin-bottom:0.75rem;border-radius:4px"></div>
+        {#each [1,2,3,4,5] as _}
+          <div class="sk-block" style="height:32px;margin-top:0.5rem;border-radius:4px"></div>
+        {/each}
+      </div>
     </div>
 
   {:else if loadState === 'error'}
@@ -197,7 +220,7 @@
     </div>
 
   {:else}
-    <div class="panel-grid">
+    <div class="panel-grid" transition:fade={{ duration: 150 }}>
       <!-- Health Score Ring -->
       <section class="card health-card" aria-labelledby="health-title">
         <h3 id="health-title">Health Score</h3>
@@ -641,4 +664,22 @@
     text-align: center;
     padding: 1rem;
   }
+
+  @keyframes sk-shimmer {
+    0%   { background-position: -300px 0; }
+    100% { background-position: calc(300px + 100%) 0; }
+  }
+  .sk-block {
+    background: linear-gradient(90deg, var(--db-border-sub, rgba(255,255,255,0.08)) 25%, rgba(255,255,255,0.06) 50%, var(--db-border-sub, rgba(255,255,255,0.08)) 75%);
+    background-size: 300px 100%;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .sk-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+  .sk-card { padding: 1rem; }
+  .sk-ring { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 1rem; }
 </style>
