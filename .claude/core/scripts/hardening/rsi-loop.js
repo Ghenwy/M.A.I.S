@@ -219,6 +219,20 @@ function phaseVerify(patchResults, preScores) {
       continue;
     }
 
+    // Attempt real benchmark for post-patch evaluation
+    var benchmarkPath = path.join(PROJECT_ROOT, 'agent-lab', 'benchmark-runner.js');
+    var realResult = null;
+    if (fs.existsSync(benchmarkPath)) {
+      try {
+        var rawBench = execSync(
+          'node "' + benchmarkPath + '" --agent ' + pr.agent + ' --output json',
+          { timeout: 120000, encoding: 'utf8', cwd: PROJECT_ROOT }
+        );
+        var parsed = JSON.parse(rawBench);
+        realResult = parsed.agents && parsed.agents[0];
+      } catch (benchErr) { /* fallback to doc_score only */ }
+    }
+
     var pre = preScores ? preScores.find(function(s) { return s.agent === pr.agent; }) : null;
     var effect = domain.verifyPatchEffect(pre || { total: 0 }, postScore);
 
@@ -228,13 +242,17 @@ function phaseVerify(patchResults, preScores) {
         agent: pr.agent,
         status: 'REVERT',
         delta: effect.delta,
-        reason: 'Regression detected, patch should be reverted'
+        reason: 'Regression detected, patch should be reverted',
+        mode: realResult ? '[VERIFIED:REAL]' : '[VERIFIED:DOC_ONLY]',
+        task_evidence: realResult ? realResult.task_evidence : undefined
       });
     } else {
       verifications.push({
         agent: pr.agent,
         status: effect.improved ? 'IMPROVED' : 'STABLE',
-        delta: effect.delta
+        delta: realResult ? realResult.combined : effect.delta,
+        mode: realResult ? '[VERIFIED:REAL]' : '[VERIFIED:DOC_ONLY]',
+        task_evidence: realResult ? realResult.task_evidence : undefined
       });
     }
   }

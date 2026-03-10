@@ -163,3 +163,31 @@ export interface ScenarioResult {
   score: number;
   passed: boolean;
 }
+
+/** Task evidence for real pipeline */
+export interface TaskEvidence {
+  patterns_hit: string[];
+  patterns_missed: string[];
+  anti_found: string[];
+  evidence: string;
+  elapsed_ms: number;
+}
+
+/** Agent task score from real pipeline */
+export interface AgentTaskScore {
+  agent: string;
+  tier: string;
+  doc_score: number;
+  task_score: number;
+  combined: number;
+  grade: string;
+  mode: 'REAL' | 'DOC_ONLY';
+  task_evidence: TaskEvidence;
+}
+
+/** Real benchmark result */
+export interface RealBenchmarkResult {
+  generated: string;
+  mode: 'REAL';
+  agents: AgentTaskScore[];
+}

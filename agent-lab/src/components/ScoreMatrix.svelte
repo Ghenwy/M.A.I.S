@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { AgentScore, AgentHistoryPoint, ImprovementMap } from '../types/eval';
+  import type { AgentScore, AgentHistoryPoint, ImprovementMap, AgentTaskScore } from '../types/eval';
   import SparklineChart from './SparklineChart.svelte';
 
   interface Props {
@@ -9,9 +9,10 @@
     // UC-10: historical trend data keyed by agent name
     trends?: Record<string, AgentHistoryPoint[]>;
     improvements?: Record<string, ImprovementMap>;
+    taskScores?: Record<string, AgentTaskScore>;
   }
 
-  let { agents = [], selectedAgent = '', onSelect, trends = {}, improvements = {} }: Props = $props();
+  let { agents = [], selectedAgent = '', onSelect, trends = {}, improvements = {}, taskScores = {} }: Props = $props();
 
   function gradeClass(grade: string): string {
     const map: Record<string, string> = {
@@ -44,6 +45,7 @@
           <th>OP</th>
           <th>Total</th>
           <th>Grade</th>
+          <th>Task</th>
           <th class="trend-col" title="Score history (last sessions)">Trend</th>
         </tr>
       </thead>
@@ -62,6 +64,13 @@
             <td>{agent.op}</td>
             <td class="total">{agent.total}</td>
             <td class="grade {gradeClass(agent.grade)}">{agent.grade}</td>
+            <td class="task">
+              {#if taskScores[agent.agent]}
+                <span class="task-score" style="color: var(--crt-warning)">{taskScores[agent.agent].task_score}</span>
+              {:else}
+                <span class="no-task">--</span>
+              {/if}
+            </td>
             <td class="trend-col">
               {#if trends[agent.agent] && trends[agent.agent].length >= 2}
                 <SparklineChart
@@ -91,6 +100,9 @@
   .tier { color: var(--crt-text-dim); }
   .total { font-weight: bold; }
   .grade { font-weight: bold; }
+  .task { text-align: center; }
+  .task-score { font-weight: bold; }
+  .no-task { color: var(--crt-text-dim); font-size: 10px; }
   .trend-col { padding-left: var(--space-xs); white-space: nowrap; }
   .no-trend { color: var(--crt-text-dim); font-size: 10px; }
 </style>

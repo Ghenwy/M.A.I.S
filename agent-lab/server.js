@@ -157,11 +157,12 @@ function parseClaudeStreamLine(line) {
 const RSI_PHASE_ORDER = ['OBSERVE', 'REFLECT', 'JUDGE', 'WRITE', 'VERIFY', 'LEARN'];
 
 /**
- * Wires a spawned claude child process to PTY broadcast and SSE events.
+ * Wires a spawned child process to PTY broadcast and SSE events.
  * @param {import('child_process').ChildProcess} child
  * @param {boolean} evalMode - parse [ITER:N/4] markers when true
+ * @param {string} [pipelineMode] - optional pipeline label (e.g. 'benchmark') for TASK marker detection
  */
-function streamToTerminalAndParseIter(child, evalMode = false) {
+function streamToTerminalAndParseIter(child, evalMode = false, pipelineMode = '') {
   let buffer = '';
   let currentRsiIter = 0; // tracks which RSI iteration is active
 
@@ -190,7 +191,7 @@ function streamToTerminalAndParseIter(child, evalMode = false) {
         }
       }
 
-      // RSI phases: [RSI:PHASE] → advance IterStatusBar + emit progress
+      // RSI phases: [RSI:PHASE] -> advance IterStatusBar + emit progress
       const mRsi = text.match(/\[RSI:([A-Z]+)\]/);
       if (mRsi) {
         broadcastSSE({ type: 'progress', data: text.trim(), timestamp: new Date().toISOString() });
@@ -203,6 +204,16 @@ function streamToTerminalAndParseIter(child, evalMode = false) {
           currentRsiIter = phaseIdx;
           broadcastSSE({ type: 'iter:start', data: { iteration: phaseIdx }, timestamp: new Date().toISOString() });
         }
+      }
+
+      // Detect TASK markers for benchmark pipeline
+      const taskStartMatch = text.match(/\[TASK:([^\]:]+)\](?!:done)/);
+      if (taskStartMatch) {
+        broadcastSSE({ type: 'task:start', data: { agent: taskStartMatch[1] }, timestamp: new Date().toISOString() });
+      }
+      const taskDoneMatch = text.match(/\[TASK:([^:]+):done score=(\d+)\]/);
+      if (taskDoneMatch) {
+        broadcastSSE({ type: 'task:done', data: { agent: taskDoneMatch[1], task_score: parseInt(taskDoneMatch[2], 10) }, timestamp: new Date().toISOString() });
       }
     }
   });
@@ -408,6 +419,24 @@ app.post('/api/rsi/patch/review', async (req, res) => {
     dryRun,
     timestamp: new Date().toISOString()
   });
+});
+
+// POST /api/benchmark/real
+app.post('/api/benchmark/real', (_req, res) => {
+  const body = _req.body || {};
+  const agentArg = body.agent ? ['--agent', body.agent] : ['--all-eligible'];
+  res.json({ ok: true, message: 'Benchmark started' });
+  const child = spawn('node', ['benchmark-runner.js', ...agentArg, '--output', 'json'], {
+    cwd: __dirname, env: CLEAN_ENV, stdio: ['ignore', 'pipe', 'pipe']
+  });
+  streamToTerminalAndParseIter(child, false, 'benchmark');
+});
+
+// GET /api/benchmark/real
+app.get('/api/benchmark/real', (_req, res) => {
+  const data = readJsonFile(resolve(REPORTS_DIR, 'eval-real-benchmark.json'));
+  if (!data) return res.status(404).json({ error: 'No real benchmark data yet' });
+  res.json(data);
 });
 
 app.get('/api/events', (req, res) => {

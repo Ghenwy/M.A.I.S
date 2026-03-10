@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import type { AgentScore, EvalBenchmarkResult, IterStatus, RsiHistoryEntry } from './types/eval';
+  import type { AgentScore, EvalBenchmarkResult, IterStatus, RsiHistoryEntry, RealBenchmarkResult, AgentTaskScore } from './types/eval';
   import { fetchBenchmark, subscribeSSE } from './services/EvalBridge';
   import { getHistory } from './services/RsiClient';
   import { fetchTrends } from './services/TrendsClient';
@@ -12,6 +12,7 @@
   import EvalControlPanel from './components/EvalControlPanel.svelte';
   import RegressionAlert from './components/RegressionAlert.svelte';
   import AgentDetailPane from './components/AgentDetailPane.svelte';
+  import TaskEvidencePane from './components/TaskEvidencePane.svelte';
   import RsiHistoryPanel from './components/RsiHistoryPanel.svelte';
   import TerminalPane from './components/TerminalPane.svelte';
   import DiagnosePanel from './components/DiagnosePanel.svelte';
@@ -34,8 +35,9 @@
   // UC-10: trend data for sparklines
   let agentTrends: Record<string, AgentHistoryPoint[]> = $state({});
   let agentImprovements: Record<string, ImprovementMap> = $state({});
-  let currentMode: 'eval' | 'rsi' | 'diagnose' = $state('rsi');
+  let currentMode: 'eval' | 'rsi' | 'diagnose' | 'benchmark' = $state('rsi');
   let diagnoseTrigger: number = $state(0);
+  let realBenchmark: RealBenchmarkResult | null = $state(null);
 
   let selectedAgentData = $derived(
     agents.find(a => a.agent === selectedAgent) || null
@@ -79,12 +81,18 @@
       if (event.type === 'done') {
         running = false;
         diagnoseTrigger += 1;
-        fetchBenchmark().then(bm => {
-          if (bm) {
-            agents = bm.agents || [];
-            regressions = bm.regression?.regressions || [];
-          }
-        });
+        if (currentMode === 'benchmark') {
+          fetch('/api/benchmark/real').then(r => r.json()).then(bm => {
+            realBenchmark = bm;
+          });
+        } else {
+          fetchBenchmark().then(bm => {
+            if (bm) {
+              agents = bm.agents || [];
+              regressions = bm.regression?.regressions || [];
+            }
+          });
+        }
         getHistory().then(h => { rsiHistory = h; });
         // Auto-trigger eval after RSI to measure improvement delta
         if (currentMode === 'rsi') {
@@ -140,6 +148,22 @@
       running = false;
     }
   }
+
+  async function handleRunBenchmark() {
+    running = true;
+    currentMode = 'benchmark';
+    iterations = [1].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
+    terminalRef?.appendLine('[BENCHMARK] Starting real pipeline benchmark...');
+    try {
+      await fetch('/api/benchmark/real', { method: 'POST' });
+    } finally {
+      running = false;
+    }
+  }
+
+  let taskScores = $derived(
+    realBenchmark ? Object.fromEntries(realBenchmark.agents.map(a => [a.agent, a])) : {}
+  );
 </script>
 
 <LabLayout>
@@ -152,6 +176,7 @@
         onRunEval={handleRunEval}
         onRunRsi={handleRunRsi}
         onDiagnoseOnly={handleDiagnoseOnly}
+        onRunBenchmark={handleRunBenchmark}
       />
       <IterStatusBar {iterations} mode={currentMode} />
       <RegressionAlert {regressions} />
@@ -168,8 +193,10 @@
         onSelect={(a) => selectedAgent = a}
         trends={agentTrends}
         improvements={agentImprovements}
+        {taskScores}
       />
       <AgentDetailPane agent={selectedAgentData} />
+      <TaskEvidencePane taskScore={taskScores[selectedAgent] ?? null} />
     </div>
   {/snippet}
 

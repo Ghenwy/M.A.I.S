@@ -4,9 +4,10 @@
     onRunEval?: () => void;
     onRunRsi?: () => void;
     onDiagnoseOnly?: () => void;
+    onRunBenchmark?: () => void;
   }
 
-  let { running = false, onRunEval, onRunRsi, onDiagnoseOnly }: Props = $props();
+  let { running = false, onRunEval, onRunRsi, onDiagnoseOnly, onRunBenchmark }: Props = $props();
 </script>
 
 <div class="panel control-panel" data-testid="control-panel">
@@ -21,6 +22,9 @@
     <button class="btn btn-tertiary" data-testid="btn-diagnose" disabled={running} onclick={() => onDiagnoseOnly?.()}>
       DIAGNOSE
     </button>
+    <button class="btn btn-warning" data-testid="btn-benchmark" disabled={running} onclick={() => onRunBenchmark?.()}>
+      REAL BENCH
+    </button>
   </div>
 </div>
 
@@ -34,4 +38,6 @@
   .btn-secondary:hover:not(:disabled) { background: rgba(0, 204, 255, 0.1); }
   .btn-tertiary { color: var(--crt-warning); border-color: var(--crt-warning); }
   .btn-tertiary:hover:not(:disabled) { background: rgba(255, 204, 0, 0.1); }
+  .btn-warning { color: var(--crt-warning); border-color: var(--crt-warning); }
+  .btn-warning:hover:not(:disabled) { background: rgba(255, 204, 0, 0.1); }
 </style>
