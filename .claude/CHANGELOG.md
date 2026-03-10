@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-09 23:51 UTC                                                                   Total Commits: 416  
+|  Generated: 2026-03-10 00:13 UTC                                                                   Total Commits: 419  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 416 commits | 137 features | 103 fixes | Last: 9 mar 2026
+[R] 419 commits | 137 features | 104 fixes | Last: 9 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   308 commits  (44.0/day)
-|     Last 30d:  416 commits  (13.9/day)
-|     Last 90d:  416 commits  (4.6/day)
+|     Last 7d:   311 commits  (44.4/day)
+|     Last 30d:  419 commits  (14.0/day)
+|     Last 90d:  419 commits  (4.7/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
 |   [ce0465fc] 09/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
 |
-|   [!] FIX (89)
+|   [!] FIX (90)
 |   ------------------------------------------------------------------------
 |   [2add8939] 02/03 - fix(webos): resolve 5 critical bugs + 4 WM gaps + token alignment
 |   [c54f1fb0] 02/03 - fix(webos): harden test suite — fix singleton isolation, list() bug, weak assertions, red...
@@ -216,6 +216,7 @@
 |   [acf86bd6] 09/03 - fix(tests): repair 8 failing test suites — root causes fixed, not patched
 |   [735cb8b4] 09/03 - fix(notification-hook): move memory writes before Telegram config guard (GAP-1)
 |   [de468caf] 09/03 - fix(notifications): resolve 3 issues from mais_sec_one B-04 audit
+|   [bea6e59a] 09/03 - fix(dashboard): correct agent filter in AgentUsageDonut + AgentHeatmap
 |
 |   [?] REFACTOR (23)
 |   ------------------------------------------------------------------------
@@ -281,7 +282,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (57)
+|   [~] CHORE (59)
 |   ------------------------------------------------------------------------
 |   [ef5e726a] 02/03 - chore(framework): sync runtime artifacts post test-suite audit
 |   [889afa4e] 02/03 - chore(context): add framework-context-sync playbook + register in tree
@@ -340,6 +341,8 @@
 |   [403b1b1a] 09/03 - chore(audit): council deprecated cleanup — 13 scripts + 6 workspace dirs + 11 phantom refs
 |   [e02e4b6d] 09/03 - chore(state): update changelogs and indexes post-council cleanup
 |   [a7fa3121] 09/03 - chore(framework): cleanup stale artifacts + fix agent frontmatters + extend MemoryExplorer
+|   [c60f1f8b] 09/03 - chore(audit): fix 7 remaining inventory drifts post-audit
+|   [0e25708c] 09/03 - chore(changelog): update post-session fixes (416 commits, 103 fixes)
 |
 |   [=] OTHER (14)
 |   ------------------------------------------------------------------------
@@ -405,7 +408,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 412/1000
+|                                   Auto-generated from git log | Lines: 415/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

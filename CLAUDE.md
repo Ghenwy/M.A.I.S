@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ---
 
 # Main CLAUDE.md Rules (MANDATORY)
@@ -29,52 +27,72 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## MAIS+ Framework
+## Workflow Anchors
 
-AI-first development system: **Skills** (37), **Agents** (34), **Commands** (14), **Memory** (3-tier).
+**Subagent dispatch**: Non-trivial tasks (2+ steps, implementations, PRDs, architectural decisions) MUST use Agent tool with specialist subagent. Over-dispatch > under-dispatch.
 
-**Structure**: `.claude/` -> SOT | rules/ | Memory/ | skills/ | agents/ | commands/ | core/ | templates/ | Framework/
+**Git ops**: ALL commits / push / PR via `/mais-git-sync`. NEVER raw git for those operations.
+
+**Auto-commit**: After every verified change set (2+ files, feature complete, bug fixed). Local only — push only when explicitly requested.
+
+**Done criteria**: Evidence required (command + cwd + output). Declare `RUNNABILITY_GAP` if unverifiable. NEVER mark DONE without executable proof.
+
+**Token safety** (SEC-TOKEN-001): NEVER print, log, or display tokens, PAT, API keys, or credentials. Always `[REDACTED]`.
 
 ---
 
-## Design System
-`.claude/core/brandBook/MAIS-brandbook.md`:
-
----
-
-## Common Commands
+## Key Scripts
 
 ```bash
-# MCP setup
-node .claude/core/scripts/setup/mcp-setup.js --install
+# Validation
+node .claude/core/test/runner.js --suite=<name> --verbose
+node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 
-# Changelog
+# Release gate (production)
+node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+
+# Changelog (generate before commit)
 node .claude/core/scripts/changelog/generate.js
 
-# TUI Dashboard
+# Dashboard
 node .claude/core/scripts/executor/launch-tui.js
 MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
 
-# Memory Bank
-node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "<metrics>" "<output_path>" "<notes>"
-
-# Hardening and release gates
-node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
-node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
-
-# Telegram notifications (test hook manually)
-node .claude/core/scripts/notifications/notification-hook.js subagent-stop
-node .claude/core/scripts/notifications/notification-hook.js session-start
-
-# Telegram bot daemon (bidirectional control via Agent SDK)
-CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &
+# One-time setup
+node .claude/core/scripts/setup/mcp-setup.js --install
 ```
 
 ---
 
-## Output Style
+## Anti-Patterns (Session-Proven)
 
-Default: `.claude/output-styles/mais-montse.md` (Spanish -> Valenciano -> English, deterministic, evidence-first)
+**Agent frontmatter**: ONLY 8 canonical fields — `name / description / model / color / memory / background / tools / skills`. Any extra field breaks agent loading across all 34 agents.
+
+**Hook scripts**: Verify the script file EXISTS on disk before adding to `settings.*.json`. Missing hook = session startup error (was C1-C6 in audit).
+
+**Inventario** (`Framework/inventario/`): snapshot at v10.3.2, NOT live. Never trust counts — always verify with `grep`/`ls`.
+
+**Backup drift** (`.claude/Memory/*.backup.*`): never read by any script. Delete on sight.
+
+---
+
+## Task -> Agent / Command
+
+| Task | Route |
+|------|-------|
+| Feature (multi-domain / 3+ steps) | `mais_dev_team` or `/mais_council` |
+| Frontend component / UI | `mais_front_one` -> `mais_front_worker_*` |
+| Backend API / DB | `mais_back_one` -> `mais_back_worker_*` |
+| Debug / bug hunt | `/mais_analyst_debug` -> `/mais_fixer` |
+| Plan from PRD | `/mais_plan_creator` or `_atdd` |
+| Security audit | `mais_sec_one` -> `mais_sec_worker_*` |
+| QA / test strategy | `mais_qa_one` -> `mais_qa_worker_*` |
+
+---
+
+## Subproject: webos/
+
+Vite + TypeScript + Svelte desktop-in-browser app. Dev server: `/mais_webOS` (port 5173). Issue tracker: GitHub #16. Branch: `feature/webOS`. All PRs target `master`.
 
 ---
 
