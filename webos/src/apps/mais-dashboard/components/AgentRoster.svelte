@@ -280,13 +280,13 @@
   .roster-skeleton { display: flex; flex-direction: row; gap: 10px; }
   .sk-tier { flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .sk-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-  .sk-chip-ph { width: 44px; height: 18px; border-radius: 3px; }
+  .sk-chip-ph { width: 52px; height: 24px; border-radius: 4px; }
 
   /* ── Roster body — 4 tier columns side by side ───────────────────────── */
   .roster-body {
     display: flex;
     flex-direction: row;
-    gap: 10px;
+    gap: 14px;
     align-items: flex-start;
   }
 
@@ -295,7 +295,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
 
   .tier-header {
@@ -325,17 +325,17 @@
   .chips-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 3px;
+    gap: 4px;
   }
 
   .agent-chip {
     display: inline-flex;
     align-items: center;
     font-family: 'DM Mono', 'Fira Code', 'Courier New', monospace;
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 500;
-    padding: 2px 6px;
-    border-radius: 3px;
+    padding: 4px 8px;
+    border-radius: 4px;
     border: 1px solid rgba(255,255,255,.07);
     border-left: 2px solid var(--dc, #888);
     background: rgba(255,255,255,.03);

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // AgentInsightsPanel — 2x2 grid: Leaderboard | Domain Health | Agent KPIs | Co-dispatch
+  // AgentInsightsPanel — Leaderboard | Domain Health
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
 
@@ -14,19 +14,7 @@
     avg_duration: number;
   }
 
-  interface PlanSummary {
-    plan_id: string;
-    request: string;
-    status: string;
-    agents: string[];
-    created_at: string;
-    confidence?: number;
-    intent_count?: number;
-    scope?: string;
-  }
-
   let workload = $state<WorkloadEntry[]>([]);
-  let plans = $state<PlanSummary[]>([]);
   let coverage = $state<{ plansWithAgents: number; totalPlans: number } | null>(null);
   let loading = $state(true);
   let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -34,15 +22,10 @@
   // --- Data loading ---
   async function loadData(): Promise<void> {
     try {
-      const [wRes, pRes] = await Promise.all([
-        fetch('/api/plan/workload'),
-        fetch('/api/plan/list'),
-      ]);
-      const wJson = await wRes.json() as { ok: boolean; data?: WorkloadEntry[]; coverage?: { plansWithAgents: number; totalPlans: number } };
-      const pJson = await pRes.json() as { ok: boolean; plans?: PlanSummary[] };
-      if (wJson.ok && Array.isArray(wJson.data)) workload = wJson.data;
-      if (wJson.ok && wJson.coverage) coverage = wJson.coverage;
-      if (pJson.ok && Array.isArray(pJson.plans)) plans = pJson.plans;
+      const res = await fetch('/api/plan/workload');
+      const json = await res.json() as { ok: boolean; data?: WorkloadEntry[]; coverage?: { plansWithAgents: number; totalPlans: number } };
+      if (json.ok && Array.isArray(json.data)) workload = json.data;
+      if (json.ok && json.coverage) coverage = json.coverage;
     } catch {
       // graceful degradation — keep previous state
     }
@@ -61,10 +44,6 @@
   // --- Helpers ---
   function stripPrefix(id: string): string {
     return id.replace(/^mais_/, '').replace(/_/g, ' ');
-  }
-
-  function truncate(s: string, n: number): string {
-    return s.length > n ? s.slice(0, n) + '\u2026' : s;
   }
 
   function rateColor(r: number): string {
@@ -114,51 +93,6 @@
     });
   });
 
-  // --- Card C: Agent KPIs ---
-  const totalAgentsUsed = $derived(() => {
-    const ids = new Set<string>();
-    for (const p of plans) {
-      if (Array.isArray(p.agents)) {
-        for (const a of p.agents) ids.add(a);
-      }
-    }
-    return ids.size;
-  });
-
-  const avgSuccessRate = $derived(() => {
-    const relevant = workload.filter(w => w.completed_plans + w.active_plans > 0);
-    if (relevant.length === 0) return null;
-    const avg = relevant.reduce((s, w) => s + w.success_rate, 0) / relevant.length;
-    return avg;
-  });
-
-  const topAgent = $derived(() => {
-    if (workload.length === 0) return null;
-    const max = Math.max(...workload.map(w => w.completed_plans));
-    const tied = workload.filter(w => w.completed_plans === max).sort((a, b) => a.agent_id.localeCompare(b.agent_id));
-    return tied[0] ?? null;
-  });
-
-  // --- Card E: Co-dispatch Pairs ---
-  interface Pair { pair: string; count: number; }
-
-  const codispatchPairs = $derived((): Pair[] => {
-    const freq: Record<string, number> = {};
-    for (const p of plans) {
-      if (!Array.isArray(p.agents) || p.agents.length < 2) continue;
-      const agents = [...p.agents].sort();
-      for (let i = 0; i < agents.length - 1; i++) {
-        for (let j = i + 1; j < agents.length; j++) {
-          const key = `${agents[i]}|${agents[j]}`;
-          freq[key] = (freq[key] ?? 0) + 1;
-        }
-      }
-    }
-    return Object.entries(freq)
-      .map(([k, count]) => ({ pair: k, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 6);
-  });
 </script>
 
 <section class="insights-panel" aria-labelledby="ip-title">
@@ -172,7 +106,7 @@
 
   {#if loading}
     <div class="insights-grid" aria-busy="true">
-      {#each [1, 2, 3, 4] as _}
+      {#each [1, 2] as _}
         <div class="card">
           <div class="card-header"><div class="sk-block sk-title"></div></div>
           <div class="card-body sk-body">
@@ -257,78 +191,6 @@
         </div>
       </div>
 
-      <!-- Card C: Agent KPIs -->
-      <div class="card">
-        <div class="card-header">
-          <h4 class="card-title">
-            <span class="icon" style="color:var(--mais-blue)">&#9671;</span>
-            Agent KPIs
-          </h4>
-        </div>
-        <div class="card-body kpi-body">
-          <!-- KPI 1: Total Agents Used -->
-          <div class="kpi-tile" aria-label="Agents used: {totalAgentsUsed()}">
-            <div class="kpi-top">
-              <span class="kpi-icon" style="color:var(--mais-purple,#a855f7)">&#9672;</span>
-              <span class="kpi-value">{totalAgentsUsed()}</span>
-            </div>
-            <span class="kpi-label">Agents Used</span>
-          </div>
-          <!-- KPI 2: Avg Success Rate -->
-          <div class="kpi-tile" aria-label="Average success rate: {avgSuccessRate() !== null ? Math.round(avgSuccessRate()! * 100) + '%' : 'N/A'}">
-            <div class="kpi-top">
-              <span class="kpi-icon" style="color:{avgSuccessRate() !== null ? rateColor(avgSuccessRate()!) : 'var(--db-text-mute)'}">&#9678;</span>
-              <span class="kpi-value" style="color:{avgSuccessRate() !== null ? rateColor(avgSuccessRate()!) : 'var(--db-text-mute)'}">
-                {avgSuccessRate() !== null ? Math.round(avgSuccessRate()! * 100) + '%' : 'N/A'}
-              </span>
-            </div>
-            <span class="kpi-label">Avg Success</span>
-          </div>
-          <!-- KPI 3: Most Active -->
-          <div class="kpi-tile" aria-label="Top agent: {topAgent() ? stripPrefix(topAgent()!.agent_id) : 'none'}">
-            <div class="kpi-top">
-              <span class="kpi-icon" style="color:var(--mais-gold,#f59e0b)">&#9733;</span>
-              <span class="kpi-value" style="font-size:var(--mais-text-xs);line-height:1.2">
-                {topAgent() ? truncate(stripPrefix(topAgent()!.agent_id), 10) : '\u2014'}
-              </span>
-            </div>
-            <span class="kpi-label">Top Agent</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card E: Co-dispatch Pairs -->
-      <div class="card">
-        <div class="card-header">
-          <h4 class="card-title">
-            <span class="icon" style="color:var(--mais-blue)">&#8767;</span>
-            Co-dispatch
-          </h4>
-          {#if codispatchPairs().length > 0}
-            <span class="badge" style="background:rgba(30,144,255,0.15);color:var(--mais-blue)">
-              {codispatchPairs().length} pairs
-            </span>
-          {/if}
-        </div>
-        <div class="card-body">
-          {#if codispatchPairs().length === 0}
-            <p class="empty-msg">No multi-agent plans yet</p>
-          {:else}
-            <ul class="pair-list" aria-label="Co-dispatch agent pairs">
-              {#each codispatchPairs() as pair}
-                {@const [a, b] = pair.pair.split('|')}
-                <li class="pair-row">
-                  <span class="agent-chip">{truncate(stripPrefix(a), 10)}</span>
-                  <span class="pair-x" aria-hidden="true">&times;</span>
-                  <span class="agent-chip">{truncate(stripPrefix(b), 10)}</span>
-                  <span class="pair-count" aria-label="{pair.count} times">&times;{pair.count}</span>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </div>
-      </div>
-
     </div>
   {/if}
 </section>
@@ -353,7 +215,6 @@
   .insights-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
     gap: var(--mais-space-3);
   }
 
@@ -518,101 +379,6 @@
     transition: width 0.3s ease;
   }
 
-  /* --- Card C: KPIs --- */
-  .kpi-body {
-    display: flex;
-    flex-direction: row;
-    gap: var(--mais-space-2);
-    align-items: stretch;
-  }
-
-  .kpi-tile {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: var(--db-hover);
-    border: 1px solid var(--db-border-sub);
-    border-radius: var(--mais-radius-sm);
-    padding: var(--mais-space-2);
-    text-align: center;
-    min-width: 0;
-  }
-
-  .kpi-top {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .kpi-icon {
-    font-size: 13px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-
-  .kpi-value {
-    font-size: var(--mais-text-sm);
-    font-weight: 700;
-    color: var(--db-text);
-    word-break: break-word;
-  }
-
-  .kpi-label {
-    font-size: 9px;
-    color: var(--db-text-faint);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-
-  /* --- Card E: Co-dispatch --- */
-  .pair-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .pair-row {
-    display: flex;
-    align-items: center;
-    gap: var(--mais-space-2);
-    font-size: var(--mais-text-xs);
-  }
-
-  .agent-chip {
-    background: rgba(30, 144, 255, 0.12);
-    color: var(--mais-blue);
-    border: 1px solid rgba(30, 144, 255, 0.20);
-    border-radius: var(--mais-radius-sm);
-    padding: 1px 6px;
-    font-size: 10px;
-    font-weight: 600;
-    white-space: nowrap;
-    text-transform: capitalize;
-  }
-
-  .pair-x {
-    color: var(--db-text-faint);
-    font-size: 10px;
-  }
-
-  .pair-count {
-    margin-left: auto;
-    background: rgba(30, 144, 255, 0.10);
-    color: var(--mais-blue);
-    border-radius: 100px;
-    padding: 1px 6px;
-    font-size: 10px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
 
   /* --- Skeleton --- */
   @keyframes sk-shimmer {
