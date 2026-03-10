@@ -52,6 +52,15 @@ const shellExecSchema = z.object({
   cwd: z.string().max(4096, 'cwd too long').optional(),
 });
 
+const planStatusPatchSchema = z.object({
+  planId: z.string().min(1).max(256),
+  status: z.enum(['in_progress', 'awaiting_approval', 'completed', 'cancelled', 'archived']),
+});
+
+const planArchiveStaleSchema = z.object({
+  thresholdDays: z.number().int().min(1).max(3650),
+});
+
 const rateLimitMap = new Map<string, { count: number; reset: number }>();
 const RATE_LIMIT = 500;
 const RATE_WINDOW = 60_000;
@@ -765,6 +774,27 @@ async function loadMarkdownPlans(dir: string, idPrefix = ''): Promise<Normalized
   return plans;
 }
 
+// ---- status overrides (manual) ----
+
+function statusOverridesPath(maisRoot: string): string {
+  return path.join(maisRoot, '.claude', 'plans', 'status-overrides.json');
+}
+
+async function readStatusOverrides(maisRoot: string): Promise<Record<string, { status: string; updatedAt: string }>> {
+  try {
+    const raw = await fsp.readFile(statusOverridesPath(maisRoot), 'utf-8');
+    return JSON.parse(raw) as Record<string, { status: string; updatedAt: string }>;
+  } catch { return {}; }
+}
+
+async function writeStatusOverride(maisRoot: string, planId: string, status: string): Promise<void> {
+  const overrides = await readStatusOverrides(maisRoot);
+  overrides[planId] = { status, updatedAt: new Date().toISOString() };
+  const p = statusOverridesPath(maisRoot);
+  await fsp.mkdir(path.dirname(p), { recursive: true });
+  await fsp.writeFile(p, JSON.stringify(overrides, null, 2), 'utf-8');
+}
+
 // ---- git context for status inference ----
 
 interface GitContext {
@@ -861,10 +891,17 @@ async function loadAllPlans(maisRoot: string): Promise<NormalizedPlan[]> {
     ...p,
     status: p.status === 'completed' ? p.status : inferMarkdownPlanStatus(p, gitCtx),
   }));
+  // Apply manual status overrides (highest priority — beats git inference)
+  const overrides = await readStatusOverrides(maisRoot);
+  const applyOv = (plans: NormalizedPlan[]): NormalizedPlan[] =>
+    plans.map(p => overrides[p.planId]
+      ? { ...p, status: overrides[p.planId].status as NormalizedPlan['status'] }
+      : p
+    );
   // Deduplicate by planId (JSON plans take precedence)
   const seen = new Set<string>();
   const all: NormalizedPlan[] = [];
-  for (const p of [...jsonPlans, ...inferredGlobal, ...inferredLocal]) {
+  for (const p of [...applyOv(jsonPlans), ...applyOv(inferredGlobal), ...applyOv(inferredLocal)]) {
     if (!seen.has(p.planId)) {
       seen.add(p.planId);
       all.push(p);
@@ -880,17 +917,19 @@ async function handlePlanList(ctx: RequestContext): Promise<void> {
     const maisRoot = path.resolve('..');
     const plans = await loadAllPlans(maisRoot);
 
-    const result = plans.map(p => ({
-      plan_id: p.planId,
-      request: p.projectName,
-      status: p.status,
-      phase: p.scope,
-      intent_count: p.intentCount,
-      agents: p.agents,
-      created_at: p.createdAt,
-      confidence: 0.85,
-      estimated_hours: p.estMinutes > 0 ? Math.round((p.estMinutes / 60) * 10) / 10 : undefined,
-    }));
+    const result = plans
+      .filter(p => p.status !== 'archived')
+      .map(p => ({
+        plan_id: p.planId,
+        request: p.projectName,
+        status: p.status,
+        phase: p.scope,
+        intent_count: p.intentCount,
+        agents: p.agents,
+        created_at: p.createdAt,
+        confidence: 0.85,
+        estimated_hours: p.estMinutes > 0 ? Math.round((p.estMinutes / 60) * 10) / 10 : undefined,
+      }));
 
     sendJSON(ctx.res, { ok: true, data: result });
   } catch (err) {
@@ -974,6 +1013,49 @@ async function handlePlanWorkload(ctx: RequestContext): Promise<void> {
   }
 }
 
+async function handlePlanStatusPatch(ctx: RequestContext): Promise<void> {
+  if (ctx.req.method !== 'PATCH') {
+    return sendJSON(ctx.res, { ok: false, error: 'PATCH required' }, 405);
+  }
+  try {
+    const body = await parseBody(ctx.req);
+    const v = planStatusPatchSchema.safeParse(body);
+    if (!v.success) {
+      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: v.error.errors }, 400);
+    }
+    await writeStatusOverride(path.resolve('..'), v.data.planId, v.data.status);
+    sendJSON(ctx.res, { ok: true });
+  } catch (err) {
+    sendJSON(ctx.res, { ok: false, error: String(err) }, 500);
+  }
+}
+
+async function handlePlanArchiveStale(ctx: RequestContext): Promise<void> {
+  if (ctx.req.method !== 'POST') {
+    return sendJSON(ctx.res, { ok: false, error: 'POST required' }, 405);
+  }
+  try {
+    const body = await parseBody(ctx.req);
+    const v = planArchiveStaleSchema.safeParse(body);
+    if (!v.success) {
+      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: v.error.errors }, 400);
+    }
+    const maisRoot = path.resolve('..');
+    const plans = await loadAllPlans(maisRoot);
+    const cutoff = Date.now() - v.data.thresholdDays * 86400_000;
+    let archived = 0;
+    for (const p of plans) {
+      if (p.status !== 'completed' && p.status !== 'archived' && new Date(p.createdAt).getTime() < cutoff) {
+        await writeStatusOverride(maisRoot, p.planId, 'archived');
+        archived++;
+      }
+    }
+    sendJSON(ctx.res, { ok: true, archived });
+  } catch (err) {
+    sendJSON(ctx.res, { ok: false, error: String(err) }, 500);
+  }
+}
+
 // ============================================
 // ROUTER CONFIGURATION
 // ============================================
@@ -1005,6 +1087,8 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/list', handlePlanList],
   ['/api/plan/analytics', handlePlanAnalytics],
   ['/api/plan/workload', handlePlanWorkload],
+  ['/api/plan/status', handlePlanStatusPatch],
+  ['/api/plan/archive-stale', handlePlanArchiveStale],
 ]);
 
 // ============================================

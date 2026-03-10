@@ -208,7 +208,7 @@
       {#if activeSubTab === 'overview'}
         <PlanMetrics {metrics} totalPlans={plans.length} />
       {:else if activeSubTab === 'list'}
-        <PlanList {plans} />
+        <PlanList {plans} onRefresh={loadData} />
       {:else if activeSubTab === 'workload'}
         <AgentWorkload data={agentWorkload} />
       {/if}
