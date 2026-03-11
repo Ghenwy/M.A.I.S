@@ -33,14 +33,8 @@ export default defineConfig({
         'src/main.ts',
         'src/shell/Boot.ts',
         'src/shell/TopPanel.ts',
-        // Infrastructure / seed scripts
-        'src/vfs/seedVFS.ts',
         // API route handlers (covered by server integration tests, excluded from jsdom coverage)
         'src/api/token-routes.ts',
-        'src/api/token-client.ts',
-        'src/api/token-usage-example.ts',
-        // App manifests (pure metadata objects, no executable logic)
-        'src/**/manifest.ts',
         // Pure type declaration files (no runnable code)
         'src/**/types.ts',
         // Static data / icon registries
