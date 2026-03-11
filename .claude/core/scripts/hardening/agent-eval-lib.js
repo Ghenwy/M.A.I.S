@@ -63,6 +63,21 @@ const TOKEN_HARD_BLOCK = {    // absolute hard limits -- block write beyond thes
 const LOC_BUDGETS   = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
 const LOC_TOLERANCE = 0.10;
 const SCORING_WEIGHTS = { sc: 0.30, cq: 0.25, td: 0.25, op: 0.20 };
+const PHASE3_WEIGHTS = {
+  emerald:    { BF: 0.25, SD: 0.25, TE: 0.15, TX: 0.10, OQ: 0.15, EH: 0.05, AP: 0.05, DQ: 0, RA: 0, CO: 0 },
+  diamond:    { BF: 0.25, SD: 0.20, TE: 0.10, TX: 0,    OQ: 0.25, EH: 0.10, AP: 0.10, DQ: 0, RA: 0, CO: 0 },
+  master:     { BF: 0.15, SD: 0.20, TE: 0.05, TX: 0,    OQ: 0.15, EH: 0.05, AP: 0.10, DQ: 0.25, RA: 0.05, CO: 0 },
+  challenger: { BF: 0.10, SD: 0.15, TE: 0,    TX: 0,    OQ: 0.10, EH: 0.05, AP: 0.10, DQ: 0.20, RA: 0.15, CO: 0.15 }
+};
+
+const ALL_PHASE3_DIMENSIONS = ['BF','SD','TE','TX','OQ','EH','AP','DQ','RA','CO'];
+
+const TIER_ACTIVE_DIMENSIONS = {
+  emerald:    ['BF','SD','TE','TX','OQ','EH','AP'],
+  diamond:    ['BF','SD','TE','OQ','EH','AP'],
+  master:     ['BF','SD','TE','OQ','EH','AP','DQ','RA'],
+  challenger: ['BF','SD','OQ','EH','AP','DQ','RA','CO']
+};
 // Anti-inflation thresholds — aligned with mais-agent-studio grading-system.md
 const GRADE_THRESHOLDS = { 'S+': 95, S: 88, A: 78, B: 65, C: 50, D: 0 };
 const CLASSIFICATION_THRESHOLDS = { ENTERPRISE: 90, PROFESSIONAL: 75 };
@@ -86,6 +101,19 @@ const DOMAIN_KEYWORDS = {
   research: ['research', 'citation', 'source', 'evidence', 'confidence', 'analysis'],
   'cross-domain': ['orchestration', 'dispatch', 'coordination', 'cross-domain', 'authority']
 };
+
+// --- TIER DETECTION ---
+
+function detectTier(agentName) {
+  if (!agentName || typeof agentName !== 'string') return 'emerald';
+  if (agentName === 'mais_cto') return 'challenger';
+  if (agentName === 'mais_tech_excell') return 'master';
+  if (agentName.includes('_master')) return 'master';
+  if (agentName.includes('_worker_')) return 'emerald';
+  if (agentName.endsWith('_one') || agentName.endsWith('_two')) return 'diamond';
+  if (agentName === 'mais_researcher') return 'diamond';
+  return 'emerald';
+}
 
 // --- FRONTMATTER NORMALIZATION ---
 
@@ -662,5 +690,6 @@ module.exports = {
   SECTION_OVERRIDES, TIER_MODEL, TIER_COLOR, TIER_BACKGROUND,
   TOKEN_BUDGETS, TOKEN_SOFT_WARN, TOKEN_HARD_BLOCK,
   LOC_BUDGETS, SCORING_WEIGHTS, GRADE_THRESHOLDS,
-  CLASSIFICATION_THRESHOLDS, SPANISH_SECTION_NAMES, CONDITIONAL_FM_FIELDS
+  CLASSIFICATION_THRESHOLDS, SPANISH_SECTION_NAMES, CONDITIONAL_FM_FIELDS,
+  detectTier, PHASE3_WEIGHTS, ALL_PHASE3_DIMENSIONS, TIER_ACTIVE_DIMENSIONS
 };
