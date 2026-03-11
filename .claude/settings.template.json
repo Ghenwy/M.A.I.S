@@ -6,12 +6,12 @@
     "ANTHROPIC_MODEL": "claude-sonnet-4-6",
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
     "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "82",
     "USE_BUILTIN_RIPGREP": "1",
     "RIPGREP_CONFIG_PATH": "dummy",
-    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
-    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000",
-    "ENABLE_TOOL_SEARCH": "auto:5",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "24000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "8000",
+    "ENABLE_TOOL_SEARCH": "auto:4",
     "BASH_DEFAULT_TIMEOUT_MS": "60000",
     "BASH_MAX_TIMEOUT_MS": "600000",
     "BASH_MAX_OUTPUT_LENGTH": "12000",
@@ -172,7 +172,9 @@
     "type": "command",
     "command": "node .claude/core/scripts/operativa/status-line.js"
   },
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "skill-creator@claude-plugins-official": true
+  },
   "outputStyle": "mais-marvis",
   "spinnerTipsEnabled": true,
   "alwaysThinkingEnabled": true,
@@ -246,14 +248,6 @@
       "value": "__TELEGRAM_CHAT_ID__",
       "description": "Telegram Chat ID (your user) - MAIS+ notification recipient"
     },
-    "remote_server": {
-      "local": "/path/to/local/project",
-      "host": "YOUR_SERVER_IP",
-      "port": "22",
-      "user": "YOUR_USERNAME",
-      "path": "~/projects/MAIS+",
-      "description": "Remote sync server configuration"
-    },
     "claudeAiOauth": {
       "accessToken": "__CLAUDE_OAUTH_ACCESS_TOKEN__",
       "refreshToken": "__CLAUDE_OAUTH_REFRESH_TOKEN__",
@@ -269,9 +263,9 @@
       "description": "Claude AI OAuth credentials from global .claude/.credentials.json"
     },
     "glm_provider": {
-      "api_key": "__GLM_API_KEY__",
-      "base_url": "https://open.bigmodel.cn/api/paas/v4/",
-      "description": "GLM/ZhipuAI provider - used by /mais_change for Claude/GLM switching"
+      "token": "__GLM_TOKEN__",
+      "base_url": "https://api.z.ai/api/anthropic",
+      "description": "ZhipuAI GLM provider — routed via z.ai Anthropic-compatible API"
     }
   },
   "notifications": {

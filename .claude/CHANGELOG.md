@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-10 20:12 UTC                                                                   Total Commits: 480  
+|  Generated: 2026-03-11 10:10 UTC                                                                   Total Commits: 482  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 480 commits | 159 features | 129 fixes | Last: 10 mar 2026
+[R] 482 commits | 160 features | 129 fixes | Last: 10 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   318 commits  (45.4/day)
-|     Last 30d:  480 commits  (16.0/day)
-|     Last 90d:  480 commits  (5.3/day)
+|     Last 7d:   310 commits  (44.3/day)
+|     Last 30d:  482 commits  (16.1/day)
+|     Last 90d:  482 commits  (5.4/day)
 |
 +======================================================================================================================
 
@@ -26,12 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (101)
+|   [*] NEW (98)
 |   ------------------------------------------------------------------------
-|   [766b108d] 02/03 - feat(xss): eliminate XSS vulnerabilities in WindowManager, TopPanel, SearchOverlay
-|   [8c0fc845] 02/03 - feat(a11y): add keyboard navigation to Dock, focus return for popovers, aria-live for CPU...
-|   [0517583b] 02/03 - feat(webos): production hardening — LOC compliance, coverage, a11y, UX polish
-|   [cfe67c7c] 03/03 - feat(prompts): add prompt 27B — Full Project Context Tree Bootstrap
 |   [e8ebfca7] 03/03 - feat(prompts): add prompt 27C + upgrade prompt 27 to v3
 |   [b3f7de16] 03/03 - feat(prompts): library enhancement epic — 97 to 184 prompts
 |   [e2ee4dce] 03/03 - feat(skills): add mais-gitlab-actions skill + GitLab API playbook
@@ -129,10 +125,10 @@
 |   [382efe84] 10/03 - feat(agent-lab): real RSI pipeline — task harness + benchmark runner
 |   [9cd2cc11] 10/03 - feat(agent-lab): extend server API, UI polish + sync agent specs
 |   [62c7ef58] 10/03 - feat(memory): add MEMORY.md for mais_back_one architecture and testing details
+|   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
 |
-|   [!] FIX (97)
+|   [!] FIX (96)
 |   ------------------------------------------------------------------------
-|   [0ef44612] 03/03 - fix(shared): restore phase-checkpoint.js and constraint-validator.js from archive
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
 |   [bdf6d690] 03/03 - fix(agents): P0 -- ADR dedup (4 Masters) + front_one ownership + sec_two shared pool
@@ -290,10 +286,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (60)
+|   [~] CHORE (59)
 |   ------------------------------------------------------------------------
-|   [001231a9] 03/03 - chore(context): framework context sync — skills counter, cache, inventory, npm fix
-|   [0c0311f5] 03/03 - chore(sync): framework artifacts update post context-sync session
 |   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
@@ -352,12 +346,10 @@
 |   [7b7da6bd] 10/03 - chore(cleanup): remove stale cli-telegram-control-0024 plan artifacts
 |   [d71bccb7] 10/03 - chore(changelog): regenerate for feat(dashboard) roster/insights changes
 |   [dd86a081] 10/03 - chore(infra): OOM guard + agent frontmatter sync + changelog
+|   [8849bb90] 10/03 - chore(agent-lab): add E2E report and test-results artifacts
 |
-|   [=] OTHER (12)
+|   [=] OTHER (9)
 |   ------------------------------------------------------------------------
-|   [9356d9ea] 03/03 - Refactor code structure for improved readability and maintainability
-|   [d35e3a53] 03/03 - Merge branch 'feature/webOS' into master
-|   [e54c3d0e] 03/03 - Revise exclusions and config file types in prompt.md
 |   [d7d86bae] 03/03 - Merge branch 'feature/issue-18-prompts-library-enhancement'
 |   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
 |   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
@@ -372,11 +364,17 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 2 - 54 commit(s)
+|   [CAL] Tue, Mar 3 - 7 commit(s)
+|       [=] OTHER: 3
+|       [~] CHORE: 2
+|       [!] FIX: 1
+|       [*] NEW: 1
+|
+|   [CAL] Mon, Mar 2 - 57 commit(s)
 |       [+] TEST: 6
 |       [~] CHORE: 6
 |       [=] OTHER: 4
-|       [*] NEW: 17
+|       [*] NEW: 20
 |       [!] FIX: 18
 |       [#] DOCS: 3
 |
@@ -423,7 +421,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 430/1000
+|                                   Auto-generated from git log | Lines: 428/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
