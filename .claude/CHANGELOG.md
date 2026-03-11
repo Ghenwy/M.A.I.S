@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 13:09 UTC                                                                   Total Commits: 493  
+|  Generated: 2026-03-11 13:57 UTC                                                                   Total Commits: 494  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 493 commits | 161 features | 137 fixes | Last: 11 mar 2026
+[R] 494 commits | 161 features | 137 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   316 commits  (45.1/day)
-|     Last 30d:  493 commits  (16.4/day)
-|     Last 90d:  493 commits  (5.5/day)
+|     Last 7d:   317 commits  (45.3/day)
+|     Last 30d:  494 commits  (16.5/day)
+|     Last 90d:  494 commits  (5.5/day)
 |
 +======================================================================================================================
 
@@ -292,7 +292,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (60)
+|   [~] CHORE (61)
 |   ------------------------------------------------------------------------
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
@@ -354,6 +354,7 @@
 |   [8849bb90] 10/03 - chore(agent-lab): add E2E report and test-results artifacts
 |   [3152e261] 11/03 - chore(config): sync settings.template.json with local configuration
 |   [cb460e11] 11/03 - chore(infra): sync auto-generated indexes and add agent prompt templates
+|   [2b7025a9] 11/03 - chore(webos): remove dead code — manifests, widgets, legacy terminal, seed scripts
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -427,7 +428,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 434/1000
+|                                   Auto-generated from git log | Lines: 435/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -136,8 +136,8 @@ async function applyRateLimit(ctx: RequestContext): Promise<boolean> {
 function setupCORS(ctx: RequestContext): void {
   const origin = ctx.req.headers.origin || '';
   const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-  const matchedOrigin = allowedOrigins.find(o => origin.startsWith(o));
-  ctx.res.setHeader('Access-Control-Allow-Origin', matchedOrigin || 'http://localhost:5173');
+  const isAllowed = allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
+  ctx.res.setHeader('Access-Control-Allow-Origin', isAllowed ? origin : 'http://localhost:5173');
   ctx.res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   ctx.res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
 }

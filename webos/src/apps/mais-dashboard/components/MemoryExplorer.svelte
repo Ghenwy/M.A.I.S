@@ -52,7 +52,7 @@
     { id: 'DS-09', path: '.claude/Framework/reports/hardening/latest/framework_health_report.json', status: 'checking', type: 'JSON' },
     { id: 'DS-10', path: '.claude/Framework/logs/bot-audit.jsonl', status: 'gap',  type: 'JSONL' },
     { id: 'DS-11', path: '.claude/Framework/logs/session_metrics.jsonl', status: 'gap', type: 'JSONL' },
-    { id: 'DS-12', path: 'http://localhost:5173/api/system/metrics', status: 'checking', type: 'API' },
+    { id: 'DS-12', path: '/api/system/metrics',                     status: 'checking', type: 'API' },
     { id: 'DS-13', path: 'http://localhost:3333/events',       status: 'checking', type: 'SSE' },
     { id: 'DS-14', path: 'git log --oneline -5',               status: 'available', type: 'GIT' },
   ];
@@ -121,7 +121,7 @@
     if (dataSources[idx].status === 'gap') return; // pre-declared gaps
     try {
       const path = dataSources[idx].path;
-      if (path.startsWith('http')) {
+      if (path.startsWith('http') || path.startsWith('/api/')) {
         const res = await fetch(path, { signal: AbortSignal.timeout(2000) });
         dataSources[idx] = { ...dataSources[idx], status: res.ok ? 'available' : 'gap' };
       } else {
