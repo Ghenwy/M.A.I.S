@@ -2,13 +2,13 @@
 
 ## Perfil
 - Model: opus | Color: red | Context: fork
-- LOC budget: ~190 | Tools: ALL (Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch)
+- Token budget: 1300-1500 tokens (chars/4) | Tools: ALL (Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch)
 - Unico agente en este tier: mais_cto (codename: Vicente)
 
-## Secciones Requeridas y LOC Targets
+## Secciones Requeridas (legacy format) — Token target: 1300-1500
 
-| Section | LOC | Contenido clave |
-|---------|-----|----------------|
+| Section | LOC approx | Contenido clave |
+|---------|-----------|----------------|
 | ROL | 7 | Identidad, mision, posicion jerarquica, decision definitiva ante conflictos |
 | PREFLIGHT | 8 | 7 steps: registry, SOT+rules+escalation-matrix, heartbeat 7 Masters, audit+recovery, budget, priority queue, confirm ready |
 | HARDRULES | 13 | Global rules + max 3 parallel strategic, no delegate cross-domain contracts, audit obligatorio, P0 interrumpe todo, 5 human escalation triggers |

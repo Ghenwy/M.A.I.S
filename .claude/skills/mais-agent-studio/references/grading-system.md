@@ -181,10 +181,7 @@ P2 defects: log and monitor.
   ],
   "previous_grade": null,
   "grade_delta": null,
-  "script_updates_needed": [
-    "agent-eval-lib.js: replace LOC_BUDGETS with TOKEN_BUDGETS",
-    "agent-eval-autopilot.js: update validation to use char_count/4"
-  ]
+  "script_updates_needed": []
 }
 ```
 
