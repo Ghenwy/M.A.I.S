@@ -207,13 +207,14 @@ Review each section for quality depth using `references/grading-system.md` Phase
 - Escalation triggers: concrete conditions vs broad categories.
 
 **Phase 3 -- Real Execution** (~50% of final score; required for CORRECT C; opt-in otherwise)
-1. Detect agent domain from name + content keywords.
-2. Load built-in task set for domain from `references/benchmark-tasks.md`.
-3. Optionally accept user-provided custom tasks (append, not replace).
-4. For each task: spawn agent as subagent. Capture full output + tool call sequence.
-5. Grade per dimension (BF, SD, TE, OQ, EH, AP) per `references/grading-system.md`.
-6. Aggregate: per-task scores -> domain score -> global Phase 3 score.
-7. Identify specific weaknesses with output excerpts as evidence.
+1. Detect agent **tier** via `detectTier()` from `agent-eval-lib.js` (fallback: agents.json metadata).
+2. Detect agent **domain** from name heuristic or frontmatter metadata.
+3. Load tasks filtered by **tier + domain** from `references/benchmark-tasks.md` v2.0. For challenger agents: load all CTO-* tasks regardless of domain.
+4. Optionally accept user-provided custom tasks (append, not replace).
+5. Execute via `agent-benchmark-runner.js`. Timeouts are tier-specific: emerald=120s, diamond=180s, master=240s, challenger=300s.
+6. Grade per dimension via `agent-grader.js`. Active dimensions vary by tier: emerald=7 dims (BF,SD,TE,TX,OQ,EH,AP), diamond=6 dims (no TX), master=8 dims (+DQ,RA), challenger=8 dims (+DQ,RA,CO no TX).
+7. Aggregate: per-task scores -> domain score -> global Phase 3 score.
+8. Identify specific weaknesses with output excerpts as evidence. Each score must cite excerpt.
 
 **Phase 4 -- Report**
 Output to `.claude/Framework/reports/agent-eval/<agent_name>-<timestamp>.json` + human summary.
@@ -256,8 +257,8 @@ These exist to prevent the current system's problem of S+ scores for mediocre ag
 | `agent-eval-autopilot.js` | Phase 1 static analysis | TOKEN_BUDGETS + dual-format DONE |
 | `agent-eval-lib.js` | Eval library | TOKEN_BUDGETS + dual-format + anti-inflation DONE |
 | `agent-indexer.js` | Index rebuild | Run after CREATE/CORRECT/MIGRATE |
-| `agent-benchmark-runner.js` | Phase 3 real execution | NEW -- spec in grading-system.md |
-| `agent-grader.js` | Multi-dimensional grading | NEW -- spec in grading-system.md |
+| `agent-benchmark-runner.js` | Phase 3 real execution | DONE -- tier-aware, RUNNABILITY_GAP declared |
+| `agent-grader.js` | Multi-dimensional grading | DONE -- 10 dimensions, per-tier weights |
 
 Do NOT modify eval scripts during skill invocation. Flag needed updates in the report with exact
 changes required (TOKEN_BUDGETS replacement values + dual-format detection logic).
@@ -271,5 +272,5 @@ Human summary: M.A.R.V.I.S schema (Estado / Evidencia / Conclusion / Siguiente p
 Machine reports: JSON to `.claude/Framework/reports/agent-eval/`.
 
 ---
-*mais-agent-studio v1.0.0 | MAIS+ Framework v10.3.2*
+*mais-agent-studio v1.1.0 | MAIS+ Framework v10.3.2*
 *References: skeleton.md + decision-matrix.md + example*.md + grading-system.md + benchmark-tasks.md*
