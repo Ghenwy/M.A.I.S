@@ -426,14 +426,15 @@ node temp-enforcer.js --quota    # Check temp usage quota
 
 ## Executor (executor/)
 
-### launch-tui.js
-**Purpose**: Cross-platform TUI launcher for new window or inline mode.
+### launch-tui.sh (Unix) / launch-tui.ps1 (Windows)
+**Purpose**: Shell wrapper to launch TUI in new window or inline mode.
 
 **Usage**:
 ```bash
-node launch-tui.js                        # New window
-MAIS_TUI_INLINE=1 node launch-tui.js      # Inline mode
-/tui                                       # Via command
+.claude/core/scripts/executor/launch-tui.sh               # New window (Unix)
+.claude\core\scripts\executor\launch-tui.ps1              # New window (Windows)
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline   # Inline mode
+/tui                                                      # Via command
 ```
 
 **Output**: Launches TUI in new terminal window or inline.
@@ -945,8 +946,8 @@ node .claude/core/scripts/changelog/generate.js --compact
 
 ### TUI Dashboard
 ```bash
-node .claude/core/scripts/executor/launch-tui.js
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
+.claude/core/scripts/executor/launch-tui.sh
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
 ```
 
 ### MCP Setup

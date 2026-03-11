@@ -32,7 +32,7 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |   |-- build/             # agent-indexer.js
 |   |-- changelog/         # generate.js, common.js, install-hook.js
 |   |-- a11y/              # a11y-quick-checks.js
-|   |-- executor/          # tui-dashboard.js, launch-tui.js
+|   |-- executor/          # tui-dashboard.js, launch-tui.sh, launch-tui.ps1
 |   |-- legion/            # sync-legion-agents.js
 |   |-- operativa/         # memory-bank-writer.js, session-analyzer.js
 |   |-- planning/          # complexity-analyzer.js, learning-prd-engine.js
@@ -166,7 +166,8 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 | Script | Purpose |
 |--------|---------|
 | `executor/tui-dashboard.js` | Real-time execution monitoring |
-| `executor/launch-tui.js` | Cross-platform TUI launcher |
+| `executor/launch-tui.sh` | Unix TUI launcher (shell wrapper) |
+| `executor/launch-tui.ps1` | Windows TUI launcher (PowerShell) |
 
 ### Changelog
 

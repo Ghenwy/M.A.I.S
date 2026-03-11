@@ -39,7 +39,7 @@ MAIS_TUI_INLINE=1 /tui
 
 ## Platform Support
 
-**Cross-platform launcher** (launch-tui.js):
+**Cross-platform launcher** (launch-tui.sh / launch-tui.ps1):
 - **Windows**: Opens new PowerShell window
 - **Linux**: Opens new terminal (xterm/gnome-terminal/konsole)
 - **macOS**: Opens new Terminal.app window
@@ -48,14 +48,14 @@ MAIS_TUI_INLINE=1 /tui
 ## Manual Execution
 
 ```bash
-# New window (detached) - all platforms
-node .claude/core/scripts/executor/launch-tui.js
+# New window (detached) - Unix
+.claude/core/scripts/executor/launch-tui.sh
+
+# New window (detached) - Windows PowerShell
+.claude\core\scripts\executor\launch-tui.ps1
 
 # Inline mode (current terminal)
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
-
-# Direct TUI execution (no launcher)
-node .claude/core/scripts/executor/tui-dashboard.js --inline
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
 ```
 
 ## Examples
@@ -68,10 +68,10 @@ node .claude/core/scripts/executor/tui-dashboard.js --inline
 MAIS_TUI_INLINE=1 /tui
 
 # Windows PowerShell manual
-node .claude\core\scripts\executor\launch-tui.js
+.claude\core\scripts\executor\launch-tui.ps1
 
 # Unix manual
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
 ```
 
 ## Related Commands
