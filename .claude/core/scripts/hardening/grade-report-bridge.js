@@ -231,6 +231,53 @@ function assembleBenchmarkReport({
   return { report, composite, taskResults };
 }
 
+// ─── extractTaskGradingFromText ───────────────────────────────────────────────
+
+/**
+ * Parse LLM output text and extract task grading objects.
+ * Handles JSON in markdown code fences, bare JSON objects, and common
+ * LLM formatting variants (trailing commas, minor whitespace issues).
+ *
+ * @param {string} rawText - full LLM output from a benchmark grading session
+ * @returns {Array<object>} - array of raw taskGrading objects (unvalidated)
+ */
+function extractTaskGradingFromText(rawText) {
+  if (!rawText || typeof rawText !== 'string') { return []; }
+
+  const results = [];
+
+  // Strategy 1: JSON code fences (```json ... ``` or ``` ... ```)
+  const fencePattern = /```(?:json)?\s*(\{[\s\S]*?\})\s*```/g;
+  let match;
+  while ((match = fencePattern.exec(rawText)) !== null) {
+    const parsed = tryParseJson(match[1]);
+    if (parsed && parsed.taskId && parsed.scores) { results.push(parsed); }
+  }
+
+  // Strategy 2: bare JSON objects with taskId key (fallback when no fences)
+  if (results.length === 0) {
+    const barePattern = /(\{[^{}]*"taskId"[^{}]*(?:\{[^{}]*\}[^{}]*)?\})/g;
+    while ((match = barePattern.exec(rawText)) !== null) {
+      const parsed = tryParseJson(match[1]);
+      if (parsed && parsed.taskId && parsed.scores) { results.push(parsed); }
+    }
+  }
+
+  return results;
+}
+
+/**
+ * Attempt to parse a JSON string, applying light fixes for common LLM issues.
+ * @param {string} raw
+ * @returns {object|null}
+ */
+function tryParseJson(raw) {
+  try { return JSON.parse(raw); } catch (_) { /* fall through */ }
+  // Fix: trailing commas before } or ]
+  try { return JSON.parse(raw.replace(/,(\s*[}\]])/g, '$1')); } catch (_) { /* fall through */ }
+  return null;
+}
+
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 module.exports = {
@@ -239,5 +286,87 @@ module.exports = {
   buildTaskResultFromLLM,
   computeCompositeScore,
   computeGrade,
-  assembleBenchmarkReport
+  assembleBenchmarkReport,
+  extractTaskGradingFromText
 };
+
+// ─── CLI Entry Point ──────────────────────────────────────────────────────────
+
+/* istanbul ignore next */
+if (require.main === module) {
+  const fs   = require('fs');
+  const path = require('path');
+
+  const argv = process.argv.slice(2);
+
+  function getArg(flag) {
+    const idx = argv.indexOf(flag);
+    return idx >= 0 ? argv[idx + 1] : null;
+  }
+
+  const mode = argv[0];
+
+  if (mode === '--assemble') {
+    const agentName    = getArg('--agent');
+    const tier         = getArg('--tier');
+    const domain       = getArg('--domain');
+    const p1Raw        = getArg('--p1');
+    const p2Raw        = getArg('--p2');
+    const gradingsPath = getArg('--task-gradings');
+    const outputDir    = getArg('--output') || '.';
+
+    if (!agentName || !tier || !domain || !p1Raw || !p2Raw || !gradingsPath) {
+      console.error('Usage: node grade-report-bridge.js --assemble --agent NAME --tier TIER');
+      console.error('         --domain DOMAIN --p1 N --p2 N --task-gradings PATH [--output DIR]');
+      process.exit(1);
+    }
+
+    const phase1Score = parseFloat(p1Raw);
+    const phase2Score = parseFloat(p2Raw);
+
+    let taskGradings;
+    try {
+      const raw = fs.readFileSync(gradingsPath, 'utf8');
+      const parsed = JSON.parse(raw);
+      taskGradings = Array.isArray(parsed) ? parsed : [parsed];
+    } catch (e) {
+      console.error('[ERROR] Cannot read task gradings from ' + gradingsPath + ': ' + e.message);
+      process.exit(1);
+    }
+
+    const taskDefs = taskGradings.map(g => ({ id: g.taskId || '', tier, domain }));
+
+    const { report, composite } = assembleBenchmarkReport({
+      agentName, tier, domain,
+      phase1Score, phase1Findings: {},
+      phase2Score, phase2Assessment: {},
+      taskGradings, taskDefs,
+      previousReport: null
+    });
+
+    const ts       = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const outFile  = path.join(outputDir, agentName + '-' + ts + '.json');
+
+    try {
+      fs.mkdirSync(outputDir, { recursive: true });
+      fs.writeFileSync(outFile, JSON.stringify(report, null, 2), 'utf8');
+      console.log('[OK] Report written: ' + outFile);
+      console.log('[OK] Grade: ' + composite.grade + ' (' + composite.finalScore + '/100)');
+    } catch (e) {
+      console.error('[ERROR] Cannot write report: ' + e.message);
+      process.exit(1);
+    }
+  } else {
+    console.log('grade-report-bridge.js -- LLM grading bridge for mais-agent-studio');
+    console.log('');
+    console.log('Modes:');
+    console.log('  --assemble   Assemble full benchmark report from LLM task gradings JSON');
+    console.log('');
+    console.log('Example:');
+    console.log('  node grade-report-bridge.js --assemble \\');
+    console.log('    --agent mais_back_worker_one --tier emerald --domain back \\');
+    console.log('    --p1 92 --p2 78 \\');
+    console.log('    --task-gradings /tmp/gradings.json \\');
+    console.log('    --output .claude/Framework/reports/agent-eval/');
+  }
+}

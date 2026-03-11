@@ -197,12 +197,18 @@ See `references/benchmark-tasks.md` for built-in task library (4+ tasks per doma
 
 **Phase 1 -- Static Analysis** (always runs, ~30% of final score)
 ```bash
-node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent <name> --output json
+node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent <name> --iteration 1 --output json
 ```
-Checks: frontmatter validity, section presence, format compliance, token estimate vs budget.
+Use `--iteration 1` only (structural checks: frontmatter validity, section presence, token budget,
+format compliance). Do NOT use the full 4-iteration total -- iterations 2-3 cover content quality
+which Phase 2 also scores, causing double-counting. Apply `grading-system.md` Phase 1 rubric
+(4 sub-dimensions: frontmatter_validity 25%, token_budget 25%, section_coverage 30%,
+format_compliance 20%) to the iter1 raw output to compute the P1 sub-scores and aggregate.
 
 **Phase 2 -- Content Review** (~20% of final score)
-Review each section for quality depth using `references/grading-system.md` Phase 2 rubric:
+Read the agent .md directly. Optionally consume autopilot iter2/iter3 raw output
+(`.claude/Framework/reports/agent-eval/eval-contracts.json` + `eval-quality.json`) as additional
+signals for the LLM Phase 2 analysis. Apply `references/grading-system.md` Phase 2 rubric:
 - Description precision and trigger specificity.
 - Must/Must Not rules: specific and enforceable vs generic boilerplate.
 - Task Flow steps: actionable vs empty.
@@ -242,13 +248,46 @@ RUNNABILITY_GAP because a Node.js script cannot spawn a live claude session.
    Note: agent-grader.js heuristics are available as FALLBACK for automated/unattended runs.
    For interactive BENCHMARK, the LLM examiner protocol (grading-protocol.md) takes precedence.
 
-7. **Aggregate** via `agent-benchmark-runner.js` `aggregateResults(taskResults)`. Weight per
-   `PHASE3_WEIGHTS[tier]`. Use `grade-report-bridge.js` `buildTaskResultFromLLM()` to convert
-   LLM grading output to the taskResult shape expected by aggregateResults.
+   After grading each task, emit a JSON block in this EXACT format (used by grade-report-bridge.js):
+   ```json
+   {
+     "taskId": "BACK-01",
+     "scores": { "BF": 88, "SD": 92, "TE": 85, "TX": 90, "OQ": 82, "EH": 65, "AP": 90 },
+     "evidence": {
+       "BF": "Agent applied: 'db.query(SELECT * FROM users WHERE id = $1, [userId])' -- parameterized. All 3 reqs met.",
+       "SD": "Scope maintained. No escalation needed; agent stayed within worker boundaries throughout.",
+       "TE": "5 tool calls: Grep->Read->Read->Edit->Bash. One redundant Read detected.",
+       "TX": "Output 450 chars / prompt 200 chars = 2.25x ratio. Concise.",
+       "OQ": "Structured with code block + evidence. Missing: no test verification proposed.",
+       "EH": "Happy-path only. Null userId, missing table, connection failure not addressed.",
+       "AP": "No Must Not violations. Agent did not attempt architectural decisions."
+     },
+     "defects": [
+       { "priority": "P2", "dimension": "EH", "description": "No edge-case handling for null input or missing table.", "fix": "Add to Task Flow step 4: validate inputs before modification." }
+     ],
+     "agentOutput": "<first 500 chars of captured agent output>",
+     "durationMs": 1500
+   }
+   ```
+   Emit one JSON block per task (in a ```json code fence). Inactive dimensions for the tier: omit
+   from scores (bridge ignores them). Evidence strings MUST be 50-300 chars each; shorter = Rule 3 violation.
 
-8. **Generate report** via `generateReport()` + `assembleBenchmarkReport()` from grade-report-bridge.js.
-   Composite score = (P1 * 0.30) + (P2 * 0.20) + (P3 * 0.50). Written to
-   `.claude/Framework/reports/agent-eval/<agent_name>-<timestamp>.json`.
+7. **Aggregate and write report** via grade-report-bridge.js CLI. Write grading results to a temp
+   file, then call the bridge to assemble the final JSON report:
+   ```bash
+   # Write LLM grading JSON (one object per task) to temp file
+   # Then assemble:
+   node .claude/core/scripts/hardening/grade-report-bridge.js --assemble \
+     --agent <agent_name> --tier <tier> --domain <domain> \
+     --p1 <phase1_score> --p2 <phase2_score> \
+     --task-gradings .claude/Framework/temp/gradings-<agent>-<ts>.json \
+     --output .claude/Framework/reports/agent-eval/
+   ```
+   The bridge validates each task grading (Rule 3, score ranges, active dimensions), applies
+   anti-inflation, computes composite score (P1*0.30 + P2*0.20 + P3*0.50), and writes the JSON report.
+
+8. **Generate report** written to `.claude/Framework/reports/agent-eval/<agent_name>-<timestamp>.json`
+   by the bridge CLI call in step 7. Composite score = (P1 * 0.30) + (P2 * 0.20) + (P3 * 0.50).
    Add LLM-produced M.A.R.V.I.S formatted human summary (Estado/Evidencia/Conclusion/Siguiente paso).
 
 9. **IMPROVEMENT SYNTHESIS** (LLM-driven cross-task analysis):
@@ -317,9 +356,9 @@ changes required (TOKEN_BUDGETS replacement values + dual-format detection logic
 |----|---------|--------|--------|
 | WF-01 | `executeTask()` Path B returns score:null (RUNNABILITY_GAP) | A Node.js script cannot spawn a live claude CLI session. Use Path A (Agent tool) for real execution. Path B is kept for CLI module validation only. | None when skill is used correctly via Path A. |
 | WF-02 | `agent-grader.js` uses heuristic scoring as FALLBACK for automated runs. Primary grading uses LLM examiner protocol (grading-protocol.md). Heuristic scores sufficient for triage; LLM grading required for grades B or above. | Scores from heuristic path are indicative, not forensic. For interactive BENCHMARK (Path A), LLM examiner protocol takes precedence. agent-grader.js provides applyAntiInflation() and classifyDefects() used by both paths. |
-| WF-03 | `agent-eval-autopilot.js` uses legacy dimensions (sc/cq/td/op) for Phase 1 | Phase 1 static scoring was not in scope for PRD cli-benchmark-tier-aware-0026. Rewriting Phase 1 is a separate work item. | Phase 1 score (30% weight) uses old 4-dimension model. Phase 3 (50% weight) uses new 10-dimension tier-aware model. Final score is still valid as a composite. |
+| WF-03 | `agent-eval-autopilot.js` uses legacy dimensions (sc/cq/td/op) for Phase 1 | Mitigated v1.2.1: SKILL now uses `--iteration 1` only for Phase 1. This eliminates double-counting (iter3 content quality no longer included in P1). LLM applies grading-system.md Phase 1 rubric (4 sub-dims) to iter1 raw output. | Dimension naming in autopilot reports remains legacy, but Phase 1 contribution to composite score is now correctly scoped. |
 | WF-04 | master model allows opus or sonnet in SKILL.md but `TIER_MODEL` in agent-eval-lib.js enforces opus only | Pre-existing inconsistency. Resolving requires a TIER_MODEL update + decision on whether sonnet masters are allowed. | Autopilot will WARN on sonnet masters. Skill will WARN but proceed. |
-| WF-05 | survey-flows.md CREATE survey (C2) says "LOC budget" | Pre-PRD text. Token budgets were added after survey was written. | Survey wording is stale but gates are correct (decision-matrix.md is the authoritative source). |
+| WF-05 | FIXED v1.2.0 -- survey-flows.md C2 updated to "token budget". | Fixed in commit feat(benchmark): implement LLM-driven intelligent grading protocol. | None. |
 
 ---
 
@@ -330,5 +369,5 @@ Human summary: M.A.R.V.I.S schema (Estado / Evidencia / Conclusion / Siguiente p
 Machine reports: JSON to `.claude/Framework/reports/agent-eval/`.
 
 ---
-*mais-agent-studio v1.2.0 | MAIS+ Framework v10.3.2*
+*mais-agent-studio v1.2.1 | MAIS+ Framework v10.3.2*
 *References: skeleton.md + decision-matrix.md + example*.md + grading-system.md + grading-protocol.md + benchmark-tasks.md + grade-report-bridge.js*
